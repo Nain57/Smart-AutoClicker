@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +48,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 import kotlinx.coroutines.delay
@@ -141,7 +141,7 @@ private fun DebugLine(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 13.sp,
 ) {
-    val color = colorResource(UiR.color.overlayMenuButtons)
+    val color = KlickrTheme.overlay.menuContent
 
     Row(
         modifier = modifier.padding(horizontal = 4.dp),
@@ -160,7 +160,7 @@ private fun DebugLine(
         BasicText(
             text = text,
             style = TextStyle(
-                color = colorResource(UiR.color.textTitle),
+                color = KlickrTheme.overlay.menuContent,
                 fontSize = fontSize,
                 fontWeight = FontWeight.Medium,
             ),
@@ -175,7 +175,7 @@ private fun ActionIcon(@DrawableRes iconRes: Int) {
     Image(
         painter = painterResource(iconRes),
         contentDescription = null,
-        colorFilter = ColorFilter.tint(colorResource(UiR.color.overlayViewPrimary)),
+        colorFilter = ColorFilter.tint(KlickrTheme.overlay.viewPrimary),
         modifier = Modifier
             .padding(horizontal = 4.dp)
             .size(24.dp),
@@ -188,7 +188,7 @@ private fun VerticalSeparator() {
         modifier = Modifier
             .fillMaxHeight()
             .width(SEPARATOR_THICKNESS)
-            .background(colorResource(UiR.color.overlayViewPrimary)),
+            .background(KlickrTheme.overlay.viewPrimary),
     )
 }
 
@@ -198,7 +198,7 @@ private fun HorizontalSeparator() {
         modifier = Modifier
             .fillMaxWidth()
             .height(SEPARATOR_THICKNESS)
-            .background(colorResource(UiR.color.overlayViewPrimary)),
+            .background(KlickrTheme.overlay.viewPrimary),
     )
 }
 

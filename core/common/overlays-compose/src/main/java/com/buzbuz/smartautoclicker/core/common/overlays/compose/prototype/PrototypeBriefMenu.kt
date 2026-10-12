@@ -86,7 +86,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -100,6 +99,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
@@ -141,8 +141,8 @@ fun PrototypeBriefMenu(
 
     Column(
         modifier = modifier
-            .clip(MENU_SHAPE)
-            .background(colorResource(UiR.color.overlayMenuBackground))
+            .clip(KlickrTheme.overlay.menuShape)
+            .background(KlickrTheme.overlay.menuBackground)
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -276,7 +276,7 @@ private fun BriefPanel(
 ) {
     val panelModifier = Modifier
         .clip(PANEL_SHAPE)
-        .background(colorResource(UiR.color.overlayMenuBackground))
+        .background(KlickrTheme.overlay.menuBackground)
         // Touches on the panel must not reach the screen overlay below
         .pointerInput(Unit) { detectTapGestures { } }
     val buttons: @Composable () -> Unit = {
@@ -320,7 +320,7 @@ private fun BriefButtons(
     )
     BasicText(
         text = if (hasItems) "${focusedIndex + 1}/$itemCount" else "0/0",
-        style = TextStyle(color = colorResource(UiR.color.textTitle), fontSize = 16.sp),
+        style = TextStyle(color = KlickrTheme.overlay.menuContent, fontSize = 16.sp),
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
     )
     PanelButton(
@@ -350,7 +350,7 @@ private fun BriefList(
     if (items.isEmpty()) {
         BasicText(
             text = stringResource(R.string.brief_no_items),
-            style = TextStyle(color = colorResource(UiR.color.textTitle), textAlign = TextAlign.Center),
+            style = TextStyle(color = KlickrTheme.overlay.menuContent, textAlign = TextAlign.Center),
             modifier = modifier.padding(24.dp),
         )
         return
@@ -390,7 +390,7 @@ private fun BriefList(
 
 @Composable
 private fun BriefItem(name: String, isFocused: Boolean, onClick: () -> Unit) {
-    val color = colorResource(UiR.color.overlayViewPrimary)
+    val color = KlickrTheme.overlay.viewPrimary
 
     Box(
         modifier = Modifier
@@ -404,7 +404,7 @@ private fun BriefItem(name: String, isFocused: Boolean, onClick: () -> Unit) {
     ) {
         BasicText(
             text = name,
-            style = TextStyle(color = colorResource(UiR.color.textTitle), textAlign = TextAlign.Center),
+            style = TextStyle(color = KlickrTheme.overlay.menuContent, textAlign = TextAlign.Center),
         )
     }
 }
@@ -419,9 +419,9 @@ private fun PanelButton(
     Image(
         painter = painterResource(iconRes),
         contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(colorResource(UiR.color.overlayMenuButtons)),
+        colorFilter = ColorFilter.tint(KlickrTheme.overlay.menuContent),
         modifier = Modifier
-            .size(MENU_BUTTON_SIZE)
+            .size(KlickrTheme.dimensions.overlayMenuButtonSize)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(12.dp),
@@ -437,7 +437,7 @@ private fun PanelButton(
 private fun GestureRecorder(onGestureRecorded: (RecordedGesture) -> Unit) {
     val points = remember { mutableStateListOf<Offset>() }
     var startTimeMs by remember { mutableStateOf(0L) }
-    val strokeColor = colorResource(UiR.color.overlayViewPrimary)
+    val strokeColor = KlickrTheme.overlay.viewPrimary
 
     Box(
         modifier = Modifier
@@ -477,11 +477,11 @@ private fun GestureRecorder(onGestureRecorded: (RecordedGesture) -> Unit) {
     ) {
         BasicText(
             text = stringResource(R.string.brief_record_instructions),
-            style = TextStyle(color = colorResource(UiR.color.textTitle), fontSize = 18.sp),
+            style = TextStyle(color = KlickrTheme.overlay.menuContent, fontSize = 18.sp),
             modifier = Modifier
                 .align(Alignment.Center)
                 .clip(ITEM_SHAPE)
-                .background(colorResource(UiR.color.overlayMenuBackground))
+                .background(KlickrTheme.overlay.menuBackground)
                 .padding(16.dp),
         )
     }
@@ -515,11 +515,11 @@ private fun ScreenOverlayDebugInfo(modifier: Modifier = Modifier) {
                 "at (${overlayBounds.first.x}, ${overlayBounds.first.y})\n" +
                 "Display ${displaySize.width}x${displaySize.height}\n" +
                 "Entry $lifecycleState",
-        style = TextStyle(color = colorResource(UiR.color.textTitle), fontSize = 12.sp, textAlign = TextAlign.Center),
+        style = TextStyle(color = KlickrTheme.overlay.menuContent, fontSize = 12.sp, textAlign = TextAlign.Center),
         modifier = modifier
             .padding(8.dp)
             .clip(ITEM_SHAPE)
-            .background(colorResource(UiR.color.overlayMenuBackground))
+            .background(KlickrTheme.overlay.menuBackground)
             .padding(8.dp),
     )
 }

@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,12 +55,12 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
@@ -84,8 +83,8 @@ fun SmartMainMenu(
 
     Row(
         modifier = modifier
-            .clip(MENU_SHAPE)
-            .background(colorResource(UiR.color.overlayMenuBackground)),
+            .clip(KlickrTheme.overlay.menuShape)
+            .background(KlickrTheme.overlay.menuBackground),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MenuButtons(
@@ -189,8 +188,8 @@ internal fun MenuButton(
     Image(
         painter = painter,
         contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(colorResource(UiR.color.overlayMenuButtons)),
-        modifier = modifier.size(MENU_BUTTON_SIZE),
+        colorFilter = ColorFilter.tint(KlickrTheme.overlay.menuContent),
+        modifier = modifier.size(KlickrTheme.dimensions.overlayMenuButtonSize),
     )
 }
 
@@ -227,10 +226,6 @@ internal fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier 
         }
     }
 }
-
-/** Same values as AppTheme.Overlay.FloatingMenu styles of core:common:ui. */
-internal val MENU_SHAPE = RoundedCornerShape(10.dp)
-internal val MENU_BUTTON_SIZE = 48.dp
 
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300

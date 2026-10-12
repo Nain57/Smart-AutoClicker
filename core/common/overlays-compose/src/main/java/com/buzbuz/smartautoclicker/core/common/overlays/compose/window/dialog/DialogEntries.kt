@@ -26,7 +26,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,17 +34,15 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
-import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 /**
  * Each dialog has its own sheet, as the View based dialogs have their own window: a dialog hiding the previous
@@ -107,7 +104,7 @@ private fun Scrim(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SCRIM_COLOR)
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA))
             .pointerInput(Unit) { },
     )
 }
@@ -119,7 +116,7 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable () -> Unit
             .widthIn(max = SHEET_MAX_WIDTH)
             .fillMaxWidth()
             .clip(SHEET_SHAPE)
-            .background(sheetBackgroundColor())
+            .background(MaterialTheme.colorScheme.background)
             .pointerInput(Unit) { }
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
@@ -127,20 +124,10 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable () -> Unit
     }
 }
 
-// TODO: use the overlay theme, with dynamic colors
-@Composable
-private fun sheetBackgroundColor(): Color =
-    colorResource(
-        if (isSystemInDarkTheme()) UiR.color.md_theme_dark_background
-        else UiR.color.md_theme_light_background
-    )
-
-
-private val SCRIM_COLOR = Color.Black.copy(alpha = 0.5f)
-
 /** Same values as Widget.Material3.BottomSheet.Modal. */
 private val SHEET_SHAPE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 private val SHEET_MAX_WIDTH = 640.dp
+private const val SCRIM_ALPHA = 0.5f
 
 private const val SHEET_SHOW_DURATION_MS = 250
 private const val SHEET_HIDE_DURATION_MS = 150

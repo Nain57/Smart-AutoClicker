@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+
 /**
  * Dims the whole screen, except a hole over [target]. The gestures starting in [target] are forwarded to the overlay
  * window below, see [forwardTouchesToWindowsBelow], the other ones are blocked.
@@ -52,7 +54,7 @@ import androidx.compose.ui.unit.round
 fun Spotlight(
     target: Rect?,
     modifier: Modifier = Modifier,
-    scrimColor: Color = SPOTLIGHT_SCRIM_COLOR,
+    scrimColor: Color = KlickrTheme.overlay.scrim,
     onTargetGestureEnd: (isCompleted: Boolean) -> Unit = {},
 ) {
     val density = LocalDensity.current
@@ -106,7 +108,6 @@ private fun Rect.toHolePath(): Path = Path().apply {
 }
 
 /** Same values as the View based tutorial overlay of feature:tutorial. */
-private val SPOTLIGHT_SCRIM_COLOR = Color(0xBB000000)
 private val HOLE_BORDER_COLOR = Color.White
 private val HOLE_BORDER_WIDTH = 3.dp
 private const val HOLE_CORNER_RADIUS_PX = 25f

@@ -59,6 +59,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
@@ -136,7 +137,7 @@ internal abstract class OverlayWindowHost(
             // Kept while the window is re-added by bringToFront
             setParentCompositionContext(createWindowRecomposer())
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@OverlayWindowHost))
-            setContent { WindowContent() }
+            setContent { KlickrTheme { WindowContent() } }
         }
         val root = createRootView().apply {
             addView(compose)

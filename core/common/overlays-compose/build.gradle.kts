@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:overlays"))
     implementation(project(":core:common:ui"))

@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,19 +26,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 
@@ -59,10 +54,7 @@ fun PrototypeDialog(
     onOpenNestedClicked: (isDisplayedOverPrevious: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentColor = colorResource(
-        if (isSystemInDarkTheme()) UiR.color.md_theme_dark_onBackground
-        else UiR.color.md_theme_light_onBackground
-    )
+    val contentColor = MaterialTheme.colorScheme.onBackground
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -83,7 +75,7 @@ fun PrototypeDialog(
             )
             BasicText(
                 text = "Prototype dialog #${destination.depth}",
-                style = TextStyle(color = contentColor, fontSize = 22.sp),
+                style = MaterialTheme.typography.titleLarge.copy(color = contentColor),
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -100,7 +92,7 @@ fun PrototypeDialog(
             BasicText(
                 text = "Lifecycle: $lifecycleState" +
                         if (destination.isDisplayedOverPrevious) " - over previous" else "",
-                style = TextStyle(color = contentColor, fontSize = 14.sp),
+                style = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
             )
             PrototypeLink(text = "Open a dialog hiding this one") { onOpenNestedClicked(false) }
             PrototypeLink(text = "Open a dialog over this one") { onOpenNestedClicked(true) }
@@ -112,7 +104,7 @@ fun PrototypeDialog(
 internal fun PrototypeLink(text: String, onClick: () -> Unit) {
     BasicText(
         text = text,
-        style = TextStyle(color = PROTOTYPE_ACCENT_COLOR, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+        style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.primary),
         modifier = Modifier
             .clickable(onClick = onClick)
             .padding(12.dp),
@@ -122,7 +114,6 @@ internal fun PrototypeLink(text: String, onClick: () -> Unit) {
 private val CONTENT_MAX_HEIGHT = 320.dp
 private val CONTENT_MIN_HEIGHT = 160.dp
 private val CONTENT_HEIGHT_STEP = 40.dp
-internal val PROTOTYPE_ACCENT_COLOR = Color(0xFF448AFF)
 
 private fun contentHeight(depth: Int): Dp =
     (CONTENT_MAX_HEIGHT - CONTENT_HEIGHT_STEP * (depth - 1)).coerceAtLeast(CONTENT_MIN_HEIGHT)
