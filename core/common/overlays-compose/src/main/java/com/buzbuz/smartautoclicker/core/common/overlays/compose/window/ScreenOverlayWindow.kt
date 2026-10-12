@@ -1,0 +1,167 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Build
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+
+import androidx.annotation.MainThread
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionContext
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+
+/**
+ * Fullscreen window displayed below the menu window, for the menus covering the screen (item briefs, position
+ * selectors, captures...).
+ *
+ * Paired with a [MenuWindowHost], which adds it before its own window: windows of the same type are stacked in their
+ * add order, so it is always below the menu. It is kept attached with the menu window, but hidden and not touchable
+ * while no menu displays something in it.
+ *
+ * Its content is declared by the menus with [ScreenOverlay]: each call site is a layer, a ComposeView child of the
+ * composition of the menu. Layers are stacked in their add order.
+ *
+ * The window is placed at the origin of the display, cutout and system bars included: positions in it are screen
+ * positions.
+ */
+internal class ScreenOverlayWindow(
+    private val context: Context,
+    private val lifecycleOwner: LifecycleOwner,
+    private val savedStateRegistryOwner: SavedStateRegistryOwner,
+) {
+
+    private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
+
+    private val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        OVERLAY_WINDOW_TYPE,
+        SCREEN_OVERLAY_HIDDEN_FLAGS,
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        gravity = Gravity.TOP or Gravity.START
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            fitInsetsTypes = 0
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+    }
+
+    private var rootView: FrameLayout? = null
+    private val layers: MutableList<ScreenOverlayLayer> = mutableListOf()
+
+    @MainThread
+    fun attach() {
+        if (rootView != null) return
+
+        val root = FrameLayout(context).apply {
+            visibility = View.GONE
+            setViewTreeLifecycleOwner(lifecycleOwner)
+            setViewTreeSavedStateRegistryOwner(savedStateRegistryOwner)
+        }
+        windowManager.addView(root, layoutParams)
+        rootView = root
+    }
+
+    @MainThread
+    fun detach() {
+        val root = rootView ?: return
+
+        layers.forEach { it.composeView.disposeComposition() }
+        layers.clear()
+        windowManager.removeViewImmediate(root)
+        rootView = null
+    }
+
+    /**
+     * @param parent the composition context of the call site, providing its state and composition locals.
+     * @return the new layer, hidden. Null if the window is not attached.
+     */
+    @MainThread
+    fun addLayer(parent: CompositionContext, content: @Composable () -> Unit): ScreenOverlayLayer? {
+        val root = rootView ?: return null
+
+        val composeView = ComposeView(context).apply {
+            visibility = View.GONE
+            setParentCompositionContext(parent)
+            setContent(content)
+        }
+        root.addView(composeView, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+        return ScreenOverlayLayer(composeView, ::updateWindowVisibility).also(layers::add)
+    }
+
+    @MainThread
+    fun removeLayer(layer: ScreenOverlayLayer) {
+        if (!layers.remove(layer)) return
+
+        layer.composeView.disposeComposition()
+        rootView?.removeView(layer.composeView)
+        updateWindowVisibility()
+    }
+
+    /** Touches go through the window while it displays nothing. */
+    private fun updateWindowVisibility() {
+        val root = rootView ?: return
+
+        val shown = layers.any(ScreenOverlayLayer::isVisible)
+        val flags = if (shown) SCREEN_OVERLAY_SHOWN_FLAGS else SCREEN_OVERLAY_HIDDEN_FLAGS
+        root.visibility = if (shown) View.VISIBLE else View.GONE
+
+        if (layoutParams.flags == flags) return
+        layoutParams.flags = flags
+        windowManager.updateViewLayout(root, layoutParams)
+    }
+}
+
+internal class ScreenOverlayLayer(
+    val composeView: ComposeView,
+    private val onVisibilityChanged: () -> Unit,
+) {
+
+    var isVisible: Boolean = false
+        private set
+
+    /** Not animated: once hidden, the touches must immediately reach the application below. */
+    @MainThread
+    fun setVisible(visible: Boolean) {
+        if (isVisible == visible) return
+
+        isVisible = visible
+        composeView.visibility = if (visible) View.VISIBLE else View.GONE
+        onVisibilityChanged()
+    }
+}
+
+private const val SCREEN_OVERLAY_SHOWN_FLAGS: Int =
+    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+
+private const val SCREEN_OVERLAY_HIDDEN_FLAGS: Int =
+    SCREEN_OVERLAY_SHOWN_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE

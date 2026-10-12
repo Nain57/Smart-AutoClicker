@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,9 @@ val LocalOverlayMenuWindow = staticCompositionLocalOf<OverlayMenuWindow> {
  * others still work, but the window is resized on each of their frames when they grow the menu.
  *
  * As for the View based menus, the transparent area of the window intercepts the touches during a resize animation.
+ *
+ * A [ScreenOverlayWindow] is added just before this window, so it is always below it. The menus display content in
+ * it with [ScreenOverlay].
  */
 internal class MenuWindowHost(
     context: Context,
@@ -87,6 +91,9 @@ internal class MenuWindowHost(
         gravity = Gravity.TOP or Gravity.START
     }
 
+    /** Paired with this window, for the menus covering the screen. */
+    private val screenOverlayWindow: ScreenOverlayWindow = ScreenOverlayWindow(context, this, this)
+
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
 
     private var targetContentSize: IntSize = IntSize.Zero
@@ -102,12 +109,31 @@ internal class MenuWindowHost(
         }
     }
 
+    override fun onBeforeWindowAdded() {
+        screenOverlayWindow.attach()
+    }
+
+    override fun onAfterWindowRemoved() {
+        screenOverlayWindow.detach()
+    }
+
     @Composable
     override fun AnimatedVisibilityScope.WindowEntries(
         entries: List<OverlayEntry>,
         entryContent: @Composable (OverlayEntry) -> Unit,
     ) {
-        CompositionLocalProvider(LocalOverlayMenuWindow provides this@MenuWindowHost) {
+        val windowAnimation = remember(transition) {
+            MenuVisibilityAnimation(
+                transition = transition,
+                enterSpec = tween(WINDOW_SHOW_DURATION_MS),
+                exitSpec = tween(WINDOW_HIDE_DURATION_MS),
+            )
+        }
+
+        CompositionLocalProvider(
+            LocalOverlayMenuWindow provides this@MenuWindowHost,
+            LocalScreenOverlayWindow provides screenOverlayWindow,
+        ) {
             LookaheadScope {
                 Box(
                     modifier = Modifier
@@ -125,7 +151,20 @@ internal class MenuWindowHost(
                         contentKey = OverlayEntry::id,
                         label = "MenuEntryTransition",
                     ) { entry ->
-                        entryContent(entry)
+                        val animations = remember(transition) {
+                            listOf(
+                                windowAnimation,
+                                MenuVisibilityAnimation(
+                                    transition = transition,
+                                    enterSpec = tween(ENTRY_ENTER_DURATION_MS, delayMillis = ENTRY_EXIT_DURATION_MS),
+                                    exitSpec = tween(ENTRY_EXIT_DURATION_MS),
+                                ),
+                            )
+                        }
+
+                        CompositionLocalProvider(LocalMenuVisibilityAnimations provides animations) {
+                            entryContent(entry)
+                        }
                     }
                 }
             }

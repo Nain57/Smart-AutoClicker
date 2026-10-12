@@ -71,6 +71,7 @@ fun SmartMainMenu(
     modifier: Modifier = Modifier,
     onStopClicked: () -> Unit = {},
     onConfigClicked: () -> Unit = {},
+    onBriefClicked: () -> Unit = {},
 ) {
     var isPlaying by rememberSaveable { mutableStateOf(false) }
 
@@ -85,6 +86,7 @@ fun SmartMainMenu(
             onPlayPauseClicked = { isPlaying = !isPlaying },
             onStopClicked = onStopClicked,
             onConfigClicked = onConfigClicked,
+            onBriefClicked = onBriefClicked,
         )
 
         // Changed in the same transition than the buttons: the window is resized only once for both
@@ -105,6 +107,7 @@ private fun MenuButtons(
     onPlayPauseClicked: () -> Unit,
     onStopClicked: () -> Unit,
     onConfigClicked: () -> Unit,
+    onBriefClicked: () -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -135,6 +138,11 @@ private fun MenuButtons(
                     contentDescription = stringResource(R.string.content_desc_open_event_list),
                     modifier = Modifier.clickable(onClick = onConfigClicked),
                 )
+                MenuButton(
+                    iconRes = UiR.drawable.ic_screen_event,
+                    contentDescription = stringResource(R.string.content_desc_open_brief),
+                    modifier = Modifier.clickable(onClick = onBriefClicked),
+                )
             }
         }
         MenuButton(
@@ -146,7 +154,7 @@ private fun MenuButtons(
 }
 
 @Composable
-private fun MenuButton(
+internal fun MenuButton(
     @DrawableRes iconRes: Int,
     contentDescription: String,
     modifier: Modifier = Modifier,
@@ -155,7 +163,7 @@ private fun MenuButton(
 }
 
 @Composable
-private fun MenuButton(
+internal fun MenuButton(
     painter: Painter,
     contentDescription: String,
     modifier: Modifier = Modifier,
@@ -174,7 +182,7 @@ private fun MenuButton(
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier {
+internal fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier {
     val lastRawPosition = remember { FloatArray(2) }
 
     return pointerInteropFilter { event ->
@@ -203,8 +211,8 @@ private fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier {
 }
 
 /** Same values as AppTheme.Overlay.FloatingMenu styles of core:common:ui. */
-private val MENU_SHAPE = RoundedCornerShape(10.dp)
-private val MENU_BUTTON_SIZE = 48.dp
+internal val MENU_SHAPE = RoundedCornerShape(10.dp)
+internal val MENU_BUTTON_SIZE = 48.dp
 
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300

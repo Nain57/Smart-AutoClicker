@@ -47,6 +47,12 @@ class SmartMainMenuPrototype @Inject constructor(
             SmartMainMenuDestination -> SmartMainMenu(
                 onStopClicked = { onStopClicked?.invoke() },
                 onConfigClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
+                onBriefClicked = { backStack.push(PrototypeBriefMenuDestination) },
+            )
+
+            PrototypeBriefMenuDestination -> PrototypeBriefMenu(
+                onCloseClicked = { backStack.pop() },
+                onItemClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
             )
 
             is PrototypeDialogDestination -> PrototypeDialog(

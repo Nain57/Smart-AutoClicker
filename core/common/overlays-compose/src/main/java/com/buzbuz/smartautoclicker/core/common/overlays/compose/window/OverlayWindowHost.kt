@@ -131,6 +131,7 @@ internal abstract class OverlayWindowHost(
 
         shownFlags = layoutParams.flags
         applyWindowVisibility(root, shown = false)
+        onBeforeWindowAdded()
         windowManager.addView(root, layoutParams)
 
         rootView = root
@@ -175,6 +176,12 @@ internal abstract class OverlayWindowHost(
 
     /** The root view of the window, containing the ComposeView. */
     protected open fun createRootView(): FrameLayout = FrameLayout(context)
+
+    /** Windows of the same type are stacked in the order they are added: a window added here is below this one. */
+    protected open fun onBeforeWindowAdded(): Unit = Unit
+
+    /** Called once the window is removed, after its composition is disposed. */
+    protected open fun onAfterWindowRemoved(): Unit = Unit
 
     /**
      * Displays the entries of the window, inside the window show/hide animation. Parts of the content can have their
@@ -258,6 +265,7 @@ internal abstract class OverlayWindowHost(
 
         rootView = null
         composeView = null
+        onAfterWindowRemoved()
     }
 }
 
@@ -268,8 +276,8 @@ private const val HIDDEN_FLAGS: Int =
     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
 
 /** Same durations as the View based overlay menus. */
-private const val WINDOW_SHOW_DURATION_MS = 250
-private const val WINDOW_HIDE_DURATION_MS = 150
+internal const val WINDOW_SHOW_DURATION_MS = 250
+internal const val WINDOW_HIDE_DURATION_MS = 150
 
 /** The type of window used for the overlays. */
 internal const val OVERLAY_WINDOW_TYPE: Int = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
