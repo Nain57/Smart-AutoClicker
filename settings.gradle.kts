@@ -1,6 +1,5 @@
 @file:Suppress("UnstableApiUsage")
 
-
 pluginManagement {
     includeBuild("build-logic")
     repositories {
@@ -48,6 +47,7 @@ include(":core:common:bitmaps")
 include(":core:common:display")
 include(":core:common:navigation")
 include(":core:common:overlays")
+include(":core:common:overlays-compose")
 include(":core:common:permissions")
 include(":core:common:quality")
 include(":core:common:revenue")

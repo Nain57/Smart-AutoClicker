@@ -24,6 +24,7 @@ import android.view.KeyEvent
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.SmartMainMenuPrototype
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
@@ -36,7 +37,6 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenu
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenu
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
@@ -57,6 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class LocalService(
     private val context: Context,
     private val overlayManager: OverlayManager,
+    private val smartMainMenuPrototype: SmartMainMenuPrototype,
     private val appComponentsProvider: AppComponentsProvider,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
@@ -162,17 +163,13 @@ class LocalService(
         )
 
         startJob = serviceScope.launch {
-            val mainMenu = MainMenu { stopScenario() }
-
             smartProcessingRepository.apply {
                 setScenarioId(scenario.id, markAsUsed = true)
-                setProjectionErrorHandler { mainMenu.onMediaProjectionLost() }
+                setProjectionErrorHandler { }
             }
 
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = mainMenu,
-            )
+            // TODO: Compose overlays prototype, replacing the View based MainMenu
+            smartMainMenuPrototype.start(context) { stopScenario() }
 
             smartProcessingRepository.startScreenRecord(
                 resultCode = resultCode,
@@ -191,6 +188,7 @@ class LocalService(
 
             dumbEngine.release()
             overlayManager.closeAll(context)
+            smartMainMenuPrototype.stop()
             smartProcessingRepository.stopScreenRecord()
 
             onStop()
@@ -204,7 +202,7 @@ class LocalService(
 
     internal fun onKeyEvent(event: KeyEvent?): Boolean {
         event ?: return false
-        return overlayManager.propagateKeyEvent(event)
+        return smartMainMenuPrototype.onKeyEvent(event) || overlayManager.propagateKeyEvent(event)
     }
 
     private fun play() {
@@ -256,10 +254,12 @@ class LocalService(
 
     private fun hideMenu() {
         overlayManager.hideAll()
+        smartMainMenuPrototype.setHidden(true)
     }
 
     private fun showMenu() {
         overlayManager.restoreVisibility()
+        smartMainMenuPrototype.setHidden(false)
     }
 }
 

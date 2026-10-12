@@ -21,6 +21,7 @@ plugins {
     alias(libs.plugins.googleDaggerHiltAndroid) apply false
     alias(libs.plugins.googleKsp) apply false
     alias(libs.plugins.googleProtobufGradle) apply false
+    alias(libs.plugins.jetbrainsKotlinCompose) apply false
     alias(libs.plugins.jetbrainsKotlinSerialization) apply false
     alias(libs.plugins.androidxNavigationSafeArgs) apply false
     alias(libs.plugins.androidxRoom) apply false
