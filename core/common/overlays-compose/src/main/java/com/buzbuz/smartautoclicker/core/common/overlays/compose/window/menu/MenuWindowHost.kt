@@ -17,7 +17,9 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -34,6 +36,10 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+
+import kotlin.math.max
 
 /** Gives the menus control over the window they are displayed in. */
 interface OverlayMenuWindow {
@@ -61,6 +67,9 @@ val LocalOverlayMenuWindow = staticCompositionLocalOf<OverlayMenuWindow> {
  *
  * As for the View based menus, the transparent area of the window intercepts the touches during a resize animation.
  *
+ * The window is kept inside the display, and its position is saved per orientation in the same preferences as the
+ * View based menus.
+ *
  * A [ScreenOverlayWindow] is added just before this window, so it is always below it. The menus display content in
  * it with [ScreenOverlay].
  */
@@ -68,6 +77,8 @@ internal class MenuWindowHost(
     context: Context,
     backStack: OverlayBackStack,
     content: OverlayContentProvider,
+    private val displayConfigManager: DisplayConfigManager,
+    private val positionDataSource: OverlayMenuPositionDataSource,
 ) : OverlayWindowHost(context, backStack, content, onBackFallback = {}), OverlayMenuWindow {
 
     override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
@@ -97,20 +108,78 @@ internal class MenuWindowHost(
     private var windowSize: IntSize = IntSize.Zero
     private var isWindowResizePosted: Boolean = false
 
-    // TODO: clamp to the display bounds and persist with OverlayMenuPositionDataSource
+    private val orientationListener: (Context) -> Unit = { onOrientationChanged() }
+    /** The orientation the current position belongs to, it is saved for it. */
+    private var positionOrientation: Int = Configuration.ORIENTATION_UNDEFINED
+    /** False until a position is applied: without a saved one, the default one requires the size of the content. */
+    private var isPositionSet: Boolean = false
+
     override fun moveBy(dx: Int, dy: Int) {
-        updateLayoutParams {
-            x += dx
-            y += dy
-        }
+        if (positionDataSource.isPositionLocked()) return
+        setPosition(layoutParams.x + dx, layoutParams.y + dy)
     }
 
     override fun onBeforeWindowAdded() {
+        displayConfigManager.addOrientationListener(orientationListener)
+        loadPosition()
         screenOverlayWindow.attach()
     }
 
     override fun onAfterWindowRemoved() {
+        displayConfigManager.removeOrientationListener(orientationListener)
+        savePosition()
         screenOverlayWindow.detach()
+    }
+
+    override fun onWindowShownChanged(shown: Boolean) {
+        if (!shown) savePosition()
+    }
+
+    private fun onOrientationChanged() {
+        savePosition()
+        loadPosition()
+    }
+
+    /** Positions are shared with the View based menus, saved per orientation. */
+    private fun loadPosition() {
+        positionOrientation = displayConfigManager.displayConfig.orientation
+
+        val savedPosition = positionDataSource.loadMenuPosition(positionOrientation)
+        if (savedPosition != null && (savedPosition.x != 0 || savedPosition.y != 0)) {
+            setPosition(savedPosition.x, savedPosition.y)
+        } else {
+            isPositionSet = false
+            if (windowSize != IntSize.Zero) setDefaultPosition()
+        }
+    }
+
+    private fun savePosition() {
+        if (!isPositionSet) return
+        positionDataSource.saveMenuPosition(Point(layoutParams.x, layoutParams.y), positionOrientation)
+    }
+
+    /** Same as the View based menus: horizontally centered, right above the vertical center. */
+    private fun setDefaultPosition() {
+        val displaySize = displayConfigManager.displayConfig.sizePx
+        setPosition(
+            x = (displaySize.x - windowSize.width) / 2,
+            y = displaySize.y / 2 - windowSize.height,
+        )
+    }
+
+    /** The window is kept inside the display. */
+    private fun setPosition(x: Int, y: Int) {
+        isPositionSet = true
+
+        val displaySize = displayConfigManager.displayConfig.sizePx
+        val newX = x.coerceIn(0, max(0, displaySize.x - windowSize.width))
+        val newY = y.coerceIn(0, max(0, displaySize.y - windowSize.height))
+        if (newX == layoutParams.x && newY == layoutParams.y) return
+
+        updateLayoutParams {
+            this.x = newX
+            this.y = newY
+        }
     }
 
     @Composable
@@ -158,5 +227,9 @@ internal class MenuWindowHost(
             width = newWindowSize.width
             height = newWindowSize.height
         }
+
+        // A bigger window can go out of the display
+        if (isPositionSet) setPosition(layoutParams.x, layoutParams.y)
+        else setDefaultPosition()
     }
 }

@@ -33,6 +33,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.Menu
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,8 @@ import javax.inject.Singleton
 @Singleton
 class OverlayWindowsController @Inject constructor(
     private val backStack: OverlayBackStack,
+    private val displayConfigManager: DisplayConfigManager,
+    private val menuPositionDataSource: OverlayMenuPositionDataSource,
 ) {
 
     /** Hides all windows without touching the back stack. For the keyguard, a running scenario... */
@@ -174,7 +178,13 @@ class OverlayWindowsController @Inject constructor(
     }
 
     private fun createMenuHost(): MenuWindowHost =
-        MenuWindowHost(requireNotNull(context), backStack, requireNotNull(content))
+        MenuWindowHost(
+            context = requireNotNull(context),
+            backStack = backStack,
+            content = requireNotNull(content),
+            displayConfigManager = displayConfigManager,
+            positionDataSource = menuPositionDataSource,
+        )
 
     private fun createDialogHost(): DialogWindowHost =
         DialogWindowHost(requireNotNull(context), backStack, requireNotNull(content), ::onBackFallback)

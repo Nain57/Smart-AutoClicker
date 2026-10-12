@@ -237,6 +237,9 @@ internal abstract class OverlayWindowHost(
     /** Called once the window is removed, after its composition is disposed. */
     protected open fun onAfterWindowRemoved(): Unit = Unit
 
+    /** Called once the window is shown, or hidden at the end of its exit animation. */
+    protected open fun onWindowShownChanged(shown: Boolean): Unit = Unit
+
     /**
      * Displays the entries of the window, inside the window show/hide animation. Parts of the content can have their
      * own show/hide animation with [AnimatedVisibilityScope.animateEnterExit], the window waits for them to complete.
@@ -309,6 +312,7 @@ internal abstract class OverlayWindowHost(
         applyWindowVisibility(root, shown)
         windowManager.updateViewLayout(root, layoutParams)
         lifecycleRegistry.currentState = if (shown) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
+        onWindowShownChanged(shown)
     }
 
     /** A hidden window is kept attached to keep its saved states, so it must stop intercepting touches and focus. */
