@@ -33,6 +33,8 @@ class OverlayBackStackTests {
     private data object PositionSelector : MenuDestination
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
+    private data object Tutorial : FullscreenDestination
+    private data object OtherTutorial : FullscreenDestination
 
     class TestViewModel : ViewModel() {
         var isCleared: Boolean = false
@@ -238,6 +240,114 @@ class OverlayBackStackTests {
         menuEntry.setLifecycleState(Lifecycle.State.RESUMED)
 
         assertEquals(Lifecycle.State.DESTROYED, menuEntry.lifecycle.currentState)
+    }
+
+    @Test
+    fun `fullscreen entry is held next to the back stack`() {
+        backStack.push(MainMenu)
+
+        backStack.setFullscreen(Tutorial)
+
+        assertEquals(Tutorial, backStack.fullscreen.value?.destination)
+        assertEquals(listOf(MainMenu), destinations())
+    }
+
+    @Test
+    fun `fullscreen entry is kept while navigating in the back stack`() {
+        backStack.push(MainMenu)
+        backStack.setFullscreen(Tutorial)
+        val tutorialEntry = backStack.fullscreen.value
+
+        backStack.push(EventDialog)
+        backStack.pop()
+
+        assertEquals(tutorialEntry, backStack.fullscreen.value)
+    }
+
+    @Test
+    fun `setting the same fullscreen destination keeps its entry`() {
+        backStack.setFullscreen(Tutorial)
+        val tutorialEntry = backStack.fullscreen.value!!
+        val tutorialViewModel = tutorialEntry.testViewModel()
+
+        backStack.setFullscreen(Tutorial)
+
+        assertEquals(tutorialEntry, backStack.fullscreen.value)
+        assertFalse(tutorialViewModel.isCleared)
+    }
+
+    @Test
+    fun `setting another fullscreen destination replaces and clears the entry`() {
+        backStack.setFullscreen(Tutorial)
+        val tutorialViewModel = backStack.fullscreen.value!!.testViewModel()
+
+        backStack.setFullscreen(OtherTutorial)
+
+        assertEquals(OtherTutorial, backStack.fullscreen.value?.destination)
+        assertTrue(tutorialViewModel.isCleared)
+    }
+
+    @Test
+    fun `fullscreen entry ids are unique with the back stack ones`() {
+        backStack.push(MainMenu)
+        backStack.setFullscreen(Tutorial)
+        backStack.push(EventDialog)
+
+        assertEquals(1L, backStack.fullscreen.value?.id)
+        assertEquals(listOf(0L, 2L), backStack.entries.value.map(OverlayEntry::id))
+    }
+
+    @Test
+    fun `removed fullscreen entry is cleared only once no longer composed`() {
+        backStack.setFullscreen(Tutorial)
+        val tutorialEntry = backStack.fullscreen.value!!
+        val tutorialViewModel = tutorialEntry.testViewModel()
+        backStack.onEntryComposed(tutorialEntry)
+
+        backStack.removeFullscreen()
+        assertNull(backStack.fullscreen.value)
+        assertFalse(tutorialViewModel.isCleared)
+
+        backStack.onEntryDisposed(tutorialEntry)
+        assertTrue(tutorialViewModel.isCleared)
+    }
+
+    @Test
+    fun `fullscreen entry disposed while still set goes back to created`() {
+        backStack.setFullscreen(Tutorial)
+        val tutorialEntry = backStack.fullscreen.value!!
+        val tutorialViewModel = tutorialEntry.testViewModel()
+        backStack.onEntryComposed(tutorialEntry)
+        tutorialEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        // Hidden window, for the keyguard...
+        backStack.onEntryDisposed(tutorialEntry)
+
+        assertEquals(Lifecycle.State.CREATED, tutorialEntry.lifecycle.currentState)
+        assertFalse(tutorialViewModel.isCleared)
+    }
+
+    @Test
+    fun `clear removes and clears the fullscreen entry`() {
+        backStack.push(MainMenu)
+        backStack.setFullscreen(Tutorial)
+        val tutorialViewModel = backStack.fullscreen.value!!.testViewModel()
+
+        backStack.clear()
+
+        assertNull(backStack.fullscreen.value)
+        assertTrue(tutorialViewModel.isCleared)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `fullscreen destination can't be pushed`() {
+        backStack.push(Tutorial)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `fullscreen destination can't replace the top`() {
+        backStack.push(MainMenu)
+        backStack.replaceTop(Tutorial)
     }
 
     @Test

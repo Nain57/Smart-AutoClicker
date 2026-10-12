@@ -20,6 +20,9 @@ import android.content.Context
 import android.view.KeyEvent
 
 import androidx.annotation.MainThread
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Rect
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
@@ -42,12 +45,24 @@ class SmartMainMenuPrototype @Inject constructor(
 
     private var onStopClicked: (() -> Unit)? = null
 
+    /** Reported by the main menu, displayed in another window by the fullscreen prototype. */
+    private val briefButtonBounds: MutableState<Rect?> = mutableStateOf(null)
+
     private val content: OverlayContentProvider = { destination: OverlayDestination ->
         when (destination) {
             SmartMainMenuDestination -> SmartMainMenu(
                 onStopClicked = { onStopClicked?.invoke() },
                 onConfigClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
                 onBriefClicked = { backStack.push(PrototypeBriefMenuDestination) },
+                onTutorialClicked = { backStack.setFullscreen(PrototypeFullscreenDestination) },
+                onBriefButtonPositioned = { bounds -> briefButtonBounds.value = bounds },
+            )
+
+            PrototypeFullscreenDestination -> PrototypeFullscreen(
+                briefButtonBounds = briefButtonBounds.value,
+                onBriefButtonPressed = { backStack.removeFullscreen() },
+                onCloseClicked = { backStack.removeFullscreen() },
+                onOpenDialogBelowClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
             )
 
             PrototypeBriefMenuDestination -> PrototypeBriefMenu(

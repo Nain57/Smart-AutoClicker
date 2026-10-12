@@ -41,8 +41,8 @@ typealias OverlayContentProvider = @Composable (OverlayDestination) -> Unit
  * Reports the composition to the [backStack], so a popped entry keeps its ViewModels until it leaves the composition,
  * at the end of its exit animation.
  *
- * While composed, the entry lifecycle follows the one of its window, capped to STARTED if it is not the top of the
- * back stack. It is lowered to CREATED by the back stack once no longer composed.
+ * While composed, the entry lifecycle follows the one of its window, capped to STARTED if it is neither the top of the
+ * back stack nor the fullscreen entry. It is lowered to CREATED by the back stack once no longer composed.
  */
 @Composable
 internal fun OverlayEntryContent(
@@ -52,7 +52,10 @@ internal fun OverlayEntryContent(
 ) {
     val windowState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val backStackEntries by backStack.entries.collectAsState()
-    val maxState = if (backStackEntries.lastOrNull() == entry) Lifecycle.State.RESUMED else Lifecycle.State.STARTED
+    val fullscreenEntry by backStack.fullscreen.collectAsState()
+    val maxState =
+        if (backStackEntries.lastOrNull() == entry || fullscreenEntry == entry) Lifecycle.State.RESUMED
+        else Lifecycle.State.STARTED
 
     DisposableEffect(entry) {
         backStack.onEntryComposed(entry)

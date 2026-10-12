@@ -14,12 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
+package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu
 
 import android.content.Context
 import android.graphics.PixelFormat
-import android.os.Build
-import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -33,6 +32,11 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.setLayoutInScreenOrigin
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.isUnder
 
 /**
  * Fullscreen window displayed below the menu window, for the menus covering the screen (item briefs, position
@@ -52,7 +56,7 @@ internal class ScreenOverlayWindow(
     private val context: Context,
     private val lifecycleOwner: LifecycleOwner,
     private val savedStateRegistryOwner: SavedStateRegistryOwner,
-) {
+) : OverlayTouchTarget {
 
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
 
@@ -63,13 +67,7 @@ internal class ScreenOverlayWindow(
         SCREEN_OVERLAY_HIDDEN_FLAGS,
         PixelFormat.TRANSLUCENT,
     ).apply {
-        gravity = Gravity.TOP or Gravity.START
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            fitInsetsTypes = 0
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-        }
+        setLayoutInScreenOrigin()
     }
 
     private var rootView: FrameLayout? = null
@@ -123,6 +121,13 @@ internal class ScreenOverlayWindow(
         layer.composeView.disposeComposition()
         rootView?.removeView(layer.composeView)
         updateWindowVisibility()
+    }
+
+    override fun isUnder(x: Int, y: Int): Boolean =
+        rootView?.let { it.visibility == View.VISIBLE && it.isUnder(x, y) } == true
+
+    override fun dispatchScreenTouchEvent(screenEvent: MotionEvent) {
+        rootView?.dispatchScreenTouchEvent(screenEvent)
     }
 
     /** Touches go through the window while it displays nothing. */

@@ -1,0 +1,100 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring
+
+import android.graphics.Rect
+import android.os.Build
+
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+
+import io.mockk.mockk
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.Q])
+class MonitoredViewsManagerImplTest {
+
+    private val type = MonitoredViewType.CLICK_DIALOG_BUTTON_SAVE
+    private lateinit var manager: MonitoredViewsManagerImpl
+
+    @Before
+    fun setUp() {
+        manager = MonitoredViewsManagerImpl(UnconfinedTestDispatcher(), mockk<DisplayConfigManager>(relaxed = true))
+    }
+
+    @Test
+    fun `position is not monitored while no tutorial is running`() {
+        assertFalse(manager.attach(type, Rect(10, 20, 30, 40)))
+        assertNull(manager.getViewPosition(type))
+    }
+
+    @Test
+    fun `position updates are published`() {
+        manager.setViewMonitoringState(true)
+
+        assertTrue(manager.attach(type, Rect(10, 20, 30, 40)))
+        assertTrue(manager.attach(type, Rect(50, 60, 70, 80)))
+
+        assertEquals(Rect(50, 60, 70, 80), manager.getViewPosition(type)?.value)
+    }
+
+    @Test
+    fun `position flow is kept, the expected views are collected before being attached`() {
+        manager.setViewMonitoringState(true)
+        manager.setExpectedViews(setOf(type))
+        val position = manager.getViewPosition(type)
+
+        manager.attach(type, Rect(10, 20, 30, 40))
+
+        assertEquals(Rect(10, 20, 30, 40), position?.value)
+    }
+
+    @Test
+    fun `detach resets the position`() {
+        manager.setViewMonitoringState(true)
+        manager.attach(type, Rect(10, 20, 30, 40))
+
+        manager.detach(type)
+
+        assertEquals(Rect(), manager.getViewPosition(type)?.value)
+    }
+
+    @Test
+    fun `position element can't be clicked, but the click is notified`() {
+        manager.setViewMonitoringState(true)
+        manager.attach(type, Rect(10, 20, 30, 40))
+        var isClickNotified = false
+        manager.monitorNextClick(type) { isClickNotified = true }
+
+        assertFalse(manager.performClick(type))
+        assertTrue(isClickNotified)
+    }
+}

@@ -32,6 +32,8 @@ import javax.inject.Singleton
  * Menus and dialogs are interleaved in it (menu -> dialog -> dialog -> menu -> ...): which window displays what is
  * derived from it by [toWindowsState]. Changing it is synchronous and has no window side effects.
  *
+ * The [fullscreen] entry is held next to it: displayed over all its entries, it is not part of their navigation.
+ *
  * A removed entry is cleared (its ViewModels and lifecycle are destroyed) once it is no longer composed: a popped
  * entry is still composed during its exit animation, and must keep its ViewModels until then.
  */
@@ -46,11 +48,16 @@ class OverlayBackStack @Inject constructor() {
     val top: OverlayEntry?
         get() = _entries.value.lastOrNull()
 
+    private val _fullscreen: MutableStateFlow<OverlayEntry?> = MutableStateFlow(null)
+    /** Displayed over all the [entries], see [FullscreenDestination]. */
+    val fullscreen: StateFlow<OverlayEntry?> = _fullscreen.asStateFlow()
+
     /** Number of compositions displaying each entry. Can be more than one during an interrupted animation. */
     private val compositionCounts: MutableMap<OverlayEntry, Int> = mutableMapOf()
 
     @MainThread
     fun push(destination: OverlayDestination) {
+        requireNotFullscreen(destination)
         setEntries(_entries.value + newEntry(destination))
     }
 
@@ -82,12 +89,27 @@ class OverlayBackStack @Inject constructor() {
     /** Replace the top entry with [destination], or push it if the stack is empty. */
     @MainThread
     fun replaceTop(destination: OverlayDestination) {
+        requireNotFullscreen(destination)
         setEntries(_entries.value.dropLast(1) + newEntry(destination))
     }
 
+    /** Removes all entries, including the fullscreen one. */
     @MainThread
     fun clear() {
         setEntries(emptyList())
+        removeFullscreen()
+    }
+
+    /** Display [destination] over the back stack, replacing the current fullscreen entry unless it is the same. */
+    @MainThread
+    fun setFullscreen(destination: FullscreenDestination) {
+        if (_fullscreen.value?.destination == destination) return
+        setFullscreenEntry(newEntry(destination))
+    }
+
+    @MainThread
+    fun removeFullscreen() {
+        setFullscreenEntry(null)
     }
 
     @MainThread
@@ -104,7 +126,7 @@ class OverlayBackStack @Inject constructor() {
         }
 
         compositionCounts.remove(entry)
-        if (entry in _entries.value) entry.setLifecycleState(Lifecycle.State.CREATED)
+        if (entry in _entries.value || entry == _fullscreen.value) entry.setLifecycleState(Lifecycle.State.CREATED)
         else entry.clear()
     }
 
@@ -115,8 +137,21 @@ class OverlayBackStack @Inject constructor() {
         val removedEntries = _entries.value - newEntries.toSet()
         _entries.value = newEntries
 
-        removedEntries.asReversed()
-            .filterNot(compositionCounts::containsKey)
-            .forEach(OverlayEntry::clear)
+        removedEntries.asReversed().forEach(::clearIfNotComposed)
+    }
+
+    private fun setFullscreenEntry(newEntry: OverlayEntry?) {
+        val removedEntry = _fullscreen.value
+        _fullscreen.value = newEntry
+
+        removedEntry?.let(::clearIfNotComposed)
+    }
+
+    private fun clearIfNotComposed(entry: OverlayEntry) {
+        if (entry !in compositionCounts) entry.clear()
+    }
+
+    private fun requireNotFullscreen(destination: OverlayDestination) {
+        require(destination !is FullscreenDestination) { "$destination can't be pushed, use setFullscreen" }
     }
 }

@@ -29,4 +29,7 @@
     <string name="content_desc_delete_item">Delete the item</string>
     <string name="brief_no_items">No items, add one with the menu</string>
     <string name="brief_record_instructions">Draw a gesture on the screen</string>
+
+    <!-- Prototype only: fullscreen overlay. -->
+    <string name="content_desc_open_tutorial">Open the fullscreen overlay</string>
 </resources>

@@ -27,9 +27,11 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayWindowsState
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.toWindowsState
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.KeyPressDispatcher
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.DialogWindowHost
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.MenuWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.dialog.DialogWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.SplashWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.MenuWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +52,8 @@ import javax.inject.Singleton
  * Windows are created when the back stack first contains an entry for them, hidden while an entry of the other
  * window is on top, and removed once the back stack contains no more entries for them. Showing, hiding and removing
  * are animated by the windows themselves.
+ *
+ * The fullscreen window exists while the back stack has a fullscreen entry, and is kept over the other windows.
  */
 @Singleton
 class OverlayWindowsController @Inject constructor(
@@ -59,38 +63,43 @@ class OverlayWindowsController @Inject constructor(
     /** Hides all windows without touching the back stack. For the keyguard, a running scenario... */
     private val isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    private var scope: CoroutineScope? = null
+    private var mainScope: CoroutineScope? = null
     private var context: Context? = null
     private var content: OverlayContentProvider? = null
 
     private var menuHost: MenuWindowHost? = null
     private var dialogHost: DialogWindowHost? = null
+    private var fullscreenHost: SplashWindowHost? = null
 
     private val keyPressDispatcher: KeyPressDispatcher = KeyPressDispatcher(::dispatchKeyPress)
 
     /** @param context must serve the WindowManager of the accessibility service. */
     @MainThread
     fun start(context: Context, content: OverlayContentProvider) {
-        if (scope != null) return
+        if (mainScope != null) return
 
         this.context = context
         this.content = content
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
-            combine(backStack.entries, isSuspended) { entries, suspended -> entries.toWindowsState() to suspended }
-                .onEach { (state, suspended) -> applyWindowsState(state, suspended) }
+        mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
+            combine(backStack.entries, backStack.fullscreen, isSuspended, ::Triple)
+                .onEach { (entries, fullscreen, suspended) ->
+                    applyWindowsState(entries.toWindowsState(), fullscreen, suspended)
+                }
                 .launchIn(mainScope)
         }
     }
 
     @MainThread
     fun stop() {
-        scope?.cancel()
-        scope = null
+        mainScope?.cancel()
+        mainScope = null
 
         menuHost?.destroy(animate = false)
         menuHost = null
         dialogHost?.destroy(animate = false)
         dialogHost = null
+        fullscreenHost?.destroy(animate = false)
+        fullscreenHost = null
         keyPressDispatcher.clear()
 
         context = null
@@ -105,8 +114,8 @@ class OverlayWindowsController @Inject constructor(
     /**
      * Key events filtered by the accessibility service, the overlay windows never receive them.
      *
-     * Given first to the OverlayKeyEventHandlers of the top entry, if it is displayed. Then, back is consumed while a
-     * dialog is shown: with the menu, it goes to the visible application below.
+     * Given first to the OverlayKeyEventHandlers of the fullscreen entry, then of the top entry, if they are displayed.
+     * Then, back is consumed while a dialog is shown: with the menu, it goes to the visible application below.
      *
      * @return true if the event was consumed.
      */
@@ -115,9 +124,9 @@ class OverlayWindowsController @Inject constructor(
         keyPressDispatcher.dispatch(event)
 
     private fun dispatchKeyPress(down: KeyEvent): ((KeyEvent) -> Unit)? {
-        backStack.entries.value.lastOrNull()
-            ?.takeIf { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
-            ?.keyEventHandlers?.dispatchKeyPress(down)
+        listOfNotNull(backStack.fullscreen.value, backStack.top)
+            .filter { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
+            .firstNotNullOfOrNull { it.keyEventHandlers.dispatchKeyPress(down) }
             ?.let { return it }
 
         if (down.keyCode == KeyEvent.KEYCODE_BACK && dialogHost?.isShown == true) return ::onDialogBackKeyEvent
@@ -128,7 +137,8 @@ class OverlayWindowsController @Inject constructor(
         if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) dialogHost?.onBackPressed()
     }
 
-    private fun applyWindowsState(state: OverlayWindowsState, suspended: Boolean) {
+    private fun applyWindowsState(state: OverlayWindowsState, fullscreen: OverlayEntry?, suspended: Boolean) {
+        val previousHosts = listOf(menuHost, dialogHost)
         menuHost = menuHost.update(
             entries = listOfNotNull(state.menu),
             shown = state.isMenuShown && !suspended,
@@ -139,6 +149,15 @@ class OverlayWindowsController @Inject constructor(
             shown = state.isDialogShown && !suspended,
             factory = ::createDialogHost,
         )
+        val isWindowAdded = listOf(menuHost, dialogHost).any { it != null && it !in previousHosts }
+
+        val previousFullscreenHost = fullscreenHost
+        fullscreenHost = fullscreenHost.update(
+            entries = listOfNotNull(fullscreen),
+            shown = !suspended,
+            factory = ::createFullscreenHost,
+        )
+        if (isWindowAdded && fullscreenHost === previousFullscreenHost) fullscreenHost?.bringToFront()
     }
 
     /** A destroyed host keeps itself alive until the end of its exit animation, a new one can be created meanwhile. */
@@ -159,6 +178,13 @@ class OverlayWindowsController @Inject constructor(
 
     private fun createDialogHost(): DialogWindowHost =
         DialogWindowHost(requireNotNull(context), backStack, requireNotNull(content), ::onBackFallback)
+
+    private fun createFullscreenHost(): SplashWindowHost =
+        SplashWindowHost(requireNotNull(context), backStack, requireNotNull(content), ::windowsBelowFullscreen)
+
+    /** The dialog and the menu windows are never shown together. */
+    private fun windowsBelowFullscreen(): List<OverlayTouchTarget> =
+        listOfNotNull(dialogHost, menuHost, menuHost?.screenOverlayWindow)
 
     private fun onBackFallback() {
         if (backStack.entries.value.size < 2) return

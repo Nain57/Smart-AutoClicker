@@ -31,7 +31,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.Overlay
  * longer composed (or composed in a hidden window), but keeps its ViewModels until it is popped.
  *
  * Its lifecycle is, whatever the window it is displayed in:
- * - RESUMED while it is the top of the back stack and its window is shown.
+ * - RESUMED while it is the top of the back stack, or the fullscreen entry, and its window is shown. The top of the
+ *   back stack stays RESUMED below the fullscreen entry.
  * - STARTED while it is displayed, but not the top of the back stack (below a dialog displayed over it, or during its
  *   exit animation).
  * - CREATED while it is not displayed.

@@ -68,6 +68,13 @@ internal class MonitoredViewsManagerImpl @Inject constructor(
         monitoredViews[type]?.attachView(monitoredView, positioningType)
     }
 
+    override fun attach(type: MonitoredViewType, screenPosition: Rect): Boolean {
+        if (!isViewMonitoringEnabled.value) return false
+
+        monitoredViews.getOrPut(type) { ViewMonitor(displayConfigManager) }.attachPosition(screenPosition)
+        return true
+    }
+
     override fun detach(type: MonitoredViewType) {
         monitoredViews[type]?.detachView()
     }

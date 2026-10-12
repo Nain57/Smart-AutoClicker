@@ -31,6 +31,16 @@ interface MonitoredViewsManager {
         positioningType: ViewPositioningType = ViewPositioningType.SCREEN,
     )
 
+    /**
+     * Attach or update an element that is not a View, a composable: see Modifier.tutorialMonitored. It can't be clicked
+     * with [performClick], the tutorial overlay forwards the touches to it, and then calls [notifyClick].
+     *
+     * @param screenPosition the position of the element on the screen, cutout included: the coordinates of the Compose
+     * fullscreen overlay. Not the ones of [ViewPositioningType.SCREEN], made for the View based fullscreen overlay.
+     * @return true if the element is monitored, false if no tutorial is running.
+     */
+    fun attach(type: MonitoredViewType, screenPosition: Rect): Boolean
+
     fun detach(type: MonitoredViewType)
 
     fun notifyClick(type: MonitoredViewType)

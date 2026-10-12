@@ -49,18 +49,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.LocalOverlayMenuWindow
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 /** Prototype of the smart scenario main menu, to evaluate the Compose overlays. */
@@ -72,6 +77,8 @@ fun SmartMainMenu(
     onStopClicked: () -> Unit = {},
     onConfigClicked: () -> Unit = {},
     onBriefClicked: () -> Unit = {},
+    onTutorialClicked: () -> Unit = {},
+    onBriefButtonPositioned: (screenBounds: Rect) -> Unit = {},
 ) {
     var isPlaying by rememberSaveable { mutableStateOf(false) }
 
@@ -87,6 +94,8 @@ fun SmartMainMenu(
             onStopClicked = onStopClicked,
             onConfigClicked = onConfigClicked,
             onBriefClicked = onBriefClicked,
+            onTutorialClicked = onTutorialClicked,
+            onBriefButtonPositioned = onBriefButtonPositioned,
         )
 
         // Changed in the same transition than the buttons: the window is resized only once for both
@@ -108,6 +117,8 @@ private fun MenuButtons(
     onStopClicked: () -> Unit,
     onConfigClicked: () -> Unit,
     onBriefClicked: () -> Unit,
+    onTutorialClicked: () -> Unit,
+    onBriefButtonPositioned: (screenBounds: Rect) -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -141,7 +152,14 @@ private fun MenuButtons(
                 MenuButton(
                     iconRes = UiR.drawable.ic_screen_event,
                     contentDescription = stringResource(R.string.content_desc_open_brief),
-                    modifier = Modifier.clickable(onClick = onBriefClicked),
+                    modifier = Modifier
+                        .clickable(onClick = onBriefClicked)
+                        .onGloballyPositioned { onBriefButtonPositioned(it.screenBounds()) },
+                )
+                MenuButton(
+                    iconRes = UiR.drawable.ic_tutorials,
+                    contentDescription = stringResource(R.string.content_desc_open_tutorial),
+                    modifier = Modifier.clickable(onClick = onTutorialClicked),
                 )
             }
         }
@@ -216,3 +234,6 @@ internal val MENU_BUTTON_SIZE = 48.dp
 
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300
+
+private fun LayoutCoordinates.screenBounds(): Rect =
+    Rect(positionOnScreen(), size.toSize())

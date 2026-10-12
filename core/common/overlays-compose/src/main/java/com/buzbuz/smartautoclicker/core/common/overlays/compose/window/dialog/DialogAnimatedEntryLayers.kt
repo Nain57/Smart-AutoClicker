@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
+package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.dialog
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.isExited
 
 /**
  * Displays [entries] on top of each other, each one with its own show/hide animation, defined by [layer] with
@@ -42,7 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
  *              was added, and keeps that value until it is removed.
  */
 @Composable
-internal fun AnimatedEntryLayers(
+internal fun DialogAnimatedEntryLayers(
     entries: List<OverlayEntry>,
     visible: Boolean,
     modifier: Modifier = Modifier,

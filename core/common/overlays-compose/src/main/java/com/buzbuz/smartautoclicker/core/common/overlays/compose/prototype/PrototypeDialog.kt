@@ -109,7 +109,7 @@ fun PrototypeDialog(
 }
 
 @Composable
-private fun PrototypeLink(text: String, onClick: () -> Unit) {
+internal fun PrototypeLink(text: String, onClick: () -> Unit) {
     BasicText(
         text = text,
         style = TextStyle(color = PROTOTYPE_ACCENT_COLOR, fontSize = 16.sp, fontWeight = FontWeight.Medium),
@@ -122,7 +122,7 @@ private fun PrototypeLink(text: String, onClick: () -> Unit) {
 private val CONTENT_MAX_HEIGHT = 320.dp
 private val CONTENT_MIN_HEIGHT = 160.dp
 private val CONTENT_HEIGHT_STEP = 40.dp
-private val PROTOTYPE_ACCENT_COLOR = Color(0xFF448AFF)
+internal val PROTOTYPE_ACCENT_COLOR = Color(0xFF448AFF)
 
 private fun contentHeight(depth: Int): Dp =
     (CONTENT_MAX_HEIGHT - CONTENT_HEIGHT_STEP * (depth - 1)).coerceAtLeast(CONTENT_MIN_HEIGHT)

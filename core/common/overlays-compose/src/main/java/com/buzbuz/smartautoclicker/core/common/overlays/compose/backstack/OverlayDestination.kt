@@ -37,3 +37,12 @@ interface DialogDestination : OverlayDestination {
     val isDisplayedOverPrevious: Boolean
         get() = false
 }
+
+/**
+ * Displayed in the fullscreen window, over all the other windows, for the splash screens over the overlay UI
+ * (tutorials...).
+ *
+ * Not part of the back stack, it can't be pushed: set it with [OverlayBackStack.setFullscreen]. The back stack below
+ * it keeps working, and its top entry stays RESUMED.
+ */
+interface FullscreenDestination : OverlayDestination

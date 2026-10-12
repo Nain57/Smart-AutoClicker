@@ -82,6 +82,12 @@ internal class ViewMonitor(private val displayConfigManager: DisplayConfigManage
         scheduleSettledVisibilityCheck()
     }
 
+    /** Monitor an element that is not a View, a composable: set on each of its position changes. */
+    fun attachPosition(position: Rect) {
+        if (monitoredView != null) detachView()
+        _position.value = position
+    }
+
     fun detachView() {
         monitoredView?.let { view ->
             view.viewTreeObserver.removeOnGlobalLayoutListener(onMonitoredViewLayoutChangedListener)

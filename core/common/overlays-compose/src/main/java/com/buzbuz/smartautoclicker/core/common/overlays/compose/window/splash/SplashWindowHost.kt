@@ -1,0 +1,82 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.view.WindowManager
+import android.widget.FrameLayout
+
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.runtime.Composable
+
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.setLayoutInScreenOrigin
+
+/**
+ * Fullscreen window displayed over all the other overlay windows, for the FullscreenDestination.
+ *
+ * Windows of the same type are stacked in their add order: OverlayWindowsController brings it back to the front when
+ * another window is added while it exists.
+ *
+ * It intercepts all the touches, the content can forward some of them to the windows below with
+ * [forwardTouchesToWindowsBelow]. As the menu window, it never takes the focus: the back gesture goes to the focused
+ * window below, and the back key, filtered by the accessibility service, is given to the windows below if its entry
+ * does not consume it.
+ *
+ * Positions in it are screen positions, cutout and system bars included.
+ *
+ * @param windowsBelow the windows the touches can be forwarded to, from the top-most to the bottom-most one.
+ */
+internal class SplashWindowHost(
+    context: Context,
+    backStack: OverlayBackStack,
+    content: OverlayContentProvider,
+    windowsBelow: () -> List<OverlayTouchTarget>,
+) : OverlayWindowHost(context, backStack, content, onBackFallback = {}) {
+
+    private val touchForwarder: TouchForwarder = TouchForwarder(windowsBelow)
+
+    override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        OVERLAY_WINDOW_TYPE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        setLayoutInScreenOrigin()
+    }
+
+    override fun createRootView(): FrameLayout =
+        TouchForwardingRootLayout(context, touchForwarder)
+
+    @Composable
+    override fun AnimatedVisibilityScope.WindowEntries(
+        entries: List<OverlayEntry>,
+        entryContent: @Composable (OverlayEntry) -> Unit,
+    ) {
+        SplashEntries(entries, touchForwarder, entryContent)
+    }
+}
+
+

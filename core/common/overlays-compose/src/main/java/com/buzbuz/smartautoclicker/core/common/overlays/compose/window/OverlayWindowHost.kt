@@ -17,6 +17,9 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
 
 import android.content.Context
+import android.os.Build
+import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -35,6 +38,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+import androidx.core.view.OneShotPreDrawListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -54,6 +61,9 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.isUnder
 
 import kotlinx.coroutines.flow.filter
 
@@ -79,7 +89,7 @@ internal abstract class OverlayWindowHost(
     private val backStack: OverlayBackStack,
     private val content: OverlayContentProvider,
     onBackFallback: () -> Unit,
-) : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner {
+) : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner, OverlayTouchTarget {
 
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController: SavedStateRegistryController = SavedStateRegistryController.create(this)
@@ -108,6 +118,7 @@ internal abstract class OverlayWindowHost(
     private val contentVisibility = MutableTransitionState(false)
     private var isWindowShown: Boolean = false
     private var isDestroyRequested: Boolean = false
+    private var pendingGlobalLayout: OneShotPreDrawListener? = null
 
     /** True if the window is, or is animating to, shown. */
     val isShown: Boolean
@@ -121,7 +132,12 @@ internal abstract class OverlayWindowHost(
         savedStateController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
 
-        val compose = ComposeView(context).apply { setContent { WindowContent() } }
+        val compose = ComposeView(context).apply {
+            // Kept while the window is re-added by bringToFront
+            setParentCompositionContext(createWindowRecomposer())
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@OverlayWindowHost))
+            setContent { WindowContent() }
+        }
         val root = createRootView().apply {
             addView(compose)
             setViewTreeLifecycleOwner(this@OverlayWindowHost)
@@ -167,11 +183,49 @@ internal abstract class OverlayWindowHost(
         if (!animate || !isWindowShown || contentVisibility.isExited()) removeWindow()
     }
 
-    /** Apply a change to the [layoutParams] of the window, if it is attached. */
+    /**
+     * Move the window over all the other overlay windows. Windows of the same type are stacked in their add order, so
+     * it is removed and added again: its composition is kept, but it can blink.
+     */
+    @MainThread
+    fun bringToFront() {
+        val root = rootView ?: return
+
+        cancelPendingGlobalLayout()
+        windowManager.removeViewImmediate(root)
+        windowManager.addView(root, layoutParams)
+    }
+
+    override fun isUnder(x: Int, y: Int): Boolean =
+        isWindowShown && rootView?.isUnder(x, y) == true
+
+    override fun dispatchScreenTouchEvent(screenEvent: MotionEvent) {
+        rootView?.dispatchScreenTouchEvent(screenEvent)
+    }
+
+    /**
+     * Apply a change to the [layoutParams] of the window, if it is attached.
+     *
+     * Moving a window doesn't lay out its content again: the onGloballyPositioned callbacks of the composition are not
+     * called. Notify a global layout once the window is moved, so they are called with the new screen positions.
+     */
     @MainThread
     protected fun updateLayoutParams(update: WindowManager.LayoutParams.() -> Unit) {
         layoutParams.update()
-        rootView?.let { windowManager.updateViewLayout(it, layoutParams) }
+
+        val root = rootView ?: return
+        windowManager.updateViewLayout(root, layoutParams)
+        if (pendingGlobalLayout != null) return
+        pendingGlobalLayout = OneShotPreDrawListener.add(root) {
+            pendingGlobalLayout = null
+            root.viewTreeObserver.dispatchOnGlobalLayout()
+        }
+    }
+
+    /** Removed without being called when the root view is detached. */
+    private fun cancelPendingGlobalLayout() {
+        pendingGlobalLayout?.removeListener()
+        pendingGlobalLayout = null
     }
 
     /** The root view of the window, containing the ComposeView. */
@@ -201,9 +255,10 @@ internal abstract class OverlayWindowHost(
         val stateHolder = rememberSaveableStateHolder()
         val savedEntryIds = remember { mutableSetOf<Long>() }
         val backStackEntries by backStack.entries.collectAsState()
+        val fullscreenEntry by backStack.fullscreen.collectAsState()
 
         SideEffect {
-            val aliveIds = backStackEntries.mapTo(mutableSetOf(), OverlayEntry::id)
+            val aliveIds = (backStackEntries + listOfNotNull(fullscreenEntry)).mapTo(mutableSetOf(), OverlayEntry::id)
             val removedIds = savedEntryIds.filterNot(aliveIds::contains)
             removedIds.forEach(stateHolder::removeState)
             savedEntryIds.removeAll(removedIds.toSet())
@@ -232,6 +287,13 @@ internal abstract class OverlayWindowHost(
         }
     }
 
+    /**
+     * The same recomposer as the default one of a window, but the default one is cancelled once the window root view
+     * is detached. Created for a view never attached instead: it is only cancelled once this host is destroyed.
+     */
+    private fun createWindowRecomposer(): Recomposer =
+        View(context).createLifecycleAwareWindowRecomposer(lifecycle = lifecycle)
+
     private fun onContentExited() {
         if (contentVisibility.targetState) return
 
@@ -259,6 +321,7 @@ internal abstract class OverlayWindowHost(
     private fun removeWindow() {
         val root = rootView ?: return
 
+        cancelPendingGlobalLayout()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         composeView?.disposeComposition()
         windowManager.removeViewImmediate(root)
@@ -281,3 +344,17 @@ internal const val WINDOW_HIDE_DURATION_MS = 150
 
 /** The type of window used for the overlays. */
 internal const val OVERLAY_WINDOW_TYPE: Int = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+
+/**
+ * Place the window at the origin of the display, cutout and system bars included: positions in it are screen positions.
+ * To be used with FLAG_LAYOUT_IN_SCREEN and FLAG_LAYOUT_NO_LIMITS.
+ */
+internal fun WindowManager.LayoutParams.setLayoutInScreenOrigin() {
+    gravity = Gravity.TOP or Gravity.START
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        fitInsetsTypes = 0
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+}

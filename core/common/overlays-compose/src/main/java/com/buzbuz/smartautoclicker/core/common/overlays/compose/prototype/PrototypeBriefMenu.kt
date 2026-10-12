@@ -102,8 +102,8 @@ import androidx.lifecycle.compose.currentStateAsState
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.LocalOverlayMenuWindow
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.ScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.ScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 import kotlinx.coroutines.delay

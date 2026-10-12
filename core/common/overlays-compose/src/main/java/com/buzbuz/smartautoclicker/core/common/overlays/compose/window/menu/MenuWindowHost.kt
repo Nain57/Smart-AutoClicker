@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
+package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu
 
 import android.content.Context
 import android.graphics.PixelFormat
@@ -23,26 +23,17 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntSize
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 
 /** Gives the menus control over the window they are displayed in. */
 interface OverlayMenuWindow {
@@ -92,7 +83,12 @@ internal class MenuWindowHost(
     }
 
     /** Paired with this window, for the menus covering the screen. */
-    private val screenOverlayWindow: ScreenOverlayWindow = ScreenOverlayWindow(context, this, this)
+    val screenOverlayWindow: ScreenOverlayWindow =
+        ScreenOverlayWindow(
+            context,
+            this,
+            this
+        )
 
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
 
@@ -122,53 +118,13 @@ internal class MenuWindowHost(
         entries: List<OverlayEntry>,
         entryContent: @Composable (OverlayEntry) -> Unit,
     ) {
-        val windowAnimation = remember(transition) {
-            MenuVisibilityAnimation(
-                transition = transition,
-                enterSpec = tween(WINDOW_SHOW_DURATION_MS),
-                exitSpec = tween(WINDOW_HIDE_DURATION_MS),
-            )
-        }
-
-        CompositionLocalProvider(
-            LocalOverlayMenuWindow provides this@MenuWindowHost,
-            LocalScreenOverlayWindow provides screenOverlayWindow,
-        ) {
-            LookaheadScope {
-                Box(
-                    modifier = Modifier
-                        // The window size lags behind the content one: never let it constrain the content
-                        .wrapContentSize(Alignment.TopStart, unbounded = true)
-                        .reportContentSize(::onContentMeasured),
-                ) {
-                    // Only one menu at a time: fade through between them
-                    AnimatedContent(
-                        targetState = entries.last(),
-                        transitionSpec = {
-                            fadeIn(tween(ENTRY_ENTER_DURATION_MS, delayMillis = ENTRY_EXIT_DURATION_MS)) togetherWith
-                                    fadeOut(tween(ENTRY_EXIT_DURATION_MS))
-                        },
-                        contentKey = OverlayEntry::id,
-                        label = "MenuEntryTransition",
-                    ) { entry ->
-                        val animations = remember(transition) {
-                            listOf(
-                                windowAnimation,
-                                MenuVisibilityAnimation(
-                                    transition = transition,
-                                    enterSpec = tween(ENTRY_ENTER_DURATION_MS, delayMillis = ENTRY_EXIT_DURATION_MS),
-                                    exitSpec = tween(ENTRY_EXIT_DURATION_MS),
-                                ),
-                            )
-                        }
-
-                        CompositionLocalProvider(LocalMenuVisibilityAnimations provides animations) {
-                            entryContent(entry)
-                        }
-                    }
-                }
-            }
-        }
+        MenuEntries(
+            entries = entries,
+            menuWindow = this@MenuWindowHost,
+            screenOverlayWindow = screenOverlayWindow,
+            onContentMeasured = ::onContentMeasured,
+            entryContent = entryContent,
+        )
     }
 
     private fun onContentMeasured(size: IntSize, isLookahead: Boolean) {
@@ -204,17 +160,3 @@ internal class MenuWindowHost(
         }
     }
 }
-
-private fun Modifier.reportContentSize(onMeasured: (size: IntSize, isLookahead: Boolean) -> Unit): Modifier =
-    layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        onMeasured(IntSize(placeable.width, placeable.height), isLookingAhead)
-
-        layout(placeable.width, placeable.height) {
-            placeable.place(0, 0)
-        }
-    }
-
-/** Fade through between two menus. */
-private const val ENTRY_ENTER_DURATION_MS = 210
-private const val ENTRY_EXIT_DURATION_MS = 90
