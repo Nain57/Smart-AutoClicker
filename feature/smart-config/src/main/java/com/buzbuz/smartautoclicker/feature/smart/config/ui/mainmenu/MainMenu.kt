@@ -32,7 +32,6 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +43,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
@@ -56,6 +54,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.badges.ErrorBadge
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
@@ -221,9 +220,7 @@ private fun MenuButtons(
             )
 
             if (uiState.isProjectionErrorVisible) {
-                Image(
-                    painter = painterResource(R.drawable.ic_badge_error),
-                    contentDescription = null,
+                ErrorBadge(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(KlickrTheme.spacing.xs),
