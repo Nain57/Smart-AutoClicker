@@ -16,11 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.di
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.PrototypeBriefMenuEntryProvider
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.PrototypeDialogEntryProvider
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.PrototypeFullscreenEntryProvider
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.SmartMainMenuEntryProvider
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntryProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.PrototypeOverlayEntries
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntries
 
 import dagger.Binds
 import dagger.Module
@@ -33,23 +30,10 @@ import dagger.multibindings.Multibinds
 @InstallIn(SingletonComponent::class)
 abstract class OverlaysComposeModule {
 
-    /** Allows the set to be empty, until the feature modules bind their providers. */
+    /** Allows the set to be empty, until the feature modules bind their entries. */
     @Multibinds
-    internal abstract fun overlayEntryProviders(): Set<OverlayEntryProvider<*>>
+    internal abstract fun overlayEntries(): Set<OverlayEntries>
 
     @Binds @IntoSet
-    internal abstract fun bindsSmartMainMenuEntryProvider(provider: SmartMainMenuEntryProvider): OverlayEntryProvider<*>
-
-    @Binds @IntoSet
-    internal abstract fun bindsPrototypeBriefMenuEntryProvider(
-        provider: PrototypeBriefMenuEntryProvider,
-    ): OverlayEntryProvider<*>
-
-    @Binds @IntoSet
-    internal abstract fun bindsPrototypeDialogEntryProvider(provider: PrototypeDialogEntryProvider): OverlayEntryProvider<*>
-
-    @Binds @IntoSet
-    internal abstract fun bindsPrototypeFullscreenEntryProvider(
-        provider: PrototypeFullscreenEntryProvider,
-    ): OverlayEntryProvider<*>
+    internal abstract fun bindsPrototypeOverlayEntries(entries: PrototypeOverlayEntries): OverlayEntries
 }

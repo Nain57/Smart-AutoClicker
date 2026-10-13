@@ -31,7 +31,7 @@ import javax.inject.Singleton
  * Displays the [SmartMainMenu] prototype in place of the View based smart main menu.
  *
  * Keeps the Compose types out of its API: the callers don't need the Compose compiler. The UI of its destinations is
- * given by the entry providers of PrototypeEntryProviders.kt.
+ * registered by [PrototypeOverlayEntries].
  */
 @Singleton
 class SmartMainMenuPrototype @Inject internal constructor(

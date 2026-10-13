@@ -31,7 +31,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.dialog.Di
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.SplashWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.MenuWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntryProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.toContentProvider
@@ -59,20 +59,20 @@ import javax.inject.Singleton
  *
  * The fullscreen window exists while the back stack has a fullscreen entry, and is kept over the other windows.
  *
- * The UI of each destination is given by its [OverlayEntryProvider], bound by the module declaring it.
+ * The UI of each destination is given by the [OverlayEntries] bound by the module declaring it.
  */
 @Singleton
 class OverlayWindowsController @Inject constructor(
     private val backStack: OverlayBackStack,
     private val displayConfigManager: DisplayConfigManager,
     private val menuPositionDataSource: OverlayMenuPositionDataSource,
-    entryProviders: Set<@JvmSuppressWildcards OverlayEntryProvider<*>>,
+    entries: Set<@JvmSuppressWildcards OverlayEntries>,
 ) {
 
     /** Hides all windows without touching the back stack. For the keyguard, a running scenario... */
     private val isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    private val content: OverlayContentProvider = entryProviders.toContentProvider()
+    private val content: OverlayContentProvider = entries.toContentProvider()
 
     private var mainScope: CoroutineScope? = null
     private var context: Context? = null
