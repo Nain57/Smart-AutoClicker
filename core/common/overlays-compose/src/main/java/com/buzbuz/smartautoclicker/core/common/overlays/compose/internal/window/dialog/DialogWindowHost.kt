@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowManager
 
@@ -65,7 +66,8 @@ internal class DialogWindowHost(
         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.TRANSLUCENT,
     ).apply {
-        softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        // Deprecated from Android 11, where fitInsetsTypes below resizes for the ime. Still required before.
+        softInputMode = @Suppress("DEPRECATION") WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         // The scrim is drawn behind the system bars and the cutout, the sheets handle those insets themselves.
         // Only the ime is still fitted by the window, to keep the resize when the keyboard is shown.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -89,9 +91,13 @@ internal class DialogWindowHost(
     @MainThread
     fun onBackPressed() {
         val top = backStack.top ?: return
-        if (top.destination !is DialogDestination || !top.isResumed) return
+        if (top.destination !is DialogDestination || !top.isResumed) {
+            Log.d(TAG, "Back dropped: $top is not a resumed dialog")
+            return
+        }
 
-        if (!top.onBackPressed()) onBackFallback()
+        if (top.onBackPressed()) Log.d(TAG, "Back consumed by a BackHandler of $top")
+        else onBackFallback()
     }
 
     override fun createRootView(): OverlayRootLayout =
@@ -105,3 +111,5 @@ internal class DialogWindowHost(
         DialogEntries(entries, entryContent)
     }
 }
+
+private const val TAG = "DialogWindowHost"

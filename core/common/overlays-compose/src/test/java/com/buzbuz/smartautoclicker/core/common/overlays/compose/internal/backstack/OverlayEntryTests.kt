@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backst
 import android.os.Build
 
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -32,6 +33,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.viewmod
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,7 +52,15 @@ class OverlayEntryTests {
     class TestViewModel(
         val destination: OverlayDestination,
         val savedStateHandle: SavedStateHandle,
-    ) : ViewModel()
+    ) : ViewModel() {
+        var isCleared: Boolean = false
+            private set
+
+        override fun onCleared() {
+            check(!isCleared) { "Cleared twice" }
+            isCleared = true
+        }
+    }
 
     private object TestFactory : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -96,6 +106,22 @@ class OverlayEntryTests {
 
         assertSame(entry.testViewModel().savedStateHandle, entry.testViewModel().savedStateHandle)
         assertEquals("value", entry.testViewModel().savedStateHandle.get<String>(KEY))
+    }
+
+    @Test
+    fun `clear destroys the entry once`() {
+        backStack.push(MainMenu)
+        val entry = backStack.entries.value[0]
+        val viewModel = entry.testViewModel()
+        val events = mutableListOf<Lifecycle.Event>()
+        entry.lifecycle.addObserver(LifecycleEventObserver { _, event -> events.add(event) })
+        events.clear()
+
+        entry.clear()
+        entry.clear()
+
+        assertEquals(listOf(Lifecycle.Event.ON_DESTROY), events)
+        assertTrue(viewModel.isCleared)
     }
 }
 

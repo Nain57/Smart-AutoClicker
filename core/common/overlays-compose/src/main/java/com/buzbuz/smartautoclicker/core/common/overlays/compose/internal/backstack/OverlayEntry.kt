@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack
 
+import android.util.Log
+
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
@@ -120,11 +122,19 @@ internal class OverlayEntry(
 
     /** Ignored once destroyed, and never destroys the entry: use [clear] for that. */
     internal fun setLifecycleState(state: Lifecycle.State) {
-        if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) return
-        lifecycleRegistry.currentState = state.coerceAtLeast(Lifecycle.State.CREATED)
+        val currentState = lifecycleRegistry.currentState
+        val newState = state.coerceAtLeast(Lifecycle.State.CREATED)
+        if (currentState == Lifecycle.State.DESTROYED || currentState == newState) return
+
+        Log.d(TAG, "$this lifecycle: $currentState -> $newState")
+        lifecycleRegistry.currentState = newState
     }
 
+    /** Destroys the lifecycle and clears the ViewModels. Ignored once destroyed. */
     internal fun clear() {
+        if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) return
+
+        Log.d(TAG, "$this cleared: ${lifecycleRegistry.currentState} -> DESTROYED")
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
     }
@@ -139,5 +149,7 @@ internal class OverlayEntry(
         }
     }
 
-    override fun toString(): String ="OverlayEntry(id=$id, destination=$destination)"
+    override fun toString(): String = "OverlayEntry(id=$id, destination=$destination)"
 }
+
+private const val TAG = "OverlayEntry"

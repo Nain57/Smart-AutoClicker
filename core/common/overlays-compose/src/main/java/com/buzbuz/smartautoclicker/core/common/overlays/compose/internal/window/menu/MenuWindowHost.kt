@@ -22,6 +22,7 @@ import android.graphics.PixelFormat
 import android.graphics.Point
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 
@@ -162,6 +163,7 @@ internal class MenuWindowHost(
     }
 
     private fun onOrientationChanged() {
+        Log.d(TAG, "Orientation changed: $positionOrientation -> ${displayConfigManager.displayConfig.orientation}")
         savePosition()
         loadPosition()
     }
@@ -171,6 +173,7 @@ internal class MenuWindowHost(
      * replaced by the locked one, and is the one loaded back once unlocked.
      */
     private fun onLockedPositionChanged(lockedPosition: Point?) {
+        Log.d(TAG, "Locked position changed: $lockedPosition")
         isPositionLocked = lockedPosition != null
 
         if (lockedPosition != null) {
@@ -186,6 +189,7 @@ internal class MenuWindowHost(
         positionOrientation = displayConfigManager.displayConfig.orientation
 
         val savedPosition = positionDataSource.loadMenuPosition(positionOrientation)
+        Log.d(TAG, "Load position for orientation $positionOrientation: $savedPosition")
         if (savedPosition != null && (savedPosition.x != 0 || savedPosition.y != 0)) {
             setPosition(savedPosition.x, savedPosition.y)
         } else {
@@ -271,3 +275,5 @@ internal class MenuWindowHost(
         else setDefaultPosition()
     }
 }
+
+private const val TAG = "MenuWindowHost"

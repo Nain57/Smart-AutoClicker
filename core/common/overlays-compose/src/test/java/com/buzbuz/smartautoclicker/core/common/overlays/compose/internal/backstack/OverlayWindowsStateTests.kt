@@ -16,11 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack
 
+import android.util.Log
+
 import androidx.lifecycle.ViewModelProvider
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+
+import io.mockk.every
+import io.mockk.mockkStatic
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +45,10 @@ class OverlayWindowsStateTests {
 
     @Before
     fun setUp() {
+        // Plain JVM tests: the logs of the back stack are not available
+        mockkStatic(Log::class)
+        every { Log.d(any(), any()) } returns 0
+        every { Log.w(any(), any<String>()) } returns 0
         backStack = OverlayBackStackImpl(ViewModelProvider.NewInstanceFactory())
     }
 

@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal
 
 import android.content.Context
+import android.util.Log
 import android.view.KeyEvent
 
 import androidx.annotation.MainThread
@@ -82,7 +83,10 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
             if (showOnLockScreen) flowOf(false) else keyguardStateDataSource.isKeyguardVisibleFlow
         }
         .distinctUntilChanged()
-        .onEach { lastIsHiddenByKeyguard = it }
+        .onEach { hidden ->
+            Log.d(TAG, "isHiddenByKeyguard=$hidden")
+            lastIsHiddenByKeyguard = hidden
+        }
     /** The last value of [isHiddenByKeyguard], for the dump. */
     private var lastIsHiddenByKeyguard: Boolean = false
 
@@ -94,13 +98,19 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
     private var menuHost: MenuWindowHost? = null
     private var dialogHost: DialogWindowHost? = null
     private var fullscreenHost: SplashWindowHost? = null
+    /** Hosts destroyed but still attached during their exit animation, removed immediately by [stop]. */
+    private val exitingHosts: MutableSet<OverlayWindowHost> = mutableSetOf()
 
     private val keyPressDispatcher: KeyPressDispatcher = KeyPressDispatcher(::dispatchKeyPress)
 
     @MainThread
     override fun start(context: Context) {
-        if (mainScope != null) return
+        if (mainScope != null) {
+            Log.d(TAG, "start: already started")
+            return
+        }
 
+        Log.d(TAG, "start")
         // A service has no display, but the views can request the one of their context (the text selection toolbar)
         this.context = OverlayWindowManagerContext(context)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
@@ -117,6 +127,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
 
     @MainThread
     override fun stop() {
+        Log.d(TAG, "stop")
         mainScope?.cancel()
         mainScope = null
 
@@ -126,6 +137,8 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         dialogHost = null
         fullscreenHost?.destroy(animate = false)
         fullscreenHost = null
+        exitingHosts.forEach { it.destroy(animate = false) }
+        exitingHosts.clear()
         keyPressDispatcher.clear()
         _isSuspended.value = false
         lastIsHiddenByKeyguard = false
@@ -135,6 +148,9 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
 
     @MainThread
     override fun setSuspended(suspended: Boolean) {
+        if (_isSuspended.value == suspended) return
+
+        Log.d(TAG, "setSuspended: $suspended")
         _isSuspended.value = suspended
     }
 
@@ -143,12 +159,19 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         keyPressDispatcher.dispatch(event)
 
     private fun dispatchKeyPress(down: KeyEvent): ((KeyEvent) -> Unit)? {
+        val keyName = KeyEvent.keyCodeToString(down.keyCode)
         listOfNotNull(backStack.fullscreen.value, backStack.top)
             .filter(OverlayEntry::isResumed)
-            .firstNotNullOfOrNull { it.keyEventHandlers.dispatchKeyPress(down) }
+            .firstNotNullOfOrNull { entry ->
+                entry.keyEventHandlers.dispatchKeyPress(down)
+                    ?.also { Log.d(TAG, "Key press $keyName consumed by a handler of $entry") }
+            }
             ?.let { return it }
 
-        if (down.keyCode == KeyEvent.KEYCODE_BACK && dialogHost?.isShown == true) return ::onDialogBackKeyEvent
+        if (down.keyCode == KeyEvent.KEYCODE_BACK && dialogHost?.isShown == true) {
+            Log.d(TAG, "Key press $keyName consumed by the dialog window")
+            return ::onDialogBackKeyEvent
+        }
         return null
     }
 
@@ -161,6 +184,14 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
      * and is not applied. The new back stack is applied next.
      */
     private fun applyWindowsState(state: OverlayWindowsState, fullscreen: OverlayEntry?, suspended: Boolean) {
+        Log.d(
+            TAG,
+            "Apply windows state: menu=${state.menu?.id} (shown=${state.isMenuShown}), " +
+                    "dialogs=${state.dialogs.map(OverlayEntry::id)} (shown=${state.isDialogShown}), " +
+                    "fullscreen=${fullscreen?.id}, suspended=$suspended",
+        )
+        exitingHosts.removeAll { !it.isAttached }
+
         val previousHosts = listOf(menuHost, dialogHost)
 
         val menuEntries = listOfNotNull(state.menu)
@@ -190,6 +221,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         if (fullscreenHost == null && fullscreenEntries.isNotEmpty()) return onWindowAddFailed(fullscreenEntries)
 
         if (isWindowAdded && fullscreenHost === previousFullscreenHost && fullscreenHost?.bringToFront() == false) {
+            Log.w(TAG, "Fullscreen window can't be brought to front")
             fullscreenHost = null
             onWindowAddFailed(fullscreenEntries)
         }
@@ -203,6 +235,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
     private fun <T : OverlayWindowHost> T?.update(entries: List<OverlayEntry>, shown: Boolean, factory: () -> T): T? {
         if (entries.isEmpty()) {
             this?.destroy()
+            if (this?.isAttached == true) exitingHosts.add(this)
             return null
         }
 
@@ -219,6 +252,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
      * @param entries the entries of the window, from the bottom-most to the top-most one.
      */
     private fun onWindowAddFailed(entries: List<OverlayEntry>) {
+        Log.w(TAG, "Window can't be added, removing its entries: ${entries.map(OverlayEntry::id)}")
         val bottomEntry = entries.first()
         if (bottomEntry == backStack.fullscreen.value) backStack.removeFullscreen()
         else backStack.popUpTo(bottomEntry, inclusive = true)
@@ -244,7 +278,12 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         listOfNotNull(dialogHost, menuHost, menuHost?.screenOverlayWindow)
 
     private fun onBackFallback() {
-        if (backStack.entries.value.size < 2) return
+        if (backStack.entries.value.size < 2) {
+            Log.d(TAG, "Back not handled: the dialog is the root of the back stack")
+            return
+        }
+
+        Log.d(TAG, "Back not handled by the dialog, popping it")
         backStack.pop()
     }
 
@@ -262,6 +301,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
                 .append("- isStarted=${mainScope != null}; ")
                 .append("isSuspended=${_isSuspended.value}; ")
                 .append("isHiddenByKeyguard=$lastIsHiddenByKeyguard; ")
+                .append("exitingHosts=${exitingHosts.size}; ")
                 .println()
 
             backStack.dump(this, contentPrefix)
@@ -272,3 +312,5 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         }
     }
 }
+
+private const val TAG = "OverlayWindowsController"

@@ -53,6 +53,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+import java.io.PrintWriter
+import java.io.StringWriter
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class OverlayWindowsControllerImplTests {
@@ -76,6 +79,9 @@ class OverlayWindowsControllerImplTests {
         }
         every { removeViewImmediate(any()) } answers {
             if (!addedViews.remove(firstArg<View>())) throw IllegalArgumentException("View not attached")
+        }
+        every { updateViewLayout(any(), any()) } answers {
+            if (firstArg<View>() !in addedViews) throw IllegalArgumentException("View not attached")
         }
     }
 
@@ -288,5 +294,79 @@ class OverlayWindowsControllerImplTests {
         idle()
 
         assertFalse(isAnyWindowShown())
+    }
+
+    @Test
+    fun `suspension hides the windows without changing the back stack`() {
+        backStack.push(MainMenu)
+        idle()
+
+        controller.setSuspended(true)
+        idle()
+        assertTrue(controller.isSuspended.value)
+        assertFalse(isAnyWindowShown())
+        assertEquals(listOf(MainMenu), destinations())
+
+        controller.setSuspended(false)
+        idle()
+        assertTrue(isAnyWindowShown())
+    }
+
+    @Test
+    fun `stop resets the suspension`() {
+        controller.setSuspended(true)
+
+        controller.stop()
+
+        assertFalse(controller.isSuspended.value)
+    }
+
+    @Test
+    fun `starting twice adds the windows once`() {
+        controller.start(serviceContext)
+
+        backStack.push(MainMenu)
+        idle()
+
+        // Screen overlay and menu windows
+        assertEquals(2, addedViews.size)
+    }
+
+    @Test
+    fun `menu window is hidden while a dialog is on top`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        idle()
+
+        // Screen overlay, menu and dialog windows, in their add order
+        assertEquals(listOf(View.GONE, View.GONE, View.VISIBLE), addedViews.map(View::getVisibility))
+    }
+
+    @Test
+    fun `dialog window is removed once its last dialog is popped`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        idle()
+
+        backStack.pop()
+        idle()
+
+        assertEquals(2, addedViews.size)
+        assertTrue(isAnyWindowShown())
+    }
+
+    @Test
+    fun `dump lists the controller state, the back stack and the windows`() {
+        backStack.push(MainMenu)
+        idle()
+
+        val output = StringWriter().also { controller.dump(PrintWriter(it), "") }.toString()
+
+        assertTrue(output, "* OverlayWindowsController:" in output)
+        assertTrue(output, "isStarted=true" in output)
+        assertTrue(output, "* OverlayBackStack:" in output)
+        assertTrue(output, "* MenuWindowHost:" in output)
+        assertTrue(output, "* ScreenOverlayWindow:" in output)
+        assertTrue(output, "* DialogWindowHost: none" in output)
     }
 }

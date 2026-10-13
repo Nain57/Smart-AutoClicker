@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.splash
 
+import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.view.View
 
@@ -153,6 +154,8 @@ internal class ForwardTouchesNode(
     override var bounds: Rect = Rect.Zero
         private set
 
+    // Provided once per window and never changed: reading it on attach is enough
+    @SuppressLint("SuspiciousCompositionLocalModifierRead")
     override fun onAttach() {
         window = currentValueOf(LocalTouchForwardingWindow).also { it.addArea(this) }
     }

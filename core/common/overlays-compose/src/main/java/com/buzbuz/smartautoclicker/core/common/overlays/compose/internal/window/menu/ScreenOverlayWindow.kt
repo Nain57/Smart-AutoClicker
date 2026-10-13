@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -89,8 +90,12 @@ internal class ScreenOverlayWindow(
             setViewTreeLifecycleOwner(menuHost)
             setViewTreeSavedStateRegistryOwner(menuHost)
         }
-        if (!windowManager.safeAddView(root, layoutParams)) return false
+        if (!windowManager.safeAddView(root, layoutParams)) {
+            Log.w(TAG, "Window can't be added")
+            return false
+        }
 
+        Log.d(TAG, "Window added")
         rootView = root
         return true
     }
@@ -99,6 +104,7 @@ internal class ScreenOverlayWindow(
     fun detach() {
         val root = rootView ?: return
 
+        Log.d(TAG, "Window removed, disposing ${layers.size} layers")
         layers.forEach { it.composeView.disposeComposition() }
         layers.clear()
         windowManager.safeRemoveViewImmediate(root)
@@ -148,6 +154,7 @@ internal class ScreenOverlayWindow(
         root.visibility = if (shown) View.VISIBLE else View.GONE
 
         if (layoutParams.flags == flags) return
+        Log.d(TAG, "Window ${if (shown) "shown" else "hidden"}")
         layoutParams.flags = flags
         windowManager.updateViewLayout(root, layoutParams)
     }
@@ -194,3 +201,5 @@ private const val SCREEN_OVERLAY_SHOWN_FLAGS: Int =
 
 private const val SCREEN_OVERLAY_HIDDEN_FLAGS: Int =
     SCREEN_OVERLAY_SHOWN_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+
+private const val TAG = "ScreenOverlayWindow"

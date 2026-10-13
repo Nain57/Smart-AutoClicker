@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack
 
+import android.util.Log
+
 import androidx.annotation.MainThread
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -74,7 +76,7 @@ internal class OverlayBackStackImpl @Inject constructor(
     @MainThread
     override fun push(destination: OverlayDestination, displayOverCurrent: Boolean) {
         requireNotFullscreen(destination)
-        setEntries(_entries.value + newEntry(destination, displayOverCurrent))
+        setEntries("push", _entries.value + newEntry(destination, displayOverCurrent))
     }
 
     @MainThread
@@ -82,7 +84,7 @@ internal class OverlayBackStackImpl @Inject constructor(
         val current = _entries.value
         if (current.isEmpty()) return false
 
-        setEntries(current.dropLast(1))
+        setEntries("pop", current.dropLast(1))
         return true
     }
 
@@ -90,9 +92,12 @@ internal class OverlayBackStackImpl @Inject constructor(
     override fun popUpTo(inclusive: Boolean, predicate: (OverlayDestination) -> Boolean): Boolean {
         val current = _entries.value
         val index = current.indexOfLast { predicate(it.destination) }
-        if (index == -1) return false
+        if (index == -1) {
+            Log.d(TAG, "popUpTo(inclusive=$inclusive): no matching destination, nothing popped")
+            return false
+        }
 
-        setEntries(current.take(if (inclusive) index else index + 1))
+        setEntries("popUpTo(inclusive=$inclusive)", current.take(if (inclusive) index else index + 1))
         return true
     }
 
@@ -106,21 +111,24 @@ internal class OverlayBackStackImpl @Inject constructor(
     fun popUpTo(entry: OverlayEntry, inclusive: Boolean = false): Boolean {
         val current = _entries.value
         val index = current.indexOf(entry)
-        if (index == -1) return false
+        if (index == -1) {
+            Log.d(TAG, "popUpTo($entry, inclusive=$inclusive): entry not in the back stack, nothing popped")
+            return false
+        }
 
-        setEntries(current.take(if (inclusive) index else index + 1))
+        setEntries("popUpTo(${entry.id}, inclusive=$inclusive)", current.take(if (inclusive) index else index + 1))
         return true
     }
 
     @MainThread
     override fun replaceTop(destination: OverlayDestination, displayOverCurrent: Boolean) {
         requireNotFullscreen(destination)
-        setEntries(_entries.value.dropLast(1) + newEntry(destination, displayOverCurrent))
+        setEntries("replaceTop", _entries.value.dropLast(1) + newEntry(destination, displayOverCurrent))
     }
 
     @MainThread
     override fun clear() {
-        setEntries(emptyList())
+        setEntries("clear", emptyList())
         removeFullscreen()
     }
 
@@ -137,12 +145,20 @@ internal class OverlayBackStackImpl @Inject constructor(
 
     @MainThread
     fun onEntryComposed(entry: OverlayEntry) {
-        compositionCounts[entry] = (compositionCounts[entry] ?: 0) + 1
+        val count = (compositionCounts[entry] ?: 0) + 1
+        compositionCounts[entry] = count
+        Log.d(TAG, "$entry composed, compositions=$count")
     }
 
     @MainThread
     fun onEntryDisposed(entry: OverlayEntry) {
-        val count = compositionCounts[entry] ?: return
+        val count = compositionCounts[entry]
+        if (count == null) {
+            Log.w(TAG, "$entry disposed, but it was not composed")
+            return
+        }
+        Log.d(TAG, "$entry disposed, compositions=${count - 1}")
+
         if (count > 1) {
             compositionCounts[entry] = count - 1
             return
@@ -160,9 +176,16 @@ internal class OverlayBackStackImpl @Inject constructor(
         return OverlayEntry(nextEntryId++, destination, isDisplayedOverPrevious, viewModelFactory)
     }
 
-    private fun setEntries(newEntries: List<OverlayEntry>) {
+    /** @param operation the back stack operation, for the logs. */
+    private fun setEntries(operation: String, newEntries: List<OverlayEntry>) {
         val previousTop = _entries.value.lastOrNull()
         val removedEntries = _entries.value - newEntries.toSet()
+        if (_entries.value == newEntries) {
+            Log.d(TAG, "$operation: back stack unchanged")
+            return
+        }
+
+        Log.d(TAG, "$operation: back stack=${newEntries.toLogString()}, removed=${removedEntries.toLogString()}")
         _entries.value = newEntries
 
         if (previousTop != null && previousTop != newEntries.lastOrNull()) pauseIfResumed(previousTop)
@@ -172,6 +195,9 @@ internal class OverlayBackStackImpl @Inject constructor(
 
     private fun setFullscreenEntry(newEntry: OverlayEntry?) {
         val removedEntry = _fullscreen.value
+        if (removedEntry == newEntry) return
+
+        Log.d(TAG, "fullscreen: $removedEntry -> $newEntry")
         _fullscreen.value = newEntry
 
         removedEntry?.let(::pauseIfResumed)
@@ -184,12 +210,15 @@ internal class OverlayBackStackImpl @Inject constructor(
 
     private fun clearIfNotComposed(entry: OverlayEntry) {
         if (entry !in compositionCounts) entry.clear()
+        else Log.d(TAG, "$entry removed, cleared once no longer composed")
     }
 
     private fun requireNotFullscreen(destination: OverlayDestination) {
         require(destination !is FullscreenDestination) { "$destination can't be pushed, use setFullscreen" }
     }
 
+    private fun List<OverlayEntry>.toLogString(): String =
+        joinToString(prefix = "[", postfix = "]") { "${it.id}:${it.destination}" }
 
     override fun dump(writer: PrintWriter, prefix: CharSequence) {
         val contentPrefix = prefix.addDumpTabulationLvl()
@@ -229,3 +258,5 @@ internal class OverlayBackStackImpl @Inject constructor(
         entries.forEach { entry -> entry.dump(this, itemPrefix) }
     }
 }
+
+private const val TAG = "OverlayBackStack"
