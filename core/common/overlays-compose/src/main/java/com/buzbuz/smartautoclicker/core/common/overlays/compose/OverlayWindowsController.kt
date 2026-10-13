@@ -146,40 +146,72 @@ class OverlayWindowsController @Inject constructor(
         if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) dialogHost?.onBackPressed()
     }
 
+    /**
+     * Once a window can't be added, the back stack is changed by [onWindowAddFailed]: the rest of [state] is outdated,
+     * and is not applied. The new back stack is applied next.
+     */
     private fun applyWindowsState(state: OverlayWindowsState, fullscreen: OverlayEntry?, suspended: Boolean) {
         val previousHosts = listOf(menuHost, dialogHost)
+
+        val menuEntries = listOfNotNull(state.menu)
         menuHost = menuHost.update(
-            entries = listOfNotNull(state.menu),
+            entries = menuEntries,
             shown = state.isMenuShown && !suspended,
             factory = ::createMenuHost,
         )
+        if (menuHost == null && menuEntries.isNotEmpty()) return onWindowAddFailed(menuEntries)
+
         dialogHost = dialogHost.update(
             entries = state.dialogs,
             shown = state.isDialogShown && !suspended,
             factory = ::createDialogHost,
         )
+        if (dialogHost == null && state.dialogs.isNotEmpty()) return onWindowAddFailed(state.dialogs)
+
         val isWindowAdded = listOf(menuHost, dialogHost).any { it != null && it !in previousHosts }
 
         val previousFullscreenHost = fullscreenHost
+        val fullscreenEntries = listOfNotNull(fullscreen)
         fullscreenHost = fullscreenHost.update(
-            entries = listOfNotNull(fullscreen),
+            entries = fullscreenEntries,
             shown = !suspended,
             factory = ::createFullscreenHost,
         )
-        if (isWindowAdded && fullscreenHost === previousFullscreenHost) fullscreenHost?.bringToFront()
+        if (fullscreenHost == null && fullscreenEntries.isNotEmpty()) return onWindowAddFailed(fullscreenEntries)
+
+        if (isWindowAdded && fullscreenHost === previousFullscreenHost && fullscreenHost?.bringToFront() == false) {
+            fullscreenHost = null
+            onWindowAddFailed(fullscreenEntries)
+        }
     }
 
-    /** A destroyed host keeps itself alive until the end of its exit animation, a new one can be created meanwhile. */
+    /**
+     * A destroyed host keeps itself alive until the end of its exit animation, a new one can be created meanwhile.
+     *
+     * @return null if [entries] is empty, or if the window of the host can't be added.
+     */
     private fun <T : OverlayWindowHost> T?.update(entries: List<OverlayEntry>, shown: Boolean, factory: () -> T): T? {
         if (entries.isEmpty()) {
             this?.destroy()
             return null
         }
 
-        return (this ?: factory().apply { create() }).apply {
+        return (this ?: factory().takeIf { it.create() } ?: return null).apply {
             setEntries(entries)
             setShown(shown)
         }
+    }
+
+    /**
+     * As a View based overlay finishes itself when its window can't be added, the entries of the window are popped.
+     * The entries over them are popped as well: they were displayed from them.
+     *
+     * @param entries the entries of the window, from the bottom-most to the top-most one.
+     */
+    private fun onWindowAddFailed(entries: List<OverlayEntry>) {
+        val bottomEntry = entries.first()
+        if (bottomEntry == backStack.fullscreen.value) backStack.removeFullscreen()
+        else backStack.popUpTo(bottomEntry, inclusive = true)
     }
 
     private fun createMenuHost(): MenuWindowHost =

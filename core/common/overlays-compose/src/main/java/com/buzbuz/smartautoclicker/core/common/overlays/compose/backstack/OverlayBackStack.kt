@@ -97,6 +97,22 @@ class OverlayBackStack @Inject constructor(
     }
 
     /**
+     * Pop entries until [entry]. Unlike the destination based [popUpTo], it is not mistaken for another entry of the
+     * same destination.
+     *
+     * @return true if [entry] was found, false otherwise. Nothing is popped in that case.
+     */
+    @MainThread
+    internal fun popUpTo(entry: OverlayEntry, inclusive: Boolean = false): Boolean {
+        val current = _entries.value
+        val index = current.indexOf(entry)
+        if (index == -1) return false
+
+        setEntries(current.take(if (inclusive) index else index + 1))
+        return true
+    }
+
+    /**
      * Replace the top entry with [destination], or push it if the stack is empty.
      *
      * @param displayOverCurrent as for [push], relative to the entry below the replaced one.

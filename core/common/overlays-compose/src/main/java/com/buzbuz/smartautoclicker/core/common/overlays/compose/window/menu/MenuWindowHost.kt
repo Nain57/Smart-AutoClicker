@@ -118,10 +118,10 @@ internal class MenuWindowHost(
         setPosition(layoutParams.x + dx, layoutParams.y + dy)
     }
 
-    override fun onBeforeWindowAdded() {
+    override fun onBeforeWindowAdded(): Boolean {
         displayConfigManager.addOrientationListener(orientationListener)
         loadPosition()
-        screenOverlayWindow.attach()
+        return screenOverlayWindow.attach()
     }
 
     override fun onAfterWindowRemoved() {

@@ -126,6 +126,43 @@ class OverlayBackStackTests {
     }
 
     @Test
+    fun `popUpTo entry is not mistaken for another entry of the same destination`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.push(EventDialog)
+        val bottomDialog = backStack.entries.value[1]
+
+        assertTrue(backStack.popUpTo(bottomDialog, inclusive = true))
+
+        assertEquals(listOf(MainMenu), destinations())
+    }
+
+    @Test
+    fun `popUpTo entry keeps the entry when not inclusive`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.push(ClickDialog)
+        val menu = backStack.entries.value[0]
+
+        assertTrue(backStack.popUpTo(menu))
+
+        assertEquals(listOf(MainMenu), destinations())
+    }
+
+    @Test
+    fun `popUpTo removed entry does nothing`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        val dialog = backStack.entries.value[1]
+        backStack.pop()
+        backStack.push(ClickDialog)
+
+        assertFalse(backStack.popUpTo(dialog, inclusive = true))
+
+        assertEquals(listOf(MainMenu, ClickDialog), destinations())
+    }
+
+    @Test
     fun `replaceTop swaps the top entry and clears it`() {
         backStack.push(MainMenu)
         backStack.push(EventDialog)

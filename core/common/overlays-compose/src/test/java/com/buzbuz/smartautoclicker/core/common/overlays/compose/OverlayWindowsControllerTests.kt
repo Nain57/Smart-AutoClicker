@@ -1,0 +1,201 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.common.overlays.compose
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Build
+import android.os.Looper
+import android.view.View
+import android.view.WindowManager
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ApplicationProvider
+
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.FullscreenDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+
+import io.mockk.every
+import io.mockk.mockk
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.Q])
+class OverlayWindowsControllerTests {
+
+    private data object MainMenu : MenuDestination
+    private data object EventDialog : DialogDestination
+    private data object ClickDialog : DialogDestination
+    private data object Tutorial : FullscreenDestination
+
+    /**
+     * The WindowManager of an accessibility service being unbound: adding a window throws once [allowedAdds] calls to
+     * addView are made.
+     */
+    private var allowedAdds: Int = Int.MAX_VALUE
+    private var addAttempts: Int = 0
+    private val addedViews: MutableList<View> = mutableListOf()
+    private val windowManager: WindowManager = mockk(relaxed = true) {
+        every { addView(any(), any()) } answers {
+            if (addAttempts++ >= allowedAdds) throw WindowManager.BadTokenException("Service is unbound")
+            addedViews.add(firstArg())
+        }
+        every { removeViewImmediate(any()) } answers {
+            if (!addedViews.remove(firstArg<View>())) throw IllegalArgumentException("View not attached")
+        }
+    }
+
+    private val serviceContext: Context = object : ContextWrapper(ApplicationProvider.getApplicationContext()) {
+        override fun getSystemService(name: String): Any? =
+            if (name == WINDOW_SERVICE) windowManager else super.getSystemService(name)
+    }
+
+    private lateinit var backStack: OverlayBackStack
+    private lateinit var controller: OverlayWindowsController
+
+    @Before
+    fun setUp() {
+        backStack = OverlayBackStack(ViewModelProvider.NewInstanceFactory())
+        controller = OverlayWindowsController(
+            backStack = backStack,
+            displayConfigManager = mockk(relaxed = true),
+            menuPositionDataSource = mockk<OverlayMenuPositionDataSource>(relaxed = true) {
+                every { loadMenuPosition(any()) } returns null
+            },
+            entries = emptySet(),
+        )
+        controller.start(serviceContext)
+    }
+
+    @After
+    fun tearDown() {
+        controller.stop()
+    }
+
+    private fun idle() {
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun destinations(): List<OverlayDestination> =
+        backStack.entries.value.map(OverlayEntry::destination)
+
+    @Test
+    fun `menu window add failure pops the menu and the entries over it`() {
+        allowedAdds = 0
+
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        idle()
+
+        assertEquals(emptyList<OverlayDestination>(), destinations())
+        // The dialog window is never added for the popped dialog
+        assertEquals(1, addAttempts)
+    }
+
+    @Test
+    fun `menu window add failure removes its screen overlay window`() {
+        // The screen overlay window is added before the menu window
+        allowedAdds = 1
+
+        backStack.push(MainMenu)
+        idle()
+
+        assertEquals(emptyList<OverlayDestination>(), destinations())
+        assertEquals(emptyList<View>(), addedViews)
+    }
+
+    @Test
+    fun `dialog window add failure pops the displayed dialogs and keeps the menu`() {
+        backStack.push(MainMenu)
+        idle()
+        allowedAdds = addAttempts
+
+        backStack.push(EventDialog)
+        backStack.push(ClickDialog, displayOverCurrent = true)
+        idle()
+
+        assertEquals(listOf(MainMenu), destinations())
+        assertEquals(2, addedViews.size)
+    }
+
+    @Test
+    fun `fullscreen window add failure removes the fullscreen entry`() {
+        backStack.push(MainMenu)
+        idle()
+        allowedAdds = addAttempts
+
+        backStack.setFullscreen(Tutorial)
+        idle()
+
+        assertNull(backStack.fullscreen.value)
+        assertEquals(listOf(MainMenu), destinations())
+    }
+
+    @Test
+    fun `fullscreen window failing to be brought to front removes the fullscreen entry`() {
+        backStack.setFullscreen(Tutorial)
+        idle()
+        // Menu and screen overlay windows are added, then the fullscreen window is removed and fails to be added again
+        allowedAdds = addAttempts + 2
+
+        backStack.push(MainMenu)
+        idle()
+
+        assertNull(backStack.fullscreen.value)
+        assertEquals(listOf(MainMenu), destinations())
+        assertEquals(2, addedViews.size)
+    }
+
+    @Test
+    fun `window is added again once possible`() {
+        allowedAdds = 0
+        backStack.push(MainMenu)
+        idle()
+        allowedAdds = Int.MAX_VALUE
+
+        backStack.push(MainMenu)
+        idle()
+
+        assertEquals(listOf(MainMenu), destinations())
+        assertEquals(2, addedViews.size)
+    }
+
+    @Test
+    fun `stop removes the windows`() {
+        backStack.push(MainMenu)
+        backStack.setFullscreen(Tutorial)
+        idle()
+
+        controller.stop()
+
+        assertEquals(emptyList<View>(), addedViews)
+    }
+}

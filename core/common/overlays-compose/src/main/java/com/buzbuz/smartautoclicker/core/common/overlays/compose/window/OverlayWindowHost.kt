@@ -57,6 +57,8 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.base.extensions.safeAddView
+import com.buzbuz.smartautoclicker.core.base.extensions.safeRemoveViewImmediate
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
@@ -124,9 +126,14 @@ internal abstract class OverlayWindowHost(
     val isInputEnabled: Boolean
         get() = isWindowShown && displayedEntries.value.any(OverlayEntry::isResumed)
 
-    /** Add the window, hidden. */
+    /**
+     * Add the window, hidden.
+     *
+     * @return false if the window can't be added, as when the accessibility service is unbound or being torn down.
+     *         The host is then destroyed.
+     */
     @MainThread
-    fun create() {
+    fun create(): Boolean {
         check(lifecycleRegistry.currentState == Lifecycle.State.INITIALIZED) { "OverlayWindowHost is single use" }
 
         savedStateController.performRestore(null)
@@ -144,13 +151,17 @@ internal abstract class OverlayWindowHost(
             setViewTreeSavedStateRegistryOwner(this@OverlayWindowHost)
         }
 
-        shownFlags = layoutParams.flags
-        applyWindowVisibility(root, shown = false)
-        onBeforeWindowAdded()
-        windowManager.addView(root, layoutParams)
-
         rootView = root
         composeView = compose
+
+        shownFlags = layoutParams.flags
+        applyWindowVisibility(root, shown = false)
+        if (!onBeforeWindowAdded() || !windowManager.safeAddView(root, layoutParams)) {
+            releaseWindow(isAttached = false)
+            return false
+        }
+
+        return true
     }
 
     /** @param entries the entries to display, from the bottom-most to the top-most one. Must not be empty. */
@@ -188,14 +199,21 @@ internal abstract class OverlayWindowHost(
     /**
      * Move the window over all the other overlay windows. Windows of the same type are stacked in their add order, so
      * it is removed and added again: its composition is kept, but it can blink.
+     *
+     * @return false if the window can't be added again, see [create]. The host is then destroyed.
      */
     @MainThread
-    fun bringToFront() {
-        val root = rootView ?: return
+    fun bringToFront(): Boolean {
+        val root = rootView ?: return false
 
         cancelPendingGlobalLayout()
-        windowManager.removeViewImmediate(root)
-        windowManager.addView(root, layoutParams)
+        windowManager.safeRemoveViewImmediate(root)
+        if (!windowManager.safeAddView(root, layoutParams)) {
+            releaseWindow(isAttached = false)
+            return false
+        }
+
+        return true
     }
 
     override fun isUnder(x: Int, y: Int): Boolean =
@@ -234,10 +252,14 @@ internal abstract class OverlayWindowHost(
     protected open fun createRootView(): OverlayRootLayout =
         OverlayRootLayout(context, ::isInputEnabled)
 
-    /** Windows of the same type are stacked in the order they are added: a window added here is below this one. */
-    protected open fun onBeforeWindowAdded(): Unit = Unit
+    /**
+     * Windows of the same type are stacked in the order they are added: a window added here is below this one.
+     *
+     * @return false if a window can't be added, see [create]. This window is then not added.
+     */
+    protected open fun onBeforeWindowAdded(): Boolean = true
 
-    /** Called once the window is removed, after its composition is disposed. */
+    /** Called once the window is removed or failed to be added, after its composition is disposed. */
     protected open fun onAfterWindowRemoved(): Unit = Unit
 
     /** Called once the window is shown, or hidden at the end of its exit animation. */
@@ -343,12 +365,16 @@ internal abstract class OverlayWindowHost(
     }
 
     private fun removeWindow() {
+        releaseWindow(isAttached = true)
+    }
+
+    private fun releaseWindow(isAttached: Boolean) {
         val root = rootView ?: return
 
         cancelPendingGlobalLayout()
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         composeView?.disposeComposition()
-        windowManager.removeViewImmediate(root)
+        if (isAttached) windowManager.safeRemoveViewImmediate(root)
 
         rootView = null
         composeView = null

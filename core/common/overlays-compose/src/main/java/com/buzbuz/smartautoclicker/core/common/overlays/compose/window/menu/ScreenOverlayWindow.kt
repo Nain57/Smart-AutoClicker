@@ -29,6 +29,9 @@ import androidx.compose.runtime.CompositionContext
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+
+import com.buzbuz.smartautoclicker.core.base.extensions.safeAddView
+import com.buzbuz.smartautoclicker.core.base.extensions.safeRemoveViewImmediate
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayRootLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
@@ -71,9 +74,10 @@ internal class ScreenOverlayWindow(
     private var rootView: OverlayRootLayout? = null
     private val layers: MutableList<ScreenOverlayLayer> = mutableListOf()
 
+    /** @return false if the window can't be added, as when the accessibility service is unbound or being torn down. */
     @MainThread
-    fun attach() {
-        if (rootView != null) return
+    fun attach(): Boolean {
+        if (rootView != null) return true
 
         // Its content is part of the menu: it follows its input state, and drops the touches during its animations
         val root = OverlayRootLayout(context, menuHost::isInputEnabled).apply {
@@ -81,8 +85,10 @@ internal class ScreenOverlayWindow(
             setViewTreeLifecycleOwner(menuHost)
             setViewTreeSavedStateRegistryOwner(menuHost)
         }
-        windowManager.addView(root, layoutParams)
+        if (!windowManager.safeAddView(root, layoutParams)) return false
+
         rootView = root
+        return true
     }
 
     @MainThread
@@ -91,7 +97,7 @@ internal class ScreenOverlayWindow(
 
         layers.forEach { it.composeView.disposeComposition() }
         layers.clear()
-        windowManager.removeViewImmediate(root)
+        windowManager.safeRemoveViewImmediate(root)
         rootView = null
     }
 

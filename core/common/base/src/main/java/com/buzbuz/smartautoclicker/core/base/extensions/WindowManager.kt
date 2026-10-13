@@ -51,6 +51,12 @@ fun WindowManager.safeRemoveView(view: View) {
     } catch (_: IllegalArgumentException) {}
 }
 
+fun WindowManager.safeRemoveViewImmediate(view: View) {
+    try {
+        removeViewImmediate(view)
+    } catch (_: IllegalArgumentException) {}
+}
+
 fun WindowManager.LayoutParams.disableMoveAnimations() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         setCanPlayMoveAnimation(false)
