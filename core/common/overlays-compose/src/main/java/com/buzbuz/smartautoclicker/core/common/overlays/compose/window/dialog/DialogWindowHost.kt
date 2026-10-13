@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.dialog
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Build
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 
@@ -61,6 +63,14 @@ internal class DialogWindowHost(
         PixelFormat.TRANSLUCENT,
     ).apply {
         softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        // The scrim is drawn behind the system bars and the cutout, the sheets handle those insets themselves.
+        // Only the ime is still fitted by the window, to keep the resize when the keyboard is shown.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            fitInsetsTypes = WindowInsets.Type.ime()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
     }
 
     // The scrims and the sheets have their own animations, see DialogEntries
