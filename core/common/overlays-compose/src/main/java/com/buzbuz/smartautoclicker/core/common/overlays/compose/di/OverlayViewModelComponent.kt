@@ -21,7 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 
 import dagger.BindsInstance
 import dagger.Module

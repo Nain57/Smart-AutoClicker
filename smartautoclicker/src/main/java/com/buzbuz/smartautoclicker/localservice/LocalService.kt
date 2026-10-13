@@ -24,7 +24,7 @@ import android.view.KeyEvent
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.SmartMainMenuPrototype
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.SmartMainMenuPrototype
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
