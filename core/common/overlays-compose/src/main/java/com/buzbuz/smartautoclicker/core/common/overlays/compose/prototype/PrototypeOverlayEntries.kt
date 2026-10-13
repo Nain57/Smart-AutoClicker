@@ -86,7 +86,10 @@ internal class PrototypeOverlayEntries @Inject constructor(
                 onCounterClicked = viewModel::onCounterClicked,
                 onCloseClicked = { backStack.pop() },
                 onOpenNestedClicked = { isDisplayedOverPrevious ->
-                    backStack.push(PrototypeDialogDestination(destination.depth + 1, isDisplayedOverPrevious))
+                    backStack.push(
+                        destination = PrototypeDialogDestination(destination.depth + 1, isDisplayedOverPrevious),
+                        displayOverCurrent = isDisplayedOverPrevious,
+                    )
                 },
             )
         }

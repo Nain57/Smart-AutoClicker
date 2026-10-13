@@ -27,16 +27,12 @@ interface OverlayDestination
 /** Displayed in the floating, non focusable menu window. Touches outside of it reach the application below. */
 interface MenuDestination : OverlayDestination
 
-/** Displayed in the focusable, fullscreen dialog window. */
-interface DialogDestination : OverlayDestination {
-
-    /**
-     * True to display this dialog over the previous one, if the previous entry of the back stack is a dialog. False to
-     * hide the previous dialog while this one is displayed.
-     */
-    val isDisplayedOverPrevious: Boolean
-        get() = false
-}
+/**
+ * Displayed in the focusable, fullscreen dialog window.
+ *
+ * Whether it hides the previous dialog or is displayed over it is chosen by the caller, see [OverlayBackStack.push].
+ */
+interface DialogDestination : OverlayDestination
 
 /**
  * Displayed in the fullscreen window, over all the other windows, for the splash screens over the overlay UI

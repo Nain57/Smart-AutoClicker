@@ -60,10 +60,15 @@ class OverlayBackStack @Inject constructor(
     /** Number of compositions displaying each entry. Can be more than one during an interrupted animation. */
     private val compositionCounts: MutableMap<OverlayEntry, Int> = mutableMapOf()
 
+    /**
+     * @param displayOverCurrent true to display the dialog [destination] over the current top entry, if it is a dialog.
+     *                           False to hide the current dialog while [destination] is displayed. Only allowed for a
+     *                           [DialogDestination].
+     */
     @MainThread
-    fun push(destination: OverlayDestination) {
+    fun push(destination: OverlayDestination, displayOverCurrent: Boolean = false) {
         requireNotFullscreen(destination)
-        setEntries(_entries.value + newEntry(destination))
+        setEntries(_entries.value + newEntry(destination, displayOverCurrent))
     }
 
     /** @return true if an entry was popped, false if the back stack was empty. */
@@ -91,11 +96,15 @@ class OverlayBackStack @Inject constructor(
         return true
     }
 
-    /** Replace the top entry with [destination], or push it if the stack is empty. */
+    /**
+     * Replace the top entry with [destination], or push it if the stack is empty.
+     *
+     * @param displayOverCurrent as for [push], relative to the entry below the replaced one.
+     */
     @MainThread
-    fun replaceTop(destination: OverlayDestination) {
+    fun replaceTop(destination: OverlayDestination, displayOverCurrent: Boolean = false) {
         requireNotFullscreen(destination)
-        setEntries(_entries.value.dropLast(1) + newEntry(destination))
+        setEntries(_entries.value.dropLast(1) + newEntry(destination, displayOverCurrent))
     }
 
     /** Removes all entries, including the fullscreen one. */
@@ -135,8 +144,12 @@ class OverlayBackStack @Inject constructor(
         else entry.clear()
     }
 
-    private fun newEntry(destination: OverlayDestination): OverlayEntry =
-        OverlayEntry(nextEntryId++, destination, viewModelFactory)
+    private fun newEntry(destination: OverlayDestination, isDisplayedOverPrevious: Boolean = false): OverlayEntry {
+        require(!isDisplayedOverPrevious || destination is DialogDestination) {
+            "$destination can't be displayed over the current entry, only a DialogDestination can"
+        }
+        return OverlayEntry(nextEntryId++, destination, isDisplayedOverPrevious, viewModelFactory)
+    }
 
     private fun setEntries(newEntries: List<OverlayEntry>) {
         val removedEntries = _entries.value - newEntries.toSet()

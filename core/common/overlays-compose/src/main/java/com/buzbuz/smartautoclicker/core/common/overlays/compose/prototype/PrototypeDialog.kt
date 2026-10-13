@@ -42,7 +42,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Dialog
 /** Empty dialog, to evaluate the dialog window and the navigation between dialogs. */
 internal data class PrototypeDialogDestination(
     val depth: Int,
-    override val isDisplayedOverPrevious: Boolean = false,
+    /** Only displayed: the dialog window reads it from the entry, chosen when pushing it. */
+    val isDisplayedOverPrevious: Boolean = false,
 ) : DialogDestination
 
 @Composable

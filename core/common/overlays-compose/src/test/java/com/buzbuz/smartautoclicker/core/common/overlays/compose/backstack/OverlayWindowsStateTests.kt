@@ -30,9 +30,7 @@ class OverlayWindowsStateTests {
     private data object PositionSelector : MenuDestination
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
-    private data object ConfirmDialog : DialogDestination {
-        override val isDisplayedOverPrevious: Boolean = true
-    }
+    private data object ConfirmDialog : DialogDestination
 
     private lateinit var backStack: OverlayBackStack
 
@@ -109,7 +107,7 @@ class OverlayWindowsStateTests {
         backStack.push(MainMenu)
         backStack.push(EventDialog)
         backStack.push(ClickDialog)
-        backStack.push(ConfirmDialog)
+        backStack.push(ConfirmDialog, displayOverCurrent = true)
 
         assertEquals(listOf(ClickDialog, ConfirmDialog), windowsState().dialogDestinations())
     }
@@ -118,8 +116,8 @@ class OverlayWindowsStateTests {
     fun `dialogs displayed over previous stack until a dialog hiding its previous one`() {
         backStack.push(MainMenu)
         backStack.push(EventDialog)
-        backStack.push(ConfirmDialog)
-        backStack.push(ConfirmDialog)
+        backStack.push(ConfirmDialog, displayOverCurrent = true)
+        backStack.push(ConfirmDialog, displayOverCurrent = true)
 
         assertEquals(listOf(EventDialog, ConfirmDialog, ConfirmDialog), windowsState().dialogDestinations())
     }
@@ -129,7 +127,7 @@ class OverlayWindowsStateTests {
         backStack.push(MainMenu)
         backStack.push(EventDialog)
         backStack.push(PositionSelector)
-        backStack.push(ConfirmDialog)
+        backStack.push(ConfirmDialog, displayOverCurrent = true)
 
         assertEquals(listOf(ConfirmDialog), windowsState().dialogDestinations())
     }
@@ -138,12 +136,41 @@ class OverlayWindowsStateTests {
     fun `menu over stacked dialogs keeps them for the hidden window`() {
         backStack.push(MainMenu)
         backStack.push(EventDialog)
-        backStack.push(ConfirmDialog)
+        backStack.push(ConfirmDialog, displayOverCurrent = true)
         backStack.push(PositionSelector)
 
         val state = windowsState()
         assertEquals(listOf(EventDialog, ConfirmDialog), state.dialogDestinations())
         assertFalse(state.isDialogShown)
+    }
+
+    @Test
+    fun `same dialog destination can hide or be displayed over the current one`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.push(ClickDialog)
+        assertEquals(listOf(ClickDialog), windowsState().dialogDestinations())
+
+        backStack.pop()
+        backStack.push(ClickDialog, displayOverCurrent = true)
+        assertEquals(listOf(EventDialog, ClickDialog), windowsState().dialogDestinations())
+    }
+
+    @Test
+    fun `replaced dialog can be displayed over the entry below it`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.push(ClickDialog)
+
+        backStack.replaceTop(ConfirmDialog, displayOverCurrent = true)
+
+        assertEquals(listOf(EventDialog, ConfirmDialog), windowsState().dialogDestinations())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `menu can't be displayed over the current entry`() {
+        backStack.push(MainMenu)
+        backStack.push(PositionSelector, displayOverCurrent = true)
     }
 
     private fun OverlayWindowsState.dialogDestinations(): List<OverlayDestination> =

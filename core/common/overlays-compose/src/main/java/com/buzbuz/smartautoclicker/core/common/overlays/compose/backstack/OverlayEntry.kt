@@ -57,10 +57,13 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.Overlay
  * - DESTROYED once removed from the back stack and no longer displayed.
  *
  * @param id unique in the back stack lifetime, used as the saveable state key.
+ * @param isDisplayedOverPrevious true for a dialog displayed over the previous dialog of the back stack instead of
+ *                                hiding it. Chosen when pushing it, see [OverlayBackStack.push].
  */
 class OverlayEntry internal constructor(
     val id: Long,
     val destination: OverlayDestination,
+    val isDisplayedOverPrevious: Boolean,
     override val defaultViewModelProviderFactory: ViewModelProvider.Factory,
 ) : ViewModelStoreOwner, HasDefaultViewModelProviderFactory, SavedStateRegistryOwner, LifecycleOwner,
     OnBackPressedDispatcherOwner {

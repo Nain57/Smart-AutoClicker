@@ -58,8 +58,7 @@ private fun List<OverlayEntry>.displayedDialogs(): List<OverlayEntry> {
 
     var bottomIndex = topIndex
     while (bottomIndex > 0) {
-        val destination = this[bottomIndex].destination as DialogDestination
-        if (!destination.isDisplayedOverPrevious || this[bottomIndex - 1].destination !is DialogDestination) break
+        if (!this[bottomIndex].isDisplayedOverPrevious || this[bottomIndex - 1].destination !is DialogDestination) break
         bottomIndex--
     }
 
