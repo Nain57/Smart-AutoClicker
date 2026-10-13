@@ -21,18 +21,14 @@ import androidx.lifecycle.ViewModelProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.SmartMainMenuPrototype
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.OverlayWindowsControllerImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayBackStackImpl
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.prototype.PrototypeOverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.prototype.SmartMainMenuPrototypeImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.viewmodel.OverlayViewModelFactory
 
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 
 import javax.inject.Qualifier
@@ -50,12 +46,6 @@ abstract class OverlaysComposeModule {
 
     @Binds
     internal abstract fun bindsOverlayWindowsController(windowsController: OverlayWindowsControllerImpl): OverlayWindowsController
-
-    @Binds
-    internal abstract fun bindsSmartMainMenuPrototype(prototype: SmartMainMenuPrototypeImpl): SmartMainMenuPrototype
-
-    @Binds @IntoSet
-    internal abstract fun bindsPrototypeOverlayEntries(entries: PrototypeOverlayEntries): OverlayEntries
 
     @Binds @OverlayEntryViewModelFactory
     internal abstract fun bindsOverlayEntryViewModelFactory(factory: OverlayViewModelFactory): ViewModelProvider.Factory

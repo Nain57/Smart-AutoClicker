@@ -37,10 +37,8 @@ dependencies {
     implementation(project(":core:common:display"))
     implementation(project(":core:common:overlays"))
     implementation(project(":core:common:settings"))
-    implementation(project(":core:common:ui"))
 
     implementation(libs.androidx.compose.animation)
-    implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

@@ -32,7 +32,6 @@ import com.buzbuz.smartautoclicker.core.base.notifications.NotificationIds
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.SmartMainMenuPrototype
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMonitor
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
@@ -76,7 +75,6 @@ class SmartAutoClickerService : AccessibilityService() {
 
     @Inject lateinit var localServiceConnection: LocalAccessibilityServiceConnection
     @Inject lateinit var overlayManager: OverlayManager
-    @Inject lateinit var smartMainMenuPrototype: SmartMainMenuPrototype
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
@@ -118,7 +116,6 @@ class SmartAutoClickerService : AccessibilityService() {
             LocalService(
                 context = this,
                 overlayManager = overlayManager,
-                smartMainMenuPrototype = smartMainMenuPrototype,
                 appComponentsProvider = appComponentsProvider,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,
@@ -211,7 +208,6 @@ class SmartAutoClickerService : AccessibilityService() {
         displayConfigManager.dump(writer)
         bitmapManager.dump(writer)
         overlayManager.dump(writer)
-        smartMainMenuPrototype.dump(writer)
         smartProcessingRepository.dump(writer)
         dumbEngine.dump(writer)
         actionExecutor.dump(writer)
