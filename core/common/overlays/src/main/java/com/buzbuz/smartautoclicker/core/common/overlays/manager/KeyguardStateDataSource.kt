@@ -47,7 +47,7 @@ import javax.inject.Singleton
  * It will always assume the keyguard as displayed when the screen is off.
  */
 @Singleton
-internal class KeyguardStateDataSource @Inject constructor(
+class KeyguardStateDataSource @Inject constructor(
     @ApplicationContext context: Context,
     @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
 ) {

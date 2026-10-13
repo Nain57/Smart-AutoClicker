@@ -35,15 +35,22 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEn
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.toContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.manager.KeyguardStateDataSource
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -59,6 +66,8 @@ import javax.inject.Singleton
  *
  * The fullscreen window exists while the back stack has a fullscreen entry, and is kept over the other windows.
  *
+ * All windows are hidden while the keyguard is visible, unless the user allowed them on the lock screen.
+ *
  * The UI of each destination is given by the [OverlayEntries] bound by the module declaring it.
  */
 @Singleton
@@ -66,11 +75,21 @@ class OverlayWindowsController @Inject constructor(
     private val backStack: OverlayBackStack,
     private val displayConfigManager: DisplayConfigManager,
     private val menuPositionDataSource: OverlayMenuPositionDataSource,
+    private val keyguardStateDataSource: KeyguardStateDataSource,
+    private val settingsRepository: SettingsRepository,
     entries: Set<@JvmSuppressWildcards OverlayEntries>,
 ) {
 
-    /** Hides all windows without touching the back stack. For the keyguard, a running scenario... */
+    /** Hides all windows without touching the back stack. For a running scenario... */
     private val isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val isHiddenByKeyguard: Flow<Boolean> = settingsRepository.showOnLockScreenFlow
+        .distinctUntilChanged()
+        .flatMapLatest { showOnLockScreen ->
+            if (showOnLockScreen) flowOf(false) else keyguardStateDataSource.isKeyguardVisibleFlow
+        }
+        .distinctUntilChanged()
 
     private val content: OverlayContentProvider = entries.toContentProvider()
 
@@ -91,9 +110,12 @@ class OverlayWindowsController @Inject constructor(
         // A service has no display, but the views can request the one of their context (the text selection toolbar)
         this.context = OverlayWindowManagerContext(context)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
-            combine(backStack.entries, backStack.fullscreen, isSuspended, ::Triple)
-                .onEach { (entries, fullscreen, suspended) ->
-                    applyWindowsState(entries.toWindowsState(), fullscreen, suspended)
+            combine(backStack.entries, backStack.fullscreen, isSuspended, isHiddenByKeyguard) {
+                    entries, fullscreen, suspended, hiddenByKeyguard ->
+                Triple(entries, fullscreen, suspended || hiddenByKeyguard)
+            }
+                .onEach { (entries, fullscreen, hidden) ->
+                    applyWindowsState(entries.toWindowsState(), fullscreen, hidden)
                 }
                 .launchIn(mainScope)
         }

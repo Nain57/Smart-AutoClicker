@@ -32,14 +32,20 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDe
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.manager.KeyguardStateDataSource
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 
 import io.mockk.every
 import io.mockk.mockk
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +84,9 @@ class OverlayWindowsControllerTests {
             if (name == WINDOW_SERVICE) windowManager else super.getSystemService(name)
     }
 
+    private val keyguardVisibleFlow: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val showOnLockScreenFlow: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
     private lateinit var backStack: OverlayBackStack
     private lateinit var controller: OverlayWindowsController
 
@@ -89,6 +98,12 @@ class OverlayWindowsControllerTests {
             displayConfigManager = mockk(relaxed = true),
             menuPositionDataSource = mockk<OverlayMenuPositionDataSource>(relaxed = true) {
                 every { loadMenuPosition(any()) } returns null
+            },
+            keyguardStateDataSource = mockk<KeyguardStateDataSource> {
+                every { isKeyguardVisibleFlow } returns keyguardVisibleFlow
+            },
+            settingsRepository = mockk<SettingsRepository> {
+                every { showOnLockScreenFlow } returns this@OverlayWindowsControllerTests.showOnLockScreenFlow
             },
             entries = emptySet(),
         )
@@ -103,6 +118,9 @@ class OverlayWindowsControllerTests {
     private fun idle() {
         shadowOf(Looper.getMainLooper()).idle()
     }
+
+    private fun isAnyWindowShown(): Boolean =
+        addedViews.any { it.visibility == View.VISIBLE }
 
     private fun destinations(): List<OverlayDestination> =
         backStack.entries.value.map(OverlayEntry::destination)
@@ -197,5 +215,78 @@ class OverlayWindowsControllerTests {
         controller.stop()
 
         assertEquals(emptyList<View>(), addedViews)
+    }
+
+    @Test
+    fun `keyguard visible hides the windows`() {
+        backStack.push(MainMenu)
+        idle()
+
+        keyguardVisibleFlow.value = true
+        idle()
+
+        assertFalse(isAnyWindowShown())
+        assertEquals(listOf(MainMenu), destinations())
+    }
+
+    @Test
+    fun `keyguard already visible keeps new windows hidden`() {
+        keyguardVisibleFlow.value = true
+
+        backStack.push(MainMenu)
+        backStack.setFullscreen(Tutorial)
+        idle()
+
+        assertFalse(isAnyWindowShown())
+    }
+
+    @Test
+    fun `keyguard dismissed shows the windows again`() {
+        backStack.push(MainMenu)
+        keyguardVisibleFlow.value = true
+        idle()
+
+        keyguardVisibleFlow.value = false
+        idle()
+
+        assertTrue(isAnyWindowShown())
+    }
+
+    @Test
+    fun `keyguard visible with show on lock screen enabled keeps the windows shown`() {
+        showOnLockScreenFlow.value = true
+        backStack.push(MainMenu)
+        idle()
+
+        keyguardVisibleFlow.value = true
+        idle()
+
+        assertTrue(isAnyWindowShown())
+    }
+
+    @Test
+    fun `show on lock screen disabled while keyguard visible hides the windows`() {
+        showOnLockScreenFlow.value = true
+        keyguardVisibleFlow.value = true
+        backStack.push(MainMenu)
+        idle()
+
+        showOnLockScreenFlow.value = false
+        idle()
+
+        assertFalse(isAnyWindowShown())
+    }
+
+    @Test
+    fun `resuming suspension while keyguard visible keeps the windows hidden`() {
+        backStack.push(MainMenu)
+        controller.setSuspended(true)
+        keyguardVisibleFlow.value = true
+        idle()
+
+        controller.setSuspended(false)
+        idle()
+
+        assertFalse(isAnyWindowShown())
     }
 }

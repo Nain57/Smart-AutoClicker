@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:overlays"))
+    implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
 
     implementation(platform(libs.androidx.compose.bom))
