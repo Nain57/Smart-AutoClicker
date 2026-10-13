@@ -21,9 +21,11 @@ import android.view.KeyEvent
 
 import androidx.annotation.MainThread
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 
+import java.io.PrintWriter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,7 +40,7 @@ class SmartMainMenuPrototype @Inject internal constructor(
     private val windowsController: OverlayWindowsController,
     private val backStack: OverlayBackStack,
     private val session: PrototypeSession,
-) {
+) : Dumpable {
 
     /** @param context must serve the WindowManager of the accessibility service. */
     @MainThread
@@ -65,4 +67,8 @@ class SmartMainMenuPrototype @Inject internal constructor(
     @MainThread
     fun onKeyEvent(event: KeyEvent): Boolean =
         windowsController.onKeyEvent(event)
+
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        windowsController.dump(writer, prefix)
+    }
 }

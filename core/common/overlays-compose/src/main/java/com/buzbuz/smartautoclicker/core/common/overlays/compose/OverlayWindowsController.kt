@@ -21,6 +21,8 @@ import android.view.KeyEvent
 
 import androidx.annotation.MainThread
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.common.overlays.base.OverlayWindowManagerContext
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
@@ -55,6 +57,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
+import java.io.PrintWriter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -79,7 +82,7 @@ class OverlayWindowsController @Inject constructor(
     private val keyguardStateDataSource: KeyguardStateDataSource,
     private val settingsRepository: SettingsRepository,
     entries: Set<@JvmSuppressWildcards OverlayEntries>,
-) {
+) : Dumpable {
 
     /** Hides all windows without touching the back stack. For a running scenario... */
     private val _isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -93,6 +96,9 @@ class OverlayWindowsController @Inject constructor(
             if (showOnLockScreen) flowOf(false) else keyguardStateDataSource.isKeyguardVisibleFlow
         }
         .distinctUntilChanged()
+        .onEach { lastIsHiddenByKeyguard = it }
+    /** The last value of [isHiddenByKeyguard], for the dump. */
+    private var lastIsHiddenByKeyguard: Boolean = false
 
     private val content: OverlayContentProvider = entries.toContentProvider()
 
@@ -137,6 +143,7 @@ class OverlayWindowsController @Inject constructor(
         fullscreenHost = null
         keyPressDispatcher.clear()
         _isSuspended.value = false
+        lastIsHiddenByKeyguard = false
 
         context = null
     }
@@ -262,5 +269,29 @@ class OverlayWindowsController @Inject constructor(
     private fun onBackFallback() {
         if (backStack.entries.value.size < 2) return
         backStack.pop()
+    }
+
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        val contentPrefix = prefix.addDumpTabulationLvl()
+        val hosts = listOf(
+            "MenuWindowHost" to menuHost,
+            "DialogWindowHost" to dialogHost,
+            "SplashWindowHost" to fullscreenHost,
+        )
+
+        writer.apply {
+            append(prefix).println("* OverlayWindowsController:")
+            append(contentPrefix)
+                .append("- isStarted=${mainScope != null}; ")
+                .append("isSuspended=${_isSuspended.value}; ")
+                .append("isHiddenByKeyguard=$lastIsHiddenByKeyguard; ")
+                .println()
+
+            backStack.dump(this, contentPrefix)
+            hosts.forEach { (name, host) ->
+                if (host != null) host.dump(this, contentPrefix)
+                else append(contentPrefix).append("* $name: none").println()
+            }
+        }
     }
 }

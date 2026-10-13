@@ -34,8 +34,12 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OVERLAY_DESTINATION_KEY
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.OverlayKeyEventHandlers
+
+import java.io.PrintWriter
 
 /**
  * An instance of a [OverlayDestination] in the [OverlayBackStack].
@@ -66,7 +70,7 @@ class OverlayEntry internal constructor(
     val isDisplayedOverPrevious: Boolean,
     override val defaultViewModelProviderFactory: ViewModelProvider.Factory,
 ) : ViewModelStoreOwner, HasDefaultViewModelProviderFactory, SavedStateRegistryOwner, LifecycleOwner,
-    OnBackPressedDispatcherOwner {
+    OnBackPressedDispatcherOwner, Dumpable {
 
     // Unsafe: no main thread check, allowing the back stack to be unit tested. It is only used on the main thread.
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
@@ -124,5 +128,15 @@ class OverlayEntry internal constructor(
         viewModelStore.clear()
     }
 
-    override fun toString(): String = "OverlayEntry(id=$id, destination=$destination)"
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        writer.apply {
+            append(prefix).println(this@OverlayEntry)
+            append(prefix.addDumpTabulationLvl())
+                .append("lifecycle=${lifecycleRegistry.currentState}; ")
+                .append("isDisplayedOverPrevious=$isDisplayedOverPrevious; ")
+                .println()
+        }
+    }
+
+    override fun toString(): String ="OverlayEntry(id=$id, destination=$destination)"
 }

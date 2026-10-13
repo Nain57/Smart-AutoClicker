@@ -34,6 +34,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.IntSize
 
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
@@ -41,6 +42,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayCo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+
+import java.io.PrintWriter
 
 import kotlin.math.max
 
@@ -147,6 +150,28 @@ internal class MenuWindowHost(
 
     override fun onWindowShownChanged(shown: Boolean) {
         if (!shown) savePosition()
+    }
+
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        super.dump(writer, prefix)
+
+        val contentPrefix = prefix.addDumpTabulationLvl()
+        writer.apply {
+            append(contentPrefix)
+                .append("- position: ")
+                .append("isSet=$isPositionSet; ")
+                .append("isLocked=$isPositionLocked; ")
+                .append("orientation=$positionOrientation; ")
+                .println()
+            append(contentPrefix)
+                .append("- size: ")
+                .append("window=$windowSize; ")
+                .append("targetContent=$targetContentSize; ")
+                .append("currentContent=$currentContentSize; ")
+                .append("isResizePosted=$isWindowResizePosted; ")
+                .println()
+        }
+        screenOverlayWindow.dump(writer, contentPrefix)
     }
 
     private fun onOrientationChanged() {

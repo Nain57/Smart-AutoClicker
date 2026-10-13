@@ -27,6 +27,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+import java.io.PrintWriter
+import java.io.StringWriter
+
 class OverlayBackStackTests {
 
     private data object MainMenu : MenuDestination
@@ -459,5 +462,50 @@ class OverlayBackStackTests {
         menuEntry.setLifecycleState(Lifecycle.State.DESTROYED)
 
         assertEquals(Lifecycle.State.CREATED, menuEntry.lifecycle.currentState)
+    }
+
+    @Test
+    fun `dump lists the entries, the fullscreen one and the removed ones still composed`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.setFullscreen(Tutorial)
+        val dialogEntry = backStack.entries.value[1]
+        backStack.onEntryComposed(dialogEntry)
+        backStack.pop()
+
+        val dump = StringWriter().also { backStack.dump(PrintWriter(it)) }.toString()
+
+        assertEquals(
+            listOf(
+                "* OverlayBackStack:",
+                "  - compositionCounts={1=1}",
+                "  - Entries:",
+                "    OverlayEntry(id=0, destination=MainMenu)",
+                "      lifecycle=CREATED; isDisplayedOverPrevious=false; ",
+                "  - Fullscreen:",
+                "    OverlayEntry(id=2, destination=Tutorial)",
+                "      lifecycle=CREATED; isDisplayedOverPrevious=false; ",
+                "  - Removed, still composed:",
+                "    OverlayEntry(id=1, destination=EventDialog)",
+                "      lifecycle=CREATED; isDisplayedOverPrevious=false; ",
+            ),
+            dump.lines().filter(String::isNotEmpty),
+        )
+    }
+
+    @Test
+    fun `dump of an empty back stack`() {
+        val dump = StringWriter().also { backStack.dump(PrintWriter(it)) }.toString()
+
+        assertEquals(
+            listOf(
+                "* OverlayBackStack:",
+                "  - compositionCounts={}",
+                "  - Entries: empty",
+                "  - Fullscreen: empty",
+                "  - Removed, still composed: empty",
+            ),
+            dump.lines().filter(String::isNotEmpty),
+        )
     }
 }

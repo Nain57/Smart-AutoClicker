@@ -57,6 +57,8 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.base.extensions.safeAddView
 import com.buzbuz.smartautoclicker.core.base.extensions.safeRemoveViewImmediate
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -65,6 +67,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.isUnder
+
+import java.io.PrintWriter
 
 /**
  * A WindowManager window hosting a Compose hierarchy, outside of any Activity.
@@ -88,7 +92,7 @@ internal abstract class OverlayWindowHost(
     protected val context: Context,
     protected val backStack: OverlayBackStack,
     private val content: OverlayContentProvider,
-) : LifecycleOwner, SavedStateRegistryOwner, OverlayTouchTarget {
+) : LifecycleOwner, SavedStateRegistryOwner, OverlayTouchTarget, Dumpable {
 
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController: SavedStateRegistryController = SavedStateRegistryController.create(this)
@@ -379,6 +383,37 @@ internal abstract class OverlayWindowHost(
         rootView = null
         composeView = null
         onAfterWindowRemoved()
+    }
+
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        val contentPrefix = prefix.addDumpTabulationLvl()
+
+        writer.apply {
+            append(prefix).println("* ${this@OverlayWindowHost.javaClass.simpleName}:")
+            append(contentPrefix)
+                .append("- lifecycle=${lifecycleRegistry.currentState}; ")
+                .append("isAttached=${rootView != null}; ")
+                .append("isWindowShown=$isWindowShown; ")
+                .append("isShown=$isShown; ")
+                .append("isDestroyRequested=$isDestroyRequested; ")
+                .append("isInputEnabled=$isInputEnabled; ")
+                .println()
+            append(contentPrefix)
+                .append("- contentVisibility: ")
+                .append("current=${contentVisibility.currentState}; ")
+                .append("target=${contentVisibility.targetState}; ")
+                .append("isIdle=${contentVisibility.isIdle}; ")
+                .println()
+            append(contentPrefix)
+                .append("- layoutParams: ")
+                .append("x=${layoutParams.x}; y=${layoutParams.y}; ")
+                .append("width=${layoutParams.width}; height=${layoutParams.height}; ")
+                .append("flags=0x${Integer.toHexString(layoutParams.flags)}; ")
+                .println()
+            append(contentPrefix)
+                .append("- displayedEntries=${displayedEntries.value.map(OverlayEntry::id)}")
+                .println()
+        }
     }
 }
 

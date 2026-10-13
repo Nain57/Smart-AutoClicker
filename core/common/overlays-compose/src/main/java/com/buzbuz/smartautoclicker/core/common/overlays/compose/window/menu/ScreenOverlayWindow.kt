@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.base.extensions.safeAddView
 import com.buzbuz.smartautoclicker.core.base.extensions.safeRemoveViewImmediate
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
@@ -39,6 +41,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.setLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.isUnder
+
+import java.io.PrintWriter
 
 /**
  * Fullscreen window displayed below the menu window, for the menus covering the screen (item briefs, position
@@ -57,7 +61,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.is
 internal class ScreenOverlayWindow(
     private val context: Context,
     private val menuHost: OverlayWindowHost,
-) : OverlayTouchTarget {
+) : OverlayTouchTarget, Dumpable {
 
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
 
@@ -146,6 +150,21 @@ internal class ScreenOverlayWindow(
         if (layoutParams.flags == flags) return
         layoutParams.flags = flags
         windowManager.updateViewLayout(root, layoutParams)
+    }
+
+    /** Called from a binder thread: [layers] is not iterated, it can be modified meanwhile. */
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        val contentPrefix = prefix.addDumpTabulationLvl()
+        val root = rootView
+
+        writer.apply {
+            append(prefix).println("* ScreenOverlayWindow:")
+            append(contentPrefix)
+                .append("- isAttached=${root != null}; ")
+                .append("isShown=${root?.visibility == View.VISIBLE}; ")
+                .append("layers=${layers.size}; ")
+                .println()
+        }
     }
 }
 

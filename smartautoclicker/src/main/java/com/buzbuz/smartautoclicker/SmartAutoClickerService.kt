@@ -211,6 +211,7 @@ class SmartAutoClickerService : AccessibilityService() {
         displayConfigManager.dump(writer)
         bitmapManager.dump(writer)
         overlayManager.dump(writer)
+        smartMainMenuPrototype.dump(writer)
         smartProcessingRepository.dump(writer)
         dumbEngine.dump(writer)
         actionExecutor.dump(writer)

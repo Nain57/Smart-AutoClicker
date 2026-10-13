@@ -20,12 +20,16 @@ import androidx.annotation.MainThread
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 
+import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayEntryViewModelFactory
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+import java.io.PrintWriter
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,7 +51,7 @@ import javax.inject.Singleton
 @Singleton
 class OverlayBackStack @Inject constructor(
     @param:OverlayEntryViewModelFactory private val viewModelFactory: ViewModelProvider.Factory,
-) {
+) : Dumpable {
 
     private var nextEntryId: Long = 0L
 
@@ -61,8 +65,11 @@ class OverlayBackStack @Inject constructor(
     /** Displayed over all the [entries], see [FullscreenDestination]. */
     val fullscreen: StateFlow<OverlayEntry?> = _fullscreen.asStateFlow()
 
-    /** Number of compositions displaying each entry. Can be more than one during an interrupted animation. */
-    private val compositionCounts: MutableMap<OverlayEntry, Int> = mutableMapOf()
+    /**
+     * Number of compositions displaying each entry. Can be more than one during an interrupted animation.
+     * Concurrent: it is iterated by [dump], from a binder thread.
+     */
+    private val compositionCounts: MutableMap<OverlayEntry, Int> = ConcurrentHashMap()
 
     /**
      * @param displayOverCurrent true to display the dialog [destination] over the current top entry, if it is a dialog.
@@ -199,5 +206,44 @@ class OverlayBackStack @Inject constructor(
 
     private fun requireNotFullscreen(destination: OverlayDestination) {
         require(destination !is FullscreenDestination) { "$destination can't be pushed, use setFullscreen" }
+    }
+
+
+    override fun dump(writer: PrintWriter, prefix: CharSequence) {
+        val contentPrefix = prefix.addDumpTabulationLvl()
+        val itemPrefix = contentPrefix.addDumpTabulationLvl()
+
+        val entries = _entries.value
+        val fullscreen = _fullscreen.value
+        val compositions = compositionCounts.toMap()
+        val exitingEntries = compositions.keys.filter { it !in entries && it != fullscreen }.sortedBy(OverlayEntry::id)
+
+        writer.apply {
+            append(prefix).println("* OverlayBackStack:")
+            append(contentPrefix).append("- compositionCounts=")
+                .println(compositions.entries.sortedBy { it.key.id }.joinToString(prefix = "{", postfix = "}") {
+                    "${it.key.id}=${it.value}"
+                })
+
+            dumpEntries("Entries", entries, contentPrefix, itemPrefix)
+            dumpEntries("Fullscreen", listOfNotNull(fullscreen), contentPrefix, itemPrefix)
+            dumpEntries("Removed, still composed", exitingEntries, contentPrefix, itemPrefix)
+        }
+    }
+
+    private fun PrintWriter.dumpEntries(
+        title: String,
+        entries: List<OverlayEntry>,
+        prefix: CharSequence,
+        itemPrefix: CharSequence,
+    ) {
+        append(prefix).append("- $title:")
+        if (entries.isEmpty()) {
+            append(" empty").println()
+            return
+        }
+
+        println()
+        entries.forEach { entry -> entry.dump(this, itemPrefix) }
     }
 }
