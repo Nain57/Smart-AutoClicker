@@ -17,23 +17,18 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
-    alias(libs.plugins.jetbrainsKotlinCompose)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.core.common.tutorial"
-    buildFeatures.compose = true
 }
 
 dependencies {
     implementation(libs.androidx.datastore)
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.runtime)
-    implementation(libs.androidx.compose.ui)
 
     implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:base"))

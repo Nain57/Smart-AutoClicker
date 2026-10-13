@@ -17,14 +17,13 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.flavour)
-    alias(libs.plugins.jetbrainsKotlinCompose)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.core.common.designsystem"
     resourcePrefix = "ds_"
-    buildFeatures.compose = true
 }
 
 dependencies {
@@ -34,6 +33,4 @@ dependencies {
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.ui.tooling.preview)
-
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

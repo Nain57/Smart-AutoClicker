@@ -43,6 +43,8 @@ internal class Plugins internal constructor(private val libs: VersionCatalog) {
         val kotlin: Kotlin by lazy { Kotlin() }
 
         inner class Kotlin {
+            val compose: String
+                get() = libs.getPluginId("jetbrainsKotlinCompose")
             val serialization: String
                 get() = libs.getPluginId("jetbrainsKotlinSerialization")
         }

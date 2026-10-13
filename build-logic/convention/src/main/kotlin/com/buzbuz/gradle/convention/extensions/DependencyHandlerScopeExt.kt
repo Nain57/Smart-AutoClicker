@@ -24,6 +24,9 @@ import org.gradle.kotlin.dsl.DependencyHandlerScope
 internal fun DependencyHandlerScope.implementation(dependency: Provider<MinimalExternalModuleDependency>) =
     add("implementation", dependency)
 
+internal fun DependencyHandlerScope.debugImplementation(dependency: Provider<MinimalExternalModuleDependency>) =
+    add("debugImplementation", dependency)
+
 internal fun DependencyHandlerScope.playStoreImplementation(dependency: Provider<MinimalExternalModuleDependency>) =
     add("playStoreImplementation", dependency)
 

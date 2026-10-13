@@ -109,6 +109,11 @@ gradlePlugin {
             implementationClass = "com.buzbuz.gradle.convention.plugins.HiltConventionPlugin"
         }
 
+        register("androidCompose") {
+            id = "com.buzbuz.gradle.android.compose"
+            implementationClass = "com.buzbuz.gradle.convention.plugins.ComposeConventionPlugin"
+        }
+
         register("kotlinSerialization") {
             id = "com.buzbuz.gradle.android.kotlin.serialization"
             implementationClass = "com.buzbuz.gradle.convention.plugins.KotlinSerializationConventionPlugin"

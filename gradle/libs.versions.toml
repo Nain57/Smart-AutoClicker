@@ -175,6 +175,7 @@ jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization
 # Plugins defined by this project
 buzbuz-androidApplication = { id = "com.buzbuz.gradle.android.application", version = "unspecified" }
 buzbuz-androidLibrary = { id = "com.buzbuz.gradle.android.library", version = "unspecified" }
+buzbuz-androidCompose = { id = "com.buzbuz.gradle.android.compose", version = "unspecified" }
 buzbuz-androidRoom = { id = "com.buzbuz.gradle.android.room", version = "unspecified" }
 buzbuz-androidUnitTest = { id = "com.buzbuz.gradle.android.unittest", version = "unspecified" }
 buzbuz-androidLocalTest = { id = "com.buzbuz.gradle.android.localtest", version = "unspecified" }

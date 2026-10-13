@@ -17,15 +17,14 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
-    alias(libs.plugins.jetbrainsKotlinCompose)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.core.common.overlays.compose"
-    buildFeatures.compose = true
 }
 
 dependencies {
@@ -40,9 +39,6 @@ dependencies {
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.runtime)
-    implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.androidx.compose.foundation)
