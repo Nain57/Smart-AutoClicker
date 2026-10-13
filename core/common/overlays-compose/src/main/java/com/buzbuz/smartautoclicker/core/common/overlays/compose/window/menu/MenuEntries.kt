@@ -49,7 +49,7 @@ internal fun AnimatedVisibilityScope.MenuEntries(
     menuWindow: OverlayMenuWindow,
     screenOverlayWindow: ScreenOverlayWindow,
     onContentMeasured: (size: IntSize, isLookahead: Boolean) -> Unit,
-    entryContent: @Composable (OverlayEntry) -> Unit,
+    entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
 ) {
     val windowAnimation = remember(transition) {
         MenuVisibilityAnimation(
@@ -92,7 +92,7 @@ internal fun AnimatedVisibilityScope.MenuEntries(
                     }
 
                     CompositionLocalProvider(LocalMenuVisibilityAnimations provides animations) {
-                        entryContent(entry)
+                        entryContent(this@AnimatedContent, entry)
                     }
                 }
             }

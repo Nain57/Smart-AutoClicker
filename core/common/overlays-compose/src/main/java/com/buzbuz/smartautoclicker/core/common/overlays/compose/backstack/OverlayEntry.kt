@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -31,10 +33,11 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.Overlay
  * longer composed (or composed in a hidden window), but keeps its ViewModels until it is popped.
  *
  * Its lifecycle is, whatever the window it is displayed in:
- * - RESUMED while it is the top of the back stack, or the fullscreen entry, and its window is shown. The top of the
- *   back stack stays RESUMED below the fullscreen entry.
+ * - RESUMED while it is the top of the back stack, or the fullscreen entry, and it is shown: its window and its own
+ *   show animations are completed. The top of the back stack stays RESUMED below the fullscreen entry. Only a
+ *   RESUMED entry receives the touches, the key events and back.
  * - STARTED while it is displayed, but not the top of the back stack (below a dialog displayed over it, or during its
- *   exit animation).
+ *   exit animation), or during a show animation.
  * - CREATED while it is not displayed.
  * - DESTROYED once removed from the back stack and no longer displayed.
  *
@@ -43,7 +46,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.Overlay
 class OverlayEntry internal constructor(
     val id: Long,
     val destination: OverlayDestination,
-) : ViewModelStoreOwner, LifecycleOwner {
+) : ViewModelStoreOwner, LifecycleOwner, OnBackPressedDispatcherOwner {
 
     // Unsafe: no main thread check, allowing the back stack to be unit tested. It is only used on the main thread.
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this).apply {
@@ -54,7 +57,26 @@ class OverlayEntry internal constructor(
     override val lifecycle: Lifecycle
         get() = lifecycleRegistry
 
+    /**
+     * Receives the BackHandlers of this entry only. Each entry has its own dispatcher: a BackHandler is enabled from
+     * STARTED, a window shared by several entries would give back to the ones that are displayed, but not on top.
+     *
+     * Lazy: only the composed entries need it.
+     */
+    override val onBackPressedDispatcher: OnBackPressedDispatcher by lazy { OnBackPressedDispatcher() }
+
     internal val keyEventHandlers: OverlayKeyEventHandlers = OverlayKeyEventHandlers()
+
+    internal val isResumed: Boolean
+        get() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+    /** @return true if a BackHandler of this entry consumed back. */
+    internal fun onBackPressed(): Boolean {
+        if (!onBackPressedDispatcher.hasEnabledCallbacks()) return false
+
+        onBackPressedDispatcher.onBackPressed()
+        return true
+    }
 
     /** Ignored once destroyed, and never destroys the entry: use [clear] for that. */
     internal fun setLifecycleState(state: Lifecycle.State) {

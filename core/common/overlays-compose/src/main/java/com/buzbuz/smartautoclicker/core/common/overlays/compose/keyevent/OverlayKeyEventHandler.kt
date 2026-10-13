@@ -28,7 +28,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * Receives the key events filtered by the accessibility service, while the destination it is composed in is the top
- * of the back stack and is displayed. The overlay windows never receive key events themselves.
+ * of the back stack and is displayed, show animations completed (RESUMED). The overlay windows never receive key events
+ * themselves.
  *
  * The most recently composed handler is called first. Returning true for an [KeyEvent.ACTION_DOWN] consumes the whole
  * key press: this handler then receives its repeated [KeyEvent.ACTION_DOWN] and its [KeyEvent.ACTION_UP], and they are

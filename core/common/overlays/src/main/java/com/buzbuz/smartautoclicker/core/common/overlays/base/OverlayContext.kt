@@ -104,14 +104,23 @@ private fun Context.createDefaultDisplayContext(): Context {
  * every overlay derives its context from the one of its parent, the WindowManager of the accessibility service must
  * be kept for the whole overlay stack.
  *
+ * Public for the Compose overlays, which use it without any theme: see the secondary constructor.
+ *
  * @param themes the themes applied to the overlay owning this context, from the least to the most specific one. Kept
  *               here to allow the overlays created from this context to reapply them on their own context.
  */
-private class OverlayWindowManagerContext(
+class OverlayWindowManagerContext internal constructor(
     displayContext: Context,
     private val windowManagerContext: Context,
-    val themes: List<Int>,
+    internal val themes: List<Int>,
 ) : ContextWrapper(displayContext) {
+
+    /** @param serviceContext the accessibility service, whose WindowManager is served on the default display. */
+    constructor(serviceContext: Context) : this(
+        displayContext = serviceContext.createDefaultDisplayContext(),
+        windowManagerContext = serviceContext,
+        themes = emptyList(),
+    )
 
     override fun getSystemService(name: String): Any? =
         if (name == WINDOW_SERVICE) windowManagerContext.getSystemService(name)

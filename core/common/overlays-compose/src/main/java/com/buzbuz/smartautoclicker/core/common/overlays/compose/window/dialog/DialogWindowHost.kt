@@ -21,7 +21,6 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.widget.FrameLayout
 
 import androidx.annotation.MainThread
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -29,10 +28,12 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayRootLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 
 /**
@@ -47,13 +48,15 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWi
  * OverlayWindowsController.
  * - the gesture is delivered to the focused window: as an OnBackInvokedCallback when predictive back is enabled
  * (Android 16+, targetSdk 36+), or as a back key event synthesized in the window otherwise.
+ *
+ * @param onBackFallback called when the top dialog has no BackHandler consuming back.
  */
 internal class DialogWindowHost(
     context: Context,
     backStack: OverlayBackStack,
     content: OverlayContentProvider,
-    onBackFallback: () -> Unit,
-) : OverlayWindowHost(context, backStack, content, onBackFallback) {
+    private val onBackFallback: () -> Unit,
+) : OverlayWindowHost(context, backStack, content) {
 
     override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
@@ -78,21 +81,26 @@ internal class DialogWindowHost(
     override val windowExitTransition: ExitTransition = ExitTransition.None
 
     /**
-     * The window keeps the focus during its exit animation: a back received meanwhile is for the window below, but
-     * as it can't be forwarded, it is dropped.
+     * Give back to the top dialog only, never to a dialog displayed below it.
+     *
+     * Dropped while the top dialog is not RESUMED: during the show and hide animations, as the touches. The window keeps
+     * the focus during its exit animation, a back received meanwhile is for the window below, but it can't be forwarded.
      */
     @MainThread
     fun onBackPressed() {
-        if (isShown) onBackPressedDispatcher.onBackPressed()
+        val top = backStack.top ?: return
+        if (top.destination !is DialogDestination || !top.isResumed) return
+
+        if (!top.onBackPressed()) onBackFallback()
     }
 
-    override fun createRootView(): FrameLayout =
-        BackGestureRootWindowLayout(context, ::onBackPressed)
+    override fun createRootView(): OverlayRootLayout =
+        BackGestureRootWindowLayout(context, ::isInputEnabled, ::onBackPressed)
 
     @Composable
     override fun AnimatedVisibilityScope.WindowEntries(
         entries: List<OverlayEntry>,
-        entryContent: @Composable (OverlayEntry) -> Unit,
+        entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
     ) {
         DialogEntries(entries, entryContent)
     }

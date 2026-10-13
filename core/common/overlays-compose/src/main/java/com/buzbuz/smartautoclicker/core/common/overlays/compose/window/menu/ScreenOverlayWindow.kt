@@ -22,17 +22,16 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.FrameLayout
 
 import androidx.annotation.MainThread
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayRootLayout
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.setLayoutInScreenOrigin
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
@@ -54,8 +53,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.is
  */
 internal class ScreenOverlayWindow(
     private val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
-    private val savedStateRegistryOwner: SavedStateRegistryOwner,
+    private val menuHost: OverlayWindowHost,
 ) : OverlayTouchTarget {
 
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
@@ -70,17 +68,18 @@ internal class ScreenOverlayWindow(
         setLayoutInScreenOrigin()
     }
 
-    private var rootView: FrameLayout? = null
+    private var rootView: OverlayRootLayout? = null
     private val layers: MutableList<ScreenOverlayLayer> = mutableListOf()
 
     @MainThread
     fun attach() {
         if (rootView != null) return
 
-        val root = FrameLayout(context).apply {
+        // Its content is part of the menu: it follows its input state, and drops the touches during its animations
+        val root = OverlayRootLayout(context, menuHost::isInputEnabled).apply {
             visibility = View.GONE
-            setViewTreeLifecycleOwner(lifecycleOwner)
-            setViewTreeSavedStateRegistryOwner(savedStateRegistryOwner)
+            setViewTreeLifecycleOwner(menuHost)
+            setViewTreeSavedStateRegistryOwner(menuHost)
         }
         windowManager.addView(root, layoutParams)
         rootView = root

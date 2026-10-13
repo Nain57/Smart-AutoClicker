@@ -79,7 +79,7 @@ internal class MenuWindowHost(
     content: OverlayContentProvider,
     private val displayConfigManager: DisplayConfigManager,
     private val positionDataSource: OverlayMenuPositionDataSource,
-) : OverlayWindowHost(context, backStack, content, onBackFallback = {}), OverlayMenuWindow {
+) : OverlayWindowHost(context, backStack, content), OverlayMenuWindow {
 
     override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -94,14 +94,13 @@ internal class MenuWindowHost(
     }
 
     /** Paired with this window, for the menus covering the screen. */
-    val screenOverlayWindow: ScreenOverlayWindow =
-        ScreenOverlayWindow(
-            context,
-            this,
-            this
-        )
+    val screenOverlayWindow: ScreenOverlayWindow = ScreenOverlayWindow(context, this)
 
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
+    private val windowResizeRunnable: Runnable = Runnable {
+        isWindowResizePosted = false
+        fitWindowToContent()
+    }
 
     private var targetContentSize: IntSize = IntSize.Zero
     private var currentContentSize: IntSize = IntSize.Zero
@@ -126,6 +125,8 @@ internal class MenuWindowHost(
     }
 
     override fun onAfterWindowRemoved() {
+        mainHandler.removeCallbacks(windowResizeRunnable)
+        isWindowResizePosted = false
         displayConfigManager.removeOrientationListener(orientationListener)
         savePosition()
         screenOverlayWindow.detach()
@@ -185,7 +186,7 @@ internal class MenuWindowHost(
     @Composable
     override fun AnimatedVisibilityScope.WindowEntries(
         entries: List<OverlayEntry>,
-        entryContent: @Composable (OverlayEntry) -> Unit,
+        entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
     ) {
         MenuEntries(
             entries = entries,
@@ -206,10 +207,7 @@ internal class MenuWindowHost(
         // Measure is called during the layout pass of the window: resize it once this pass is completed.
         if (isWindowResizePosted) return
         isWindowResizePosted = true
-        mainHandler.post {
-            isWindowResizePosted = false
-            fitWindowToContent()
-        }
+        mainHandler.post(windowResizeRunnable)
     }
 
     private fun fitWindowToContent() {

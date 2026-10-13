@@ -20,9 +20,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.view.KeyEvent
-import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayRootLayout
 
 /**
  * Receives the back gesture delivered to the window.
@@ -31,8 +32,9 @@ import android.window.OnBackInvokedDispatcher
 @SuppressLint("ViewConstructor") // Only created from code
 internal class BackGestureRootWindowLayout(
     context: Context,
+    isInputEnabled: () -> Boolean,
     private val onBack: () -> Unit,
-) : FrameLayout(context) {
+) : OverlayRootLayout(context, isInputEnabled) {
 
     private val onBackInvokedCallback: Any? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) OnBackInvokedCallback { onBack() }

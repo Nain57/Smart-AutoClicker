@@ -20,8 +20,8 @@ import android.content.Context
 import android.view.KeyEvent
 
 import androidx.annotation.MainThread
-import androidx.lifecycle.Lifecycle
 
+import com.buzbuz.smartautoclicker.core.common.overlays.base.OverlayWindowManagerContext
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayWindowsState
@@ -83,12 +83,13 @@ class OverlayWindowsController @Inject constructor(
 
     private val keyPressDispatcher: KeyPressDispatcher = KeyPressDispatcher(::dispatchKeyPress)
 
-    /** @param context must serve the WindowManager of the accessibility service. */
+    /** @param context the accessibility service: its WindowManager is required to add the overlay windows. */
     @MainThread
     fun start(context: Context) {
         if (mainScope != null) return
 
-        this.context = context
+        // A service has no display, but the views can request the one of their context (the text selection toolbar)
+        this.context = OverlayWindowManagerContext(context)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
             combine(backStack.entries, backStack.fullscreen, isSuspended, ::Triple)
                 .onEach { (entries, fullscreen, suspended) ->
@@ -122,7 +123,7 @@ class OverlayWindowsController @Inject constructor(
     /**
      * Key events filtered by the accessibility service, the overlay windows never receive them.
      *
-     * Given first to the OverlayKeyEventHandlers of the fullscreen entry, then of the top entry, if they are displayed.
+     * Given first to the OverlayKeyEventHandlers of the fullscreen entry, then of the top entry, if they are RESUMED.
      * Then, back is consumed while a dialog is shown: with the menu, it goes to the visible application below.
      *
      * @return true if the event was consumed.
@@ -133,7 +134,7 @@ class OverlayWindowsController @Inject constructor(
 
     private fun dispatchKeyPress(down: KeyEvent): ((KeyEvent) -> Unit)? {
         listOfNotNull(backStack.fullscreen.value, backStack.top)
-            .filter { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
+            .filter(OverlayEntry::isResumed)
             .firstNotNullOfOrNull { it.keyEventHandlers.dispatchKeyPress(down) }
             ?.let { return it }
 

@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,7 +36,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.WINDOW_SH
 internal fun SplashEntries(
     entries: List<OverlayEntry>,
     touchForwarder: TouchForwarder,
-    entryContent: @Composable (OverlayEntry) -> Unit,
+    entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
 ) {
     CompositionLocalProvider(LocalTouchForwardingWindow provides touchForwarder) {
         EntriesCrossFade(entries, entryContent)
@@ -43,7 +44,10 @@ internal fun SplashEntries(
 }
 
 @Composable
-private fun EntriesCrossFade(entries: List<OverlayEntry>, entryContent: @Composable (OverlayEntry) -> Unit) {
+private fun EntriesCrossFade(
+    entries: List<OverlayEntry>,
+    entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
+) {
     AnimatedContent(
         targetState = entries.last(),
         transitionSpec = {
@@ -53,6 +57,6 @@ private fun EntriesCrossFade(entries: List<OverlayEntry>, entryContent: @Composa
         modifier = Modifier.fillMaxSize(),
         label = "FullscreenEntryTransition",
     ) { entry ->
-        entryContent(entry)
+        entryContent(this, entry)
     }
 }

@@ -22,17 +22,15 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
 
-import androidx.activity.OnBackPressedDispatcher
-import androidx.activity.OnBackPressedDispatcherOwner
-import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
 import androidx.annotation.MainThread
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,31 +64,29 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.Ov
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.dispatchScreenTouchEvent
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.isUnder
 
-import kotlinx.coroutines.flow.filter
-
 /**
  * A WindowManager window hosting a Compose hierarchy, outside of any Activity.
  *
- * Provides the view tree owners an Activity would normally provide (lifecycle, saved state, back dispatcher). The
- * ViewModelStoreOwner and the LifecycleOwner of the content are provided per entry, by [OverlayEntryContent].
+ * Provides the view tree owners an Activity would normally provide (lifecycle, saved state). The ViewModelStoreOwner,
+ * the LifecycleOwner and the OnBackPressedDispatcherOwner of the content are provided per entry, by
+ * [OverlayEntryContent].
  *
- * The [onBackPressedDispatcher] is always provided, as BackHandler requires one, but it only receives the back events
- * a subclass dispatches to it.
+ * Its lifecycle is RESUMED once shown and its show animation is completed, STARTED during its show and hide animations,
+ * and CREATED while hidden. Below STARTED, the frame clock of the composition is paused and an animation would never
+ * complete. Hiding and destroying are animated: the window is kept visible until the exit animation is completed.
  *
- * Hiding and destroying are animated: the window is kept visible, touchable and RESUMED until the exit animation is
- * completed. Below STARTED, the frame clock of the composition is paused and the animation would never complete.
+ * Touches are only given to the content while one of its entries is RESUMED: they are dropped during the show and hide
+ * animations of the window and of its entries, see [OverlayRootLayout].
  *
  * Single use: once destroyed, a new instance must be created.
  *
  * @param context must serve the WindowManager of the accessibility service, see core:common:overlays OverlayContext.
- * @param onBackFallback called when no BackHandler in the composition consumed the back event.
  */
 internal abstract class OverlayWindowHost(
     protected val context: Context,
-    private val backStack: OverlayBackStack,
+    protected val backStack: OverlayBackStack,
     private val content: OverlayContentProvider,
-    onBackFallback: () -> Unit,
-) : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner, OverlayTouchTarget {
+) : LifecycleOwner, SavedStateRegistryOwner, OverlayTouchTarget {
 
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController: SavedStateRegistryController = SavedStateRegistryController.create(this)
@@ -99,7 +95,6 @@ internal abstract class OverlayWindowHost(
         get() = lifecycleRegistry
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateController.savedStateRegistry
-    override val onBackPressedDispatcher: OnBackPressedDispatcher = OnBackPressedDispatcher(onBackFallback)
 
     protected val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
 
@@ -125,6 +120,10 @@ internal abstract class OverlayWindowHost(
     val isShown: Boolean
         get() = contentVisibility.targetState && !isDestroyRequested
 
+    /** True if the touches can be given to the content: one of its entries is shown, and not animating. */
+    val isInputEnabled: Boolean
+        get() = isWindowShown && displayedEntries.value.any(OverlayEntry::isResumed)
+
     /** Add the window, hidden. */
     @MainThread
     fun create() {
@@ -143,7 +142,6 @@ internal abstract class OverlayWindowHost(
             addView(compose)
             setViewTreeLifecycleOwner(this@OverlayWindowHost)
             setViewTreeSavedStateRegistryOwner(this@OverlayWindowHost)
-            setViewTreeOnBackPressedDispatcherOwner(this@OverlayWindowHost)
         }
 
         shownFlags = layoutParams.flags
@@ -168,8 +166,10 @@ internal abstract class OverlayWindowHost(
         if (shown) {
             setWindowShown(true)
             contentVisibility.targetState = true
+            updateLifecycle()
         } else {
             contentVisibility.targetState = false
+            updateLifecycle()
             if (contentVisibility.isExited()) onContentExited()
         }
     }
@@ -181,6 +181,7 @@ internal abstract class OverlayWindowHost(
 
         isDestroyRequested = true
         contentVisibility.targetState = false
+        updateLifecycle()
         if (!animate || !isWindowShown || contentVisibility.isExited()) removeWindow()
     }
 
@@ -229,8 +230,9 @@ internal abstract class OverlayWindowHost(
         pendingGlobalLayout = null
     }
 
-    /** The root view of the window, containing the ComposeView. */
-    protected open fun createRootView(): FrameLayout = FrameLayout(context)
+    /** The root view of the window, containing the ComposeView. It must drop the touches while input is disabled. */
+    protected open fun createRootView(): OverlayRootLayout =
+        OverlayRootLayout(context, ::isInputEnabled)
 
     /** Windows of the same type are stacked in the order they are added: a window added here is below this one. */
     protected open fun onBeforeWindowAdded(): Unit = Unit
@@ -246,12 +248,14 @@ internal abstract class OverlayWindowHost(
      * own show/hide animation with [AnimatedVisibilityScope.animateEnterExit], the window waits for them to complete.
      *
      * @param entries the entries to display, from the bottom-most to the top-most one. Never empty.
-     * @param entryContent the content of an entry, with its saved state, ViewModels and lifecycle.
+     * @param entryContent the content of an entry, with its saved state, ViewModels and lifecycle. Called in the
+     *                     scope of the show/hide animation of the entry: it stays STARTED until this animation is
+     *                     completed.
      */
     @Composable
     protected abstract fun AnimatedVisibilityScope.WindowEntries(
         entries: List<OverlayEntry>,
-        entryContent: @Composable (OverlayEntry) -> Unit,
+        entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
     )
 
     @Composable
@@ -269,9 +273,11 @@ internal abstract class OverlayWindowHost(
         }
 
         LaunchedEffect(Unit) {
-            snapshotFlow { contentVisibility.isExited() }
-                .filter { it }
-                .collect { onContentExited() }
+            snapshotFlow { contentVisibility.isIdle to contentVisibility.currentState }
+                .collect {
+                    updateLifecycle()
+                    if (contentVisibility.isExited()) onContentExited()
+                }
         }
 
         AnimatedVisibility(
@@ -283,9 +289,11 @@ internal abstract class OverlayWindowHost(
             if (entries.isEmpty()) return@AnimatedVisibility
 
             WindowEntries(entries) { entry ->
+                val isEntryShown = transition.isShown()
+
                 SideEffect { savedEntryIds.add(entry.id) }
                 stateHolder.SaveableStateProvider(entry.id) {
-                    OverlayEntryContent(entry, backStack, content)
+                    OverlayEntryContent(entry, backStack, content, isEntryShown)
                 }
             }
         }
@@ -312,8 +320,19 @@ internal abstract class OverlayWindowHost(
 
         applyWindowVisibility(root, shown)
         windowManager.updateViewLayout(root, layoutParams)
-        lifecycleRegistry.currentState = if (shown) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
+        updateLifecycle()
         onWindowShownChanged(shown)
+    }
+
+    /** RESUMED only once shown and the show animation is completed, see the class documentation. */
+    private fun updateLifecycle() {
+        if (rootView == null) return
+
+        lifecycleRegistry.currentState = when {
+            !isWindowShown -> Lifecycle.State.CREATED
+            !isDestroyRequested && contentVisibility.isShown() -> Lifecycle.State.RESUMED
+            else -> Lifecycle.State.STARTED
+        }
     }
 
     /** A hidden window is kept attached to keep its saved states, so it must stop intercepting touches and focus. */
@@ -339,6 +358,14 @@ internal abstract class OverlayWindowHost(
 
 internal fun MutableTransitionState<Boolean>.isExited(): Boolean =
     isIdle && !currentState && !targetState
+
+/** True once the show animation is completed, and no hide animation is requested. */
+internal fun MutableTransitionState<Boolean>.isShown(): Boolean =
+    isIdle && currentState && targetState
+
+/** True once the show animation of the content is completed, including the animateEnterExit of its children. */
+internal fun Transition<EnterExitState>.isShown(): Boolean =
+    currentState == EnterExitState.Visible && targetState == EnterExitState.Visible
 
 private const val HIDDEN_FLAGS: Int =
     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE

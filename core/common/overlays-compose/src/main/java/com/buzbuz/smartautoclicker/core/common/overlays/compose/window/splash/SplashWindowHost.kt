@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash
 import android.content.Context
 import android.graphics.PixelFormat
 import android.view.WindowManager
-import android.widget.FrameLayout
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OVERLAY_WINDOW_TYPE
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayRootLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.setLayoutInScreenOrigin
 
@@ -51,7 +51,7 @@ internal class SplashWindowHost(
     backStack: OverlayBackStack,
     content: OverlayContentProvider,
     windowsBelow: () -> List<OverlayTouchTarget>,
-) : OverlayWindowHost(context, backStack, content, onBackFallback = {}) {
+) : OverlayWindowHost(context, backStack, content) {
 
     private val touchForwarder: TouchForwarder = TouchForwarder(windowsBelow)
 
@@ -67,13 +67,13 @@ internal class SplashWindowHost(
         setLayoutInScreenOrigin()
     }
 
-    override fun createRootView(): FrameLayout =
-        TouchForwardingRootLayout(context, touchForwarder)
+    override fun createRootView(): OverlayRootLayout =
+        TouchForwardingRootLayout(context, ::isInputEnabled, touchForwarder)
 
     @Composable
     override fun AnimatedVisibilityScope.WindowEntries(
         entries: List<OverlayEntry>,
-        entryContent: @Composable (OverlayEntry) -> Unit,
+        entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
     ) {
         SplashEntries(entries, touchForwarder, entryContent)
     }

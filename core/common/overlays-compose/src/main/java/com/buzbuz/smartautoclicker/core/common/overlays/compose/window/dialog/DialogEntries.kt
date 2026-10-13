@@ -57,7 +57,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Overla
 @Composable
 internal fun AnimatedVisibilityScope.DialogEntries(
     entries: List<OverlayEntry>,
-    entryContent: @Composable (OverlayEntry) -> Unit,
+    entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Scrim(
@@ -72,6 +72,8 @@ internal fun AnimatedVisibilityScope.DialogEntries(
             visible = transition.targetState == EnterExitState.Visible,
             modifier = Modifier.fillMaxSize(),
         ) { entry, isOverAnotherLayer ->
+            // Not the window scope: the entry must wait for the animation of its own sheet
+            val layerScope = this
             Box(modifier = Modifier.fillMaxSize()) {
                 if (isOverAnotherLayer) {
                     Scrim(
@@ -95,7 +97,7 @@ internal fun AnimatedVisibilityScope.DialogEntries(
                             ) { it },
                         ),
                 ) {
-                    entryContent(entry)
+                    entryContent(layerScope, entry)
                 }
             }
         }

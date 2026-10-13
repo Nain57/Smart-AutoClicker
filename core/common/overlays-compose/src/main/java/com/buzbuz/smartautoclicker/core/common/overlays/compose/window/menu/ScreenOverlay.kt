@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Transition
@@ -68,6 +69,7 @@ fun ScreenOverlay(
     val entryLocals = arrayOf<ProvidedValue<*>>(
         LocalLifecycleOwner provides LocalLifecycleOwner.current,
         LocalViewModelStoreOwner provides checkNotNull(LocalViewModelStoreOwner.current),
+        LocalOnBackPressedDispatcherOwner provides checkNotNull(LocalOnBackPressedDispatcherOwner.current),
         LocalSaveableStateRegistry provides LocalSaveableStateRegistry.current,
         LocalOverlayKeyEventHandlers provides LocalOverlayKeyEventHandlers.current,
         LocalOverlayMenuWindow provides LocalOverlayMenuWindow.current,

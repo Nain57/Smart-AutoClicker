@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.window
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -38,32 +39,41 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.LocalOv
  * at the end of its exit animation.
  *
  * While composed, the entry lifecycle follows the one of its window, capped to STARTED if it is neither the top of the
- * back stack nor the fullscreen entry. It is lowered to CREATED by the back stack once no longer composed.
+ * back stack nor the fullscreen entry, or if its own show animation is not completed. It is lowered to CREATED by the
+ * back stack once no longer composed.
+ *
+ * The BackHandlers of the content are registered to the dispatcher of the entry: the window only gives back to its top
+ * entry, never to an entry displayed below it.
+ *
+ * @param isShown true once the show animation of the entry in its window is completed.
  */
 @Composable
 internal fun OverlayEntryContent(
     entry: OverlayEntry,
     backStack: OverlayBackStack,
     content: OverlayContentProvider,
+    isShown: Boolean,
 ) {
     val windowState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val backStackEntries by backStack.entries.collectAsState()
     val fullscreenEntry by backStack.fullscreen.collectAsState()
-    val maxState =
-        if (backStackEntries.lastOrNull() == entry || fullscreenEntry == entry) Lifecycle.State.RESUMED
-        else Lifecycle.State.STARTED
+    val isTop = backStackEntries.lastOrNull() == entry || fullscreenEntry == entry
+    val maxState = if (isTop && isShown) Lifecycle.State.RESUMED else Lifecycle.State.STARTED
+    // Read in the composition, not in the SideEffect: a read there doesn't recompose on the window lifecycle changes
+    val entryState = minOf(windowState, maxState)
 
     DisposableEffect(entry) {
         backStack.onEntryComposed(entry)
         onDispose { backStack.onEntryDisposed(entry) }
     }
     SideEffect {
-        entry.setLifecycleState(minOf(windowState, maxState))
+        entry.setLifecycleState(entryState)
     }
 
     CompositionLocalProvider(
         LocalViewModelStoreOwner provides entry,
         LocalLifecycleOwner provides entry,
+        LocalOnBackPressedDispatcherOwner provides entry,
         LocalOverlayKeyEventHandlers provides entry.keyEventHandlers,
     ) {
         content(entry.destination)
