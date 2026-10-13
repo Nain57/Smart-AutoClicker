@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.di
 
+import androidx.lifecycle.ViewModelProvider
+
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype.PrototypeOverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntries
 
@@ -36,4 +38,7 @@ abstract class OverlaysComposeModule {
 
     @Binds @IntoSet
     internal abstract fun bindsPrototypeOverlayEntries(entries: PrototypeOverlayEntries): OverlayEntries
+
+    @Binds @OverlayEntryViewModelFactory
+    internal abstract fun bindsOverlayEntryViewModelFactory(factory: OverlayViewModelFactory): ViewModelProvider.Factory
 }

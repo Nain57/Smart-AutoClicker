@@ -17,6 +17,7 @@
 package com.buzbuz.gradle.convention.extensions
 
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.DependencyHandlerScope
 
@@ -28,6 +29,9 @@ internal fun DependencyHandlerScope.playStoreImplementation(dependency: Provider
 
 internal fun DependencyHandlerScope.ksp(dependency: Provider<MinimalExternalModuleDependency>) =
     add("ksp", dependency)
+
+internal fun DependencyHandlerScope.ksp(projectDependency: ProjectDependency) =
+    add("ksp", projectDependency)
 
 internal fun DependencyHandlerScope.kspTest(dependency: Provider<MinimalExternalModuleDependency>) =
     add("kspTest", dependency)

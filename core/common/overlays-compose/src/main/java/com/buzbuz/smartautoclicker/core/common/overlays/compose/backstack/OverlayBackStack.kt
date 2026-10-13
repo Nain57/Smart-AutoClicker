@@ -18,6 +18,9 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack
 
 import androidx.annotation.MainThread
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayEntryViewModelFactory
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +41,9 @@ import javax.inject.Singleton
  * entry is still composed during its exit animation, and must keep its ViewModels until then.
  */
 @Singleton
-class OverlayBackStack @Inject constructor() {
+class OverlayBackStack @Inject constructor(
+    @param:OverlayEntryViewModelFactory private val viewModelFactory: ViewModelProvider.Factory,
+) {
 
     private var nextEntryId: Long = 0L
 
@@ -131,7 +136,7 @@ class OverlayBackStack @Inject constructor() {
     }
 
     private fun newEntry(destination: OverlayDestination): OverlayEntry =
-        OverlayEntry(nextEntryId++, destination)
+        OverlayEntry(nextEntryId++, destination, viewModelFactory)
 
     private fun setEntries(newEntries: List<OverlayEntry>) {
         val removedEntries = _entries.value - newEntries.toSet()

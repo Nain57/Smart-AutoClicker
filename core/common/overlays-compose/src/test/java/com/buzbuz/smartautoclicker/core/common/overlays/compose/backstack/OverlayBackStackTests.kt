@@ -49,7 +49,7 @@ class OverlayBackStackTests {
 
     @Before
     fun setUp() {
-        backStack = OverlayBackStack()
+        backStack = OverlayBackStack(ViewModelProvider.NewInstanceFactory())
     }
 
     private fun destinations(): List<OverlayDestination> =

@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack
 
+import androidx.lifecycle.ViewModelProvider
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,7 +38,7 @@ class OverlayWindowsStateTests {
 
     @Before
     fun setUp() {
-        backStack = OverlayBackStack()
+        backStack = OverlayBackStack(ViewModelProvider.NewInstanceFactory())
     }
 
     private fun windowsState(): OverlayWindowsState =

@@ -48,6 +48,9 @@ internal data class PrototypeDialogDestination(
 @Composable
 internal fun PrototypeDialog(
     destination: PrototypeDialogDestination,
+    viewModelInfo: String,
+    clickCount: Int,
+    onCounterClicked: () -> Unit,
     onCloseClicked: () -> Unit,
     onOpenNestedClicked: (isDisplayedOverPrevious: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -59,27 +62,45 @@ internal fun PrototypeDialog(
         onDismissClick = onCloseClicked,
         modifier = modifier,
     ) {
-        ContentCard(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(KlickrTheme.spacing.l),
-            title = "Navigation",
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // Decreasing height, to see the sheets below the ones displayed over them
-                    .height(contentHeight(destination.depth)),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceEvenly,
+            ContentCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Navigation",
             ) {
-                Text(
-                    text = "Lifecycle: $lifecycleState" +
-                            if (destination.isDisplayedOverPrevious) " - over previous" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                PrototypeLink(text = "Open a dialog hiding this one") { onOpenNestedClicked(false) }
-                PrototypeLink(text = "Open a dialog over this one") { onOpenNestedClicked(true) }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // Decreasing height, to see the sheets below the ones displayed over them
+                        .height(contentHeight(destination.depth)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    Text(
+                        text = "Lifecycle: $lifecycleState" +
+                                if (destination.isDisplayedOverPrevious) " - over previous" else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    PrototypeLink(text = "Open a dialog hiding this one") { onOpenNestedClicked(false) }
+                    PrototypeLink(text = "Open a dialog over this one") { onOpenNestedClicked(true) }
+                }
+            }
+
+            ContentCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = "ViewModel",
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(text = viewModelInfo, style = MaterialTheme.typography.bodyMedium)
+                    PrototypeLink(text = "Clicked $clickCount times", onClick = onCounterClicked)
+                }
             }
         }
     }

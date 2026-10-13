@@ -18,19 +18,34 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.SAVED_STATE_REGISTRY_OWNER_KEY
+import androidx.lifecycle.VIEW_MODEL_STORE_OWNER_KEY
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.enableSavedStateHandles
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OVERLAY_DESTINATION_KEY
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.OverlayKeyEventHandlers
 
 /**
  * An instance of a [OverlayDestination] in the [OverlayBackStack].
  *
  * Owns the ViewModels of its destination, independently of the composition: an entry covered by another one is no
- * longer composed (or composed in a hidden window), but keeps its ViewModels until it is popped.
+ * longer composed (or composed in a hidden window), but keeps its ViewModels until it is popped. They are created by
+ * the [defaultViewModelProviderFactory], injecting them with Hilt, see OverlayViewModelComponent.
+ *
+ * Its SavedStateRegistry is never saved: the overlay windows are not restored after the process death, the
+ * SavedStateHandles of its ViewModels live as long as them.
  *
  * Its lifecycle is, whatever the window it is displayed in:
  * - RESUMED while it is the top of the back stack, or the fullscreen entry, and it is shown: its window and its own
@@ -46,16 +61,26 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.Overlay
 class OverlayEntry internal constructor(
     val id: Long,
     val destination: OverlayDestination,
-) : ViewModelStoreOwner, LifecycleOwner, OnBackPressedDispatcherOwner {
+    override val defaultViewModelProviderFactory: ViewModelProvider.Factory,
+) : ViewModelStoreOwner, HasDefaultViewModelProviderFactory, SavedStateRegistryOwner, LifecycleOwner,
+    OnBackPressedDispatcherOwner {
 
     // Unsafe: no main thread check, allowing the back stack to be unit tested. It is only used on the main thread.
-    private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this).apply {
-        currentState = Lifecycle.State.CREATED
-    }
+    private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
+    private val savedStateController: SavedStateRegistryController = SavedStateRegistryController.create(this)
 
     override val viewModelStore: ViewModelStore = ViewModelStore()
     override val lifecycle: Lifecycle
         get() = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry
+        get() = savedStateController.savedStateRegistry
+
+    override val defaultViewModelCreationExtras: CreationExtras
+        get() = MutableCreationExtras().apply {
+            set(SAVED_STATE_REGISTRY_OWNER_KEY, this@OverlayEntry)
+            set(VIEW_MODEL_STORE_OWNER_KEY, this@OverlayEntry)
+            set(OVERLAY_DESTINATION_KEY, destination)
+        }
 
     /**
      * Receives the BackHandlers of this entry only. Each entry has its own dispatcher: a BackHandler is enabled from
@@ -66,6 +91,13 @@ class OverlayEntry internal constructor(
     override val onBackPressedDispatcher: OnBackPressedDispatcher by lazy { OnBackPressedDispatcher() }
 
     internal val keyEventHandlers: OverlayKeyEventHandlers = OverlayKeyEventHandlers()
+
+    init {
+        // The registry must be restored while INITIALIZED, and the SavedStateHandles enabled before STARTED
+        savedStateController.performRestore(null)
+        enableSavedStateHandles()
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
 
     internal val isResumed: Boolean
         get() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)

@@ -27,13 +27,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.LocalOverlayKeyEventHandlers
 
 /**
- * Compose [entry] with its own ViewModelStore and lifecycle.
+ * Compose [entry] with its own ViewModelStore, SavedStateRegistry and lifecycle.
  *
  * Reports the composition to the [backStack], so a popped entry keeps its ViewModels until it leaves the composition,
  * at the end of its exit animation.
@@ -73,6 +74,7 @@ internal fun OverlayEntryContent(
     CompositionLocalProvider(
         LocalViewModelStoreOwner provides entry,
         LocalLifecycleOwner provides entry,
+        LocalSavedStateRegistryOwner provides entry,
         LocalOnBackPressedDispatcherOwner provides entry,
         LocalOverlayKeyEventHandlers provides entry.keyEventHandlers,
     ) {

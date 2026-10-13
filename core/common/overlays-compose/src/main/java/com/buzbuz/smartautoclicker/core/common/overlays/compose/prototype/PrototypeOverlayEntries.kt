@@ -17,8 +17,11 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntries
@@ -35,6 +38,9 @@ internal class PrototypeSession @Inject constructor() {
 
     /** Reported by the main menu, displayed in another window by the fullscreen prototype. */
     val briefButtonBounds: MutableState<Rect?> = mutableStateOf(null)
+
+    /** Number of PrototypeDialogViewModel created since the application start. */
+    var dialogViewModelCount: Int = 0
 }
 
 internal class PrototypeOverlayEntries @Inject constructor(
@@ -70,8 +76,14 @@ internal class PrototypeOverlayEntries @Inject constructor(
         }
 
         entry<PrototypeDialogDestination> { destination ->
+            val viewModel: PrototypeDialogViewModel = viewModel()
+            val clickCount by viewModel.clickCount.collectAsStateWithLifecycle()
+
             PrototypeDialog(
                 destination = destination,
+                viewModelInfo = "ViewModel #${viewModel.instanceNumber} for depth ${viewModel.depth}",
+                clickCount = clickCount,
+                onCounterClicked = viewModel::onCounterClicked,
                 onCloseClicked = { backStack.pop() },
                 onOpenNestedClicked = { isDisplayedOverPrevious ->
                     backStack.push(PrototypeDialogDestination(destination.depth + 1, isDisplayedOverPrevious))
