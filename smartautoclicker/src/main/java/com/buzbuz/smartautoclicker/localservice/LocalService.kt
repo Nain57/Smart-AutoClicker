@@ -38,7 +38,7 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenu
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenu
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
@@ -61,6 +61,7 @@ class LocalService(
     private val overlayManager: OverlayManager,
     private val overlayWindowsController: OverlayWindowsController,
     private val overlayBackStack: OverlayBackStack,
+    private val smartMainMenuLauncher: SmartMainMenuLauncher,
     private val appComponentsProvider: AppComponentsProvider,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
@@ -162,17 +163,13 @@ class LocalService(
 
         startJob = serviceScope.launch {
             overlayWindowsController.start(context)
-            val mainMenu = MainMenu { stopScenario() }
 
             smartProcessingRepository.apply {
                 setScenarioId(scenario.id, markAsUsed = true)
-                setProjectionErrorHandler { mainMenu.onMediaProjectionLost() }
+                setProjectionErrorHandler { smartMainMenuLauncher.onMediaProjectionLost() }
             }
 
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = mainMenu,
-            )
+            smartMainMenuLauncher.showMainMenu { stopScenario() }
 
             smartProcessingRepository.startScreenRecord(
                 resultCode = resultCode,

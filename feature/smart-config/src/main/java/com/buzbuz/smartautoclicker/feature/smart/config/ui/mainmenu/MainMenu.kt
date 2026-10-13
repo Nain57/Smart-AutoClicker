@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,425 +16,279 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu
 
-import android.content.DialogInterface
-import android.util.Size
+import android.content.Context
+import android.util.Log
 import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.ViewGroup
-import android.view.View
-import androidx.core.view.isVisible
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.base.extensions.setLeftCompoundDrawable
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.core.ui.utils.AnimatedStatesImageButtonController
-import com.buzbuz.smartautoclicker.core.ui.utils.getDynamicColorsContext
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.newRestartMediaProjectionStarterOverlay
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetFragment
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingActionsAdapter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingDisplayConfig
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * [OverlayMenu] implementation for displaying the main menu overlay.
+ * The menu displayed once a smart scenario is started. It allows the user to start the detection on the scenario, as
+ * well as editing it.
  *
- * This is the menu displayed once the service is started via the [com.buzbuz.smartautoclicker.scenarios.ScenarioActivity]
- * once the user has selected a scenario to be used. It allows the user to start the detection on the currently loaded
- * scenario, as well as editing the attached list of events.
- *
- * There is no overlay views attached to this overlay menu, meaning that the user will always be able to clicks on the
- * Activities displayed below it.
+ * The overlay windows are not restored after a process death, holding [onStopClicked] in the destination is safe.
  */
-class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
+internal class MainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.MAIN_MENU.name
+@Composable
+internal fun MainMenuScreen(
+    backStack: OverlayBackStack,
+    onStopClicked: () -> Unit,
+    viewModel: MainMenuModel = viewModel(),
+) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** The view model for this menu. */
-    private val viewModel: MainMenuModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { mainMenuViewModel() },
-    )
-
-    /** The view model for the live debugging. */
-    private val debuggingViewModel: LiveDebuggingViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { liveDebuggingViewModel() },
-    )
-
-    private val tutorialNavigator: TutorialNavigator by lazy {
-        context.getTutorialNavigator()
-    }
-
-    private var isHiddenForPaywall: Boolean = false
-
-    /** View binding for the content of the overlay. */
-    private lateinit var viewBinding: OverlayMenuBinding
-    /** Controls the animations of the play/pause button. */
-    private lateinit var playPauseButtonController: AnimatedStatesImageButtonController
-    /** Adapter upon actions being executed while in live debugging. */
-    private val debugLiveActionsAdapter: LiveDebuggingActionsAdapter = LiveDebuggingActionsAdapter()
-
-    /** The ui state currently displayed. Null if none has been applied since the menu was started. */
-    private var currentUiState: MainMenuUiState? = null
-
-    /** The coroutine job for the observable used in debug mode. Null when not in debug mode. */
-    private var debugObservableJob: Job? = null
-
-    /**
-     * Tells if this service has handled onKeyEvent with ACTION_DOWN for a key in order to return
-     * the correct value when ACTION_UP is received.
-     */
-    private var keyDownHandled: Boolean = false
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        playPauseButtonController = AnimatedStatesImageButtonController(
-            context = context,
-            state1StaticRes = R.drawable.ic_play_arrow,
-            state2StaticRes = R.drawable.ic_pause,
-            state1to2AnimationRes = R.drawable.anim_play_pause,
-            state2to1AnimationRes = R.drawable.anim_pause_play,
-        )
-        viewBinding = OverlayMenuBinding.inflate(layoutInflater)
-        playPauseButtonController.attachView(viewBinding.btnPlay)
-
-        return viewBinding.root
-    }
-
-    override fun onCreate() {
-        super.onCreate()
-
-        // Ensure the debug view state is correct
-        viewBinding.layoutDebug.visibility = View.GONE
-        viewBinding.actionList.adapter = debugLiveActionsAdapter
-        viewBinding.actionList.itemAnimator = null
-
-        setOverlayViewVisibility(false)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.paywallIsVisible.collect(::updateVisibilityForPaywall) }
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-                launch { viewModel.nativeLibError.collect(::showNativeLibErrorDialogIfNeeded) }
-                launch { viewModel.screenCaptureError.collect(::showScreenCaptureErrorDialogIfNeeded) }
-            }
-        }
-    }
-
-    override fun onStart() {
-        super.onStart()
-
-        viewModel.monitorViews(
-            playMenuButton = viewBinding.btnPlay,
-            configMenuButton = viewBinding.btnClickList,
-        )
-
-        // Start loading advertisement if needed
+    LifecycleStartEffect(viewModel) {
+        // Loaded before the paywall is requested, to reduce the user waiting time
         viewModel.loadAdIfNeeded(context)
+        onStopOrDispose { }
     }
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopViewMonitoring()
-        currentUiState = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        playPauseButtonController.detachView()
-    }
-
-    override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
-        if (!keyEvent.isStopScenarioKey()) return false
-
-        when (keyEvent.action) {
-            KeyEvent.ACTION_DOWN -> {
-                if (viewModel.stopDetection()) {
-                    keyDownHandled = true
-                    return true
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            launch {
+                viewModel.nativeLibError.collect { haveError ->
+                    if (haveError) backStack.pushStopScenarioAlert(R.string.error_dialog_message_error_native_lib, onStopClicked)
                 }
             }
-
-            KeyEvent.ACTION_UP -> {
-                if (keyDownHandled) {
-                    keyDownHandled = false
-                    return true
+            launch {
+                viewModel.screenCaptureError.collect { haveError ->
+                    if (haveError) backStack.pushStopScenarioAlert(R.string.error_dialog_message_screen_capture_unsupported, onStopClicked)
                 }
             }
         }
-
-        return false
     }
 
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_play -> onPlayPauseClicked()
-            R.id.btn_click_list -> onConfigureClicked()
-            R.id.btn_stop -> onStopClicked()
-        }
+    OverlayKeyEventHandler { event ->
+        event.action == KeyEvent.ACTION_DOWN && event.isStopScenarioKey() && viewModel.stopDetection()
     }
 
-    override fun getWindowMaximumSize(backgroundView: ViewGroup): Size {
-        val bgSize = super.getWindowMaximumSize(backgroundView)
-        return Size(
-            bgSize.width + context.resources.getDimensionPixelSize(R.dimen.overlay_debug_panel_width),
-            maxOf(bgSize.height, context.resources.getDimensionPixelSize(R.dimen.overlay_debug_panel_height)),
-        )
-    }
-
-    fun onMediaProjectionLost() {
-        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) return
-
-        overlayManager.navigateUpToRoot(context)
-        viewModel.cancelScenarioChanges()
-    }
-
-    private fun onConfigureClicked() {
-        if (viewModel.shouldRestartMediaProjection()) {
-            showRestartMediaProjectionScreen()
-            return
-        }
-
-        viewModel.startScenarioEdition {
-            showScenarioConfigDialog()
-        }
-    }
-
-    private fun onPlayPauseClicked() {
-        if (viewModel.shouldDownloadModels()) {
-            context.startActivity(AlphabetActivity.getStartIntent(context, RequiredAlphabetFragment.FRAGMENT_TAG))
-            return
-        }
-
-        if (viewModel.shouldRestartMediaProjection()) {
-            showRestartMediaProjectionScreen()
-            return
-        }
-
-        if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
-            showStopVolumeDownTutorialDialog()
-            return
-        }
-
-        viewModel.toggleDetection(context)
-    }
-
-    private fun updateUiState(uiState: MainMenuUiState?) {
-        uiState ?: return
-
-        val previousUiState = currentUiState
-        if (previousUiState == uiState) return
-        currentUiState = uiState
-
-        setMenuItemViewEnabled(viewBinding.btnPlay, uiState.isPlayButtonEnabled)
-        viewBinding.errorBadge.isVisible = uiState.isProjectionErrorVisible
-
-        when {
-            previousUiState == null -> {
-                viewBinding.btnStop.isVisible = !uiState.isDetecting
-                viewBinding.btnClickList.isVisible = !uiState.isDetecting
-                viewBinding.layoutDebug.isVisible = uiState.isDebugPanelVisible
-                if (uiState.isDetecting) playPauseButtonController.toState2(false)
-                else playPauseButtonController.toState1(false)
-            }
-
-            // The debug panel visibility must be changed in the same animation than the menu items, or the window
-            // resize will be computed on an outdated layout.
-            previousUiState.isDetecting != uiState.isDetecting -> animateLayoutChanges {
-                setMenuItemsVisibility(
-                    mapOf(
-                        viewBinding.btnStop to !uiState.isDetecting,
-                        viewBinding.btnClickList to !uiState.isDetecting,
-                        viewBinding.layoutDebug to uiState.isDebugPanelVisible,
-                    )
-                )
-                if (uiState.isDetecting) playPauseButtonController.toState2(true)
-                else playPauseButtonController.toState1(true)
-            }
-
-            // Menu items are not changing, so there is no transitions to wait for: resize the window directly.
-            else -> setMenuItemVisibility(viewBinding.layoutDebug, uiState.isDebugPanelVisible)
-        }
-
-        updateDebugValuesObservation(uiState.isDebugPanelVisible)
-    }
-
-    private fun updateVisibilityForPaywall(isHidden: Boolean) {
-        if (isHidden) {
-            isHiddenForPaywall = true
-            hide()
-        } else if (isHiddenForPaywall) {
-            isHiddenForPaywall = false
-            show()
-        }
-    }
-
-    /**
-     * Start or stop the observation of the live debugging values.
-     * @param isDebugging true when the debug panel is shown, false when it is hidden.
-     */
-    private fun updateDebugValuesObservation(isDebugging: Boolean) {
-        if (isDebugging && debugObservableJob == null) {
-            debugObservableJob = observeDebugValues()
-
-        } else if (!isDebugging && debugObservableJob != null) {
-            debugObservableJob?.cancel()
-            debugObservableJob = null
-
-            updateLiveDebugUiState(null)
-            updateHeldEvent(null)
-        }
-    }
-
-    /**
-     * Observe the values for the debug and update the debug views.
-     * @return the coroutine job for the observable. Can be cancelled to stop the observation.
-     */
-    private fun observeDebugValues() = lifecycleScope.launch {
-        repeatOnLifecycle(Lifecycle.State.STARTED) {
-            launch {
-                debuggingViewModel.debugLastPositive.collect(::updateLiveDebugUiState)
-            }
-            launch {
-                debuggingViewModel.debugHeldEvent.collect(::updateHeldEvent)
-            }
-            launch {
-                debuggingViewModel.displayConfig.collect(::updateLiveDebugDisplayConfig)
-            }
-        }
-    }
-
-    private fun updateLiveDebugDisplayConfig(config: LiveDebuggingDisplayConfig) {
-        // The event name is always shown, so each optional row owns the separator right above it.
-        viewBinding.apply {
-            separator1.isVisible = config.showEventStats
-            debugEventFulfilledCount.isVisible = config.showEventStats
-            separator3.isVisible = config.showEventStats
-            debugEventConditionComputeTime.isVisible = config.showEventStats
-
-            separator2.isVisible = config.showActions
-            actionList.isVisible = config.showActions
-
-            separator4.isVisible = config.showHeldFinger
-            heldEvent.isVisible = config.showHeldFinger
-        }
-    }
-
-    private fun updateLiveDebugUiState(uiState: LiveDebuggingUiState?) {
-        viewBinding.apply {
-            debugEventName.apply {
-                text = uiState?.eventName
-                setLeftCompoundDrawable(uiState?.eventIcon)
-            }
-
-            debugEventFulfilledCount.apply {
-                text = uiState?.eventFulfilledCount
-                setLeftCompoundDrawable(if (uiState != null) R.drawable.ic_confirm else null)
-            }
-
-            debugEventConditionComputeTime.apply {
-                text = uiState?.eventDuration
-                setLeftCompoundDrawable(if (uiState != null) R.drawable.ic_duration else null)
-            }
-
-            debugLiveActionsAdapter.submitList(uiState?.actions)
-        }
-    }
-
-    private fun updateHeldEvent(heldEventText: String?) {
-        viewBinding.heldEvent.apply {
-            text = heldEventText
-            setLeftCompoundDrawable(if (heldEventText != null) R.drawable.ic_hold_touch else null)
-        }
-    }
-
-    private fun showScenarioConfigDialog() =
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScenarioDialog(
-                onConfigDiscarded = viewModel::cancelScenarioChanges,
-                onConfigSaved = { viewModel.saveScenarioChanges { success -> if (!success) showScenarioSaveErrorDialog() } },
-            ),
-            hideCurrent = true,
-        )
-
-    private fun showScenarioSaveErrorDialog() {
-        MaterialAlertDialogBuilder(context.getDynamicColorsContext(R.style.AppTheme))
-            .setTitle(R.string.dialog_overlay_title_warning)
-            .setMessage(R.string.error_dialog_message_scenario_saving)
-            .setPositiveButton(R.string.generic_modify) { _: DialogInterface, _: Int ->
-                showScenarioConfigDialog()
-            }
-            .setNegativeButton(android.R.string.cancel) { _: DialogInterface, _: Int ->
-                viewModel.cancelScenarioChanges()
-            }
-            .create()
-            .showAsOverlay()
-    }
-
-    private fun showStopVolumeDownTutorialDialog() {
-        tutorialNavigator.showTipDialog(context, Tip.STOP_WITH_VOLUME_DOWN) {
-            viewModel.toggleDetection(context)
-        }
-    }
-
-    private fun showNativeLibErrorDialogIfNeeded(haveError: Boolean) {
-        if (!haveError) return
-
-        MaterialAlertDialogBuilder(context.getDynamicColorsContext(R.style.AppTheme))
-            .setTitle(R.string.dialog_overlay_title_warning)
-            .setMessage(R.string.error_dialog_message_error_native_lib)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                onStopClicked()
-            }
-            .create()
-            .showAsOverlay()
-    }
-
-    private fun showScreenCaptureErrorDialogIfNeeded(haveError: Boolean) {
-        if (!haveError) return
-
-        MaterialAlertDialogBuilder(context.getDynamicColorsContext(R.style.AppTheme))
-            .setTitle(R.string.dialog_overlay_title_warning)
-            .setMessage(R.string.error_dialog_message_screen_capture_unsupported)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                onStopClicked()
-            }
-            .create()
-            .showAsOverlay()
-    }
-
-    private fun showRestartMediaProjectionScreen() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = newRestartMediaProjectionStarterOverlay(context),
-            hideCurrent = true,
-        )
-    }
-
+    MainMenu(
+        uiState = uiState ?: MainMenuUiState(
+            isDetecting = false,
+            isPlayButtonEnabled = false,
+            isProjectionErrorVisible = false,
+            isDebugPanelVisible = false,
+        ),
+        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, viewModel) },
+        onStopClicked = dropUnlessResumed { onStopClicked() },
+        onConfigClicked = dropUnlessResumed { onConfigClicked(viewModel) },
+    )
 }
+
+private fun onPlayPauseClicked(context: Context, viewModel: MainMenuModel) {
+    when {
+        viewModel.shouldDownloadModels() ->
+            context.startActivity(AlphabetActivity.getStartIntent(context, RequiredAlphabetFragment.FRAGMENT_TAG))
+
+        viewModel.shouldRestartMediaProjection() -> showRestartMediaProjection()
+
+        // TODO: Tutorial tip dialog not migrated to the Compose overlays yet, start the detection without it
+        else -> viewModel.toggleDetection(context)
+    }
+}
+
+private fun onConfigClicked(viewModel: MainMenuModel) {
+    if (viewModel.shouldRestartMediaProjection()) {
+        showRestartMediaProjection()
+        return
+    }
+
+    // TODO: ScenarioDialog not migrated to the Compose overlays yet. The edition must only be started with it, or it
+    //  would never be stopped.
+    Log.w(TAG, "Scenario configuration is not available yet")
+}
+
+// TODO: ActivityStarterOverlayMenu not migrated to the Compose overlays yet
+private fun showRestartMediaProjection() {
+    Log.w(TAG, "Media projection restart is not available yet")
+}
+
+private fun OverlayBackStack.pushStopScenarioAlert(message: Int, onStopClicked: () -> Unit) {
+    push(
+        AlertDialogDestination(
+            title = R.string.dialog_overlay_title_warning,
+            message = message,
+            confirmButton = AlertDialogButton(android.R.string.ok, onStopClicked),
+            // The detection can't work, nothing else can be done
+            onBack = onStopClicked,
+        )
+    )
+}
+
+@Composable
+internal fun MainMenu(
+    uiState: MainMenuUiState,
+    onPlayPauseClicked: () -> Unit,
+    onStopClicked: () -> Unit,
+    onConfigClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    debugPanel: @Composable () -> Unit = { LiveDebuggingPanel() },
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MenuButtons(
+                uiState = uiState,
+                onPlayPauseClicked = onPlayPauseClicked,
+                onStopClicked = onStopClicked,
+                onConfigClicked = onConfigClicked,
+            )
+
+            // Changed in the same transition than the buttons: the window is resized only once for both
+            AnimatedVisibility(
+                visible = uiState.isDebugPanelVisible,
+                enter = expandHorizontally(tween(RESIZE_DURATION_MS)) + fadeIn(tween(RESIZE_DURATION_MS)),
+                exit = shrinkHorizontally(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
+            ) {
+                debugPanel()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalAnimationGraphicsApi::class)
+@Composable
+private fun MenuButtons(
+    uiState: MainMenuUiState,
+    onPlayPauseClicked: () -> Unit,
+    onStopClicked: () -> Unit,
+    onConfigClicked: () -> Unit,
+) {
+    OverlayMenuButtonColumn {
+        Box {
+            OverlayMenuButton(
+                painter = rememberAnimatedVectorPainter(
+                    animatedImageVector = AnimatedImageVector.animatedVectorResource(R.drawable.anim_play_pause),
+                    atEnd = uiState.isDetecting,
+                ),
+                contentDescription = stringResource(R.string.content_desc_play_pause_scenario),
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.MAIN_MENU_BUTTON_PLAY),
+                onClick = onPlayPauseClicked,
+                enabled = uiState.isPlayButtonEnabled,
+            )
+
+            if (uiState.isProjectionErrorVisible) {
+                Image(
+                    painter = painterResource(R.drawable.ic_badge_error),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(KlickrTheme.spacing.xs),
+                )
+            }
+        }
+
+        // Lookahead aware: the menu window is resized once, to the biggest size, instead of on each frame
+        AnimatedVisibility(
+            visible = !uiState.isDetecting,
+            enter = expandVertically(tween(RESIZE_DURATION_MS)) + fadeIn(tween(RESIZE_DURATION_MS)),
+            exit = shrinkVertically(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                OverlayMenuButton(
+                    icon = R.drawable.ic_stop,
+                    contentDescription = stringResource(R.string.content_desc_stop_clicker),
+                    onClick = onStopClicked,
+                )
+                OverlayMenuButton(
+                    icon = R.drawable.ic_settings_filled,
+                    contentDescription = stringResource(R.string.content_desc_open_event_list),
+                    modifier = Modifier.tutorialMonitored(MonitoredViewType.MAIN_MENU_BUTTON_CONFIG),
+                    onClick = onConfigClicked,
+                )
+            }
+        }
+
+        OverlayMenuMoveButton(
+            icon = R.drawable.ic_move,
+            contentDescription = stringResource(R.string.content_desc_move_menu),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MainMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
+    }
+
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            MainMenu(
+                uiState = MainMenuUiState(
+                    isDetecting = false,
+                    isPlayButtonEnabled = true,
+                    isProjectionErrorVisible = true,
+                    isDebugPanelVisible = false,
+                ),
+                onPlayPauseClicked = {},
+                onStopClicked = {},
+                onConfigClicked = {},
+            )
+        }
+    }
+}
+
+/** Same as the default LayoutTransition duration, used by the View based menus. */
+private const val RESIZE_DURATION_MS = 300
+
+private const val TAG = "MainMenu"

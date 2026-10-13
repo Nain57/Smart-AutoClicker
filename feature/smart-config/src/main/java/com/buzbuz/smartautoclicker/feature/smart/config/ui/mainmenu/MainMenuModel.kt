@@ -18,11 +18,12 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu
 
 import android.content.Context
 import android.util.Log
-import android.view.View
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 
@@ -31,9 +32,6 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.ViewPositioningType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.alphabet.AreRequiredAlphabetModelsInstalledUseCase
 
@@ -41,7 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -59,14 +56,16 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** View model for the [MainMenu]. */
+@OverlayViewModel
 class MainMenuModel @Inject constructor(
     private val smartProcessingRepository: SmartProcessingRepository,
     private val editionRepository: EditionRepository,
     private val tutorialRepository: TutorialRepository,
     private val revenueRepository: IRevenueRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val overlayWindowsController: OverlayWindowsController,
     private val debuggingRepository: DebuggingRepository,
     areRequiredAlphabetModelsInstalledUseCase: AreRequiredAlphabetModelsInstalledUseCase,
+    mainMenuLauncher: SmartMainMenuLauncher,
 ) : ViewModel() {
 
     private val scenarioDbId: StateFlow<Long?> = smartProcessingRepository.scenarioId
@@ -79,9 +78,12 @@ class MainMenuModel @Inject constructor(
 
     private var paywallResultJob: Job? = null
 
-    /** Tells if the paywall is currently displayed. */
-    private val _paywallIsVisible: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val paywallIsVisible: StateFlow<Boolean> = _paywallIsVisible
+    init {
+        // The dialogs over the menu are closed by the launcher, the edition they were doing must be cancelled
+        mainMenuLauncher.mediaProjectionLost
+            .onEach { cancelScenarioChanges() }
+            .launchIn(viewModelScope)
+    }
 
     val shouldShowStopWithVolumeDownTip: StateFlow<Boolean> = tutorialRepository
         .shouldShowTip(Tip.STOP_WITH_VOLUME_DOWN)
@@ -167,13 +169,14 @@ class MainMenuModel @Inject constructor(
 
     private fun startPaywall(context: Context) {
         context.getRevenueNavigator().startPaywallActivity(context)
-        _paywallIsVisible.value = true
+        // The overlays would be displayed over the paywall
+        overlayWindowsController.setSuspended(true)
 
         paywallResultJob = revenueRepository.paywallFinished
             .take(1)
             .onEach {
                 Log.d(TAG, "onPaywall finished")
-                _paywallIsVisible.value = false
+                overlayWindowsController.setSuspended(false)
                 if (!revenueRepository.userBillingState.value.isAdRequested()) startDetection(context)
                 paywallResultJob = null
             }
@@ -216,20 +219,6 @@ class MainMenuModel @Inject constructor(
     fun cancelScenarioChanges() {
         viewModelScope.launch(Dispatchers.IO) {
             editionRepository.stopEdition()
-        }
-    }
-
-    fun monitorViews(playMenuButton: View, configMenuButton: View) {
-        monitoredViewsManager.apply {
-            attach(MonitoredViewType.MAIN_MENU_BUTTON_PLAY, playMenuButton, ViewPositioningType.SCREEN)
-            attach(MonitoredViewType.MAIN_MENU_BUTTON_CONFIG, configMenuButton, ViewPositioningType.SCREEN)
-        }
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.apply {
-            detach(MonitoredViewType.MAIN_MENU_BUTTON_PLAY)
-            detach(MonitoredViewType.MAIN_MENU_BUTTON_CONFIG)
         }
     }
 

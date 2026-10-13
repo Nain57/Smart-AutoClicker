@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileActionHandler
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.LocalService
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -79,6 +80,7 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var overlayManager: OverlayManager
     @Inject lateinit var overlayWindowsController: OverlayWindowsController
     @Inject lateinit var overlayBackStack: OverlayBackStack
+    @Inject lateinit var smartMainMenuLauncher: SmartMainMenuLauncher
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
@@ -122,6 +124,7 @@ class SmartAutoClickerService : AccessibilityService() {
                 overlayManager = overlayManager,
                 overlayWindowsController = overlayWindowsController,
                 overlayBackStack = overlayBackStack,
+                smartMainMenuLauncher = smartMainMenuLauncher,
                 appComponentsProvider = appComponentsProvider,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,

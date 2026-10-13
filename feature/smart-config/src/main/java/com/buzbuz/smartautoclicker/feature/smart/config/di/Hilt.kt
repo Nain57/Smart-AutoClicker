@@ -16,8 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.di
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuModel
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterViewModel
@@ -65,7 +66,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.Coun
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDialogViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDialogViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.config.ScenarioConfigViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsViewModel
@@ -73,8 +73,12 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.MoreViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents.TriggerEventListViewModel
 
+import dagger.Binds
+import dagger.Module
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 
 @EntryPoint
 @InstallIn(OverlayComponent::class)
@@ -115,8 +119,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun imageEventListViewModel(): ImageEventListViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
     fun intentViewModel(): IntentViewModel
-    fun liveDebuggingViewModel(): LiveDebuggingViewModel
-    fun mainMenuViewModel(): MainMenuModel
     fun moreViewModel(): MoreViewModel
     fun numberConditionViewModel(): NumberConditionViewModel
     fun notificationViewModel(): NotificationViewModel
@@ -135,4 +137,11 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun triggerConditionTypeSelectionViewModel(): TriggerConditionTypeSelectionViewModel
     fun triggerConditionsViewModel(): TriggerConditionListViewModel
     fun triggerEventListViewModel(): TriggerEventListViewModel
+}
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SmartConfigOverlaysModule {
+
+    @Binds @IntoSet
+    abstract fun bindsSmartConfigOverlayEntries(entries: SmartConfigOverlayEntries): OverlayEntries
 }
