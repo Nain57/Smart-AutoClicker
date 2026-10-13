@@ -19,17 +19,18 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -76,7 +77,7 @@ internal fun LiveDebuggingPanel(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.size(PANEL_WIDTH, PANEL_HEIGHT)) {
-        VerticalSeparator()
+        VerticalDivider()
 
         Column(modifier = Modifier.weight(1f)) {
             DebugLine(
@@ -85,22 +86,22 @@ internal fun LiveDebuggingPanel(
                 fontSize = 14.sp,
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
-            HorizontalSeparator()
+            HorizontalDivider()
 
             Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 DebugLine(
                     iconRes = lastPositive?.let { R.drawable.ic_confirm },
                     text = lastPositive?.eventFulfilledCount.orEmpty(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
-                VerticalSeparator()
+                VerticalDivider()
                 DebugLine(
                     iconRes = lastPositive?.let { R.drawable.ic_duration },
                     text = lastPositive?.eventDuration.orEmpty(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
-            HorizontalSeparator()
+            HorizontalDivider()
 
             Row(
                 modifier = Modifier
@@ -111,7 +112,7 @@ internal fun LiveDebuggingPanel(
             ) {
                 lastPositive?.actions?.forEach { action -> ActionIcon(action.icon) }
             }
-            HorizontalSeparator()
+            HorizontalDivider()
 
             DebugLine(
                 iconRes = heldEvent?.let { R.drawable.ic_hold_touch },
@@ -133,6 +134,7 @@ private fun DebugLine(
 
     Row(
         modifier = modifier.padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconRes != null) {
@@ -166,26 +168,6 @@ private fun ActionIcon(@DrawableRes iconRes: Int) {
     )
 }
 
-@Composable
-private fun VerticalSeparator() {
-    Box(
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(SEPARATOR_THICKNESS)
-            .background(KlickrTheme.overlay.viewPrimary),
-    )
-}
-
-@Composable
-private fun HorizontalSeparator() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(SEPARATOR_THICKNESS)
-            .background(KlickrTheme.overlay.viewPrimary),
-    )
-}
-
 @Preview
 @Composable
 private fun LiveDebuggingPanelPreview() {
@@ -209,5 +191,4 @@ private fun LiveDebuggingPanelPreview() {
 
 private val PANEL_WIDTH = 200.dp
 private val PANEL_HEIGHT = 150.dp
-private val SEPARATOR_THICKNESS = 2.dp
 private val LINE_ICON_SIZE = 18.dp

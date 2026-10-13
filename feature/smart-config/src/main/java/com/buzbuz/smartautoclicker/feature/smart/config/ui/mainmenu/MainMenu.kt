@@ -35,7 +35,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -266,17 +269,33 @@ private fun MainMenuPreview() {
 
     KlickrTheme(dynamicColor = false) {
         CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
-            MainMenu(
-                uiState = MainMenuUiState(
-                    isDetecting = false,
-                    isPlayButtonEnabled = true,
-                    isProjectionErrorVisible = true,
-                    isDebugPanelVisible = false,
-                ),
-                onPlayPauseClicked = {},
-                onStopClicked = {},
-                onConfigClicked = {},
-            )
+            Row {
+                MainMenu(
+                    uiState = MainMenuUiState(
+                        isDetecting = false,
+                        isPlayButtonEnabled = true,
+                        isProjectionErrorVisible = true,
+                        isDebugPanelVisible = false,
+                    ),
+                    onPlayPauseClicked = {},
+                    onStopClicked = {},
+                    onConfigClicked = {},
+                )
+
+                Spacer(Modifier.width(10.dp))
+
+                MainMenu(
+                    uiState = MainMenuUiState(
+                        isDetecting = true,
+                        isPlayButtonEnabled = true,
+                        isProjectionErrorVisible = false,
+                        isDebugPanelVisible = false,
+                    ),
+                    onPlayPauseClicked = {},
+                    onStopClicked = {},
+                    onConfigClicked = {},
+                )
+            }
         }
     }
 }
