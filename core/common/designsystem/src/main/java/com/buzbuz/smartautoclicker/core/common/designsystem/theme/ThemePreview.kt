@@ -60,6 +60,16 @@ private fun ThemePreview() {
                     KlickrTheme.colors.eventTest,
                 ))
 
+                Text("Typography", style = MaterialTheme.typography.titleMedium)
+                Text("Top bar title", style = KlickrTheme.typography.topBarTitle)
+                Text("Card title", style = KlickrTheme.typography.cardTitle)
+                Text("List item title", style = KlickrTheme.typography.listItemTitle)
+                Text("List item description", style = KlickrTheme.typography.listItemDescription)
+                Text("Field title", style = KlickrTheme.typography.fieldTitle)
+                Text("Field description", style = KlickrTheme.typography.fieldDescription)
+                Text("Empty title", style = KlickrTheme.typography.emptyTitle)
+                Text("Empty description", style = KlickrTheme.typography.emptyDescription)
+
                 Text("Overlay", style = MaterialTheme.typography.titleMedium)
                 Row(
                     modifier = Modifier

@@ -31,8 +31,10 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.dialog.Di
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.SplashWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.MenuWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayContentProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayEntryProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.toContentProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
@@ -56,20 +58,24 @@ import javax.inject.Singleton
  * are animated by the windows themselves.
  *
  * The fullscreen window exists while the back stack has a fullscreen entry, and is kept over the other windows.
+ *
+ * The UI of each destination is given by its [OverlayEntryProvider], bound by the module declaring it.
  */
 @Singleton
 class OverlayWindowsController @Inject constructor(
     private val backStack: OverlayBackStack,
     private val displayConfigManager: DisplayConfigManager,
     private val menuPositionDataSource: OverlayMenuPositionDataSource,
+    entryProviders: Set<@JvmSuppressWildcards OverlayEntryProvider<*>>,
 ) {
 
     /** Hides all windows without touching the back stack. For the keyguard, a running scenario... */
     private val isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
+    private val content: OverlayContentProvider = entryProviders.toContentProvider()
+
     private var mainScope: CoroutineScope? = null
     private var context: Context? = null
-    private var content: OverlayContentProvider? = null
 
     private var menuHost: MenuWindowHost? = null
     private var dialogHost: DialogWindowHost? = null
@@ -79,11 +85,10 @@ class OverlayWindowsController @Inject constructor(
 
     /** @param context must serve the WindowManager of the accessibility service. */
     @MainThread
-    fun start(context: Context, content: OverlayContentProvider) {
+    fun start(context: Context) {
         if (mainScope != null) return
 
         this.context = context
-        this.content = content
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
             combine(backStack.entries, backStack.fullscreen, isSuspended, ::Triple)
                 .onEach { (entries, fullscreen, suspended) ->
@@ -107,7 +112,6 @@ class OverlayWindowsController @Inject constructor(
         keyPressDispatcher.clear()
 
         context = null
-        content = null
     }
 
     @MainThread
@@ -181,16 +185,16 @@ class OverlayWindowsController @Inject constructor(
         MenuWindowHost(
             context = requireNotNull(context),
             backStack = backStack,
-            content = requireNotNull(content),
+            content = content,
             displayConfigManager = displayConfigManager,
             positionDataSource = menuPositionDataSource,
         )
 
     private fun createDialogHost(): DialogWindowHost =
-        DialogWindowHost(requireNotNull(context), backStack, requireNotNull(content), ::onBackFallback)
+        DialogWindowHost(requireNotNull(context), backStack, content, ::onBackFallback)
 
     private fun createFullscreenHost(): SplashWindowHost =
-        SplashWindowHost(requireNotNull(context), backStack, requireNotNull(content), ::windowsBelowFullscreen)
+        SplashWindowHost(requireNotNull(context), backStack, content, ::windowsBelowFullscreen)
 
     /** The dialog and the menu windows are never shown together. */
     private fun windowsBelowFullscreen(): List<OverlayTouchTarget> =

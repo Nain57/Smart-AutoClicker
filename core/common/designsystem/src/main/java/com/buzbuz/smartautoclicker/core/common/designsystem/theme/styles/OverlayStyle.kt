@@ -45,6 +45,11 @@ data class OverlayStyle(
     val textBig: TextStyle = OverlayTextStyle.copy(fontSize = 26.sp),
     val debugText: TextStyle = OverlayTextStyle.copy(fontSize = 14.sp),
     val debugTextSmall: TextStyle = OverlayTextStyle.copy(fontSize = 13.sp),
+    val positionSelector: PositionSelectorStyle = PositionSelectorStyle(),
+    val gestureRecorderStroke: GestureRecorderStyle = GestureRecorderStyle(),
+    val pixelSelector: PixelSelectorStyle = PixelSelectorStyle(),
+    val areaSelector: AreaSelectorStyle = AreaSelectorStyle(),
+    val imageSelector: ImageSelectorStyle = ImageSelectorStyle(),
 )
 
 private val OverlayTextStyle = TextStyle(

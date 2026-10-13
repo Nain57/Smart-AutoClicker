@@ -27,6 +27,8 @@ data class Dimensions(
     val minTouchTarget: Dp = 48.dp,
     val itemHeight: Dp = 48.dp,
     val itemHeightBig: Dp = 62.dp,
+    val fieldMinHeight: Dp = 48.dp,
+    val errorBadgeSize: Dp = 6.dp,
     val dialogTopBarHeight: Dp = 65.dp,
     val dialogChoiceIconSize: Dp = 32.dp,
     val dropdownIconSize: Dp = 24.dp,

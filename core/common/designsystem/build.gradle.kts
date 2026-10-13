@@ -23,6 +23,7 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.core.common.designsystem"
+    resourcePrefix = "ds_"
     buildFeatures.compose = true
 }
 

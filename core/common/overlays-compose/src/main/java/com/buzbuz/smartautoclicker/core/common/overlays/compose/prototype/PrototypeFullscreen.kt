@@ -35,7 +35,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.Fullsc
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.splash.Spotlight
 
 /** Splash screen over the whole overlay UI, to evaluate the fullscreen window. */
-data object PrototypeFullscreenDestination : FullscreenDestination
+internal data object PrototypeFullscreenDestination : FullscreenDestination
 
 /**
  * Tutorial like: shows the brief button of the main menu through the spotlight. Pressing it opens the brief menu

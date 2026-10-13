@@ -38,6 +38,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.colors.LocalKl
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.dimensions.Dimensions
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.dimensions.Spacing
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.styles.OverlayStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.typography.KlickrTypography
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.typography.LocalKlickrTypography
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.typography.klickrTypography
 
 /**
  * Root theme of the Compose UI.
@@ -53,16 +56,18 @@ fun KlickrTheme(
 ) {
     val colorScheme = colorScheme(darkTheme, dynamicColor)
     val klickrColors = if (darkTheme) DarkKlickrColors else LightKlickrColors
+    val typography = Typography()
 
     CompositionLocalProvider(
         LocalKlickrColors provides klickrColors,
+        LocalKlickrTypography provides klickrTypography(typography),
         LocalOverlayStyle provides OverlayStyle(),
         LocalSpacing provides Spacing(),
         LocalDimensions provides Dimensions(),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography(),
+            typography = typography,
             shapes = Shapes(),
             content = content,
         )
@@ -73,6 +78,9 @@ object KlickrTheme {
 
     val colors: KlickrColors
         @Composable @ReadOnlyComposable get() = LocalKlickrColors.current
+
+    val typography: KlickrTypography
+        @Composable @ReadOnlyComposable get() = LocalKlickrTypography.current
 
     val overlay: OverlayStyle
         @Composable @ReadOnlyComposable get() = LocalOverlayStyle.current

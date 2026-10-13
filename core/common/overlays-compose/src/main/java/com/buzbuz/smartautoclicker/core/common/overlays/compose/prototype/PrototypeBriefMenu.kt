@@ -29,7 +29,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -77,7 +76,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
@@ -86,7 +84,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -99,6 +96,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
@@ -112,7 +112,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /** Prototype of the ItemBriefMenu, to evaluate a menu covering the screen with an overlay. */
-data object PrototypeBriefMenuDestination : MenuDestination
+internal data object PrototypeBriefMenuDestination : MenuDestination
 
 /**
  * The state shared by the menu and the screen overlay is declared here, in the menu composition: the screen overlay
@@ -139,44 +139,40 @@ fun PrototypeBriefMenu(
         scope.launch { listState.scrollToItem(items.lastIndex) }
     }
 
-    Column(
-        modifier = modifier
-            .clip(KlickrTheme.overlay.menuShape)
-            .background(KlickrTheme.overlay.menuBackground)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MenuButton(
-            iconRes = UiR.drawable.ic_back,
-            contentDescription = stringResource(R.string.content_desc_close_brief),
-            modifier = Modifier.clickable(onClick = onCloseClicked),
-        )
-        MenuButton(
-            iconRes = UiR.drawable.ic_add,
-            contentDescription = stringResource(UiR.string.content_desc_add_button),
-            modifier = Modifier.clickable { addItem("Item ${items.size + 1}") },
-        )
-        MenuButton(
-            iconRes = if (isRecording) UiR.drawable.ic_recording else UiR.drawable.ic_gesture_record,
-            contentDescription = stringResource(R.string.content_desc_record_gesture),
-            modifier = Modifier.clickable {
-                isRecording = !isRecording
-                if (isRecording) isOverlayVisible = true
-            },
-        )
-        MenuButton(
-            iconRes = if (isOverlayVisible) UiR.drawable.ic_visible_on else UiR.drawable.ic_visible_off,
-            contentDescription = stringResource(R.string.content_desc_toggle_screen_overlay),
-            modifier = Modifier.clickable {
-                isOverlayVisible = !isOverlayVisible
-                if (!isOverlayVisible) isRecording = false
-            },
-        )
-        MenuButton(
-            iconRes = UiR.drawable.ic_move,
-            contentDescription = stringResource(UiR.string.content_desc_move_menu),
-            modifier = Modifier.moveMenuWindowOnDrag(LocalOverlayMenuWindow.current),
-        )
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = UiR.drawable.ic_back,
+                contentDescription = stringResource(R.string.content_desc_close_brief),
+                onClick = onCloseClicked,
+            )
+            OverlayMenuButton(
+                icon = UiR.drawable.ic_add,
+                contentDescription = stringResource(UiR.string.content_desc_add_button),
+                onClick = { addItem("Item ${items.size + 1}") },
+            )
+            OverlayMenuButton(
+                icon = if (isRecording) UiR.drawable.ic_recording else UiR.drawable.ic_gesture_record,
+                contentDescription = stringResource(R.string.content_desc_record_gesture),
+                onClick = {
+                    isRecording = !isRecording
+                    if (isRecording) isOverlayVisible = true
+                },
+            )
+            OverlayMenuButton(
+                icon = if (isOverlayVisible) UiR.drawable.ic_visible_on else UiR.drawable.ic_visible_off,
+                contentDescription = stringResource(R.string.content_desc_toggle_screen_overlay),
+                onClick = {
+                    isOverlayVisible = !isOverlayVisible
+                    if (!isOverlayVisible) isRecording = false
+                },
+            )
+            OverlayMenuButton(
+                icon = UiR.drawable.ic_move,
+                contentDescription = stringResource(UiR.string.content_desc_move_menu),
+                modifier = Modifier.moveMenuWindowOnDrag(LocalOverlayMenuWindow.current),
+            )
+        }
     }
 
     ScreenOverlay(visible = isOverlayVisible) {
@@ -416,15 +412,12 @@ private fun PanelButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    Image(
-        painter = painterResource(iconRes),
+    OverlayMenuButton(
+        icon = iconRes,
         contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(KlickrTheme.overlay.menuContent),
-        modifier = Modifier
-            .size(KlickrTheme.dimensions.overlayMenuButtonSize)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(12.dp),
+        onClick = onClick,
+        enabled = enabled,
+        iconPadding = KlickrTheme.spacing.m,
     )
 }
 
@@ -553,7 +546,6 @@ private val BRIEF_ITEM_SIZE = 120.dp
 private val PANEL_SHAPE = RoundedCornerShape(16.dp)
 private val ITEM_SHAPE = RoundedCornerShape(10.dp)
 private val RECORDER_BACKGROUND = Color.Black.copy(alpha = 0.2f)
-private const val DISABLED_ALPHA = 0.4f
 
 /** Same delay as the AutoHideAnimationController of the View based brief menus. */
 private const val PANEL_AUTO_HIDE_DELAY_MS = 3_000L

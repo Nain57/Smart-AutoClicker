@@ -28,12 +28,8 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.keyevent.LocalOverlayKeyEventHandlers
-
-/** Renders the UI of a destination. Provided by the app, dispatching to the feature modules. */
-typealias OverlayContentProvider = @Composable (OverlayDestination) -> Unit
 
 /**
  * Compose [entry] with its own ViewModelStore and lifecycle.

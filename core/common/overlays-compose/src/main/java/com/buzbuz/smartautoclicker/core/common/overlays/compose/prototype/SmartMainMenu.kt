@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype
 
 import android.view.MotionEvent
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -31,13 +30,8 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,20 +41,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 
-import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
@@ -68,7 +59,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.Over
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 /** Prototype of the smart scenario main menu, to evaluate the Compose overlays. */
-data object SmartMainMenuDestination : MenuDestination
+internal data object SmartMainMenuDestination : MenuDestination
 
 @Composable
 fun SmartMainMenu(
@@ -81,29 +72,26 @@ fun SmartMainMenu(
 ) {
     var isPlaying by rememberSaveable { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .clip(KlickrTheme.overlay.menuShape)
-            .background(KlickrTheme.overlay.menuBackground),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MenuButtons(
-            isPlaying = isPlaying,
-            onPlayPauseClicked = { isPlaying = !isPlaying },
-            onStopClicked = onStopClicked,
-            onConfigClicked = onConfigClicked,
-            onBriefClicked = onBriefClicked,
-            onTutorialClicked = onTutorialClicked,
-            onBriefButtonPositioned = onBriefButtonPositioned,
-        )
+    OverlayMenuSurface(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MenuButtons(
+                isPlaying = isPlaying,
+                onPlayPauseClicked = { isPlaying = !isPlaying },
+                onStopClicked = onStopClicked,
+                onConfigClicked = onConfigClicked,
+                onBriefClicked = onBriefClicked,
+                onTutorialClicked = onTutorialClicked,
+                onBriefButtonPositioned = onBriefButtonPositioned,
+            )
 
-        // Changed in the same transition than the buttons: the window is resized only once for both
-        AnimatedVisibility(
-            visible = isPlaying,
-            enter = expandHorizontally(tween(RESIZE_DURATION_MS)) + fadeIn(tween(RESIZE_DURATION_MS)),
-            exit = shrinkHorizontally(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
-        ) {
-            LiveDebugPanel(info = rememberDummyLiveDebugInfo())
+            // Changed in the same transition than the buttons: the window is resized only once for both
+            AnimatedVisibility(
+                visible = isPlaying,
+                enter = expandHorizontally(tween(RESIZE_DURATION_MS)) + fadeIn(tween(RESIZE_DURATION_MS)),
+                exit = shrinkHorizontally(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
+            ) {
+                LiveDebugPanel(info = rememberDummyLiveDebugInfo())
+            }
         }
     }
 }
@@ -119,17 +107,14 @@ private fun MenuButtons(
     onTutorialClicked: () -> Unit,
     onBriefButtonPositioned: (screenBounds: Rect) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MenuButton(
+    OverlayMenuButtonColumn {
+        OverlayMenuButton(
             painter = rememberAnimatedVectorPainter(
                 animatedImageVector = AnimatedImageVector.animatedVectorResource(UiR.drawable.anim_play_pause),
                 atEnd = isPlaying,
             ),
             contentDescription = stringResource(UiR.string.content_desc_play_pause_scenario),
-            modifier = Modifier.clickable(onClick = onPlayPauseClicked),
+            onClick = onPlayPauseClicked,
         )
         // Lookahead aware: the menu window is resized once, to the biggest size, instead of on each frame
         AnimatedVisibility(
@@ -138,59 +123,35 @@ private fun MenuButtons(
             exit = shrinkVertically(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MenuButton(
-                    iconRes = UiR.drawable.ic_stop,
+                OverlayMenuButton(
+                    icon = UiR.drawable.ic_stop,
                     contentDescription = stringResource(UiR.string.content_desc_stop_clicker),
-                    modifier = Modifier.clickable(onClick = onStopClicked),
+                    onClick = onStopClicked,
                 )
-                MenuButton(
-                    iconRes = UiR.drawable.ic_settings_filled,
+                OverlayMenuButton(
+                    icon = UiR.drawable.ic_settings_filled,
                     contentDescription = stringResource(R.string.content_desc_open_event_list),
-                    modifier = Modifier.clickable(onClick = onConfigClicked),
+                    onClick = onConfigClicked,
                 )
-                MenuButton(
-                    iconRes = UiR.drawable.ic_screen_event,
+                OverlayMenuButton(
+                    icon = UiR.drawable.ic_screen_event,
                     contentDescription = stringResource(R.string.content_desc_open_brief),
-                    modifier = Modifier
-                        .clickable(onClick = onBriefClicked)
-                        .onGloballyPositioned { onBriefButtonPositioned(it.screenBounds()) },
+                    modifier = Modifier.onGloballyPositioned { onBriefButtonPositioned(it.screenBounds()) },
+                    onClick = onBriefClicked,
                 )
-                MenuButton(
-                    iconRes = UiR.drawable.ic_tutorials,
+                OverlayMenuButton(
+                    icon = UiR.drawable.ic_tutorials,
                     contentDescription = stringResource(R.string.content_desc_open_tutorial),
-                    modifier = Modifier.clickable(onClick = onTutorialClicked),
+                    onClick = onTutorialClicked,
                 )
             }
         }
-        MenuButton(
-            iconRes = UiR.drawable.ic_move,
+        OverlayMenuButton(
+            icon = UiR.drawable.ic_move,
             contentDescription = stringResource(UiR.string.content_desc_move_menu),
             modifier = Modifier.moveMenuWindowOnDrag(LocalOverlayMenuWindow.current),
         )
     }
-}
-
-@Composable
-internal fun MenuButton(
-    @DrawableRes iconRes: Int,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
-    MenuButton(painterResource(iconRes), contentDescription, modifier)
-}
-
-@Composable
-internal fun MenuButton(
-    painter: Painter,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
-    Image(
-        painter = painter,
-        contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(KlickrTheme.overlay.menuContent),
-        modifier = modifier.size(KlickrTheme.dimensions.overlayMenuButtonSize),
-    )
 }
 
 /**

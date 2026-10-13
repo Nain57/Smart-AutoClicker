@@ -16,86 +16,71 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.prototype
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.DialogDestination
-import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
 /** Empty dialog, to evaluate the dialog window and the navigation between dialogs. */
-data class PrototypeDialogDestination(
+internal data class PrototypeDialogDestination(
     val depth: Int,
     override val isDisplayedOverPrevious: Boolean = false,
 ) : DialogDestination
 
 @Composable
-fun PrototypeDialog(
+internal fun PrototypeDialog(
     destination: PrototypeDialogDestination,
     onCloseClicked: () -> Unit,
     onOpenNestedClicked: (isDisplayedOverPrevious: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contentColor = MaterialTheme.colorScheme.onBackground
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
+    DialogScaffold(
+        title = "Prototype dialog #${destination.depth}",
+        onDismissClick = onCloseClicked,
+        modifier = modifier,
+    ) {
+        ContentCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(KlickrTheme.spacing.l),
+            title = "Navigation",
         ) {
-            Image(
-                painter = painterResource(UiR.drawable.ic_cancel),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(contentColor),
+            Column(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clickable(onClick = onCloseClicked)
-                    .padding(12.dp),
-            )
-            BasicText(
-                text = "Prototype dialog #${destination.depth}",
-                style = MaterialTheme.typography.titleLarge.copy(color = contentColor),
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Decreasing height, to see the sheets below the ones displayed over them
-                .height(contentHeight(destination.depth))
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            BasicText(
-                text = "Lifecycle: $lifecycleState" +
-                        if (destination.isDisplayedOverPrevious) " - over previous" else "",
-                style = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
-            )
-            PrototypeLink(text = "Open a dialog hiding this one") { onOpenNestedClicked(false) }
-            PrototypeLink(text = "Open a dialog over this one") { onOpenNestedClicked(true) }
+                    .fillMaxWidth()
+                    // Decreasing height, to see the sheets below the ones displayed over them
+                    .height(contentHeight(destination.depth)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                Text(
+                    text = "Lifecycle: $lifecycleState" +
+                            if (destination.isDisplayedOverPrevious) " - over previous" else "",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                PrototypeLink(text = "Open a dialog hiding this one") { onOpenNestedClicked(false) }
+                PrototypeLink(text = "Open a dialog over this one") { onOpenNestedClicked(true) }
+            }
         }
     }
 }
@@ -107,7 +92,7 @@ internal fun PrototypeLink(text: String, onClick: () -> Unit) {
         style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.primary),
         modifier = Modifier
             .clickable(onClick = onClick)
-            .padding(12.dp),
+            .padding(KlickrTheme.spacing.m),
     )
 }
 
