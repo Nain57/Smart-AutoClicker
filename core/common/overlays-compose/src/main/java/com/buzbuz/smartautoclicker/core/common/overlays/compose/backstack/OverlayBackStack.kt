@@ -39,6 +39,10 @@ import javax.inject.Singleton
  *
  * A removed entry is cleared (its ViewModels and lifecycle are destroyed) once it is no longer composed: a popped
  * entry is still composed during its exit animation, and must keep its ViewModels until then.
+ *
+ * An entry that is no longer the top (or the fullscreen one) leaves RESUMED as soon as the back stack changes, without
+ * waiting for the next composition: a user interaction received meanwhile (a fast double tap, two fingers on two
+ * buttons) must not navigate from it again. The new entry becomes RESUMED once composed and shown, as usual.
  */
 @Singleton
 class OverlayBackStack @Inject constructor(
@@ -168,8 +172,11 @@ class OverlayBackStack @Inject constructor(
     }
 
     private fun setEntries(newEntries: List<OverlayEntry>) {
+        val previousTop = _entries.value.lastOrNull()
         val removedEntries = _entries.value - newEntries.toSet()
         _entries.value = newEntries
+
+        if (previousTop != null && previousTop != newEntries.lastOrNull()) pauseIfResumed(previousTop)
 
         removedEntries.asReversed().forEach(::clearIfNotComposed)
     }
@@ -178,7 +185,12 @@ class OverlayBackStack @Inject constructor(
         val removedEntry = _fullscreen.value
         _fullscreen.value = newEntry
 
+        removedEntry?.let(::pauseIfResumed)
         removedEntry?.let(::clearIfNotComposed)
+    }
+
+    private fun pauseIfResumed(entry: OverlayEntry) {
+        if (entry.isResumed) entry.setLifecycleState(Lifecycle.State.STARTED)
     }
 
     private fun clearIfNotComposed(entry: OverlayEntry) {

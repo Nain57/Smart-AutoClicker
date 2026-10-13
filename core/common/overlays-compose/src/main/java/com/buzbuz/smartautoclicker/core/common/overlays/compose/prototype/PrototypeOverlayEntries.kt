@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.OverlayBackStack
@@ -52,46 +53,56 @@ internal class PrototypeOverlayEntries @Inject constructor(
         entry<SmartMainMenuDestination> {
             SmartMainMenu(
                 onStopClicked = { session.onStopClicked?.invoke() },
-                onConfigClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
-                onBriefClicked = { backStack.push(PrototypeBriefMenuDestination) },
-                onTutorialClicked = { backStack.setFullscreen(PrototypeFullscreenDestination) },
+                onConfigClicked = dropUnlessResumed { backStack.push(PrototypeDialogDestination(depth = 1)) },
+                onBriefClicked = dropUnlessResumed { backStack.push(PrototypeBriefMenuDestination) },
+                onTutorialClicked = dropUnlessResumed { backStack.setFullscreen(PrototypeFullscreenDestination) },
                 onBriefButtonPositioned = { bounds -> session.briefButtonBounds.value = bounds },
             )
         }
 
         entry<PrototypeFullscreenDestination> {
+            val removeFullscreen = dropUnlessResumed { backStack.removeFullscreen() }
+
             PrototypeFullscreen(
                 briefButtonBounds = session.briefButtonBounds.value,
-                onBriefButtonPressed = { backStack.removeFullscreen() },
-                onCloseClicked = { backStack.removeFullscreen() },
-                onOpenDialogBelowClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
+                onBriefButtonPressed = removeFullscreen,
+                onCloseClicked = removeFullscreen,
+                onOpenDialogBelowClicked = dropUnlessResumed { backStack.push(PrototypeDialogDestination(depth = 1)) },
             )
         }
 
         entry<PrototypeBriefMenuDestination> {
+            val openDialog = dropUnlessResumed { backStack.push(PrototypeDialogDestination(depth = 1)) }
+
             PrototypeBriefMenu(
-                onCloseClicked = { backStack.pop() },
-                onItemClicked = { backStack.push(PrototypeDialogDestination(depth = 1)) },
+                onCloseClicked = dropUnlessResumed { backStack.pop() },
+                onItemClicked = { openDialog() },
             )
         }
 
         entry<PrototypeDialogDestination> { destination ->
             val viewModel: PrototypeDialogViewModel = viewModel()
             val clickCount by viewModel.clickCount.collectAsStateWithLifecycle()
+            val openNestedHiding = dropUnlessResumed { openNestedDialog(destination, overCurrent = false) }
+            val openNestedOver = dropUnlessResumed { openNestedDialog(destination, overCurrent = true) }
 
             PrototypeDialog(
                 destination = destination,
                 viewModelInfo = "ViewModel #${viewModel.instanceNumber} for depth ${viewModel.depth}",
                 clickCount = clickCount,
                 onCounterClicked = viewModel::onCounterClicked,
-                onCloseClicked = { backStack.pop() },
+                onCloseClicked = dropUnlessResumed { backStack.pop() },
                 onOpenNestedClicked = { isDisplayedOverPrevious ->
-                    backStack.push(
-                        destination = PrototypeDialogDestination(destination.depth + 1, isDisplayedOverPrevious),
-                        displayOverCurrent = isDisplayedOverPrevious,
-                    )
+                    if (isDisplayedOverPrevious) openNestedOver() else openNestedHiding()
                 },
             )
         }
+    }
+
+    private fun openNestedDialog(current: PrototypeDialogDestination, overCurrent: Boolean) {
+        backStack.push(
+            destination = PrototypeDialogDestination(current.depth + 1, overCurrent),
+            displayOverCurrent = overCurrent,
+        )
     }
 }

@@ -269,6 +269,70 @@ class OverlayBackStackTests {
     }
 
     @Test
+    fun `no entry is resumed right after a push`() {
+        backStack.push(MainMenu)
+        val menuEntry = backStack.entries.value[0]
+        backStack.onEntryComposed(menuEntry)
+        menuEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        backStack.push(EventDialog)
+
+        assertEquals(Lifecycle.State.STARTED, menuEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, backStack.top?.lifecycle?.currentState)
+    }
+
+    @Test
+    fun `popped entry is paused right away while still composed`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        val menuEntry = backStack.entries.value[0]
+        val dialogEntry = backStack.entries.value[1]
+        backStack.onEntryComposed(dialogEntry)
+        dialogEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        backStack.pop()
+
+        assertEquals(Lifecycle.State.STARTED, dialogEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, menuEntry.lifecycle.currentState)
+    }
+
+    @Test
+    fun `replaced top entry is paused right away while still composed`() {
+        backStack.push(EventDialog)
+        val eventEntry = backStack.entries.value[0]
+        backStack.onEntryComposed(eventEntry)
+        eventEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        backStack.replaceTop(ClickDialog)
+
+        assertEquals(Lifecycle.State.STARTED, eventEntry.lifecycle.currentState)
+    }
+
+    @Test
+    fun `top entry stays resumed below a new fullscreen entry`() {
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        val dialogEntry = backStack.entries.value[1]
+        dialogEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        backStack.setFullscreen(Tutorial)
+
+        assertEquals(Lifecycle.State.RESUMED, dialogEntry.lifecycle.currentState)
+    }
+
+    @Test
+    fun `removed fullscreen entry is paused right away while still composed`() {
+        backStack.setFullscreen(Tutorial)
+        val tutorialEntry = backStack.fullscreen.value!!
+        backStack.onEntryComposed(tutorialEntry)
+        tutorialEntry.setLifecycleState(Lifecycle.State.RESUMED)
+
+        backStack.removeFullscreen()
+
+        assertEquals(Lifecycle.State.STARTED, tutorialEntry.lifecycle.currentState)
+    }
+
+    @Test
     fun `destroyed entry lifecycle can't be changed`() {
         backStack.push(MainMenu)
         val menuEntry = backStack.entries.value[0]

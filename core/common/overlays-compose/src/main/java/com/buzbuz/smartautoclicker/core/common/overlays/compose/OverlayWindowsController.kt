@@ -47,6 +47,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -81,7 +82,9 @@ class OverlayWindowsController @Inject constructor(
 ) {
 
     /** Hides all windows without touching the back stack. For a running scenario... */
-    private val isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val _isSuspended: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    /** True while the windows are hidden by [setSuspended]. Hiding because of the keyguard is not reflected here. */
+    val isSuspended: StateFlow<Boolean> = _isSuspended
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val isHiddenByKeyguard: Flow<Boolean> = settingsRepository.showOnLockScreenFlow
@@ -110,7 +113,7 @@ class OverlayWindowsController @Inject constructor(
         // A service has no display, but the views can request the one of their context (the text selection toolbar)
         this.context = OverlayWindowManagerContext(context)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
-            combine(backStack.entries, backStack.fullscreen, isSuspended, isHiddenByKeyguard) {
+            combine(backStack.entries, backStack.fullscreen, _isSuspended, isHiddenByKeyguard) {
                     entries, fullscreen, suspended, hiddenByKeyguard ->
                 Triple(entries, fullscreen, suspended || hiddenByKeyguard)
             }
@@ -133,13 +136,14 @@ class OverlayWindowsController @Inject constructor(
         fullscreenHost?.destroy(animate = false)
         fullscreenHost = null
         keyPressDispatcher.clear()
+        _isSuspended.value = false
 
         context = null
     }
 
     @MainThread
     fun setSuspended(suspended: Boolean) {
-        isSuspended.value = suspended
+        _isSuspended.value = suspended
     }
 
     /**

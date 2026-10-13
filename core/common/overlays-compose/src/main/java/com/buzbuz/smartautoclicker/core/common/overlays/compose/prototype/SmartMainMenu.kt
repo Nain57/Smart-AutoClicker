@@ -146,12 +146,21 @@ private fun MenuButtons(
                 )
             }
         }
-        OverlayMenuButton(
-            icon = UiR.drawable.ic_move,
-            contentDescription = stringResource(UiR.string.content_desc_move_menu),
-            modifier = Modifier.moveMenuWindowOnDrag(LocalOverlayMenuWindow.current),
-        )
+        MenuMoveButton()
     }
+}
+
+/** Drags the menu window. Hidden while its position is locked, as for the View based menus. */
+@Composable
+internal fun MenuMoveButton() {
+    val window = LocalOverlayMenuWindow.current
+    if (window.isPositionLocked) return
+
+    OverlayMenuButton(
+        icon = UiR.drawable.ic_move,
+        contentDescription = stringResource(UiR.string.content_desc_move_menu),
+        modifier = Modifier.moveMenuWindowOnDrag(window),
+    )
 }
 
 /**
@@ -160,7 +169,7 @@ private fun MenuButtons(
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier {
+private fun Modifier.moveMenuWindowOnDrag(window: OverlayMenuWindow): Modifier {
     val lastRawPosition = remember { FloatArray(2) }
 
     return pointerInteropFilter { event ->

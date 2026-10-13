@@ -27,6 +27,9 @@ import android.view.WindowManager
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.IntSize
@@ -45,6 +48,9 @@ import kotlin.math.max
 interface OverlayMenuWindow {
     /** Move the window. Must be done on the window, as it wraps its content: an offset modifier would be clipped. */
     fun moveBy(dx: Int, dy: Int)
+
+    /** True while the position is locked by OverlayManager.lockMenuPosition: the window can't be moved. */
+    val isPositionLocked: Boolean
 }
 
 val LocalOverlayMenuWindow = staticCompositionLocalOf<OverlayMenuWindow> {
@@ -68,7 +74,7 @@ val LocalOverlayMenuWindow = staticCompositionLocalOf<OverlayMenuWindow> {
  * As for the View based menus, the transparent area of the window intercepts the touches during a resize animation.
  *
  * The window is kept inside the display, and its position is saved per orientation in the same preferences as the
- * View based menus.
+ * View based menus. While the position is locked, the window is moved to the locked position and can't be moved.
  *
  * A [ScreenOverlayWindow] is added just before this window, so it is always below it. The menus display content in
  * it with [ScreenOverlay].
@@ -113,6 +119,10 @@ internal class MenuWindowHost(
     /** False until a position is applied: without a saved one, the default one requires the size of the content. */
     private var isPositionSet: Boolean = false
 
+    private val lockedPositionListener: (Point?) -> Unit = ::onLockedPositionChanged
+    override var isPositionLocked: Boolean by mutableStateOf(false)
+        private set
+
     override fun moveBy(dx: Int, dy: Int) {
         if (positionDataSource.isPositionLocked()) return
         setPosition(layoutParams.x + dx, layoutParams.y + dy)
@@ -120,6 +130,8 @@ internal class MenuWindowHost(
 
     override fun onBeforeWindowAdded(): Boolean {
         displayConfigManager.addOrientationListener(orientationListener)
+        positionDataSource.addOnLockedPositionChangedListener(lockedPositionListener)
+        isPositionLocked = positionDataSource.isPositionLocked()
         loadPosition()
         return screenOverlayWindow.attach()
     }
@@ -128,6 +140,7 @@ internal class MenuWindowHost(
         mainHandler.removeCallbacks(windowResizeRunnable)
         isWindowResizePosted = false
         displayConfigManager.removeOrientationListener(orientationListener)
+        positionDataSource.removeOnLockedPositionChangedListener(lockedPositionListener)
         savePosition()
         screenOverlayWindow.detach()
     }
@@ -139,6 +152,21 @@ internal class MenuWindowHost(
     private fun onOrientationChanged() {
         savePosition()
         loadPosition()
+    }
+
+    /**
+     * The data source notifies before locking and after unlocking: the user position can still be saved before being
+     * replaced by the locked one, and is the one loaded back once unlocked.
+     */
+    private fun onLockedPositionChanged(lockedPosition: Point?) {
+        isPositionLocked = lockedPosition != null
+
+        if (lockedPosition != null) {
+            savePosition()
+            setPosition(lockedPosition.x, lockedPosition.y)
+        } else {
+            loadPosition()
+        }
     }
 
     /** Positions are shared with the View based menus, saved per orientation. */

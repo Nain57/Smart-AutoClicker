@@ -102,7 +102,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.R
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.backstack.MenuDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.window.menu.ScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
@@ -167,11 +166,7 @@ fun PrototypeBriefMenu(
                     if (!isOverlayVisible) isRecording = false
                 },
             )
-            OverlayMenuButton(
-                icon = UiR.drawable.ic_move,
-                contentDescription = stringResource(UiR.string.content_desc_move_menu),
-                modifier = Modifier.moveMenuWindowOnDrag(LocalOverlayMenuWindow.current),
-            )
+            MenuMoveButton()
         }
     }
 
