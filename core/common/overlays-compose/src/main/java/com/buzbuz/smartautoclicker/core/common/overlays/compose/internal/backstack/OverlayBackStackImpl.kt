@@ -24,6 +24,7 @@ import androidx.lifecycle.ViewModelProvider
 
 import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.FullscreenDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
@@ -173,7 +174,12 @@ internal class OverlayBackStackImpl @Inject constructor(
         require(!isDisplayedOverPrevious || destination is DialogDestination) {
             "$destination can't be displayed over the current entry, only a DialogDestination can"
         }
-        return OverlayEntry(nextEntryId++, destination, isDisplayedOverPrevious, viewModelFactory)
+        return OverlayEntry(
+            id = nextEntryId++,
+            destination = destination,
+            isDisplayedOverPrevious = isDisplayedOverPrevious || destination is AlertDestination,
+            defaultViewModelProviderFactory = viewModelFactory,
+        )
     }
 
     /** @param operation the back stack operation, for the logs. */

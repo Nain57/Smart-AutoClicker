@@ -23,6 +23,7 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -32,6 +33,8 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
@@ -46,11 +49,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
 
 /**
  * Each dialog has its own sheet, as the View based dialogs have their own window: a dialog hiding the previous
  * one slides in while the previous one slides out, a dialog displayed over the previous one slides in over it,
- * with an additional scrim.
+ * with an additional scrim. An AlertDestination is displayed centered, in an alert container instead of a sheet.
  *
  * The window exit waits for its scrim fade, and the sheets slide out with the same duration.
  */
@@ -84,20 +88,35 @@ internal fun AnimatedVisibilityScope.DialogEntries(
                     )
                 }
 
-                Sheet(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
-                        .animateEnterExit(
-                            enter = slideInVertically(
-                                tween(SHEET_SHOW_DURATION_MS, easing = LinearOutSlowInEasing),
-                            ) { it },
-                            exit = slideOutVertically(
-                                tween(SHEET_HIDE_DURATION_MS, easing = FastOutLinearInEasing),
-                            ) { it },
-                        ),
-                ) {
-                    entryContent(layerScope, entry)
+                if (entry.destination is AlertDestination) {
+                    AlertContainer(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                            .animateEnterExit(
+                                enter = fadeIn(tween(SHEET_SHOW_DURATION_MS)) +
+                                        scaleIn(tween(SHEET_SHOW_DURATION_MS), initialScale = ALERT_INITIAL_SCALE),
+                                exit = fadeOut(tween(SHEET_HIDE_DURATION_MS)),
+                            ),
+                    ) {
+                        entryContent(layerScope, entry)
+                    }
+                } else {
+                    Sheet(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
+                            .animateEnterExit(
+                                enter = slideInVertically(
+                                    tween(SHEET_SHOW_DURATION_MS, easing = LinearOutSlowInEasing),
+                                ) { it },
+                                exit = slideOutVertically(
+                                    tween(SHEET_HIDE_DURATION_MS, easing = FastOutLinearInEasing),
+                                ) { it },
+                            ),
+                    ) {
+                        entryContent(layerScope, entry)
+                    }
                 }
             }
         }
@@ -130,10 +149,30 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable () -> Unit
     }
 }
 
+/** Same values as the Material 3 AlertDialog container. */
+@Composable
+private fun AlertContainer(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier = modifier
+            .padding(ALERT_MARGIN)
+            .widthIn(min = ALERT_MIN_WIDTH, max = ALERT_MAX_WIDTH)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .pointerInput(Unit) { },
+    ) {
+        content()
+    }
+}
+
 /** Same values as Widget.Material3.BottomSheet.Modal. */
 private val SHEET_SHAPE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 private val SHEET_MAX_WIDTH = 640.dp
 private const val SCRIM_ALPHA = 0.5f
+
+private val ALERT_MIN_WIDTH = 280.dp
+private val ALERT_MAX_WIDTH = 560.dp
+private val ALERT_MARGIN = 24.dp
+private const val ALERT_INITIAL_SCALE = 0.9f
 
 private const val SHEET_SHOW_DURATION_MS = 250
 private const val SHEET_HIDE_DURATION_MS = 150

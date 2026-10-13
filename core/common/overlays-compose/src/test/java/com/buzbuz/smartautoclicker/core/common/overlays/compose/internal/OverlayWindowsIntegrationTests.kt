@@ -43,8 +43,12 @@ import androidx.test.core.app.ApplicationProvider
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.ScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.alert.AlertDialogEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayBackStackImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayEntry
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.FullscreenDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
@@ -94,6 +98,7 @@ class OverlayWindowsIntegrationTests {
     private data object SelectorMenu : MenuDestination
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
+    private data object WarningAlert : AlertDestination
     private data object Tutorial : FullscreenDestination
 
     class TestViewModel : ViewModel() {
@@ -158,7 +163,7 @@ class OverlayWindowsIntegrationTests {
             settingsRepository = mockk<SettingsRepository> {
                 every { showOnLockScreenFlow } returns MutableStateFlow(false)
             },
-            entries = setOf(TestEntries()),
+            entries = setOf(TestEntries(), AlertDialogEntries(backStack)),
         )
         controller.start(serviceContext)
     }
@@ -189,6 +194,7 @@ class OverlayWindowsIntegrationTests {
                 BackHandler(enabled = isDialogBackHandlerEnabled) { dialogBackHandled++ }
             }
             entry<ClickDialog> { TestContent(it) }
+            entry<WarningAlert> { TestContent(it) }
             entry<Tutorial> { TestContent(it) }
         }
     }
@@ -447,6 +453,60 @@ class OverlayWindowsIntegrationTests {
         assertEquals(1, dialogBackHandled)
         assertEquals(
             listOf<OverlayDestination>(MainMenu, EventDialog),
+            backStack.entries.value.map(OverlayEntry::destination),
+        )
+    }
+
+    @Test
+    fun `alert pushed hiding the dialog is displayed over it`() {
+        backStack.push(EventDialog)
+        advanceBy(ANIMATIONS_MS)
+
+        backStack.push(WarningAlert)
+        advanceBy(ANIMATIONS_MS)
+
+        assertEquals(listOf<OverlayDestination>(EventDialog, WarningAlert), composed)
+        assertEquals(Lifecycle.State.STARTED, entry(EventDialog).state())
+        assertEquals(Lifecycle.State.RESUMED, entry(WarningAlert).state())
+    }
+
+    @Test
+    fun `back key closes the alert dialog with the dismiss button action`() {
+        var dismissCount = 0
+        backStack.push(EventDialog)
+        backStack.push(
+            AlertDialogDestination(
+                title = android.R.string.dialog_alert_title,
+                message = android.R.string.unknownName,
+                confirmButton = AlertDialogButton(android.R.string.ok),
+                dismissButton = AlertDialogButton(android.R.string.cancel) { dismissCount++ },
+            )
+        )
+        advanceBy(ANIMATIONS_MS)
+
+        assertTrue(keyPress(KeyEvent.KEYCODE_BACK))
+
+        assertEquals(1, dismissCount)
+        assertEquals(listOf<OverlayDestination>(EventDialog), backStack.entries.value.map(OverlayEntry::destination))
+    }
+
+    @Test
+    fun `back action of the alert dialog can navigate`() {
+        backStack.push(EventDialog)
+        backStack.push(
+            AlertDialogDestination(
+                title = android.R.string.dialog_alert_title,
+                message = android.R.string.unknownName,
+                confirmButton = AlertDialogButton(android.R.string.ok),
+                onBack = { backStack.push(ClickDialog) },
+            )
+        )
+        advanceBy(ANIMATIONS_MS)
+
+        assertTrue(keyPress(KeyEvent.KEYCODE_BACK))
+
+        assertEquals(
+            listOf<OverlayDestination>(EventDialog, ClickDialog),
             backStack.entries.value.map(OverlayEntry::destination),
         )
     }

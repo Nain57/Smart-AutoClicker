@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.FullscreenDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
@@ -46,6 +47,7 @@ class OverlayBackStackImplTests {
     private data object PositionSelector : MenuDestination
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
+    private data object WarningAlert : AlertDestination
     private data object Tutorial : FullscreenDestination
     private data object OtherTutorial : FullscreenDestination
 
@@ -84,6 +86,15 @@ class OverlayBackStackImplTests {
 
         assertEquals(listOf(MainMenu, EventDialog), destinations())
         assertEquals(listOf(0L, 2L), backStack.entries.value.map(OverlayEntry::id))
+    }
+
+    @Test
+    fun `alert is always displayed over the previous entry`() {
+        backStack.push(EventDialog)
+        backStack.push(WarningAlert, displayOverCurrent = false)
+        backStack.replaceTop(WarningAlert, displayOverCurrent = false)
+
+        assertEquals(listOf(false, true), backStack.entries.value.map(OverlayEntry::isDisplayedOverPrevious))
     }
 
     @Test

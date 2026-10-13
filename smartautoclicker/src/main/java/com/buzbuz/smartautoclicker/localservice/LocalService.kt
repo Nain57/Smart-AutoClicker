@@ -24,6 +24,8 @@ import android.view.KeyEvent
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
@@ -57,6 +59,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class LocalService(
     private val context: Context,
     private val overlayManager: OverlayManager,
+    private val overlayWindowsController: OverlayWindowsController,
+    private val overlayBackStack: OverlayBackStack,
     private val appComponentsProvider: AppComponentsProvider,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
@@ -98,21 +102,16 @@ class LocalService(
         get() = state.isStarted
 
     init {
-        combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
+        val isRunning = combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
             dumbIsRunning || smartState == DetectionState.DETECTING
-        }.onEach { isRunning ->
-            notificationController.updateNotification(context, isRunning, !overlayManager.isOverlayStackHidden())
-        }.launchIn(serviceScope)
+        }
+        val isMenuVisible = combine(overlayManager.isStackHidden, overlayWindowsController.isSuspended) { isStackHidden, isSuspended ->
+            !isStackHidden && !isSuspended
+        }
 
-        overlayManager.isStackHidden
-            .onEach { isStackHidden ->
-                notificationController.updateNotification(
-                    context,
-                    dumbEngine.isRunning.value || smartProcessingRepository.isRunning(),
-                    !isStackHidden
-                )
-            }
-            .launchIn(serviceScope)
+        combine(isRunning, isMenuVisible) { running, menuVisible ->
+            notificationController.updateNotification(context, running, menuVisible)
+        }.launchIn(serviceScope)
     }
 
     override fun startDumbScenario(dumbScenario: DumbScenario) {
@@ -162,6 +161,7 @@ class LocalService(
         )
 
         startJob = serviceScope.launch {
+            overlayWindowsController.start(context)
             val mainMenu = MainMenu { stopScenario() }
 
             smartProcessingRepository.apply {
@@ -191,6 +191,8 @@ class LocalService(
 
             dumbEngine.release()
             overlayManager.closeAll(context)
+            overlayBackStack.clear()
+            overlayWindowsController.stop()
             smartProcessingRepository.stopScreenRecord()
 
             onStop()
@@ -204,7 +206,7 @@ class LocalService(
 
     internal fun onKeyEvent(event: KeyEvent?): Boolean {
         event ?: return false
-        return overlayManager.propagateKeyEvent(event)
+        return overlayWindowsController.onKeyEvent(event) || overlayManager.propagateKeyEvent(event)
     }
 
     private fun play() {
@@ -256,10 +258,12 @@ class LocalService(
 
     private fun hideMenu() {
         overlayManager.hideAll()
+        overlayWindowsController.setSuspended(true)
     }
 
     private fun showMenu() {
         overlayManager.restoreVisibility()
+        overlayWindowsController.setSuspended(false)
     }
 }
 

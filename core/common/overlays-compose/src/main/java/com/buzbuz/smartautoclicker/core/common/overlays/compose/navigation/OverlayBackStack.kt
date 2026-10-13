@@ -35,7 +35,7 @@ interface OverlayBackStack {
     /**
      * @param displayOverCurrent true to display the dialog [destination] over the current top entry, if it is a dialog.
      *                           False to hide the current dialog while [destination] is displayed. Only allowed for a
-     *                           [DialogDestination].
+     *                           [DialogDestination]. Ignored for an [AlertDestination], always displayed over it.
      */
     @MainThread
     fun push(destination: OverlayDestination, displayOverCurrent: Boolean = false)

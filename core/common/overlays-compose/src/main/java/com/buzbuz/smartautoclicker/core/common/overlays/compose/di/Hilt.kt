@@ -22,6 +22,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.OverlayWindowsControllerImpl
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.alert.AlertDialogEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayBackStackImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.viewmodel.OverlayViewModelFactory
 
@@ -29,7 +30,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.Multibinds
+import dagger.multibindings.IntoSet
 
 import javax.inject.Qualifier
 
@@ -37,9 +38,8 @@ import javax.inject.Qualifier
 @InstallIn(SingletonComponent::class)
 abstract class OverlaysComposeModule {
 
-    /** Allows the set to be empty, until the feature modules bind their entries. */
-    @Multibinds
-    internal abstract fun overlayEntries(): Set<OverlayEntries>
+    @Binds @IntoSet
+    internal abstract fun bindsAlertDialogEntries(entries: AlertDialogEntries): OverlayEntries
 
     @Binds
     internal abstract fun bindsOverlayBackStack(backStack: OverlayBackStackImpl): OverlayBackStack

@@ -35,6 +35,15 @@ interface MenuDestination : OverlayDestination
 interface DialogDestination : OverlayDestination
 
 /**
+ * Displayed in the dialog window as a centered alert instead of a sheet. The window draws its container, the content
+ * is usually an AlertDialogContent of core:common:designsystem.
+ *
+ * Always displayed over the current dialog, whatever the displayOverCurrent value given to [OverlayBackStack.push].
+ * For a simple message with buttons, push an [AlertDialogDestination].
+ */
+interface AlertDestination : DialogDestination
+
+/**
  * Displayed in the fullscreen window, over all the other windows, for the splash screens over the overlay UI
  * (tutorials...).
  *
