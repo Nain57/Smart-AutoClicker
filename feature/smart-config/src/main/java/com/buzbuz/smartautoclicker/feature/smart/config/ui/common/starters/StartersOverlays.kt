@@ -19,11 +19,14 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 
 import com.buzbuz.smartautoclicker.core.base.data.getNotificationSettingsIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.ActivityStarterOverlayMenu
 
 
@@ -32,8 +35,10 @@ internal fun newWebBrowserStarterOverlay(uri: Uri) = ActivityStarterOverlayMenu(
     fallbackIntent = getOpenWebBrowserPickerIntent(uri),
 )
 
-internal fun newRestartMediaProjectionStarterOverlay(context: Context) = ActivityStarterOverlayMenu(
-    intent = RestartMediaProjectionActivity.getStartIntent(context),
+/** The [RestartMediaProjectionActivity] pops it once done. */
+@MainThread
+internal fun OverlayBackStack.pushRestartMediaProjection(context: Context) = push(
+    ActivityStarterDestination(intent = RestartMediaProjectionActivity.getStartIntent(context))
 )
 
 internal fun newNotificationPermissionStarterOverlay(context: Context) = ActivityStarterOverlayMenu(

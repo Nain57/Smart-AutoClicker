@@ -24,6 +24,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsCo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.OverlayWindowsControllerImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.alert.AlertDialogEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayBackStackImpl
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.starter.ActivityStarterEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.viewmodel.OverlayViewModelFactory
 
 import dagger.Binds
@@ -40,6 +41,9 @@ abstract class OverlaysComposeModule {
 
     @Binds @IntoSet
     internal abstract fun bindsAlertDialogEntries(entries: AlertDialogEntries): OverlayEntries
+
+    @Binds @IntoSet
+    internal abstract fun bindsActivityStarterEntries(entries: ActivityStarterEntries): OverlayEntries
 
     @Binds
     internal abstract fun bindsOverlayBackStack(backStack: OverlayBackStackImpl): OverlayBackStack

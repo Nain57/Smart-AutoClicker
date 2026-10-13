@@ -71,6 +71,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushRestartMediaProjection
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetFragment
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
@@ -127,38 +128,33 @@ internal fun MainMenuScreen(
             isProjectionErrorVisible = false,
             isDebugPanelVisible = false,
         ),
-        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, viewModel) },
+        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
         onStopClicked = dropUnlessResumed { onStopClicked() },
-        onConfigClicked = dropUnlessResumed { onConfigClicked(viewModel) },
+        onConfigClicked = dropUnlessResumed { onConfigClicked(context, backStack, viewModel) },
     )
 }
 
-private fun onPlayPauseClicked(context: Context, viewModel: MainMenuModel) {
+private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, viewModel: MainMenuModel) {
     when {
         viewModel.shouldDownloadModels() ->
             context.startActivity(AlphabetActivity.getStartIntent(context, RequiredAlphabetFragment.FRAGMENT_TAG))
 
-        viewModel.shouldRestartMediaProjection() -> showRestartMediaProjection()
+        viewModel.shouldRestartMediaProjection() -> backStack.pushRestartMediaProjection(context)
 
         // TODO: Tutorial tip dialog not migrated to the Compose overlays yet, start the detection without it
         else -> viewModel.toggleDetection(context)
     }
 }
 
-private fun onConfigClicked(viewModel: MainMenuModel) {
+private fun onConfigClicked(context: Context, backStack: OverlayBackStack, viewModel: MainMenuModel) {
     if (viewModel.shouldRestartMediaProjection()) {
-        showRestartMediaProjection()
+        backStack.pushRestartMediaProjection(context)
         return
     }
 
     // TODO: ScenarioDialog not migrated to the Compose overlays yet. The edition must only be started with it, or it
     //  would never be stopped.
     Log.w(TAG, "Scenario configuration is not available yet")
-}
-
-// TODO: ActivityStarterOverlayMenu not migrated to the Compose overlays yet
-private fun showRestartMediaProjection() {
-    Log.w(TAG, "Media projection restart is not available yet")
 }
 
 private fun OverlayBackStack.pushStopScenarioAlert(message: Int, onStopClicked: () -> Unit) {

@@ -28,7 +28,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -48,7 +49,7 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
 
     private val viewModel: RestartMediaProjectionViewModel by viewModels()
 
-    @Inject lateinit var overlayManager: OverlayManager
+    @Inject lateinit var overlayBackStack: OverlayBackStack
     @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
 
     /** The result launcher for the projection permission dialog. */
@@ -105,7 +106,8 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
         dialog?.dismiss()
         dialog = null
 
-        overlayManager.navigateUp(this)
+        // Nothing is popped if the user already went back with the menu
+        overlayBackStack.popUpTo(inclusive = true) { it is ActivityStarterDestination }
         finish()
     }
 
