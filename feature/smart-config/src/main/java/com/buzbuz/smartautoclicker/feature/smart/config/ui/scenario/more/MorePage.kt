@@ -47,15 +47,15 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
  * The debugging configuration is only saved with the scenario, see [MoreViewModel.saveConfig].
  */
 @Composable
-internal fun MorePage(viewModel: MoreViewModel = viewModel()) {
+internal fun MorePage(
+    onCountersClicked: () -> Unit,
+    viewModel: MoreViewModel = viewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     More(
         uiState = uiState ?: return,
-        onCountersClicked = dropUnlessResumed {
-            // TODO: CountersConfigDialog not migrated to the Compose overlays yet
-            Log.w(TAG, "Counters configuration is not available yet")
-        },
+        onCountersClicked = dropUnlessResumed(block = onCountersClicked),
         onDebugViewClicked = viewModel::toggleIsDebugViewEnabled,
         onDebugReportClicked = viewModel::toggleIsDebugReportEnabled,
         onShowDebugReportClicked = dropUnlessResumed {

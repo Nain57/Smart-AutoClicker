@@ -51,6 +51,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.config.ScenarioConfigPage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListPage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListViewModel
@@ -149,7 +150,7 @@ internal fun ScenarioScreen(
             ScenarioPage.IMAGE_EVENTS -> ImageEventListPage(onEventClicked = ::onEventClicked)
             ScenarioPage.TRIGGER_EVENTS -> TriggerEventListPage(onEventClicked = ::onEventClicked)
             ScenarioPage.CONFIG -> ScenarioConfigPage()
-            ScenarioPage.MORE -> MorePage()
+            ScenarioPage.MORE -> MorePage(onCountersClicked = { backStack.push(CountersConfigDestination) })
         }
     }
 }

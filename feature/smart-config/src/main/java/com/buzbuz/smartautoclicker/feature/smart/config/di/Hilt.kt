@@ -61,7 +61,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixAc
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CountersCreationViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionViewModel
@@ -93,7 +92,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun counterCreationViewModel(): CountersCreationViewModel
     fun counterReferenceViewModel(): CounterReferenceViewModel
     fun counterSelectionViewModel(): CounterSelectionViewModel
-    fun countersViewModel(): CountersConfigViewModel
     fun counterReachedConditionViewModel(): CounterReachedConditionViewModel
     fun debugViewSettingsViewModel(): DebugViewSettingsViewModel
     fun eventCopyModel(): EventCopyViewModel

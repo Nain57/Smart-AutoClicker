@@ -20,152 +20,167 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterReadReferencesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterWriteReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.ReplaceCounterUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
+/** ViewModel for the [CountersConfigDialog]. */
+@OverlayViewModel
 class CountersConfigViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     getCounterReadReferencesUseCase: GetCounterReadReferencesUseCase,
     getCounterWriteReferencesUseCase: GetCounterWriteReferencesUseCase,
     private val replaceCounterUseCase: ReplaceCounterUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val allCounters: Flow<EditedListState<Counter>> = editionRepository.editionState.editedCountersState
-    private val readReferences: Flow<Map<String, Set<CounterReference>>> = getCounterReadReferencesUseCase()
-    private val writeReferences: Flow<Map<String, Set<CounterReference>>> = getCounterWriteReferencesUseCase()
-
-    private val selectedForReplacement: MutableStateFlow<CounterUiItem?> = MutableStateFlow(null)
-    private val expandedItems: MutableStateFlow<Set<String>> = MutableStateFlow(emptySet())
-
-    val uiState: StateFlow<CountersUiState?> = combine(
-        allCounters,
-        readReferences,
-        writeReferences,
-        expandedItems,
-        selectedForReplacement
-    ) { counters, readRefs, writeRefs, expanded, forReplacement ->
-            val counterList = counters.value ?: return@combine CountersUiState.Empty
-            val countersItems = counterList.map { counter ->
-                counter.toUiItem(
-                    context = context,
-                    counterCount = counterList.size,
-                    readReferences = readRefs.getOrDefault(counter.counterName, emptySet()),
-                    writeReferences = writeRefs.getOrDefault(counter.counterName, emptySet()),
-                    isExpanded = expanded.contains(counter.counterName),
-                    forReplacement = forReplacement?.counterName == counter.counterName,
-                )
-            }.sortedBy { counter -> counter.counterName }
-
-            if (forReplacement != null) {
-                CountersUiState.Replacing(counterItems = countersItems)
-            } else {
-                CountersUiState.Loaded(
-                    canBeSaved = counters.canBeSaved,
-                    hasUnsavedModifications = counters.hasChanged,
-                    counterItems = countersItems,
+    /** Eagerly collected: the user actions are resolved against its current value. Null while loading. */
+    private val counters: StateFlow<List<ReferencedCounter>?> = combine(
+        editionRepository.editionState.allEditedCountersFlow,
+        getCounterReadReferencesUseCase(),
+        getCounterWriteReferencesUseCase(),
+    ) { counters, readRefs, writeRefs ->
+        counters
+            .map { counter ->
+                ReferencedCounter(
+                    counter = counter,
+                    readCount = readRefs[counter.counterName]?.size ?: 0,
+                    writeCount = writeRefs[counter.counterName]?.size ?: 0,
                 )
             }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), CountersUiState.Loading)
+            .sortedBy { it.counter.counterName }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun getUiState(): CountersUiState? = uiState.value
+    private val expandedCounterNames = MutableStateFlow<Set<String>>(emptySet())
+    private val replacedCounterName = MutableStateFlow<String?>(null)
 
-    fun expandCollapseItem(item: CounterUiItem) {
-        expandedItems.update { old ->
-            if (old.contains(item.counterName)) old - item.counterName
-            else old + item.counterName
-        }
-    }
-
-    fun setStartingValue(item: CounterUiItem, value: Double) {
-        editionRepository.updateCounter(
-            item.counter.copy(defaultValue = value)
+    /** Null while loading. */
+    val uiState: StateFlow<CountersConfigUiState?> = combine(
+        counters.filterNotNull(),
+        expandedCounterNames,
+        replacedCounterName,
+    ) { counters, expanded, replaced ->
+        CountersConfigUiState(
+            counters = counters.map { counter ->
+                counter.toUiItem(
+                    context = context,
+                    counterCount = counters.size,
+                    isExpanded = counter.counter.counterName in expanded,
+                    isSelectedForReplacement = counter.counter.counterName == replaced,
+                )
+            },
+            isReplacing = replaced != null,
         )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun isReplacing(): Boolean =
+        replacedCounterName.value != null
+
+    /** Expands a collapsed counter, or selects it as the replacement while replacing. */
+    fun onCounterClicked(name: String) {
+        if (isReplacing()) replaceAndDelete(replacementName = name)
+        else expandedCounterNames.update { it + name }
     }
 
-    fun selectForReplacement(item: CounterUiItem) {
-        expandedItems.update { setOf(item.counterName) }
-        selectedForReplacement.update { item }
+    /** Expands or collapses a counter, or selects it as the replacement while replacing. */
+    fun onExpandCollapseClicked(name: String) {
+        if (isReplacing()) replaceAndDelete(replacementName = name)
+        else expandedCounterNames.update { if (name in it) it - name else it + name }
+    }
+
+    fun setStartingValue(name: String, value: String) {
+        if (isReplacing()) return
+        val startingValue = value.toDoubleOrNull() ?: return
+        val counter = findCounter(name)?.counter ?: return
+        if (counter.defaultValue == startingValue) return
+
+        editionRepository.updateCounter(counter.copy(defaultValue = startingValue))
+    }
+
+    /** A referenced counter can't be deleted directly: the user must select another counter to replace it with. */
+    fun selectForReplacement(name: String) {
+        if (isReplacing()) return
+        val counter = findCounter(name) ?: return
+        if (!counter.isReferenced || counters.value.orEmpty().size < 2) return
+
+        expandedCounterNames.value = setOf(name)
+        replacedCounterName.value = name
     }
 
     fun cancelReplacement() {
-        selectedForReplacement.update { null }
+        replacedCounterName.value = null
     }
 
-    fun replaceAndDelete(replacedBy: CounterUiItem) {
-        val toDelete = selectedForReplacement.value ?: return
-        viewModelScope.launch {
-            if (toDelete.setByButtonIsEmpty && toDelete.readByButtonIsEmpty) return@launch
+    /** Only for unreferenced counters, see [selectForReplacement] for the others. */
+    fun deleteCounter(name: String) {
+        if (isReplacing()) return
+        val counter = findCounter(name) ?: return
+        if (counter.isReferenced) return
 
-            replaceCounterUseCase(toDelete.counter, replacedBy.counter)
-            editionRepository.deleteCounter(toDelete.counter)
-            selectedForReplacement.update { null }
-        }
+        editionRepository.deleteCounter(counter.counter)
+        expandedCounterNames.update { it - name }
     }
 
-    fun deleteCounter(item: CounterUiItem) {
-        if (item.setByButtonIsEmpty && item.readByButtonIsEmpty) {
-            editionRepository.deleteCounter(item.counter)
-        }
+    private fun replaceAndDelete(replacementName: String) {
+        val replaced = replacedCounterName.value?.let(::findCounter) ?: return
+        if (replacementName == replaced.counter.counterName) return
+        val replacement = findCounter(replacementName) ?: return
+
+        replaceCounterUseCase(from = replaced.counter, to = replacement.counter)
+        editionRepository.deleteCounter(replaced.counter)
+        expandedCounterNames.update { it - replaced.counter.counterName }
+        replacedCounterName.value = null
     }
 
-    fun saveEditions() {
-        editionRepository.saveCounterEditionsAsReference()
-    }
+    private fun findCounter(name: String): ReferencedCounter? =
+        counters.value?.find { it.counter.counterName == name }
 }
 
-private fun Counter.toUiItem(
+private data class ReferencedCounter(
+    val counter: Counter,
+    val readCount: Int,
+    val writeCount: Int,
+) {
+    val referencesCount: Int = readCount + writeCount
+    val isReferenced: Boolean = referencesCount > 0
+}
+
+private fun ReferencedCounter.toUiItem(
     context: Context,
     counterCount: Int,
-    readReferences: Set<CounterReference>,
-    writeReferences: Set<CounterReference>,
     isExpanded: Boolean,
-    forReplacement: Boolean,
-): CounterUiItem {
-    val writeCount = writeReferences.size
-    val readCount = readReferences.size
-    val totalReferences = writeCount + readCount
-
-    return CounterUiItem(
-        counter = this,
-        counterName = counterName,
+    isSelectedForReplacement: Boolean,
+): CounterUiItem =
+    CounterUiItem(
+        name = counter.counterName,
+        description = context.getDescription(referencesCount, isExpanded, counter.defaultValue),
         isExpanded = isExpanded,
-        counterDesc = context.getDescription(
-            referencesCount = totalReferences,
-            isExpanded = isExpanded,
-            startingValue = defaultValue,
-        ),
-        startingValue = defaultValue,
-        setByButtonText = context.getSetByButtonText(writeCount),
-        setByButtonIsEmpty = writeCount == 0,
-        readByButtonText = context.getReadByButtonText(readCount),
-        readByButtonIsEmpty = readCount == 0,
-        deleteButtonText = context.getDeleteButtonText(totalReferences),
-        deleteButtonEnabled = (writeCount == 0 && readCount == 0) || counterCount > 1,
-        selectedForReplacement = forReplacement
+        startingValue = counter.defaultValue.toNaturalDisplayString(),
+        writtenByText = context.getWrittenByText(writeCount),
+        writtenByEnabled = writeCount > 0,
+        readByText = context.getReadByText(readCount),
+        readByEnabled = readCount > 0,
+        deleteText = context.getDeleteText(referencesCount),
+        deleteEnabled = !isReferenced || counterCount > 1,
+        isReferenced = isReferenced,
+        isSelectedForReplacement = isSelectedForReplacement,
     )
-}
 
 private fun Context.getDescription(referencesCount: Int, isExpanded: Boolean, startingValue: Double): String =
     if (isExpanded) {
@@ -178,14 +193,14 @@ private fun Context.getDescription(referencesCount: Int, isExpanded: Boolean, st
         else getString(R.string.item_counter_desc_collapsed_referenced, referencesCount, startingValueText)
     }
 
-private fun Context.getSetByButtonText(actionsCount: Int): String =
+private fun Context.getWrittenByText(actionsCount: Int): String =
     if (actionsCount == 0) getString(R.string.button_text_counter_actions_no_reference)
     else getString(R.string.button_text_counter_actions_references, actionsCount)
 
-private fun Context.getReadByButtonText(conditionsCount: Int): String =
+private fun Context.getReadByText(conditionsCount: Int): String =
     if (conditionsCount == 0) getString(R.string.button_text_counter_conditions_no_reference)
     else getString(R.string.button_text_counter_conditions_references, conditionsCount)
 
-private fun Context.getDeleteButtonText(referencesCount: Int): String =
+private fun Context.getDeleteText(referencesCount: Int): String =
     if (referencesCount == 0) getString(R.string.button_text_counter_delete)
     else getString(R.string.button_text_counter_delete_and_replace)

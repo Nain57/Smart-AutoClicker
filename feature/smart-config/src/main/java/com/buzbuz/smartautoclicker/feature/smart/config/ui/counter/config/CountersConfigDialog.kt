@@ -16,191 +16,192 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.setEmptyText
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteConfirmationDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import kotlin.getValue
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/** The counters of the edited scenario. The scenario edition must be started before pushing it. */
+internal data object CountersConfigDestination : DialogDestination
 
+@Composable
+internal fun CountersConfigScreen(
+    backStack: OverlayBackStack,
+    viewModel: CountersConfigViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class CountersConfigDialog : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val onBack: () -> Unit = {
+        if (viewModel.isReplacing()) viewModel.cancelReplacement()
+        else backStack.popUpTo(inclusive = true) { it === CountersConfigDestination }
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COUNTERS_CONFIG.name
+    BackHandler(onBack = onBack)
 
-    /** View model for this dialog. */
-    private val viewModel: CountersConfigViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { countersViewModel() },
+    CountersConfigDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = onBack),
+        onCreateClicked = dropUnlessResumed(block = ::onCounterCreationClicked),
+        onCounterClicked = viewModel::onCounterClicked,
+        onExpandCollapseClicked = viewModel::onExpandCollapseClicked,
+        onStartingValueChanged = viewModel::setStartingValue,
+        onWrittenByClicked = ::onCounterWrittenByClicked,
+        onReadByClicked = ::onCounterReadByClicked,
+        onDeleteClicked = { item ->
+            if (item.isReferenced) viewModel.selectForReplacement(item.name)
+            else backStack.pushDeleteConfirmationAlert { viewModel.deleteCounter(item.name) }
+        },
+        onCancelReplacementClicked = viewModel::cancelReplacement,
     )
+}
 
-    private lateinit var viewBinding: DialogBaseListBinding
-    private lateinit var countersAdapter: CountersConfigAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_counters_config)
-
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setIconResource(R.drawable.ic_back)
-                buttonDismiss.setDebouncedOnClickListener { back() }
-            }
-
-            floatingButtonsLayout.visibility = View.VISIBLE
-            buttonCopy.visibility = View.GONE
-            buttonNew.visibility = View.VISIBLE
-            buttonNew.setDebouncedOnClickListener { showCounterCreationDialog() }
-
-            countersAdapter = CountersConfigAdapter(
-                onExpandCollapse = ::onExpandClicked,
-                onStartingValueChange = viewModel::setStartingValue,
-                onSetByClick = ::showSetByDialog,
-                onReadByClick = ::showReadByDialog,
-                onDeleteClick = ::onDeleteClicked,
-                onCounterClicked = ::onCounterClicked,
-                onCancelReplace = viewModel::cancelReplacement,
-            )
-            layoutLoadableList.apply {
-                list.adapter = countersAdapter
-                setEmptyText(
-                    id = R.string.message_empty_counter_name_list_title,
-                    secondaryId =R.string.message_empty_counter_name_list_desc
-                )
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUi) }
-            }
-        }
-    }
-
-    override fun back() {
-        if (viewModel.getUiState() is CountersUiState.Replacing) return
-        super.back()
-    }
-
-    private fun onExpandClicked(counter: CounterUiItem) {
-        when (viewModel.getUiState()) {
-            is CountersUiState.Loaded -> viewModel.expandCollapseItem(counter)
-            is CountersUiState.Replacing -> viewModel.replaceAndDelete(counter)
-            else -> Unit
-        }
-    }
-
-    private fun onDeleteClicked(counter: CounterUiItem) {
-        if (viewModel.getUiState() !is CountersUiState.Loaded) return
-
-        if (counter.readByButtonIsEmpty && counter.setByButtonIsEmpty) {
-            showDeleteDialog(counter)
-        } else {
-            viewModel.selectForReplacement(counter)
-        }
-    }
-
-    private fun onCounterClicked(counter: CounterUiItem) {
-        when (viewModel.getUiState()) {
-            is CountersUiState.Replacing ->
-                viewModel.replaceAndDelete(counter)
-            is CountersUiState.Loaded ->
-                if (!counter.isExpanded) viewModel.expandCollapseItem(counter)
-            else -> Unit
-        }
-    }
-
-    private fun updateUi(uiState: CountersUiState?) {
-        if (uiState == null) return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(
-                buttonType = DialogNavigationButton.DISMISS,
-                enabled = uiState is CountersUiState.Loaded,
-            )
-
-            when (uiState) {
-                CountersUiState.Loading ->
-                    layoutLoadableList.updateState(null)
-
-                CountersUiState.Empty ->
-                    layoutLoadableList.updateState(emptyList())
-
-                is CountersUiState.Loaded -> {
-                    layoutLoadableList.updateState(uiState.counterItems)
-                    countersAdapter.submitList(uiState.counterItems)
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun CountersConfigDialog(
+    uiState: CountersConfigUiState?,
+    onDismissClicked: () -> Unit,
+    onCreateClicked: () -> Unit,
+    onCounterClicked: (name: String) -> Unit,
+    onExpandCollapseClicked: (name: String) -> Unit,
+    onStartingValueChanged: (name: String, value: String) -> Unit,
+    onWrittenByClicked: (name: String) -> Unit,
+    onReadByClicked: (name: String) -> Unit,
+    onDeleteClicked: (CounterUiItem) -> Unit,
+    onCancelReplacementClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_counters_config),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        floatingActionButton = {
+            if (uiState?.isReplacing == false) {
+                FabColumn {
+                    PrimaryFab(
+                        icon = R.drawable.ic_add,
+                        contentDescription = stringResource(R.string.content_desc_add_button),
+                        onClick = onCreateClicked,
+                    )
                 }
+            }
+        },
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
 
-                is CountersUiState.Replacing -> {
-                    layoutLoadableList.updateState(uiState.counterItems)
-                    countersAdapter.submitList(uiState.counterItems)
+            uiState.counters.isEmpty() -> EmptyListContent(
+                title = stringResource(R.string.message_empty_counter_name_list_title),
+                description = stringResource(R.string.message_empty_counter_name_list_desc),
+            )
+
+            else -> LazyColumn(
+                contentPadding = PaddingValues(
+                    start = KlickrTheme.spacing.l,
+                    end = KlickrTheme.spacing.l,
+                    top = KlickrTheme.spacing.l,
+                    bottom = ListBottomPaddingWithFab,
+                ),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            ) {
+                items(uiState.counters, key = { it.name }) { item ->
+                    CounterConfigListItem(
+                        item = item,
+                        interactionsEnabled = !uiState.isReplacing,
+                        onClick = { onCounterClicked(item.name) },
+                        onExpandCollapseClicked = { onExpandCollapseClicked(item.name) },
+                        onStartingValueChanged = { value -> onStartingValueChanged(item.name, value) },
+                        onWrittenByClicked = dropUnlessResumed { onWrittenByClicked(item.name) },
+                        onReadByClicked = dropUnlessResumed { onReadByClicked(item.name) },
+                        onDeleteClicked = dropUnlessResumed { onDeleteClicked(item) },
+                        onCancelReplacementClicked = onCancelReplacementClicked,
+                        modifier = Modifier.animateItem(),
+                    )
                 }
             }
         }
     }
+}
 
-    private fun showSetByDialog(counter: CounterUiItem) {
-        if (viewModel.getUiState() !is CountersUiState.Loaded) return
-
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterReferenceDialog(
-                counterName = counter.counterName,
-                type = CounterReferenceDialog.ReferencesType.WRITE,
-            ),
-            hideCurrent = false,
+private fun OverlayBackStack.pushDeleteConfirmationAlert(onConfirmed: () -> Unit) {
+    push(
+        AlertDialogDestination(
+            title = R.string.dialog_overlay_title_warning,
+            message = R.string.warning_dialog_message_delete,
+            confirmButton = AlertDialogButton(android.R.string.ok, onConfirmed),
+            dismissButton = AlertDialogButton(android.R.string.cancel),
         )
-    }
+    )
+}
 
-    private fun showReadByDialog(counter: CounterUiItem) {
-        if (viewModel.getUiState() !is CountersUiState.Loaded) return
+// TODO: CounterCreationDialog not migrated to the Compose overlays yet
+private fun onCounterCreationClicked() {
+    Log.w(TAG, "Counter creation is not available yet")
+}
 
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterReferenceDialog(
-                counterName = counter.counterName,
-                type = CounterReferenceDialog.ReferencesType.READ,
+// TODO: CounterReferenceDialog not migrated to the Compose overlays yet, it must be displayed over this dialog
+private fun onCounterWrittenByClicked(counterName: String) {
+    Log.w(TAG, "Counter write references are not available yet for $counterName")
+}
+
+// TODO: CounterReferenceDialog not migrated to the Compose overlays yet, it must be displayed over this dialog
+private fun onCounterReadByClicked(counterName: String) {
+    Log.w(TAG, "Counter read references are not available yet for $counterName")
+}
+
+private const val TAG = "CountersConfigDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CountersConfigDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        CountersConfigDialog(
+            uiState = CountersConfigUiState(
+                counters = listOf(
+                    previewCounterItem(name = "Lives", isExpanded = true, isSelectedForReplacement = false),
+                    previewCounterItem(name = "Score", isExpanded = false, isSelectedForReplacement = false),
+                ),
+                isReplacing = false,
             ),
-            hideCurrent = false,
-        )
-    }
-
-    private fun showDeleteDialog(counter: CounterUiItem) {
-        context.showDeleteConfirmationDialog {
-            viewModel.deleteCounter(counter)
-        }
-    }
-
-    private fun showCounterCreationDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterCreationDialog(),
-            hideCurrent = false,
+            onDismissClicked = {},
+            onCreateClicked = {},
+            onCounterClicked = {},
+            onExpandCollapseClicked = {},
+            onStartingValueChanged = { _, _ -> },
+            onWrittenByClicked = {},
+            onReadByClicked = {},
+            onDeleteClicked = {},
+            onCancelReplacementClicked = {},
         )
     }
 }
