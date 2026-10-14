@@ -16,87 +16,108 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
-import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/** The actions and conditions of the edited scenario reading or writing a counter. */
+internal enum class CounterReferencesType {
+    READ,
+    WRITE,
+}
 
 /**
- * Dialog displaying all references to a counter in the scenario.
- *
- * @param counterName The name of the counter to display references for.
+ * The references to the counter [counterName] in the edited scenario. The scenario edition must be started before
+ * pushing it.
  */
-class CounterReferenceDialog(
-    private val counterName: String,
-    private val type: ReferencesType,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+internal class CounterReferenceDestination(
+    val counterName: String,
+    val type: CounterReferencesType,
+) : DialogDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COUNTER_REFERENCE.name
+@Composable
+internal fun CounterReferenceScreen(
+    backStack: OverlayBackStack,
+    destination: CounterReferenceDestination,
+    viewModel: CounterReferenceViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    enum class ReferencesType {
-        READ,
-        WRITE
-    }
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    /** The view model for this dialog. */
-    private val viewModel: CounterReferenceViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { counterReferenceViewModel() },
+    BackHandler(onBack = close)
+
+    CounterReferenceDialog(
+        counterName = destination.counterName,
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
-    /** Adapter for the list of references. */
-    private lateinit var referenceAdapter: CounterReferenceAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewModel.setDialogArgs(counterName, type)
-
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.text = counterName
-
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setDebouncedOnClickListener { back() }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun CounterReferenceDialog(
+    counterName: String,
+    uiState: CounterReferenceUiState?,
+    onDismissClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = counterName,
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-
-            floatingButtonsLayout.visibility = View.GONE
-
-            referenceAdapter = CounterReferenceAdapter()
-            layoutLoadableList.list.adapter = referenceAdapter
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateUiState)
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(KlickrTheme.spacing.l),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            ) {
+                items(uiState.references) { item ->
+                    CounterReferenceListItem(item = item)
+                }
             }
         }
-    }
-
-    private fun updateUiState(uiState: List<CounterReferenceUiItem>?) {
-        viewBinding.layoutLoadableList.updateState(uiState)
-        referenceAdapter.submitList(uiState)
     }
 }
 
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CounterReferenceDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        CounterReferenceDialog(
+            counterName = "Score",
+            uiState = CounterReferenceUiState(
+                references = listOf(
+                    previewCounterReferenceItem(eventName = "First event", elementName = "Increment score"),
+                    previewCounterReferenceItem(eventName = "Second event", elementName = "Reset score"),
+                ),
+            ),
+            onDismissClicked = {},
+        )
+    }
+}

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -39,13 +40,16 @@ class CounterCreationViewModel @Inject constructor(
     private val name = MutableStateFlow("")
     private val startingValue = MutableStateFlow(DEFAULT_STARTING_VALUE)
 
+    /** Once added, the new counter is in the edited ones: its name would be in error while the dialog closes. */
+    private var isCreated = false
+
     val uiState: StateFlow<CounterCreationUiState> = combine(
         name,
         startingValue,
         editionRepository.editionState.allEditedCountersFlow,
     ) { name, startingValue, counters ->
         toUiState(name, startingValue, isNameUsed = counters.any { it.counterName == name })
-    }.stateIn(
+    }.filterNot { isCreated }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = toUiState(name.value, startingValue.value, isNameUsed = false),
@@ -67,6 +71,7 @@ class CounterCreationViewModel @Inject constructor(
 
         if (counterName.isBlank() || editionRepository.editionState.getCounter(counterName) != null) return false
 
+        isCreated = true
         editionRepository.addNewCounter(
             Counter(
                 counterName = counterName,

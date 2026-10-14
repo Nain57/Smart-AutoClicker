@@ -20,103 +20,93 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterReadReferencesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterWriteReferencesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceDialog.ReferencesType.*
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
+/** ViewModel for the [CounterReferenceDialog]. */
+@OverlayViewModel
 class CounterReferenceViewModel @Inject constructor(
-    @ApplicationContext context: Context,
-    private val getCounterReadReferencesUseCase: GetCounterReadReferencesUseCase,
-    private val getCounterWriteReferencesUseCase: GetCounterWriteReferencesUseCase,
+    @param:ApplicationContext private val context: Context,
+    destination: OverlayDestination,
+    getReferencedCountersUseCase: GetReferencedCountersUseCase,
 ) : ViewModel() {
 
-    private val dialogArgs = MutableStateFlow<Pair<String, CounterReferenceDialog.ReferencesType>?>(null)
-    private val references: Flow<Set<CounterReference>> = dialogArgs
-        .filterNotNull()
-        .flatMapLatest { (counterName, type) ->
-            when (type) {
-                READ -> getCounterReadReferencesUseCase().map { references -> references[counterName] ?: emptySet() }
-                WRITE -> getCounterWriteReferencesUseCase().map { references -> references[counterName] ?: emptySet()  }
-            }
+    private val args = destination as CounterReferenceDestination
+
+    /** Null while loading. */
+    val uiState: StateFlow<CounterReferenceUiState?> = getReferencedCountersUseCase()
+        .map { counters ->
+            val counter = counters.find { it.counter.counterName == args.counterName }
+            CounterReferenceUiState(
+                references = counter?.getReferences(args.type).orEmpty().map { it.toUiItem(context) },
+            )
         }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
 
-    val uiState: StateFlow<List<CounterReferenceUiItem>?> = references
-        .map { refs -> refs.map { ref -> ref.toUiItem(context) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
-
-
-    fun setDialogArgs(name: String, type: CounterReferenceDialog.ReferencesType) {
-        dialogArgs.update { name to type }
+private fun ReferencedCounter.getReferences(type: CounterReferencesType): Set<CounterReference> =
+    when (type) {
+        CounterReferencesType.READ -> readReferences
+        CounterReferencesType.WRITE -> writeReferences
     }
 
-    private fun CounterReference.toUiItem(context: Context): CounterReferenceUiItem {
-        val eventName = event.name
-        val eventIcon = when (event) {
-            is ScreenEvent -> R.drawable.ic_screen_event
-            is TriggerEvent -> R.drawable.ic_trigger_event
-        }
+private fun CounterReference.toUiItem(context: Context): CounterReferenceUiItem {
+    val eventName = event.name
+    val eventIcon = when (event) {
+        is ScreenEvent -> R.drawable.ic_screen_event
+        is TriggerEvent -> R.drawable.ic_trigger_event
+    }
 
-        return when (this) {
-            is CounterReference.ActionElement -> {
-                val actionName = action.name ?: ""
+    return when (this) {
+        is CounterReference.ActionElement -> CounterReferenceUiItem(
+            elementIconRes = action.getIconRes(),
+            elementName = action.name ?: "",
+            eventIconRes = eventIcon,
+            eventName = eventName,
+            referenceDesc = action.toUiAction(context, event, !action.isComplete()).description,
+        )
+
+        is CounterReference.ConditionElement -> when (val cond = condition) {
+            is ScreenCondition -> {
+                val uiCond = cond.toUiScreenCondition(context, shortThreshold = false, inError = !cond.isComplete())
                 CounterReferenceUiItem(
-                    elementIconRes = action.getIconRes(),
-                    elementName = actionName,
+                    elementIconRes = uiCond.detectionTypeIconRes,
+                    elementName = uiCond.name,
                     eventIconRes = eventIcon,
                     eventName = eventName,
-                    referenceDesc = action.toUiAction(context, event, !action.isComplete()).description,
+                    referenceDesc = uiCond.thresholdText,
                 )
             }
 
-            is CounterReference.ConditionElement -> {
-                when (val cond = condition) {
-                    is ScreenCondition -> {
-                        val uiCond = cond.toUiScreenCondition(context, shortThreshold = false, inError = !cond.isComplete())
-                        CounterReferenceUiItem(
-                            elementIconRes = uiCond.detectionTypeIconRes,
-                            elementName = uiCond.name,
-                            eventIconRes = eventIcon,
-                            eventName = eventName,
-                            referenceDesc = uiCond.thresholdText,
-                        )
-                    }
-
-                    is TriggerCondition -> {
-                        val uiCond = cond.toUiTriggerCondition(context, inError = !cond.isComplete())
-                        CounterReferenceUiItem(
-                            elementIconRes = uiCond.iconRes,
-                            elementName = uiCond.name,
-                            eventIconRes = eventIcon,
-                            eventName = eventName,
-                            referenceDesc = uiCond.description,
-                        )
-                    }
-                }
+            is TriggerCondition -> {
+                val uiCond = cond.toUiTriggerCondition(context, inError = !cond.isComplete())
+                CounterReferenceUiItem(
+                    elementIconRes = uiCond.iconRes,
+                    elementName = uiCond.name,
+                    eventIconRes = eventIcon,
+                    eventName = eventName,
+                    referenceDesc = uiCond.description,
+                )
             }
         }
     }

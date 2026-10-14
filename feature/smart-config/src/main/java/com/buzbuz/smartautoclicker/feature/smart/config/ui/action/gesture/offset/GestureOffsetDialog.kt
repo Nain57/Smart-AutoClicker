@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset
 
 import android.graphics.PointF
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,7 +37,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.enableClearCounterOnType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.setPositionValue
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -154,14 +154,11 @@ class GestureOffsetDialog(
         viewBinding.viewClickOffset.offsetValue = PointF(xLiteral, yLiteral)
     }
 
+    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
+    //  this one is migrated too. Once selected, set the counter with viewModel.setXCounter or setYCounter.
     private fun showCounterSelectionDialog(isX: Boolean) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterSelectionDialog { counterName ->
-                if (isX) viewModel.setXCounter(counterName)
-                else viewModel.setYCounter(counterName)
-            },
-            hideCurrent = false,
-        )
+        Log.w(TAG, "Counter selection is not available yet, isX=$isX")
     }
 }
+
+private const val TAG = "GestureOffsetDialog"

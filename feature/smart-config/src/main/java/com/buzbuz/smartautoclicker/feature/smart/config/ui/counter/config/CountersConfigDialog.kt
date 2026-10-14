@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config
 
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +47,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferencesType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 
 /** The counters of the edited scenario. The scenario edition must be started before pushing it. */
@@ -76,8 +77,8 @@ internal fun CountersConfigScreen(
         onCounterClicked = viewModel::onCounterClicked,
         onExpandCollapseClicked = viewModel::onExpandCollapseClicked,
         onStartingValueChanged = viewModel::setStartingValue,
-        onWrittenByClicked = ::onCounterWrittenByClicked,
-        onReadByClicked = ::onCounterReadByClicked,
+        onWrittenByClicked = { name -> backStack.pushCounterReferences(name, CounterReferencesType.WRITE) },
+        onReadByClicked = { name -> backStack.pushCounterReferences(name, CounterReferencesType.READ) },
         onDeleteClicked = { item ->
             if (item.isReferenced) viewModel.selectForReplacement(item.name)
             else backStack.pushDeleteConfirmationAlert { viewModel.deleteCounter(item.name) }
@@ -105,6 +106,7 @@ internal fun CountersConfigDialog(
         title = stringResource(R.string.dialog_title_counters_config),
         onDismissClick = onDismissClicked,
         modifier = modifier,
+        minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
         floatingActionButton = {
             if (uiState?.isReplacing == false) {
                 FabColumn {
@@ -166,17 +168,9 @@ private fun OverlayBackStack.pushDeleteConfirmationAlert(onConfirmed: () -> Unit
     )
 }
 
-// TODO: CounterReferenceDialog not migrated to the Compose overlays yet, it must be displayed over this dialog
-private fun onCounterWrittenByClicked(counterName: String) {
-    Log.w(TAG, "Counter write references are not available yet for $counterName")
+private fun OverlayBackStack.pushCounterReferences(counterName: String, type: CounterReferencesType) {
+    push(CounterReferenceDestination(counterName, type), displayOverCurrent = true)
 }
-
-// TODO: CounterReferenceDialog not migrated to the Compose overlays yet, it must be displayed over this dialog
-private fun onCounterReadByClicked(counterName: String) {
-    Log.w(TAG, "Counter read references are not available yet for $counterName")
-}
-
-private const val TAG = "CountersConfigDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

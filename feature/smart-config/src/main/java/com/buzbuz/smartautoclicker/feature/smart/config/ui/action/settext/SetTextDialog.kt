@@ -47,7 +47,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDialog
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
 import kotlinx.coroutines.launch
@@ -190,12 +189,11 @@ class SetTextDialog(
         }
     }
 
+    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
+    //  this one is migrated too.
+    @Suppress("UNUSED_PARAMETER")
     private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterSelectionDialog(onCounterSelected),
-            hideCurrent = true,
-        )
+        Log.w(TAG, "Counter selection is not available yet")
     }
 
     private fun onActionEditingStateChanged(isEditingAction: Boolean) {

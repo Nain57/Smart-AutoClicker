@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix
 
+import android.util.Log
+
 import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
@@ -23,7 +25,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDialog
 
 
 internal fun OverlayDialog.showReplaceScreenConditionDialog(
@@ -62,12 +63,11 @@ internal fun OverlayDialog.showReplaceEventToggleDialog(
     )
 }
 
+// TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
+//  this one is migrated too.
+@Suppress("UnusedReceiverParameter", "UNUSED_PARAMETER")
 internal fun OverlayDialog.showReplaceCounterDialog(onCounterSelected: (String) -> Unit) {
-    overlayManager.navigateTo(
-        context = context,
-        hideCurrent = true,
-        newOverlay = CounterSelectionDialog(
-            onCounterSelected = onCounterSelected,
-        ),
-    )
+    Log.w(TAG, "Counter selection is not available yet")
 }
+
+private const val TAG = "FixCopyReplacementDialogs"

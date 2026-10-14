@@ -58,7 +58,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.UiGesturePosition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -309,12 +308,12 @@ class ClickDialog(
             hideCurrent = false,
         )
 
-    private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) =
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterSelectionDialog(onCounterSelected),
-            hideCurrent = false,
-        )
+    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
+    //  this one is migrated too.
+    @Suppress("UNUSED_PARAMETER")
+    private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) {
+        Log.w(TAG, "Counter selection is not available yet")
+    }
 
     private fun showClickOffsetDialog() =
         overlayManager.navigateTo(

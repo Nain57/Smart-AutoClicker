@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterReadReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterWriteReferencesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.ReplaceCounterUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
 
@@ -86,8 +87,11 @@ class CountersConfigViewModelTest {
 
         viewModel = CountersConfigViewModel(
             context = context,
-            getCounterReadReferencesUseCase = mockGetReadReferences,
-            getCounterWriteReferencesUseCase = mockGetWriteReferences,
+            getReferencedCountersUseCase = GetReferencedCountersUseCase(
+                editionRepository = mockEditionRepository,
+                getCounterReadReferencesUseCase = mockGetReadReferences,
+                getCounterWriteReferencesUseCase = mockGetWriteReferences,
+            ),
             replaceCounterUseCase = mockReplaceCounter,
             editionRepository = mockEditionRepository,
         )

@@ -16,100 +16,143 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection
 
-import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DividerItemDecoration
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.setEmptyText
-
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * Selects a counter of the edited scenario, or creates a new one. The scenario edition must be started before pushing
+ * it. Push it over the current dialog, as the user goes back to it right after the selection.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param onCounterSelected called with the name of the selected counter, before closing the dialog.
+ */
+internal class CounterSelectionDestination(
+    val onCounterSelected: (String) -> Unit,
+) : DialogDestination
 
-class CounterSelectionDialog(
-    private val onCounterSelected: (String) -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+@Composable
+internal fun CounterSelectionScreen(
+    backStack: OverlayBackStack,
+    destination: CounterSelectionDestination,
+    viewModel: CounterSelectionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COUNTER_SELECTION.name
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    /** The view model for this dialog. */
-    private val viewModel: CounterSelectionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { counterSelectionViewModel() },
+    BackHandler(onBack = close)
+
+    CounterSelectionDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onCreateClicked = dropUnlessResumed {
+            backStack.push(CounterCreationDestination, displayOverCurrent = true)
+        },
+        onCounterClicked = { counterName ->
+            destination.onCounterSelected(counterName)
+            close()
+        },
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
+}
 
-    private lateinit var counterNameAdapter: CounterSelectionAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.generic_counters)
-                buttonDismiss.setDebouncedOnClickListener { back() }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun CounterSelectionDialog(
+    uiState: CounterSelectionUiState?,
+    onDismissClicked: () -> Unit,
+    onCreateClicked: () -> Unit,
+    onCounterClicked: (name: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.generic_counters),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        floatingActionButton = {
+            FabColumn {
+                PrimaryFab(
+                    icon = R.drawable.ic_add,
+                    contentDescription = stringResource(R.string.content_desc_add_button),
+                    onClick = onCreateClicked,
+                    modifier = Modifier.tutorialMonitored(MonitoredViewType.COUNTER_SELECTION_DIALOG_BUTTON_CREATE),
+                )
+            }
+        },
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            floatingButtonsLayout.visibility = View.VISIBLE
-            buttonCopy.visibility = View.GONE
-            buttonNew.visibility = View.VISIBLE
-            buttonNew.setDebouncedOnClickListener { showCounterCreationDialog() }
+            uiState.counters.isEmpty() -> EmptyListContent(
+                title = stringResource(R.string.message_empty_counter_name_list_title),
+                description = stringResource(R.string.message_empty_counter_name_list_desc),
+            )
 
-            counterNameAdapter = CounterSelectionAdapter { selectedCounter ->
-                debounceUserInteraction {
-                    onCounterSelected(selectedCounter.counterName)
-                    back()
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab)) {
+                itemsIndexed(uiState.counters, key = { _, item -> item.counterName }) { index, item ->
+                    Column(modifier = Modifier.animateItem()) {
+                        if (index > 0) HorizontalDivider()
+                        ChoiceListItem(
+                            title = item.counterName,
+                            description = item.counterStartingValueDesc,
+                            onClick = dropUnlessResumed { onCounterClicked(item.counterName) },
+                        )
+                    }
                 }
             }
-
-            layoutLoadableList.apply {
-                setEmptyText(R.string.message_empty_counter_name_list_title, R.string.message_empty_counter_name_list_desc)
-                list.adapter = counterNameAdapter
-                list.addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
-            }
         }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.counterNames.collect(::updateCounterNames) }
-            }
-        }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorCreateCounterView(viewBinding.buttonNew)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopViewMonitoring()
-    }
-    private fun updateCounterNames(counterNames: List<CounterSelectionUiItem>) {
-        viewBinding.layoutLoadableList.updateState(counterNames)
-        counterNameAdapter.submitList(counterNames)
-    }
-
-    // TODO: CounterCreationDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
-    //  this one is migrated too.
-    private fun showCounterCreationDialog() {
-        Log.w(TAG, "Counter creation is not available yet")
     }
 }
 
-private const val TAG = "CounterSelectionDialog"
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CounterSelectionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        CounterSelectionDialog(
+            uiState = CounterSelectionUiState(
+                counters = listOf(
+                    CounterSelectionUiItem(counterName = "Lives", counterStartingValueDesc = "Starting value: 3"),
+                    CounterSelectionUiItem(counterName = "Score", counterStartingValueDesc = "Starting value: 0"),
+                ),
+            ),
+            onDismissClicked = {},
+            onCreateClicked = {},
+            onCounterClicked = {},
+        )
+    }
+}

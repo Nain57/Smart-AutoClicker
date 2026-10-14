@@ -161,6 +161,19 @@ class CounterCreationViewModelTest {
     }
 
     @Test
+    fun `created counter name is not in error`() = runTest {
+        every { mockEditionRepository.addNewCounter(any()) } answers {
+            countersFlow.value += firstArg<Counter>()
+        }
+        collectUiState()
+        viewModel.setName(COUNTER_NAME)
+
+        assertTrue(viewModel.createCounter())
+
+        assertFalse(viewModel.uiState.value.nameError)
+    }
+
+    @Test
     fun `createCounter ignores blank name`() {
         viewModel.setName("   ")
 

@@ -21,12 +21,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterReadReferencesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterWriteReferencesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.ReplaceCounterUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,28 +43,14 @@ import javax.inject.Inject
 @OverlayViewModel
 class CountersConfigViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    getCounterReadReferencesUseCase: GetCounterReadReferencesUseCase,
-    getCounterWriteReferencesUseCase: GetCounterWriteReferencesUseCase,
+    getReferencedCountersUseCase: GetReferencedCountersUseCase,
     private val replaceCounterUseCase: ReplaceCounterUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
     /** Eagerly collected: the user actions are resolved against its current value. Null while loading. */
-    private val counters: StateFlow<List<ReferencedCounter>?> = combine(
-        editionRepository.editionState.allEditedCountersFlow,
-        getCounterReadReferencesUseCase(),
-        getCounterWriteReferencesUseCase(),
-    ) { counters, readRefs, writeRefs ->
-        counters
-            .map { counter ->
-                ReferencedCounter(
-                    counter = counter,
-                    readCount = readRefs[counter.counterName]?.size ?: 0,
-                    writeCount = writeRefs[counter.counterName]?.size ?: 0,
-                )
-            }
-            .sortedBy { it.counter.counterName }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val counters: StateFlow<List<ReferencedCounter>?> = getReferencedCountersUseCase()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val expandedCounterNames = MutableStateFlow<Set<String>>(emptySet())
     private val replacedCounterName = MutableStateFlow<String?>(null)
@@ -152,15 +137,6 @@ class CountersConfigViewModel @Inject constructor(
         counters.value?.find { it.counter.counterName == name }
 }
 
-private data class ReferencedCounter(
-    val counter: Counter,
-    val readCount: Int,
-    val writeCount: Int,
-) {
-    val referencesCount: Int = readCount + writeCount
-    val isReferenced: Boolean = referencesCount > 0
-}
-
 private fun ReferencedCounter.toUiItem(
     context: Context,
     counterCount: Int,
@@ -172,10 +148,10 @@ private fun ReferencedCounter.toUiItem(
         description = context.getDescription(referencesCount, isExpanded, counter.defaultValue),
         isExpanded = isExpanded,
         startingValue = counter.defaultValue.toNaturalDisplayString(),
-        writtenByText = context.getWrittenByText(writeCount),
-        writtenByEnabled = writeCount > 0,
-        readByText = context.getReadByText(readCount),
-        readByEnabled = readCount > 0,
+        writtenByText = context.getWrittenByText(writeReferences.size),
+        writtenByEnabled = writeReferences.isNotEmpty(),
+        readByText = context.getReadByText(readReferences.size),
+        readByEnabled = readReferences.isNotEmpty(),
         deleteText = context.getDeleteText(referencesCount),
         deleteEnabled = !isReferenced || counterCount > 1,
         isReferenced = isReferenced,

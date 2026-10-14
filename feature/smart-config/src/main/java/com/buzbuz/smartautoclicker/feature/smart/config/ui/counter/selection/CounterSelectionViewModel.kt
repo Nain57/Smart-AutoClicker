@@ -17,44 +17,47 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection
 
 import android.content.Context
-import android.view.View
 import androidx.lifecycle.ViewModel
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
 
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
+
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+/** ViewModel for the [CounterSelectionDialog]. */
+@OverlayViewModel
 class CounterSelectionViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel() {
 
-    val counterNames: Flow<List<CounterSelectionUiItem>> = editionRepository.editionState.allEditedCountersFlow
+    /** Null while loading. */
+    val uiState: StateFlow<CounterSelectionUiState?> = editionRepository.editionState.allEditedCountersFlow
         .map { counters ->
-            counters.map { counter ->
-                CounterSelectionUiItem(
-                    counterName = counter.counterName,
-                    counterStartingValueDesc = context.getString(
-                        R.string.field_counter_selection_desc,
-                        counter.defaultValue.toNaturalDisplayString(maxFractionDigits = 2),
-                    )
-                )
-            }.sortedBy { counter -> counter.counterName }
+            CounterSelectionUiState(
+                counters = counters
+                    .sortedBy { it.counterName }
+                    .map { it.toUiItem(context) },
+            )
         }
-
-    fun monitorCreateCounterView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.COUNTER_SELECTION_DIALOG_BUTTON_CREATE, view)
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.COUNTER_SELECTION_DIALOG_BUTTON_CREATE)
-    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
+
+private fun Counter.toUiItem(context: Context): CounterSelectionUiItem =
+    CounterSelectionUiItem(
+        counterName = counterName,
+        counterStartingValueDesc = context.getString(
+            R.string.field_counter_selection_desc,
+            defaultValue.toNaturalDisplayString(maxFractionDigits = 2),
+        ),
+    )
