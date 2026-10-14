@@ -66,12 +66,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.Coun
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDialogViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDialogViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.config.ScenarioConfigViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.MoreViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents.TriggerEventListViewModel
 
 import dagger.Binds
 import dagger.Module
@@ -116,15 +111,11 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun imageConditionAreaSelectorViewModel(): ConditionAreaSelectorViewModel
     fun screenConditionsBriefViewModel(): ScreenConditionsBriefViewModel
     fun imageConditionViewModel(): ImageConditionViewModel
-    fun imageEventListViewModel(): ImageEventListViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
     fun intentViewModel(): IntentViewModel
-    fun moreViewModel(): MoreViewModel
     fun numberConditionViewModel(): NumberConditionViewModel
     fun notificationViewModel(): NotificationViewModel
     fun pauseViewModel(): PauseViewModel
-    fun scenarioConfigViewModel(): ScenarioConfigViewModel
-    fun scenarioDialogViewModel(): ScenarioDialogViewModel
     fun screenConditionSelectionViewModel(): ScreenConditionSelectionViewModel
     fun screenConditionTypeSelectionViewModel(): ScreenConditionTypeSelectionViewModel
     fun setTextViewModel(): SetTextViewModel
@@ -136,7 +127,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun toggleEventViewModel(): ToggleEventViewModel
     fun triggerConditionTypeSelectionViewModel(): TriggerConditionTypeSelectionViewModel
     fun triggerConditionsViewModel(): TriggerConditionListViewModel
-    fun triggerEventListViewModel(): TriggerEventListViewModel
 }
 @Module
 @InstallIn(SingletonComponent::class)

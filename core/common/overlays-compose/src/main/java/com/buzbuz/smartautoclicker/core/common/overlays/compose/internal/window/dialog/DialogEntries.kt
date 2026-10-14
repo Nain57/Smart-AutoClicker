@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
@@ -57,6 +56,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Alert
  * with an additional scrim. An AlertDestination is displayed centered, in an alert container instead of a sheet.
  *
  * The window exit waits for its scrim fade, and the sheets slide out with the same duration.
+ *
+ * The accessibility overlay window is drawn over the system navigation bar, hiding it: the sheets ignore its insets
+ * and go down to the bottom of the screen.
  */
 @Composable
 internal fun AnimatedVisibilityScope.DialogEntries(
@@ -142,8 +144,7 @@ private fun Sheet(modifier: Modifier = Modifier, content: @Composable () -> Unit
             .fillMaxWidth()
             .clip(SHEET_SHAPE)
             .background(MaterialTheme.colorScheme.background)
-            .pointerInput(Unit) { }
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .pointerInput(Unit) { },
     ) {
         content()
     }

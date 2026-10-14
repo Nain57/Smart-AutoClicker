@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
@@ -29,14 +30,17 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
+@OverlayViewModel
 class MoreViewModel @Inject constructor(
     @ApplicationContext context: Context,
     editionRepository: EditionRepository,
@@ -44,45 +48,52 @@ class MoreViewModel @Inject constructor(
     private val debuggingRepository: DebuggingRepository,
 ) : ViewModel() {
 
-    /** Tells if the debug view is enabled or not. */
-    private val _isDebugViewEnabled = MutableStateFlow<Boolean?>(null)
-    val isDebugViewEnabled: Flow<Boolean> = _isDebugViewEnabled.filterNotNull()
+    /** Null until read from the repository. */
+    private val isDebugViewEnabled = MutableStateFlow<Boolean?>(null)
+    /** Null until read from the repository. */
+    private val isDebugReportEnabled = MutableStateFlow<Boolean?>(null)
 
-    /** Tells if the debug report is enabled or not. */
-    private val _isDebugReportEnabled = MutableStateFlow<Boolean?>(null)
-    val isDebugReportEnabled: Flow<Boolean> = _isDebugReportEnabled.filterNotNull()
-
-    /** Tells if a debug report is available. */
-    val showDebugReportEnabled: Flow<Boolean> = debuggingRepository.isDebugReportAvailable
-        .combine(isDebugReportEnabled) { available, enabled ->
-            available && enabled
-        }
-
-    val counterFieldDescription: Flow<String> = editionRepository.editionState.allEditedCountersFlow
+    private val countersDescription: Flow<String> = editionRepository.editionState.allEditedCountersFlow
         .map { counters ->
             if (counters.isEmpty()) context.getString(R.string.field_counters_desc_empty)
             else context.getString(R.string.field_counters_desc, counters.size)
         }
 
+    /** Null while loading. */
+    val uiState: StateFlow<MoreUiState?> = combine(
+        countersDescription,
+        isDebugViewEnabled,
+        isDebugReportEnabled,
+        debuggingRepository.isDebugReportAvailable,
+    ) { description, debugViewEnabled, debugReportEnabled, debugReportAvailable ->
+        if (debugViewEnabled == null || debugReportEnabled == null) return@combine null
+
+        MoreUiState(
+            countersDescription = description,
+            isDebugViewEnabled = debugViewEnabled,
+            isDebugReportEnabled = debugReportEnabled,
+            isDebugReportAvailable = debugReportAvailable && debugReportEnabled,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     init {
         viewModelScope.launch {
-            _isDebugViewEnabled.value = debuggingRepository.isDebugViewEnabled()
-            _isDebugReportEnabled.value = debuggingRepository.isDebugReportEnabled()
+            isDebugViewEnabled.value = debuggingRepository.isDebugViewEnabled()
+            isDebugReportEnabled.value = debuggingRepository.isDebugReportEnabled()
         }
     }
 
-
     fun toggleIsDebugViewEnabled() {
-        _isDebugViewEnabled.update { isEnabled -> isEnabled?.not() }
+        isDebugViewEnabled.update { isEnabled -> isEnabled?.not() }
     }
 
     fun toggleIsDebugReportEnabled() {
-        _isDebugReportEnabled.update { isEnabled -> isEnabled?.not() }
+        isDebugReportEnabled.update { isEnabled -> isEnabled?.not() }
     }
 
     fun saveConfig() {
-        val debugView = _isDebugViewEnabled.value ?: return
-        val debugReport = _isDebugReportEnabled.value ?: return
+        val debugView = isDebugViewEnabled.value ?: return
+        val debugReport = isDebugReportEnabled.value ?: return
 
         debuggingRepository.setDebuggingConfig(debugView, debugReport)
     }

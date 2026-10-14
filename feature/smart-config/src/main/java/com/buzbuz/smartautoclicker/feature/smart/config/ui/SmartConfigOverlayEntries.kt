@@ -27,6 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsMan
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.LocalMonitoredViewsManager
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioScreen
 
 import javax.inject.Inject
 
@@ -40,6 +42,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<MainMenuDestination> { destination ->
             SmartConfigEntry {
                 MainMenuScreen(backStack = backStack, onStopClicked = destination.onStopClicked)
+            }
+        }
+        entry<ScenarioDestination> { destination ->
+            SmartConfigEntry {
+                ScenarioScreen(backStack = backStack, destination = destination)
             }
         }
     }

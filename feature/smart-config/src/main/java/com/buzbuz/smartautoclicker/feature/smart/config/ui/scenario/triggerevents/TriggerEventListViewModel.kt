@@ -18,32 +18,42 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggereven
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsTriggerEventCopyAvailableUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 
+@OverlayViewModel
 class TriggerEventListViewModel @Inject constructor(
     isTriggerEventCopyAvailableUseCase: IsTriggerEventCopyAvailableUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    /** Currently configured events. */
-    val triggerEvents = editionRepository.editionState.editedTriggerEventsState
+    private val events: Flow<List<UiTriggerEvent>> = editionRepository.editionState.editedTriggerEventsState
         .mapNotNull { triggerEventsState ->
             triggerEventsState.value?.map { triggerEvent ->
                 triggerEvent.toUiTriggerEvent(inError = !triggerEvent.isComplete())
             }
         }
 
-    /** Tells if the copy button should be visible or not. */
-    val copyButtonIsVisible: Flow<Boolean> = isTriggerEventCopyAvailableUseCase()
+    /** Null while loading. */
+    val uiState: StateFlow<TriggerEventListUiState?> =
+        combine(events, isTriggerEventCopyAvailableUseCase()) { events, isCopyAvailable ->
+            TriggerEventListUiState(events = events, isCopyVisible = isCopyAvailable)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * Creates a new event item.

@@ -30,6 +30,7 @@ data class Dimensions(
     val fieldMinHeight: Dp = 48.dp,
     val errorBadgeSize: Dp = 6.dp,
     val dialogTopBarHeight: Dp = 65.dp,
+    val dialogNavigationMinHeight: Dp = 600.dp,
     val dialogChoiceIconSize: Dp = 32.dp,
     val dropdownIconSize: Dp = 24.dp,
     val overlayMenuButtonSize: Dp = 48.dp,

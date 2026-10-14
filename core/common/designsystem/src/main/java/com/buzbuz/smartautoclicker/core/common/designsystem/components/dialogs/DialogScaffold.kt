@@ -28,9 +28,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
@@ -47,40 +50,71 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
  * Base layout of the dialogs: a [DialogTopBar], the [content] and an optional [bottomBar].
  * The [floatingActionButton] is drawn over the bottom end of the content, usually a [FabColumn].
  *
- * The content takes at most the height left by the bars, but the dialog wraps it when it is smaller.
- * It is not scrollable: the content is responsible for it, as a list may need a lazy layout. When there is a
- * floating action button, the content should also add some bottom padding to keep its last item reachable.
+ * The content takes at most the height left by the bars, but the dialog wraps it when it is smaller, down to
+ * [minHeight]. It is not scrollable: the content is responsible for it, as a list may need a lazy layout. When there is
+ * a floating action button, the content should also add some bottom padding to keep its last item reachable.
+ *
+ * @param minHeight the minimum height of the whole dialog, the content is enlarged to reach it: it receives it as its
+ * minimum height constraint, allowing it to center itself, as an EmptyListContent does.
  */
 @Composable
 fun DialogScaffold(
     title: String,
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
+    minHeight: Dp = 0.dp,
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Column(
+    Layout(
+        contents = listOf(
+            { DialogTopBar(title = title, onDismissClick = onDismissClick, actions = actions) },
+            { Box(propagateMinConstraints = true) { content() } },
+            { Box(modifier = Modifier.padding(KlickrTheme.spacing.l)) { floatingActionButton() } },
+            bottomBar,
+        ),
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-    ) {
-        DialogTopBar(title = title, onDismissClick = onDismissClick, actions = actions)
+    ) { (topBarMeasurables, contentMeasurables, fabMeasurables, bottomBarMeasurables), constraints ->
+        val maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
+        val barsConstraints = constraints.copy(minHeight = 0)
 
-        Box(modifier = Modifier.weight(1f, fill = false)) {
-            content()
+        val topBars = topBarMeasurables.map { it.measure(barsConstraints) }
+        val bottomBars = bottomBarMeasurables.map { it.measure(barsConstraints) }
+        val barsHeight = topBars.sumOf { it.height } + bottomBars.sumOf { it.height }
 
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(KlickrTheme.spacing.l),
-            ) {
-                floatingActionButton()
-            }
+        val contentMaxHeight =
+            if (maxHeight == Constraints.Infinity) Constraints.Infinity
+            else (maxHeight - barsHeight).coerceAtLeast(0)
+        val contentMinHeight = (minHeight.roundToPx() - barsHeight).coerceIn(0, contentMaxHeight)
+        val contents = contentMeasurables.map {
+            it.measure(constraints.copy(minHeight = contentMinHeight, maxHeight = contentMaxHeight))
         }
 
-        bottomBar()
+        val contentHeight = contents.maxOfOrNull { it.height } ?: contentMinHeight
+        val fabs = fabMeasurables.map {
+            it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = contentHeight))
+        }
+
+        val topBarsHeight = topBars.sumOf { it.height }
+        layout(constraints.maxWidth, barsHeight + contentHeight) {
+            var y = 0
+            listOf(topBars, contents, bottomBars).forEach { placeables ->
+                placeables.forEach { it.placeRelative(0, y) }
+                y += placeables.maxOfOrNull { it.height } ?: 0
+            }
+
+            // Over the bottom end of the content
+            fabs.forEach { fab ->
+                fab.placeRelative(
+                    x = constraints.maxWidth - fab.width,
+                    y = topBarsHeight + contentHeight - fab.height,
+                )
+            }
+        }
     }
 }
 

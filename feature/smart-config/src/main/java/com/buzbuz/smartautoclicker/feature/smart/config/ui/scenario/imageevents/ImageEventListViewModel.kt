@@ -17,39 +17,44 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents
 
 import android.content.Context
-import android.view.View
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsScreenEventCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 
 import javax.inject.Inject
 
+@OverlayViewModel
 class ImageEventListViewModel @Inject constructor(
     isScreenEventCopyAvailableUseCase: IsScreenEventCopyAvailableUseCase,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel() {
 
-    /** Currently configured events. */
-    val eventsItems = editionRepository.editionState.editedScreenEventsState
+    private val events: Flow<List<UiImageEvent>> = editionRepository.editionState.editedScreenEventsState
         .mapNotNull { imageEventsState ->
             imageEventsState.value?.map { imageEvent ->
                 imageEvent.toUiImageEvent(inError = !imageEvent.isComplete())
             }
         }
 
-    /** Tells if the copy button should be visible or not. */
-    val copyButtonIsVisible: Flow<Boolean> = isScreenEventCopyAvailableUseCase()
+    /** Null while loading. */
+    val uiState: StateFlow<ImageEventListUiState?> =
+        combine(events, isScreenEventCopyAvailableUseCase()) { events, isCopyAvailable ->
+            ImageEventListUiState(events = events, isCopyVisible = isCopyAvailable)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * Creates a new event item.
@@ -75,33 +80,4 @@ class ImageEventListViewModel @Inject constructor(
         editionRepository.updateImageEventsOrder(
             uiEvents.map { it.event }
         )
-
-    fun monitorEventView(index: Int, view: View) {
-        val type = when (index) {
-            0 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_FIRST_EVENT
-            1 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_SECOND_EVENT
-            2 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_THIRD_EVENT
-            3 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_FOURTH_EVENT
-            else -> return
-        }
-        monitoredViewsManager.attach(type, view)
-    }
-
-    fun stopEventViewMonitoring(index: Int) {
-        val type = when (index) {
-            0 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_FIRST_EVENT
-            1 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_SECOND_EVENT
-            2 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_THIRD_EVENT
-            3 -> MonitoredViewType.SCENARIO_DIALOG_ITEM_FOURTH_EVENT
-            else -> return
-        }
-        monitoredViewsManager.detach(type)
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.SCENARIO_DIALOG_ITEM_FIRST_EVENT)
-        monitoredViewsManager.detach(MonitoredViewType.SCENARIO_DIALOG_ITEM_SECOND_EVENT)
-        monitoredViewsManager.detach(MonitoredViewType.SCENARIO_DIALOG_ITEM_THIRD_EVENT)
-        monitoredViewsManager.detach(MonitoredViewType.SCENARIO_DIALOG_ITEM_FOURTH_EVENT)
-    }
 }

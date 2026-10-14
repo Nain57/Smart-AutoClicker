@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu
 
 import android.content.Context
-import android.util.Log
 import android.view.KeyEvent
 
 import androidx.compose.animation.AnimatedVisibility
@@ -82,6 +81,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingActionsItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
 
 import kotlinx.coroutines.launch
 
@@ -163,9 +163,29 @@ private fun onConfigClicked(context: Context, backStack: OverlayBackStack, viewM
         return
     }
 
-    // TODO: ScenarioDialog not migrated to the Compose overlays yet. The edition must only be started with it, or it
-    //  would never be stopped.
-    Log.w(TAG, "Scenario configuration is not available yet")
+    viewModel.startScenarioEdition { backStack.pushScenarioConfig(viewModel) }
+}
+
+private fun OverlayBackStack.pushScenarioConfig(viewModel: MainMenuModel) {
+    push(
+        ScenarioDestination(
+            onConfigSaved = {
+                viewModel.saveScenarioChanges { success -> if (!success) pushScenarioSaveErrorAlert(viewModel) }
+            },
+            onConfigDiscarded = viewModel::cancelScenarioChanges,
+        )
+    )
+}
+
+private fun OverlayBackStack.pushScenarioSaveErrorAlert(viewModel: MainMenuModel) {
+    push(
+        AlertDialogDestination(
+            title = R.string.dialog_overlay_title_warning,
+            message = R.string.error_dialog_message_scenario_saving,
+            confirmButton = AlertDialogButton(R.string.generic_modify) { pushScenarioConfig(viewModel) },
+            dismissButton = AlertDialogButton(android.R.string.cancel, viewModel::cancelScenarioChanges),
+        )
+    )
 }
 
 private fun OverlayBackStack.pushStopScenarioAlert(message: Int, onStopClicked: () -> Unit) {
@@ -344,4 +364,3 @@ private fun MainMenuPreview() {
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300
 
-private const val TAG = "MainMenu"
