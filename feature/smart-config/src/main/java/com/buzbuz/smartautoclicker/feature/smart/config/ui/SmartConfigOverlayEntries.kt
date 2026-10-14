@@ -27,6 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsMan
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.LocalMonitoredViewsManager
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
@@ -54,6 +56,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<CountersConfigDestination> {
             SmartConfigEntry {
                 CountersConfigScreen(backStack = backStack)
+            }
+        }
+        entry<CounterCreationDestination> {
+            SmartConfigEntry {
+                CounterCreationScreen(backStack = backStack)
             }
         }
     }

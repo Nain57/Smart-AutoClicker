@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Alert
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 
 /** The counters of the edited scenario. The scenario edition must be started before pushing it. */
@@ -69,7 +70,9 @@ internal fun CountersConfigScreen(
     CountersConfigDialog(
         uiState = uiState,
         onDismissClicked = dropUnlessResumed(block = onBack),
-        onCreateClicked = dropUnlessResumed(block = ::onCounterCreationClicked),
+        onCreateClicked = dropUnlessResumed {
+            backStack.push(CounterCreationDestination, displayOverCurrent = true)
+        },
         onCounterClicked = viewModel::onCounterClicked,
         onExpandCollapseClicked = viewModel::onExpandCollapseClicked,
         onStartingValueChanged = viewModel::setStartingValue,
@@ -161,11 +164,6 @@ private fun OverlayBackStack.pushDeleteConfirmationAlert(onConfirmed: () -> Unit
             dismissButton = AlertDialogButton(android.R.string.cancel),
         )
     )
-}
-
-// TODO: CounterCreationDialog not migrated to the Compose overlays yet
-private fun onCounterCreationClicked() {
-    Log.w(TAG, "Counter creation is not available yet")
 }
 
 // TODO: CounterReferenceDialog not migrated to the Compose overlays yet, it must be displayed over this dialog

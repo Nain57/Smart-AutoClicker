@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,7 +33,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
 import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.launch
@@ -105,11 +105,11 @@ class CounterSelectionDialog(
         counterNameAdapter.submitList(counterNames)
     }
 
+    // TODO: CounterCreationDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
+    //  this one is migrated too.
     private fun showCounterCreationDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CounterCreationDialog(),
-            hideCurrent = false,
-        )
+        Log.w(TAG, "Counter creation is not available yet")
     }
 }
+
+private const val TAG = "CounterSelectionDialog"

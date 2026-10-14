@@ -19,61 +19,75 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-
 import javax.inject.Inject
 
-
-class CountersCreationViewModel @Inject constructor(
+/** ViewModel for the [CounterCreationDialog]. */
+@OverlayViewModel
+class CounterCreationViewModel @Inject constructor(
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val name: MutableStateFlow<String?> = MutableStateFlow("")
-    private val startingValue: MutableStateFlow<Double> = MutableStateFlow(0.0)
+    private val name = MutableStateFlow("")
+    private val startingValue = MutableStateFlow(DEFAULT_STARTING_VALUE)
 
-    val uiState: StateFlow<CounterCreationUiState?> = name
-        .map { counterName -> toUiState(counterName) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
-
+    val uiState: StateFlow<CounterCreationUiState> = combine(
+        name,
+        startingValue,
+        editionRepository.editionState.allEditedCountersFlow,
+    ) { name, startingValue, counters ->
+        toUiState(name, startingValue, isNameUsed = counters.any { it.counterName == name })
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = toUiState(name.value, startingValue.value, isNameUsed = false),
+    )
 
     fun setName(counterName: String) {
-        name.update { counterName }
+        name.value = counterName
     }
 
-    fun setStartingValue(value: Double) {
-        startingValue.update { value }
+    fun setStartingValue(value: String) {
+        startingValue.value = value
     }
 
-    fun createCounter() {
-        val scenarioId = editionRepository.editionState.getScenario()?.id ?: return
+    /** @return true if the counter was added to the edited scenario, false if the user input is invalid. */
+    fun createCounter(): Boolean {
+        val scenarioId = editionRepository.editionState.getScenario()?.id ?: return false
         val counterName = name.value
-        val startingValue = startingValue.value
+        val defaultValue = startingValue.value.toDoubleOrNull() ?: return false
 
-        if (counterName.isNullOrBlank() || editionRepository.editionState.getCounter(counterName) != null) return
+        if (counterName.isBlank() || editionRepository.editionState.getCounter(counterName) != null) return false
 
         editionRepository.addNewCounter(
             Counter(
                 counterName = counterName,
-                defaultValue = startingValue,
+                defaultValue = defaultValue,
                 scenarioId = scenarioId,
             )
         )
+        return true
     }
 
-    private fun toUiState(name: String?): CounterCreationUiState {
-        val nameIsValid = !name.isNullOrBlank()
-        val isAlreadyDefined = nameIsValid && editionRepository.editionState.getCounter(name) != null
+    private fun toUiState(name: String, startingValue: String, isNameUsed: Boolean): CounterCreationUiState {
+        val startingValueError = startingValue.toDoubleOrNull() == null
 
         return CounterCreationUiState(
-            canBeSaved = nameIsValid && !isAlreadyDefined,
-            nameError = isAlreadyDefined,
+            name = name,
+            nameError = isNameUsed,
+            startingValue = startingValue,
+            startingValueError = startingValueError,
+            canBeSaved = name.isNotBlank() && !isNameUsed && !startingValueError,
         )
     }
 }
+
+private const val DEFAULT_STARTING_VALUE = "0"

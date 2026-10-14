@@ -16,90 +16,129 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation
 
-import android.text.InputType
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.core.widget.doAfterTextChanged
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogCounterCreationBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
 
-import kotlin.getValue
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.core.ui.utils.NumberInputFilter
+/**
+ * Creates a new counter in the edited scenario. The scenario edition must be started before pushing it.
+ * Push it over the current dialog, as it is short and the user goes back to it right after.
+ */
+internal data object CounterCreationDestination : DialogDestination
 
-class CounterCreationDialog : OverlayDialog(R.style.ScenarioConfigTheme) {
+@Composable
+internal fun CounterCreationScreen(
+    backStack: OverlayBackStack,
+    viewModel: CounterCreationViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COUNTER_CREATION.name
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === CounterCreationDestination } }
 
-    /** View model for this dialog. */
-    private val viewModel: CountersCreationViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { counterCreationViewModel() },
+    BackHandler(onBack = close)
+
+    CounterCreationDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onSaveClicked = dropUnlessResumed { if (viewModel.createCounter()) close() },
+        onNameChanged = viewModel::setName,
+        onStartingValueChanged = viewModel::setStartingValue,
     )
+}
 
-    private lateinit var viewBinding: DialogCounterCreationBinding
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogCounterCreationBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_new_counter)
-
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.setDebouncedOnClickListener {
-                    viewModel.createCounter()
-                    back()
-                }
-            }
-
-            fieldName.root.hint = context.getString(R.string.generic_name)
-            fieldName.textField.doAfterTextChanged { viewModel.setName(it.toString()) }
-
-            fieldStartingValue.root.hint = context.getString(R.string.field_new_counter_starting_value)
-            fieldStartingValue.textField.filters = arrayOf(NumberInputFilter(Double::class))
-            fieldStartingValue.textField.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            fieldStartingValue.textField.setText("0")
-            fieldStartingValue.textField.doAfterTextChanged {
-                viewModel.setStartingValue(it.toString().toDoubleOrNull() ?: 0.0)
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUi) }
-            }
-        }
-    }
-
-    private fun updateUi(uiState: CounterCreationUiState?) {
-        uiState ?: return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, uiState.canBeSaved)
-            fieldName.setError(
-                messageId = R.string.field_counter_name_already_declared,
+@Composable
+internal fun CounterCreationDialog(
+    uiState: CounterCreationUiState,
+    onDismissClicked: () -> Unit,
+    onSaveClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onStartingValueChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_new_counter),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState.canBeSaved,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
+                errorText = stringResource(R.string.field_counter_name_already_declared),
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
+
+            TextInputField(
+                value = uiState.startingValue,
+                onValueChange = onStartingValueChanged,
+                label = stringResource(R.string.field_new_counter_starting_value),
+                isError = uiState.startingValueError,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             )
         }
+    }
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun CounterCreationDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        CounterCreationDialog(
+            uiState = CounterCreationUiState(
+                name = "Score",
+                nameError = true,
+                startingValue = "0",
+                startingValueError = false,
+                canBeSaved = false,
+            ),
+            onDismissClicked = {},
+            onSaveClicked = {},
+            onNameChanged = {},
+            onStartingValueChanged = {},
+        )
     }
 }
