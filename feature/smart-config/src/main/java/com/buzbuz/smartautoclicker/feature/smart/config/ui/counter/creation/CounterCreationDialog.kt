@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.verticalScroll
@@ -31,8 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -42,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.decimal
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
@@ -108,15 +106,14 @@ internal fun CounterCreationDialog(
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
                 errorText = stringResource(R.string.field_counter_name_already_declared),
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.counter_name_max_length)),
             )
 
             TextInputField(
                 value = uiState.startingValue,
                 onValueChange = onStartingValueChanged,
                 label = stringResource(R.string.field_new_counter_starting_value),
-                isError = uiState.startingValueError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                inputTransformation = InputTransformation.decimal(),
             )
         }
     }
@@ -132,7 +129,6 @@ private fun CounterCreationDialogPreview() {
                 name = "Score",
                 nameError = true,
                 startingValue = "0",
-                startingValueError = false,
                 canBeSaved = false,
             ),
             onDismissClicked = {},

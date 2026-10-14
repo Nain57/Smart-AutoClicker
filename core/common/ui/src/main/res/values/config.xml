@@ -19,6 +19,9 @@
     <!-- The maximum size for all names. -->
     <integer name="name_max_length">60</integer>
 
+    <!-- The maximum size for counter names. -->
+    <integer name="counter_name_max_length">200</integer>
+
     <!-- The maximum size for the set text action. -->
     <integer name="set_text_action_max_length">200</integer>
 

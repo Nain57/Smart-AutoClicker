@@ -81,7 +81,6 @@ class CounterCreationViewModelTest {
                 name = "",
                 nameError = false,
                 startingValue = "0",
-                startingValueError = false,
                 canBeSaved = false,
             ),
             viewModel.uiState.value,
@@ -99,7 +98,6 @@ class CounterCreationViewModelTest {
         assertEquals(COUNTER_NAME, uiState.name)
         assertEquals("42.5", uiState.startingValue)
         assertFalse(uiState.nameError)
-        assertFalse(uiState.startingValueError)
         assertTrue(uiState.canBeSaved)
     }
 
@@ -136,14 +134,14 @@ class CounterCreationViewModelTest {
     }
 
     @Test
-    fun `invalid starting value is in error`() = runTest {
+    fun `incomplete starting value can't be saved`() = runTest {
         collectUiState()
         viewModel.setName(COUNTER_NAME)
 
-        listOf("", "-", "1.2.3", "abc").forEach { value ->
+        listOf("", "-", ".", "-.").forEach { value ->
             viewModel.setStartingValue(value)
 
-            assertTrue(value, viewModel.uiState.value.startingValueError)
+            assertEquals(value, viewModel.uiState.value.startingValue)
             assertFalse(value, viewModel.uiState.value.canBeSaved)
         }
     }
@@ -180,9 +178,9 @@ class CounterCreationViewModelTest {
     }
 
     @Test
-    fun `createCounter ignores invalid starting value`() {
+    fun `createCounter ignores incomplete starting value`() {
         viewModel.setName(COUNTER_NAME)
-        viewModel.setStartingValue("abc")
+        viewModel.setStartingValue("-")
 
         assertFalse(viewModel.createCounter())
         verify(exactly = 0) { mockEditionRepository.addNewCounter(any()) }

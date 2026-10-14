@@ -77,17 +77,13 @@ class CounterCreationViewModel @Inject constructor(
         return true
     }
 
-    private fun toUiState(name: String, startingValue: String, isNameUsed: Boolean): CounterCreationUiState {
-        val startingValueError = startingValue.toDoubleOrNull() == null
-
-        return CounterCreationUiState(
+    private fun toUiState(name: String, startingValue: String, isNameUsed: Boolean): CounterCreationUiState =
+        CounterCreationUiState(
             name = name,
             nameError = isNameUsed,
             startingValue = startingValue,
-            startingValueError = startingValueError,
-            canBeSaved = name.isNotBlank() && !isNameUsed && !startingValueError,
+            canBeSaved = name.isNotBlank() && !isNameUsed && startingValue.toDoubleOrNull() != null,
         )
-    }
 }
 
 private const val DEFAULT_STARTING_VALUE = "0"
