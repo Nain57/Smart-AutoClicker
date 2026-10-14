@@ -16,446 +16,322 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
 
-import android.text.InputFilter
-import android.text.InputType
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
-
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
-import com.buzbuz.smartautoclicker.core.ui.bindings.buttons.DualStateButtonTextConfig
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.TimeUnitDropDownItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setButtonConfig
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogEventConfigBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefMenu
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteEventWithAssociatedActionsDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefMenu
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited event. The event edition must be started before pushing it, and this dialog ends
+ * it: the event is either saved, deleted or discarded once closed.
+ */
+internal data object EventDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun EventScreen(
+    backStack: OverlayBackStack,
+    viewModel: EventDialogViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class EventDialog(
-    private val onConfigComplete: () -> Unit,
-    private val onDelete: () -> Unit,
-    private val onDismiss: () -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
-
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.EVENT.name
-
-    /** View model for this dialog. */
-    private val viewModel: EventDialogViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { eventDialogViewModel() },
-    )
-
-    private lateinit var viewBinding: DialogEventConfigBinding
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogEventConfigBinding.inflate(LayoutInflater.from(context)).apply {
-            setupNavBar()
-            setupEventProperties()
-            setupActionCard()
-            setupConditionsCard()
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === EventDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert { close(viewModel::discardEvent) }
+        else close(viewModel::discardEvent)
+    }
+    val onDelete: () -> Unit = {
+        if (viewModel.isEventHaveRelatedActions()) backStack.pushDeleteEventWithAssociatedActionsAlert {
+            close(viewModel::deleteEvent)
         }
-
-        return viewBinding.root
+        else close(viewModel::deleteEvent)
     }
 
-    private fun DialogEventConfigBinding.setupNavBar() = layoutTopBar.apply {
-        setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-        setButtonVisibility(DialogNavigationButton.DELETE, View.VISIBLE)
+    BackHandler(onBack = onDismiss)
 
-        dialogTitle.setText(
-            if (viewModel.isConfiguringScreenEvent()) R.string.dialog_title_image_event
-            else R.string.dialog_title_trigger_event
-        )
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingEvent.collect { isEditingEvent ->
+            if (isEditingEvent) return@collect
 
-        buttonDismiss.setDebouncedOnClickListener {
-            back()
-        }
-        buttonSave.setDebouncedOnClickListener {
-            onConfigComplete()
-            super.back()
-        }
-
-        buttonDelete.setDebouncedOnClickListener {
-            onDeleteButtonClicked()
-        }
-    }
-
-    private fun DialogEventConfigBinding.setupEventProperties() {
-        fieldEventName.apply {
-            setLabel(R.string.generic_name)
-            setOnTextChangedListener { viewModel.setEventName(it.toString()) }
-            textField.filters = arrayOf<InputFilter>(
-                InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-            )
-        }
-        hideSoftInputOnFocusLoss(fieldEventName.textField)
-
-        fieldIsEnabled.apply {
-            setTitle(context.resources.getString(R.string.field_event_state_title))
-            setupDescriptions(
-                listOf(
-                    context.getString(R.string.field_event_state_desc_disabled),
-                    context.getString(R.string.field_event_state_desc_enabled),
-                )
-            )
-            setOnClickListener(viewModel::toggleEventState)
-        }
-
-        fieldKeepDetecting.apply {
-            setTitle(context.resources.getString(R.string.field_event_keep_detecting_title))
-            setupDescriptions(
-                listOf(
-                    context.getString(R.string.field_event_keep_detecting_desc_disabled),
-                    context.getString(R.string.field_event_keep_detecting_desc_enabled),
-                )
-            )
-            setOnClickListener(viewModel::toggleKeepDetectingState)
-        }
-
-        fieldCooldownCheckbox.apply {
-            setTitle(context.getString(R.string.field_event_cooldown_title))
-            setDescription(context.getString(R.string.field_event_cooldown_desc))
-            setOnClickListener(viewModel::toggleCooldownState)
-        }
-
-        editCooldownValue.apply {
-            setLabel(R.string.field_event_cooldown_edit_label)
-            setOnTextChangedListener { viewModel.setCooldownValue(it.toString().toLongOrNull()) }
-        }
-
-        dropdownCooldownTimeUnit.setItems(
-            label = context.getString(R.string.dropdown_label_time_unit),
-            items = listOf(
-                TimeUnitDropDownItem.Milliseconds,
-                TimeUnitDropDownItem.Seconds,
-                TimeUnitDropDownItem.Minutes
-            ),
-            onItemSelected = viewModel::setCooldownTimeUnit,
-        )
-
-        fieldTestEvent.text = context.getString(
-            R.string.item_title_try_element,
-            context.getString(R.string.dialog_title_image_event),
-        )
-        buttonTestEvent.setOnClickListener { debounceUserInteraction { showTryElementMenu() } }
-    }
-
-    private fun DialogEventConfigBinding.setupConditionsCard() {
-        if (viewModel.isConfiguringScreenEvent()) {
-            fieldTriggerConditionsSelector.root.visibility = View.GONE
-            fieldImageConditionsSelector.apply {
-                root.visibility = View.VISIBLE
-                setAdapter(
-                    EventImageConditionsAdapter(
-                        itemClickedListener = ::showImageConditionsBriefMenu,
-                        bitmapProvider = viewModel::getConditionBitmap,
-                    ),
-                )
-                setOnClickListener { debounceUserInteraction { showImageConditionsBriefMenu() } }
-            }
-            fieldEmptyConditionsSelector.apply {
-                setTitle(context.getString(R.string.message_empty_screen_condition_list_title))
-                setDescription(context.getString(R.string.message_empty_screen_condition_list_desc))
-                setOnClickListener { debounceUserInteraction { showImageConditionsBriefMenu() } }
-            }
-            layoutConditionSelector.setOnClickListener { debounceUserInteraction { showImageConditionsBriefMenu() } }
-        } else {
-            fieldImageConditionsSelector.root.visibility = View.GONE
-            fieldTriggerConditionsSelector.apply {
-                root.visibility = View.VISIBLE
-                setAdapter(EventChildrenCardsAdapter { showTriggerConditionsDialog() })
-                setOnClickListener { debounceUserInteraction { showTriggerConditionsDialog() } }
-            }
-            fieldEmptyConditionsSelector.apply {
-                setTitle(context.getString(R.string.message_empty_trigger_condition_list_title))
-                setDescription(context.getString(R.string.message_empty_trigger_condition_list_desc))
-                setOnClickListener { debounceUserInteraction { showTriggerConditionsDialog() } }
-            }
-            layoutConditionSelector.setOnClickListener { debounceUserInteraction { showTriggerConditionsDialog() } }
-        }
-
-        fieldConditionsOperator.apply {
-            setTitle(context.getString(R.string.field_operator_title))
-            setupDescriptions(
-                listOf(
-                    context.getString(R.string.field_operator_desc_and),
-                    context.getString(R.string.field_operator_desc_or),
-                )
-            )
-            setButtonConfig(
-                DualStateButtonTextConfig(
-                    textLeft = context.getString(R.string.condition_operator_and),
-                    textRight = context.getString(R.string.condition_operator_or),
-                    selectionRequired = true,
-                    singleSelection = true,
-                )
-            )
-            setOnCheckedListener { checkedId ->
-                viewModel.setConditionOperator(if (checkedId == 0) AND else OR)
-            }
-        }
-    }
-
-    private fun DialogEventConfigBinding.setupActionCard() {
-        fieldActionsSelector.apply {
-            setAdapter(
-                EventChildrenCardsAdapter(
-                    itemClickedListener = ::showActionsOverlay,
-                ),
-            )
-
-            setOnClickListener { debounceUserInteraction { showActionsOverlay() } }
-        }
-
-        fieldEmptyActionsSelector.apply {
-            fieldEmptyActionsSelector.apply {
-                setTitle(context.getString(R.string.message_empty_action_list_title))
-                setDescription(context.getString(R.string.message_empty_action_list_desc))
-            }
-
-            setOnClickListener { debounceUserInteraction { showActionsOverlay() } }
-        }
-
-        layoutActionsSelector.setOnClickListener { debounceUserInteraction { showActionsOverlay() } }
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingEvent.collect(::onEventEditingStateChanged) }
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-            }
-        }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorViews(
-            conditionsField = viewBinding.layoutConditionSelector,
-            conditionOperatorAndView = viewBinding.fieldConditionsOperator.dualStateButton.buttonLeft,
-            conditionOperatorOrView = viewBinding.fieldConditionsOperator.dualStateButton.buttonRight,
-            actionsField = viewBinding.layoutActionsSelector,
-            initialStateField = viewBinding.fieldIsEnabled.root,
-            saveButton = viewBinding.layoutTopBar.buttonSave,
-        )
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                onDismiss()
-                super.back()
-            }
-            return
-        }
-
-        onDismiss()
-        super.back()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopViewMonitoring()
-    }
-
-    private fun updateUiState(state: EventDialogUiState?) {
-        state ?: return
-
-        // Generic views
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, state.canBeSaved)
-
-            fieldEventName.setText(state.name)
-            fieldEventName.setError(state.nameError)
-
-            fieldConditionsOperator.apply {
-                val index = if (state.conditionOperator == AND) 0 else 1
-                setChecked(index)
-                setDescription(index)
-            }
-
-            fieldIsEnabled.apply {
-                setChecked(state.enabledOnStart)
-                setDescription(if (state.enabledOnStart) 1 else 0)
-            }
-
-            viewBinding.fieldActionsSelector.setItems(state.actionsItems)
-            if (state.actionsItems.isEmpty()) {
-                fieldActionsSelector.root.visibility = View.GONE
-                fieldEmptyActionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyActionsSelector.setError(true)
-
-            } else {
-                fieldActionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyActionsSelector.root.visibility = View.GONE
-                fieldEmptyActionsSelector.setError(false)
-            }
-        }
-
-        // Specific views
-        when (state) {
-            is EventDialogUiState.ScreenEvent -> updateScreenEventUiState(state)
-            is EventDialogUiState.TriggerEvent -> updateTriggerEventUiState(state)
-        }
-    }
-
-    private fun updateScreenEventUiState(uiState: EventDialogUiState.ScreenEvent) {
-        viewBinding.apply {
-            fieldKeepDetecting.root.visibility = View.VISIBLE
-            cooldownLayout.visibility = View.VISIBLE
-            dividerCooldown.visibility = View.VISIBLE
-            dividerKeepDetecting.visibility = View.VISIBLE
-            cardEventTest.visibility = View.VISIBLE
-
-            fieldKeepDetecting.apply {
-                setChecked(uiState.keepDetecting)
-                setDescription(if (uiState.keepDetecting) 1 else 0)
-            }
-
-            fieldCooldownCheckbox.setChecked(uiState.cooldownEnabled)
-            editCooldownValue.textLayout.isEnabled = uiState.cooldownEnabled
-            dropdownCooldownTimeUnit.textLayout.isEnabled = uiState.cooldownEnabled
-
-            editCooldownValue.setText(uiState.cooldownValue, InputType.TYPE_CLASS_NUMBER)
-            dropdownCooldownTimeUnit.setSelectedItem(uiState.cooldownUnit)
-
-            buttonTestEvent.setEnabled(uiState.canTryEvent)
-
-            fieldImageConditionsSelector.setItems(uiState.imageConditionsItems)
-            if (uiState.imageConditionsItems.isEmpty()) {
-                fieldImageConditionsSelector.root.visibility = View.GONE
-                fieldEmptyConditionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyConditionsSelector.setError(true)
-
-            } else {
-                fieldImageConditionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyConditionsSelector.root.visibility = View.GONE
-                fieldEmptyConditionsSelector.setError(false)
-            }
-        }
-    }
-
-    private fun updateTriggerEventUiState(uiState: EventDialogUiState.TriggerEvent) {
-        viewBinding.apply {
-            fieldKeepDetecting.root.visibility = View.GONE
-            cooldownLayout.visibility = View.GONE
-            dividerCooldown.visibility = View.GONE
-            dividerKeepDetecting.visibility = View.GONE
-            cardEventTest.visibility = View.GONE
-
-            fieldTriggerConditionsSelector.setItems(uiState.triggerConditionsItems)
-            if (uiState.triggerConditionsItems.isEmpty()) {
-                fieldTriggerConditionsSelector.root.visibility = View.GONE
-                fieldEmptyConditionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyConditionsSelector.setError(true)
-
-            } else {
-                fieldTriggerConditionsSelector.root.visibility = View.VISIBLE
-                fieldEmptyConditionsSelector.root.visibility = View.GONE
-                fieldEmptyConditionsSelector.setError(false)
-            }
-        }
-    }
-
-    private fun onEventEditingStateChanged(isEditingScenario: Boolean) {
-        if (!isEditingScenario) {
             Log.e(TAG, "Closing EventDialog because there is no event edited")
-            finish()
+            backStack.popUpTo(inclusive = true) { it === EventDestination }
         }
     }
 
-    private fun onDeleteButtonClicked() {
-        if (viewModel.isEventHaveRelatedActions()) {
-            context.showDeleteEventWithAssociatedActionsDialog {
-                onDelete()
-                super.back()
+    EventDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveEvent) },
+        onDeleteClicked = dropUnlessResumed(block = onDelete),
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setEventName,
+        onConditionsClicked = dropUnlessResumed {
+            if (uiState is EventDialogUiState.Trigger) onTriggerConditionsClicked()
+            else onScreenConditionsClicked(index = 0)
+        },
+        onScreenConditionClicked = { index -> onScreenConditionsClicked(index) },
+        onConditionOperatorChanged = viewModel::setConditionOperator,
+        onActionsClicked = dropUnlessResumed { onActionsClicked(index = 0, viewModel.isLegacyActionUiEnabled()) },
+        onActionClicked = { index -> onActionsClicked(index, viewModel.isLegacyActionUiEnabled()) },
+        onEnabledOnStartClicked = viewModel::toggleEventState,
+        onKeepDetectingClicked = viewModel::toggleKeepDetectingState,
+        onCooldownClicked = viewModel::toggleCooldownState,
+        onCooldownValueChanged = viewModel::setCooldownValue,
+        onCooldownUnitSelected = viewModel::setCooldownTimeUnit,
+        onTryClicked = dropUnlessResumed { viewModel.getTryInfo()?.let(::onTryEventClicked) },
+    )
+}
+
+// TODO: TryElementOverlayMenu of smart-debugging not migrated to the Compose overlays yet. Show it with
+//  DebuggingNavigator.showTryEventOverlayMenu.
+private fun onTryEventClicked(tryInfo: Pair<Scenario, ScreenEvent>) {
+    Log.w(TAG, "Event try is not available yet for ${tryInfo.second.id}")
+}
+
+// TODO: ScreenConditionsBriefMenu not migrated to the Compose overlays yet. Push it with the initial focused index,
+//  hiding this dialog.
+private fun onScreenConditionsClicked(index: Int) {
+    Log.w(TAG, "Screen conditions configuration is not available yet, index $index")
+}
+
+// TODO: TriggerConditionListDialog not migrated to the Compose overlays yet.
+private fun onTriggerConditionsClicked() {
+    Log.w(TAG, "Trigger conditions configuration is not available yet")
+}
+
+// TODO: SmartActionsBriefMenu and SmartActionsLegacyDialog not migrated to the Compose overlays yet. Push the legacy
+//  dialog if isLegacyUi is true, the brief menu with the initial focused index otherwise, hiding this dialog.
+private fun onActionsClicked(index: Int, isLegacyUi: Boolean) {
+    Log.w(TAG, "Actions configuration is not available yet, index $index, legacy $isLegacyUi")
+}
+
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun EventDialog(
+    uiState: EventDialogUiState?,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onConditionsClicked: () -> Unit,
+    onScreenConditionClicked: (index: Int) -> Unit,
+    onConditionOperatorChanged: (operator: Int) -> Unit,
+    onActionsClicked: () -> Unit,
+    onActionClicked: (index: Int) -> Unit,
+    onEnabledOnStartClicked: () -> Unit,
+    onKeepDetectingClicked: () -> Unit,
+    onCooldownClicked: () -> Unit,
+    onCooldownValueChanged: (String) -> Unit,
+    onCooldownUnitSelected: (TimeUnitDropdownItem) -> Unit,
+    onTryClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = when (uiState) {
+            is EventDialogUiState.Screen -> stringResource(R.string.dialog_title_image_event)
+            is EventDialogUiState.Trigger -> stringResource(R.string.dialog_title_trigger_event)
+            null -> ""
+        },
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_BUTTON_SAVE),
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-            return
+            return@DialogScaffold
         }
 
-        onDelete()
-        super.back()
-    }
-
-    private fun showImageConditionsBriefMenu(initialFocusedIndex: Int = 0) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScreenConditionsBriefMenu(initialFocusedIndex),
-            hideCurrent = true,
-        )
-    }
-
-    private fun showTriggerConditionsDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = TriggerConditionListDialog()
-        )
-    }
-
-    private fun showActionsOverlay(initialFocusedIndex: Int = 0) {
-        if (viewModel.isLegacyActionUiEnabled()) {
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = SmartActionsLegacyDialog(),
-                hideCurrent = true,
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
-        } else {
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = SmartActionsBriefMenu(initialFocusedIndex),
-                hideCurrent = true,
+
+            EventConditionsCard(
+                uiState = uiState,
+                bitmapProvider = bitmapProvider,
+                onConditionsClicked = onConditionsClicked,
+                onScreenConditionClicked = onScreenConditionClicked,
+                onConditionOperatorChanged = onConditionOperatorChanged,
             )
+
+            EventActionsCard(
+                actions = uiState.actions,
+                onActionsClicked = onActionsClicked,
+                onActionClicked = onActionClicked,
+            )
+
+            EventStateCard(
+                uiState = uiState,
+                onEnabledOnStartClicked = onEnabledOnStartClicked,
+                onKeepDetectingClicked = onKeepDetectingClicked,
+                onCooldownClicked = onCooldownClicked,
+                onCooldownValueChanged = onCooldownValueChanged,
+                onCooldownUnitSelected = onCooldownUnitSelected,
+            )
+
+            if (uiState is EventDialogUiState.Screen) {
+                TryEventCard(canTryEvent = uiState.canTryEvent, onTryClicked = onTryClicked)
+            }
         }
     }
+}
 
-    private fun showTryElementMenu() {
-        viewModel.getTryInfo()?.let { (scenario, imageEvent) ->
-            context.getDebuggingNavigator().showTryEventOverlayMenu(
-                context = context,
-                scenario = scenario,
-                triedElement = imageEvent,
+@Composable
+private fun TryEventCard(canTryEvent: Boolean, onTryClicked: () -> Unit) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(TryEventCardBorderWidth, colorResource(R.color.event_test_color)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.item_title_try_element,
+                    stringResource(R.string.dialog_title_image_event),
+                ),
+                modifier = Modifier.weight(1f),
+                style = KlickrTheme.typography.cardTitle,
+            )
+
+            ActionIconButton(
+                icon = R.drawable.ic_play_arrow,
+                contentDescription = null,
+                onClick = onTryClicked,
+                style = IconButtonStyle.Filled,
+                enabled = canTryEvent,
             )
         }
     }
 }
 
+private val TryEventCardBorderWidth = 2.dp
+
 private const val TAG = "EventDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun EventDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        EventDialog(
+            uiState = EventDialogUiState.Screen(
+                canBeSaved = false,
+                name = "Collect the daily reward",
+                nameError = false,
+                enabledOnStart = true,
+                conditionOperator = AND,
+                actions = listOf(
+                    EventChildUiItem(icon = R.drawable.ic_click, isInError = false),
+                    EventChildUiItem(icon = R.drawable.ic_wait, isInError = true),
+                ),
+                conditions = listOf(
+                    previewScreenConditionItem(
+                        name = "Red pixel",
+                        visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                        isInError = false,
+                    ),
+                    previewScreenConditionItem(
+                        name = "Victory",
+                        visualization = ScreenConditionVisualization.Text("Victory"),
+                        isInError = true,
+                    ),
+                ),
+                keepDetecting = false,
+                cooldown = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
+                canTryEvent = false,
+            ),
+            bitmapProvider = { null },
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onConditionsClicked = {},
+            onScreenConditionClicked = {},
+            onConditionOperatorChanged = {},
+            onActionsClicked = {},
+            onActionClicked = {},
+            onEnabledOnStartClicked = {},
+            onKeepDetectingClicked = {},
+            onCooldownClicked = {},
+            onCooldownValueChanged = {},
+            onCooldownUnitSelected = {},
+            onTryClicked = {},
+        )
+    }
+}

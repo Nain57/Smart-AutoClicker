@@ -16,13 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents
 
-import android.content.Context
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsScreenEventCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
@@ -55,25 +52,6 @@ class ImageEventListViewModel @Inject constructor(
         combine(events, isScreenEventCopyAvailableUseCase()) { events, isCopyAvailable ->
             ImageEventListUiState(events = events, isCopyVisible = isCopyAvailable)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /**
-     * Creates a new event item.
-     * @param context the Android context.
-     * @return the new event item.
-     */
-    fun createNewEvent(context: Context): ScreenEvent =
-        editionRepository.editedItemsBuilder.createNewImageEvent(context)
-
-    fun startEventEdition(event: ScreenEvent) = editionRepository.startEventEdition(event)
-
-    /** Add or update an event. If the event id is unset, it will be added. If not, updated. */
-    fun saveEventEdition() = editionRepository.upsertEditedEvent()
-
-    /** Delete an event. */
-    fun deleteEditedEvent() = editionRepository.deleteEditedEvent()
-
-    /** Drop all changes made to the currently edited event. */
-    fun dismissEditedEvent() = editionRepository.stopEventEdition()
 
     /** Update the priority of the events in the scenario. */
     fun updateEventsPriority(uiEvents: List<UiImageEvent>) =

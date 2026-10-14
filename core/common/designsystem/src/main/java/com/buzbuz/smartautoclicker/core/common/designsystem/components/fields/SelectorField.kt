@@ -56,8 +56,9 @@ fun SelectorField(
     }
 }
 
+/** Indicates that clicking on the element navigates to another screen. */
 @Composable
-internal fun Chevron() {
+fun Chevron() {
     Icon(
         painter = painterResource(R.drawable.ds_ic_chevron_right),
         contentDescription = null,

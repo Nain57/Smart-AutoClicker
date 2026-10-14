@@ -43,15 +43,15 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.S
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.config.ScenarioConfigPage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListPage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListViewModel
@@ -98,6 +98,13 @@ internal fun ScenarioScreen(
         if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert { close(destination.onConfigDiscarded) }
         else close(destination.onConfigDiscarded)
     }
+    val onEventClicked: (Event) -> Unit = { event ->
+        viewModel.startEventEdition(event)
+        backStack.push(EventDestination)
+    }
+    val onEventCreationClicked: () -> Unit = {
+        if (viewModel.startNewEventEdition(selectedPage)) backStack.push(EventDestination)
+    }
 
     BackHandler(onBack = onDismiss)
 
@@ -126,7 +133,7 @@ internal fun ScenarioScreen(
                     val imageEventsUiState by imageEventsViewModel.uiState.collectAsStateWithLifecycle()
                     EventsFab(
                         isCopyVisible = imageEventsUiState?.isCopyVisible == true,
-                        onCreateClicked = dropUnlessResumed(block = ::onEventCreationClicked),
+                        onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
                         onCopyClicked = dropUnlessResumed(block = ::onEventCopyClicked),
                     )
                 }
@@ -136,7 +143,7 @@ internal fun ScenarioScreen(
                     val triggerEventsUiState by triggerEventsViewModel.uiState.collectAsStateWithLifecycle()
                     EventsFab(
                         isCopyVisible = triggerEventsUiState?.isCopyVisible == true,
-                        onCreateClicked = dropUnlessResumed(block = ::onEventCreationClicked),
+                        onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
                         onCopyClicked = dropUnlessResumed(block = ::onEventCopyClicked),
                     )
                 }
@@ -147,8 +154,8 @@ internal fun ScenarioScreen(
         },
     ) { page ->
         when (page) {
-            ScenarioPage.IMAGE_EVENTS -> ImageEventListPage(onEventClicked = ::onEventClicked)
-            ScenarioPage.TRIGGER_EVENTS -> TriggerEventListPage(onEventClicked = ::onEventClicked)
+            ScenarioPage.IMAGE_EVENTS -> ImageEventListPage(onEventClicked = onEventClicked)
+            ScenarioPage.TRIGGER_EVENTS -> TriggerEventListPage(onEventClicked = onEventClicked)
             ScenarioPage.CONFIG -> ScenarioConfigPage()
             ScenarioPage.MORE -> MorePage(onCountersClicked = { backStack.push(CountersConfigDestination) })
         }
@@ -226,29 +233,8 @@ private fun EventsFab(
     }
 }
 
-private fun OverlayBackStack.pushCloseWithoutSavingAlert(onConfirmed: () -> Unit) {
-    push(
-        AlertDialogDestination(
-            title = R.string.dialog_overlay_title_warning,
-            message = R.string.warning_dialog_message_close_without_saving,
-            confirmButton = AlertDialogButton(android.R.string.ok, onConfirmed),
-            dismissButton = AlertDialogButton(android.R.string.cancel),
-        )
-    )
-}
-
-// TODO: EventDialog not migrated to the Compose overlays yet. The event edition must only be started with it, or it
-//  would never be stopped.
-private fun onEventClicked(event: Event) {
-    Log.w(TAG, "Event configuration is not available yet for ${event.id}")
-}
-
-// TODO: EventDialog not migrated to the Compose overlays yet, see onEventClicked.
-private fun onEventCreationClicked() {
-    Log.w(TAG, "Event creation is not available yet")
-}
-
-// TODO: EventCopyDialog not migrated to the Compose overlays yet.
+// TODO: EventCopyDialog not migrated to the Compose overlays yet. Once an event is selected, start its edition with
+//  ScenarioDialogViewModel.startEventEdition and push the EventDestination.
 private fun onEventCopyClicked() {
     Log.w(TAG, "Event copy is not available yet")
 }

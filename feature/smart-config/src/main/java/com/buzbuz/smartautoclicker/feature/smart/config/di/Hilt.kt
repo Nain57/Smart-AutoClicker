@@ -61,7 +61,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixAc
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDialogViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsViewModel
 
 import dagger.Binds
@@ -89,7 +88,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun counterReachedConditionViewModel(): CounterReachedConditionViewModel
     fun debugViewSettingsViewModel(): DebugViewSettingsViewModel
     fun eventCopyModel(): EventCopyViewModel
-    fun eventDialogViewModel(): EventDialogViewModel
     fun eventTogglesViewModel(): EventTogglesViewModel
     fun extraConfigViewModel(): ExtraConfigModel
     fun fixActionsCopyViewModel(): FixActionsCopyViewModel

@@ -37,7 +37,11 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.Titl
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 
-/** Field with [SegmentedButtons] at its end. Replaces both the dual state text and the multi state fields. */
+/**
+ * Field with [SegmentedButtons] at its end. Replaces both the dual state text and the multi state fields.
+ *
+ * @param itemModifier modifier applied to each button, to track the position of a button for example.
+ */
 @Composable
 fun SegmentedButtonsField(
     title: String,
@@ -48,6 +52,7 @@ fun SegmentedButtonsField(
     description: FieldDescription? = null,
     selectionRequired: Boolean = true,
     enabled: Boolean = true,
+    itemModifier: (index: Int) -> Modifier = { Modifier },
 ) {
     FieldRow(
         modifier = modifier,
@@ -59,6 +64,7 @@ fun SegmentedButtonsField(
                 modifier = Modifier.padding(vertical = KlickrTheme.spacing.s),
                 selectionRequired = selectionRequired,
                 enabled = enabled,
+                itemModifier = itemModifier,
             )
         },
     ) {

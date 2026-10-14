@@ -1,12 +1,30 @@
-
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +41,8 @@ import javax.inject.Inject
 @OptIn(FlowPreview::class)
 @OverlayViewModel
 class ScenarioDialogViewModel @Inject constructor(
-    editionRepository: EditionRepository,
+    @ApplicationContext private val context: Context,
+    private val editionRepository: EditionRepository,
 ): ViewModel() {
 
     private val editedScenarioHasChanged: StateFlow<Boolean> =
@@ -67,4 +86,27 @@ class ScenarioDialogViewModel @Inject constructor(
 
     fun hasUnsavedModifications(): Boolean =
         editedScenarioHasChanged.value
+
+    /** Start the edition of an event of the scenario, before displaying its configuration. */
+    fun startEventEdition(event: Event) {
+        editionRepository.startEventEdition(event)
+    }
+
+    /**
+     * Start the edition of a new event, before displaying its configuration.
+     *
+     * @param page the events page the user is on, defining the type of the new event.
+     * @return true if the edition is started, false if [page] doesn't display events.
+     */
+    fun startNewEventEdition(page: ScenarioPage): Boolean {
+        val event = when (page) {
+            ScenarioPage.IMAGE_EVENTS -> editionRepository.editedItemsBuilder.createNewImageEvent(context)
+            ScenarioPage.TRIGGER_EVENTS -> editionRepository.editedItemsBuilder.createNewTriggerEvent(context)
+            ScenarioPage.CONFIG,
+            ScenarioPage.MORE -> return false
+        }
+
+        editionRepository.startEventEdition(event)
+        return true
+    }
 }

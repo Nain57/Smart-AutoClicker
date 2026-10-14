@@ -24,14 +24,15 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-
-sealed class TimeUnitDropdownItem(@StringRes title: Int) : DropdownItem(title) {
-    data object Milliseconds : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_ms)
-    data object Seconds : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_s)
-    data object Minutes : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_min)
-    data object Hours : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_h)
+/** @param unitMs the duration of one of this unit, in milliseconds. */
+sealed class TimeUnitDropdownItem(@StringRes title: Int, val unitMs: Long) : DropdownItem(title) {
+    data object Milliseconds : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_ms, 1L)
+    data object Seconds : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_s, 1.seconds.inWholeMilliseconds)
+    data object Minutes : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_min, 1.minutes.inWholeMilliseconds)
+    data object Hours : TimeUnitDropdownItem(R.string.ds_dropdown_label_time_unit_h, 1.hours.inWholeMilliseconds)
 }
 
+/** All time units, from the smallest to the largest. Use a sub list of it to restrict the units visible to the user. */
 val timeUnitDropdownItems: List<TimeUnitDropdownItem> =
     listOf(
         TimeUnitDropdownItem.Milliseconds,
@@ -41,27 +42,20 @@ val timeUnitDropdownItems: List<TimeUnitDropdownItem> =
     )
 
 fun Long?.toDurationMs(unit: TimeUnitDropdownItem): Long =
-    when {
-        this == null -> -1
-        unit == TimeUnitDropdownItem.Seconds -> this * 1.seconds.inWholeMilliseconds
-        unit == TimeUnitDropdownItem.Minutes -> this * 1.minutes.inWholeMilliseconds
-        unit == TimeUnitDropdownItem.Hours -> this * 1.hours.inWholeMilliseconds
-        else -> this
-    }
+    if (this == null) -1 else this * unit.unitMs
 
-fun Long?.findAppropriateTimeUnit(): TimeUnitDropdownItem =
-    when {
-        this == null || this <= 0L -> TimeUnitDropdownItem.Milliseconds
-        this % 1.hours.inWholeMilliseconds == 0L -> TimeUnitDropdownItem.Hours
-        this % 1.minutes.inWholeMilliseconds == 0L -> TimeUnitDropdownItem.Minutes
-        this % 1.seconds.inWholeMilliseconds == 0L -> TimeUnitDropdownItem.Seconds
-        else -> TimeUnitDropdownItem.Milliseconds
-    }
+/**
+ * Find the largest unit of [units] expressing this duration without decimals.
+ *
+ * @param units the units visible to the user. Must not be empty.
+ * @return the largest unit of [units] dividing this duration, or the smallest one of [units] if there is none.
+ */
+fun Long?.findAppropriateTimeUnit(units: List<TimeUnitDropdownItem> = timeUnitDropdownItems): TimeUnitDropdownItem {
+    val sortedUnits = units.sortedBy { it.unitMs }
+    if (this == null || this <= 0L) return sortedUnits.first()
+
+    return sortedUnits.lastOrNull { unit -> this % unit.unitMs == 0L } ?: sortedUnits.first()
+}
 
 fun TimeUnitDropdownItem.formatDuration(durationMs: Long): String =
-    when (this) {
-        TimeUnitDropdownItem.Seconds -> durationMs / 1.seconds.inWholeMilliseconds
-        TimeUnitDropdownItem.Minutes -> durationMs / 1.minutes.inWholeMilliseconds
-        TimeUnitDropdownItem.Hours -> durationMs / 1.hours.inWholeMilliseconds
-        else -> durationMs
-    }.toString()
+    (durationMs / unitMs).toString()

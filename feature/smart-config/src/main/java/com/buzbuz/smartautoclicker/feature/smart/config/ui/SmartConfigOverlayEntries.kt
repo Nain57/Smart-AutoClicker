@@ -33,6 +33,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.Cou
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
@@ -75,6 +77,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<CounterSelectionDestination> { destination ->
             SmartConfigEntry {
                 CounterSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<EventDestination> {
+            SmartConfigEntry {
+                EventScreen(backStack = backStack)
             }
         }
     }

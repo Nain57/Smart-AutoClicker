@@ -16,12 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsTriggerEventCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
@@ -39,7 +37,7 @@ import javax.inject.Inject
 @OverlayViewModel
 class TriggerEventListViewModel @Inject constructor(
     isTriggerEventCopyAvailableUseCase: IsTriggerEventCopyAvailableUseCase,
-    private val editionRepository: EditionRepository,
+    editionRepository: EditionRepository,
 ) : ViewModel() {
 
     private val events: Flow<List<UiTriggerEvent>> = editionRepository.editionState.editedTriggerEventsState
@@ -54,23 +52,4 @@ class TriggerEventListViewModel @Inject constructor(
         combine(events, isTriggerEventCopyAvailableUseCase()) { events, isCopyAvailable ->
             TriggerEventListUiState(events = events, isCopyVisible = isCopyAvailable)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /**
-     * Creates a new event item.
-     * @param context the Android context.
-     * @return the new event item.
-     */
-    fun createNewEvent(context: Context): TriggerEvent =
-        editionRepository.editedItemsBuilder. createNewTriggerEvent(context)
-
-    fun startEventEdition(event: TriggerEvent) = editionRepository.startEventEdition(event)
-
-    /** Add or update an event. If the event id is unset, it will be added. If not, updated. */
-    fun saveEventEdition() = editionRepository.upsertEditedEvent()
-
-    /** Delete an event. */
-    fun deleteEditedEvent() = editionRepository.deleteEditedEvent()
-
-    /** Drop all changes made to the currently edited event. */
-    fun dismissEditedEvent() = editionRepository.stopEventEdition()
 }

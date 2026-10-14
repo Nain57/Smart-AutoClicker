@@ -67,6 +67,7 @@ data class SegmentedButtonItem(
  *
  * @param selectionRequired true to prevent the user from unselecting the selected button.
  * @param onSelectionChange called with the newly selected index, or null when the selected button is unselected.
+ * @param itemModifier modifier applied to each button, to track the position of a button for example.
  */
 @Composable
 fun SegmentedButtons(
@@ -76,6 +77,7 @@ fun SegmentedButtons(
     modifier: Modifier = Modifier,
     selectionRequired: Boolean = true,
     enabled: Boolean = true,
+    itemModifier: (index: Int) -> Modifier = { Modifier },
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         items.forEachIndexed { index, item ->
@@ -90,6 +92,7 @@ fun SegmentedButtons(
                     }
                 },
                 shape = SegmentedButtonDefaults.itemShape(index, items.size),
+                modifier = itemModifier(index),
                 enabled = enabled,
                 colors = klickrSegmentedButtonColors(),
                 icon = {},
