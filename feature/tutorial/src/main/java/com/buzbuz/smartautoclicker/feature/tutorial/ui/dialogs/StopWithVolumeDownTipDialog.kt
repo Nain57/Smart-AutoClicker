@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.feature.tutorial.databinding.DialogStopWithVo
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 
+/** View based version of [StopWithVolumeDownTipAlert], for the dumb mode menu, not migrated to Compose yet. */
 internal fun Context.createStopWithVolumeDownTutorialDialog(
     tutorialRepository: TutorialRepository,
     onDismissed: (() -> Unit)?,

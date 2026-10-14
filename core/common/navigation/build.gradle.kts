@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
 
+    implementation(project(":core:common:overlays-compose"))
     implementation(project(":core:common:tutorial"))
     implementation(project(":core:smart:domain"))
 }

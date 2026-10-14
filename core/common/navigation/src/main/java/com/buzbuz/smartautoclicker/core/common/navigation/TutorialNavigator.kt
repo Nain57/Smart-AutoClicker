@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.core.common.navigation
 
 import android.content.Context
+import androidx.annotation.MainThread
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import dagger.hilt.EntryPoints
 
@@ -25,6 +27,14 @@ interface TutorialNavigator {
     fun startTutorialActivity(context: Context)
 
     fun showTipDialog(context: Context, tip: Tip, onDismissed: (() -> Unit)? = null)
+
+    /**
+     * The Compose overlays equivalent of [showTipDialog] for [Tip.STOP_WITH_VOLUME_DOWN].
+     *
+     * @param onDismissed called once the tip is closed, after it is popped: it can navigate.
+     */
+    @MainThread
+    fun pushStopWithVolumeDownTip(backStack: OverlayBackStack, onDismissed: () -> Unit = {})
 
 }
 

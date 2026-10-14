@@ -20,11 +20,13 @@ import android.content.Context
 import android.content.Intent
 
 import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialActivity
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.createStopWithVolumeDownTutorialDialog
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.createTutorialSlideshowDialog
 
@@ -76,5 +78,9 @@ internal class TutorialNavigatorImpl @Inject constructor(
                 onDismissed = onDismissed,
             )?.showAsOverlay()
         }
+    }
+
+    override fun pushStopWithVolumeDownTip(backStack: OverlayBackStack, onDismissed: () -> Unit) {
+        backStack.push(StopWithVolumeDownTipDestination(onDismissed))
     }
 }

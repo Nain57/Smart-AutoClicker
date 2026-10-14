@@ -32,10 +32,12 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -62,6 +64,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
@@ -76,7 +79,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushRestartMediaProjection
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetFragment
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingActionsItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingUiState
 
 import kotlinx.coroutines.launch
 
@@ -143,7 +148,11 @@ private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, vi
 
         viewModel.shouldRestartMediaProjection() -> backStack.pushRestartMediaProjection(context)
 
-        // TODO: Tutorial tip dialog not migrated to the Compose overlays yet, start the detection without it
+        viewModel.shouldShowStopVolumeDownTutorialDialog() ->
+            context.getTutorialNavigator().pushStopWithVolumeDownTip(backStack) {
+                viewModel.toggleDetection(context)
+            }
+
         else -> viewModel.toggleDetection(context)
     }
 }
@@ -269,31 +278,63 @@ private fun MainMenuPreview() {
 
     KlickrTheme(dynamicColor = false) {
         CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
-            Row {
-                MainMenu(
-                    uiState = MainMenuUiState(
-                        isDetecting = false,
-                        isPlayButtonEnabled = true,
-                        isProjectionErrorVisible = true,
-                        isDebugPanelVisible = false,
-                    ),
-                    onPlayPauseClicked = {},
-                    onStopClicked = {},
-                    onConfigClicked = {},
-                )
+            Column {
+                Row {
+                    MainMenu(
+                        uiState = MainMenuUiState(
+                            isDetecting = false,
+                            isPlayButtonEnabled = true,
+                            isProjectionErrorVisible = true,
+                            isDebugPanelVisible = false,
+                        ),
+                        onPlayPauseClicked = {},
+                        onStopClicked = {},
+                        onConfigClicked = {},
+                    )
 
-                Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(10.dp))
+
+                    MainMenu(
+                        uiState = MainMenuUiState(
+                            isDetecting = true,
+                            isPlayButtonEnabled = true,
+                            isProjectionErrorVisible = false,
+                            isDebugPanelVisible = false,
+                        ),
+                        onPlayPauseClicked = {},
+                        onStopClicked = {},
+                        onConfigClicked = {},
+                    )
+                }
+
+                Spacer(Modifier.height(10.dp))
 
                 MainMenu(
                     uiState = MainMenuUiState(
                         isDetecting = true,
                         isPlayButtonEnabled = true,
                         isProjectionErrorVisible = false,
-                        isDebugPanelVisible = false,
+                        isDebugPanelVisible = true,
                     ),
                     onPlayPauseClicked = {},
                     onStopClicked = {},
                     onConfigClicked = {},
+                    debugPanel = {
+                        LiveDebuggingPanel(
+                            lastPositive = LiveDebuggingUiState(
+                                eventIcon = R.drawable.ic_condition,
+                                eventName = "Collect the daily reward",
+                                eventFulfilledCount = "42",
+                                eventDuration = "87ms",
+                                actions = listOf(
+                                    LiveDebuggingActionsItem(R.drawable.ic_click),
+                                    LiveDebuggingActionsItem(R.drawable.ic_wait),
+                                ),
+                            ),
+                            heldEvent = "Hold the jump button - 3s",
+                            modifier = Modifier.background(KlickrTheme.overlay.menuBackground),
+                        )
+                    }
                 )
             }
         }
