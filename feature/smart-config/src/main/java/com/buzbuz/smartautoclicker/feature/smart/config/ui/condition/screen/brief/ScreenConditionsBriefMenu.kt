@@ -47,6 +47,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -70,7 +72,7 @@ internal fun ScreenConditionsBriefScreen(
         onBackClicked = dropUnlessResumed {
             backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination }
         },
-        onAddClicked = dropUnlessResumed(block = ::onAddConditionClicked),
+        onAddClicked = dropUnlessResumed(block = backStack::pushScreenConditionTypeSelection),
         onCopyClicked = dropUnlessResumed(block = ::onCopyConditionClicked),
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
@@ -115,11 +117,37 @@ internal fun ScreenConditionsBriefScreen(
     )
 }
 
-// TODO: ScreenConditionTypeSelectionDialog, ColorCaptureMenu and CaptureMenu not migrated to the Compose overlays yet.
-//  Once a type is selected, create the condition with EditionRepository.editedItemsBuilder (for the color, after its
-//  capture with the ColorCaptureMenu; for the image, the CaptureMenu creates it), then open it as onConditionClicked.
-private fun onAddConditionClicked() {
-    Log.w(TAG, "Screen condition creation is not available yet")
+private fun OverlayBackStack.pushScreenConditionTypeSelection() {
+    push(
+        ScreenConditionTypeSelectionDestination { type ->
+            when (type) {
+                ScreenConditionType.COLOR -> onNewColorConditionSelected()
+                ScreenConditionType.IMAGE -> onNewImageConditionSelected()
+                ScreenConditionType.NUMBER,
+                ScreenConditionType.TEXT -> onNewDetectionConditionSelected(type)
+            }
+        }
+    )
+}
+
+// TODO: ColorCaptureMenu not migrated to the Compose overlays yet. Push it, hiding this menu, then create the condition
+//  with EditionRepository.editedItemsBuilder.createNewColorCondition from the captured color and position, and open it
+//  as onConditionClicked.
+private fun onNewColorConditionSelected() {
+    Log.w(TAG, "Color condition creation is not available yet")
+}
+
+// TODO: CaptureMenu not migrated to the Compose overlays yet. Push it, hiding this menu, it creates the image condition
+//  once captured: open it as onConditionClicked.
+private fun onNewImageConditionSelected() {
+    Log.w(TAG, "Image condition creation is not available yet")
+}
+
+// TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Create the condition
+//  with EditionRepository.editedItemsBuilder.createNewNumberCondition or createNewTextCondition, and open it as
+//  onConditionClicked.
+private fun onNewDetectionConditionSelected(type: ScreenConditionType) {
+    Log.w(TAG, "Screen condition creation is not available yet for $type")
 }
 
 // TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = false,
