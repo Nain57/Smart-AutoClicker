@@ -19,77 +19,79 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.br
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditTriggerConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
+
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class)
+/** ViewModel for the [BroadcastReceivedConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
 class BroadcastReceivedConditionViewModel @Inject constructor(
-    private val editionRepository: EditionRepository,
+    private val editTriggerCondition: EditTriggerConditionUseCase,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition: Flow<TriggerCondition.OnBroadcastReceived> =
-        editionRepository.editionState.editedTriggerConditionState
-            .mapNotNull { it.value }
-            .filterIsInstance<TriggerCondition.OnBroadcastReceived>()
-
-    private val editedConditionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedTriggerConditionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val editedConditionHasChanged: StateFlow<Boolean> = editTriggerCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingCondition: Flow<Boolean> = editTriggerCondition.isEditingCondition
 
-    val name: Flow<String?> = configuredCondition.map { it.name }.take(1)
-    val nameError: Flow<Boolean> = configuredCondition.map { it.name.isEmpty() }
-
-    val intentAction: Flow<String?> = configuredCondition
-        .map { it.intentAction }
-        .take(1)
-    val intentActionError: Flow<Boolean> = configuredCondition.map { it.intentAction.isEmpty() }
-
-    /** Tells if the configured condition is valid and can be saved. */
-    val conditionCanBeSaved: Flow<Boolean> = editionRepository.editionState.editedTriggerConditionState.map { condition ->
-        condition.canBeSaved
-    }
+    /** Null while loading. */
+    val uiState: StateFlow<BroadcastReceivedConditionUiState?> = editTriggerCondition.editedConditionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
 
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editTriggerCondition.setName(name)
     }
 
-    fun setIntentAction(action: String?) {
-        updateEditedCondition { it.copy(intentAction = action ?: "") }
+    fun setIntentAction(action: String) {
+        updateEditedCondition { oldValue -> oldValue.copy(intentAction = action) }
     }
 
-    fun getIntentAction(): String =
-        editionRepository.editionState.getEditedCondition<TriggerCondition.OnBroadcastReceived>()?.intentAction ?: ""
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editTriggerCondition.saveEditedCondition()
+    }
+
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editTriggerCondition.deleteEditedCondition()
+    }
+
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editTriggerCondition.discardEditedCondition()
+    }
 
     private fun updateEditedCondition(
-        closure: (oldValue: TriggerCondition.OnBroadcastReceived) -> TriggerCondition.OnBroadcastReceived?,
+        closure: (oldValue: TriggerCondition.OnBroadcastReceived) -> TriggerCondition.OnBroadcastReceived,
     ) {
-        editionRepository.editionState.getEditedCondition<TriggerCondition.OnBroadcastReceived>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+        editTriggerCondition.updateEditedCondition(closure)
+    }
+
+    private fun EditedElementState<TriggerCondition>.toUiState(): BroadcastReceivedConditionUiState? {
+        val condition = value as? TriggerCondition.OnBroadcastReceived ?: return null
+
+        return BroadcastReceivedConditionUiState(
+            canBeSaved = canBeSaved,
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            intentAction = condition.intentAction,
+            intentActionError = condition.intentAction.isEmpty(),
+        )
     }
 }

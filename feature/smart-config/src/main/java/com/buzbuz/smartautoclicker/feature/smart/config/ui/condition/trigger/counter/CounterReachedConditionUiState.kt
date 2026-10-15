@@ -16,16 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
+import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
 
+/** State of the [CounterReachedConditionDialog]. */
 data class CounterReachedConditionUiState(
     val canBeSaved: Boolean,
-    val hasUnsavedModifications: Boolean,
-    val name: String?,
+    val name: String,
     val nameError: Boolean,
-    val counter: UiStaticOrCounterSelection.CounterValue,
-    val operator: UiCounterOperatorDropdownItem,
-    val operandValue: UiStaticOrCounterSelection,
-    val conditionEffectText: String,
+    /** The counter to check, null if none is selected or if it doesn't exist anymore. */
+    val counter: Counter?,
+    val operator: ComparisonOperationDropdownItem,
+    /** The value compared with the counter value, either a static one or the value of another counter. */
+    val operand: UiStaticOrCounterSelection,
+    val effectDescription: String,
 )

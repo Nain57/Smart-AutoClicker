@@ -16,147 +16,183 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.broadcast
 
-import android.text.InputFilter
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import android.util.Log
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTextValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigConditionBroadcastBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited broadcast received condition. The condition edition must be started before pushing
+ * it, and this dialog ends it: the condition is either saved, deleted or discarded once closed.
+ */
+internal data object BroadcastReceivedConditionDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun BroadcastReceivedConditionScreen(
+    backStack: OverlayBackStack,
+    viewModel: BroadcastReceivedConditionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class BroadcastReceivedConditionDialog(
-    private val listener: OnConditionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === BroadcastReceivedConditionDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardCondition)
+        }
+        else close(viewModel::discardCondition)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.BROADCAST_RECEIVED_CONDITION.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: BroadcastReceivedConditionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { broadcastReceivedConditionViewModel() },
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingCondition.collect { isEditingCondition ->
+            if (isEditingCondition) return@collect
+
+            Log.e(TAG, "Closing BroadcastReceivedConditionDialog because there is no condition edited")
+            backStack.popUpTo(inclusive = true) { it === BroadcastReceivedConditionDestination }
+        }
+    }
+
+    BroadcastReceivedConditionDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveCondition) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteCondition) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onIntentActionChanged = viewModel::setIntentAction,
+        onIntentActionSearchClicked = dropUnlessResumed { onIntentActionSelectionClicked(viewModel::setIntentAction) },
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigConditionBroadcastBinding
+}
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigConditionBroadcastBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_broadcast_received)
+// TODO: IntentActionsSelectionDialog not migrated to the Compose overlays yet. Push it with forBroadcastReception = true
+//  and the current intent action, and set the selected one with onActionSelected.
+private fun onIntentActionSelectionClicked(onActionSelected: (String) -> Unit) {
+    Log.w(TAG, "Broadcast action selection is not available yet $onActionSelected")
+}
 
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        listener.onConfirmClicked()
-                        super.back()
-                    }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        listener.onDeleteClicked()
-                        super.back()
-                    }
-                }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun BroadcastReceivedConditionDialog(
+    uiState: BroadcastReceivedConditionUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onIntentActionChanged: (String) -> Unit,
+    onIntentActionSearchClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_broadcast_received),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-                )
-            }
-            hideSoftInputOnFocusLoss(fieldName.textField)
-
-            editBroadcastAction.apply {
-                setup(R.string.field_intent_broadcast_action_label, R.drawable.ic_search, false)
-                setOnTextChangedListener { viewModel.setIntentAction(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-                )
-                setOnCheckboxClickedListener { showBroadcastActionSelectionDialog() }
-            }
-            hideSoftInputOnFocusLoss(editBroadcastAction.textField)
+            return@DialogScaffold
         }
 
-        return viewBinding.root
-    }
+        val maxLength = integerResource(R.integer.name_max_length)
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(maxLength),
+            )
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingCondition.collect(::onConditionEditingStateChanged) }
-            }
+            TextInputWithButtonField(
+                value = uiState.intentAction,
+                onValueChange = onIntentActionChanged,
+                label = stringResource(R.string.field_intent_broadcast_action_label),
+                buttonIcon = R.drawable.ic_search,
+                onButtonClick = onIntentActionSearchClicked,
+                isError = uiState.intentActionError,
+                inputTransformation = InputTransformation.maxLength(maxLength),
+            )
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.name.collect(viewBinding.fieldName::setText) }
-                launch { viewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { viewModel.intentAction.collect(viewBinding.editBroadcastAction::setTextValue) }
-                launch { viewModel.intentActionError.collect(viewBinding.editBroadcastAction::setError)}
-                launch { viewModel.conditionCanBeSaved.collect(::updateSaveButton) }
-            }
-        }
     }
+}
 
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
+private const val TAG = "BroadcastReceivedConditionDialog"
 
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun updateSaveButton(canBeSaved: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, canBeSaved)
-    }
-
-    private fun showBroadcastActionSelectionDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = IntentActionsSelectionDialog(
-                currentAction = viewModel.getIntentAction(),
-                onConfigComplete = { newAction ->
-                    viewModel.setIntentAction(newAction ?: "")
-                    viewBinding.editBroadcastAction.textField.setText(newAction)
-                },
-                forBroadcastReception = true,
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BroadcastReceivedConditionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        BroadcastReceivedConditionDialog(
+            uiState = BroadcastReceivedConditionUiState(
+                canBeSaved = true,
+                name = "Screen on",
+                nameError = false,
+                intentAction = "android.intent.action.SCREEN_ON",
+                intentActionError = false,
             ),
-            hideCurrent = true,
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onIntentActionChanged = {},
+            onIntentActionSearchClicked = {},
         )
-    }
-
-    private fun onConditionEditingStateChanged(isEditing: Boolean) {
-        if (!isEditing) finish()
     }
 }

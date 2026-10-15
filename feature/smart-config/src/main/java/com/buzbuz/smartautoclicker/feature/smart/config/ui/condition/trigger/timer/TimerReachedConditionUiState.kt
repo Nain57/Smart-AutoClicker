@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,9 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition
-interface OnConditionConfigCompleteListener {
-    fun onConfirmClicked()
-    fun onDeleteClicked()
-    fun onDismissClicked()
-}
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+
+/** State of the [TimerReachedConditionDialog]. */
+data class TimerReachedConditionUiState(
+    val canBeSaved: Boolean,
+    val name: String,
+    val nameError: Boolean,
+    /** The duration, in the selected [unit]. Empty if there is no valid duration. */
+    val duration: String,
+    val durationError: Boolean,
+    val unit: TimeUnitDropdownItem,
+    val restartWhenReached: Boolean,
+)

@@ -47,8 +47,14 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.broadcast.BroadcastReceivedConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.broadcast.BroadcastReceivedConditionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter.CounterReachedConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter.CounterReachedConditionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
@@ -166,6 +172,21 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<TriggerConditionTypeSelectionDestination> { destination ->
             SmartConfigEntry {
                 TriggerConditionTypeSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<TimerReachedConditionDestination> {
+            SmartConfigEntry {
+                TimerReachedConditionScreen(backStack = backStack)
+            }
+        }
+        entry<BroadcastReceivedConditionDestination> {
+            SmartConfigEntry {
+                BroadcastReceivedConditionScreen(backStack = backStack)
+            }
+        }
+        entry<CounterReachedConditionDestination> {
+            SmartConfigEntry {
+                CounterReachedConditionScreen(backStack = backStack)
             }
         }
     }

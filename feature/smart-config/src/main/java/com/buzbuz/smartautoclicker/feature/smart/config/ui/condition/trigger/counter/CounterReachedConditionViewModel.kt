@@ -17,136 +17,129 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter
 
 import android.content.Context
-import android.view.View
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditTriggerConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toComparisonOperation
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDisplayValue
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class)
+/** ViewModel for the [CounterReachedConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
 class CounterReachedConditionViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val editTriggerCondition: EditTriggerConditionUseCase,
     private val counterOperand: CounterOperandUseCase,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition: Flow<TriggerCondition.OnCounterCountReached> =
-        editionRepository.editionState.editedTriggerConditionState
-            .mapNotNull { it.value }
-            .filterIsInstance<TriggerCondition.OnCounterCountReached>()
+    private val editedConditionHasChanged: StateFlow<Boolean> = editTriggerCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
+    val isEditingCondition: Flow<Boolean> = editTriggerCondition.isEditingCondition
 
-    val uiState: StateFlow<CounterReachedConditionUiState?> = combine(
-        configuredCondition,
-        editionRepository.editionState.editedTriggerConditionState.map { it.hasChanged },
-        editionRepository.editionState.editedTriggerConditionState.map { it.canBeSaved },
-    ) { condition, hasChanged, canBeSaved ->
-        condition.toUiState(context, canBeSaved = canBeSaved, hasChanged = hasChanged)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Null while loading. */
+    val uiState: StateFlow<CounterReachedConditionUiState?> = editTriggerCondition.editedConditionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
-        uiState.value?.hasUnsavedModifications == true
+        editedConditionHasChanged.value
 
     fun setName(name: String) {
-        updateEditedCondition { old -> old.copy(name = "" + name) }
+        editTriggerCondition.setName(name)
     }
 
-    fun setCounterName(counterName: String) {
-        updateEditedCondition { old -> old.copy(counterName = "" + counterName) }
+    /** Check the value of the counter named [counterName]. */
+    fun setCounter(counterName: String) {
+        updateEditedCondition { oldCondition -> oldCondition.copy(counterName = counterName) }
     }
 
-    fun setOperationItem(item: UiCounterOperatorDropdownItem) {
-        updateEditedCondition { old -> old.copy(comparisonOperation = item.toComparisonOperation()) }
+    fun setComparisonOperation(item: ComparisonOperationDropdownItem) {
+        updateEditedCondition { oldCondition -> oldCondition.copy(comparisonOperation = item.operation) }
     }
 
+    /** Replace the operand with the default value of [type], if it is not already of this type. */
     fun setOperandType(type: UiOperandType) {
         if (type == UiOperandType.CONDITION) return
 
-        updateEditedCondition { old ->
-            counterOperand.changeOperandType(old.counterValue, type)?.let { newValue -> old.copy(counterValue = newValue) }
+        val condition = editTriggerCondition.getEditedCondition() as? TriggerCondition.OnCounterCountReached ?: return
+        val newValue = counterOperand.changeOperandType(condition.counterValue, type) ?: return
+        updateEditedCondition { oldCondition -> oldCondition.copy(counterValue = newValue) }
+    }
+
+    /** Set the static value of the operand, as typed by the user. Ignored if it isn't a valid number yet. */
+    fun setStaticValue(value: String) {
+        val number = value.toDoubleOrNull() ?: return
+        updateEditedCondition { oldCondition -> oldCondition.copy(counterValue = CounterOperationValue.Number(number)) }
+    }
+
+    /** Use the value of the counter named [counterName] as operand. */
+    fun setOperandCounter(counterName: String) {
+        updateEditedCondition { oldCondition ->
+            oldCondition.copy(counterValue = CounterOperationValue.Counter(counterName))
         }
     }
 
-    fun setOperationValue(value: CounterOperationValue) {
-        updateEditedCondition { old ->
-            old.copy(counterValue = value)
-        }
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editTriggerCondition.saveEditedCondition()
     }
 
-    fun monitorSelectCounterView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.COUNTER_REACHED_DIALOG_FIELD_COUNTER_SELECTION, view)
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editTriggerCondition.deleteEditedCondition()
     }
 
-    fun monitorSaveButtonView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.COUNTER_REACHED_DIALOG_BUTTON_SAVE, view)
-    }
-
-    fun detachMonitoredViews() {
-        monitoredViewsManager.detach(MonitoredViewType.COUNTER_REACHED_DIALOG_FIELD_COUNTER_SELECTION)
-        monitoredViewsManager.detach(MonitoredViewType.COUNTER_REACHED_DIALOG_BUTTON_SAVE)
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editTriggerCondition.discardEditedCondition()
     }
 
     private fun updateEditedCondition(
-        closure: (oldValue: TriggerCondition.OnCounterCountReached) -> TriggerCondition.OnCounterCountReached?,
+        closure: (oldValue: TriggerCondition.OnCounterCountReached) -> TriggerCondition.OnCounterCountReached,
     ) {
-        editionRepository.editionState.getEditedCondition<TriggerCondition.OnCounterCountReached>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+        editTriggerCondition.updateEditedCondition(closure)
     }
 
-
-    private fun TriggerCondition.OnCounterCountReached.toUiState(context: Context, canBeSaved: Boolean, hasChanged: Boolean): CounterReachedConditionUiState {
-        val counterToChange = UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-        val operand = counterOperand.toUiOperand(counterValue)
+    private fun EditedElementState<TriggerCondition>.toUiState(): CounterReachedConditionUiState? {
+        val condition = value as? TriggerCondition.OnCounterCountReached ?: return null
+        val operand = counterOperand.toUiOperand(condition.counterValue)
 
         return CounterReachedConditionUiState(
             canBeSaved = canBeSaved,
-            hasUnsavedModifications = hasChanged,
-            name = name,
-            nameError = name.isEmpty(),
-            counter = counterToChange,
-            operator = comparisonOperation.toCounterOperatorDropdownItem(),
-            operandValue = operand,
-            conditionEffectText = comparisonOperation.toEffectDescription(
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            counter = editionRepository.editionState.getCounter(condition.counterName),
+            operator = ComparisonOperationDropdownItem(condition.comparisonOperation),
+            operand = operand,
+            effectDescription = condition.comparisonOperation.toEffectDescription(
                 context = context,
-                counterName = counterName,
+                counterName = condition.counterName,
                 operand = operand.toDisplayValue(context),
-            )
+            ),
         )
     }
 }

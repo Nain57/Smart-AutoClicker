@@ -16,143 +16,114 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer
 
-import android.view.View
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.findAppropriateTimeUnit
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.formatDuration
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.toDurationMs
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.TimeUnitDropDownItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.findAppropriateTimeUnit
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.formatDuration
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.toDurationMs
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditTriggerConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
+
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-class TimerReachedConditionViewModel@Inject constructor(
-    private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
-): ViewModel() {
+/** ViewModel for the [TimerReachedConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
+class TimerReachedConditionViewModel @Inject constructor(
+    private val editTriggerCondition: EditTriggerConditionUseCase,
+) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition: Flow<TriggerCondition.OnTimerReached> =
-        editionRepository.editionState.editedTriggerConditionState
-            .mapNotNull { it.value }
-            .filterIsInstance<TriggerCondition.OnTimerReached>()
+    /** The unit selected by the user for the duration. It can't be deduced from the duration, 60s and 1min are equals. */
+    private val durationUnit: MutableStateFlow<TimeUnitDropdownItem> = MutableStateFlow(
+        (editTriggerCondition.getEditedCondition() as? TriggerCondition.OnTimerReached)?.durationMs
+            .findAppropriateTimeUnit()
+    )
 
-    private val editedConditionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedTriggerConditionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val editedConditionHasChanged: StateFlow<Boolean> = editTriggerCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingCondition: Flow<Boolean> = editTriggerCondition.isEditingCondition
 
-    /** The type of detection currently selected by the user. */
-    val name: Flow<String?> = configuredCondition.map { it.name }.take(1)
-    /** Tells if the condition name is valid or not. */
-    val nameError: Flow<Boolean> = configuredCondition.map { it.name.isEmpty() }
-
-    private val _selectedUnitItem: MutableStateFlow<TimeUnitDropDownItem> = MutableStateFlow(
-        editionRepository.editionState.getEditedCondition<TriggerCondition.OnTimerReached>()?.let { condition ->
-            condition.durationMs.findAppropriateTimeUnit()
-        } ?: TimeUnitDropDownItem.Milliseconds
-    )
-    val selectedUnitItem: Flow<TimeUnitDropDownItem> = _selectedUnitItem
-
-    /** The display duration of the pause. */
-    val duration: Flow<String> = _selectedUnitItem
-        .flatMapLatest { unitItem ->
-            configuredCondition
-                .map { unitItem.formatDuration(it.durationMs) }
-                .take(1)
-        }
-
-    /** Tells if the pause duration value is valid or not. */
-    val durationError: Flow<Boolean> = configuredCondition.map { it.durationMs <= 0 }
-
-    val restartWhenReached: Flow<Boolean> = configuredCondition.map { it.restartWhenReached }
-
-    /** Tells if the configured condition is valid and can be saved. */
-    val conditionCanBeSaved: Flow<Boolean> = editionRepository.editionState.editedTriggerConditionState.map { condition ->
-        condition.canBeSaved
-    }
+    /** Null while loading. */
+    val uiState: StateFlow<TimerReachedConditionUiState?> =
+        combine(editTriggerCondition.editedConditionState, durationUnit) { state, unit -> state.toUiState(unit) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
 
-    /**
-     * Set the configured condition name.
-     * @param name the new condition name.
-     */
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editTriggerCondition.setName(name)
     }
 
     /**
-     * Set the duration of the pause.
-     * @param duration the new duration in milliseconds.
+     * @param value the new duration, in the selected unit. An empty value removes the duration, and anything else that
+     * isn't a number is ignored.
      */
-    fun setDuration(duration: Long?) {
-        updateEditedCondition { oldValue ->
-            val newDurationMs = duration.toDurationMs(_selectedUnitItem.value)
+    fun setDuration(value: String) {
+        val newDurationMs =
+            if (value.isEmpty()) null.toDurationMs(durationUnit.value)
+            else value.toLongOrNull()?.toDurationMs(durationUnit.value) ?: return
 
-            if (oldValue.durationMs == newDurationMs) null
-            else oldValue.copy(
-                durationMs = newDurationMs
-            )
-        }
+        updateEditedCondition { oldValue -> oldValue.copy(durationMs = newDurationMs) }
     }
 
-    fun setTimeUnit(unit: TimeUnitDropDownItem) {
-        _selectedUnitItem.value = unit
+    fun setTimeUnit(unit: TimeUnitDropdownItem) {
+        durationUnit.value = unit
     }
 
     fun toggleRestartWhenReached() {
-        updateEditedCondition { oldValue ->
-            oldValue.copy(restartWhenReached = !oldValue.restartWhenReached)
-        }
+        updateEditedCondition { oldValue -> oldValue.copy(restartWhenReached = !oldValue.restartWhenReached) }
     }
 
-    fun monitorViews(afterEditText: View, restartCheckBox: View, saveButton: View) {
-        monitoredViewsManager.attach(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER, afterEditText)
-        monitoredViewsManager.attach(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_RESTART, restartCheckBox)
-        monitoredViewsManager.attach(MonitoredViewType.TIMER_REACHED_CONDITION_BUTTON_SAVE, saveButton)
-
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editTriggerCondition.saveEditedCondition()
     }
 
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER)
-        monitoredViewsManager.detach(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_RESTART)
-        monitoredViewsManager.detach(MonitoredViewType.TIMER_REACHED_CONDITION_BUTTON_SAVE)
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editTriggerCondition.deleteEditedCondition()
+    }
+
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editTriggerCondition.discardEditedCondition()
     }
 
     private fun updateEditedCondition(
-        closure: (oldValue: TriggerCondition.OnTimerReached) -> TriggerCondition.OnTimerReached?,
+        closure: (oldValue: TriggerCondition.OnTimerReached) -> TriggerCondition.OnTimerReached,
     ) {
-        editionRepository.editionState.getEditedCondition<TriggerCondition.OnTimerReached>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+        editTriggerCondition.updateEditedCondition(closure)
+    }
+
+    private fun EditedElementState<TriggerCondition>.toUiState(
+        unit: TimeUnitDropdownItem,
+    ): TimerReachedConditionUiState? {
+        val condition = value as? TriggerCondition.OnTimerReached ?: return null
+
+        return TimerReachedConditionUiState(
+            canBeSaved = canBeSaved,
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            duration = if (condition.durationMs > 0) unit.formatDuration(condition.durationMs) else "",
+            durationError = condition.durationMs <= 0,
+            unit = unit,
+            restartWhenReached = condition.restartWhenReached,
+        )
     }
 }

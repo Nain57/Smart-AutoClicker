@@ -52,8 +52,11 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.broadcast.BroadcastReceivedConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter.CounterReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -84,7 +87,7 @@ internal fun TriggerConditionListScreen(
         onCopyClicked = dropUnlessResumed { onCopyTriggerConditionClicked(viewModel::startConditionEdition) },
         onConditionClicked = { id ->
             viewModel.getCondition(id)?.let { condition ->
-                onTriggerConditionClicked(condition, viewModel::startConditionEdition)
+                backStack.pushTriggerConditionConfig(condition, viewModel::startConditionEdition)
             }
         },
     )
@@ -100,23 +103,33 @@ private fun OverlayBackStack.pushTriggerConditionTypeSelection(
 ) {
     push(
         TriggerConditionTypeSelectionDestination { type ->
-            onTriggerConditionClicked(createCondition(type), startConditionEdition)
+            pushTriggerConditionConfig(createCondition(type), startConditionEdition)
         }
     )
 }
 
 // TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = true,
-//  and open the copied condition, if there is a single one, as in onTriggerConditionClicked.
+//  and open the copied condition, if there is a single one, as in pushTriggerConditionConfig.
 private fun onCopyTriggerConditionClicked(startConditionEdition: (TriggerCondition) -> Unit) {
     Log.w(TAG, "Trigger condition copy is not available yet $startConditionEdition")
 }
 
-// TODO: BroadcastReceivedConditionDialog, CounterReachedConditionDialog and TimerReachedConditionDialog not migrated
-//  to the Compose overlays yet. Start the edition of the condition with startConditionEdition, and push the dialog
-//  matching its type, hiding this one. The dialog ends the edition: the condition is either saved, deleted or
-//  discarded once closed.
-private fun onTriggerConditionClicked(condition: TriggerCondition, startConditionEdition: (TriggerCondition) -> Unit) {
-    Log.w(TAG, "Trigger condition configuration is not available yet for ${condition.id} $startConditionEdition")
+/**
+ * Start the edition of [condition] and open its configuration dialog, hiding this one. The configuration dialog ends
+ * the edition: the condition is either saved, deleted or discarded once closed.
+ */
+private fun OverlayBackStack.pushTriggerConditionConfig(
+    condition: TriggerCondition,
+    startConditionEdition: (TriggerCondition) -> Unit,
+) {
+    startConditionEdition(condition)
+    push(
+        when (condition) {
+            is TriggerCondition.OnBroadcastReceived -> BroadcastReceivedConditionDestination
+            is TriggerCondition.OnCounterCountReached -> CounterReachedConditionDestination
+            is TriggerCondition.OnTimerReached -> TimerReachedConditionDestination
+        }
+    )
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */

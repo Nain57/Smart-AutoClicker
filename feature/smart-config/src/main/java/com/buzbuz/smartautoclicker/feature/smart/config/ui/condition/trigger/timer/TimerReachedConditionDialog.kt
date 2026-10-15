@@ -16,181 +16,223 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer
 
-import android.text.InputFilter
-import android.text.InputType
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import android.util.Log
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.timeUnitDropdownItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
-import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigConditionTimerBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited timer reached condition. The condition edition must be started before pushing it,
+ * and this dialog ends it: the condition is either saved, deleted or discarded once closed.
+ */
+internal data object TimerReachedConditionDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun TimerReachedConditionScreen(
+    backStack: OverlayBackStack,
+    viewModel: TimerReachedConditionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class TimerReachedConditionDialog(
-    private val listener: OnConditionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === TimerReachedConditionDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardCondition)
+        }
+        else close(viewModel::discardCondition)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.TIMER_REACHED_CONDITION.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: TimerReachedConditionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { timerReachedConditionViewModel() },
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingCondition.collect { isEditingCondition ->
+            if (isEditingCondition) return@collect
+
+            Log.e(TAG, "Closing TimerReachedConditionDialog because there is no condition edited")
+            backStack.popUpTo(inclusive = true) { it === TimerReachedConditionDestination }
+        }
+    }
+
+    TimerReachedConditionDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveCondition) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteCondition) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onDurationChanged = viewModel::setDuration,
+        onTimeUnitSelected = viewModel::setTimeUnit,
+        onRestartClicked = viewModel::toggleRestartWhenReached,
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigConditionTimerBinding
+}
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigConditionTimerBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_timer_reached)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        listener.onConfirmClicked()
-                        super.back()
-                    }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        listener.onDeleteClicked()
-                        super.back()
-                    }
-                }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun TimerReachedConditionDialog(
+    uiState: TimerReachedConditionUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onDurationChanged: (String) -> Unit,
+    onTimeUnitSelected: (TimeUnitDropdownItem) -> Unit,
+    onRestartClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_timer_reached),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.TIMER_REACHED_CONDITION_BUTTON_SAVE),
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+            return@DialogScaffold
+        }
 
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-                )
-            }
-            hideSoftInputOnFocusLoss(fieldName.textField)
-
-            editDurationLayout.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(min = 1))
-                setLabel(R.string.input_field_label_timer_duration_no_unit)
-                setOnTextChangedListener {
-                    viewModel.setDuration(if (it.isNotEmpty()) it.toString().toLong() else null)
-                }
-            }
-            hideSoftInputOnFocusLoss(editDurationLayout.textField)
-
-            timeUnitField.setItems(
-                label = context.getString(R.string.dropdown_label_time_unit),
-                items = timeUnitDropdownItems,
-                onItemSelected = viewModel::setTimeUnit,
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            fieldIsReset.apply {
-                setTitle(context.getString(R.string.field_timer_restart_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_timer_restart_desc_off),
-                        context.getString(R.string.field_timer_restart_desc_on),
-                    )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextInputField(
+                    value = uiState.duration,
+                    onValueChange = onDurationChanged,
+                    label = stringResource(R.string.input_field_label_timer_duration_no_unit),
+                    modifier = Modifier
+                        .weight(0.5f)
+                        .tutorialMonitored(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER),
+                    isError = uiState.durationError,
+                    inputTransformation = InputTransformation.digits()
+                        .then(InputTransformation.maxLength(DURATION_VALUE_MAX_LENGTH)),
                 )
-                setOnClickListener(viewModel::toggleRestartWhenReached)
+
+                TimeUnitDropdownField(
+                    selectedUnit = uiState.unit,
+                    onUnitSelected = onTimeUnitSelected,
+                    modifier = Modifier.weight(0.5f),
+                )
+            }
+
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                SwitchField(
+                    title = stringResource(R.string.field_timer_restart_title),
+                    checked = uiState.restartWhenReached,
+                    onCheckedChange = { onRestartClicked() },
+                    modifier = Modifier.tutorialMonitored(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_RESTART),
+                    description = FieldDescription.Stable(
+                        texts = listOf(
+                            stringResource(R.string.field_timer_restart_desc_off),
+                            stringResource(R.string.field_timer_restart_desc_on),
+                        ),
+                        selectedIndex = if (uiState.restartWhenReached) 1 else 0,
+                    ),
+                )
             }
         }
-
-        return viewBinding.root
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingCondition.collect(::onConditionEditingStateChanged) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.name.collect(viewBinding.fieldName::setText) }
-                launch { viewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { viewModel.duration.collect(::updateDuration) }
-                launch { viewModel.durationError.collect(viewBinding.editDurationLayout::setError)}
-                launch { viewModel.selectedUnitItem.collect(viewBinding.timeUnitField::setSelectedItem) }
-                launch { viewModel.restartWhenReached.collect(::updateIsResetField) }
-                launch { viewModel.conditionCanBeSaved.collect(::updateSaveButton) }
-            }
-        }
-    }
+/** Keeps the duration in milliseconds below [Long.MAX_VALUE], even in hours. */
+private const val DURATION_VALUE_MAX_LENGTH = 9
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.monitorViews(
-            afterEditText = viewBinding.editDurationLayout.textField,
-            restartCheckBox = viewBinding.fieldIsReset.toggleSwitch,
-            saveButton = viewBinding.layoutTopBar.buttonSave,
+private const val TAG = "TimerReachedConditionDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TimerReachedConditionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        TimerReachedConditionDialog(
+            uiState = TimerReachedConditionUiState(
+                canBeSaved = true,
+                name = "Every 10 seconds",
+                nameError = false,
+                duration = "10",
+                durationError = false,
+                unit = TimeUnitDropdownItem.Seconds,
+                restartWhenReached = true,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onDurationChanged = {},
+            onTimeUnitSelected = {},
+            onRestartClicked = {},
         )
-    }
-
-    override fun onPause() {
-        super.onPause()
-        viewModel.stopViewMonitoring()
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun updateDuration(newDuration: String?) {
-        viewBinding.editDurationLayout.setText(newDuration, InputType.TYPE_CLASS_NUMBER)
-    }
-
-    private fun updateSaveButton(canBeSaved: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, canBeSaved)
-    }
-
-    private fun updateIsResetField(resetWhenReached: Boolean) {
-        viewBinding.fieldIsReset.apply {
-            setChecked(resetWhenReached)
-            setDescription(if (resetWhenReached) 1 else 0)
-        }
-    }
-
-    private fun onConditionEditingStateChanged(isEditing: Boolean) {
-        if (!isEditing) finish()
     }
 }

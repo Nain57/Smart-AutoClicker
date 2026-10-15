@@ -23,7 +23,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -47,8 +46,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
@@ -56,7 +53,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SliderField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.decimal
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
@@ -65,17 +61,15 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
-import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterComparisonCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.allNumberFormatDropdownItems
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.comparisonOperationDropdownItems
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.MAX_THRESHOLD
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
@@ -208,13 +202,23 @@ internal fun NumberConditionDialog(
                 inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            ComparisonCard(
+            CounterComparisonCard(
                 operator = uiState.operator,
                 operand = uiState.operand,
                 onOperatorSelected = onOperatorSelected,
                 onOperandTypeSelected = onOperandTypeSelected,
                 onStaticValueChanged = onStaticValueChanged,
                 onCounterClicked = onCounterClicked,
+                operatorModifier = Modifier
+                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN),
+                operatorItemModifier = { item ->
+                    if (item.operation == ComparisonOperation.GREATER) Modifier.tutorialMonitored(
+                        MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER
+                    )
+                    else Modifier
+                },
+                staticValueModifier = Modifier
+                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT),
             )
 
             ContentCard(
@@ -261,111 +265,6 @@ internal fun NumberConditionDialog(
         }
     }
 }
-
-/** The comparison between the detected number and the operand, a static value or the value of a counter. */
-@Composable
-private fun ComparisonCard(
-    operator: ComparisonOperationDropdownItem,
-    operand: UiStaticOrCounterSelection,
-    onOperatorSelected: (ComparisonOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
-    onStaticValueChanged: (String) -> Unit,
-    onCounterClicked: () -> Unit,
-) {
-    ContentCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DropdownField(
-                items = comparisonOperationDropdownItems,
-                selectedItem = operator,
-                onItemSelected = onOperatorSelected,
-                modifier = Modifier
-                    .weight(1f)
-                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN),
-                label = stringResource(R.string.dropdown_comparison_operator_label),
-                itemModifier = { item ->
-                    if (item.operation == ComparisonOperation.GREATER) Modifier.tutorialMonitored(
-                        MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER
-                    )
-                    else Modifier
-                },
-            )
-
-            val selectedIndex = operandTypes.indexOf(operand.toOperandType()).takeIf { it != -1 }
-            SegmentedButtons(
-                items = listOf(
-                    SegmentedButtonItem(icon = R.drawable.ic_numbers),
-                    SegmentedButtonItem(icon = R.drawable.ic_change_counter),
-                ),
-                selectedIndex = selectedIndex,
-                onSelectionChange = { index -> index?.let { onOperandTypeSelected(operandTypes[it]) } },
-            )
-        }
-
-        when (operand) {
-            is UiStaticOrCounterSelection.StaticValue -> TextInputField(
-                value = operand.value.toNaturalDisplayString(),
-                onValueChange = onStaticValueChanged,
-                label = stringResource(R.string.field_counter_operation_value_label),
-                modifier = Modifier
-                    .padding(top = KlickrTheme.spacing.m)
-                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT),
-                inputTransformation = InputTransformation.decimal(),
-            )
-
-            is UiStaticOrCounterSelection.CounterValue -> CounterSelectorField(
-                counter = operand.counter,
-                onClick = onCounterClicked,
-                modifier = Modifier.padding(top = KlickrTheme.spacing.s),
-            )
-
-            // Number conditions can't be compared with the position of a condition
-            is UiStaticOrCounterSelection.ConditionValue -> Unit
-        }
-    }
-}
-
-/** The counter to compare the detected number with, selecting another one when clicked. */
-@Composable
-private fun CounterSelectorField(
-    counter: Counter?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (counter == null) {
-        SelectorField(
-            title = stringResource(R.string.field_counter_selection_title_empty),
-            onClick = onClick,
-            modifier = modifier,
-            description = FieldDescription.Single(stringResource(R.string.field_counter_selection_desc_empty)),
-            isError = true,
-        )
-    } else {
-        SelectorField(
-            title = counter.counterName,
-            onClick = onClick,
-            modifier = modifier,
-            description = FieldDescription.Single(
-                stringResource(
-                    R.string.field_counter_selection_desc,
-                    counter.defaultValue.toNaturalDisplayString(maxFractionDigits = 2),
-                )
-            ),
-        )
-    }
-}
-
-private fun UiStaticOrCounterSelection.toOperandType(): UiOperandType =
-    when (this) {
-        is UiStaticOrCounterSelection.StaticValue -> UiOperandType.STATIC
-        is UiStaticOrCounterSelection.CounterValue -> UiOperandType.COUNTER
-        is UiStaticOrCounterSelection.ConditionValue -> UiOperandType.CONDITION
-    }
-
-/** The operand types, in the order of their buttons. */
-private val operandTypes = listOf(UiOperandType.STATIC, UiOperandType.COUNTER)
 
 private const val TAG = "NumberConditionDialog"
 

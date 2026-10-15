@@ -39,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -128,7 +129,7 @@ private fun CooldownField(
             modifier = Modifier.weight(0.5f),
             enabled = cooldown.isEnabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            inputTransformation = DigitsOnlyInputTransformation
+            inputTransformation = InputTransformation.digits()
                 .then(InputTransformation.maxLength(COOLDOWN_VALUE_MAX_LENGTH)),
         )
 
@@ -140,10 +141,6 @@ private fun CooldownField(
             enabled = cooldown.isEnabled,
         )
     }
-}
-
-private val DigitsOnlyInputTransformation = InputTransformation {
-    if (!asCharSequence().all(Char::isDigit)) revertAllChanges()
 }
 
 private const val COOLDOWN_VALUE_MAX_LENGTH = 9
