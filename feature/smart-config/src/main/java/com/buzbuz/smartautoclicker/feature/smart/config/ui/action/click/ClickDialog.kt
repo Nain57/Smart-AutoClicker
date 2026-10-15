@@ -57,7 +57,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindin
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.UiGesturePosition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -298,15 +297,11 @@ class ClickDialog(
         }
     }
 
-    private fun showConditionSelector() =
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScreenConditionSelectionDialog(
-                conditionList = viewModel.uiState.value?.availableConditions ?: emptyList(),
-                onConditionSelected = viewModel::setConditionToBeClicked,
-            ),
-            hideCurrent = false,
-        )
+    // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
+    //  until this one is migrated too. Push it with the availableConditions, selecting with setConditionToBeClicked.
+    private fun showConditionSelector() {
+        Log.w(TAG, "Condition selection is not available yet")
+    }
 
     // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
     //  this one is migrated too.

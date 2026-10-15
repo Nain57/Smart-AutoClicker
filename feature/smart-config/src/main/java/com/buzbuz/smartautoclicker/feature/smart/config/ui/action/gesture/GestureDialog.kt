@@ -39,7 +39,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorOverlayMenu
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.launch
@@ -202,15 +201,11 @@ class GestureDialog(
         Log.w(TAG, "Counter selection is not available yet")
     }
 
+    // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
+    //  until this one is migrated too. Push it with getConditionsForPosition.
+    @Suppress("UNUSED_PARAMETER")
     private fun showConditionSelector(onConditionSelected: (ScreenCondition) -> Unit) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScreenConditionSelectionDialog(
-                conditionList = viewModel.getConditionsForPosition(),
-                onConditionSelected = onConditionSelected,
-            ),
-            hideCurrent = false,
-        )
+        Log.w(TAG, "Condition selection is not available yet")
     }
 
     private fun showClickOffsetDialog(item: GestureDialogUiStateItem, onOffsetSelected: (Position.Coordinates) -> Unit) {

@@ -21,6 +21,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Surface
@@ -43,6 +44,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -75,6 +78,7 @@ internal fun EventConditionsCard(
                             item = item,
                             bitmapProvider = bitmapProvider,
                             onClick = dropUnlessResumed { onScreenConditionClicked(index) },
+                            modifier = Modifier.size(ScreenConditionCardSize),
                         )
                     }
                 }

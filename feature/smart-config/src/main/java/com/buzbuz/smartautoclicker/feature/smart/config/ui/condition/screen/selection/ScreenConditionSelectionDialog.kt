@@ -16,178 +16,154 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
-
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.setEmptyText
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.ItemScreenConditionGridBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.bindings.bind
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiScreenCondition
-
-import com.google.android.material.bottomsheet.BottomSheetDialog
-
-import kotlinx.coroutines.Job
-import kotlin.getValue
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import kotlinx.coroutines.launch
-
-class ScreenConditionSelectionDialog(
-    private val conditionList: List<ScreenCondition>,
-    private val onConditionSelected: (ScreenCondition) -> Unit,
-): OverlayDialog(R.style.ScenarioConfigTheme) {
-
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.SCREEN_CONDITION_SELECTION.name
-
-    /** View model for this content. */
-    private val viewModel: ScreenConditionSelectionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { screenConditionSelectionViewModel() },
-    )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
-
-    /** Adapter for the list of condition. */
-    private lateinit var conditionsAdapter: ScreenConditionsAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewModel.setSelectableConditions(conditionList)
-
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_condition_selection)
-                buttonSave.visibility = View.GONE
-                buttonDismiss.setDebouncedOnClickListener { back() }
-            }
-        }
-
-        conditionsAdapter = ScreenConditionsAdapter(
-            bitmapProvider = viewModel::getConditionBitmap,
-            onConditionSelected = ::onConditionClicked,
-            itemViewBound = ::onConditionItemBound,
-        )
-
-        viewBinding.layoutLoadableList.apply {
-            setEmptyText(R.string.message_empty_screen_condition_list_title)
-            list.apply {
-                adapter = conditionsAdapter
-                layoutManager = GridLayoutManager(
-                    context,
-                    2,
-                )
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiConditions.collect(::onConditionListUpdated) }
-            }
-        }
-    }
-
-    private fun onConditionListUpdated(conditions: List<UiScreenCondition>?) {
-        viewBinding.layoutLoadableList.updateState(conditions)
-        conditionsAdapter.submitList(conditions)
-    }
-
-    private fun onConditionClicked(condition: ScreenCondition) {
-        onConditionSelected(condition)
-        back()
-    }
-
-    private fun onConditionItemBound(index: Int, itemView: View?) {
-        if (index != 0) return
-
-        if (itemView != null)  viewModel.monitorFirstConditionItemView(itemView)
-        else viewModel.stopViewMonitoring()
-    }
-}
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
- * Adapter for the list of condition.
- * @param onConditionSelected listener on user click on a condition.
- */
-private class ScreenConditionsAdapter(
-    private val bitmapProvider: (ScreenCondition.Image, onBitmapLoaded: (Bitmap?) -> Unit) -> Job?,
-    private val onConditionSelected: (ScreenCondition) -> Unit,
-    private val itemViewBound: ((Int, View?) -> Unit),
-) : ListAdapter<UiScreenCondition, ScreenConditionViewHolder>(ScreenConditionsDiffUtilCallback) {
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ScreenConditionViewHolder =
-        ScreenConditionViewHolder(
-            ItemScreenConditionGridBinding.inflate(LayoutInflater.from(parent.context), parent, false),
-            bitmapProvider,
-            onConditionSelected,
-        )
-
-    override fun onBindViewHolder(holder: ScreenConditionViewHolder, position: Int) {
-        holder.onBind(getItem(position))
-        itemViewBound(position, holder.viewBinding.cardImageCondition.root)
-    }
-
-    override fun onViewRecycled(holder: ScreenConditionViewHolder) {
-        holder.onUnbind()
-        itemViewBound(holder.bindingAdapterPosition, null)
-        super.onViewRecycled(holder)
-    }
-}
-
-/** DiffUtil Callback comparing two items when updating the [ScreenConditionsAdapter] list. */
-private object ScreenConditionsDiffUtilCallback: DiffUtil.ItemCallback<UiScreenCondition>() {
-    override fun areItemsTheSame(oldItem: UiScreenCondition, newItem: UiScreenCondition): Boolean =
-        oldItem.condition.id == newItem.condition.id
-    override fun areContentsTheSame(oldItem: UiScreenCondition, newItem: UiScreenCondition): Boolean =
-        oldItem == newItem
-}
-
-/**
- * ViewHolder for an Condition.
+ * Selects a screen condition among [conditions]. Push it over the current dialog, as the user goes back to it right
+ * after the selection.
  *
- * @param viewBinding the view binding for this view holder views.
- * @param bitmapProvider provides the conditions bitmap.
- * @param onConditionSelected called when the user select a condition.
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param onConditionSelected called with the selected condition, before closing the dialog.
  */
-private class ScreenConditionViewHolder(
-    val viewBinding: ItemScreenConditionGridBinding,
-    private val bitmapProvider: (ScreenCondition.Image, onBitmapLoaded: (Bitmap?) -> Unit) -> Job?,
-    private val onConditionSelected: (ScreenCondition) -> Unit,
-): RecyclerView.ViewHolder(viewBinding.root) {
+internal class ScreenConditionSelectionDestination(
+    val conditions: List<ScreenCondition>,
+    val onConditionSelected: (ScreenCondition) -> Unit,
+) : DialogDestination
 
-    /** Job for the loading of the condition bitmap. Null until bound. */
-    private var bitmapLoadingJob: Job? = null
+@Composable
+internal fun ScreenConditionSelectionScreen(
+    backStack: OverlayBackStack,
+    destination: ScreenConditionSelectionDestination,
+    viewModel: ScreenConditionSelectionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    fun onBind(condition: UiScreenCondition) {
-        bitmapLoadingJob?.cancel()
-        bitmapLoadingJob = viewBinding.cardImageCondition.bind(
-            condition,
-            bitmapProvider,
-            onConditionSelected,
-        )
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+
+    BackHandler(onBack = close)
+
+    ScreenConditionSelectionDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onConditionClicked = { id ->
+            viewModel.getCondition(id)?.let(destination.onConditionSelected)
+            close()
+        },
+    )
+}
+
+/** @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded. */
+@Composable
+internal fun ScreenConditionSelectionDialog(
+    uiState: ScreenConditionSelectionUiState,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onDismissClicked: () -> Unit,
+    onConditionClicked: (Identifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_condition_selection),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) {
+        if (uiState.conditions.isEmpty()) {
+            EmptyListContent(title = stringResource(R.string.message_empty_screen_condition_list_title))
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(GridColumnCount),
+                contentPadding = PaddingValues(KlickrTheme.spacing.l),
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            ) {
+                itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
+                    ScreenConditionCard(
+                        item = item,
+                        bitmapProvider = bitmapProvider,
+                        onClick = dropUnlessResumed { onConditionClicked(item.id) },
+                        modifier = Modifier
+                            .animateItem()
+                            .fillMaxWidth()
+                            .height(ScreenConditionCardSize)
+                            .then(
+                                if (index == 0) Modifier.tutorialMonitored(
+                                    MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST
+                                )
+                                else Modifier
+                            ),
+                    )
+                }
+            }
+        }
     }
+}
 
-    /** Unbind this view holder for a previously bound data model. */
-    fun onUnbind() {
-        bitmapLoadingJob?.cancel()
-        bitmapLoadingJob = null
+private const val GridColumnCount = 2
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ScreenConditionSelectionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ScreenConditionSelectionDialog(
+            uiState = ScreenConditionSelectionUiState(
+                conditions = listOf(
+                    previewScreenConditionItem(
+                        name = "Reward button",
+                        visualization = ScreenConditionVisualization.Image(previewImageCondition()),
+                        detectionTypeIcon = R.drawable.ic_detect_exact,
+                        isInError = false,
+                    ),
+                    previewScreenConditionItem(
+                        name = "Red pixel",
+                        visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                        isInError = false,
+                    ),
+                    previewScreenConditionItem(
+                        name = "Victory text",
+                        visualization = ScreenConditionVisualization.Text("Victory"),
+                        isInError = true,
+                    ),
+                ),
+            ),
+            bitmapProvider = { null },
+            onDismissClicked = {},
+            onConditionClicked = {},
+        )
     }
 }

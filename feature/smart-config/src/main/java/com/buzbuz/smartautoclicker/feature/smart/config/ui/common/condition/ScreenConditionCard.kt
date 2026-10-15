@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition
 
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -42,15 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionThumbnail
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionValues
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 
 /**
- * A screen condition of an event, with a preview of what is detected.
+ * A screen condition, with a preview of what is detected. Its size is set by the [modifier], usually to
+ * [ScreenConditionCardSize].
  *
  * @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded.
  */
@@ -63,7 +60,7 @@ internal fun ScreenConditionCard(
 ) {
     OutlinedCard(
         onClick = onClick,
-        modifier = modifier.size(ScreenConditionCardSize),
+        modifier = modifier,
         border =
             if (item.isInError) BorderStroke(ErrorBorderWidth, MaterialTheme.colorScheme.error)
             else CardDefaults.outlinedCardBorder(),
@@ -101,7 +98,7 @@ internal fun ScreenConditionCard(
     }
 }
 
-private val ScreenConditionCardSize = 100.dp
+internal val ScreenConditionCardSize = 100.dp
 private val ErrorBorderWidth = 2.dp
 
 @Preview(name = "Light")
@@ -123,6 +120,7 @@ private fun ScreenConditionCardPreview() {
                     ),
                     bitmapProvider = { null },
                     onClick = {},
+                    modifier = Modifier.size(ScreenConditionCardSize),
                 )
                 ScreenConditionCard(
                     item = previewScreenConditionItem(
@@ -132,6 +130,7 @@ private fun ScreenConditionCardPreview() {
                     ),
                     bitmapProvider = { null },
                     onClick = {},
+                    modifier = Modifier.size(ScreenConditionCardSize),
                 )
                 ScreenConditionCard(
                     item = previewScreenConditionItem(
@@ -141,6 +140,7 @@ private fun ScreenConditionCardPreview() {
                     ),
                     bitmapProvider = { null },
                     onClick = {},
+                    modifier = Modifier.size(ScreenConditionCardSize),
                 )
             }
         }

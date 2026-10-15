@@ -48,7 +48,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.bindings.count
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.bindings.counter.setup
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.allCounterAffectationOperatorDropdownItems
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -206,18 +205,10 @@ class ChangeCounterDialog(
         Log.w(TAG, "Counter selection is not available yet")
     }
 
+    // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
+    //  until this one is migrated too. Push it with the availableConditions, selecting with setOperandCondition.
     private fun showConditionSelectionDialog() {
-        val conditions = viewModel.uiState.value?.availableConditions
-        if (conditions.isNullOrEmpty()) return
-
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScreenConditionSelectionDialog(
-                conditionList = conditions,
-                onConditionSelected = viewModel::setOperandCondition,
-            ),
-            hideCurrent = false,
-        )
+        Log.w(TAG, "Condition selection is not available yet")
     }
 
     private fun onActionEditingStateChanged(isEditingAction: Boolean) {

@@ -24,21 +24,16 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDialog
 
 
+// TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
+//  until this one is migrated too. Push it with the candidates.
+@Suppress("UnusedReceiverParameter", "UNUSED_PARAMETER")
 internal fun OverlayDialog.showReplaceScreenConditionDialog(
     candidates: List<ScreenCondition>,
     onScreenConditionSelected: (ScreenCondition) -> Unit,
 ) {
-    overlayManager.navigateTo(
-        context = context,
-        hideCurrent = true,
-        newOverlay = ScreenConditionSelectionDialog(
-            conditionList = candidates,
-            onConditionSelected = onScreenConditionSelected,
-        ),
-    )
+    Log.w(TAG, "Screen condition selection is not available yet")
 }
 
 /**
