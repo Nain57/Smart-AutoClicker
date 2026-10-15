@@ -39,7 +39,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemA
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.ColorConditionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number.NumberConditionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionViewModel
@@ -90,7 +89,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun gestureDialogViewModel(): GestureDialogViewModel
     fun gestureEditorViewModel(): GestureEditorViewModel
     fun gestureOffsetViewModel(): GestureOffsetViewModel
-    fun imageConditionViewModel(): ImageConditionViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
     fun intentViewModel(): IntentViewModel
     fun numberConditionViewModel(): NumberConditionViewModel

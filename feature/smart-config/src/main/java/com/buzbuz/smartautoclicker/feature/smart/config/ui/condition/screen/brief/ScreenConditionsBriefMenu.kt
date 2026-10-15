@@ -51,6 +51,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -78,9 +79,10 @@ internal fun ScreenConditionsBriefScreen(
             backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination }
         },
         onAddClicked = dropUnlessResumed {
-            backStack.pushScreenConditionTypeSelection { position, color ->
-                viewModel.createColorCondition(context, position, color)
-            }
+            backStack.pushScreenConditionTypeSelection(
+                createColorCondition = { position, color -> viewModel.createColorCondition(context, position, color) },
+                startConditionEdition = viewModel::startConditionEdition,
+            )
         },
         onCopyClicked = dropUnlessResumed(block = ::onCopyConditionClicked),
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
@@ -117,7 +119,11 @@ internal fun ScreenConditionsBriefScreen(
             ScreenConditionBriefCard(
                 item = state.conditions[index],
                 bitmapProvider = viewModel::getConditionBitmap,
-                onClick = dropUnlessResumed { onConditionClicked(index) },
+                onClick = dropUnlessResumed {
+                    viewModel.getCondition(index)?.let { condition ->
+                        backStack.pushScreenConditionConfig(condition, viewModel::startConditionEdition)
+                    }
+                },
                 modifier =
                     if (index == 0) Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_FIRST_ITEM)
                     else Modifier,
@@ -126,19 +132,27 @@ internal fun ScreenConditionsBriefScreen(
     )
 }
 
-/** @param createColorCondition creates the condition for the color selected on the screen. */
+/**
+ * @param createColorCondition creates the condition for the color selected on the screen.
+ * @param startConditionEdition starts the edition of the created condition, before its configuration.
+ */
 private fun OverlayBackStack.pushScreenConditionTypeSelection(
     createColorCondition: (position: Point, color: Int) -> ScreenCondition.Color,
+    startConditionEdition: (ScreenCondition) -> Unit,
 ) {
+    val onConditionCreated: (ScreenCondition) -> Unit = { condition ->
+        pushScreenConditionConfig(condition, startConditionEdition)
+    }
+
     push(
         ScreenConditionTypeSelectionDestination { type ->
             when (type) {
                 ScreenConditionType.COLOR -> push(
                     ColorCaptureDestination { position, color ->
-                        onNewConditionCreated(createColorCondition(position, color))
+                        onConditionCreated(createColorCondition(position, color))
                     }
                 )
-                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = ::onNewConditionCreated))
+                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = onConditionCreated))
                 ScreenConditionType.NUMBER,
                 ScreenConditionType.TEXT -> onNewDetectionConditionSelected(type)
             }
@@ -146,31 +160,43 @@ private fun OverlayBackStack.pushScreenConditionTypeSelection(
     )
 }
 
-// TODO: ColorConditionDialog and ImageConditionDialog not migrated to the Compose overlays yet. Open the created
-//  condition as onConditionClicked: start its edition, then push the dialog, hiding this menu.
-private fun onNewConditionCreated(condition: ScreenCondition) {
+/**
+ * Start the edition of [condition], and push the dialog configuring it, hiding this menu. The dialog ends the edition.
+ *
+ * @param startConditionEdition starts the edition of the condition.
+ */
+private fun OverlayBackStack.pushScreenConditionConfig(
+    condition: ScreenCondition,
+    startConditionEdition: (ScreenCondition) -> Unit,
+) {
+    when (condition) {
+        is ScreenCondition.Image -> {
+            startConditionEdition(condition)
+            push(ImageConditionDestination)
+        }
+        is ScreenCondition.Color,
+        is ScreenCondition.Number,
+        is ScreenCondition.Text -> onScreenConditionConfigUnavailable(condition)
+    }
+}
+
+// TODO: ColorConditionDialog, NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet.
+//  Start the condition edition and push their destination in pushScreenConditionConfig, as for the image condition.
+private fun onScreenConditionConfigUnavailable(condition: ScreenCondition) {
     Log.w(TAG, "Screen condition configuration is not available yet for ${condition.id}")
 }
 
 // TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Create the condition
-//  with EditionRepository.editedItemsBuilder.createNewNumberCondition or createNewTextCondition, and open it as
-//  onConditionClicked.
+//  with EditionRepository.editedItemsBuilder.createNewNumberCondition or createNewTextCondition, and open it with
+//  pushScreenConditionConfig.
 private fun onNewDetectionConditionSelected(type: ScreenConditionType) {
     Log.w(TAG, "Screen condition creation is not available yet for $type")
 }
 
 // TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = false,
-//  and open the copied condition, if there is a single one, as onConditionClicked.
+//  and open the copied condition, if there is a single one, with pushScreenConditionConfig.
 private fun onCopyConditionClicked() {
     Log.w(TAG, "Screen condition copy is not available yet")
-}
-
-// TODO: ColorConditionDialog, ImageConditionDialog, NumberConditionDialog and TextConditionDialog not migrated to the
-//  Compose overlays yet. Start the condition edition with EditionRepository.startConditionEdition, then push the
-//  dialog for the condition type, hiding this menu. On confirm, upsertEditedCondition, on delete,
-//  deleteEditedCondition, on dismiss stopConditionEdition.
-private fun onConditionClicked(index: Int) {
-    Log.w(TAG, "Screen condition configuration is not available yet, index $index")
 }
 
 // TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move

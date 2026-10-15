@@ -25,17 +25,15 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getDisplayNameResId
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
 
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
@@ -43,18 +41,18 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 class TextConditionViewModel @Inject constructor(
+    private val editScreenCondition: EditScreenConditionUseCase,
     @ApplicationContext context: Context,
-    private val editionRepository: EditionRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel() {
 
     /** The condition being configured by the user. */
-    private val configuredCondition = editionRepository.editionState.editedScreenConditionState
+    private val configuredCondition = editScreenCondition.editedConditionState
         .mapNotNull { it.value }
         .filterIsInstance<ScreenCondition.Text>()
 
     private val editedConditionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedScreenConditionState
+        editScreenCondition.editedConditionState
             .map { it.hasChanged }
             .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -63,17 +61,14 @@ class TextConditionViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    @OptIn(FlowPreview::class)
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
 
     fun isConditionRelatedToClick(): Boolean =
-        editionRepository.editionState.isEditedConditionReferencedByAction()
+        editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
         updateEditedCondition { it.copy(name = name) }
@@ -119,12 +114,8 @@ class TextConditionViewModel @Inject constructor(
         monitoredViewsManager.detach(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT)
     }
 
-    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Text) -> ScreenCondition.Text?) {
-        editionRepository.editionState.getEditedCondition<ScreenCondition.Text>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Text) -> ScreenCondition.Text) {
+        editScreenCondition.updateEditedCondition(closure)
     }
 
     private fun ScreenCondition.Text.toUiState(context: Context): TextConditionUiState =

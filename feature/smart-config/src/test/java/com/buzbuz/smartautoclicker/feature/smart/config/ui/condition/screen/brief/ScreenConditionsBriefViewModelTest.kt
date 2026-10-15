@@ -278,6 +278,25 @@ class ScreenConditionsBriefViewModelTest {
     }
 
     @Test
+    fun `condition is found by its index`() = runTest {
+        val conditions = listOf(colorCondition(id = 1), colorCondition(id = 2))
+        createViewModel(conditions)
+
+        assertSame(conditions[1], viewModel.getCondition(1))
+        assertNull(viewModel.getCondition(2))
+    }
+
+    @Test
+    fun `condition edition is started`() = runTest {
+        val condition = imageCondition(detectionType = EXACT)
+        createViewModel(emptyList())
+
+        viewModel.startConditionEdition(condition)
+
+        verify { mockEditionRepository.startConditionEdition(condition) }
+    }
+
+    @Test
     fun `condition without references is deleted`() = runTest {
         val conditions = listOf(colorCondition(id = 1), colorCondition(id = 2))
         createViewModel(conditions)

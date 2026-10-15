@@ -26,18 +26,16 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getBlueValue
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getGreenValue
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getRedValue
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.toRgbaHexString
 
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
@@ -45,17 +43,17 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 class ColorConditionViewModel  @Inject constructor(
-    private val editionRepository: EditionRepository,
+    private val editScreenCondition: EditScreenConditionUseCase,
     private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel()  {
 
     /** The condition being configured by the user. */
-    private val configuredCondition = editionRepository.editionState.editedScreenConditionState
+    private val configuredCondition = editScreenCondition.editedConditionState
         .mapNotNull { it.value }
         .filterIsInstance<ScreenCondition.Color>()
 
     private val editedConditionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedScreenConditionState
+        editScreenCondition.editedConditionState
             .map { it.hasChanged }
             .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -64,17 +62,14 @@ class ColorConditionViewModel  @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    @OptIn(FlowPreview::class)
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
 
     fun isConditionRelatedToClick(): Boolean =
-        editionRepository.editionState.isEditedConditionReferencedByAction()
+        editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
         updateEditedCondition { it.copy(name = name) }
@@ -112,12 +107,8 @@ class ColorConditionViewModel  @Inject constructor(
         monitoredViewsManager.detach(MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE)
     }
 
-    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Color) -> ScreenCondition.Color?) {
-        editionRepository.editionState.getEditedCondition<ScreenCondition.Color>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Color) -> ScreenCondition.Color) {
+        editScreenCondition.updateEditedCondition(closure)
     }
 
     private fun ScreenCondition.Color.toUiState(): ColorConditionUiState =

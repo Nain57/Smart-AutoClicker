@@ -16,276 +16,320 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Color
-import android.text.InputFilter
+import android.graphics.Rect
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SegmentedButtonsField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SliderField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
+import com.buzbuz.smartautoclicker.core.domain.model.DetectionType
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
-import com.buzbuz.smartautoclicker.core.ui.bindings.buttons.MultiStateButtonConfig
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setButtonConfig
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setEnabled
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnValueChangedFromUserListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setSliderRange
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setSliderValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setValueLabelState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigConditionImageBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteConditionsWithAssociatedActionsDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionThumbnail
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited image condition. The condition edition must be started before pushing it, and this
+ * dialog ends it: the condition is either saved, deleted or discarded once closed.
+ */
+internal data object ImageConditionDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun ImageConditionScreen(
+    backStack: OverlayBackStack,
+    viewModel: ImageConditionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class ImageConditionDialog(
-    private val listener: OnConditionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === ImageConditionDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardCondition)
+        }
+        else close(viewModel::discardCondition)
+    }
+    val onDelete: () -> Unit = {
+        if (viewModel.isConditionRelatedToClick()) backStack.pushDeleteConditionWithAssociatedActionsAlert {
+            close(viewModel::deleteCondition)
+        }
+        else close(viewModel::deleteCondition)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.IMAGE_CONDITION.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: ImageConditionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { imageConditionViewModel() },
-    )
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingCondition.collect { isEditingCondition ->
+            if (isEditingCondition) return@collect
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigConditionImageBinding
+            Log.e(TAG, "Closing ImageConditionDialog because there is no condition edited")
+            backStack.popUpTo(inclusive = true) { it === ImageConditionDestination }
+        }
+    }
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigConditionImageBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_condition_config)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        listener.onConfirmClicked()
-                        super.back()
-                    }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteClicked() }
-                }
-            }
-
-            fieldEditName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
+    ImageConditionDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveCondition) },
+        onDeleteClicked = dropUnlessResumed(block = onDelete),
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onShouldBeDetectedClicked = viewModel::toggleShouldBeDetected,
+        onDetectionTypeSelected = viewModel::setDetectionType,
+        onDetectionAreaClicked = dropUnlessResumed {
+            backStack.push(
+                ConditionAreaSelectorDestination(
+                    helpTip = Tip.IMAGE_DETECTION_AREA,
+                    onAreaSelected = viewModel::setDetectionArea,
                 )
-            }
-            hideSoftInputOnFocusLoss(fieldEditName.textField)
-
-            fieldShouldAppear.apply {
-                setTitle(context.getString(R.string.field_condition_visibility_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_condition_visibility_desc_absent),
-                        context.getString(R.string.field_condition_visibility_desc_present),
-                    )
-                )
-                setOnClickListener { viewModel.toggleShouldBeDetected() }
-            }
-
-            fieldDetectionType.apply {
-                setTitle(context.getString(R.string.field_detection_type_title))
-                setButtonConfig(
-                    MultiStateButtonConfig(
-                        icons = listOf(
-                            R.drawable.ic_detect_exact,
-                            R.drawable.ic_detect_whole_screen,
-                            R.drawable.ic_detect_in_area,
-                        ),
-                        selectionRequired = true,
-                    )
-                )
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_detection_type_desc_exact),
-                        context.getString(R.string.field_detection_type_desc_screen),
-                        context.getString(R.string.field_select_detection_area_title),
-                    )
-                )
-                setOnCheckedListener { index -> viewModel.setDetectionType(index.fromIndexToDetectionType())}
-            }
-
-            fieldSelectArea.apply {
-                setTitle(context.getString(R.string.field_select_detection_area_title))
-                setOnClickListener { debounceUserInteraction { showDetectionAreaSelector() } }
-            }
-
-            fieldSliderThreshold.apply {
-                setTitle(context.getString(R.string.generic_condition_threshold_title))
-                setValueLabelState(isEnabled = true, prefix = "%")
-                setSliderRange(0f, MAX_THRESHOLD)
-                setOnValueChangedFromUserListener { value -> viewModel.setThreshold(value.roundToInt()) }
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingCondition.collect(::onConditionEditingStateChanged) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.name.collect(::updateConditionName) }
-                launch { viewModel.nameError.collect(viewBinding.fieldEditName::setError) }
-                launch { viewModel.conditionBitmap.collect(::updateConditionBitmap) }
-                launch { viewModel.shouldBeDetected.collect(::updateShouldBeDetected) }
-                launch { viewModel.detectionType.collect(::updateDetectionType) }
-                launch { viewModel.threshold.collect(::updateThreshold) }
-                launch { viewModel.conditionCanBeSaved.collect(::updateSaveButton) }
-            }
-        }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorSaveButtonView(viewBinding.layoutTopBar.buttonSave)
-        viewModel.monitorDetectionTypeItemInAreaView(viewBinding.fieldDetectionType.multiStateButton.buttonRight)
-        viewModel.monitorDetectionAreaSelector(viewBinding.fieldSelectArea.root)
-        viewModel.monitorVisibilityView(viewBinding.fieldShouldAppear.root)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopViewMonitoring()
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun onDeleteClicked() {
-        if (viewModel.isConditionRelatedToClick()) {
-            context.showDeleteConditionsWithAssociatedActionsDialog { confirmDelete() }
-            return
-        }
-
-        confirmDelete()
-    }
-
-    private fun updateConditionName(newName: String?) {
-        viewBinding.fieldEditName.setText(newName)
-    }
-
-    private fun updateConditionBitmap(newBitmap: Bitmap?) {
-        if (newBitmap != null) {
-            viewBinding.imageCondition.setImageBitmap(newBitmap)
-        } else {
-            viewBinding.imageCondition.setImageDrawable(
-                ContextCompat.getDrawable(context, R.drawable.ic_cancel)?.apply {
-                    setTint(Color.RED)
-                }
             )
-        }
-    }
-
-    private fun updateShouldBeDetected(newValue: Boolean) {
-        viewBinding.fieldShouldAppear.apply {
-            setChecked(newValue)
-            setDescription(if (newValue) 1 else 0)
-        }
-    }
-
-    private fun updateDetectionType(detectionTypeState: DetectionTypeState) {
-        val index = when (detectionTypeState.type) {
-            EXACT -> 0
-            WHOLE_SCREEN -> 1
-            IN_AREA -> 2
-            else -> return
-        }
-
-        viewBinding.fieldDetectionType.apply {
-            setChecked(index)
-            setDescription(index)
-        }
-
-        viewBinding.fieldSelectArea.apply {
-            setEnabled(detectionTypeState.type == IN_AREA)
-            setDescription(detectionTypeState.areaText)
-        }
-    }
-
-    private fun updateThreshold(newThreshold: Int) {
-        viewBinding.fieldSliderThreshold.setSliderValue(newThreshold.toFloat())
-    }
-
-    private fun updateSaveButton(isValidCondition: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
-    }
-
-    // TODO: ConditionAreaSelectorMenu is migrated to the Compose overlays, it can't be displayed over this dialog
-    //  until this one is migrated too. Push it with Tip.IMAGE_DETECTION_AREA as help, selecting with setDetectionArea.
-    private fun showDetectionAreaSelector() {
-        Log.w(TAG, "Detection area selection is not available yet")
-    }
-
-    private fun confirmDelete() {
-        listener.onDeleteClicked()
-        super.back()
-    }
-
-    private fun onConditionEditingStateChanged(isEditingCondition: Boolean) {
-        if (!isEditingCondition) {
-            Log.e(TAG, "Closing ConditionDialog because there is no condition edited")
-            finish()
-        }
-    }
-
-    private fun Int?.fromIndexToDetectionType() : Int =
-        when (this) {
-            0 -> EXACT
-            1 -> WHOLE_SCREEN
-            else -> IN_AREA
-        }
+        },
+        onThresholdChanged = viewModel::setThreshold,
+    )
 }
 
-private const val TAG = "ConditionDialog"
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun ImageConditionDialog(
+    uiState: ImageConditionUiState?,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onShouldBeDetectedClicked: () -> Unit,
+    onDetectionTypeSelected: (type: Int) -> Unit,
+    onDetectionAreaClicked: () -> Unit,
+    onThresholdChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_condition_config),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE),
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@DialogScaffold
+        }
+
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
+
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                ScreenConditionThumbnail(
+                    visualization = uiState.image,
+                    bitmapProvider = bitmapProvider,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ConditionImageHeight)
+                        .padding(bottom = KlickrTheme.spacing.l),
+                )
+
+                HorizontalFieldDivider()
+
+                SwitchField(
+                    title = stringResource(R.string.field_condition_visibility_title),
+                    checked = uiState.shouldBeDetected,
+                    onCheckedChange = { onShouldBeDetectedClicked() },
+                    modifier = Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_FIELD_VISIBILITY),
+                    description = FieldDescription.Stable(
+                        texts = listOf(
+                            stringResource(R.string.field_condition_visibility_desc_absent),
+                            stringResource(R.string.field_condition_visibility_desc_present),
+                        ),
+                        selectedIndex = if (uiState.shouldBeDetected) 1 else 0,
+                    ),
+                )
+            }
+
+            DetectionTypeCard(
+                detectionType = uiState.detectionType,
+                detectionArea = uiState.detectionArea,
+                onDetectionTypeSelected = onDetectionTypeSelected,
+                onDetectionAreaClicked = onDetectionAreaClicked,
+            )
+
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                val thresholdLabel = stringResource(R.string.item_image_condition_desc_threshold, uiState.threshold)
+                SliderField(
+                    title = stringResource(R.string.generic_condition_threshold_title),
+                    value = uiState.threshold.toFloat(),
+                    onValueChange = { onThresholdChanged(it.toInt()) },
+                    valueRange = 0f..MAX_THRESHOLD,
+                    valueLabel = { thresholdLabel },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetectionTypeCard(
+    @DetectionType detectionType: Int,
+    detectionArea: Rect,
+    onDetectionTypeSelected: (type: Int) -> Unit,
+    onDetectionAreaClicked: () -> Unit,
+) {
+    val selectedIndex = detectionTypes.indexOf(detectionType).takeIf { it != -1 }
+
+    ContentCard(modifier = Modifier.fillMaxWidth()) {
+        SegmentedButtonsField(
+            title = stringResource(R.string.field_detection_type_title),
+            items = listOf(
+                SegmentedButtonItem(icon = R.drawable.ic_detect_exact),
+                SegmentedButtonItem(icon = R.drawable.ic_detect_whole_screen),
+                SegmentedButtonItem(icon = R.drawable.ic_detect_in_area),
+            ),
+            selectedIndex = selectedIndex,
+            onSelectionChange = { index -> index?.let { onDetectionTypeSelected(detectionTypes[it]) } },
+            description = FieldDescription.Stable(
+                texts = listOf(
+                    stringResource(R.string.field_detection_type_desc_exact),
+                    stringResource(R.string.field_detection_type_desc_screen),
+                    stringResource(R.string.field_detection_type_desc_area),
+                ),
+                selectedIndex = selectedIndex ?: 0,
+            ),
+            itemModifier = { index ->
+                if (detectionTypes[index] == IN_AREA) {
+                    Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_FIELD_TYPE_ITEM_IN_AREA)
+                } else Modifier
+            },
+        )
+
+        HorizontalFieldDivider()
+
+        SelectorField(
+            title = stringResource(R.string.field_select_detection_area_title),
+            onClick = onDetectionAreaClicked,
+            modifier = Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_FIELD_AREA_SELECTOR),
+            description = FieldDescription.Single(
+                stringResource(
+                    R.string.field_select_detection_area_desc,
+                    detectionArea.left,
+                    detectionArea.top,
+                    detectionArea.right,
+                    detectionArea.bottom,
+                )
+            ),
+            enabled = detectionType == IN_AREA,
+        )
+    }
+}
+
+/** The detection types, in the order of their buttons. */
+private val detectionTypes = listOf(EXACT, WHOLE_SCREEN, IN_AREA)
+
+private val ConditionImageHeight = 160.dp
+
+private const val TAG = "ImageConditionDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ImageConditionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ImageConditionDialog(
+            uiState = ImageConditionUiState(
+                canBeSaved = true,
+                name = "Reward button",
+                nameError = false,
+                image = ScreenConditionVisualization.Image(previewImageCondition()),
+                shouldBeDetected = true,
+                detectionType = IN_AREA,
+                detectionArea = Rect(0, 100, 500, 800),
+                threshold = 4,
+            ),
+            bitmapProvider = { null },
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onShouldBeDetectedClicked = {},
+            onDetectionTypeSelected = {},
+            onDetectionAreaClicked = {},
+            onThresholdChanged = {},
+        )
+    }
+}

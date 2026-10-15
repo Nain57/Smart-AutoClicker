@@ -96,6 +96,15 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         focusedIndex.value = index
     }
 
+    /** @return the condition at [index], null if it doesn't exist. */
+    fun getCondition(index: Int): ScreenCondition? =
+        editionRepository.editionState.getEditedEventConditions<ScreenCondition>()?.getOrNull(index)
+
+    /** Start the edition of [condition], one of the edited event or a newly created one, to configure it. */
+    fun startConditionEdition(condition: ScreenCondition) {
+        editionRepository.startConditionEdition(condition)
+    }
+
     /** Move the condition at [from] to [to], keeping it focused. */
     fun moveCondition(from: Int, to: Int) {
         if (from == to) return

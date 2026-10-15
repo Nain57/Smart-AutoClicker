@@ -27,6 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toNumberFormatType
@@ -39,12 +41,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counte
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toCounterOperatorDropdownItem
 
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
@@ -52,18 +51,19 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 class NumberConditionViewModel @Inject constructor(
+    private val editScreenCondition: EditScreenConditionUseCase,
     @ApplicationContext context: Context,
     private val editionRepository: EditionRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel() {
 
     /** The condition being configured by the user. */
-    private val configuredCondition = editionRepository.editionState.editedScreenConditionState
+    private val configuredCondition = editScreenCondition.editedConditionState
         .mapNotNull { it.value }
         .filterIsInstance<ScreenCondition.Number>()
 
     private val editedConditionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedScreenConditionState
+        editScreenCondition.editedConditionState
             .map { it.hasChanged }
             .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -72,17 +72,14 @@ class NumberConditionViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    @OptIn(FlowPreview::class)
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
 
     fun isConditionRelatedToClick(): Boolean =
-        editionRepository.editionState.isEditedConditionReferencedByAction()
+        editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
         updateEditedCondition { it.copy(name = name) }
@@ -169,12 +166,8 @@ class NumberConditionViewModel @Inject constructor(
         monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR)
     }
 
-    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Number) -> ScreenCondition.Number?) {
-        editionRepository.editionState.getEditedCondition<ScreenCondition.Number>()?.let { condition ->
-            closure(condition)?.let { newValue ->
-                editionRepository.updateEditedCondition(newValue)
-            }
-        }
+    private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Number) -> ScreenCondition.Number) {
+        editScreenCondition.updateEditedCondition(closure)
     }
 
     private fun ScreenCondition.Number.toUiState(context: Context): NumberConditionUiState =
