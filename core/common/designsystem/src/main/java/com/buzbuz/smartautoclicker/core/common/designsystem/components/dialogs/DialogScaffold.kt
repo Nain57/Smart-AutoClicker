@@ -56,6 +56,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
  *
  * @param minHeight the minimum height of the whole dialog, the content is enlarged to reach it: it receives it as its
  * minimum height constraint, allowing it to center itself, as an EmptyListContent does.
+ * @param dismissButtonModifier the modifier of the top bar dismiss button, to monitor it for the tutorials.
  */
 @Composable
 fun DialogScaffold(
@@ -63,6 +64,7 @@ fun DialogScaffold(
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
     minHeight: Dp = 0.dp,
+    dismissButtonModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
@@ -70,7 +72,14 @@ fun DialogScaffold(
 ) {
     Layout(
         contents = listOf(
-            { DialogTopBar(title = title, onDismissClick = onDismissClick, actions = actions) },
+            {
+                DialogTopBar(
+                    title = title,
+                    onDismissClick = onDismissClick,
+                    dismissButtonModifier = dismissButtonModifier,
+                    actions = actions,
+                )
+            },
             { Box(propagateMinConstraints = true) { content() } },
             { Box(modifier = Modifier.padding(KlickrTheme.spacing.l)) { floatingActionButton() } },
             bottomBar,

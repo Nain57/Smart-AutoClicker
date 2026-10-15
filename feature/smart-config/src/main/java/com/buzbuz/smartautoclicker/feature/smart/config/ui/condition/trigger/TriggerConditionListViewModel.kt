@@ -17,79 +17,67 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger
 
 import android.content.Context
-import android.view.View
-import androidx.lifecycle.ViewModel
 
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsTriggerConditionCopyAvailableUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiTriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeChoice
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionType
 
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-
+/** ViewModel for the [TriggerConditionListScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class TriggerConditionListViewModel @Inject constructor(
-    @ApplicationContext context: Context,
     isTriggerConditionCopyAvailableUseCase: IsTriggerConditionCopyAvailableUseCase,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
 ) : ViewModel() {
 
-    val configuredTriggerConditions: Flow<List<UiTriggerCondition>> =
-        editionRepository.editionState.editedEventTriggerConditionsState
-            .mapNotNull { triggerConditionsState ->
-                triggerConditionsState.value?.map { triggerCondition ->
-                    triggerCondition.toUiTriggerCondition(context, inError = !triggerCondition.isComplete())
-                }
-            }
+    /** Null while loading. */
+    val uiState: StateFlow<TriggerConditionListUiState?> = combine(
+        editionRepository.editionState.editedEventTriggerConditionsState.mapNotNull { it.value },
+        isTriggerConditionCopyAvailableUseCase(),
+    ) { conditions, isCopyAvailable ->
+        TriggerConditionListUiState(
+            conditions = conditions.map { condition -> getTriggerConditionUiItem(condition) },
+            isCopyVisible = isCopyAvailable,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Tells if there is at least one condition to copy. */
-    val canCopyCondition: Flow<Boolean> = isTriggerConditionCopyAvailableUseCase()
+    /** @return the condition of the edited event with this [id], null if it doesn't exist. */
+    fun getCondition(id: Identifier): TriggerCondition? =
+        editionRepository.editionState.getEditedEventConditions<TriggerCondition>()?.find { it.id == id }
 
     /**
      * Create a new condition with the default values from configuration.
      *
-     * @param context the Android Context.
+     * @param context the Android Context, for the default condition name.
      * @param type the type of condition to create.
      */
-    fun createNewTriggerCondition(context: Context, type: TriggerConditionTypeChoice): TriggerCondition =
+    fun createNewTriggerCondition(context: Context, type: TriggerConditionType): TriggerCondition =
         when (type) {
-            TriggerConditionTypeChoice.OnBroadcastReceived ->
+            TriggerConditionType.ON_BROADCAST_RECEIVED ->
                 editionRepository.editedItemsBuilder.createNewOnBroadcastReceived(context)
-            TriggerConditionTypeChoice.OnCounterReached ->
+            TriggerConditionType.ON_COUNTER_REACHED ->
                 editionRepository.editedItemsBuilder.createNewOnCounterReached(context)
-            TriggerConditionTypeChoice.OnTimerReached ->
+            TriggerConditionType.ON_TIMER_REACHED ->
                 editionRepository.editedItemsBuilder.createNewOnTimerReached(context)
         }
 
-    fun startConditionEdition(condition: Condition) = editionRepository.startConditionEdition(condition)
-
-    /** Insert/update a new condition to the event. */
-    fun upsertEditedCondition() =
-        editionRepository.upsertEditedCondition()
-
-    /** Remove a condition from the event. */
-    fun removeEditedCondition() =
-        editionRepository.deleteEditedCondition()
-
-    /** Drop all changes made to the currently edited event. */
-    fun dismissEditedCondition() = editionRepository.stopConditionEdition()
-
-    fun monitorViews(createConditionButton: View, closeButton: View) {
-        monitoredViewsManager.attach(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CREATE, createConditionButton)
-        monitoredViewsManager.attach(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CLOSE, closeButton)
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CREATE)
-        monitoredViewsManager.detach(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CLOSE)
+    /** Start the edition of [condition], one of the edited event or a newly created one, to configure it. */
+    fun startConditionEdition(condition: TriggerCondition) {
+        editionRepository.startConditionEdition(condition)
     }
 }

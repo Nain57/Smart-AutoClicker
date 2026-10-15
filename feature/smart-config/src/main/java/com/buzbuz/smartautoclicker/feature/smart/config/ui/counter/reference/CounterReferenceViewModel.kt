@@ -32,8 +32,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.m
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -49,6 +49,7 @@ class CounterReferenceViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     destination: OverlayDestination,
     getReferencedCountersUseCase: GetReferencedCountersUseCase,
+    private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
 ) : ViewModel() {
 
     private val args = destination as CounterReferenceDestination
@@ -58,7 +59,8 @@ class CounterReferenceViewModel @Inject constructor(
         .map { counters ->
             val counter = counters.find { it.counter.counterName == args.counterName }
             CounterReferenceUiState(
-                references = counter?.getReferences(args.type).orEmpty().map { it.toUiItem(context) },
+                references = counter?.getReferences(args.type).orEmpty()
+                    .map { it.toUiItem(context, getTriggerConditionUiItem) },
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -70,7 +72,10 @@ private fun ReferencedCounter.getReferences(type: CounterReferencesType): Set<Co
         CounterReferencesType.WRITE -> writeReferences
     }
 
-private fun CounterReference.toUiItem(context: Context): CounterReferenceUiItem {
+private fun CounterReference.toUiItem(
+    context: Context,
+    getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
+): CounterReferenceUiItem {
     val eventName = event.name
     val eventIcon = when (event) {
         is ScreenEvent -> R.drawable.ic_screen_event
@@ -99,13 +104,13 @@ private fun CounterReference.toUiItem(context: Context): CounterReferenceUiItem 
             }
 
             is TriggerCondition -> {
-                val uiCond = cond.toUiTriggerCondition(context, inError = !cond.isComplete())
+                val item = getTriggerConditionUiItem(cond)
                 CounterReferenceUiItem(
-                    elementIconRes = uiCond.iconRes,
-                    elementName = uiCond.name,
+                    elementIconRes = item.icon,
+                    elementName = item.name,
                     eventIconRes = eventIcon,
                     eventName = eventName,
-                    referenceDesc = uiCond.description,
+                    referenceDesc = item.description,
                 )
             }
         }

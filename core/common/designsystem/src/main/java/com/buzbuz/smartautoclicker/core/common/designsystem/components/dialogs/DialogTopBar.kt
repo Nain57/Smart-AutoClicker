@@ -43,12 +43,15 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 /**
  * Top bar of the dialogs: `[dismiss] title [actions]`.
  * The [actions] are usually M3 icon buttons, filled for the main action and filled tonal for the secondary ones.
+ *
+ * @param dismissButtonModifier the modifier of the dismiss button, to monitor it for the tutorials.
  */
 @Composable
 fun DialogTopBar(
     title: String,
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissButtonModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Surface(
@@ -67,6 +70,7 @@ fun DialogTopBar(
                 icon = R.drawable.ds_ic_clear,
                 contentDescription = stringResource(R.string.ds_content_desc_close_dialog),
                 onClick = onDismissClick,
+                modifier = dismissButtonModifier,
             )
 
             Text(

@@ -33,6 +33,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.m
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
 
 import io.mockk.every
@@ -181,6 +182,7 @@ class CounterReferenceViewModelTest {
             context = context,
             destination = CounterReferenceDestination(counterName, type),
             getReferencedCountersUseCase = mockGetReferencedCounters,
+            getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
         )
     }
 

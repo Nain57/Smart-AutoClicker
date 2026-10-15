@@ -16,170 +16,193 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
-
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDialog
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.setEmptyText
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogTriggerConditionsBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiTriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.broadcast.BroadcastReceivedConditionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter.CounterReachedConditionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.allTriggerConditionChoices
+/** The trigger conditions of the edited event. The event edition must be started before pushing it. */
+internal data object TriggerConditionListDestination : DialogDestination
 
+@Composable
+internal fun TriggerConditionListScreen(
+    backStack: OverlayBackStack,
+    viewModel: TriggerConditionListViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-class TriggerConditionListDialog : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === TriggerConditionListDestination } }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.TRIGGER_CONDITION_LIST.name
+    BackHandler(onBack = close)
 
-    private val viewModel: TriggerConditionListViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { triggerConditionsViewModel() },
+    TriggerConditionListDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onCreateClicked = dropUnlessResumed {
+            backStack.pushTriggerConditionTypeSelection(
+                createCondition = { type -> viewModel.createNewTriggerCondition(context, type) },
+                startConditionEdition = viewModel::startConditionEdition,
+            )
+        },
+        onCopyClicked = dropUnlessResumed { onCopyTriggerConditionClicked(viewModel::startConditionEdition) },
+        onConditionClicked = { id ->
+            viewModel.getCondition(id)?.let { condition ->
+                onTriggerConditionClicked(condition, viewModel::startConditionEdition)
+            }
+        },
     )
+}
 
-    private lateinit var viewBinding: DialogTriggerConditionsBinding
+/**
+ * @param createCondition creates a condition of the selected type with the default values.
+ * @param startConditionEdition starts the edition of the created condition, before its configuration.
+ */
+private fun OverlayBackStack.pushTriggerConditionTypeSelection(
+    createCondition: (TriggerConditionType) -> TriggerCondition,
+    startConditionEdition: (TriggerCondition) -> Unit,
+) {
+    push(
+        TriggerConditionTypeSelectionDestination { type ->
+            onTriggerConditionClicked(createCondition(type), startConditionEdition)
+        }
+    )
+}
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogTriggerConditionsBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                dialogTitle.setText(R.string.dialog_title_trigger_event)
+// TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = true,
+//  and open the copied condition, if there is a single one, as in onTriggerConditionClicked.
+private fun onCopyTriggerConditionClicked(startConditionEdition: (TriggerCondition) -> Unit) {
+    Log.w(TAG, "Trigger condition copy is not available yet $startConditionEdition")
+}
 
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setIconResource(R.drawable.ic_back)
+// TODO: BroadcastReceivedConditionDialog, CounterReachedConditionDialog and TimerReachedConditionDialog not migrated
+//  to the Compose overlays yet. Start the edition of the condition with startConditionEdition, and push the dialog
+//  matching its type, hiding this one. The dialog ends the edition: the condition is either saved, deleted or
+//  discarded once closed.
+private fun onTriggerConditionClicked(condition: TriggerCondition, startConditionEdition: (TriggerCondition) -> Unit) {
+    Log.w(TAG, "Trigger condition configuration is not available yet for ${condition.id} $startConditionEdition")
+}
 
-                buttonDismiss.setDebouncedOnClickListener { back() }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun TriggerConditionListDialog(
+    uiState: TriggerConditionListUiState?,
+    onDismissClicked: () -> Unit,
+    onCreateClicked: () -> Unit,
+    onCopyClicked: () -> Unit,
+    onConditionClicked: (id: Identifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_trigger_event),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
+        dismissButtonModifier = Modifier
+            .tutorialMonitored(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CLOSE),
+        floatingActionButton = {
+            FabColumn(
+                secondary =
+                    if (uiState?.isCopyVisible == true) {
+                        {
+                            SecondaryFab(
+                                icon = R.drawable.ic_copy,
+                                contentDescription = stringResource(R.string.content_desc_copy_button),
+                                onClick = onCopyClicked,
+                            )
+                        }
+                    } else null,
+            ) {
+                PrimaryFab(
+                    icon = R.drawable.ic_add,
+                    contentDescription = stringResource(R.string.content_desc_add_button),
+                    onClick = onCreateClicked,
+                    modifier = Modifier
+                        .tutorialMonitored(MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CREATE),
+                )
+            }
+        },
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            buttonNew.setDebouncedOnClickListener { showTriggerConditionTypeSelectionDialog() }
-            buttonCopy.setDebouncedOnClickListener { showCopyDialog() }
+            uiState.conditions.isEmpty() -> EmptyListContent(
+                title = stringResource(R.string.message_empty_trigger_condition_list_title),
+                description = stringResource(R.string.message_empty_trigger_condition_list_desc),
+            )
 
-            layoutLoadableList.apply {
-                setEmptyText(
-                    id = R.string.message_empty_trigger_condition_list_title,
-                    secondaryId = R.string.message_empty_trigger_condition_list_desc,
-                )
-
-                list.apply {
-                    adapter = TriggerConditionAdapter(::showTriggerConditionDialog)
-                    layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab)) {
+                itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
+                    Column(modifier = Modifier.animateItem()) {
+                        if (index > 0) HorizontalDivider()
+                        TriggerConditionListItem(
+                            item = item,
+                            onClick = dropUnlessResumed { onConditionClicked(item.id) },
+                        )
+                    }
                 }
             }
         }
-
-        return viewBinding.root
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.canCopyCondition.collect(::updateCopyButton) }
-                launch { viewModel.configuredTriggerConditions.collect(::updateConditionList) }
-            }
-        }
-    }
+private const val TAG = "TriggerConditionListDialog"
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.monitorViews(
-            createConditionButton = viewBinding.buttonNew,
-            closeButton = viewBinding.layoutTopBar.buttonDismiss,
-        )
-    }
-
-    override fun onPause() {
-        super.onPause()
-        viewModel.stopViewMonitoring()
-    }
-
-    private fun updateCopyButton(visible: Boolean) {
-        viewBinding.buttonCopy.visibility = if (visible) View.VISIBLE else View.GONE
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun updateConditionList(newItems: List<UiTriggerCondition>?) {
-        viewBinding.layoutLoadableList.apply {
-            updateState(newItems)
-            (list.adapter as ListAdapter<UiTriggerCondition, RecyclerView.ViewHolder>).submitList(newItems)
-        }
-    }
-
-    private fun showTriggerConditionTypeSelectionDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = TriggerConditionTypeSelectionDialog(
-                choices = allTriggerConditionChoices(),
-                onChoiceSelectedListener = { choice ->
-                    showTriggerConditionDialog(viewModel.createNewTriggerCondition(context, choice))
-                },
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TriggerConditionListDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        TriggerConditionListDialog(
+            uiState = TriggerConditionListUiState(
+                conditions = listOf(
+                    previewTriggerConditionItem(id = 1, name = "Every 10 seconds", isInError = false),
+                    previewTriggerConditionItem(id = 2, name = "Broadcast", isInError = true),
+                ),
+                isCopyVisible = true,
             ),
-            hideCurrent = false,
-        )
-    }
-
-    private fun showCopyDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ConditionCopyDialog(
-                onConditionsCopied = { conditionsSelected ->
-                    if (conditionsSelected.size != 1) return@ConditionCopyDialog
-                    (conditionsSelected[0] as? TriggerCondition)?.let { condition ->
-                        showTriggerConditionDialog(condition)
-                    }
-                },
-                requestTriggerConditions = true,
-            ),
-        )
-    }
-
-    private fun showTriggerConditionDialog(condition: TriggerCondition) {
-        viewModel.startConditionEdition(condition)
-
-        val conditionConfigDialogListener: OnConditionConfigCompleteListener by lazy {
-            object : OnConditionConfigCompleteListener {
-                override fun onConfirmClicked() { viewModel.upsertEditedCondition() }
-                override fun onDeleteClicked() { viewModel.removeEditedCondition() }
-                override fun onDismissClicked() { viewModel.dismissEditedCondition() }
-            }
-        }
-
-        val configOverlay = when (condition) {
-            is TriggerCondition.OnBroadcastReceived ->
-                BroadcastReceivedConditionDialog(conditionConfigDialogListener)
-            is TriggerCondition.OnCounterCountReached ->
-                CounterReachedConditionDialog(conditionConfigDialogListener)
-            is TriggerCondition.OnTimerReached ->
-                TimerReachedConditionDialog(conditionConfigDialogListener)
-        }
-
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = configOverlay,
-            hideCurrent = true,
+            onDismissClicked = {},
+            onCreateClicked = {},
+            onCopyClicked = {},
+            onConditionClicked = {},
         )
     }
 }

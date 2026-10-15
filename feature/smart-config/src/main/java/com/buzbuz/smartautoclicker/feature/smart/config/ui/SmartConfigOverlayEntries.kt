@@ -45,6 +45,10 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.sele
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
@@ -152,6 +156,16 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<TextConditionDestination> {
             SmartConfigEntry {
                 TextConditionScreen(backStack = backStack)
+            }
+        }
+        entry<TriggerConditionListDestination> {
+            SmartConfigEntry {
+                TriggerConditionListScreen(backStack = backStack)
+            }
+        }
+        entry<TriggerConditionTypeSelectionDestination> { destination ->
+            SmartConfigEntry {
+                TriggerConditionTypeSelectionScreen(backStack = backStack, destination = destination)
             }
         }
     }

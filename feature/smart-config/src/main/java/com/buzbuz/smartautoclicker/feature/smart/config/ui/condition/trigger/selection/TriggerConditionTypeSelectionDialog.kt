@@ -16,40 +16,84 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection
 
-import android.view.View
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.dropUnlessResumed
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.MultiChoiceDialog
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ChoiceDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 
-class TriggerConditionTypeSelectionDialog(
-    choices: List<TriggerConditionTypeChoice>,
-    onChoiceSelectedListener: (TriggerConditionTypeChoice) -> Unit,
-    onCancelledListener: (() -> Unit)? = null,
-) : MultiChoiceDialog<TriggerConditionTypeChoice>(
-    theme = R.style.AppTheme,
-    dialogTitleText = R.string.dialog_title_trigger_condition_type,
-    choices = choices,
-    onChoiceSelected = onChoiceSelectedListener,
-    onCanceled = onCancelledListener,
+/**
+ * Selects the type of a new trigger condition. Push it over the current dialog.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param onTypeSelected called with the selected type, once the dialog is closed: it can navigate to the next
+ * destination.
+ */
+internal class TriggerConditionTypeSelectionDestination(
+    val onTypeSelected: (TriggerConditionType) -> Unit,
+) : DialogDestination
+
+@Composable
+internal fun TriggerConditionTypeSelectionScreen(
+    backStack: OverlayBackStack,
+    destination: TriggerConditionTypeSelectionDestination,
 ) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.TRIGGER_CONDITION_TYPE_SELECTION.name
+    BackHandler(onBack = close)
 
-    private val viewModel: TriggerConditionTypeSelectionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { triggerConditionTypeSelectionViewModel() },
+    TriggerConditionTypeSelectionDialog(
+        onDismissClicked = dropUnlessResumed(block = close),
+        onTypeClicked = { type ->
+            close()
+            destination.onTypeSelected(type)
+        },
     )
+}
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopAllViewsMonitoring()
+@Composable
+internal fun TriggerConditionTypeSelectionDialog(
+    onDismissClicked: () -> Unit,
+    onTypeClicked: (TriggerConditionType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ChoiceDialog(
+        title = stringResource(R.string.dialog_title_trigger_condition_type),
+        choices = TriggerConditionType.entries,
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) { type ->
+        ChoiceListItem(
+            title = stringResource(type.title),
+            description = stringResource(type.description),
+            onClick = dropUnlessResumed { onTypeClicked(type) },
+            modifier = Modifier.tutorialMonitored(type.monitoredViewType),
+            icon = { Icon(painterResource(type.icon), contentDescription = null) },
+        )
     }
+}
 
-    override fun onChoiceViewBound(choice: TriggerConditionTypeChoice, view: View?) {
-        if (view != null) viewModel.monitorTriggerConditionTypeView(choice, view)
-        else viewModel.stopTriggerConditionTypeViewMonitoring(choice)
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun TriggerConditionTypeSelectionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        TriggerConditionTypeSelectionDialog(
+            onDismissClicked = {},
+            onTypeClicked = {},
+        )
     }
 }

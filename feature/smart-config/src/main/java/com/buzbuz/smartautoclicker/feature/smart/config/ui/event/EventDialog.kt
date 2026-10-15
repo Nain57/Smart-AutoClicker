@@ -68,6 +68,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCl
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDestination
 
 /**
  * The configuration of the edited event. The event edition must be started before pushing it, and this dialog ends
@@ -116,7 +117,7 @@ internal fun EventScreen(
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setEventName,
         onConditionsClicked = dropUnlessResumed {
-            if (uiState is EventDialogUiState.Trigger) onTriggerConditionsClicked()
+            if (uiState is EventDialogUiState.Trigger) backStack.push(TriggerConditionListDestination)
             else backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
         },
         onScreenConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
@@ -136,11 +137,6 @@ internal fun EventScreen(
 //  DebuggingNavigator.showTryEventOverlayMenu.
 private fun onTryEventClicked(tryInfo: Pair<Scenario, ScreenEvent>) {
     Log.w(TAG, "Event try is not available yet for ${tryInfo.second.id}")
-}
-
-// TODO: TriggerConditionListDialog not migrated to the Compose overlays yet.
-private fun onTriggerConditionsClicked() {
-    Log.w(TAG, "Trigger conditions configuration is not available yet")
 }
 
 // TODO: SmartActionsBriefMenu and SmartActionsLegacyDialog not migrated to the Compose overlays yet. Push the legacy
