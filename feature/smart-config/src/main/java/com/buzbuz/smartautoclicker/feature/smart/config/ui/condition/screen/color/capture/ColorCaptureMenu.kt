@@ -16,166 +16,175 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture
 
-import android.content.res.Configuration
-import android.graphics.PointF
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.graphics.Point
+import android.widget.Toast
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.core.ui.utils.updateColorIndicatorDrawableColor
-import com.buzbuz.smartautoclicker.core.ui.views.pixelselector.PixelSelectorView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.PixelSelectorScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayColorCaptureMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.IncludeCardZoomedViewBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 
-import kotlinx.coroutines.launch
-import kotlin.getValue
+/**
+ * Captures the screen, and lets the user select a pixel of the capture to pick its color.
+ *
+ * The overlay windows are not restored after a process death, holding [onColorSelected] in the destination is safe.
+ *
+ * @param onColorSelected called with the selected pixel, in screen pixels, and its color, once the menu is closed.
+ */
+internal class ColorCaptureDestination(
+    val onColorSelected: (position: Point, color: Int) -> Unit,
+) : MenuDestination
 
+@Composable
+internal fun ColorCaptureScreen(
+    backStack: OverlayBackStack,
+    destination: ColorCaptureDestination,
+    viewModel: ColorCaptureViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-class ColorCaptureMenu (
-    private val onColorSelected: (position: PointF, colorInt: Int) -> Unit,
-) : OverlayMenu(theme = R.style.ScenarioConfigTheme, recreateOverlayViewOnRotation = true) {
+    when (val state = uiState) {
+        is ColorCaptureUiState.ScreenSelection -> {
+            if (state.isCaptureFailed) LaunchedEffect(state) {
+                Toast.makeText(context, R.string.toast_capture_failed, Toast.LENGTH_LONG).show()
+                viewModel.onCaptureFailureShown()
+            }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COLOR_CAPTURE_MENU.name
+            ColorCaptureMenu(
+                isScreenSelection = true,
+                isSelectorVisible = false,
+                onConfirmClicked = dropUnlessResumed(block = viewModel::captureScreen),
+                onCancelClicked = dropUnlessResumed(block = close),
+                onToggleSelectorVisibilityClicked = {},
+            )
+        }
 
-    /** The view model for this menu. */
-    private val viewModel: ColorCaptureViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { colorCaptureViewModel() },
+        // The menu is not displayed, to be absent from the capture
+        ColorCaptureUiState.Capturing -> Unit
+
+        is ColorCaptureUiState.PixelSelection -> ColorCapturePixelSelection(
+            state = state,
+            onPixelSelected = viewModel::selectPixel,
+            onConfirmClicked = {
+                close()
+                destination.onColorSelected(Point(state.selectedPixel), state.selectedColor)
+            },
+            onCancelClicked = viewModel::cancelPixelSelection,
+        )
+    }
+}
+
+@Composable
+private fun ColorCapturePixelSelection(
+    state: ColorCaptureUiState.PixelSelection,
+    onPixelSelected: (x: Int, y: Int) -> Unit,
+    onConfirmClicked: () -> Unit,
+    onCancelClicked: () -> Unit,
+) {
+    val capture = remember(state.screenshot) { state.screenshot.asImageBitmap() }
+    var isSelectorVisible by remember(state.screenshot) { mutableStateOf(true) }
+
+    ColorCaptureMenu(
+        isScreenSelection = false,
+        isSelectorVisible = isSelectorVisible,
+        onConfirmClicked = dropUnlessResumed(block = onConfirmClicked),
+        onCancelClicked = dropUnlessResumed(block = onCancelClicked),
+        onToggleSelectorVisibilityClicked = { isSelectorVisible = !isSelectorVisible },
     )
 
-    /** The view binding for the overlay menu. */
-    private lateinit var viewBinding: OverlayColorCaptureMenuBinding
-    /** The view binding for the zoomed view. */
-    private lateinit var overlayView: OverlayColorCaptureZoomViewBinding
-    /** The view displaying the screenshot and the selector for the capture. */
-    private lateinit var selectorView: PixelSelectorView
+    PixelSelectorScreenOverlay(
+        capture = capture,
+        selectedPixel = IntOffset(state.selectedPixel.x, state.selectedPixel.y),
+        selectedColor = Color(state.selectedColor),
+        selectedColorText = state.selectedColorText,
+        onPixelSelected = { pixel -> onPixelSelected(pixel.x, pixel.y) },
+        visible = isSelectorVisible,
+    )
+}
 
-    /** Orientation of the device. */
-    private var orientation: Int = Configuration.ORIENTATION_PORTRAIT
-
-
-    override fun animateOverlayView(): Boolean = false
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        viewBinding = OverlayColorCaptureMenuBinding.inflate(layoutInflater)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateUiState)
+/** @param isScreenSelection true while the user is selecting the screen to capture, false once it is captured. */
+@Composable
+internal fun ColorCaptureMenu(
+    isScreenSelection: Boolean,
+    isSelectorVisible: Boolean,
+    onConfirmClicked: () -> Unit,
+    onCancelClicked: () -> Unit,
+    onToggleSelectorVisibilityClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = if (isScreenSelection) R.drawable.ic_capture else R.drawable.ic_color_validate,
+                contentDescription =
+                    if (isScreenSelection) stringResource(R.string.item_header_button_capture)
+                    else stringResource(R.string.content_desc_confirm),
+                onClick = onConfirmClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_cancel,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                onClick = onCancelClicked,
+            )
+            if (!isScreenSelection) {
+                OverlayMenuButton(
+                    icon = if (isSelectorVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                    contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                    onClick = onToggleSelectorVisibilityClicked,
+                )
             }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onCreateOverlayView(): View {
-        selectorView = PixelSelectorView(
-            context = context,
-            displayConfigManager = displayConfigManager,
-            onSelectedPositionChanged = viewModel::updateSelectedPosition,
-        )
-
-        orientation = displayConfigManager.displayConfig.orientation
-        overlayView = OverlayColorCaptureZoomViewBinding.inflate(LayoutInflater.from(context), orientation).apply {
-            root.addView(selectorView)
-
-            zoomCardPrimary.viewZoom.onPixelSelected = { x, y ->
-                viewModel.updateSelectedPosition(PointF(x, y))
-            }
-            zoomCardSecondary.viewZoom.onPixelSelected = { x, y ->
-                viewModel.updateSelectedPosition(PointF(x, y))
-            }
-        }
-
-        return overlayView.root
-    }
-
-    override fun onMenuItemClicked(viewId: Int) {
-        val captureStep = viewModel.uiState.value.captureStep
-
-        when (viewId) {
-            R.id.btn_confirm -> when (captureStep) {
-                ColorCaptureMenuStep.SCREENSHOT_SELECTION -> viewModel.captureScreen()
-                ColorCaptureMenuStep.PIXEL_SELECTION -> {
-                    viewModel.getPixelSelection()?.let { (position, color) ->
-                        back()
-                        onColorSelected(position, color)
-                    }
-                }
-                ColorCaptureMenuStep.CAPTURING -> return
-            }
-
-            R.id.btn_cancel -> when (captureStep) {
-                ColorCaptureMenuStep.SCREENSHOT_SELECTION -> back()
-                ColorCaptureMenuStep.PIXEL_SELECTION -> viewModel.cancelCapture()
-                ColorCaptureMenuStep.CAPTURING -> return
-            }
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+            )
         }
     }
+}
 
-    private fun updateUiState(uiState: ColorCaptureUiState) {
-       updateMenu(uiState)
-
-        if (uiState.pixelSelectionUiState == null) {
-            setOverlayViewVisibility(false)
-            return
-        }
-
-        setOverlayViewVisibility(true)
-        updateOverlay(uiState.pixelSelectionUiState)
+@Preview
+@Composable
+private fun ColorCaptureMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
     }
 
-    private fun updateMenu(uiState: ColorCaptureUiState) {
-        setMenuVisibility(if (uiState.menuVisibility) View.VISIBLE else View.GONE)
-
-        viewBinding.btnConfirm.setImageResource(uiState.topButtonIcon)
-        setMenuItemViewEnabled(viewBinding.btnConfirm, uiState.topButtonEnabled)
-        setMenuItemViewEnabled(viewBinding.btnHideOverlay, uiState.showHideButtonEnabled)
-    }
-
-    private fun updateOverlay(uiState: PixelSelectionUiState) {
-        selectorView.updateCapture(uiState.screenshot)
-        uiState.selectedPosition?.let { selectorView.updatePixelPosition(it.x, it.y) }
-
-        val visibleZoomLayout = getVisibleZoomView(uiState.selectedPosition)
-        if (visibleZoomLayout == null) {
-            overlayView.zoomCardPrimary.root.visibility = View.GONE
-            overlayView.zoomCardSecondary.root.visibility = View.GONE
-            return
-        }
-
-        overlayView.zoomCardPrimary.root.visibility =
-            if (visibleZoomLayout == overlayView.zoomCardPrimary) View.VISIBLE else View.GONE
-        overlayView.zoomCardSecondary.root.visibility =
-            if (visibleZoomLayout == overlayView.zoomCardSecondary) View.VISIBLE else View.GONE
-
-        visibleZoomLayout.viewZoom.setImageBitmap(uiState.screenshot)
-        visibleZoomLayout.viewZoom.setZoomPosition(uiState.selectedPosition!!)
-        visibleZoomLayout.textColorValue.text = uiState.selectedColorDisplayText
-        visibleZoomLayout.iconColorValue.updateColorIndicatorDrawableColor(uiState.selectedColor ?: 0)
-    }
-
-    private fun getVisibleZoomView(selectedPosition: PointF?): IncludeCardZoomedViewBinding? {
-        if (selectedPosition == null) return null
-
-        return when (orientation) {
-            Configuration.ORIENTATION_LANDSCAPE ->
-                if (selectedPosition.x < overlayView.root.width / 2) overlayView.zoomCardSecondary
-                else overlayView.zoomCardPrimary
-
-            Configuration.ORIENTATION_PORTRAIT ->
-                if (selectedPosition.y < overlayView.root.height / 2) overlayView.zoomCardSecondary
-                else overlayView.zoomCardPrimary
-
-            else -> null
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            ColorCaptureMenu(
+                isScreenSelection = false,
+                isSelectorVisible = true,
+                onConfirmClicked = {},
+                onCancelClicked = {},
+                onToggleSelectorVisibilityClicked = {},
+            )
         }
     }
 }

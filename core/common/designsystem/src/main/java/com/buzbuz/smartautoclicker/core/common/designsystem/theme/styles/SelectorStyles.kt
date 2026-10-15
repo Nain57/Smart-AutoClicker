@@ -45,10 +45,20 @@ data class GestureRecorderStyle(
     val length: Dp = 60.dp,
 )
 
-/** Pixel picker, drawn with [OverlayStyle.viewPrimary] over [OverlayStyle.selectorBackground]. */
+/**
+ * Pixel picker, drawn with [OverlayStyle.viewPrimary] over [OverlayStyle.selectorBackground], with a magnifier showing
+ * the pixels around the selected one.
+ *
+ * @param magnifierPixelRatio the part of the magnifier width taken by one pixel of the capture.
+ * @param magnifierMargin the distance between the magnifier and the border of the screen.
+ */
 @Immutable
 data class PixelSelectorStyle(
     val thickness: Dp = 1.dp,
+    val magnifierSize: Dp = 250.dp,
+    val magnifierPixelRatio: Float = 0.1f,
+    val magnifierMargin: Dp = 48.dp,
+    val colorIndicatorSize: Dp = 24.dp,
 )
 
 /**

@@ -17,31 +17,33 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture
 
 import android.graphics.Bitmap
-import android.graphics.PointF
+import android.graphics.Point
 import androidx.annotation.ColorInt
 
+/** The steps of the selection of a color on a capture of the screen. */
+sealed interface ColorCaptureUiState {
 
-data class ColorCaptureUiState(
-    val captureStep: ColorCaptureMenuStep,
-    val menuVisibility: Boolean,
-    val topButtonIcon: Int,
-    val topButtonEnabled: Boolean,
-    val showHideButtonEnabled: Boolean,
-    val pixelSelectionUiState: PixelSelectionUiState? = null,
-)
+    /**
+     * The user is selecting the screen to capture.
+     *
+     * @param isCaptureFailed true if the last capture failed, until the failure is shown to the user.
+     */
+    data class ScreenSelection(val isCaptureFailed: Boolean = false) : ColorCaptureUiState
 
-data class PixelSelectionUiState(
-    val screenshot: Bitmap,
-    val selectedPosition: PointF? = null,
-    @param:ColorInt val selectedColor: Int? = null,
-    val selectedColorDisplayText: String? = null,
-)
+    /** The menu is hidden while the screen is captured. */
+    data object Capturing : ColorCaptureUiState
 
-enum class ColorCaptureMenuStep {
-    /** User is selecting the screenshot to take. */
-    SCREENSHOT_SELECTION,
-    /** User have clicked on the capture button and we are waiting for the screenshot result. */
-    CAPTURING,
-    /** User is selecting the pixel on the capture. */
-    PIXEL_SELECTION,
+    /**
+     * The user is selecting a pixel of the [screenshot].
+     *
+     * @param selectedPixel the selected pixel, in screenshot pixels.
+     * @param selectedColor the color of the [selectedPixel].
+     * @param selectedColorText the [selectedColor] as displayed to the user.
+     */
+    data class PixelSelection(
+        val screenshot: Bitmap,
+        val selectedPixel: Point,
+        @param:ColorInt val selectedColor: Int,
+        val selectedColorText: String,
+    ) : ColorCaptureUiState
 }

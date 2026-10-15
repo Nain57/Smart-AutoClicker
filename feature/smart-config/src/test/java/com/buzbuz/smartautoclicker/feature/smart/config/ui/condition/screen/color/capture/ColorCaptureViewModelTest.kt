@@ -17,36 +17,26 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture
 
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.graphics.Point
-import android.graphics.PointF
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 
 import io.mockk.coEvery
-import io.mockk.every
+import io.mockk.coVerify
 import io.mockk.mockk
-import io.mockk.verify
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,29 +48,23 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class ColorCaptureViewModelTest {
 
-    // Shared scheduler so advanceTimeBy in runTest controls delays in the ViewModel's coroutines.
-    private val testScheduler = TestCoroutineScheduler()
-    private val testDispatcher = UnconfinedTestDispatcher(testScheduler)
+    private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val mockDisplayConfigManager: DisplayConfigManager = mockk()
-    private val mockDisplayRecorder: DisplayRecorder = mockk()
-    private val mockMonitoredViewsManager: MonitoredViewsManager = mockk(relaxed = true)
+    private val mockTakeScreenshot: TakeScreenshotUseCase = mockk()
+
+    private val screenshot: Bitmap =
+        Bitmap.createBitmap(SCREENSHOT_WIDTH, SCREENSHOT_HEIGHT, Bitmap.Config.ARGB_8888).apply {
+            setPixel(SCREENSHOT_WIDTH / 2, SCREENSHOT_HEIGHT / 2, CENTER_COLOR)
+            setPixel(10, 20, OTHER_COLOR)
+            setPixel(SCREENSHOT_WIDTH - 1, 0, CORNER_COLOR)
+        }
 
     private lateinit var viewModel: ColorCaptureViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { mockDisplayConfigManager.displayConfig } returns displayConfig(1080, 1920)
-        viewModel = ColorCaptureViewModel(
-            displayConfigManager = mockDisplayConfigManager,
-            takeScreenshot = TakeScreenshotUseCase(
-                mainDispatcher = testDispatcher,
-                ioDispatcher = testDispatcher,
-                displayRecorder = mockDisplayRecorder,
-                monitoredViewsManager = mockMonitoredViewsManager,
-            ),
-        )
+        viewModel = ColorCaptureViewModel(mockTakeScreenshot)
     }
 
     @After
@@ -88,252 +72,115 @@ class ColorCaptureViewModelTest {
         Dispatchers.resetMain()
     }
 
-    // region Initial state
-
     @Test
-    fun initialState_captureStep_isScreenshotSelection() {
-        assertEquals(ColorCaptureMenuStep.SCREENSHOT_SELECTION, viewModel.uiState.value.captureStep)
+    fun `screen is initially selected`() {
+        assertEquals(ColorCaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
     @Test
-    fun initialState_menuIsVisible() {
-        assertEquals(true, viewModel.uiState.value.menuVisibility)
-    }
-
-    @Test
-    fun initialState_topButtonIsEnabled() {
-        assertEquals(true, viewModel.uiState.value.topButtonEnabled)
-    }
-
-    @Test
-    fun initialState_showHideButtonIsDisabled() {
-        assertEquals(false, viewModel.uiState.value.showHideButtonEnabled)
-    }
-
-    @Test
-    fun initialState_pixelSelectionUiState_isNull() {
-        assertNull(viewModel.uiState.value.pixelSelectionUiState)
-    }
-
-    // endregion
-
-    // region captureScreen
-
-    @Test
-    fun captureScreen_immediatelyTransitionsToCapturingStep() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `menu is hidden while capturing the screen`() = runTest(testDispatcher) {
+        val pendingScreenshot = CompletableDeferred<Bitmap?>()
+        coEvery { mockTakeScreenshot() } coAnswers { pendingScreenshot.await() }
 
         viewModel.captureScreen()
 
-        assertEquals(ColorCaptureMenuStep.CAPTURING, viewModel.uiState.value.captureStep)
+        assertEquals(ColorCaptureUiState.Capturing, viewModel.uiState.value)
+        pendingScreenshot.complete(screenshot)
     }
 
     @Test
-    fun captureScreen_hidesMenuDuringCapture() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `center pixel is selected once captured`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
 
         viewModel.captureScreen()
 
-        assertEquals(false, viewModel.uiState.value.menuVisibility)
+        assertEquals(
+            pixelSelection(Point(SCREENSHOT_WIDTH / 2, SCREENSHOT_HEIGHT / 2), CENTER_COLOR, "#112233FF"),
+            viewModel.uiState.value,
+        )
     }
 
     @Test
-    fun captureScreen_withSuccessfulScreenshot_transitionsToPixelSelectionStep() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `failed capture goes back to the screen selection, until the failure is shown`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns null
 
         viewModel.captureScreen()
-        advanceTimeBy(201)
+        assertEquals(ColorCaptureUiState.ScreenSelection(isCaptureFailed = true), viewModel.uiState.value)
 
-        assertEquals(ColorCaptureMenuStep.PIXEL_SELECTION, viewModel.uiState.value.captureStep)
+        viewModel.onCaptureFailureShown()
+        assertEquals(ColorCaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
     @Test
-    fun captureScreen_withSuccessfulScreenshot_showsMenu() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `screen can't be captured again during the pixel selection`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
+        viewModel.captureScreen()
+        val pixelSelection = viewModel.uiState.value
 
         viewModel.captureScreen()
-        advanceTimeBy(201)
 
-        assertEquals(true, viewModel.uiState.value.menuVisibility)
+        coVerify(exactly = 1) { mockTakeScreenshot() }
+        assertSame(pixelSelection, viewModel.uiState.value)
     }
 
     @Test
-    fun captureScreen_withSuccessfulScreenshot_enablesShowHideButton() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        assertEquals(true, viewModel.uiState.value.showHideButtonEnabled)
-    }
-
-    @Test
-    fun captureScreen_withSuccessfulScreenshot_populatesPixelSelectionUiState() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        assertNotNull(viewModel.uiState.value.pixelSelectionUiState)
-    }
-
-    @Test
-    fun captureScreen_withNullScreenshot_staysInCapturingStep() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns null
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        assertEquals(ColorCaptureMenuStep.CAPTURING, viewModel.uiState.value.captureStep)
-    }
-
-
-    @Test
-    fun captureScreen_withNullInitialPosition_usesCenterOfDisplay() = runTest(testDispatcher) {
-        val displaySize = Point(1080, 1920)
-        every { mockDisplayConfigManager.displayConfig } returns displayConfig(displaySize.x, displaySize.y)
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        val expected = PointF(displaySize.x / 2f, displaySize.y / 2f)
-        assertEquals(expected, viewModel.uiState.value.pixelSelectionUiState?.selectedPosition)
-    }
-
-    @Test
-    fun captureScreen_withSuccessfulScreenshot_notifiesMonitoredViewsManager() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        verify { mockMonitoredViewsManager.notifyClick(MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE) }
-    }
-
-    @Test
-    fun captureScreen_withNullScreenshot_doesNotNotifyMonitoredViewsManager() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns null
-
-        viewModel.captureScreen()
-        advanceTimeBy(201)
-
-        verify(exactly = 0) { mockMonitoredViewsManager.notifyClick(any()) }
-    }
-
-    // endregion
-
-    // region cancelCapture
-
-    @Test
-    fun cancelCapture_resetsToScreenshotSelectionStep() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns null
-        viewModel.captureScreen() // Go to CAPTURING
-
-        viewModel.cancelCapture()
-
-        assertEquals(ColorCaptureMenuStep.SCREENSHOT_SELECTION, viewModel.uiState.value.captureStep)
-    }
-
-    @Test
-    fun cancelCapture_clearsPixelSelectionUiState() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-        viewModel.captureScreen()
-        advanceTimeBy(201) // Reach PIXEL_SELECTION
-
-        viewModel.cancelCapture()
-
-        assertNull(viewModel.uiState.value.pixelSelectionUiState)
-    }
-
-    // endregion
-
-    // region getPixelSelection
-
-    @Test
-    fun getPixelSelection_returnsNull_inInitialState() {
-        assertNull(viewModel.getPixelSelection())
-    }
-
-    @Test
-    fun getPixelSelection_returnsNull_inCapturingState() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns null
+    fun `cancel pixel selection drops the screenshot`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
         viewModel.captureScreen()
 
-        assertNull(viewModel.getPixelSelection())
+        viewModel.cancelPixelSelection()
+
+        assertEquals(ColorCaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
-    // endregion
-
-    // region updateSelectedPosition
-
     @Test
-    fun updateSelectedPosition_updatesPositionInPixelSelectionUiState() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `selected pixel color is displayed`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
         viewModel.captureScreen()
-        advanceTimeBy(201)
 
-        val newPosition = PointF(300f, 400f)
-        viewModel.updateSelectedPosition(newPosition)
+        viewModel.selectPixel(10, 20)
 
-        assertEquals(newPosition, viewModel.uiState.value.pixelSelectionUiState?.selectedPosition)
+        assertEquals(pixelSelection(Point(10, 20), OTHER_COLOR, "#AABBCCFF"), viewModel.uiState.value)
     }
 
     @Test
-    fun updateSelectedPosition_withNonNullPosition_enablesTopButton() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
+    fun `selected pixel is kept in the screenshot`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
         viewModel.captureScreen()
-        advanceTimeBy(201)
 
-        viewModel.updateSelectedPosition(PointF(100f, 100f))
+        viewModel.selectPixel(SCREENSHOT_WIDTH + 50, -10)
 
-        assertEquals(true, viewModel.uiState.value.topButtonEnabled)
+        assertEquals(
+            pixelSelection(Point(SCREENSHOT_WIDTH - 1, 0), CORNER_COLOR, "#00FF00FF"),
+            viewModel.uiState.value,
+        )
     }
 
     @Test
-    fun updateSelectedPosition_withNull_disablesTopButton() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-        viewModel.captureScreen()
-        advanceTimeBy(201)
+    fun `pixel can't be selected without screenshot`() {
+        viewModel.selectPixel(10, 20)
 
-        viewModel.updateSelectedPosition(null)
-
-        assertEquals(false, viewModel.uiState.value.topButtonEnabled)
+        assertEquals(ColorCaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
     @Test
-    fun updateSelectedPosition_withNull_setsSelectedPositionToNull() = runTest(testDispatcher) {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockBitmap()
-        viewModel.captureScreen()
-        advanceTimeBy(201)
+    fun `failure can't be shown without failed capture`() {
+        viewModel.onCaptureFailureShown()
 
-        viewModel.updateSelectedPosition(null)
-
-        assertNull(viewModel.uiState.value.pixelSelectionUiState?.selectedPosition)
+        assertEquals(ColorCaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
-    @Test
-    fun updateSelectedPosition_notInPixelSelectionState_doesNotChangeState() {
-        val stateBefore = viewModel.uiState.value
-
-        viewModel.updateSelectedPosition(PointF(100f, 200f))
-
-        assertEquals(stateBefore, viewModel.uiState.value)
-    }
-
-    // endregion
-
-    // region helpers
-
-    private fun mockBitmap(pixelColor: Int = Color.RED): Bitmap = mockk {
-        every { width } returns 1080
-        every { height } returns 1920
-        every { getPixel(any(), any()) } returns pixelColor
-    }
-
-    private fun displayConfig(width: Int, height: Int): DisplayConfig = mockk {
-        every { sizePx } returns Point(width, height)
-    }
-
-    // endregion
+    private fun pixelSelection(pixel: Point, color: Int, colorText: String) =
+        ColorCaptureUiState.PixelSelection(
+            screenshot = screenshot,
+            selectedPixel = pixel,
+            selectedColor = color,
+            selectedColorText = colorText,
+        )
 }
+
+private const val SCREENSHOT_WIDTH = 100
+private const val SCREENSHOT_HEIGHT = 200
+private val CENTER_COLOR = 0xFF112233.toInt()
+private val OTHER_COLOR = 0xFFAABBCC.toInt()
+private val CORNER_COLOR = 0xFF00FF00.toInt()

@@ -16,10 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect
 
+import androidx.annotation.ColorInt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -153,6 +155,19 @@ class ScreenConditionsBriefViewModel @Inject constructor(
 
     suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
         getImageConditionBitmap(condition)
+
+    /**
+     * Create a new color condition detecting the [color] on the pixel at [position], with the default values from the
+     * configuration.
+     *
+     * @param context the Android Context, for the default condition name.
+     */
+    fun createColorCondition(context: Context, position: Point, @ColorInt color: Int): ScreenCondition.Color =
+        editionRepository.editedItemsBuilder.createNewColorCondition(
+            context = context,
+            color = color,
+            detectionArea = Rect(position.x, position.y, position.x + 1, position.y + 1),
+        )
 
     /** Focus the conditions added since the last list, such as a copied or a newly created one. */
     private fun focusNewCondition(state: EditedListState<ScreenCondition>) {

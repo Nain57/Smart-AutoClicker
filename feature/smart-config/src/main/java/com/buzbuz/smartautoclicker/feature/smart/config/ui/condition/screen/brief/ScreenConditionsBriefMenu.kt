@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
+import android.graphics.Point
 import android.util.Log
 
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
@@ -66,6 +69,7 @@ internal fun ScreenConditionsBriefScreen(
     viewModel: ScreenConditionsBriefViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var isBriefVisible by rememberSaveable { mutableStateOf(true) }
 
     ScreenConditionsBriefMenu(
@@ -73,7 +77,11 @@ internal fun ScreenConditionsBriefScreen(
         onBackClicked = dropUnlessResumed {
             backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination }
         },
-        onAddClicked = dropUnlessResumed(block = backStack::pushScreenConditionTypeSelection),
+        onAddClicked = dropUnlessResumed {
+            backStack.pushScreenConditionTypeSelection { position, color ->
+                viewModel.createColorCondition(context, position, color)
+            }
+        },
         onCopyClicked = dropUnlessResumed(block = ::onCopyConditionClicked),
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
@@ -118,12 +126,19 @@ internal fun ScreenConditionsBriefScreen(
     )
 }
 
-private fun OverlayBackStack.pushScreenConditionTypeSelection() {
+/** @param createColorCondition creates the condition for the color selected on the screen. */
+private fun OverlayBackStack.pushScreenConditionTypeSelection(
+    createColorCondition: (position: Point, color: Int) -> ScreenCondition.Color,
+) {
     push(
         ScreenConditionTypeSelectionDestination { type ->
             when (type) {
-                ScreenConditionType.COLOR -> onNewColorConditionSelected()
-                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = ::onNewImageConditionCreated))
+                ScreenConditionType.COLOR -> push(
+                    ColorCaptureDestination { position, color ->
+                        onNewConditionCreated(createColorCondition(position, color))
+                    }
+                )
+                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = ::onNewConditionCreated))
                 ScreenConditionType.NUMBER,
                 ScreenConditionType.TEXT -> onNewDetectionConditionSelected(type)
             }
@@ -131,17 +146,10 @@ private fun OverlayBackStack.pushScreenConditionTypeSelection() {
     )
 }
 
-// TODO: ColorCaptureMenu not migrated to the Compose overlays yet. Push it, hiding this menu, then create the condition
-//  with EditionRepository.editedItemsBuilder.createNewColorCondition from the captured color and position, and open it
-//  as onConditionClicked.
-private fun onNewColorConditionSelected() {
-    Log.w(TAG, "Color condition creation is not available yet")
-}
-
-// TODO: ImageConditionDialog not migrated to the Compose overlays yet. Open the created condition as
-//  onConditionClicked: start its edition, then push the dialog, hiding this menu.
-private fun onNewImageConditionCreated(condition: ScreenCondition.Image) {
-    Log.w(TAG, "Image condition configuration is not available yet for ${condition.id}")
+// TODO: ColorConditionDialog and ImageConditionDialog not migrated to the Compose overlays yet. Open the created
+//  condition as onConditionClicked: start its edition, then push the dialog, hiding this menu.
+private fun onNewConditionCreated(condition: ScreenCondition) {
+    Log.w(TAG, "Screen condition configuration is not available yet for ${condition.id}")
 }
 
 // TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Create the condition

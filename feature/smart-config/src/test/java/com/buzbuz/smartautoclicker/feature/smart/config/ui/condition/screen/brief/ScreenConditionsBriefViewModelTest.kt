@@ -358,6 +358,17 @@ class ScreenConditionsBriefViewModelTest {
         assertSame(bitmap, viewModel.getConditionBitmap(condition))
     }
 
+    @Test
+    fun `color condition is created on the selected pixel`() = runTest {
+        val condition = colorCondition(id = 3)
+        every {
+            mockEditionRepository.editedItemsBuilder.createNewColorCondition(context, 0xFF00FF00.toInt(), Rect(5, 8, 6, 9))
+        } returns condition
+        createViewModel(emptyList())
+
+        assertSame(condition, viewModel.createColorCondition(context, Point(5, 8), 0xFF00FF00.toInt()))
+    }
+
     private fun createViewModel(conditions: List<ScreenCondition>, initialFocusedIndex: Int = 0) {
         conditionsStateFlow.value = conditionsState(conditions)
         viewModel = ScreenConditionsBriefViewModel(

@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.area
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
@@ -97,6 +99,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<CaptureDestination> { destination ->
             SmartConfigEntry {
                 CaptureScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<ColorCaptureDestination> { destination ->
+            SmartConfigEntry {
+                ColorCaptureScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ConditionAreaSelectorDestination> { destination ->

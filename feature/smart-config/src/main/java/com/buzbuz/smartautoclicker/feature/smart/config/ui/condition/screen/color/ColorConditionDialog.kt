@@ -50,7 +50,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewMod
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteConditionsWithAssociatedActionsDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureMenu
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.rgbToColorInt
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.setGradientBackground
 import com.buzbuz.smartautoclicker.core.ui.utils.updateColorIndicatorDrawableColor
@@ -258,15 +257,10 @@ class ColorConditionDialog(
         }
     }
 
+    // TODO: ColorCaptureMenu is migrated to the Compose overlays, it can't be displayed over this dialog until this one
+    //  is migrated too. Push ColorCaptureDestination, selecting with setColor and setPosition.
     private fun showPixelColorPickerOverlay() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ColorCaptureMenu { position, selectedColor ->
-                viewModel.setColor(selectedColor)
-                viewModel.setPosition(position)
-            },
-            hideCurrent = true,
-        )
+        Log.w(TAG, "Color capture is not available yet")
     }
 }
 
