@@ -22,6 +22,8 @@ import android.os.Bundle
 import android.util.Log
 
 import androidx.appcompat.app.AppCompatActivity
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlaysEntryPoint
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -30,6 +32,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text
 import dagger.hilt.EntryPoints
 
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /** We use an activiy instead of an overlay here because the Play Asset Delivery requires a foreground Activity. */
 @AndroidEntryPoint
@@ -44,6 +47,8 @@ class AlphabetActivity : AppCompatActivity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EXTRA_FRAGMENT_TAG, fragmentTag)
     }
+
+    @Inject lateinit var overlayBackStack: OverlayBackStack
 
     private val overlayManager: OverlayManager by lazy {
         EntryPoints.get(applicationContext, OverlaysEntryPoint::class.java)
@@ -80,6 +85,11 @@ class AlphabetActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         overlayManager.restoreVisibility()
+
+        // Nothing is popped if the user already went back with the menu, or if it was started without it
+        if (!isChangingConfigurations) {
+            overlayBackStack.popUpTo(inclusive = true) { it is ActivityStarterDestination }
+        }
     }
 }
 

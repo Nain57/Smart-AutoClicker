@@ -18,51 +18,46 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.tex
 
 import android.content.Context
 import android.graphics.Rect
-import android.view.View
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getDisplayNameResId
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
 
 import dagger.hilt.android.qualifiers.ApplicationContext
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
+/** ViewModel for the [TextConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
 class TextConditionViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val editScreenCondition: EditScreenConditionUseCase,
-    @ApplicationContext context: Context,
-    private val monitoredViewsManager: MonitoredViewsManager,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition = editScreenCondition.editedConditionState
-        .mapNotNull { it.value }
-        .filterIsInstance<ScreenCondition.Text>()
-
-    private val editedConditionHasChanged: StateFlow<Boolean> =
-        editScreenCondition.editedConditionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val uiState: StateFlow<TextConditionUiState?> = configuredCondition
-        .map { colorCondition -> colorCondition.toUiState(context) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val editedConditionHasChanged: StateFlow<Boolean> = editScreenCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
     val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
+    /** Null while loading. */
+    val uiState: StateFlow<TextConditionUiState?> = editScreenCondition.editedConditionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
@@ -75,55 +70,54 @@ class TextConditionViewModel @Inject constructor(
     }
 
     fun setTextToDetect(text: String) {
-        updateEditedCondition { it.copy(text = text) }
+        updateEditedCondition { oldCondition -> oldCondition.copy(text = text) }
     }
 
     fun toggleShouldBeDetected() {
         editScreenCondition.toggleShouldBeDetected()
     }
 
+    /** Set the area to detect the text in, in screen pixels. */
     fun setDetectionArea(area: Rect) {
-        updateEditedCondition {
-            it.copy(detectionArea = area)
-        }
+        updateEditedCondition { oldCondition -> oldCondition.copy(detectionArea = area) }
     }
 
     fun setThreshold(value: Int) {
         editScreenCondition.setThreshold(value)
     }
 
-    fun monitorSaveButtonView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.TEXT_CONDITION_DIALOG_BUTTON_SAVE, view)
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editScreenCondition.saveEditedCondition()
     }
 
-    fun monitorTextToDetectField(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT, view)
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editScreenCondition.deleteEditedCondition()
     }
 
-    fun monitorDetectionAreaSelectorView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_AREA_SELECTOR, view)
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.TEXT_CONDITION_DIALOG_BUTTON_SAVE)
-        monitoredViewsManager.detach(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_AREA_SELECTOR)
-        monitoredViewsManager.detach(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT)
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editScreenCondition.discardEditedCondition()
     }
 
     private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Text) -> ScreenCondition.Text) {
         editScreenCondition.updateEditedCondition(closure)
     }
 
-    private fun ScreenCondition.Text.toUiState(context: Context): TextConditionUiState =
-        TextConditionUiState(
-            canBeSaved = isComplete(),
-            name = name,
-            nameError = name.isEmpty(),
-            textToSearch = text,
-            shouldBeDetectedChecked = shouldBeDetected,
-            detectionAreaDescription = detectionArea.toAreaDisplayText(context),
-            detectionAreaError = detectionArea.isEmpty,
-            detectionThreshold = threshold,
-            alphabetDesc = context.getString(alphabet.getDisplayNameResId()),
+    private fun EditedElementState<ScreenCondition>.toUiState(): TextConditionUiState? {
+        val condition = value as? ScreenCondition.Text ?: return null
+
+        return TextConditionUiState(
+            canBeSaved = canBeSaved,
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            textToDetect = condition.text,
+            alphabetDescription = context.getString(condition.alphabet.getDisplayNameResId()),
+            shouldBeDetected = condition.shouldBeDetected,
+            detectionAreaDescription = condition.detectionArea.toAreaDisplayText(context),
+            detectionAreaError = condition.detectionArea.isEmpty,
+            threshold = condition.threshold,
         )
+    }
 }

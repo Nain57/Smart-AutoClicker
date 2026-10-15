@@ -186,6 +186,14 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     fun createNumberCondition(context: Context): ScreenCondition.Number =
         editionRepository.editedItemsBuilder.createNewNumberCondition(context)
 
+    /**
+     * Create a new text condition, with the default values from the configuration.
+     *
+     * @param context the Android Context, for the default condition name.
+     */
+    fun createTextCondition(context: Context): ScreenCondition.Text =
+        editionRepository.editedItemsBuilder.createNewTextCondition(context)
+
     /** Focus the conditions added since the last list, such as a copied or a newly created one. */
     private fun focusNewCondition(state: EditedListState<ScreenCondition>) {
         val conditionIds = state.value?.map { it.id } ?: return

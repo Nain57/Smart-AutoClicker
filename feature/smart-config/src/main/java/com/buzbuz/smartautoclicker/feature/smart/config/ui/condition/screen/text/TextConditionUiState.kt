@@ -16,14 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text
 
+/** State of the [TextConditionDialog]. */
 data class TextConditionUiState(
     val canBeSaved: Boolean,
     val name: String,
     val nameError: Boolean,
-    val textToSearch: String,
-    val shouldBeDetectedChecked: Boolean,
+    val textToDetect: String,
+    /** The display name of the alphabet used to recognize the text. */
+    val alphabetDescription: String,
+    val shouldBeDetected: Boolean,
     val detectionAreaDescription: String,
     val detectionAreaError: Boolean,
-    val detectionThreshold: Int,
-    val alphabetDesc: String,
+    val threshold: Int,
 )

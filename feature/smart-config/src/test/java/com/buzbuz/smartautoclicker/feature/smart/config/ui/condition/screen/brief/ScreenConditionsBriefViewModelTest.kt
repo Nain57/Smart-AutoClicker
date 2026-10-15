@@ -397,6 +397,15 @@ class ScreenConditionsBriefViewModelTest {
         assertSame(condition, viewModel.createNumberCondition(context))
     }
 
+    @Test
+    fun `text condition is created with the default values`() = runTest {
+        val condition = textCondition(id = 3)
+        every { mockEditionRepository.editedItemsBuilder.createNewTextCondition(context) } returns condition
+        createViewModel(emptyList())
+
+        assertSame(condition, viewModel.createTextCondition(context))
+    }
+
     private fun createViewModel(conditions: List<ScreenCondition>, initialFocusedIndex: Int = 0) {
         conditionsStateFlow.value = conditionsState(conditions)
         viewModel = ScreenConditionsBriefViewModel(
