@@ -17,83 +17,157 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector
 
 import android.graphics.Rect
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.util.Log
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.graphics.toComposeRect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
-import com.buzbuz.smartautoclicker.core.ui.views.areaselector.AreaSelectorView
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.AreaSelectorScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.rememberAreaSelectorState
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayValidationMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * Selects the detection area of the edited screen condition. The condition edition must be started before pushing it.
+ *
+ * The overlay windows are not restored after a process death, holding [onAreaSelected] in the destination is safe.
+ *
+ * @param helpTip the tip explaining the detection area, shown by the help button. Null to hide it.
+ * @param onAreaSelected called with the selected area, in screen positions, before closing the menu.
+ */
+internal class ConditionAreaSelectorDestination(
+    val helpTip: Tip?,
+    val onAreaSelected: (Rect) -> Unit,
+) : MenuDestination
 
-class ConditionAreaSelectorMenu(
-    private val onHelpClicked: (() -> Unit)? = null,
-    private val onAreaSelected: (Rect) -> Unit
-) : OverlayMenu(theme = R.style.ScenarioConfigTheme) {
+@Composable
+internal fun ConditionAreaSelectorScreen(
+    backStack: OverlayBackStack,
+    destination: ConditionAreaSelectorDestination,
+    viewModel: ConditionAreaSelectorViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var isSelectorVisible by rememberSaveable { mutableStateOf(true) }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.CONDITION_AREA_SELECTOR_MENU.name
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+    val selectorState = uiState?.let { state ->
+        rememberAreaSelectorState(
+            initialArea = state.initialArea.toComposeRect(),
+            minimalSize = Size(state.minimalArea.width().toFloat(), state.minimalArea.height().toFloat()),
+        )
+    }
 
-    /** The view model for this dialog. */
-    private val viewModel: ConditionAreaSelectorViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { imageConditionAreaSelectorViewModel() },
+    ConditionAreaSelectorMenu(
+        isConfirmEnabled = selectorState != null,
+        isSelectorVisible = isSelectorVisible,
+        isHelpVisible = destination.helpTip != null,
+        onConfirmClicked = dropUnlessResumed {
+            selectorState?.let { destination.onAreaSelected(it.selectedArea.toAndroidRect()) }
+            close()
+        },
+        onCancelClicked = dropUnlessResumed(block = close),
+        onToggleSelectorVisibilityClicked = { isSelectorVisible = !isSelectorVisible },
+        onHelpClicked = dropUnlessResumed { destination.helpTip?.let(::onHelpClicked) },
     )
 
-    /** The view binding for the overlay menu. */
-    private lateinit var viewBinding: OverlayValidationMenuBinding
-    /** The view displaying selector for the area. */
-    private lateinit var selectorView: AreaSelectorView
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        selectorView = AreaSelectorView(context, displayConfigManager)
-        viewBinding = OverlayValidationMenuBinding.inflate(layoutInflater)
-
-        if (onHelpClicked == null) {
-            viewBinding.btnHelp.visibility = View.GONE
-        }
-
-        return viewBinding.root
+    selectorState?.let { state ->
+        AreaSelectorScreenOverlay(state = state, visible = isSelectorVisible)
     }
+}
 
-    override fun onCreateOverlayView(): View = selectorView
+// TODO: The tutorial tip dialogs are not migrated to the Compose overlays yet. Show the tip with the
+//  TutorialNavigator.
+private fun onHelpClicked(tip: Tip) {
+    Log.w(TAG, "Detection area help is not available yet for $tip")
+}
 
-    override fun onStart() {
-        super.onStart()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.initialArea.collect { selectorState ->
-                    selectorView.setSelection(selectorState.initialArea, selectorState.minimalArea)
-                }
+@Composable
+internal fun ConditionAreaSelectorMenu(
+    isConfirmEnabled: Boolean,
+    isSelectorVisible: Boolean,
+    isHelpVisible: Boolean,
+    onConfirmClicked: () -> Unit,
+    onCancelClicked: () -> Unit,
+    onToggleSelectorVisibilityClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = R.drawable.ic_confirm,
+                contentDescription = stringResource(R.string.content_desc_confirm),
+                enabled = isConfirmEnabled,
+                onClick = onConfirmClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_cancel,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                onClick = onCancelClicked,
+            )
+            OverlayMenuButton(
+                icon = if (isSelectorVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                onClick = onToggleSelectorVisibilityClicked,
+            )
+            if (isHelpVisible) {
+                OverlayMenuButton(
+                    icon = R.drawable.ic_help,
+                    contentDescription = stringResource(R.string.content_desc_help),
+                    onClick = onHelpClicked,
+                )
             }
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+            )
         }
     }
+}
 
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_confirm -> onConfirm()
-            R.id.btn_cancel -> onCancel()
-            R.id.btn_help -> onHelpClicked?.invoke()
+private const val TAG = "ConditionAreaSelectorMenu"
+
+@Preview
+@Composable
+private fun ConditionAreaSelectorMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
+    }
+
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            ConditionAreaSelectorMenu(
+                isConfirmEnabled = true,
+                isSelectorVisible = true,
+                isHelpVisible = true,
+                onConfirmClicked = {},
+                onCancelClicked = {},
+                onToggleSelectorVisibilityClicked = {},
+                onHelpClicked = {},
+            )
         }
-    }
-
-    /** Called when the user press the confirmation button. */
-    private fun onConfirm() {
-        onAreaSelected(selectorView.getSelection())
-        back()
-    }
-
-    /** Called when the user press the cancel button. */
-    private fun onCancel() {
-        back()
     }
 }

@@ -28,11 +28,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 
 import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
 import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
@@ -61,7 +59,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewMod
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteConditionsWithAssociatedActionsDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorMenu
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -265,15 +262,10 @@ class ImageConditionDialog(
         viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
     }
 
+    // TODO: ConditionAreaSelectorMenu is migrated to the Compose overlays, it can't be displayed over this dialog
+    //  until this one is migrated too. Push it with Tip.IMAGE_DETECTION_AREA as help, selecting with setDetectionArea.
     private fun showDetectionAreaSelector() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ConditionAreaSelectorMenu(
-                onHelpClicked = { context.getTutorialNavigator().showTipDialog(context, Tip.IMAGE_DETECTION_AREA) },
-                onAreaSelected = viewModel::setDetectionArea,
-            ),
-            hideCurrent = true,
-        )
+        Log.w(TAG, "Detection area selection is not available yet")
     }
 
     private fun confirmDelete() {

@@ -25,6 +25,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.LocalMonitoredViewsManager
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
@@ -88,6 +90,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<EventDestination> {
             SmartConfigEntry {
                 EventScreen(backStack = backStack)
+            }
+        }
+        entry<ConditionAreaSelectorDestination> { destination ->
+            SmartConfigEntry {
+                ConditionAreaSelectorScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ScreenConditionsBriefDestination> {

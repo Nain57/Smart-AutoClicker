@@ -24,11 +24,9 @@ import android.view.ViewGroup
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 
 import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
 import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
 import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
@@ -56,7 +54,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDe
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.allNumberFormatDropdownItems
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.allCounterComparisonOperatorDropdownItems
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorMenu
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.MAX_THRESHOLD
 
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -237,15 +234,10 @@ class NumberConditionDialog(
         Log.w(TAG, "Counter selection is not available yet")
     }
 
+    // TODO: ConditionAreaSelectorMenu is migrated to the Compose overlays, it can't be displayed over this dialog
+    //  until this one is migrated too. Push it with Tip.NUMBER_DETECTION_AREA as help, selecting with setDetectionArea.
     private fun showDetectionAreaSelector() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ConditionAreaSelectorMenu(
-                onHelpClicked = { context.getTutorialNavigator().showTipDialog(context, Tip.NUMBER_DETECTION_AREA) },
-                onAreaSelected = viewModel::setDetectionArea,
-            ),
-            hideCurrent = true,
-        )
+        Log.w(TAG, "Detection area selection is not available yet")
     }
 }
 
