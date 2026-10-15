@@ -77,7 +77,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushRestartMediaProjection
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetFragment
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetSheet
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingActionsItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingUiState
@@ -144,7 +144,7 @@ internal fun MainMenuScreen(
 private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, viewModel: MainMenuModel) {
     when {
         viewModel.shouldDownloadModels() ->
-            context.startActivity(AlphabetActivity.getStartIntent(context, RequiredAlphabetFragment.FRAGMENT_TAG))
+            context.startActivity(AlphabetActivity.getStartIntent(context, AlphabetSheet.REQUIRED))
 
         viewModel.shouldRestartMediaProjection() -> backStack.pushRestartMediaProjection(context)
 

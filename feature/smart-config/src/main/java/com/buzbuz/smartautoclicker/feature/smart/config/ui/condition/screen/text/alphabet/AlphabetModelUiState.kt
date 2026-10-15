@@ -17,50 +17,41 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet
 
 import androidx.annotation.StringRes
+
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModel
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModelState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getDescriptionResId
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getDisplayNameResId
 
+/** State of an alphabet in the lists of the [AlphabetActivity]. */
+data class AlphabetModelUiState(
+    val alphabet: OCRAlphabet,
+    @field:StringRes val name: Int,
+    @field:StringRes val description: Int,
+    val state: AlphabetModelState,
+)
 
-sealed class AlphabetSelectionItem {
-
-    data class Header(
-        @field:StringRes val text: Int,
-    ) : AlphabetSelectionItem()
-
-    data class Alphabet(
-        @field:StringRes val alphabetName: Int,
-        @field:StringRes val alphabetDesc: Int,
-        val downloadState: AlphabetDownloadUiState,
-        val alphabet: OCRAlphabet,
-        val selected: Boolean,
-        val selectableWhenInstalled: Boolean = true,
-    ): AlphabetSelectionItem()
+sealed interface AlphabetModelState {
+    data object Downloadable : AlphabetModelState
+    data class Downloading(val progress: Int) : AlphabetModelState
+    /** Installed, in a list where the alphabet can't be selected. */
+    data object Installed : AlphabetModelState
+    /** Installed, in a list where the alphabet can be selected. */
+    data class Selectable(val selected: Boolean) : AlphabetModelState
 }
 
-sealed class AlphabetDownloadUiState {
-    data object NotDownloaded : AlphabetDownloadUiState()
-    data class Downloading(val progressText: String): AlphabetDownloadUiState()
-    data object Downloaded: AlphabetDownloadUiState()
-    data object Error: AlphabetDownloadUiState()
-}
-
-
-internal fun OCRModel.Recognition.toUiState(selected: Boolean, selectable: Boolean = true): AlphabetSelectionItem.Alphabet =
-    AlphabetSelectionItem.Alphabet(
+/** @param selectedAlphabet the alphabet selected by the user, null if the alphabets can't be selected. */
+internal fun OCRModel.Recognition.toUiState(selectedAlphabet: OCRAlphabet? = null): AlphabetModelUiState =
+    AlphabetModelUiState(
         alphabet = alphabet,
-        alphabetName = alphabet.getDisplayNameResId(),
-        alphabetDesc = alphabet.getDescriptionResId(),
-        downloadState = state.toDownloadState(),
-        selected = selected,
-        selectableWhenInstalled = selectable,
+        name = alphabet.getDisplayNameResId(),
+        description = alphabet.getDescriptionResId(),
+        state = when (val modelState = state) {
+            OCRModelState.Downloadable -> AlphabetModelState.Downloadable
+            is OCRModelState.Downloading -> AlphabetModelState.Downloading(modelState.progress)
+            is OCRModelState.Installed ->
+                if (selectedAlphabet == null) AlphabetModelState.Installed
+                else AlphabetModelState.Selectable(selected = alphabet == selectedAlphabet)
+        },
     )
-
-internal fun OCRModelState.toDownloadState(): AlphabetDownloadUiState =
-    when (this) {
-        OCRModelState.Downloadable -> AlphabetDownloadUiState.NotDownloaded
-        is OCRModelState.Downloading -> AlphabetDownloadUiState.Downloading("$progress%")
-        is OCRModelState.Installed -> AlphabetDownloadUiState.Downloaded
-    }

@@ -22,73 +22,67 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetDownloadUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetSelectionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.alphabet.DownloadAlphabetModelUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetModelState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetModelUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.toUiState
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.FlowPreview
+
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
 import javax.inject.Inject
 
+/** ViewModel for the [AlphabetSelectionScreen]. A text condition must be edited while it is displayed. */
 @HiltViewModel
-class AlphabetSelectionViewModel @Inject constructor (
-    private val editionRepository: EditionRepository,
-    private val ocrModelsRepository: OCRModelsRepository,
+class AlphabetSelectionViewModel @Inject constructor(
+    ocrModelsRepository: OCRModelsRepository,
+    private val editScreenCondition: EditScreenConditionUseCase,
+    private val downloadAlphabetModel: DownloadAlphabetModelUseCase,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val selectedAlphabet: Flow<OCRAlphabet> = editionRepository.editionState.editedScreenConditionState
-        .mapNotNull { it.value }
-        .filterIsInstance<ScreenCondition.Text>()
-        .map { textCondition -> textCondition.alphabet }
-
-    private val alphabetItems: Flow<List<AlphabetSelectionItem.Alphabet>> = ocrModelsRepository.recognitionModels
-        .combine(selectedAlphabet) { models, selected ->
-            models.map { model -> model.toUiState(selected == model.alphabet) }
-        }
-
-    /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
-    @OptIn(FlowPreview::class)
-    val isEditingCondition: Flow<Boolean> = editionRepository.isEditingCondition
+    private val selectedAlphabet: Flow<OCRAlphabet?> = editScreenCondition.editedConditionState
+        .map { state -> (state.value as? ScreenCondition.Text)?.alphabet }
         .distinctUntilChanged()
-        .debounce(1000)
 
-    val items: Flow<List<AlphabetSelectionItem>> = alphabetItems
-        .map { models ->
-            buildList {
-                add(AlphabetSelectionItem.Header(R.string.item_alphabet_selection_header))
-                addAll(models.sortedByState())
-            }
-        }
+    /** Tells if the user is currently editing a condition. If that's not the case, the sheet should be closed. */
+    val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
-    fun selectModel(alphabet: OCRAlphabet) {
-        editionRepository.editionState.getEditedCondition<ScreenCondition.Text>()?.let { condition ->
-            editionRepository.updateEditedCondition(
-                condition.copy(alphabet = alphabet)
+    /** Null while loading. */
+    val uiState: StateFlow<AlphabetSelectionUiState?> = ocrModelsRepository.recognitionModels
+        .combine(selectedAlphabet) { models, selected ->
+            selected ?: return@combine null
+            AlphabetSelectionUiState(
+                alphabets = models.map { model -> model.toUiState(selectedAlphabet = selected) }.sortedByState(),
             )
         }
-    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun downloadModel(alphabet: OCRAlphabet) {
-        viewModelScope.launch {
-            ocrModelsRepository.downloadRecognitionModel(alphabet)
+    /** Select the alphabet if it is installed, download it otherwise. */
+    fun onAlphabetClicked(alphabet: OCRAlphabet) {
+        val item = uiState.value?.alphabets?.find { it.alphabet == alphabet } ?: return
+
+        if (item.state is AlphabetModelState.Selectable) {
+            editScreenCondition.updateEditedCondition<ScreenCondition.Text> { condition ->
+                condition.copy(alphabet = alphabet)
+            }
+        } else {
+            viewModelScope.launch { downloadAlphabetModel(alphabet) }
         }
     }
 }
 
-private fun List<AlphabetSelectionItem.Alphabet>.sortedByState() =
+private fun List<AlphabetModelUiState>.sortedByState(): List<AlphabetModelUiState> =
     sortedWith(
-        compareBy<AlphabetSelectionItem.Alphabet> {
-            it.downloadState != AlphabetDownloadUiState.Downloaded
-        }.thenBy { it.alphabet.name }
+        compareBy<AlphabetModelUiState> { it.state !is AlphabetModelState.Selectable }
+            .thenBy { it.alphabet.name }
     )

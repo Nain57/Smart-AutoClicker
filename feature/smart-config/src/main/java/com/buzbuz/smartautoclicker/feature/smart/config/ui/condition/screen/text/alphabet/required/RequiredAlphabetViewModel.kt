@@ -19,63 +19,53 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.tex
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.alphabet.AreRequiredAlphabetModelsInstalledUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.alphabet.DownloadAlphabetModelUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.alphabet.GetRequiredAlphabetModelsUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetSelectionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.toUiState
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
 import javax.inject.Inject
 
-
+/** ViewModel for the [RequiredAlphabetScreen], listing the alphabets required by the running scenario. */
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
-class RequiredAlphabetViewModel @Inject constructor (
+class RequiredAlphabetViewModel @Inject constructor(
     smartEngine: SmartProcessingRepository,
-    getRequiredAlphabetModelsUseCase: GetRequiredAlphabetModelsUseCase,
-    areRequiredAlphabetModelsInstalledUseCase: AreRequiredAlphabetModelsInstalledUseCase,
-    private val ocrModelsRepository: OCRModelsRepository,
+    getRequiredAlphabetModels: GetRequiredAlphabetModelsUseCase,
+    areRequiredAlphabetModelsInstalled: AreRequiredAlphabetModelsInstalledUseCase,
+    private val downloadAlphabetModel: DownloadAlphabetModelUseCase,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val requiredModels: Flow<List<AlphabetSelectionItem.Alphabet>> = smartEngine.scenarioId
+    /** Null while loading. */
+    val uiState: StateFlow<RequiredAlphabetUiState?> = smartEngine.scenarioId
         .flatMapLatest { identifier ->
-            identifier?.databaseId?.let { dbId -> getRequiredAlphabetModelsUseCase(dbId) }
-                ?: flowOf(emptyList())
-        }
-        .map { required ->
-            required.map { model -> model.toUiState(selected = false, selectable = false) }
-        }
+            val scenarioId = identifier?.databaseId
+                ?: return@flatMapLatest flowOf(RequiredAlphabetUiState(alphabets = emptyList(), canContinue = true))
 
-    val canContinue: Flow<Boolean> = smartEngine.scenarioId
-        .flatMapLatest { identifier ->
-            identifier?.databaseId?.let { dbId -> areRequiredAlphabetModelsInstalledUseCase(dbId) }
-                ?: flowOf(true)
-        }
-
-    val items: Flow<List<AlphabetSelectionItem>> = requiredModels
-        .map { models ->
-            buildList {
-                if (models.isNotEmpty()) {
-                    add(AlphabetSelectionItem.Header(R.string.item_alphabet_required_header))
-                    addAll(models)
+            getRequiredAlphabetModels(scenarioId)
+                .combine(areRequiredAlphabetModelsInstalled(scenarioId)) { models, allInstalled ->
+                    RequiredAlphabetUiState(
+                        alphabets = models.map { model -> model.toUiState() },
+                        canContinue = allInstalled,
+                    )
                 }
-            }
         }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun downloadModel(alphabet: OCRAlphabet) {
-        viewModelScope.launch {
-            ocrModelsRepository.downloadRecognitionModel(alphabet)
-        }
+    fun onAlphabetClicked(alphabet: OCRAlphabet) {
+        viewModelScope.launch { downloadAlphabetModel(alphabet) }
     }
 }

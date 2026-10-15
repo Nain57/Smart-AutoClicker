@@ -66,7 +66,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDe
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.MAX_THRESHOLD
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.selection.AlphabetSelectionFragment
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetSheet
 
 /**
  * The configuration of the edited text condition. The condition edition must be started before pushing it, and this
@@ -121,7 +121,7 @@ internal fun TextConditionScreen(
             // The AlphabetActivity pops it once closed
             backStack.push(
                 ActivityStarterDestination(
-                    intent = AlphabetActivity.getStartIntent(context, AlphabetSelectionFragment.FRAGMENT_TAG),
+                    intent = AlphabetActivity.getStartIntent(context, AlphabetSheet.SELECTION),
                 )
             )
         },

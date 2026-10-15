@@ -21,34 +21,55 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlaysEntryPoint
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
-import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetFragment
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.selection.AlphabetSelectionFragment
-import dagger.hilt.EntryPoints
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.selection.AlphabetSelectionScreen
 
+import dagger.hilt.EntryPoints
 import dagger.hilt.android.AndroidEntryPoint
+
+import kotlinx.coroutines.launch
+
 import javax.inject.Inject
+
+/** The sheets displayed by the [AlphabetActivity]. */
+enum class AlphabetSheet {
+    /** Selection of the alphabet of the edited text condition. */
+    SELECTION,
+    /** Download of the alphabets required by the running scenario. */
+    REQUIRED,
+}
 
 /** We use an activiy instead of an overlay here because the Play Asset Delivery requires a foreground Activity. */
 @AndroidEntryPoint
-class AlphabetActivity : AppCompatActivity() {
+class AlphabetActivity : ComponentActivity() {
 
     companion object {
-        private const val EXTRA_FRAGMENT_TAG =
-            "com.buzbuz.smartautoclicker.feature.smart.config.ui.EXTRA_OCR_FRAGMENT_TAG"
+        private const val EXTRA_SHEET =
+            "com.buzbuz.smartautoclicker.feature.smart.config.ui.EXTRA_ALPHABET_SHEET"
 
-        fun getStartIntent(context: Context, fragmentTag: String): Intent =
+        fun getStartIntent(context: Context, sheet: AlphabetSheet): Intent =
             Intent(context, AlphabetActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(EXTRA_FRAGMENT_TAG, fragmentTag)
+                .putExtra(EXTRA_SHEET, sheet.name)
     }
 
     @Inject lateinit var overlayBackStack: OverlayBackStack
+    @Inject lateinit var overlayWindowsController: OverlayWindowsController
 
     private val overlayManager: OverlayManager by lazy {
         EntryPoints.get(applicationContext, OverlaysEntryPoint::class.java)
@@ -57,20 +78,27 @@ class AlphabetActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_transparent)
 
+        // The Compose overlays are not hidden by the OverlayManager, the ActivityStarterMenu would be shown over the sheet
         overlayManager.hideAll()
+        overlayWindowsController.setSuspended(true)
 
-        when (val tag = intent?.getStringExtra(EXTRA_FRAGMENT_TAG)) {
-            AlphabetSelectionFragment.FRAGMENT_TAG ->
-                AlphabetSelectionFragment().show(supportFragmentManager, AlphabetSelectionFragment.FRAGMENT_TAG)
+        val extra = intent?.getStringExtra(EXTRA_SHEET)
+        val sheet = AlphabetSheet.entries.find { it.name == extra }
+        if (sheet == null) {
+            Log.e(TAG, "Invalid sheet $extra")
+            finish()
+            return
+        }
 
-            RequiredAlphabetFragment.FRAGMENT_TAG ->
-                RequiredAlphabetFragment().show(supportFragmentManager, RequiredAlphabetFragment.FRAGMENT_TAG)
-
-            else -> {
-                Log.e(TAG, "Invalid fragment tag $tag")
-                finish()
+        setContent {
+            KlickrTheme {
+                AlphabetBottomSheet(onDismissed = ::finish) { dismiss ->
+                    when (sheet) {
+                        AlphabetSheet.SELECTION -> AlphabetSelectionScreen(onDismiss = dismiss)
+                        AlphabetSheet.REQUIRED -> RequiredAlphabetScreen(onDismiss = dismiss)
+                    }
+                }
             }
         }
     }
@@ -89,8 +117,39 @@ class AlphabetActivity : AppCompatActivity() {
         // Nothing is popped if the user already went back with the menu, or if it was started without it
         if (!isChangingConfigurations) {
             overlayBackStack.popUpTo(inclusive = true) { it is ActivityStarterDestination }
+            // After the pop, or the ActivityStarterMenu would be shown until it is removed
+            overlayWindowsController.setSuspended(false)
         }
     }
 }
 
-private const val TAG = "OcrModelActivity"
+/**
+ * Expanded, non draggable sheet, as the content scrolls.
+ *
+ * @param onDismissed called once the sheet is hidden.
+ * @param content the content of the sheet, with the method hiding it with an animation.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AlphabetBottomSheet(
+    onDismissed: () -> Unit,
+    content: @Composable (dismiss: () -> Unit) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val dismiss: () -> Unit = {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissed() }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissed,
+        sheetState = sheetState,
+        sheetGesturesEnabled = false,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        dragHandle = null,
+    ) {
+        content(dismiss)
+    }
+}
+
+private const val TAG = "AlphabetActivity"
