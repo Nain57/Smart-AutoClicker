@@ -16,122 +16,107 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Point
-import android.graphics.PointF
 import android.graphics.Rect
-import android.view.View
-import androidx.annotation.ColorInt
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.ext.getConditionBitmap
-import com.buzbuz.smartautoclicker.core.domain.model.EXACT
-import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
-import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.ViewPositioningType
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ColorConditionDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ImageConditionBriefRenderingType
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ImageConditionDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.TextConditionDescription
+import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.domain.model.EXACT
+import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-import java.util.Collections
 import javax.inject.Inject
 
-
+/** ViewModel for the [ScreenConditionsBriefScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class ScreenConditionsBriefViewModel @Inject constructor(
-    @ApplicationContext context: Context,
-    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
-    private val displayConfigManager: DisplayConfigManager,
-    tutorialRepository: TutorialRepository,
-    bitmapRepository: BitmapRepository,
+    destination: OverlayDestination,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val displayConfigManager: DisplayConfigManager,
+    private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
+    private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
+    tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
-    private val editedConditions: Flow<EditedListState<ScreenCondition>> =
-        editionRepository.editionState.editedEventScreenConditionsState
+    private val focusedIndex: MutableStateFlow<Int> =
+        MutableStateFlow((destination as ScreenConditionsBriefDestination).initialFocusedIndex)
 
-    private val currentFocusItemIndex: MutableStateFlow<Int> = MutableStateFlow(0)
-    private val focusedCondition: StateFlow<Pair<ScreenCondition, Bitmap?>?> =
-        combine(currentFocusItemIndex, editedConditions) { focusedIndex, conditions ->
-            val conditionList = conditions.value ?: return@combine null
-            if (focusedIndex !in conditionList.indices) return@combine null
+    /** The conditions identifiers of the last list displayed, to detect the new conditions. */
+    private var displayedConditionIds: List<Identifier>? = null
 
-            val condition = conditionList[focusedIndex]
-            condition to (if (condition is ScreenCondition.Image) bitmapRepository.getConditionBitmap(condition) else null)
-        }.flowOn(ioDispatcher).stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    val conditionVisualization: Flow<ItemBriefDescription?> = focusedCondition.map { focusedCondition ->
-        when (val condition = focusedCondition?.first) {
-            is ScreenCondition.Color ->
-                condition.toColorItemDescription()
-            is ScreenCondition.Image ->
-                condition.toImageItemDescription(displayConfigManager.displayConfig.sizePx, focusedCondition.second)
-            is ScreenCondition.Number ->
-                condition.toTextItemDescription(context)
-            is ScreenCondition.Text ->
-                condition.toTextItemDescription()
-            null -> null
-        }
-    }
-
-    val conditionBriefList: Flow<List<ItemBrief>> = editedConditions.map { conditions ->
-        val conditionList = conditions.value ?: emptyList()
-        conditionList.mapIndexed { index, condition ->
-            ItemBrief(
-                condition.id,
-                condition.toUiScreenCondition(context, shortThreshold = false, inError = !conditions.itemValidity[index]),
+    /** Null while loading. */
+    val uiState: StateFlow<ScreenConditionsBriefUiState?> = combine(
+        editionRepository.editionState.editedEventScreenConditionsState.onEach(::focusNewCondition),
+        focusedIndex,
+        tutorialRepository.tutorialState.map { it is TutorialState.Started },
+    ) { conditionsState, index, isTutorialStarted ->
+        val conditions = conditionsState.value.orEmpty()
+        val focused = if (conditions.isEmpty()) 0 else index.coerceIn(conditions.indices)
+        val items = conditions.mapIndexed { conditionIndex, condition ->
+            getScreenConditionUiItem(
+                condition = condition,
+                isInError = !conditionsState.itemValidity.getOrElse(conditionIndex) { true },
             )
         }
+
+        ScreenConditionsBriefUiState(
+            conditions = items,
+            focusedIndex = focused,
+            visualization = conditions.getOrNull(focused)?.toBriefVisualization(items[focused]),
+            isAutoHideEnabled = !isTutorialStarted,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setFocusedIndex(index: Int) {
+        focusedIndex.value = index
     }
 
-    val isTutorialModeEnabled: Flow<Boolean> =
-        tutorialRepository.tutorialState.map { it is TutorialState.Started }
+    /** Move the condition at [from] to [to], keeping it focused. */
+    fun moveCondition(from: Int, to: Int) {
+        if (from == to) return
 
-    fun setFocusedItemIndex(index: Int) {
-        currentFocusItemIndex.value = index
+        val conditions = editionRepository.editionState.getEditedEventScreenConditions()?.toMutableList() ?: return
+        if (from !in conditions.indices || to !in conditions.indices) return
+
+        conditions.add(to, conditions.removeAt(from))
+        editionRepository.updateScreenConditionsOrder(conditions)
+        focusedIndex.value = to
     }
 
-    fun deleteScreenCondition(index: Int, force: Boolean = false): Boolean {
-        val conditions = editionRepository.editionState.getEditedEventScreenConditions()?.toMutableList() ?: return false
-        if (index !in conditions.indices) return false
+    /**
+     * Delete the condition at [index].
+     *
+     * @param force true to delete it even if actions are referencing it.
+     * @return false if it was not deleted because it is referenced by actions, true otherwise.
+     */
+    fun deleteCondition(index: Int, force: Boolean = false): Boolean {
+        val conditions = editionRepository.editionState.getEditedEventScreenConditions() ?: return true
+        val condition = conditions.getOrNull(index) ?: return true
 
-        editionRepository.startConditionEdition(conditions[index])
+        editionRepository.startConditionEdition(condition)
         if (!force && editionRepository.editionState.isEditedConditionReferencedByAction()) {
             editionRepository.stopConditionEdition()
             return false
@@ -141,133 +126,86 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         return true
     }
 
-    fun getEditedScenario(): Scenario? = editionRepository.editionState.getScenario()
-    fun startConditionEdition(condition: Condition) = editionRepository.startConditionEdition(condition)
-    fun upsertEditedCondition() = editionRepository.upsertEditedCondition()
-    fun removeEditedCondition() = editionRepository.deleteEditedCondition()
-    fun dismissEditedCondition() = editionRepository.stopConditionEdition()
-
-    fun updateConditionThreshold(newThreshold: Int) {
-        val condition = focusedCondition.value?.first ?: return
-        if (condition.threshold == newThreshold) return
+    /** Set the threshold of the condition at [index], as selected by the user while trying it. */
+    fun updateConditionThreshold(index: Int, threshold: Int) {
+        val condition = editionRepository.editionState.getEditedEventScreenConditions()
+            ?.getOrNull(index)
+            ?: return
+        if (condition.threshold == threshold) return
 
         editionRepository.apply {
             startConditionEdition(condition)
-            updateEditedCondition(condition.copyCondition(threshold = newThreshold))
+            updateEditedCondition(condition.copyCondition(threshold = threshold))
             upsertEditedCondition()
             stopConditionEdition()
         }
     }
 
-    fun swapConditions(i: Int, j: Int) {
-        if (i == j) return
+    /** @return the edited scenario and the condition at [index], to try it. Null if it doesn't exist. */
+    fun getTryInfo(index: Int): Pair<Scenario, ScreenCondition>? {
+        val scenario = editionRepository.editionState.getScenario() ?: return null
+        val condition = editionRepository.editionState.getEditedEventScreenConditions()
+            ?.getOrNull(index)
+            ?: return null
 
-        val imageConditions = editionRepository.editionState.getEditedEventScreenConditions()?.toMutableList() ?: return
-        if (imageConditions.isEmpty() || i !in imageConditions.indices || j !in imageConditions.indices) return
-
-        Collections.swap(imageConditions, i, j)
-        editionRepository.updateScreenConditionsOrder(imageConditions)
+        return scenario to condition
     }
 
-    fun moveConditions(from: Int, to: Int) {
-        val imageConditions = editionRepository.editionState.getEditedEventScreenConditions()?.toMutableList() ?: return
-        val movedAction = imageConditions.removeAt(from)
-        imageConditions.add(to, movedAction)
+    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
+        getImageConditionBitmap(condition)
 
-        editionRepository.updateScreenConditionsOrder(imageConditions)
+    /** Focus the conditions added since the last list, such as a copied or a newly created one. */
+    private fun focusNewCondition(state: EditedListState<ScreenCondition>) {
+        val conditionIds = state.value?.map { it.id } ?: return
+        val previousIds = displayedConditionIds
+        displayedConditionIds = conditionIds
+        if (previousIds == null) return
+
+        val newConditionIndex = conditionIds.indexOfLast { it !in previousIds }
+        if (newConditionIndex != -1) focusedIndex.value = newConditionIndex
     }
 
-    fun createColorCondition(context: Context, position: PointF, @ColorInt color: Int, completed: (ScreenCondition.Color) -> Unit) {
-         viewModelScope.launch(Dispatchers.IO) {
-             val condition = editionRepository.editedItemsBuilder.createNewColorCondition(
-                 context = context,
-                 color = color,
-                 detectionArea = Rect(
-                     position.x.toInt(), position.y.toInt(),
-                     position.x.toInt() + 1, position.y.toInt() + 1
-                 ),
-             )
-             withContext(Dispatchers.Main) { completed(condition) }
-         }
-    }
+    private fun ScreenCondition.toBriefVisualization(item: ScreenConditionUiItem): ScreenConditionBriefVisualization =
+        when (this) {
+            is ScreenCondition.Color ->
+                ScreenConditionBriefVisualization.Color(Point(detectionArea.left, detectionArea.top))
 
-    fun createTextCondition(context: Context, completed: (ScreenCondition.Text) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val condition = editionRepository.editedItemsBuilder.createNewTextCondition(context)
-            withContext(Dispatchers.Main) { completed(condition) }
+            is ScreenCondition.Image -> {
+                val inAreaDetection = detectionArea.takeIf { detectionType == IN_AREA }
+                when {
+                    detectionType == EXACT ->
+                        ScreenConditionBriefVisualization.Image(this, imageArea = area, detectionArea = area)
+
+                    inAreaDetection != null -> ScreenConditionBriefVisualization.Image(
+                        condition = this,
+                        imageArea = area.centeredIn(inAreaDetection),
+                        detectionArea = inAreaDetection,
+                    )
+
+                    else -> {
+                        val screenSize = displayConfigManager.displayConfig.sizePx
+                        ScreenConditionBriefVisualization.Image(
+                            condition = this,
+                            imageArea = area.centeredIn(Rect(0, 0, screenSize.x, screenSize.y)),
+                            detectionArea = null,
+                        )
+                    }
+                }
+            }
+
+            is ScreenCondition.Number -> ScreenConditionBriefVisualization.Text(
+                // The description of the comparison expected by the condition
+                text = (item.visualization as ScreenConditionVisualization.Text).text,
+                detectionArea = detectionArea,
+            )
+
+            is ScreenCondition.Text -> ScreenConditionBriefVisualization.Text(text, detectionArea)
         }
-    }
-
-    fun createNumberCondition(context: Context, completed: (ScreenCondition.Number) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val condition = editionRepository.editedItemsBuilder.createNewNumberCondition(context)
-            withContext(Dispatchers.Main) { completed(condition) }
-        }
-    }
-
-    fun monitorBriefFirstItemView(briefItemView: View) {
-        monitoredViewsManager.attach(
-            MonitoredViewType.CONDITIONS_BRIEF_FIRST_ITEM,
-            briefItemView,
-            ViewPositioningType.SCREEN,
-        )
-    }
-
-    fun monitorViews(createMenuButton: View, saveMenuButton: View) {
-        monitoredViewsManager.apply {
-            attach(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE, createMenuButton, ViewPositioningType.SCREEN)
-            attach(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE, saveMenuButton, ViewPositioningType.SCREEN)
-        }
-    }
-
-    fun stopBriefFirstItemMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.CONDITIONS_BRIEF_FIRST_ITEM)
-    }
-
-    fun stopAllViewMonitoring() {
-        monitoredViewsManager.apply {
-            detach(MonitoredViewType.CONDITIONS_BRIEF_FIRST_ITEM)
-            detach(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE)
-            detach(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE)
-        }
-    }
 }
 
-private fun ScreenCondition.Color.toColorItemDescription(): ColorConditionDescription =
-    ColorConditionDescription(
-        conditionColor = color,
-        conditionPosition = PointF(detectionArea.left.toFloat(), detectionArea.top.toFloat()),
-    )
-
-private fun ScreenCondition.Image.toImageItemDescription(screenArea: Point, bitmap: Bitmap?): ImageConditionDescription =
-    ImageConditionDescription(
-        conditionBitmap = bitmap,
-        conditionDetectionType = when (detectionType) {
-            EXACT -> ImageConditionBriefRenderingType.EXACT
-            IN_AREA -> ImageConditionBriefRenderingType.AREA
-            else -> ImageConditionBriefRenderingType.WHOLE_SCREEN
-        },
-        conditionPosition = area,
-        conditionDetectionArea =
-            when (detectionType) {
-                EXACT -> area
-                IN_AREA -> detectionArea
-                WHOLE_SCREEN -> Rect(0, 0, screenArea.x, screenArea.y)
-                else -> null
-            },
-    )
-
-private fun ScreenCondition.Text.toTextItemDescription(): TextConditionDescription =
-    TextConditionDescription(
-        conditionText = text,
-        conditionDetectionArea = detectionArea,
-    )
-
-private fun ScreenCondition.Number.toTextItemDescription(context: Context): TextConditionDescription =
-    TextConditionDescription(
-        conditionText = comparisonOperation.toEffectDescription(
-            context = context,
-            operand = counterValue.toNaturalDisplayString(),
-        ),
-        conditionDetectionArea = detectionArea,
-    )
+/** @return a rectangle of the same size, centered in [container]. */
+private fun Rect.centeredIn(container: Rect): Rect {
+    val left = container.left + (container.width() - width()) / 2
+    val top = container.top + (container.height() - height()) / 2
+    return Rect(left, top, left + width(), top + height())
+}

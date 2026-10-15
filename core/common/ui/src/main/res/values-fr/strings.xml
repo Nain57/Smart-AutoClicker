@@ -127,4 +127,6 @@
     <string name="content_desc_stop_clicker">Quitter Klick\'r</string>
     <string name="content_desc_confirm">Confirmer</string>
     <string name="content_desc_go_back">Retour au dialog</string>
+    <string name="content_desc_toggle_overlay_visibility">Afficher ou masquer la superposition</string>
+    <string name="content_desc_help">Aide</string>
 </resources>

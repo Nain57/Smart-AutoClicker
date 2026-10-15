@@ -63,8 +63,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
 
 /**
  * The configuration of the edited event. The event edition must be started before pushing it, and this dialog ends
@@ -114,9 +117,9 @@ internal fun EventScreen(
         onNameChanged = viewModel::setEventName,
         onConditionsClicked = dropUnlessResumed {
             if (uiState is EventDialogUiState.Trigger) onTriggerConditionsClicked()
-            else onScreenConditionsClicked(index = 0)
+            else backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
         },
-        onScreenConditionClicked = { index -> onScreenConditionsClicked(index) },
+        onScreenConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
         onConditionOperatorChanged = viewModel::setConditionOperator,
         onActionsClicked = dropUnlessResumed { onActionsClicked(index = 0, viewModel.isLegacyActionUiEnabled()) },
         onActionClicked = { index -> onActionsClicked(index, viewModel.isLegacyActionUiEnabled()) },
@@ -133,12 +136,6 @@ internal fun EventScreen(
 //  DebuggingNavigator.showTryEventOverlayMenu.
 private fun onTryEventClicked(tryInfo: Pair<Scenario, ScreenEvent>) {
     Log.w(TAG, "Event try is not available yet for ${tryInfo.second.id}")
-}
-
-// TODO: ScreenConditionsBriefMenu not migrated to the Compose overlays yet. Push it with the initial focused index,
-//  hiding this dialog.
-private fun onScreenConditionsClicked(index: Int) {
-    Log.w(TAG, "Screen conditions configuration is not available yet, index $index")
 }
 
 // TODO: TriggerConditionListDialog not migrated to the Compose overlays yet.

@@ -130,5 +130,7 @@
     <string name="content_desc_stop_clicker">Остановить Klick\'r</string>
     <string name="content_desc_confirm">Подтвердить</string>
     <string name="content_desc_go_back">Вернуться</string>
+    <string name="content_desc_toggle_overlay_visibility">Показать или скрыть наложение</string>
+    <string name="content_desc_help">Справка</string>
 
 </resources>

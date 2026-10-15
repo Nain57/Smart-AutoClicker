@@ -128,4 +128,6 @@
     <string name="content_desc_stop_clicker">Parar Klick\'r</string>
     <string name="content_desc_confirm">Confirmar</string>
     <string name="content_desc_go_back">Voltar para o diálogo</string>
+    <string name="content_desc_toggle_overlay_visibility">Mostrar ou ocultar a sobreposição</string>
+    <string name="content_desc_help">Ajuda</string>
 </resources>

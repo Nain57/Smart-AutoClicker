@@ -130,5 +130,7 @@
     <string name="content_desc_stop_clicker">Зупинити Klick\'r</string>
     <string name="content_desc_confirm">Підтвердити</string>
     <string name="content_desc_go_back">Повернутися до діалогу</string>
+    <string name="content_desc_toggle_overlay_visibility">Показати або приховати накладання</string>
+    <string name="content_desc_help">Довідка</string>
 
 </resources>

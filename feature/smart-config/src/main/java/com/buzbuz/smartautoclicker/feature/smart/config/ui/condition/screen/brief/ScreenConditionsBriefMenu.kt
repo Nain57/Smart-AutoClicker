@@ -16,271 +16,211 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.util.Log
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.MoveToDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBriefMenu
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ItemBriefScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayScreenConditionsBriefMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showDeleteConditionsWithAssociatedActionsDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.OnConditionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeChoice
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.allScreenConditionChoices
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.ColorConditionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureMenu
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureMenu
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number.NumberConditionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import kotlinx.coroutines.launch
+/**
+ * The screen conditions of the edited event, displayed one at a time over the screen. The event edition must be
+ * started before pushing it.
+ *
+ * @param initialFocusedIndex the index of the condition displayed when the menu is opened.
+ */
+internal class ScreenConditionsBriefDestination(val initialFocusedIndex: Int) : MenuDestination
 
-
-class ScreenConditionsBriefMenu(
-    initialFocusedIndex: Int,
-) : ItemBriefMenu(
-    theme = R.style.AppTheme,
-    noItemText = R.string.brief_empty_image_conditions,
-    initialItemIndex = initialFocusedIndex,
+@Composable
+internal fun ScreenConditionsBriefScreen(
+    backStack: OverlayBackStack,
+    viewModel: ScreenConditionsBriefViewModel = viewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var isBriefVisible by rememberSaveable { mutableStateOf(true) }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU.name
-
-    /** The view model for this dialog. */
-    private val viewModel: ScreenConditionsBriefViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { screenConditionsBriefViewModel() }
+    ScreenConditionsBriefMenu(
+        isBriefVisible = isBriefVisible,
+        onBackClicked = dropUnlessResumed {
+            backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination }
+        },
+        onAddClicked = dropUnlessResumed(block = ::onAddConditionClicked),
+        onCopyClicked = dropUnlessResumed(block = ::onCopyConditionClicked),
+        onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
+        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
     )
 
-    private val tutorialNavigator: TutorialNavigator by lazy {
-        context.getTutorialNavigator()
-    }
-
-    private lateinit var viewBinding: OverlayScreenConditionsBriefMenuBinding
-
-    override fun onCreate() {
-        super.onCreate()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.conditionBriefList.collect(::updateItemList) }
-                launch { viewModel.conditionVisualization.collect(::updateActionVisualisation) }
-                launch { viewModel.isTutorialModeEnabled.collect(::updateTutorialModeState) }
+    val state = uiState ?: return
+    ItemBriefScreenOverlay(
+        itemCount = state.conditions.size,
+        focusedIndex = state.focusedIndex,
+        emptyText = stringResource(R.string.brief_empty_image_conditions),
+        itemKey = { index -> state.conditions[index].id.listKey },
+        onFocusedIndexChanged = viewModel::setFocusedIndex,
+        onMoveClicked = viewModel::moveCondition,
+        onDeleteClicked = { index ->
+            if (!viewModel.deleteCondition(index)) backStack.pushDeleteConditionWithAssociatedActionsAlert {
+                viewModel.deleteCondition(index, force = true)
             }
-        }
-    }
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        viewBinding = OverlayScreenConditionsBriefMenuBinding.inflate(layoutInflater)
-        return viewBinding.root
-    }
-
-    override fun onCreateBriefItemViewHolder(parent: ViewGroup, orientation: Int): ScreenConditionBriefViewHolder =
-        ScreenConditionBriefViewHolder(LayoutInflater.from(parent.context), orientation, parent)
-
-    override fun onBriefItemViewBound(index: Int, itemView: View?) {
-        if (index != 0) return
-
-        if (itemView != null) viewModel.monitorBriefFirstItemView(itemView)
-        else viewModel.stopBriefFirstItemMonitoring()
-    }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorViews(
-            createMenuButton = viewBinding.btnAdd,
-            saveMenuButton = viewBinding.btnSave,
-        )
-    }
-
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopAllViewMonitoring()
-    }
-
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_save -> back()
-            R.id.btn_add -> showScreenConditionTypeSelectionDialog()
-            R.id.btn_copy -> showScreenConditionCopyDialog()
-            R.id.btn_help -> showHelpDialog()
-        }
-    }
-
-    override fun onMoveItemClicked(from: Int, to: Int) {
-        viewModel.swapConditions(from, to)
-    }
-
-    override fun onItemPositionCardClicked(index: Int, itemCount: Int) {
-        if (itemCount < 2) return
-        showMoveToDialog(index, itemCount)
-    }
-
-    override fun onItemBriefClicked(index: Int, item: ItemBrief) {
-        showScreenConditionConfigDialog((item.data as UiScreenCondition).condition)
-    }
-
-    override fun onDeleteItemClicked(index: Int) {
-        if (!viewModel.deleteScreenCondition(index)) {
-            context.showDeleteConditionsWithAssociatedActionsDialog {
-                viewModel.deleteScreenCondition(index, force = true)
+        },
+        onPlayClicked = { index ->
+            viewModel.getTryInfo(index)?.let { tryInfo ->
+                onTryConditionClicked(tryInfo) { threshold -> viewModel.updateConditionThreshold(index, threshold) }
             }
-        }
-    }
+        },
+        onIndexClicked = { index -> onMoveConditionToClicked(index, state.conditions.size) },
+        visible = isBriefVisible,
+        isAutoHideEnabled = state.isAutoHideEnabled,
+        visualization = {
+            state.visualization?.let { visualization ->
+                ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)
+            }
+        },
+        itemContent = { index ->
+            ScreenConditionBriefCard(
+                item = state.conditions[index],
+                bitmapProvider = viewModel::getConditionBitmap,
+                onClick = dropUnlessResumed { onConditionClicked(index) },
+                modifier =
+                    if (index == 0) Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_FIRST_ITEM)
+                    else Modifier,
+            )
+        },
+    )
+}
 
-    override fun onPlayItemClicked(index: Int) {
-        showTryConditionOverlay()
-    }
+// TODO: ScreenConditionTypeSelectionDialog, ColorCaptureMenu and CaptureMenu not migrated to the Compose overlays yet.
+//  Once a type is selected, create the condition with EditionRepository.editedItemsBuilder (for the color, after its
+//  capture with the ColorCaptureMenu; for the image, the CaptureMenu creates it), then open it as onConditionClicked.
+private fun onAddConditionClicked() {
+    Log.w(TAG, "Screen condition creation is not available yet")
+}
 
-    override fun onFocusedItemChanged(index: Int) {
-        super.onFocusedItemChanged(index)
-        viewModel.setFocusedItemIndex(index)
-    }
+// TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = false,
+//  and open the copied condition, if there is a single one, as onConditionClicked.
+private fun onCopyConditionClicked() {
+    Log.w(TAG, "Screen condition copy is not available yet")
+}
 
-    private fun updateActionVisualisation(visualization: ItemBriefDescription?) {
-        briefViewBinding.viewBrief.setDescription(visualization, true)
-    }
+// TODO: ColorConditionDialog, ImageConditionDialog, NumberConditionDialog and TextConditionDialog not migrated to the
+//  Compose overlays yet. Start the condition edition with EditionRepository.startConditionEdition, then push the
+//  dialog for the condition type, hiding this menu. On confirm, upsertEditedCondition, on delete,
+//  deleteEditedCondition, on dismiss stopConditionEdition.
+private fun onConditionClicked(index: Int) {
+    Log.w(TAG, "Screen condition configuration is not available yet, index $index")
+}
 
-    private fun updateTutorialModeState(isTutorialEnabled: Boolean) {
-        setBriefPanelAutoHide(!isTutorialEnabled)
-    }
+// TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move
+//  the condition with ScreenConditionsBriefViewModel.moveCondition once a new position is selected.
+private fun onMoveConditionToClicked(index: Int, itemCount: Int) {
+    Log.w(TAG, "Moving a screen condition to a position is not available yet, index $index/$itemCount")
+}
 
-    private fun showTryConditionOverlay() {
-        val focusedItem = getFocusedItemBrief() ?: return
-        val condition = (focusedItem.data as? UiScreenCondition)?.condition ?: return
+// TODO: TryElementOverlayMenu of smart-debugging not migrated to the Compose overlays yet. Show it with
+//  DebuggingNavigator.showTryConditionOverlayMenu, giving it onNewThresholdSelected.
+private fun onTryConditionClicked(tryInfo: Pair<Scenario, ScreenCondition>, onNewThresholdSelected: (Int) -> Unit) {
+    Log.w(TAG, "Screen condition try is not available yet for ${tryInfo.second.id} $onNewThresholdSelected")
+}
 
-        viewModel.getEditedScenario()?.let { scenario ->
-            context.getDebuggingNavigator().showTryConditionOverlayMenu(
-                context = context,
-                scenario = scenario,
-                imageCondition = condition,
-                onNewThresholdSelected = { threshold ->
-                    viewModel.updateConditionThreshold(threshold)
-                }
+// TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.SCREEN_CONDITION_BRIEF one
+//  with the TutorialNavigator.
+private fun onHelpClicked() {
+    Log.w(TAG, "Screen conditions brief help is not available yet")
+}
+
+@Composable
+internal fun ScreenConditionsBriefMenu(
+    isBriefVisible: Boolean,
+    onBackClicked: () -> Unit,
+    onAddClicked: () -> Unit,
+    onCopyClicked: () -> Unit,
+    onToggleBriefVisibilityClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = R.drawable.ic_back,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE),
+                onClick = onBackClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_add,
+                contentDescription = stringResource(R.string.content_desc_add_button),
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE),
+                onClick = onAddClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_copy_small,
+                contentDescription = stringResource(R.string.content_desc_copy_button),
+                onClick = onCopyClicked,
+            )
+            OverlayMenuButton(
+                icon = if (isBriefVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                onClick = onToggleBriefVisibilityClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_help,
+                contentDescription = stringResource(R.string.content_desc_help),
+                onClick = onHelpClicked,
+            )
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }
     }
+}
 
-    private fun showScreenConditionCopyDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ConditionCopyDialog(
-                onConditionsCopied = { conditionsSelected ->
-                    if (conditionsSelected.size != 1) return@ConditionCopyDialog
-                    (conditionsSelected[0] as? ScreenCondition)?.let { condition ->
-                        showScreenConditionConfigDialog(condition)
-                    }
-                },
-                requestTriggerConditions = false,
-            ),
-        )
+private const val TAG = "ScreenConditionsBriefMenu"
+
+@Preview
+@Composable
+private fun ScreenConditionsBriefMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
     }
 
-    private fun showScreenConditionTypeSelectionDialog() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ScreenConditionTypeSelectionDialog(
-                choices = allScreenConditionChoices(),
-                onChoiceSelectedListener = { choice ->
-                    when (choice) {
-                        ScreenConditionTypeChoice.OnColorDetected -> showNewColorCaptureOverlay()
-                        ScreenConditionTypeChoice.OnImageDetected -> showNewImageCaptureOverlay()
-                        ScreenConditionTypeChoice.OnNumberDetected -> viewModel.createNumberCondition(context) { condition ->
-                            showScreenConditionConfigDialog(condition)
-                        }
-
-                        ScreenConditionTypeChoice.OnTextDetected -> viewModel.createTextCondition(context) { condition ->
-                            showScreenConditionConfigDialog(condition)
-                        }
-                    }
-                },
-                onCancelledListener = {},
-            ),
-            hideCurrent = false,
-        )
-    }
-
-    private fun showNewColorCaptureOverlay() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = ColorCaptureMenu { position, color ->
-                viewModel.createColorCondition(context, position, color) { condition ->
-                    showScreenConditionConfigDialog(condition)
-                }
-            },
-            hideCurrent = true,
-        )
-    }
-
-    private fun showNewImageCaptureOverlay() {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = CaptureMenu { capturedCondition ->
-                showScreenConditionConfigDialog(capturedCondition)
-            },
-            hideCurrent = true,
-        )
-    }
-
-    private fun showScreenConditionConfigDialog(condition: ScreenCondition) {
-        viewModel.startConditionEdition(condition)
-
-        val conditionConfigDialogListener: OnConditionConfigCompleteListener by lazy {
-            object : OnConditionConfigCompleteListener {
-                override fun onConfirmClicked() { viewModel.upsertEditedCondition() }
-                override fun onDeleteClicked() { viewModel.removeEditedCondition() }
-                override fun onDismissClicked() { viewModel.dismissEditedCondition() }
-            }
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            ScreenConditionsBriefMenu(
+                isBriefVisible = true,
+                onBackClicked = {},
+                onAddClicked = {},
+                onCopyClicked = {},
+                onToggleBriefVisibilityClicked = {},
+                onHelpClicked = {},
+            )
         }
-
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = when (condition) {
-                is ScreenCondition.Color -> ColorConditionDialog(conditionConfigDialogListener)
-                is ScreenCondition.Image -> ImageConditionDialog(conditionConfigDialogListener)
-                is ScreenCondition.Number -> NumberConditionDialog(conditionConfigDialogListener)
-                is ScreenCondition.Text -> TextConditionDialog(conditionConfigDialogListener)
-            },
-            hideCurrent = true,
-        )
-    }
-
-    private fun showMoveToDialog(index: Int, itemCount: Int) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = MoveToDialog(
-                theme = R.style.ScenarioConfigTheme,
-                defaultValue = index + 1,
-                itemCount = itemCount,
-                onValueSelected = { value ->
-                    if (value - 1 == index) return@MoveToDialog
-                    viewModel.moveConditions(index, value - 1)
-                }
-            ),
-        )
-    }
-
-    private fun showHelpDialog() {
-        println("TOTO: show help")
-        tutorialNavigator.showTipDialog(context, Tip.SCREEN_CONDITION_BRIEF)
     }
 }

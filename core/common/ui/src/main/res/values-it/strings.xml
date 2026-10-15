@@ -128,5 +128,7 @@
     <string name="content_desc_stop_clicker">Ferma Klick\'r</string>
     <string name="content_desc_confirm">Conferma</string>
     <string name="content_desc_go_back">Torna al dialogo</string>
+    <string name="content_desc_toggle_overlay_visibility">Mostra o nascondi la sovrapposizione</string>
+    <string name="content_desc_help">Aiuto</string>
 
 </resources>

@@ -41,6 +41,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedEleme
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
 
 import io.mockk.coEvery
@@ -418,7 +421,7 @@ class EventDialogViewModelTest {
     private fun createViewModel(editedEvent: Event?, canBeSaved: Boolean = false) {
         editedEventStateFlow.value = EditedElementState(editedEvent, hasChanged = false, canBeSaved = canBeSaved)
         viewModel = EventDialogViewModel(
-            context = context,
+            getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getImageConditionBitmap = mockGetImageConditionBitmap,
             editionRepository = mockEditionRepository,
             settingsRepository = mockSettingsRepository,

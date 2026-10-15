@@ -74,5 +74,7 @@
     <string name="content_desc_stop_clicker">Dừng Klick\'r</string>
     <string name="content_desc_confirm">Xác nhận</string>
     <string name="content_desc_go_back">Quay lại hộp thoại</string>
+    <string name="content_desc_toggle_overlay_visibility">Hiện hoặc ẩn lớp phủ</string>
+    <string name="content_desc_help">Trợ giúp</string>
 
 </resources>

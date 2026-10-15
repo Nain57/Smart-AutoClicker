@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
 
-import android.content.Context
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,13 +37,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
 
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,8 +59,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(FlowPreview::class)
 @OverlayViewModel
 class EventDialogViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
+    private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     private val editionRepository: EditionRepository,
     private val settingsRepository: SettingsRepository,
     private val tutorialRepository: TutorialRepository,
@@ -196,7 +192,7 @@ class EventDialogViewModel @Inject constructor(
             enabledOnStart = enabledOnStart,
             conditionOperator = conditionOperator,
             actions = actions.toChildrenUiItems(),
-            conditions = conditions.map { condition -> condition.toUiItem() },
+            conditions = conditions.map { condition -> getScreenConditionUiItem(condition) },
             keepDetecting = keepDetecting,
             cooldown = CooldownUiState(
                 isEnabled = cooldownMs > 0L,
@@ -216,30 +212,6 @@ class EventDialogViewModel @Inject constructor(
             actions = actions.toChildrenUiItems(),
             conditions = conditions.toChildrenUiItems(),
         )
-
-    private fun ScreenCondition.toUiItem(): ScreenConditionUiItem {
-        val uiCondition = toUiScreenCondition(context, shortThreshold = true, inError = !isComplete())
-
-        return ScreenConditionUiItem(
-            id = id,
-            name = name,
-            shouldBeDetectedIcon = uiCondition.shouldBeVisibleIconRes,
-            detectionTypeIcon = if (this is ScreenCondition.Image) uiCondition.detectionTypeIconRes else null,
-            thresholdText = uiCondition.thresholdText,
-            visualization = toVisualization(),
-            isInError = uiCondition.haveError,
-        )
-    }
-
-    private fun ScreenCondition.toVisualization(): ScreenConditionVisualization =
-        when (this) {
-            is ScreenCondition.Color -> ScreenConditionVisualization.Color(color)
-            is ScreenCondition.Image -> ScreenConditionVisualization.Image(this)
-            is ScreenCondition.Text -> ScreenConditionVisualization.Text(text)
-            is ScreenCondition.Number -> ScreenConditionVisualization.Text(
-                comparisonOperation.toEffectDescription(context, operand = counterValue.toNaturalDisplayString())
-            )
-        }
 
     @JvmName("actionsToChildrenUiItems")
     private fun List<Action>.toChildrenUiItems(): List<EventChildUiItem> =

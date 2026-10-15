@@ -128,5 +128,7 @@
     <string name="content_desc_stop_clicker">أوقف النقر</string>
     <string name="content_desc_confirm">يتأكد</string>
     <string name="content_desc_go_back">العودة إلى الحوار</string>
+    <string name="content_desc_toggle_overlay_visibility">إظهار أو إخفاء التراكب</string>
+    <string name="content_desc_help">مساعدة</string>
 
 </resources>

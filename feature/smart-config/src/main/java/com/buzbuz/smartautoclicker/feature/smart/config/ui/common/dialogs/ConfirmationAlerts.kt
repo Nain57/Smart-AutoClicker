@@ -29,6 +29,9 @@ internal fun OverlayBackStack.pushCloseWithoutSavingAlert(onConfirmed: () -> Uni
 internal fun OverlayBackStack.pushDeleteEventWithAssociatedActionsAlert(onConfirmed: () -> Unit): Unit =
     pushConfirmationAlert(R.string.warning_dialog_message_event_delete_associated_action, onConfirmed)
 
+internal fun OverlayBackStack.pushDeleteConditionWithAssociatedActionsAlert(onConfirmed: () -> Unit): Unit =
+    pushConfirmationAlert(R.string.warning_dialog_message_condition_delete_associated_action, onConfirmed)
+
 private fun OverlayBackStack.pushConfirmationAlert(@StringRes message: Int, onConfirmed: () -> Unit) {
     push(
         AlertDialogDestination(

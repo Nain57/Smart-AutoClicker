@@ -16,13 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
 
-import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
 
 /** State of the [EventDialog]. */
 sealed interface EventDialogUiState {
@@ -65,26 +63,6 @@ data class EventChildUiItem(
     @param:DrawableRes val icon: Int,
     val isInError: Boolean,
 )
-
-/** A screen condition of the event, displayed as a card with a preview of what is detected. */
-data class ScreenConditionUiItem(
-    val id: Identifier,
-    val name: String,
-    @param:DrawableRes val shouldBeDetectedIcon: Int,
-    /** Null when the detection type can't be configured for this condition. */
-    @param:DrawableRes val detectionTypeIcon: Int?,
-    val thresholdText: String,
-    val visualization: ScreenConditionVisualization,
-    val isInError: Boolean,
-)
-
-/** What a screen condition is looking for on the screen. */
-sealed interface ScreenConditionVisualization {
-    data class Color(@param:ColorInt val color: Int) : ScreenConditionVisualization
-    /** The bitmap is loaded by the UI, it is too large to be kept in the state. */
-    data class Image(val condition: ScreenCondition.Image) : ScreenConditionVisualization
-    data class Text(val text: String) : ScreenConditionVisualization
-}
 
 /**
  * @param value the cooldown duration, in [unit].

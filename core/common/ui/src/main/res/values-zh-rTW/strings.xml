@@ -57,4 +57,6 @@
     <string name="content_desc_stop_clicker">停止 Klick\'r</string>
     <string name="content_desc_confirm">確認</string>
     <string name="content_desc_go_back">返回上一對話方塊</string>
+    <string name="content_desc_toggle_overlay_visibility">顯示或隱藏覆蓋層</string>
+    <string name="content_desc_help">說明</string>
 </resources>

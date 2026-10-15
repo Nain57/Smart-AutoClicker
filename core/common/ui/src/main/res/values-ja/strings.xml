@@ -57,4 +57,6 @@
     <string name="content_desc_stop_clicker">Klick\'r を停止します</string>
     <string name="content_desc_confirm">確定</string>
     <string name="content_desc_go_back">前のダイアログに戻ります</string>
+    <string name="content_desc_toggle_overlay_visibility">オーバーレイの表示/非表示</string>
+    <string name="content_desc_help">ヘルプ</string>
 </resources>
