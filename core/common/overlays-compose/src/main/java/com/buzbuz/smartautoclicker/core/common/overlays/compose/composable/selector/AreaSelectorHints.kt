@@ -26,6 +26,7 @@ internal enum class AreaSelectorHintIcon {
     DOWN,
     LEFT,
     RIGHT,
+    PINCH,
 }
 
 internal data class AreaSelectorHint(
@@ -43,6 +44,8 @@ internal data class AreaSelectorHint(
  * @param shownGestures the gestures to display the hints of.
  * @param iconSize the size of a hint icon.
  * @param iconMargin the distance between a resize arrow and the border.
+ * @param pinchIconMargin the distance between the top of the selection and the center of the pinch hint, shown with
+ *                        all the hints only. Null if the content below the selector can't be zoomed.
  */
 internal fun getAreaSelectorHints(
     selection: Rect,
@@ -50,6 +53,7 @@ internal fun getAreaSelectorHints(
     shownGestures: Set<AreaSelectorGesture>,
     iconSize: Float,
     iconMargin: Float,
+    pinchIconMargin: Float? = null,
 ): List<AreaSelectorHint> {
     val allShown = shownGestures.size == AreaSelectorGesture.entries.size
     val arrowOffset = iconMargin + iconSize / 2
@@ -94,6 +98,10 @@ internal fun getAreaSelectorHints(
                     addHint(AreaSelectorHintIcon.RIGHT, Offset(right + arrowOffset, centerY), isInSelection = false)
                 }
             }
+        }
+
+        if (allShown && pinchIconMargin != null) {
+            addHint(AreaSelectorHintIcon.PINCH, Offset(centerX, selection.top - pinchIconMargin), isInSelection = false)
         }
     }
 }

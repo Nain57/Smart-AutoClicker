@@ -23,34 +23,22 @@ import androidx.core.graphics.get
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.Main
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.toRgbaHexString
 
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 class ColorCaptureViewModel @Inject constructor(
-    @param:Dispatcher(Main) private val mainDispatcher: CoroutineDispatcher,
-    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val displayConfigManager: DisplayConfigManager,
-    private val displayRecorder: DisplayRecorder,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val takeScreenshot: TakeScreenshotUseCase,
 ) : ViewModel() {
 
     private var screenshotJob: Job? = null
@@ -70,17 +58,11 @@ class ColorCaptureViewModel @Inject constructor(
     fun captureScreen() {
         _uiState.update { capturingState() }
 
-        screenshotJob = viewModelScope.launch(ioDispatcher) {
-            delay(200L.milliseconds) // Wait a bit to ensure menu is effectively invisible and a new screen frame is available
-
-            val screenshot = displayRecorder.takeScreenshot()
+        screenshotJob = viewModelScope.launch {
+            val screenshot = takeScreenshot()
             _uiState.update {
-                if (screenshot == null) capturingState() else {
-                    withContext(mainDispatcher) {
-                        monitoredViewsManager.notifyClick(MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE)
-                    }
-                    pixelSelectionState(screenshot)
-                }
+                if (screenshot == null) capturingState()
+                else pixelSelectionState(screenshot)
             }
         }
     }

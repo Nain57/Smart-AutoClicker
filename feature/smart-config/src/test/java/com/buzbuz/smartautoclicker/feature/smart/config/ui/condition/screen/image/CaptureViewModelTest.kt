@@ -21,59 +21,55 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditedItemsBuilder
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import io.mockk.slot
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CaptureViewModelTest {
 
-    // Set main to unconfined so withContext(Dispatchers.Main) in the viewmodel runs
-    // directly on the IO thread instead of posting to the blocked test thread.
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val mockDisplayRecorder: DisplayRecorder = mockk()
     private val mockEditedItemsBuilder: EditedItemsBuilder = mockk()
     private val mockEditionRepository: EditionRepository = mockk {
         every { editedItemsBuilder } returns mockEditedItemsBuilder
     }
-    private val mockMonitoredViewsManager: MonitoredViewsManager = mockk(relaxed = true)
+    private val mockTakeScreenshot: TakeScreenshotUseCase = mockk()
+    private val mockContext: Context = mockk()
+
+    private val screenshot: Bitmap = Bitmap.createBitmap(SCREENSHOT_WIDTH, SCREENSHOT_HEIGHT, Bitmap.Config.ARGB_8888)
 
     private lateinit var viewModel: CaptureViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = CaptureViewModel(mockDisplayRecorder, mockEditionRepository, mockMonitoredViewsManager)
+        viewModel = CaptureViewModel(testDispatcher, mockEditionRepository, mockTakeScreenshot)
     }
 
     @After
@@ -82,79 +78,103 @@ class CaptureViewModelTest {
     }
 
     @Test
-    fun takeScreenshot_callsCallbackWithBitmapFromRecorder() {
-        val bitmap = mockk<Bitmap>()
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns bitmap
-        val latch = CountDownLatch(1)
-        var capturedBitmap: Bitmap? = null
-
-        viewModel.takeScreenshot {
-            capturedBitmap = it
-            latch.countDown()
-        }
-
-        assertTrue("Callback not called within timeout", latch.await(1, TimeUnit.SECONDS))
-        assertEquals(bitmap, capturedBitmap)
+    fun `screen is initially selected`() {
+        assertEquals(CaptureUiState.ScreenSelection(), viewModel.uiState.value)
     }
 
     @Test
-    fun takeScreenshot_callsCallbackWithNull_whenRecorderReturnsNull() {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns null
-        val latch = CountDownLatch(1)
-        var capturedBitmap: Bitmap? = mockk() // intentionally non-null sentinel
+    fun `menu is hidden while capturing the screen`() = runTest(testDispatcher) {
+        val pendingScreenshot = CompletableDeferred<Bitmap?>()
+        coEvery { mockTakeScreenshot() } coAnswers { pendingScreenshot.await() }
 
-        viewModel.takeScreenshot {
-            capturedBitmap = it
-            latch.countDown()
-        }
+        viewModel.captureScreen()
 
-        assertTrue("Callback not called within timeout", latch.await(1, TimeUnit.SECONDS))
-        assertNull(capturedBitmap)
+        assertEquals(CaptureUiState.Capturing, viewModel.uiState.value)
+        pendingScreenshot.complete(screenshot)
     }
 
     @Test
-    fun takeScreenshot_notifiesMonitoredViewsManager() {
-        coEvery { mockDisplayRecorder.takeScreenshot() } returns mockk()
-        val latch = CountDownLatch(1)
+    fun `area is selected on the screenshot once captured`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
 
-        viewModel.takeScreenshot { latch.countDown() }
+        viewModel.captureScreen()
 
-        assertTrue("Callback not called within timeout", latch.await(1, TimeUnit.SECONDS))
-        verify { mockMonitoredViewsManager.notifyClick(MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE) }
+        assertEquals(CaptureUiState.AreaSelection(screenshot), viewModel.uiState.value)
     }
 
     @Test
-    fun createImageCondition_callsCompletedWithCreatedCondition() {
-        val context = mockk<Context>()
-        val area = mockk<Rect>()
-        val bitmap = mockk<Bitmap>()
+    fun `failed capture goes back to the screen selection, until the failure is shown`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns null
+
+        viewModel.captureScreen()
+        assertEquals(CaptureUiState.ScreenSelection(isCaptureFailed = true), viewModel.uiState.value)
+
+        viewModel.onCaptureFailureShown()
+        assertEquals(CaptureUiState.ScreenSelection(), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `screen can't be captured again during the area selection`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
+        viewModel.captureScreen()
+
+        viewModel.captureScreen()
+
+        coVerify(exactly = 1) { mockTakeScreenshot() }
+        assertEquals(CaptureUiState.AreaSelection(screenshot), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `cancel area selection drops the screenshot`() = runTest(testDispatcher) {
+        coEvery { mockTakeScreenshot() } returns screenshot
+        viewModel.captureScreen()
+
+        viewModel.cancelAreaSelection()
+
+        assertEquals(CaptureUiState.ScreenSelection(), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `condition is created from the selected part of the screenshot`() = runTest(testDispatcher) {
         val condition = mockk<ScreenCondition.Image>()
-        coEvery { mockEditedItemsBuilder.createNewImageCondition(context, area, bitmap) } returns condition
-        val latch = CountDownLatch(1)
-        var capturedCondition: ScreenCondition.Image? = null
+        val conditionBitmap = slot<Bitmap>()
+        coEvery { mockTakeScreenshot() } returns screenshot
+        coEvery {
+            mockEditedItemsBuilder.createNewImageCondition(mockContext, SELECTED_AREA, capture(conditionBitmap))
+        } returns condition
+        viewModel.captureScreen()
 
-        viewModel.createImageCondition(context, area, bitmap) {
-            capturedCondition = it
-            latch.countDown()
-        }
+        viewModel.createImageCondition(mockContext, SELECTED_AREA)
 
-        assertTrue("Completed callback not called within timeout", latch.await(1, TimeUnit.SECONDS))
-        assertEquals(condition, capturedCondition)
+        assertEquals(CaptureUiState.Created(condition), viewModel.uiState.value)
+        assertEquals(SELECTED_AREA.width(), conditionBitmap.captured.width)
+        assertEquals(SELECTED_AREA.height(), conditionBitmap.captured.height)
     }
 
     @Test
-    fun createImageCondition_delegatesToEditionRepository() {
-        val context = mockk<Context>()
-        val area = mockk<Rect>()
-        val bitmap = mockk<Bitmap>()
-        val condition = mockk<ScreenCondition.Image>()
-        coEvery { mockEditedItemsBuilder.createNewImageCondition(context, area, bitmap) } returns condition
-        val latch = CountDownLatch(1)
+    fun `screenshot is kept while the condition is saved`() = runTest(testDispatcher) {
+        val pendingCondition = CompletableDeferred<ScreenCondition.Image>()
+        coEvery { mockTakeScreenshot() } returns screenshot
+        coEvery { mockEditedItemsBuilder.createNewImageCondition(any(), any(), any()) } coAnswers {
+            pendingCondition.await()
+        }
+        viewModel.captureScreen()
 
-        viewModel.createImageCondition(context, area, bitmap) { latch.countDown() }
+        viewModel.createImageCondition(mockContext, SELECTED_AREA)
 
-        assertTrue("Completed callback not called within timeout", latch.await(1, TimeUnit.SECONDS))
-        // Verify the builder was called with exact arguments
-        io.mockk.coVerify { mockEditedItemsBuilder.createNewImageCondition(context, area, bitmap) }
+        assertEquals(CaptureUiState.Saving(screenshot), viewModel.uiState.value)
+        pendingCondition.complete(mockk())
+    }
+
+    @Test
+    fun `condition can't be created without screenshot`() = runTest(testDispatcher) {
+        viewModel.createImageCondition(mockContext, SELECTED_AREA)
+
+        assertEquals(CaptureUiState.ScreenSelection(), viewModel.uiState.value)
+        coVerify(exactly = 0) { mockEditedItemsBuilder.createNewImageCondition(any(), any(), any()) }
     }
 }
+
+private const val SCREENSHOT_WIDTH = 100
+private const val SCREENSHOT_HEIGHT = 200
+private val SELECTED_AREA = Rect(10, 20, 40, 70)

@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -72,11 +73,13 @@ class ColorCaptureViewModelTest {
         Dispatchers.setMain(testDispatcher)
         every { mockDisplayConfigManager.displayConfig } returns displayConfig(1080, 1920)
         viewModel = ColorCaptureViewModel(
-            mainDispatcher = testDispatcher,
-            ioDispatcher = testDispatcher,
             displayConfigManager = mockDisplayConfigManager,
-            displayRecorder = mockDisplayRecorder,
-            monitoredViewsManager = mockMonitoredViewsManager,
+            takeScreenshot = TakeScreenshotUseCase(
+                mainDispatcher = testDispatcher,
+                ioDispatcher = testDispatcher,
+                displayRecorder = mockDisplayRecorder,
+                monitoredViewsManager = mockMonitoredViewsManager,
+            ),
         )
     }
 

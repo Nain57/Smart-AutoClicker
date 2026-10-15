@@ -16,197 +16,217 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image
 
+import android.graphics.Bitmap
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 
-import androidx.annotation.IntDef
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.ImageSelectorScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.rememberImageSelectorState
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.ui.views.imageselector.ImageSelectorView
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayValidationMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 
 /**
- * [OverlayMenu] implementation for displaying the area selection menu and the area to be captured in order
- * to create a new event condition.
+ * Captures the screen, and creates an image condition from the part of the capture selected by the user. The event
+ * edition must be started before pushing it.
  *
- * @param onConditionSelected listener upon confirmation of the area to be capture to create the event condition.
+ * The overlay windows are not restored after a process death, holding [onConditionCreated] in the destination is
+ * safe.
+ *
+ * @param onConditionCreated called with the created condition, once the menu is closed.
  */
-class CaptureMenu(
-    private val onConditionSelected: (ScreenCondition.Image) -> Unit
-) : OverlayMenu(theme = R.style.ScenarioConfigTheme) {
+internal class CaptureDestination(
+    val onConditionCreated: (ScreenCondition.Image) -> Unit,
+) : MenuDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.CAPTURE_MENU.name
+@Composable
+internal fun CaptureScreen(
+    backStack: OverlayBackStack,
+    destination: CaptureDestination,
+    viewModel: CaptureViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    private companion object {
+    when (val state = uiState) {
+        is CaptureUiState.ScreenSelection -> {
+            if (state.isCaptureFailed) LaunchedEffect(state) {
+                Toast.makeText(context, R.string.toast_capture_failed, Toast.LENGTH_LONG).show()
+                viewModel.onCaptureFailureShown()
+            }
 
-        /** Tag for logs */
-        private const val TAG = "ConditionSelectorMenu"
+            CaptureMenu(
+                isScreenSelection = true,
+                isEnabled = true,
+                isConfirmEnabled = true,
+                isSelectorVisible = false,
+                onConfirmClicked = dropUnlessResumed(block = viewModel::captureScreen),
+                onCancelClicked = dropUnlessResumed(block = close),
+                onToggleSelectorVisibilityClicked = {},
+                onHelpClicked = {},
+            )
+        }
 
-        /** Describe the state of the capture. */
-        @IntDef(SELECTION, CAPTURE, ADJUST, SAVE)
-        @Retention(AnnotationRetention.SOURCE)
-        private annotation class ConditionCaptureState
-        /** User is selecting the screenshot to take. */
-        private const val SELECTION = 1
-        /** User have clicked on the capture button and we are waiting for the screenshot result. */
-        private const val CAPTURE = 2
-        /** User is selecting a part of the capture for the event condition. */
-        private const val ADJUST = 3
-        /** User is selecting a part of the capture for the event condition. */
-        private const val SAVE = 4
+        // The menu is not displayed, to be absent from the capture
+        CaptureUiState.Capturing -> Unit
+
+        is CaptureUiState.AreaSelection -> CaptureAreaSelection(
+            screenshot = state.screenshot,
+            isSaving = false,
+            onAreaSelected = { area -> viewModel.createImageCondition(context, area.toAndroidRect()) },
+            onCancelClicked = viewModel::cancelAreaSelection,
+        )
+
+        is CaptureUiState.Saving -> CaptureAreaSelection(
+            screenshot = state.screenshot,
+            isSaving = true,
+            onAreaSelected = {},
+            onCancelClicked = {},
+        )
+
+        is CaptureUiState.Created -> LaunchedEffect(state) {
+            close()
+            destination.onConditionCreated(state.condition)
+        }
     }
+}
 
-    /** The view model for this menu. */
-    private val viewModel: CaptureViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { captureViewModel() },
+@Composable
+private fun CaptureAreaSelection(
+    screenshot: Bitmap,
+    isSaving: Boolean,
+    onAreaSelected: (IntRect) -> Unit,
+    onCancelClicked: () -> Unit,
+) {
+    val capture = remember(screenshot) { screenshot.asImageBitmap() }
+    val selectorState = rememberImageSelectorState(IntSize(capture.width, capture.height))
+    var isSelectorVisible by remember(selectorState) { mutableStateOf(true) }
+
+    CaptureMenu(
+        isScreenSelection = false,
+        isEnabled = !isSaving,
+        isConfirmEnabled = selectorState.isSelectionValid,
+        isSelectorVisible = isSelectorVisible,
+        onConfirmClicked = dropUnlessResumed { selectorState.getSelectedCaptureArea()?.let(onAreaSelected) },
+        onCancelClicked = dropUnlessResumed(block = onCancelClicked),
+        onToggleSelectorVisibilityClicked = { isSelectorVisible = !isSelectorVisible },
+        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
     )
 
-    /** The view binding for the overlay menu. */
-    private lateinit var viewBinding: OverlayValidationMenuBinding
-    /** The view displaying the screenshot and the selector for the capture. */
-    private lateinit var selectorView: ImageSelectorView
+    ImageSelectorScreenOverlay(state = selectorState, capture = capture, visible = isSelectorVisible)
+}
 
-    /** The current state of the overlay. */
-    @ConditionCaptureState
-    private var state: Int = 0
-        set(value) {
-            field = value
-            when (value) {
-                SELECTION -> {
-                    viewBinding.btnConfirm.setImageResource(R.drawable.ic_capture)
-                    setMenuVisibility(View.VISIBLE)
-                    setMenuItemsVisibility(
-                        mapOf(
-                            viewBinding.btnHelp to false,
-                            viewBinding.btnHideOverlay to false,
-                        )
-                    )
-                    setOverlayViewVisibility(false)
-                    selectorView.hide = true
-                }
-                CAPTURE -> {
-                    setMenuVisibility(View.GONE)
-                    setOverlayViewVisibility(true)
-                    selectorView.hide = true
-                }
-                ADJUST -> {
-                    viewBinding.btnConfirm.setImageResource(R.drawable.ic_confirm)
-                    setMenuVisibility(View.VISIBLE)
-                    setMenuItemsVisibility(
-                        mapOf(
-                            viewBinding.btnHelp to true,
-                            viewBinding.btnHideOverlay to true,
-                        )
-                    )
-                    selectorView.hide = false
-                }
-                SAVE -> {
-                    setMenuItemViewEnabled(viewBinding.btnConfirm, false)
-                    setMenuItemViewEnabled(viewBinding.btnCancel, false)
-                    setMenuItemViewEnabled(viewBinding.btnHelp, false)
-                    setMenuItemViewEnabled(viewBinding.btnHideOverlay, false)
-                    selectorView.hide = false
-                }
+// TODO: The tutorial tip dialogs are not migrated to the Compose overlays yet. Show the Tip.IMAGE_CAPTURE one with the
+//  TutorialNavigator.
+private fun onHelpClicked() {
+    Log.w(TAG, "Image capture help is not available yet for ${Tip.IMAGE_CAPTURE}")
+}
+
+/**
+ * @param isScreenSelection true while the user is selecting the screen to capture, false once it is captured.
+ * @param isEnabled false to disable all the buttons, except the move one.
+ */
+@Composable
+internal fun CaptureMenu(
+    isScreenSelection: Boolean,
+    isEnabled: Boolean,
+    isConfirmEnabled: Boolean,
+    isSelectorVisible: Boolean,
+    onConfirmClicked: () -> Unit,
+    onCancelClicked: () -> Unit,
+    onToggleSelectorVisibilityClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = if (isScreenSelection) R.drawable.ic_capture else R.drawable.ic_confirm,
+                contentDescription =
+                    if (isScreenSelection) stringResource(R.string.item_header_button_capture)
+                    else stringResource(R.string.content_desc_confirm),
+                enabled = isEnabled && isConfirmEnabled,
+                onClick = onConfirmClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_cancel,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                enabled = isEnabled,
+                onClick = onCancelClicked,
+            )
+            if (!isScreenSelection) {
+                OverlayMenuButton(
+                    icon = if (isSelectorVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                    contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                    enabled = isEnabled,
+                    onClick = onToggleSelectorVisibilityClicked,
+                )
+                OverlayMenuButton(
+                    icon = R.drawable.ic_help,
+                    contentDescription = stringResource(R.string.content_desc_help),
+                    enabled = isEnabled,
+                    onClick = onHelpClicked,
+                )
             }
-        }
-
-    override fun animateOverlayView(): Boolean = false
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        selectorView = ImageSelectorView(context, displayConfigManager, ::onSelectorValidityChanged)
-        viewBinding = OverlayValidationMenuBinding.inflate(layoutInflater)
-        return viewBinding.root
-    }
-
-    override fun onCreateOverlayView(): View = selectorView
-
-    override fun onStart() {
-        super.onStart()
-        state = SELECTION
-    }
-
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_confirm -> onConfirm()
-            R.id.btn_cancel -> onCancel()
-            R.id.btn_help -> onHelp()
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+            )
         }
     }
+}
 
-    /**
-     * Called when the validity of the selector have changed.
-     * Update the buttons to avoid a capture if the selector can't provide the bitmap.
-     *
-     * @param isValid validity of the selector.
-     */
-    private fun onSelectorValidityChanged(isValid: Boolean) {
-        setMenuItemViewEnabled(viewBinding.btnConfirm, isValid, isValid)
+private const val TAG = "CaptureMenu"
+
+@Preview
+@Composable
+private fun CaptureMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
     }
 
-    /**
-     * Called when the user press the confirmation button.
-     * Depending on the current [state], this will have different effect.
-     */
-    private fun onConfirm() {
-        when (state) {
-            SELECTION -> onTakeScreenshotClicked()
-
-            ADJUST -> {
-                state = SAVE
-                try {
-                    val selection = selectorView.getSelection()
-                    viewModel.createImageCondition(context, selection.first, selection.second) { imageCondition ->
-                        back()
-                        onConditionSelected(imageCondition)
-                    }
-                } catch (ex: IllegalStateException) {
-                    Log.e(TAG, "Condition selection failed", ex)
-                    state = ADJUST
-                }
-            }
-        }
-    }
-
-    /**
-     * Called when the user press the cancel button.
-     * Depending on the current state, dismiss this overlay or return to the previous step.
-     */
-    private fun onCancel() {
-        when (state) {
-            SELECTION -> back()
-            ADJUST -> state = SELECTION
-        }
-    }
-
-    private fun onHelp() {
-        context.getTutorialNavigator().showTipDialog(
-            context = context,
-            tip = Tip.IMAGE_CAPTURE,
-        )
-    }
-
-    private fun onTakeScreenshotClicked() {
-        state = CAPTURE
-        viewModel.takeScreenshot { screenshot ->
-            if (screenshot == null) {
-                Toast.makeText(context, R.string.toast_capture_failed, Toast.LENGTH_LONG).show()
-                state = SELECTION
-                return@takeScreenshot
-            }
-
-            selectorView.showCapture(screenshot)
-            state = ADJUST
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            CaptureMenu(
+                isScreenSelection = false,
+                isEnabled = true,
+                isConfirmEnabled = true,
+                isSelectorVisible = true,
+                onConfirmClicked = {},
+                onCancelClicked = {},
+                onToggleSelectorVisibilityClicked = {},
+                onHelpClicked = {},
+            )
         }
     }
 }

@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -27,6 +28,7 @@ import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,9 +52,11 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.toSize
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.styles.AreaSelectorStyle
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.ScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.R
 
@@ -74,76 +78,120 @@ fun AreaSelectorScreenOverlay(
     state: AreaSelectorState,
     visible: Boolean = true,
 ) {
-    val style = KlickrTheme.overlay
-    val areaStyle = style.areaSelector
+    val areaStyle = KlickrTheme.overlay.areaSelector
+    val animation = rememberAreaSelectorAnimation(state, areaStyle)
 
-    // The content of the ScreenOverlay is lost when the menu is hidden: the states are hoisted here
-    val selectorAlpha = remember(state) { Animatable(0f) }
-    val hintsAlpha = remember(state) { Animatable(0f) }
-    var shownHints by remember(state) { mutableStateOf(AreaSelectorGesture.entries.toSet()) }
+    ScreenOverlay(visible = visible) {
+        AreaSelectorCanvas(
+            state = state,
+            animation = animation,
+            areaStyle = areaStyle,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
 
-    LaunchedEffect(state) {
+/** The animated values of an area selector. */
+@Stable
+internal class AreaSelectorAnimation {
+    val selectorAlpha: Animatable<Float, AnimationVector1D> = Animatable(0f)
+    val hintsAlpha: Animatable<Float, AnimationVector1D> = Animatable(0f)
+    var shownHints: Set<AreaSelectorGesture> by mutableStateOf(AreaSelectorGesture.entries.toSet())
+}
+
+/**
+ * Shows the selector with all its hints, then only the hints of the current gesture.
+ *
+ * The content of a ScreenOverlay is lost when the menu is hidden: call it out of it to keep the animation state.
+ */
+@Composable
+internal fun rememberAreaSelectorAnimation(state: AreaSelectorState, areaStyle: AreaSelectorStyle): AreaSelectorAnimation {
+    val animation = remember(state) { AreaSelectorAnimation() }
+
+    LaunchedEffect(animation) {
         val showSpec = tween<Float>(areaStyle.showAnimationDurationMs, easing = LinearEasing)
-        launch { hintsAlpha.animateTo(1f, showSpec) }
-        selectorAlpha.animateTo(1f, showSpec)
+        launch { animation.hintsAlpha.animateTo(1f, showSpec) }
+        animation.selectorAlpha.animateTo(1f, showSpec)
 
         snapshotFlow { state.currentGesture }.collectLatest { gesture ->
             if (gesture != null) {
-                shownHints = setOf(gesture)
-                hintsAlpha.snapTo(1f)
+                animation.shownHints = setOf(gesture)
+                animation.hintsAlpha.snapTo(1f)
             } else {
                 delay(areaStyle.hintsAllFadeDelayMs.toLong())
-                hintsAlpha.animateTo(0f, tween(areaStyle.hintFadeDurationMs, easing = FastOutSlowInEasing))
+                animation.hintsAlpha.animateTo(0f, tween(areaStyle.hintFadeDurationMs, easing = FastOutSlowInEasing))
             }
         }
     }
 
+    return animation
+}
+
+/**
+ * Draws the area selector and handles its gestures. The touches starting outside of the selector are not consumed,
+ * the pointer inputs of [modifier] receive them.
+ *
+ * @param pinchHintMargin the distance between the top of the selection and the pinch hint, shown with all the hints.
+ *                        Null to never show it.
+ * @param drawBehindSelector draws the content below the selector.
+ */
+@Composable
+internal fun AreaSelectorCanvas(
+    state: AreaSelectorState,
+    animation: AreaSelectorAnimation,
+    areaStyle: AreaSelectorStyle,
+    modifier: Modifier = Modifier,
+    pinchHintMargin: Dp? = null,
+    drawBehindSelector: DrawScope.() -> Unit = {},
+) {
+    val style = KlickrTheme.overlay
     val hintPainters = AreaSelectorHintIcon.entries.associateWith { icon -> painterResource(icon.drawableRes) }
     val hintsColorFilter = ColorFilter.tint(style.viewPrimary)
     val density = LocalDensity.current
     val handleSizePx = with(density) { areaStyle.resizeHandleSize.toPx() }
 
-    ScreenOverlay(visible = visible) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .onSizeChanged { size -> state.setBounds(Rect(Offset.Zero, size.toSize())) }
-                .pointerInput(state, handleSizePx) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        if (!state.startGesture(down.position, handleSizePx)) return@awaitEachGesture
+    Canvas(
+        modifier = modifier
+            .onSizeChanged { size -> state.setBounds(Rect(Offset.Zero, size.toSize())) }
+            .pointerInput(state, handleSizePx) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    if (!state.startGesture(down.position, handleSizePx)) return@awaitEachGesture
 
-                        down.consume()
-                        try {
-                            drag(down.id) { change ->
-                                state.onGestureMoved(change.positionChange())
-                                change.consume()
-                            }
-                        } finally {
-                            state.endGesture()
+                    down.consume()
+                    try {
+                        drag(down.id) { change ->
+                            state.onGestureMoved(change.positionChange())
+                            change.consume()
                         }
+                    } finally {
+                        state.endGesture()
                     }
-                },
-        ) {
-            val selection = state.selectedArea
-            drawSelectorBackground(selection, style.selectorBackground, selectorAlpha.value)
-            drawSelectorBorder(
-                selection = selection,
-                thickness = areaStyle.thickness.toPx(),
-                cornerRadius = areaStyle.cornerRadius.toPx(),
-                color = style.viewPrimary,
-                alpha = selectorAlpha.value,
-            )
+                }
+            },
+    ) {
+        drawBehindSelector()
 
-            getAreaSelectorHints(
-                selection = selection,
-                bounds = Rect(Offset.Zero, size),
-                shownGestures = shownHints,
-                iconSize = areaStyle.hintIconSize.toPx(),
-                iconMargin = areaStyle.hintIconMargin.toPx(),
-            ).forEach { hint ->
-                drawHint(hint, hintPainters.getValue(hint.icon), hintsColorFilter, hintsAlpha.value)
-            }
+        val selection = state.selectedArea
+        val selectorAlpha = animation.selectorAlpha.value
+        drawSelectorBackground(selection, style.selectorBackground, selectorAlpha)
+        drawSelectorBorder(
+            selection = selection,
+            thickness = areaStyle.thickness.toPx(),
+            cornerRadius = areaStyle.cornerRadius.toPx(),
+            color = style.viewPrimary,
+            alpha = selectorAlpha,
+        )
+
+        getAreaSelectorHints(
+            selection = selection,
+            bounds = Rect(Offset.Zero, size),
+            shownGestures = animation.shownHints,
+            iconSize = areaStyle.hintIconSize.toPx(),
+            iconMargin = areaStyle.hintIconMargin.toPx(),
+            pinchIconMargin = pinchHintMargin?.toPx(),
+        ).forEach { hint ->
+            drawHint(hint, hintPainters.getValue(hint.icon), hintsColorFilter, animation.hintsAlpha.value)
         }
     }
 }
@@ -190,4 +238,5 @@ private val AreaSelectorHintIcon.drawableRes: Int
         AreaSelectorHintIcon.DOWN -> R.drawable.ic_hint_resize_down
         AreaSelectorHintIcon.LEFT -> R.drawable.ic_hint_resize_left
         AreaSelectorHintIcon.RIGHT -> R.drawable.ic_hint_resize_right
+        AreaSelectorHintIcon.PINCH -> R.drawable.ic_hint_pinch
     }

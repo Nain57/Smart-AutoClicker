@@ -1,16 +1,16 @@
 /*
  * Copyright (C) 2024 Kevin Buzeau
- * 
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -23,48 +23,71 @@ import android.graphics.Rect
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
+import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
+/** ViewModel for the [CaptureScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class CaptureViewModel @Inject constructor(
-    private val displayRecorder: DisplayRecorder,
+    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
-) : ViewModel()  {
+    private val takeScreenshot: TakeScreenshotUseCase,
+) : ViewModel() {
 
-    fun takeScreenshot(resultCallback: (Bitmap?) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            delay(200L.milliseconds)
-            val screenshot = displayRecorder.takeScreenshot()
+    private val _uiState = MutableStateFlow<CaptureUiState>(CaptureUiState.ScreenSelection())
+    val uiState: StateFlow<CaptureUiState> = _uiState.asStateFlow()
 
-            withContext(Dispatchers.Main) {
-                resultCallback(screenshot)
-                monitoredViewsManager.notifyClick(MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE)
-            }
+    fun captureScreen() {
+        if (_uiState.value !is CaptureUiState.ScreenSelection) return
+        _uiState.value = CaptureUiState.Capturing
+
+        viewModelScope.launch {
+            val screenshot = takeScreenshot()
+            _uiState.value =
+                if (screenshot == null) CaptureUiState.ScreenSelection(isCaptureFailed = true)
+                else CaptureUiState.AreaSelection(screenshot)
         }
     }
 
+    fun onCaptureFailureShown() {
+        if ((_uiState.value as? CaptureUiState.ScreenSelection)?.isCaptureFailed != true) return
+        _uiState.value = CaptureUiState.ScreenSelection()
+    }
+
+    /** Drop the screenshot to capture the screen again. */
+    fun cancelAreaSelection() {
+        if (_uiState.value !is CaptureUiState.AreaSelection) return
+        _uiState.value = CaptureUiState.ScreenSelection()
+    }
+
     /**
-     * Create a new condition with the default values from configuration.
+     * Create a new image condition with the default values from the configuration.
      *
-     * @param context the Android Context.
-     * @param area the area of the condition to create.
-     * @param bitmap the image for the condition to create.
+     * @param context the Android Context, for the default condition name.
+     * @param area the area of the screenshot to use as condition image, in screenshot pixels.
      */
-    fun createImageCondition(context: Context, area: Rect, bitmap: Bitmap, completed: (ScreenCondition.Image) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val condition = editionRepository.editedItemsBuilder.createNewImageCondition(context, area, bitmap)
-            withContext(Dispatchers.Main) { completed(condition) }
+    fun createImageCondition(context: Context, area: Rect) {
+        val screenshot = (_uiState.value as? CaptureUiState.AreaSelection)?.screenshot ?: return
+        _uiState.value = CaptureUiState.Saving(screenshot)
+
+        viewModelScope.launch {
+            val condition = withContext(ioDispatcher) {
+                val conditionBitmap = Bitmap.createBitmap(screenshot, area.left, area.top, area.width(), area.height())
+                editionRepository.editedItemsBuilder.createNewImageCondition(context, area, conditionBitmap)
+            }
+            _uiState.value = CaptureUiState.Created(condition)
         }
     }
 }

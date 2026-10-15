@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -122,7 +123,7 @@ private fun OverlayBackStack.pushScreenConditionTypeSelection() {
         ScreenConditionTypeSelectionDestination { type ->
             when (type) {
                 ScreenConditionType.COLOR -> onNewColorConditionSelected()
-                ScreenConditionType.IMAGE -> onNewImageConditionSelected()
+                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = ::onNewImageConditionCreated))
                 ScreenConditionType.NUMBER,
                 ScreenConditionType.TEXT -> onNewDetectionConditionSelected(type)
             }
@@ -137,10 +138,10 @@ private fun onNewColorConditionSelected() {
     Log.w(TAG, "Color condition creation is not available yet")
 }
 
-// TODO: CaptureMenu not migrated to the Compose overlays yet. Push it, hiding this menu, it creates the image condition
-//  once captured: open it as onConditionClicked.
-private fun onNewImageConditionSelected() {
-    Log.w(TAG, "Image condition creation is not available yet")
+// TODO: ImageConditionDialog not migrated to the Compose overlays yet. Open the created condition as
+//  onConditionClicked: start its edition, then push the dialog, hiding this menu.
+private fun onNewImageConditionCreated(condition: ScreenCondition.Image) {
+    Log.w(TAG, "Image condition configuration is not available yet for ${condition.id}")
 }
 
 // TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Create the condition
