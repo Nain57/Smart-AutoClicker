@@ -16,10 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
+/** Item of the Compose dropdown selecting the format of the numbers detected by a number condition. */
 sealed class UiNumberFormatDropdownItem(title: Int, helperText: Int) : DropdownItem(title, helperText) {
     data object Auto : UiNumberFormatDropdownItem(
         R.string.dropdown_item_number_format_auto,

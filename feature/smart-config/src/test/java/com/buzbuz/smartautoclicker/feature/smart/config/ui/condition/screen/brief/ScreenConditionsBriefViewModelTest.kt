@@ -388,6 +388,15 @@ class ScreenConditionsBriefViewModelTest {
         assertSame(condition, viewModel.createColorCondition(context, Point(5, 8), 0xFF00FF00.toInt()))
     }
 
+    @Test
+    fun `number condition is created with the default values`() = runTest {
+        val condition = numberCondition(id = 3)
+        every { mockEditionRepository.editedItemsBuilder.createNewNumberCondition(context) } returns condition
+        createViewModel(emptyList())
+
+        assertSame(condition, viewModel.createNumberCondition(context))
+    }
+
     private fun createViewModel(conditions: List<ScreenCondition>, initialFocusedIndex: Int = 0) {
         conditionsStateFlow.value = conditionsState(conditions)
         viewModel = ScreenConditionsBriefViewModel(

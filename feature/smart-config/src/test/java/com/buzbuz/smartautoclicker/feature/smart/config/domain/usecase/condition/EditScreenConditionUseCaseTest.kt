@@ -43,6 +43,7 @@ import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -118,6 +119,16 @@ class EditScreenConditionUseCaseTest {
 
         every { mockEditionState.isEditedConditionReferencedByAction() } returns false
         assertFalse(useCase.isReferencedByAction())
+    }
+
+    @Test
+    fun `edited condition is the one of the edition`() {
+        assertNull(useCase.getEditedCondition())
+
+        val condition = imageCondition()
+        setEditedCondition(condition)
+
+        assertSame(condition, useCase.getEditedCondition())
     }
 
     @Test

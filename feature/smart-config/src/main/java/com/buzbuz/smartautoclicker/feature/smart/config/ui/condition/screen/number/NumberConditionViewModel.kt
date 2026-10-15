@@ -18,62 +18,54 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.num
 
 import android.content.Context
 import android.graphics.Rect
-import android.view.View
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toNumberFormatType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toComparisonOperation
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toCounterOperatorDropdownItem
 
 import dagger.hilt.android.qualifiers.ApplicationContext
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
+/** ViewModel for the [NumberConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
 class NumberConditionViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val editScreenCondition: EditScreenConditionUseCase,
-    @ApplicationContext context: Context,
-    private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
+    private val counterOperand: CounterOperandUseCase,
 ) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition = editScreenCondition.editedConditionState
-        .mapNotNull { it.value }
-        .filterIsInstance<ScreenCondition.Number>()
-
-    private val editedConditionHasChanged: StateFlow<Boolean> =
-        editScreenCondition.editedConditionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val uiState: StateFlow<NumberConditionUiState?> = configuredCondition
-        .map { numberCondition -> numberCondition.toUiState(context) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val editedConditionHasChanged: StateFlow<Boolean> = editScreenCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
     val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
+    /** Null while loading. */
+    val uiState: StateFlow<NumberConditionUiState?> = editScreenCondition.editedConditionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
@@ -85,112 +77,78 @@ class NumberConditionViewModel @Inject constructor(
         editScreenCondition.setName(name)
     }
 
-    fun setComparisonOperator(item: UiCounterOperatorDropdownItem) {
-        updateEditedCondition { old -> old.copy(comparisonOperation = item.toComparisonOperation()) }
+    fun setComparisonOperation(item: ComparisonOperationDropdownItem) {
+        updateEditedCondition { oldCondition -> oldCondition.copy(comparisonOperation = item.operation) }
     }
 
+    /** Replace the operand with the default value of [type], if it is not already of this type. */
     fun setOperandType(type: UiOperandType) {
-        // Do nothing if this is the same operand
-        val currentOperand = uiState.value?.operandValue
-        if (currentOperand is UiStaticOrCounterSelection.CounterValue && type == UiOperandType.COUNTER) return
-        if (currentOperand is UiStaticOrCounterSelection.StaticValue && type == UiOperandType.STATIC) return
+        if (type == UiOperandType.CONDITION) return
 
-        // Change operand and use default value
-        setOperationValue(
-            when (type) {
-                UiOperandType.STATIC -> CounterOperationValue.Number(0.0)
-                UiOperandType.COUNTER -> CounterOperationValue.Counter("")
-                UiOperandType.CONDITION -> return
-            }
-        )
+        val condition = editScreenCondition.getEditedCondition() as? ScreenCondition.Number ?: return
+        val newValue = counterOperand.changeOperandType(condition.counterValue, type) ?: return
+        updateEditedCondition { oldCondition -> oldCondition.copy(counterValue = newValue) }
     }
 
-    fun setOperationValue(value: CounterOperationValue) {
-        updateEditedCondition { old ->
-            old.copy(counterValue = value)
+    /** Set the static value of the operand, as typed by the user. Ignored if it isn't a valid number yet. */
+    fun setStaticValue(value: String) {
+        val number = value.toDoubleOrNull() ?: return
+        updateEditedCondition { oldCondition -> oldCondition.copy(counterValue = CounterOperationValue.Number(number)) }
+    }
+
+    /** Use the value of the counter named [counterName] as operand. */
+    fun setCounter(counterName: String) {
+        updateEditedCondition { oldCondition ->
+            oldCondition.copy(counterValue = CounterOperationValue.Counter(counterName))
         }
     }
 
+    fun setNumberFormat(item: UiNumberFormatDropdownItem) {
+        updateEditedCondition { oldCondition -> oldCondition.copy(numberFormatType = item.toNumberFormatType()) }
+    }
+
+    /** Set the area to detect the number in, in screen pixels. */
     fun setDetectionArea(area: Rect) {
-        updateEditedCondition {
-            it.copy(detectionArea = area)
-        }
+        updateEditedCondition { oldCondition -> oldCondition.copy(detectionArea = area) }
     }
 
     fun setThreshold(value: Int) {
         editScreenCondition.setThreshold(value)
     }
 
-    fun setNumberFormat(item: UiNumberFormatDropdownItem) {
-        updateEditedCondition { it.copy(numberFormatType = item.toNumberFormatType()) }
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editScreenCondition.saveEditedCondition()
     }
 
-    fun monitorSaveButtonView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.NUMBER_CONDITION_DIALOG_BUTTON_SAVE, view)
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editScreenCondition.deleteEditedCondition()
     }
 
-    fun monitorValueToDetectField(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT, view)
-    }
-
-    fun monitorOperatorField(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN, view)
-    }
-
-    fun monitorDetectionAreaField(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR, view)
-    }
-
-    fun monitorDropdownItem(item: UiCounterOperatorDropdownItem, view: View?) {
-        if (item !is UiCounterOperatorDropdownItem.Comparison.GreaterItem) return
-
-        if (view != null) {
-            monitoredViewsManager.attach(
-                type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER,
-                monitoredView = view,
-            )
-        } else {
-            monitoredViewsManager.detach(
-                MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER,
-            )
-        }
-    }
-
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_BUTTON_SAVE)
-        monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT)
-        monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN)
-        monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER)
-        monitoredViewsManager.detach(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR)
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editScreenCondition.discardEditedCondition()
     }
 
     private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Number) -> ScreenCondition.Number) {
         editScreenCondition.updateEditedCondition(closure)
     }
 
-    private fun ScreenCondition.Number.toUiState(context: Context): NumberConditionUiState =
-        NumberConditionUiState(
-            canBeSaved = isComplete(),
-            name = name,
-            nameError = name.isEmpty(),
-            detectionAreaDescription = detectionArea.toAreaDisplayText(context),
-            detectionAreaError = detectionArea.isEmpty,
-            detectionThreshold = threshold,
-            selectorOperatorDropdownItem = comparisonOperation.toCounterOperatorDropdownItem(),
-            operandValue = counterValue.toUiStaticOrCounterSelection(),
-            conditionEffectDesc = counterValue.toEffectDescription(context, comparisonOperation),
-            numberFormatDropdownItem = numberFormatType.toDropdownItem(),
+    private fun EditedElementState<ScreenCondition>.toUiState(): NumberConditionUiState? {
+        val condition = value as? ScreenCondition.Number ?: return null
+
+        return NumberConditionUiState(
+            canBeSaved = canBeSaved,
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            operator = ComparisonOperationDropdownItem(condition.comparisonOperation),
+            operand = counterOperand.toUiOperand(condition.counterValue),
+            effectDescription = condition.counterValue.toEffectDescription(context, condition.comparisonOperation),
+            numberFormat = condition.numberFormatType.toDropdownItem(),
+            detectionAreaDescription = condition.detectionArea.toAreaDisplayText(context),
+            detectionAreaError = condition.detectionArea.isEmpty,
+            threshold = condition.threshold,
         )
-
-    private fun CounterOperationValue.toUiStaticOrCounterSelection(): UiStaticOrCounterSelection =
-        when (this) {
-            is CounterOperationValue.Counter ->
-                UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-
-            is CounterOperationValue.Number ->
-                UiStaticOrCounterSelection.StaticValue(value)
-
-            is CounterOperationValue.Condition ->
-                UiStaticOrCounterSelection.StaticValue(0.0)
-        }
+    }
 }

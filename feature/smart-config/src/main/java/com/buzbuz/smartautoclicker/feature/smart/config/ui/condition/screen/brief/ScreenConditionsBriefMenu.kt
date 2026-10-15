@@ -53,6 +53,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.colo
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number.NumberConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -82,6 +83,7 @@ internal fun ScreenConditionsBriefScreen(
         onAddClicked = dropUnlessResumed {
             backStack.pushScreenConditionTypeSelection(
                 createColorCondition = { position, color -> viewModel.createColorCondition(context, position, color) },
+                createNumberCondition = { viewModel.createNumberCondition(context) },
                 startConditionEdition = viewModel::startConditionEdition,
             )
         },
@@ -135,10 +137,12 @@ internal fun ScreenConditionsBriefScreen(
 
 /**
  * @param createColorCondition creates the condition for the color selected on the screen.
+ * @param createNumberCondition creates a number condition with the default values.
  * @param startConditionEdition starts the edition of the created condition, before its configuration.
  */
 private fun OverlayBackStack.pushScreenConditionTypeSelection(
     createColorCondition: (position: Point, color: Int) -> ScreenCondition.Color,
+    createNumberCondition: () -> ScreenCondition.Number,
     startConditionEdition: (ScreenCondition) -> Unit,
 ) {
     val onConditionCreated: (ScreenCondition) -> Unit = { condition ->
@@ -154,8 +158,8 @@ private fun OverlayBackStack.pushScreenConditionTypeSelection(
                     }
                 )
                 ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = onConditionCreated))
-                ScreenConditionType.NUMBER,
-                ScreenConditionType.TEXT -> onNewDetectionConditionSelected(type)
+                ScreenConditionType.NUMBER -> onConditionCreated(createNumberCondition())
+                ScreenConditionType.TEXT -> onNewTextConditionSelected()
             }
         }
     )
@@ -179,22 +183,25 @@ private fun OverlayBackStack.pushScreenConditionConfig(
             startConditionEdition(condition)
             push(ColorConditionDestination)
         }
-        is ScreenCondition.Number,
+        is ScreenCondition.Number -> {
+            startConditionEdition(condition)
+            push(NumberConditionDestination)
+        }
         is ScreenCondition.Text -> onScreenConditionConfigUnavailable(condition)
     }
 }
 
-// TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Start the condition
-//  edition and push their destination in pushScreenConditionConfig, as for the image and color conditions.
+// TODO: TextConditionDialog not migrated to the Compose overlays yet. Start the condition edition and push its
+//  destination in pushScreenConditionConfig, as for the other conditions.
 private fun onScreenConditionConfigUnavailable(condition: ScreenCondition) {
     Log.w(TAG, "Screen condition configuration is not available yet for ${condition.id}")
 }
 
-// TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Create the condition
-//  with EditionRepository.editedItemsBuilder.createNewNumberCondition or createNewTextCondition, and open it with
-//  pushScreenConditionConfig.
-private fun onNewDetectionConditionSelected(type: ScreenConditionType) {
-    Log.w(TAG, "Screen condition creation is not available yet for $type")
+// TODO: TextConditionDialog not migrated to the Compose overlays yet. Create the condition with
+//  EditionRepository.editedItemsBuilder.createNewTextCondition, and open it with pushScreenConditionConfig, as for
+//  the number condition.
+private fun onNewTextConditionSelected() {
+    Log.w(TAG, "Text condition creation is not available yet")
 }
 
 // TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = false,

@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapJobUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiConditionPositionTypeDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
@@ -38,7 +39,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counte
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toAffectationOperation
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDisplayValue
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toPositionType
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -64,6 +64,7 @@ class ChangeCounterViewModel @Inject constructor(
     private val editionRepository: EditionRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
     private val getImageConditionBitmapJobUseCase: GetImageConditionBitmapJobUseCase,
+    private val counterOperand: CounterOperandUseCase,
 ) : ViewModel() {
 
     /** The action being configured by the user. */
@@ -107,23 +108,9 @@ class ChangeCounterViewModel @Inject constructor(
     }
 
     fun setOperandType(type: UiOperandType) {
-        // Do nothing if this is the same operand
-        val currentOperand = uiState.value?.operandValue
-        if (currentOperand is UiStaticOrCounterSelection.CounterValue && type == UiOperandType.COUNTER) return
-        if (currentOperand is UiStaticOrCounterSelection.StaticValue && type == UiOperandType.STATIC) return
-        if (currentOperand is UiStaticOrCounterSelection.ConditionValue && type == UiOperandType.CONDITION) return
-
-        // Change operand and use default value
-        setOperationValue(
-            when (type) {
-                UiOperandType.STATIC -> CounterOperationValue.Number(0.0)
-                UiOperandType.COUNTER -> CounterOperationValue.Counter("")
-                UiOperandType.CONDITION -> CounterOperationValue.Condition(
-                    conditionId = null,
-                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
-                )
-            }
-        )
+        val action = editionRepository.editionState.getEditedAction<ChangeCounter>() ?: return
+        val newValue = counterOperand.changeOperandType(action.operationValue, type) ?: return
+        setOperationValue(newValue)
     }
 
     fun setOperandCondition(condition: ScreenCondition) {
@@ -178,7 +165,7 @@ class ChangeCounterViewModel @Inject constructor(
         availableConditions: List<ScreenCondition>,
     ): ChangeCounterUiState {
         val counterToChange = UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-        val operand = operationValue.toUiStaticOrCounterSelection(availableConditions)
+        val operand = counterOperand.toUiOperand(operationValue, availableConditions)
 
         return ChangeCounterUiState(
             canBeSaved = canBeSaved,
@@ -197,22 +184,4 @@ class ChangeCounterViewModel @Inject constructor(
             )
         )
     }
-
-    private fun CounterOperationValue.toUiStaticOrCounterSelection(
-        availableConditions: List<ScreenCondition>,
-    ): UiStaticOrCounterSelection =
-        when (this) {
-            is CounterOperationValue.Counter ->
-                UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-
-            is CounterOperationValue.Number ->
-                UiStaticOrCounterSelection.StaticValue(value)
-
-            is CounterOperationValue.Condition ->
-                UiStaticOrCounterSelection.ConditionValue(
-                    condition = conditionId?.let { id -> availableConditions.find { it.id == id } },
-                    positionType = positionType.toDropdownItem(),
-                    hasAvailableConditions = availableConditions.isNotEmpty(),
-                )
-        }
 }

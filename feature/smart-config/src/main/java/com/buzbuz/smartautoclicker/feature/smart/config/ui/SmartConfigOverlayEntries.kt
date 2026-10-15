@@ -37,6 +37,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.imag
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number.NumberConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number.NumberConditionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
@@ -138,6 +140,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ColorConditionDestination> {
             SmartConfigEntry {
                 ColorConditionScreen(backStack = backStack)
+            }
+        }
+        entry<NumberConditionDestination> {
+            SmartConfigEntry {
+                NumberConditionScreen(backStack = backStack)
             }
         }
     }

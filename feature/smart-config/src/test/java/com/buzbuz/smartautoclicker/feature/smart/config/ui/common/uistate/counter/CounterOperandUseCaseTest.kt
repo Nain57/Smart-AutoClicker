@@ -1,0 +1,165 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter
+
+import android.graphics.Rect
+import android.os.Build
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
+
+import io.mockk.every
+import io.mockk.mockk
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.Q])
+class CounterOperandUseCaseTest {
+
+    private val mockEditionState: IEditionState = mockk()
+    private val mockEditionRepository: EditionRepository = mockk()
+
+    private lateinit var useCase: CounterOperandUseCase
+
+    @Before
+    fun setUp() {
+        every { mockEditionRepository.editionState } returns mockEditionState
+        every { mockEditionState.getCounter(any()) } returns null
+        every { mockEditionState.getCounter(COUNTER.counterName) } returns COUNTER
+
+        useCase = CounterOperandUseCase(mockEditionRepository)
+    }
+
+    @Test
+    fun `operand type change uses the default value of the new type`() {
+        assertEquals(
+            CounterOperationValue.Number(0.0),
+            useCase.changeOperandType(CounterOperationValue.Counter("Score"), UiOperandType.STATIC),
+        )
+        assertEquals(
+            CounterOperationValue.Counter(""),
+            useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.COUNTER),
+        )
+        assertEquals(
+            CounterOperationValue.Condition(
+                conditionId = null,
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+            ),
+            useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.CONDITION),
+        )
+    }
+
+    @Test
+    fun `same operand type keeps the current value`() {
+        assertNull(useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.STATIC))
+        assertNull(useCase.changeOperandType(CounterOperationValue.Counter("Score"), UiOperandType.COUNTER))
+        assertNull(
+            useCase.changeOperandType(
+                CounterOperationValue.Condition(
+                    conditionId = Identifier(id = 1L),
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+                ),
+                UiOperandType.CONDITION,
+            )
+        )
+    }
+
+    @Test
+    fun `static operand is displayed with its value`() {
+        assertEquals(
+            UiStaticOrCounterSelection.StaticValue(12.5),
+            useCase.toUiOperand(CounterOperationValue.Number(12.5)),
+        )
+    }
+
+    @Test
+    fun `counter operand is displayed with the counter of the scenario`() {
+        assertEquals(
+            UiStaticOrCounterSelection.CounterValue(COUNTER),
+            useCase.toUiOperand(CounterOperationValue.Counter(COUNTER.counterName)),
+        )
+    }
+
+    @Test
+    fun `unknown counter operand is displayed without counter`() {
+        assertEquals(
+            UiStaticOrCounterSelection.CounterValue(null),
+            useCase.toUiOperand(CounterOperationValue.Counter("Unknown")),
+        )
+    }
+
+    @Test
+    fun `condition operand is displayed with its available condition`() {
+        val condition = colorCondition()
+
+        assertEquals(
+            UiStaticOrCounterSelection.ConditionValue(
+                condition = condition,
+                positionType = UiConditionPositionTypeDropdownItem.Top,
+                hasAvailableConditions = true,
+            ),
+            useCase.toUiOperand(
+                CounterOperationValue.Condition(
+                    conditionId = condition.id,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+                ),
+                availableConditions = listOf(condition),
+            ),
+        )
+    }
+
+    @Test
+    fun `condition operand without available conditions is displayed without condition`() {
+        assertEquals(
+            UiStaticOrCounterSelection.ConditionValue(
+                condition = null,
+                positionType = UiConditionPositionTypeDropdownItem.CenterX,
+                hasAvailableConditions = false,
+            ),
+            useCase.toUiOperand(
+                CounterOperationValue.Condition(
+                    conditionId = Identifier(id = 1L),
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                ),
+            ),
+        )
+    }
+
+    private fun colorCondition() = ScreenCondition.Color(
+        id = Identifier(id = 1L),
+        eventId = Identifier(id = 2L),
+        name = "Color",
+        threshold = 4,
+        shouldBeDetected = true,
+        priority = 0,
+        color = 0xFFFF0000.toInt(),
+        detectionArea = Rect(0, 0, 1, 1),
+    )
+}
+
+private val COUNTER = Counter(counterName = "Score", defaultValue = 3.0, scenarioId = Identifier(id = 5L))

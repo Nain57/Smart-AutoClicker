@@ -44,6 +44,10 @@ class EditScreenConditionUseCase @Inject constructor(
         .distinctUntilChanged()
         .debounce(1000.milliseconds)
 
+    /** @return the condition currently edited, null if there is none. */
+    fun getEditedCondition(): ScreenCondition? =
+        editionRepository.editionState.getEditedCondition()
+
     /** @return true if deleting the edited condition will also delete some actions referencing it. */
     fun isReferencedByAction(): Boolean =
         editionRepository.editionState.isEditedConditionReferencedByAction()

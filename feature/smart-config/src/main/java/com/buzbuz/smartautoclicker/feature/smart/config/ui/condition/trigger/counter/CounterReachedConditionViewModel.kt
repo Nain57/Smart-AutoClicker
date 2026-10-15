@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
@@ -55,6 +56,7 @@ class CounterReachedConditionViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val editionRepository: EditionRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
+    private val counterOperand: CounterOperandUseCase,
 ) : ViewModel() {
 
     /** The condition being configured by the user. */
@@ -91,19 +93,11 @@ class CounterReachedConditionViewModel @Inject constructor(
     }
 
     fun setOperandType(type: UiOperandType) {
-        // Do nothing if this is the same operand
-        val currentOperand = uiState.value?.operandValue
-        if (currentOperand is UiStaticOrCounterSelection.CounterValue && type == UiOperandType.COUNTER) return
-        if (currentOperand is UiStaticOrCounterSelection.StaticValue && type == UiOperandType.STATIC) return
+        if (type == UiOperandType.CONDITION) return
 
-        // Change operand and use default value
-        setOperationValue(
-            when (type) {
-                UiOperandType.STATIC -> CounterOperationValue.Number(0.0)
-                UiOperandType.COUNTER -> CounterOperationValue.Counter("")
-                UiOperandType.CONDITION -> return
-            }
-        )
+        updateEditedCondition { old ->
+            counterOperand.changeOperandType(old.counterValue, type)?.let { newValue -> old.copy(counterValue = newValue) }
+        }
     }
 
     fun setOperationValue(value: CounterOperationValue) {
@@ -138,7 +132,7 @@ class CounterReachedConditionViewModel @Inject constructor(
 
     private fun TriggerCondition.OnCounterCountReached.toUiState(context: Context, canBeSaved: Boolean, hasChanged: Boolean): CounterReachedConditionUiState {
         val counterToChange = UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-        val operand = counterValue.toUiStaticOrCounterSelection()
+        val operand = counterOperand.toUiOperand(counterValue)
 
         return CounterReachedConditionUiState(
             canBeSaved = canBeSaved,
@@ -155,16 +149,4 @@ class CounterReachedConditionViewModel @Inject constructor(
             )
         )
     }
-
-    private fun CounterOperationValue.toUiStaticOrCounterSelection(): UiStaticOrCounterSelection =
-        when (this) {
-            is CounterOperationValue.Counter ->
-                UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-
-            is CounterOperationValue.Number ->
-                UiStaticOrCounterSelection.StaticValue(value)
-
-            is CounterOperationValue.Condition ->
-                UiStaticOrCounterSelection.StaticValue(0.0)
-        }
 }
