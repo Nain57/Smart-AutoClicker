@@ -16,19 +16,22 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color
 
-import android.graphics.PointF
 import androidx.annotation.ColorInt
 
+/** State of the [ColorConditionDialog]. */
 data class ColorConditionUiState(
     val canBeSaved: Boolean,
-    val conditionName: String,
-    val conditionNameError: Boolean,
-    val conditionPosition: PointF,
-    @param:ColorInt val conditionColor: Int,
-    val conditionColorText: String,
-    val redValue: Int,
-    val greenValue: Int,
-    val blueValue: Int,
-    val shouldBeDetectedChecked: Boolean,
-    val detectionThreshold: Int,
+    val name: String,
+    val nameError: Boolean,
+    @param:ColorInt val color: Int,
+    val colorText: String,
+    /** The values of the color channels, between 0 and 255. */
+    val red: Int,
+    val green: Int,
+    val blue: Int,
+    val shouldBeDetected: Boolean,
+    val threshold: Int,
 )
+
+/** A channel of a RGB color, editable separately by the user. */
+enum class ColorChannel { RED, GREEN, BLUE }

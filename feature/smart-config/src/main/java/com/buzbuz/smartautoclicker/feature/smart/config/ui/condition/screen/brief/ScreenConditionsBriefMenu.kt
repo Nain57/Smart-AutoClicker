@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.ImageConditionDestination
@@ -174,14 +175,17 @@ private fun OverlayBackStack.pushScreenConditionConfig(
             startConditionEdition(condition)
             push(ImageConditionDestination)
         }
-        is ScreenCondition.Color,
+        is ScreenCondition.Color -> {
+            startConditionEdition(condition)
+            push(ColorConditionDestination)
+        }
         is ScreenCondition.Number,
         is ScreenCondition.Text -> onScreenConditionConfigUnavailable(condition)
     }
 }
 
-// TODO: ColorConditionDialog, NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet.
-//  Start the condition edition and push their destination in pushScreenConditionConfig, as for the image condition.
+// TODO: NumberConditionDialog and TextConditionDialog not migrated to the Compose overlays yet. Start the condition
+//  edition and push their destination in pushScreenConditionConfig, as for the image and color conditions.
 private fun onScreenConditionConfigUnavailable(condition: ScreenCondition) {
     Log.w(TAG, "Screen condition configuration is not available yet for ${condition.id}")
 }

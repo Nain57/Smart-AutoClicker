@@ -19,9 +19,12 @@ package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.conditio
 import android.graphics.Rect
 import android.os.Build
 
+import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
@@ -68,6 +71,9 @@ class EditScreenConditionUseCaseTest {
         every { mockEditionRepository.isEditingCondition } returns isEditingConditionFlow
         every { mockEditionState.editedScreenConditionState } returns editedConditionStateFlow
         every { mockEditionState.getEditedCondition<ScreenCondition>() } answers { editedConditionStateFlow.value.value }
+        every { mockEditionRepository.updateEditedCondition(any()) } answers {
+            editedConditionStateFlow.value = EditedElementState(firstArg(), hasChanged = true, canBeSaved = true)
+        }
 
         useCase = EditScreenConditionUseCase(mockEditionRepository)
     }
@@ -141,6 +147,57 @@ class EditScreenConditionUseCaseTest {
     }
 
     @Test
+    fun `name is set for each condition type`() {
+        allConditionTypes().forEach { condition ->
+            setEditedCondition(condition)
+
+            useCase.setName("New name")
+
+            assertEquals("New name", editedConditionStateFlow.value.value?.name)
+        }
+    }
+
+    @Test
+    fun `threshold is set for each condition type`() {
+        allConditionTypes().forEach { condition ->
+            setEditedCondition(condition)
+
+            useCase.setThreshold(12)
+
+            assertEquals(12, (editedConditionStateFlow.value.value as ScreenCondition).threshold)
+        }
+    }
+
+    @Test
+    fun `should be detected is toggled`() {
+        setEditedCondition(imageCondition())
+
+        useCase.toggleShouldBeDetected()
+        assertFalse((editedConditionStateFlow.value.value as ScreenCondition).shouldBeDetected)
+
+        useCase.toggleShouldBeDetected()
+        assertTrue((editedConditionStateFlow.value.value as ScreenCondition).shouldBeDetected)
+    }
+
+    @Test
+    fun `should be detected is kept for number conditions`() {
+        setEditedCondition(numberCondition())
+
+        useCase.toggleShouldBeDetected()
+
+        assertTrue((editedConditionStateFlow.value.value as ScreenCondition).shouldBeDetected)
+    }
+
+    @Test
+    fun `common fields are not set without an edited condition`() {
+        useCase.setName("New name")
+        useCase.setThreshold(12)
+        useCase.toggleShouldBeDetected()
+
+        verify(exactly = 0) { mockEditionRepository.updateEditedCondition(any()) }
+    }
+
+    @Test
     fun `save, delete and discard end the edition`() {
         useCase.saveEditedCondition()
         verify { mockEditionRepository.upsertEditedCondition() }
@@ -166,5 +223,42 @@ class EditScreenConditionUseCaseTest {
         path = "/path/condition.png",
         area = Rect(0, 0, 10, 10),
         detectionType = EXACT,
+    )
+
+    private fun numberCondition() = ScreenCondition.Number(
+        id = Identifier(id = 3L),
+        eventId = Identifier(id = 2L),
+        name = "Number",
+        threshold = 4,
+        priority = 0,
+        detectionArea = Rect(0, 0, 10, 10),
+        comparisonOperation = ComparisonOperation.EQUALS,
+        counterValue = CounterOperationValue.Number(1.0),
+    )
+
+    private fun allConditionTypes(): List<ScreenCondition> = listOf(
+        imageCondition(),
+        numberCondition(),
+        ScreenCondition.Color(
+            id = Identifier(id = 4L),
+            eventId = Identifier(id = 2L),
+            name = "Color",
+            threshold = 4,
+            shouldBeDetected = true,
+            priority = 0,
+            color = 0xFFFF0000.toInt(),
+            detectionArea = Rect(0, 0, 1, 1),
+        ),
+        ScreenCondition.Text(
+            id = Identifier(id = 5L),
+            eventId = Identifier(id = 2L),
+            name = "Text",
+            threshold = 4,
+            shouldBeDetected = true,
+            priority = 0,
+            text = "Victory",
+            detectionArea = Rect(0, 0, 10, 10),
+            alphabet = OCRAlphabet.LATIN,
+        ),
     )
 }

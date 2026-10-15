@@ -70,13 +70,11 @@ class ImageConditionViewModel @Inject constructor(
         getImageConditionBitmap(condition)
 
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editScreenCondition.setName(name)
     }
 
     fun toggleShouldBeDetected() {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(shouldBeDetected = !oldCondition.shouldBeDetected)
-        }
+        editScreenCondition.toggleShouldBeDetected()
     }
 
     /** Set the detection type. The detection area defaults to the captured area when switching to [IN_AREA]. */
@@ -98,7 +96,7 @@ class ImageConditionViewModel @Inject constructor(
     }
 
     fun setThreshold(value: Int) {
-        updateEditedCondition { oldCondition -> oldCondition.copy(threshold = value) }
+        editScreenCondition.setThreshold(value)
     }
 
     /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */

@@ -54,6 +54,28 @@ class EditScreenConditionUseCase @Inject constructor(
         editionRepository.updateEditedCondition(closure(condition))
     }
 
+    fun setName(name: String) {
+        updateEditedCondition(ScreenCondition::class) { condition ->
+            when (condition) {
+                is ScreenCondition.Color -> condition.copy(name = name)
+                is ScreenCondition.Image -> condition.copy(name = name)
+                is ScreenCondition.Number -> condition.copy(name = name)
+                is ScreenCondition.Text -> condition.copy(name = name)
+            }
+        }
+    }
+
+    /** Ignored by number conditions, they are always expected to be detected. */
+    fun toggleShouldBeDetected() {
+        updateEditedCondition(ScreenCondition::class) { condition ->
+            condition.copyCondition(shouldBeDetected = !condition.shouldBeDetected)
+        }
+    }
+
+    fun setThreshold(threshold: Int) {
+        updateEditedCondition(ScreenCondition::class) { condition -> condition.copyCondition(threshold = threshold) }
+    }
+
     /** Add the edited condition to the edited event, or update it if it is already in it. Ends the edition. */
     fun saveEditedCondition() {
         editionRepository.upsertEditedCondition()

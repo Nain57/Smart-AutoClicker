@@ -71,7 +71,7 @@ class TextConditionViewModel @Inject constructor(
         editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editScreenCondition.setName(name)
     }
 
     fun setTextToDetect(text: String) {
@@ -79,9 +79,7 @@ class TextConditionViewModel @Inject constructor(
     }
 
     fun toggleShouldBeDetected() {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(shouldBeDetected = !oldCondition.shouldBeDetected)
-        }
+        editScreenCondition.toggleShouldBeDetected()
     }
 
     fun setDetectionArea(area: Rect) {
@@ -91,9 +89,7 @@ class TextConditionViewModel @Inject constructor(
     }
 
     fun setThreshold(value: Int) {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(threshold = value)
-        }
+        editScreenCondition.setThreshold(value)
     }
 
     fun monitorSaveButtonView(view: View) {

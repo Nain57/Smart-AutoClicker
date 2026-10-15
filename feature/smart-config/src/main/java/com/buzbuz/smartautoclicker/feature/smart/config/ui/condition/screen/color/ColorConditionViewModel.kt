@@ -16,54 +16,49 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color
 
-import android.graphics.PointF
+import android.graphics.Point
 import android.graphics.Rect
-import android.view.View
+
 import androidx.annotation.ColorInt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getBlueValue
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getGreenValue
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.getRedValue
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.rgbToColorInt
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.extensions.toRgbaHexString
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-class ColorConditionViewModel  @Inject constructor(
+/** ViewModel for the [ColorConditionScreen]. The condition edition must be started before creating it. */
+@OverlayViewModel
+class ColorConditionViewModel @Inject constructor(
     private val editScreenCondition: EditScreenConditionUseCase,
-    private val monitoredViewsManager: MonitoredViewsManager,
-) : ViewModel()  {
+) : ViewModel() {
 
-    /** The condition being configured by the user. */
-    private val configuredCondition = editScreenCondition.editedConditionState
-        .mapNotNull { it.value }
-        .filterIsInstance<ScreenCondition.Color>()
-
-    private val editedConditionHasChanged: StateFlow<Boolean> =
-        editScreenCondition.editedConditionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val uiState: StateFlow<ColorConditionUiState?> = configuredCondition
-        .map { colorCondition -> colorCondition.toUiState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val editedConditionHasChanged: StateFlow<Boolean> = editScreenCondition.editedConditionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
     val isEditingCondition: Flow<Boolean> = editScreenCondition.isEditingCondition
 
+    /** Null while loading. */
+    val uiState: StateFlow<ColorConditionUiState?> = editScreenCondition.editedConditionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
@@ -72,57 +67,74 @@ class ColorConditionViewModel  @Inject constructor(
         editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editScreenCondition.setName(name)
     }
 
-    fun setColor(@ColorInt colorInt: Int) {
-        updateEditedCondition { it.copy(color = colorInt) }
+    /** Set the value, between 0 and 255, of a [channel] of the color to detect. The other channels are kept. */
+    fun setColorChannel(channel: ColorChannel, value: Int) {
+        updateEditedCondition { oldCondition ->
+            val color = oldCondition.color
+            val newColor = when (channel) {
+                ColorChannel.RED -> rgbToColorInt(value, color.getGreenValue(), color.getBlueValue())
+                ColorChannel.GREEN -> rgbToColorInt(color.getRedValue(), value, color.getBlueValue())
+                ColorChannel.BLUE -> rgbToColorInt(color.getRedValue(), color.getGreenValue(), value)
+            }
+
+            oldCondition.copy(color = newColor)
+        }
     }
 
-    fun setPosition(position: PointF) {
-        updateEditedCondition {
-            val x = position.x.toInt()
-            val y = position.y.toInt()
-            it.copy(detectionArea = Rect(x, y, x + 1, y + 1))
+    /** Set the pixel to detect the color on, in screen pixels, and its color, as selected on a screen capture. */
+    fun setCapturedPixel(position: Point, @ColorInt color: Int) {
+        updateEditedCondition { oldCondition ->
+            oldCondition.copy(
+                color = color,
+                detectionArea = Rect(position.x, position.y, position.x + 1, position.y + 1),
+            )
         }
     }
 
     fun toggleShouldBeDetected() {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(shouldBeDetected = !oldCondition.shouldBeDetected)
-        }
+        editScreenCondition.toggleShouldBeDetected()
     }
 
     fun setThreshold(value: Int) {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(threshold = value)
-        }
+        editScreenCondition.setThreshold(value)
     }
 
-    fun monitorSaveButtonView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE, view)
+    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun saveCondition() {
+        editScreenCondition.saveEditedCondition()
     }
 
-    fun stopViewMonitoring() {
-        monitoredViewsManager.detach(MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE)
+    /** Remove the edited condition from the event. Ends the condition edition. */
+    fun deleteCondition() {
+        editScreenCondition.deleteEditedCondition()
+    }
+
+    /** Drop all changes made to the edited condition. Ends the condition edition. */
+    fun discardCondition() {
+        editScreenCondition.discardEditedCondition()
     }
 
     private fun updateEditedCondition(closure: (oldValue: ScreenCondition.Color) -> ScreenCondition.Color) {
         editScreenCondition.updateEditedCondition(closure)
     }
 
-    private fun ScreenCondition.Color.toUiState(): ColorConditionUiState =
-        ColorConditionUiState(
-            canBeSaved = isComplete(),
-            conditionName = name,
-            conditionNameError = name.isEmpty(),
-            conditionColor = color,
-            conditionColorText = color.toRgbaHexString(),
-            conditionPosition = PointF(detectionArea.left.toFloat(), detectionArea.top.toFloat()),
-            redValue = color.getRedValue(),
-            greenValue = color.getGreenValue(),
-            blueValue = color.getBlueValue(),
-            shouldBeDetectedChecked = shouldBeDetected,
-            detectionThreshold = threshold,
+    private fun EditedElementState<ScreenCondition>.toUiState(): ColorConditionUiState? {
+        val condition = value as? ScreenCondition.Color ?: return null
+
+        return ColorConditionUiState(
+            canBeSaved = canBeSaved,
+            name = condition.name,
+            nameError = condition.name.isEmpty(),
+            color = condition.color,
+            colorText = condition.color.toRgbaHexString(),
+            red = condition.color.getRedValue(),
+            green = condition.color.getGreenValue(),
+            blue = condition.color.getBlueValue(),
+            shouldBeDetected = condition.shouldBeDetected,
+            threshold = condition.threshold,
         )
+    }
 }

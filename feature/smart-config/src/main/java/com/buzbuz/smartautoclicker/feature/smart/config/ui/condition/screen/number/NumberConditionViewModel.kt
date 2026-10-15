@@ -82,7 +82,7 @@ class NumberConditionViewModel @Inject constructor(
         editScreenCondition.isReferencedByAction()
 
     fun setName(name: String) {
-        updateEditedCondition { it.copy(name = name) }
+        editScreenCondition.setName(name)
     }
 
     fun setComparisonOperator(item: UiCounterOperatorDropdownItem) {
@@ -118,9 +118,7 @@ class NumberConditionViewModel @Inject constructor(
     }
 
     fun setThreshold(value: Int) {
-        updateEditedCondition { oldCondition ->
-            oldCondition.copy(threshold = value)
-        }
+        editScreenCondition.setThreshold(value)
     }
 
     fun setNumberFormat(item: UiNumberFormatDropdownItem) {
