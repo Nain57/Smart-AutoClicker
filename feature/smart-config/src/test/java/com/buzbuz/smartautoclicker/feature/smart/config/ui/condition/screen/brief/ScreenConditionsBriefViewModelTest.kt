@@ -94,7 +94,7 @@ class ScreenConditionsBriefViewModelTest {
 
         every { mockEditionRepository.editionState } returns mockEditionState
         every { mockEditionState.editedEventScreenConditionsState } returns conditionsStateFlow
-        every { mockEditionState.getEditedEventConditions<ScreenCondition>() } answers { conditionsStateFlow.value.value }
+        every { mockEditionState.getEditedEventScreenConditions() } answers { conditionsStateFlow.value.value }
         every { mockEditionRepository.updateScreenConditionsOrder(any()) } answers {
             conditionsStateFlow.value = conditionsState(firstArg())
         }

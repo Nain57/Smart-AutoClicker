@@ -21,10 +21,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,10 +60,12 @@ internal fun LiveDebuggingPanel(
 ) {
     val lastPositive by viewModel.debugLastPositive.collectAsStateWithLifecycle(initialValue = null)
     val heldEvent by viewModel.debugHeldEvent.collectAsStateWithLifecycle(initialValue = null)
+    val displayConfig by viewModel.displayConfig.collectAsStateWithLifecycle(initialValue = null)
 
     LiveDebuggingPanel(
         lastPositive = lastPositive,
         heldEvent = heldEvent,
+        displayConfig = displayConfig ?: return,
         modifier = modifier,
     )
 }
@@ -69,14 +73,16 @@ internal fun LiveDebuggingPanel(
 /**
  * @param lastPositive the last fulfilled event, null if there is none to display.
  * @param heldEvent the event currently holding a pointer on the screen, null if there is none.
+ * @param displayConfig the optional lines to display. The event name is always displayed.
  */
 @Composable
 internal fun LiveDebuggingPanel(
     lastPositive: LiveDebuggingUiState?,
     heldEvent: String?,
+    displayConfig: LiveDebuggingDisplayConfig,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier.size(PANEL_WIDTH, PANEL_HEIGHT)) {
+    Row(modifier = modifier.width(PANEL_WIDTH).height(IntrinsicSize.Min)) {
         VerticalDivider()
 
         Column(modifier = Modifier.weight(1f)) {
@@ -84,41 +90,47 @@ internal fun LiveDebuggingPanel(
                 iconRes = lastPositive?.eventIcon,
                 text = lastPositive?.eventName.orEmpty(),
                 fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().height(LINE_HEIGHT),
             )
-            HorizontalDivider()
 
-            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            if (displayConfig.showEventStats) {
+                HorizontalDivider()
+                Row(modifier = Modifier.fillMaxWidth().height(LINE_HEIGHT)) {
+                    DebugLine(
+                        iconRes = lastPositive?.let { R.drawable.ic_confirm },
+                        text = lastPositive?.eventFulfilledCount.orEmpty(),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    VerticalDivider()
+                    DebugLine(
+                        iconRes = lastPositive?.let { R.drawable.ic_duration },
+                        text = lastPositive?.eventDuration.orEmpty(),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
+
+            if (displayConfig.showActions) {
+                HorizontalDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(LINE_HEIGHT)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    lastPositive?.actions?.forEach { action -> ActionIcon(action.icon) }
+                }
+            }
+
+            if (displayConfig.showHeldFinger) {
+                HorizontalDivider()
                 DebugLine(
-                    iconRes = lastPositive?.let { R.drawable.ic_confirm },
-                    text = lastPositive?.eventFulfilledCount.orEmpty(),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                VerticalDivider()
-                DebugLine(
-                    iconRes = lastPositive?.let { R.drawable.ic_duration },
-                    text = lastPositive?.eventDuration.orEmpty(),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    iconRes = heldEvent?.let { R.drawable.ic_hold_touch },
+                    text = heldEvent.orEmpty(),
+                    modifier = Modifier.fillMaxWidth().height(LINE_HEIGHT),
                 )
             }
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                lastPositive?.actions?.forEach { action -> ActionIcon(action.icon) }
-            }
-            HorizontalDivider()
-
-            DebugLine(
-                iconRes = heldEvent?.let { R.drawable.ic_hold_touch },
-                text = heldEvent.orEmpty(),
-                modifier = Modifier.fillMaxWidth().weight(1f),
-            )
         }
     }
 }
@@ -184,11 +196,12 @@ private fun LiveDebuggingPanelPreview() {
                 ),
             ),
             heldEvent = "Hold the jump button - 3s",
+            displayConfig = LiveDebuggingDisplayConfig(showEventStats = true, showActions = true, showHeldFinger = true),
             modifier = Modifier.background(KlickrTheme.overlay.menuBackground),
         )
     }
 }
 
 private val PANEL_WIDTH = 200.dp
-private val PANEL_HEIGHT = 150.dp
+private val LINE_HEIGHT = 37.5.dp
 private val LINE_ICON_SIZE = 18.dp

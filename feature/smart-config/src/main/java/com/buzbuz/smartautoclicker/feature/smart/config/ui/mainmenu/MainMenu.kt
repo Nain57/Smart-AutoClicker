@@ -79,6 +79,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushR
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetSheet
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingActionsItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingDisplayConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingPanel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.debugging.LiveDebuggingUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
@@ -352,6 +353,11 @@ private fun MainMenuPreview() {
                                 ),
                             ),
                             heldEvent = "Hold the jump button - 3s",
+                            displayConfig = LiveDebuggingDisplayConfig(
+                                showEventStats = true,
+                                showActions = true,
+                                showHeldFinger = true,
+                            ),
                             modifier = Modifier.background(KlickrTheme.overlay.menuBackground),
                         )
                     }

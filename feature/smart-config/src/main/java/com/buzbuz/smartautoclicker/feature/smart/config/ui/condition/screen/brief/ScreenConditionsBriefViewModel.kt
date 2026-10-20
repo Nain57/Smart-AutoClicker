@@ -98,7 +98,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
 
     /** @return the condition at [index], null if it doesn't exist. */
     fun getCondition(index: Int): ScreenCondition? =
-        editionRepository.editionState.getEditedEventConditions<ScreenCondition>()?.getOrNull(index)
+        editionRepository.editionState.getEditedEventScreenConditions()?.getOrNull(index)
 
     /** Start the edition of [condition], one of the edited event or a newly created one, to configure it. */
     fun startConditionEdition(condition: ScreenCondition) {
