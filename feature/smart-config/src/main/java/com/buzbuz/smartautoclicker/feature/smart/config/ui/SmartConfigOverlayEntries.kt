@@ -69,6 +69,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuDest
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ScenarioScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsScreen
 
 import javax.inject.Inject
 
@@ -87,6 +89,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ScenarioDestination> { destination ->
             SmartConfigEntry {
                 ScenarioScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<DebugViewSettingsDestination> {
+            SmartConfigEntry {
+                DebugViewSettingsScreen(backStack = backStack)
             }
         }
         entry<CountersConfigDestination> {

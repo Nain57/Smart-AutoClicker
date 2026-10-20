@@ -19,22 +19,23 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugv
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 
+@OverlayViewModel
 class DebugViewSettingsViewModel @Inject constructor(
     private val debuggingRepository: DebuggingRepository,
 ) : ViewModel() {
 
-    private val settings: StateFlow<DebugViewSettingsUiState?> =
+    /** Null while loading. */
+    val uiState: StateFlow<DebugViewSettingsUiState?> =
         combine(
             debuggingRepository.isDebugViewEventStatsShown,
             debuggingRepository.isDebugViewActionsShown,
@@ -47,24 +48,29 @@ class DebugViewSettingsViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val uiState: Flow<DebugViewSettingsUiState> = settings.filterNotNull()
-
     fun toggleShowEventStats() {
-        val current = settings.value ?: return
+        val current = uiState.value ?: return
         debuggingRepository.setDebugViewEventStatsShown(!current.showEventStats)
     }
 
     fun toggleShowActions() {
-        val current = settings.value ?: return
+        val current = uiState.value ?: return
         debuggingRepository.setDebugViewActionsShown(!current.showActions)
     }
 
     fun toggleShowHeldFinger() {
-        val current = settings.value ?: return
+        val current = uiState.value ?: return
         debuggingRepository.setDebugViewHeldFingerShown(!current.showHeldFinger)
     }
 }
 
+/**
+ * State of the [DebugViewSettingsDialog].
+ *
+ * @param showEventStats true to show the event fulfilled count and processing duration.
+ * @param showActions true to show the actions of the event.
+ * @param showHeldFinger true to show the event currently holding a pointer on the screen.
+ */
 data class DebugViewSettingsUiState(
     val showEventStats: Boolean,
     val showActions: Boolean,

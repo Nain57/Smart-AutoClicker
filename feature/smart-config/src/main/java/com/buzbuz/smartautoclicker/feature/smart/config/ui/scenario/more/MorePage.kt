@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 @Composable
 internal fun MorePage(
     onCountersClicked: () -> Unit,
+    onDebugViewSettingsClicked: () -> Unit,
     viewModel: MoreViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,6 +58,7 @@ internal fun MorePage(
         uiState = uiState ?: return,
         onCountersClicked = dropUnlessResumed(block = onCountersClicked),
         onDebugViewClicked = viewModel::toggleIsDebugViewEnabled,
+        onDebugViewSettingsClicked = dropUnlessResumed(block = onDebugViewSettingsClicked),
         onDebugReportClicked = viewModel::toggleIsDebugReportEnabled,
         onShowDebugReportClicked = dropUnlessResumed {
             // TODO: DebugReportDialog not migrated to the Compose overlays yet
@@ -70,6 +72,7 @@ internal fun More(
     uiState: MoreUiState,
     onCountersClicked: () -> Unit,
     onDebugViewClicked: () -> Unit,
+    onDebugViewSettingsClicked: () -> Unit,
     onDebugReportClicked: () -> Unit,
     onShowDebugReportClicked: () -> Unit,
     modifier: Modifier = Modifier,
@@ -94,6 +97,14 @@ internal fun More(
                 checked = uiState.isDebugViewEnabled,
                 onCheckedChange = { onDebugViewClicked() },
                 description = FieldDescription.Single(stringResource(R.string.field_show_debug_view_desc)),
+            )
+
+            HorizontalFieldDivider()
+
+            SelectorField(
+                title = stringResource(R.string.field_debug_view_settings_title),
+                onClick = onDebugViewSettingsClicked,
+                description = FieldDescription.Single(stringResource(R.string.field_debug_view_settings_desc)),
             )
         }
 
@@ -140,6 +151,7 @@ private fun MorePreview() {
                 ),
                 onCountersClicked = {},
                 onDebugViewClicked = {},
+                onDebugViewSettingsClicked = {},
                 onDebugReportClicked = {},
                 onShowDebugReportClicked = {},
             )

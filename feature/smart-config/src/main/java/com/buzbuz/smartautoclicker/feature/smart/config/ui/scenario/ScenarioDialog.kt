@@ -57,6 +57,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.imageevents.ImageEventListViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.MorePage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.MoreViewModel
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview.DebugViewSettingsDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents.TriggerEventListPage
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents.TriggerEventListViewModel
 
@@ -157,7 +158,10 @@ internal fun ScenarioScreen(
             ScenarioPage.IMAGE_EVENTS -> ImageEventListPage(onEventClicked = onEventClicked)
             ScenarioPage.TRIGGER_EVENTS -> TriggerEventListPage(onEventClicked = onEventClicked)
             ScenarioPage.CONFIG -> ScenarioConfigPage()
-            ScenarioPage.MORE -> MorePage(onCountersClicked = { backStack.push(CountersConfigDestination) })
+            ScenarioPage.MORE -> MorePage(
+                onCountersClicked = { backStack.push(CountersConfigDestination) },
+                onDebugViewSettingsClicked = { backStack.push(DebugViewSettingsDestination) },
+            )
         }
     }
 }

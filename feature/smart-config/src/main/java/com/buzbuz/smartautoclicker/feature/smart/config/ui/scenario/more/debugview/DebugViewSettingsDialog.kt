@@ -16,83 +16,120 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more.debugview
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogDebugViewSettingsBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/** The visibility of each part of the live debug view. Changes are saved immediately. */
+internal data object DebugViewSettingsDestination : DialogDestination
 
-import kotlinx.coroutines.launch
+@Composable
+internal fun DebugViewSettingsScreen(
+    backStack: OverlayBackStack,
+    viewModel: DebugViewSettingsViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val onBack: () -> Unit = { backStack.popUpTo(inclusive = true) { it === DebugViewSettingsDestination } }
+    BackHandler(onBack = onBack)
 
-class DebugViewSettingsDialog : OverlayDialog(R.style.ScenarioConfigTheme) {
-
-    private val viewModel: DebugViewSettingsViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { debugViewSettingsViewModel() },
+    DebugViewSettingsDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = onBack),
+        onShowEventStatsClicked = viewModel::toggleShowEventStats,
+        onShowActionsClicked = viewModel::toggleShowActions,
+        onShowHeldFingerClicked = viewModel::toggleShowHeldFinger,
     )
+}
 
-    private lateinit var viewBinding: DialogDebugViewSettingsBinding
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogDebugViewSettingsBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_debug_view_settings)
-
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setIconResource(R.drawable.ic_back)
-                buttonDismiss.setDebouncedOnClickListener { back() }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun DebugViewSettingsDialog(
+    uiState: DebugViewSettingsUiState?,
+    onDismissClicked: () -> Unit,
+    onShowEventStatsClicked: () -> Unit,
+    onShowActionsClicked: () -> Unit,
+    onShowHeldFingerClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_debug_view_settings),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-
-            fieldShowEventStats.apply {
-                setTitle(context.getString(R.string.field_debug_view_show_event_stats_title))
-                setOnClickListener(viewModel::toggleShowEventStats)
-            }
-
-            fieldShowActions.apply {
-                setTitle(context.getString(R.string.field_debug_view_show_actions_title))
-                setOnClickListener(viewModel::toggleShowActions)
-            }
-
-            fieldShowHeldFinger.apply {
-                setTitle(context.getString(R.string.field_debug_view_show_held_finger_title))
-                setOnClickListener(viewModel::toggleShowHeldFinger)
-            }
+            return@DialogScaffold
         }
 
-        return viewBinding.root
+        ContentCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+        ) {
+            SwitchField(
+                title = stringResource(R.string.field_debug_view_show_event_stats_title),
+                checked = uiState.showEventStats,
+                onCheckedChange = { onShowEventStatsClicked() },
+            )
+
+            HorizontalFieldDivider()
+
+            SwitchField(
+                title = stringResource(R.string.field_debug_view_show_actions_title),
+                checked = uiState.showActions,
+                onCheckedChange = { onShowActionsClicked() },
+            )
+
+            HorizontalFieldDivider()
+
+            SwitchField(
+                title = stringResource(R.string.field_debug_view_show_held_finger_title),
+                checked = uiState.showHeldFinger,
+                onCheckedChange = { onShowHeldFingerClicked() },
+            )
+        }
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateUiState)
-            }
-        }
-    }
-
-    private fun updateUiState(state: DebugViewSettingsUiState) {
-        viewBinding.apply {
-            fieldShowEventStats.setChecked(state.showEventStats)
-            fieldShowActions.setChecked(state.showActions)
-            fieldShowHeldFinger.setChecked(state.showHeldFinger)
-        }
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DebugViewSettingsDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DebugViewSettingsDialog(
+            uiState = DebugViewSettingsUiState(
+                showEventStats = true,
+                showActions = false,
+                showHeldFinger = true,
+            ),
+            onDismissClicked = {},
+            onShowEventStatsClicked = {},
+            onShowActionsClicked = {},
+            onShowHeldFingerClicked = {},
+        )
     }
 }
