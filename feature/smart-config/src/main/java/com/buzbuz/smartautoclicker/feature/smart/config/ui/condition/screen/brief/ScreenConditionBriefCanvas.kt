@@ -19,8 +19,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.bri
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect
-import android.os.Build
-import android.view.RoundedCorner
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -41,7 +39,6 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -53,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.rememberScreenCornerRadius
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 
 import kotlin.math.max
@@ -234,18 +232,6 @@ private fun DrawScope.drawDetectionArea(
     )
 
     return borderTopLeft to borderSize
-}
-
-/** The radius of the screen corners, 0 if they are square or unknown. */
-@Composable
-private fun rememberScreenCornerRadius(): Float {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return 0f
-
-    return LocalView.current.rootWindowInsets
-        ?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)
-        ?.radius
-        ?.toFloat()
-        ?: 0f
 }
 
 private val ColorCrossThickness = 2.dp

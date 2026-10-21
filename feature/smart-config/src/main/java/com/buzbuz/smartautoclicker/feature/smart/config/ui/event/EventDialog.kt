@@ -63,6 +63,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
@@ -122,8 +123,14 @@ internal fun EventScreen(
         },
         onScreenConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
         onConditionOperatorChanged = viewModel::setConditionOperator,
-        onActionsClicked = dropUnlessResumed { onActionsClicked(index = 0, viewModel.isLegacyActionUiEnabled()) },
-        onActionClicked = { index -> onActionsClicked(index, viewModel.isLegacyActionUiEnabled()) },
+        onActionsClicked = dropUnlessResumed {
+            if (viewModel.isLegacyActionUiEnabled()) onLegacyActionsClicked()
+            else backStack.push(SmartActionsBriefDestination(initialFocusedIndex = 0))
+        },
+        onActionClicked = { index ->
+            if (viewModel.isLegacyActionUiEnabled()) onLegacyActionsClicked()
+            else backStack.push(SmartActionsBriefDestination(index))
+        },
         onEnabledOnStartClicked = viewModel::toggleEventState,
         onKeepDetectingClicked = viewModel::toggleKeepDetectingState,
         onCooldownClicked = viewModel::toggleCooldownState,
@@ -139,10 +146,9 @@ private fun onTryEventClicked(tryInfo: Pair<Scenario, ScreenEvent>) {
     Log.w(TAG, "Event try is not available yet for ${tryInfo.second.id}")
 }
 
-// TODO: SmartActionsBriefMenu and SmartActionsLegacyDialog not migrated to the Compose overlays yet. Push the legacy
-//  dialog if isLegacyUi is true, the brief menu with the initial focused index otherwise, hiding this dialog.
-private fun onActionsClicked(index: Int, isLegacyUi: Boolean) {
-    Log.w(TAG, "Actions configuration is not available yet, index $index, legacy $isLegacyUi")
+// TODO: SmartActionsLegacyDialog not migrated to the Compose overlays yet. Push it, hiding this dialog.
+private fun onLegacyActionsClicked() {
+    Log.w(TAG, "Legacy actions configuration is not available yet")
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */

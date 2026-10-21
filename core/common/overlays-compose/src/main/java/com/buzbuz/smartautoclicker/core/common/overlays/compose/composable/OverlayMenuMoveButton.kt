@@ -33,12 +33,15 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindo
  * Drags the menu window it is displayed in. Hidden while the menu position is locked, as for the View based menus.
  *
  * Only usable in the content of a MenuDestination.
+ *
+ * @param enabled false to display the button as disabled, ignoring the drags.
  */
 @Composable
 fun OverlayMenuMoveButton(
     @DrawableRes icon: Int,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val window = LocalOverlayMenuWindow.current
     if (window.isPositionLocked) return
@@ -46,7 +49,8 @@ fun OverlayMenuMoveButton(
     OverlayMenuButton(
         icon = icon,
         contentDescription = contentDescription,
-        modifier = modifier.moveMenuWindowOnDrag(window),
+        modifier = if (enabled) modifier.moveMenuWindowOnDrag(window) else modifier,
+        enabled = enabled,
     )
 }
 

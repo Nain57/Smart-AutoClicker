@@ -20,7 +20,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureDialogViewModel
@@ -81,7 +80,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun notificationViewModel(): NotificationViewModel
     fun pauseViewModel(): PauseViewModel
     fun setTextViewModel(): SetTextViewModel
-    fun smartActionsBriefViewModel(): SmartActionsBriefViewModel
     fun smartActionsLegacyViewModel(): SmartActionsLegacyViewModel
     fun systemActionViewModel(): SystemActionViewModel
     fun toggleEventViewModel(): ToggleEventViewModel

@@ -59,4 +59,5 @@
     <string name="content_desc_go_back">返回上一對話方塊</string>
     <string name="content_desc_toggle_overlay_visibility">顯示或隱藏覆蓋層</string>
     <string name="content_desc_help">說明</string>
+    <string name="content_desc_record_gesture">錄製手勢</string>
 </resources>

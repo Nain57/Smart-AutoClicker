@@ -59,4 +59,5 @@
     <string name="content_desc_go_back">返回上一对话框</string>
     <string name="content_desc_toggle_overlay_visibility">显示或隐藏叠加层</string>
     <string name="content_desc_help">帮助</string>
+    <string name="content_desc_record_gesture">录制手势</string>
 </resources>

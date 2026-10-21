@@ -59,4 +59,5 @@
     <string name="content_desc_go_back">前のダイアログに戻ります</string>
     <string name="content_desc_toggle_overlay_visibility">オーバーレイの表示/非表示</string>
     <string name="content_desc_help">ヘルプ</string>
+    <string name="content_desc_record_gesture">ジェスチャーを記録</string>
 </resources>

@@ -130,5 +130,6 @@
     <string name="content_desc_go_back">Torna al dialogo</string>
     <string name="content_desc_toggle_overlay_visibility">Mostra o nascondi la sovrapposizione</string>
     <string name="content_desc_help">Aiuto</string>
+    <string name="content_desc_record_gesture">Registra un gesto</string>
 
 </resources>

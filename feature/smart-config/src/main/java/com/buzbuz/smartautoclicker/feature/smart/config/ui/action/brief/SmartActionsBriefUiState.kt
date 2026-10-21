@@ -16,21 +16,60 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
+import android.graphics.PointF
+import androidx.annotation.DrawableRes
 
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
+import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+
+/** State of the [SmartActionsBriefMenu]. */
 data class SmartActionsBriefUiState(
-    val actionBriefs: List<ItemBrief>,
-    /** Null when no action is focused, or while [isRecordedGestureDisplayed]. */
-    val focusedActionDescription: ItemBriefDescription?,
-    /** The brief view displays the gesture being recorded, or the recorded one until its action is focused. */
-    val isRecordedGestureDisplayed: Boolean,
+    val actions: List<ActionUiItem>,
+    /** The index of the action displayed in the brief. 0 when there is no actions. */
+    val focusedIndex: Int,
+    /**
+     * What the screen displays: the focused action, or the gesture being recorded and then the recorded one, until its
+     * action is focused. Null when there is nothing to display.
+     */
+    val visualization: ActionBriefVisualization?,
     val mode: SmartActionsBriefMode,
-    val isBriefPanelAutoHideEnabled: Boolean,
+    /** False while a tutorial is running: the brief panel must stay displayed for its instructions. */
+    val isAutoHideEnabled: Boolean,
 )
 
 enum class SmartActionsBriefMode {
     IDLE,
     GESTURE_CAPTURE,
+    /** An action is executed: the screen must be left to it. */
     ACTION_TESTING,
 }
+
+/** What an action does on the screen. All positions are in screen coordinates. */
+sealed interface ActionBriefVisualization {
+
+    /**
+     * @param position where the click is made. Null when clicking on a condition, or on a position read from a counter.
+     * @param condition the condition clicked on, if any. Displayed at the center of the screen, with the click.
+     */
+    data class Click(
+        val position: PointF?,
+        val pressDurationMs: Long,
+        val condition: ScreenConditionVisualization? = null,
+    ) : ActionBriefVisualization
+
+    data class Gesture(val description: GestureDescription) : ActionBriefVisualization
+
+    data class Pause(val durationMs: Long) : ActionBriefVisualization
+
+    /** For the actions without any visual effect on the screen. */
+    data class Icon(@param:DrawableRes val icon: Int) : ActionBriefVisualization
+}
+
+internal fun RecordedGesture.toBriefVisualization(): ActionBriefVisualization =
+    when (this) {
+        is RecordedGesture.Click -> ActionBriefVisualization.Click(position = position, pressDurationMs = durationMs)
+        is RecordedGesture.Gesture -> ActionBriefVisualization.Gesture(fingers.toGestureDescription())
+    }

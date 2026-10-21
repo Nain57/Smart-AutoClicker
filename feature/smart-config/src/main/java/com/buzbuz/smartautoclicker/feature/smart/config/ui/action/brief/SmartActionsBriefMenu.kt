@@ -16,250 +16,230 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
+import android.util.Log
 import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.MoveToDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBriefMenu
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ItemBriefScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gesture.GestureRecorderScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayActionsBriefMenuBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.UiAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * The actions of the edited event, displayed one at a time over the screen. New click and gesture actions can be
+ * recorded directly on the screen. The event edition must be started before pushing it.
+ *
+ * @param initialFocusedIndex the index of the action displayed when the menu is opened.
+ */
+internal class SmartActionsBriefDestination(val initialFocusedIndex: Int) : MenuDestination
 
-
-class SmartActionsBriefMenu(initialItemIndex: Int) : ItemBriefMenu(
-    theme = R.style.ScenarioConfigTheme,
-    noItemText = R.string.brief_empty_actions,
-    initialItemIndex = initialItemIndex,
+@Composable
+internal fun SmartActionsBriefScreen(
+    backStack: OverlayBackStack,
+    viewModel: SmartActionsBriefViewModel = viewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var isBriefVisible by rememberSaveable { mutableStateOf(true) }
+    val mode = uiState?.mode ?: SmartActionsBriefMode.IDLE
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU.name
+    OverlayKeyEventHandler(enabled = mode == SmartActionsBriefMode.ACTION_TESTING) { event ->
+        event.isStopScenarioKey() && event.action == KeyEvent.ACTION_DOWN && viewModel.stopAction()
+    }
 
-    /** The view model for this dialog. */
-    private val viewModel: SmartActionsBriefViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { smartActionsBriefViewModel() }
+    SmartActionsBriefMenu(
+        mode = mode,
+        isBriefVisible = isBriefVisible,
+        onBackClicked = dropUnlessResumed {
+            if (mode == SmartActionsBriefMode.GESTURE_CAPTURE) viewModel.cancelGestureCapture()
+            else backStack.popUpTo(inclusive = true) { it is SmartActionsBriefDestination }
+        },
+        onRecordClicked = dropUnlessResumed(block = viewModel::startGestureCapture),
+        onAddClicked = dropUnlessResumed(block = ::onAddActionClicked),
+        onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
+        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
     )
 
-    private val tutorialNavigator: TutorialNavigator by lazy {
-        context.getTutorialNavigator()
-    }
-
-    private lateinit var viewBinding: OverlayActionsBriefMenuBinding
-
-    /**
-     * Tells if this service has handled onKeyEvent with ACTION_DOWN for a key in order to return
-     * the correct value when ACTION_UP is received.
-     */
-    private var keyDownHandled: Boolean = false
-
-    /** Last mode applied to the menu; overlay visibility must only be touched on actual mode transitions. */
-    private var currentMode: SmartActionsBriefMode? = null
-
-
-    override fun onCreate() {
-        super.onCreate()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.filterNotNull().collect(::updateUiState)
+    val state = uiState ?: return
+    ItemBriefScreenOverlay(
+        itemCount = state.actions.size,
+        focusedIndex = state.focusedIndex,
+        emptyText = stringResource(R.string.brief_empty_actions),
+        itemKey = { index -> state.actions[index].id.listKey },
+        onFocusedIndexChanged = viewModel::setFocusedIndex,
+        onMoveClicked = viewModel::moveAction,
+        onDeleteClicked = viewModel::deleteAction,
+        onPlayClicked = { index -> viewModel.playAction(context, index) },
+        onIndexClicked = { index -> onMoveActionToClicked(index, state.actions.size) },
+        visible = isBriefVisible && state.mode != SmartActionsBriefMode.ACTION_TESTING,
+        isPanelEnabled = state.mode != SmartActionsBriefMode.GESTURE_CAPTURE,
+        isAutoHideEnabled = state.isAutoHideEnabled,
+        visualization = {
+            state.visualization?.let { visualization ->
+                SmartActionBriefCanvas(
+                    visualization = visualization,
+                    animate = state.mode != SmartActionsBriefMode.GESTURE_CAPTURE,
+                    bitmapProvider = viewModel::getConditionBitmap,
+                )
             }
-        }
-    }
+        },
+        itemContent = { index ->
+            SmartActionBriefCard(
+                item = state.actions[index],
+                onClick = dropUnlessResumed { viewModel.getAction(index)?.let(::onActionClicked) },
+                modifier =
+                    if (index == 0) Modifier.tutorialMonitored(MonitoredViewType.ACTIONS_BRIEF_FIRST_ITEM)
+                    else Modifier,
+            )
+        },
+    )
 
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        viewBinding = OverlayActionsBriefMenuBinding.inflate(layoutInflater)
-        return viewBinding.root
-    }
-
-    override fun onCreateBriefItemViewHolder(parent: ViewGroup, orientation: Int): SmartActionBriefViewHolder =
-        SmartActionBriefViewHolder(LayoutInflater.from(parent.context), orientation, parent)
-
-    override fun onBriefItemViewBound(index: Int, itemView: View?) {
-        if (index != 0) return
-
-        if (itemView != null) viewModel.monitorBriefFirstItemView(itemView)
-        else viewModel.stopBriefFirstItemMonitoring()
-    }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorViews(
-            createMenuButton = viewBinding.btnAddOther,
-            saveMenuButton = viewBinding.btnBack,
+    // Declared after the brief to be displayed over it
+    if (state.mode == SmartActionsBriefMode.GESTURE_CAPTURE) {
+        GestureRecorderScreenOverlay(
+            onGestureChanged = viewModel::updateRecordedGesture,
+            onGestureRecorded = { gesture -> viewModel.endGestureCapture(context, gesture) },
+            onCancelled = viewModel::cancelGestureCapture,
         )
     }
+}
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopAllViewMonitoring()
-        currentMode = null
-    }
+// TODO: ActionTypeSelectionDialog not migrated to the Compose overlays yet. Push it with ActionTypeChoice.Copy first
+//  if IsActionCopyAvailableUseCase allows it, followed by all the other choices. Copy pushes the ActionCopyDialog,
+//  opening the copied action if there is a single one; the others open the action created with createNewAction, as
+//  onActionClicked.
+private fun onAddActionClicked() {
+    Log.w(TAG, "Action creation is not available yet")
+}
 
-    override fun onItemBriefClicked(index: Int, item: ItemBrief) {
-        showActionConfigDialog((item.data as UiAction).action)
-    }
+// TODO: The action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the Compose
+//  overlays yet. Start the edition of the action, and push its config dialog hiding this menu, as
+//  showActionConfigDialog: the dialog upserts, deletes or dismisses the edited action. The notification action requires
+//  the notification permission first.
+private fun onActionClicked(action: Action) {
+    Log.w(TAG, "Action configuration is not available yet for ${action.id}")
+}
 
-    override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
-        if (!keyEvent.isStopScenarioKey()) return false
+// TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move
+//  the action with SmartActionsBriefViewModel.moveAction once a new position is selected.
+private fun onMoveActionToClicked(index: Int, itemCount: Int) {
+    Log.w(TAG, "Moving an action to a position is not available yet, index $index/$itemCount")
+}
 
-        when (keyEvent.action) {
-            KeyEvent.ACTION_DOWN -> {
-                if (viewModel.stopAction()) {
-                    keyDownHandled = true
-                    return true
-                }
-            }
+// TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.ACTIONS_BRIEF one with the
+//  TutorialNavigator.
+private fun onHelpClicked() {
+    Log.w(TAG, "Actions brief help is not available yet")
+}
 
-            KeyEvent.ACTION_UP -> {
-                if (keyDownHandled) {
-                    keyDownHandled = false
-                    return true
-                }
-            }
+/**
+ * The buttons are disabled according to the [mode]: while recording a gesture, only going back, to cancel the
+ * recording, is possible. While testing an action, the screen is left to it.
+ */
+@Composable
+internal fun SmartActionsBriefMenu(
+    mode: SmartActionsBriefMode,
+    isBriefVisible: Boolean,
+    onBackClicked: () -> Unit,
+    onRecordClicked: () -> Unit,
+    onAddClicked: () -> Unit,
+    onToggleBriefVisibilityClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isIdle = mode == SmartActionsBriefMode.IDLE
+    val isTesting = mode == SmartActionsBriefMode.ACTION_TESTING
+
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = R.drawable.ic_back,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.ACTIONS_BRIEF_MENU_BUTTON_SAVE),
+                onClick = onBackClicked,
+                enabled = !isTesting,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_gesture_record,
+                contentDescription = stringResource(R.string.content_desc_record_gesture),
+                onClick = onRecordClicked,
+                enabled = isIdle && isBriefVisible,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_add,
+                contentDescription = stringResource(R.string.content_desc_add_button),
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.ACTIONS_BRIEF_MENU_BUTTON_CREATE_ACTION),
+                onClick = onAddClicked,
+                enabled = isIdle,
+            )
+            OverlayMenuButton(
+                icon = if (isBriefVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                onClick = onToggleBriefVisibilityClicked,
+                enabled = isIdle,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_help,
+                contentDescription = stringResource(R.string.content_desc_help),
+                onClick = onHelpClicked,
+            )
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+                enabled = !isTesting,
+            )
         }
+    }
+}
 
-        return false
+private const val TAG = "SmartActionsBriefMenu"
+
+@Preview
+@Composable
+private fun SmartActionsBriefMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
     }
 
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_back -> onBackClicked()
-            R.id.btn_record -> onRecordClicked()
-            R.id.btn_add_other -> showNewActionDialog()
-            R.id.btn_help -> showHelpDialog()
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            SmartActionsBriefMenu(
+                mode = SmartActionsBriefMode.IDLE,
+                isBriefVisible = true,
+                onBackClicked = {},
+                onRecordClicked = {},
+                onAddClicked = {},
+                onToggleBriefVisibilityClicked = {},
+                onHelpClicked = {},
+            )
         }
-    }
-
-    override fun onScreenOverlayVisibilityChanged(isVisible: Boolean) {
-        super.onScreenOverlayVisibilityChanged(isVisible)
-        updateRecordButtonState(isOverlayVisible = isVisible)
-    }
-
-    override fun onMoveItemClicked(from: Int, to: Int) {
-        viewModel.swapActions(from, to)
-    }
-
-    override fun onDeleteItemClicked(index: Int) {
-        viewModel.deleteAction(index)
-    }
-
-    override fun onPlayItemClicked(index: Int) {
-        viewModel.playAction(context, index)
-    }
-
-    override fun onItemPositionCardClicked(index: Int, itemCount: Int) {
-        if (itemCount < 2) return
-        showMoveToDialog(index, itemCount)
-    }
-
-    private fun onBackClicked() {
-        if (viewModel.isGestureCaptureStarted()) {
-            viewModel.cancelGestureCapture()
-            stopGestureCapture()
-            return
-        }
-
-        back()
-    }
-
-    private fun onRecordClicked() {
-        if (viewModel.isGestureCaptureStarted()) return
-
-        viewModel.startGestureCapture()
-        startGestureCapture { gesture, isFinished ->
-            if (!isFinished) return@startGestureCapture
-            viewModel.endGestureCapture(context, gesture)
-        }
-    }
-
-    override fun onGestureCaptureCancelled() {
-        viewModel.cancelGestureCapture()
-    }
-
-    override fun onFocusedItemChanged(index: Int) {
-        super.onFocusedItemChanged(index)
-        viewModel.setFocusedActionIndex(index)
-    }
-
-    private fun updateUiState(uiState: SmartActionsBriefUiState) {
-        updateItemList(uiState.actionBriefs)
-        updateMode(uiState.mode)
-        if (!uiState.isRecordedGestureDisplayed) {
-            briefViewBinding.viewBrief.setDescription(uiState.focusedActionDescription, true)
-        }
-        setBriefPanelAutoHide(uiState.isBriefPanelAutoHideEnabled)
-    }
-
-    private fun updateMode(mode: SmartActionsBriefMode) {
-        val previousMode = currentMode
-        if (mode == previousMode) return
-        currentMode = mode
-
-        val isTesting = mode == SmartActionsBriefMode.ACTION_TESTING
-        val isIdle = mode == SmartActionsBriefMode.IDLE
-
-        setMenuItemViewEnabled(viewBinding.btnBack, !isTesting)
-        setMenuItemViewEnabled(viewBinding.btnMove, !isTesting)
-        setMenuItemViewEnabled(viewBinding.btnAddOther, isIdle)
-        setMenuItemViewEnabled(viewBinding.btnHideOverlay, isIdle)
-
-        // Showing the overlay also re-shows the brief panel, which must stay hidden while capturing a gesture.
-        // Only touch it when the testing state changes (or on a restart), the record button is refreshed either way.
-        val isTestingTransition = isTesting || previousMode == SmartActionsBriefMode.ACTION_TESTING
-        if (isTestingTransition || previousMode == null) setOverlayViewVisibility(!isTesting)
-        else updateRecordButtonState(isOverlayVisible = screenOverlayView?.isVisible == true)
-    }
-
-    /** Recording needs both an idle menu and a visible overlay, whichever of the two changed last. */
-    private fun updateRecordButtonState(isOverlayVisible: Boolean) {
-        setMenuItemViewEnabled(
-            viewBinding.btnRecord,
-            isOverlayVisible && currentMode == SmartActionsBriefMode.IDLE,
-        )
-    }
-
-    private fun showMoveToDialog(index: Int, itemCount: Int) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = MoveToDialog(
-                theme = R.style.ScenarioConfigTheme,
-                defaultValue = index + 1,
-                itemCount = itemCount,
-                onValueSelected = { value ->
-                    if (value - 1 == index) return@MoveToDialog
-                    viewModel.moveAction(index, value - 1)
-                }
-            ),
-        )
-    }
-
-    private fun showNewActionDialog() {
-        showActionTypeSelectionDialog(viewModel)
-    }
-
-    private fun showActionConfigDialog(action: Action) {
-        showActionConfigDialog(viewModel, action)
-    }
-
-    private fun showHelpDialog() {
-        tutorialNavigator.showTipDialog(context, Tip.ACTIONS_BRIEF)
     }
 }

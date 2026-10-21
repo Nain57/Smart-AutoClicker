@@ -132,5 +132,6 @@
     <string name="content_desc_go_back">Повернутися до діалогу</string>
     <string name="content_desc_toggle_overlay_visibility">Показати або приховати накладання</string>
     <string name="content_desc_help">Довідка</string>
+    <string name="content_desc_record_gesture">Записати жест</string>
 
 </resources>

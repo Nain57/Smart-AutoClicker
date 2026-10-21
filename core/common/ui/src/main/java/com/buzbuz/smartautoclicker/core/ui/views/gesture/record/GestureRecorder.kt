@@ -24,7 +24,7 @@ import android.util.Log
 import android.view.MotionEvent
 
 
-internal class GestureRecorder(
+class GestureRecorder(
     private val displayDensity: Float,
     private val onNewCapturedGesture: (gesture: RecordedGesture?, isFinished: Boolean) -> Unit,
 ) {

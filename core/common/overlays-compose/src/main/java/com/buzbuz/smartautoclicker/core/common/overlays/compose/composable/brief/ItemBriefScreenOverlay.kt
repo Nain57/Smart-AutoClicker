@@ -56,6 +56,7 @@ import kotlin.time.Duration.Companion.seconds
  * @param onFocusedIndexChanged called once the user has scrolled the panel to another item.
  * @param onIndexClicked called when the position of the focused item is clicked, to move it at another position.
  * @param visible false to hide the brief, letting the touches reach the application below.
+ * @param isPanelEnabled false to keep the panel hidden, such as while the screen touches are used to record a gesture.
  * @param visualization the focused item on the screen. Positions in it are screen positions.
  * @param itemContent the item at the index in the panel, filling the space given to it.
  */
@@ -71,6 +72,7 @@ fun ItemBriefScreenOverlay(
     onPlayClicked: (index: Int) -> Unit,
     onIndexClicked: (index: Int) -> Unit,
     visible: Boolean = true,
+    isPanelEnabled: Boolean = true,
     isAutoHideEnabled: Boolean = true,
     visualization: @Composable () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
@@ -92,6 +94,10 @@ fun ItemBriefScreenOverlay(
 
         delay(PANEL_AUTO_HIDE_DELAY)
         isPanelVisible = false
+    }
+
+    LaunchedEffect(isPanelEnabled) {
+        if (isPanelEnabled) showPanel()
     }
 
     LifecycleResumeEffect(Unit) {
@@ -133,7 +139,7 @@ fun ItemBriefScreenOverlay(
             visualization()
 
             ItemBriefPanel(
-                visible = isPanelVisible,
+                visible = isPanelVisible && isPanelEnabled,
                 isLandscape = isLandscape,
                 pagerState = pagerState,
                 emptyText = emptyText,

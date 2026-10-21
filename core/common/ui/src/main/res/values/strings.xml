@@ -162,5 +162,6 @@
     <string name="content_desc_go_back">Back to dialog</string>
     <string name="content_desc_toggle_overlay_visibility">Show or hide the overlay</string>
     <string name="content_desc_help">Help</string>
+    <string name="content_desc_record_gesture">Record a gesture</string>
 
 </resources>

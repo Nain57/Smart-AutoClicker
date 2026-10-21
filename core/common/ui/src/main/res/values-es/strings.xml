@@ -131,5 +131,6 @@
     <string name="content_desc_go_back">Volver al diálogo</string>
     <string name="content_desc_toggle_overlay_visibility">Mostrar u ocultar la superposición</string>
     <string name="content_desc_help">Ayuda</string>
+    <string name="content_desc_record_gesture">Grabar un gesto</string>
 
 </resources>
