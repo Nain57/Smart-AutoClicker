@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -88,6 +89,7 @@ internal fun SmartActionsBriefScreen(
             backStack.pushActionTypeSelection(
                 isCopyAvailable = uiState?.isCopyAvailable == true,
                 createAction = { type -> viewModel.createNewAction(context, type) },
+                startActionEdition = viewModel::startActionEdition,
             )
         },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
@@ -120,7 +122,11 @@ internal fun SmartActionsBriefScreen(
         itemContent = { index ->
             SmartActionBriefCard(
                 item = state.actions[index],
-                onClick = dropUnlessResumed { viewModel.getAction(index)?.let(::onActionClicked) },
+                onClick = dropUnlessResumed {
+                    viewModel.getAction(index)?.let { action ->
+                        backStack.pushActionConfig(action, viewModel::startActionEdition)
+                    }
+                },
                 modifier =
                     if (index == 0) Modifier.tutorialMonitored(MonitoredViewType.ACTIONS_BRIEF_FIRST_ITEM)
                     else Modifier,
@@ -141,27 +147,20 @@ internal fun SmartActionsBriefScreen(
 private fun OverlayBackStack.pushActionTypeSelection(
     isCopyAvailable: Boolean,
     createAction: (ActionType) -> Action,
+    startActionEdition: (Action) -> Unit,
 ) {
     push(
         ActionTypeSelectionDestination(
-            onTypeSelected = { type -> onActionClicked(createAction(type)) },
+            onTypeSelected = { type -> pushActionConfig(createAction(type), startActionEdition) },
             onCopySelected = if (isCopyAvailable) ::onCopyActionClicked else null,
         )
     )
 }
 
 // TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a
-//  single one, as onActionClicked.
+//  single one, with pushActionConfig.
 private fun onCopyActionClicked() {
     Log.w(TAG, "Action copy is not available yet")
-}
-
-// TODO: The action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the Compose
-//  overlays yet. Start the edition of the action with EditionRepository.startActionEdition, and push its config dialog
-//  hiding this menu: the dialog upserts, deletes or dismisses the edited action. The notification action requires the
-//  notification permission first.
-private fun onActionClicked(action: Action) {
-    Log.w(TAG, "Action configuration is not available yet for ${action.id}")
 }
 
 // TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move

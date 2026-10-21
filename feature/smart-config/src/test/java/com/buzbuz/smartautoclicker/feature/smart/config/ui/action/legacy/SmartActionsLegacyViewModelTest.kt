@@ -146,6 +146,15 @@ class SmartActionsLegacyViewModelTest {
     }
 
     @Test
+    fun `action edition is started`() {
+        val action = pause(id = 1)
+
+        viewModel.startActionEdition(action)
+
+        verify { mockEditionRepository.startActionEdition(action) }
+    }
+
+    @Test
     fun `new action is created with the selected type`() {
         val context: Context = mockk()
         val newAction = pause(id = 1)

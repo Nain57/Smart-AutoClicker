@@ -71,6 +71,11 @@ class SmartActionsLegacyViewModel @Inject constructor(
     fun getAction(id: Identifier): Action? =
         editionRepository.editionState.getEditedEventActions<Action>()?.find { it.id == id }
 
+    /** Start the edition of [action], before pushing its configuration dialog. */
+    fun startActionEdition(action: Action) {
+        editionRepository.startActionEdition(action)
+    }
+
     /**
      * Update the execution order of the actions of the edited event.
      *

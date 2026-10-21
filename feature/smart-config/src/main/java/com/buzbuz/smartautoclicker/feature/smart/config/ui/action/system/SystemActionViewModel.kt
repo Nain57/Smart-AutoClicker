@@ -19,72 +19,73 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
 
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 
 import javax.inject.Inject
 
-
+/** ViewModel for the [SystemActionScreen]. The action edition must be started before creating it. */
+@OverlayViewModel
 class SystemActionViewModel @Inject constructor(
-    private val editionRepository: EditionRepository,
-) : ViewModel()  {
+    private val editAction: EditActionUseCase,
+) : ViewModel() {
 
-    /** The action being configured by the user. */
-    private val configuredSystemAction = editionRepository.editionState.editedActionState
-        .mapNotNull { action -> action.value }
-        .filterIsInstance<SystemAction>()
-
-    private val editedActionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedActionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val editedActionHasChanged: StateFlow<Boolean> = editAction.editedActionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Tells if the user is currently editing an action. If that's not the case, dialog should be closed. */
-    @OptIn(FlowPreview::class)
-    val isEditingAction: Flow<Boolean> = editionRepository.isEditingAction
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingAction: Flow<Boolean> = editAction.isEditingAction
 
-    /** The name of the system action. */
-    val name: Flow<String?> = configuredSystemAction
-        .map { it.name }
-        .take(1)
-    /** Tells if the action name is valid or not. */
-    val nameError: Flow<Boolean> = configuredSystemAction.map { it.name?.isEmpty() ?: true }
-
-    /** The type of system action. */
-    val typeItem: Flow<SystemActionTypeItem> = configuredSystemAction
-        .map { it.type.toTypeItem() }
-
-    /** Tells if the configured system action is valid and can be saved. */
-    val isValidAction: Flow<Boolean> =  editionRepository.editionState.editedActionState
-        .map { it.canBeSaved }
-
+    /** Null while loading. */
+    val uiState: StateFlow<SystemActionUiState?> = editAction.editedActionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedActionHasChanged.value
 
     fun setName(name: String) {
-        editionRepository.editionState.getEditedAction<SystemAction>()?.let { systemAction ->
-            editionRepository.updateEditedAction(systemAction.copy(name = "" + name))
-        }
+        editAction.setName(name)
     }
 
     fun setType(typeItem: SystemActionTypeItem) {
-        editionRepository.editionState.getEditedAction<SystemAction>()?.let { systemAction ->
-            editionRepository.updateEditedAction(systemAction.copy(type = typeItem.toSystemActionType()))
-        }
+        editAction.updateEditedAction<SystemAction> { oldValue -> oldValue.copy(type = typeItem.toSystemActionType()) }
+    }
+
+    /** Add the edited action to the event, or update it if it is already in it. Ends the action edition. */
+    fun saveAction() {
+        editAction.saveEditedAction()
+    }
+
+    /** Remove the edited action from the event. Ends the action edition. */
+    fun deleteAction() {
+        editAction.deleteEditedAction()
+    }
+
+    /** Drop all changes made to the edited action. Ends the action edition. */
+    fun discardAction() {
+        editAction.discardEditedAction()
+    }
+
+    private fun EditedElementState<Action>.toUiState(): SystemActionUiState? {
+        val action = value as? SystemAction ?: return null
+
+        return SystemActionUiState(
+            canBeSaved = canBeSaved,
+            name = action.name ?: "",
+            nameError = action.name.isNullOrEmpty(),
+            type = action.type.toTypeItem(),
+        )
     }
 }

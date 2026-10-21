@@ -17,8 +17,9 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system
 
 import androidx.annotation.StringRes
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 

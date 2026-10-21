@@ -16,135 +16,170 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system
 
-import android.text.InputFilter
+import android.content.res.Configuration
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionSystemBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * The configuration of the edited system action. The action edition must be started before pushing it, and this
+ * dialog ends it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object SystemActionDestination : DialogDestination
 
+@Composable
+internal fun SystemActionScreen(
+    backStack: OverlayBackStack,
+    viewModel: SystemActionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class SystemActionDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === SystemActionDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
+        }
+        else close(viewModel::discardAction)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.SYSTEM_ACTION.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: SystemActionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { systemActionViewModel() },
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
+
+            Log.e(TAG, "Closing SystemActionDialog because there is no action edited")
+            backStack.popUpTo(inclusive = true) { it === SystemActionDestination }
+        }
+    }
+
+    SystemActionDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onTypeSelected = viewModel::setType,
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionSystemBinding
-
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionSystemBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_system_action)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
-
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                textField.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length)))
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-            }
-            hideSoftInputOnFocusLoss(fieldName.textField)
-
-            fieldType.setItems(
-                label = context.getString(R.string.field_dropdown_system_action_type_title),
-                items = systemActionTypeItems,
-                onItemSelected = viewModel::setType,
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun SystemActionDialog(
+    uiState: SystemActionUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onTypeSelected: (SystemActionTypeItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_system_action),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
             )
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingAction.collect(::onActionEditingStateChanged) }
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+            return@DialogScaffold
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.name.collect(viewBinding.fieldName::setText) }
-                launch { viewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { viewModel.typeItem.collect(viewBinding.fieldType::setSelectedItem) }
-                launch { viewModel.isValidAction.collect(::updateSaveButton) }
-            }
-        }
-    }
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
 
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun onSaveButtonClicked() {
-        listener.onConfirmClicked()
-        super.back()
-    }
-
-    private fun onDeleteButtonClicked() {
-        listener.onDeleteClicked()
-        super.back()
-    }
-
-    private fun updateSaveButton(isValidCondition: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
-    }
-
-    private fun onActionEditingStateChanged(isEditingAction: Boolean) {
-        if (!isEditingAction) {
-            Log.e(TAG, "Closing SystemAction Dialog because there is no action edited")
-            finish()
+            DropdownField(
+                items = systemActionTypeItems,
+                selectedItem = uiState.type,
+                onItemSelected = onTypeSelected,
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.field_dropdown_system_action_type_title),
+            )
         }
     }
 }
 
 private const val TAG = "SystemActionDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SystemActionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        SystemActionDialog(
+            uiState = SystemActionUiState(
+                canBeSaved = true,
+                name = "Go back",
+                nameError = false,
+                type = SystemActionTypeItem.Back,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onTypeSelected = {},
+        )
+    }
+}

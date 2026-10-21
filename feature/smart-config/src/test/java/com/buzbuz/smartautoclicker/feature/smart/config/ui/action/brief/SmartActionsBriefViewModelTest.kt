@@ -230,6 +230,16 @@ class SmartActionsBriefViewModelTest {
     }
 
     @Test
+    fun `action edition is started`() = runTest {
+        val action = pause(id = 1)
+        createViewModel(listOf(action))
+
+        viewModel.startActionEdition(action)
+
+        verify { mockEditionRepository.startActionEdition(action) }
+    }
+
+    @Test
     fun `moved action stays focused`() = runTest {
         val actions = listOf(pause(id = 1), pause(id = 2), pause(id = 3))
         createViewModel(actions)

@@ -135,6 +135,11 @@ class SmartActionsBriefViewModel @Inject constructor(
     fun getAction(index: Int): Action? =
         editionRepository.editionState.getEditedEventActions<Action>()?.getOrNull(index)
 
+    /** Start the edition of [action], before pushing its configuration dialog. */
+    fun startActionEdition(action: Action) {
+        editionRepository.startActionEdition(action)
+    }
+
     /** Move the action at [from] to [to], keeping it focused. */
     fun moveAction(from: Int, to: Int) {
         if (from == to) return

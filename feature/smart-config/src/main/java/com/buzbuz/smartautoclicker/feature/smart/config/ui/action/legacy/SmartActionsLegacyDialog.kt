@@ -55,6 +55,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
@@ -83,31 +84,35 @@ internal fun SmartActionsLegacyScreen(
         uiState = uiState,
         onDismissClicked = dropUnlessResumed(block = close),
         onCreateClicked = dropUnlessResumed {
-            backStack.pushActionTypeSelection { type -> viewModel.createNewAction(context, type) }
+            backStack.pushActionTypeSelection(
+                createAction = { type -> viewModel.createNewAction(context, type) },
+                startActionEdition = viewModel::startActionEdition,
+            )
         },
         onCopyClicked = dropUnlessResumed(block = ::onCopyActionClicked),
-        onActionClicked = { id -> viewModel.getAction(id)?.let(::onActionClicked) },
+        onActionClicked = { id ->
+            viewModel.getAction(id)?.let { action -> backStack.pushActionConfig(action, viewModel::startActionEdition) }
+        },
         onActionsReordered = viewModel::updateActionsOrder,
     )
 }
 
 /** Copy is not proposed, this dialog having its own copy button. */
-private fun OverlayBackStack.pushActionTypeSelection(createAction: (ActionType) -> Action) {
-    push(ActionTypeSelectionDestination(onTypeSelected = { type -> onActionClicked(createAction(type)) }))
+private fun OverlayBackStack.pushActionTypeSelection(
+    createAction: (ActionType) -> Action,
+    startActionEdition: (Action) -> Unit,
+) {
+    push(
+        ActionTypeSelectionDestination(
+            onTypeSelected = { type -> pushActionConfig(createAction(type), startActionEdition) },
+        )
+    )
 }
 
 // TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a
-//  single one, as onActionClicked.
+//  single one, with pushActionConfig.
 private fun onCopyActionClicked() {
     Log.w(TAG, "Action copy is not available yet")
-}
-
-// TODO: The action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the Compose
-//  overlays yet. Start the edition of the action with EditionRepository.startActionEdition, and push its config dialog
-//  hiding this one: the config dialog upserts, deletes or dismisses the edited action. The notification action
-//  requires the notification permission first.
-private fun onActionClicked(action: Action) {
-    Log.w(TAG, "Action configuration is not available yet for ${action.id}")
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */
