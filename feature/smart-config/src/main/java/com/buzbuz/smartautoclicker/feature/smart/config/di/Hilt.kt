@@ -25,7 +25,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.ActionCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyViewModel
@@ -52,7 +51,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun componentSelectionViewModel(): ComponentSelectionModel
     fun conditionCopyViewModel(): ConditionCopyViewModel
     fun eventCopyModel(): EventCopyViewModel
-    fun extraConfigViewModel(): ExtraConfigModel
     fun fixActionsCopyViewModel(): FixActionsCopyViewModel
     fun fixConditionsCopyViewModel(): FixConditionsCopyViewModel
     fun fixEventChildrenCopyViewModel(): FixEventChildrenCopyViewModel

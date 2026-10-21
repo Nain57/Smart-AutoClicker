@@ -16,202 +16,230 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras
 
-import android.annotation.SuppressLint
+import android.content.res.Configuration
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionIntentExtraBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.textfield.TextInputEditText
-
-import kotlinx.coroutines.launch
-import kotlin.reflect.KClass
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 
 /**
- * [OverlayDialog] implementation for displaying an intent extra and providing a button to delete it.
- *
- * This dialog is generic for all extra value types. The UI will change according to the selected type.
- *
- * @param onConfigComplete the listener called when the user presses the ok button.
- * @param onDeleteClicked the listener called when the user presses the delete button.
+ * The configuration of the edited intent extra. Push it over the intent dialog, after starting the extra edition. This
+ * dialog ends it: the extra is either saved, deleted or discarded once closed.
  */
-class ExtraConfigDialog(
-    private val onConfigComplete: () -> Unit,
-    private val onDeleteClicked: () -> Unit,
-    private val onDismissClicked: () -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+internal data object ExtraConfigDestination : DialogDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.EXTRA_CONFIG.name
+@Composable
+internal fun ExtraConfigScreen(
+    backStack: OverlayBackStack,
+    viewModel: ExtraConfigViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** The view model for the data displayed in this dialog. */
-    private val viewModel: ExtraConfigModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { extraConfigViewModel() },
-    )
-
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionIntentExtraBinding
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionIntentExtraBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_intent_extra_title)
-
-                buttonDismiss.setDebouncedOnClickListener {
-                    onDismissClicked()
-                    back()
-                }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
-
-            editKeyLayout.apply {
-                setLabel(R.string.field_intent_extra_key_label)
-                setOnTextChangedListener { viewModel.setKey(it.toString()) }
-            }
-            hideSoftInputOnFocusLoss(editKeyLayout.textField)
-
-            extraValueTypeField.setItems(
-                label = context.getString(R.string.dropdown_intent_extra_type_title),
-                items = viewModel.extraTypeDropdownItems,
-                onItemSelected = viewModel::setType,
-            )
-
-            editValueField.setOnTextChangedListener { viewModel.setValue(it.toString()) }
-            editBooleanValueField.setItems(
-                items = viewModel.booleanItems,
-                onItemSelected = viewModel::setBooleanValue,
-            )
-        }
-
-        return viewBinding.root
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === ExtraConfigDestination }
+        onClosed()
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingExtra.collect(::onExtraEditingStateChanged) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.key.collect(::updateExtraKey) }
-                launch { viewModel.keyError.collect(viewBinding.editKeyLayout::setError) }
-                launch { viewModel.valueInputState.collect(::updateExtraValue) }
-                launch { viewModel.valueError.collect(viewBinding.editValueField::setError) }
-                launch { viewModel.isExtraValid.collect(::updateSaveButton) }
-            }
-        }
-    }
+    BackHandler { close(viewModel::discardExtra) }
 
-    private fun onSaveButtonClicked() {
-        onConfigComplete()
-        back()
-    }
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingExtra.collect { isEditingExtra ->
+            if (isEditingExtra) return@collect
 
-    private fun onDeleteButtonClicked() {
-        onDeleteClicked()
-        back()
-    }
-
-    private fun updateExtraKey(newKey: String?) {
-        viewBinding.editKeyLayout.setText(newKey)
-    }
-
-    /**
-     * Update the value input views according to the new state.
-     * For each extra value type, a different configuration is applied (different IME flags, filters ...) to provide
-     * the correct experience to the user.
-     *
-     * @param valueState the new state of the input views.
-     */
-    private fun updateExtraValue(valueState: ExtraValueInputState) {
-        viewBinding.apply {
-            layoutValueInput.visibility = View.VISIBLE
-            extraValueTypeField.setSelectedItem(valueState.typeItem)
-        }
-
-        when (valueState) {
-            is ExtraValueInputState.BooleanInputTypeSelected -> toExtraTypeBooleanSelected(valueState)
-            is ExtraValueInputState.TextInputTypeSelected -> toExtraTypeTextInputSelected(valueState)
-        }
-    }
-
-    private fun toExtraTypeBooleanSelected(state: ExtraValueInputState.BooleanInputTypeSelected) {
-        viewBinding.editValueField.apply {
-            root.visibility = View.GONE
-            textField.clearInputClass()
-        }
-
-        viewBinding.editBooleanValueField.apply {
-            root.visibility = View.VISIBLE
-            setSelectedItem(state.value)
-        }
-    }
-
-    private fun toExtraTypeTextInputSelected(state: ExtraValueInputState.TextInputTypeSelected) {
-        viewBinding.editValueField.apply {
-            root.visibility = View.VISIBLE
-            textField.setInputClass(state)
-        }
-
-        viewBinding.editBooleanValueField.root.visibility = View.GONE
-    }
-
-    private fun updateSaveButton(isValidExtra: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidExtra)
-    }
-
-    private fun onExtraEditingStateChanged(isEditingExtra: Boolean) {
-        if (!isEditingExtra) {
             Log.e(TAG, "Closing ExtraConfigDialog because there is no intent extra edited")
-            finish()
+            backStack.popUpTo(inclusive = true) { it === ExtraConfigDestination }
         }
     }
 
-    private fun TextInputEditText.clearInputClass() {
-        tag = null
-    }
+    ExtraConfigDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveExtra) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteExtra) },
+        onDismissClicked = dropUnlessResumed { close(viewModel::discardExtra) },
+        onKeyChanged = viewModel::setKey,
+        onTypeSelected = viewModel::setType,
+        onValueChanged = viewModel::setValue,
+        onBooleanValueSelected = viewModel::setBooleanValue,
+    )
+}
 
-    private fun TextInputEditText.setInputClass(state: ExtraValueInputState.TextInputTypeSelected) {
-        val currentClass = tag as KClass<out Any>?
-        val newClass = state.value::class
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun ExtraConfigDialog(
+    uiState: ExtraConfigUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onKeyChanged: (String) -> Unit,
+    onTypeSelected: (ExtraTypeDropdownItem) -> Unit,
+    onValueChanged: (String) -> Unit,
+    onBooleanValueSelected: (ExtraBooleanDropdownItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_intent_extra_title),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@DialogScaffold
+        }
 
-        if (newClass != currentClass) {
-            setText(state.valueStr)
-            inputType = state.inputType
-            filters = state.inputFilter?.let { arrayOf(it) } ?: emptyArray()
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.key,
+                onValueChange = onKeyChanged,
+                label = stringResource(R.string.field_intent_extra_key_label),
+                isError = uiState.keyError,
+            )
 
-            tag = newClass
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                DropdownField(
+                    items = extraTypeDropdownItems,
+                    selectedItem = uiState.type,
+                    onItemSelected = onTypeSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(R.string.dropdown_intent_extra_type_title),
+                )
+
+                ExtraValueField(
+                    value = uiState.value,
+                    isError = uiState.valueError,
+                    onValueChanged = onValueChanged,
+                    onBooleanValueSelected = onBooleanValueSelected,
+                    modifier = Modifier.padding(top = KlickrTheme.spacing.m),
+                )
+            }
         }
     }
 }
 
+@Composable
+private fun ExtraValueField(
+    value: ExtraValueUiState,
+    isError: Boolean,
+    onValueChanged: (String) -> Unit,
+    onBooleanValueSelected: (ExtraBooleanDropdownItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (value) {
+        is ExtraValueUiState.BooleanSelection -> DropdownField(
+            items = extraBooleanDropdownItems,
+            selectedItem = value.selected,
+            onItemSelected = onBooleanValueSelected,
+            modifier = modifier.fillMaxWidth(),
+            label = stringResource(R.string.field_intent_extra_value_title),
+        )
+
+        // The text typed for the previous type must not be kept: recreate the field with the default value of the new one.
+        is ExtraValueUiState.TextInput -> key(value.type) {
+            TextInputField(
+                value = value.value,
+                onValueChange = onValueChanged,
+                label = stringResource(R.string.field_intent_extra_value_title),
+                modifier = modifier,
+                isError = isError,
+                inputTransformation = ExtraValueInputTransformation(value.type),
+            )
+        }
+    }
+}
+
+private data class ExtraValueInputTransformation(private val type: ExtraValueType) : InputTransformation {
+
+    override val keyboardOptions: KeyboardOptions =
+        KeyboardOptions(
+            keyboardType = when (type) {
+                ExtraValueType.BYTE, ExtraValueType.SHORT, ExtraValueType.INT -> KeyboardType.Number
+                ExtraValueType.FLOAT, ExtraValueType.DOUBLE -> KeyboardType.Decimal
+                ExtraValueType.BOOLEAN, ExtraValueType.CHAR, ExtraValueType.STRING -> KeyboardType.Text
+            },
+        )
+
+    override fun TextFieldBuffer.transformInput() {
+        if (!type.isValidInput(asCharSequence())) revertAllChanges()
+    }
+}
+
 private const val TAG = "ExtraConfigDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ExtraConfigDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ExtraConfigDialog(
+            uiState = ExtraConfigUiState(
+                canBeSaved = true,
+                key = "android.intent.extra.TEXT",
+                keyError = false,
+                type = ExtraTypeDropdownItem(ExtraValueType.STRING),
+                value = ExtraValueUiState.TextInput(type = ExtraValueType.STRING, value = "Hello"),
+                valueError = false,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onKeyChanged = {},
+            onTypeSelected = {},
+            onValueChanged = {},
+            onBooleanValueSelected = {},
+        )
+    }
+}

@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
@@ -81,7 +82,8 @@ internal fun IntentScreen(
         else close(viewModel::discardAction)
     }
     val pushExtraConfig: (IntentExtra<out Any>) -> Unit = { extra ->
-        onExtraConfigClicked(extra, viewModel::startExtraEdition)
+        viewModel.startExtraEdition(extra)
+        backStack.push(ExtraConfigDestination, displayOverCurrent = true)
     }
 
     BackHandler(onBack = onDismiss)
@@ -155,12 +157,6 @@ private fun onIntentActionSelectionClicked(currentAction: String?, onActionSelec
 //  name with onComponentSelected.
 private fun onComponentSelectionClicked(onComponentSelected: (ComponentName?) -> Unit) {
     Log.w(TAG, "Component selection is not available yet $onComponentSelected")
-}
-
-// TODO: ExtraConfigDialog not migrated to the Compose overlays yet. Start the edition of the extra with startEdition,
-//  then push it displayed over this dialog: it upserts, deletes or dismisses the edited extra.
-private fun onExtraConfigClicked(extra: IntentExtra<out Any>, startEdition: (IntentExtra<out Any>) -> Unit) {
-    Log.w(TAG, "Extra configuration is not available yet for ${extra.id} $startEdition")
 }
 
 /**
