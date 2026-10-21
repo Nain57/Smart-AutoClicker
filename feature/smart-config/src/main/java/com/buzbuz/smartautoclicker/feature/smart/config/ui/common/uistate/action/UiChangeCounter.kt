@@ -25,7 +25,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getConditionOperandDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
 
 
 @DrawableRes
@@ -40,7 +40,7 @@ internal fun ChangeCounter.getDescription(context: Context, parent: Event?, inEr
         operand = when (val value = operationValue) {
             is CounterOperationValue.Condition -> context.getConditionOperandDisplayString(
                 conditionName = parent?.conditions?.find { it.id == value.conditionId }?.name,
-                positionTypeName = value.positionType.toDropdownItem().title,
+                positionTypeName = ConditionPositionTypeDropdownItem(value.positionType).title,
             )
             else -> value.toNaturalDisplayString()
         },

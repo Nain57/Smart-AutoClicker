@@ -18,170 +18,168 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.view.View
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapJobUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiConditionPositionTypeDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiCounterOperatorDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toAffectationOperation
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toCounterOperatorDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDisplayValue
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toPositionType
+
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 
 import javax.inject.Inject
 
-import kotlinx.coroutines.flow.combine
-
-@OptIn(FlowPreview::class)
+/** ViewModel for the [ChangeCounterScreen]. The action edition must be started before creating it. */
+@OverlayViewModel
 class ChangeCounterViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     private val editionRepository: EditionRepository,
-    private val monitoredViewsManager: MonitoredViewsManager,
-    private val getImageConditionBitmapJobUseCase: GetImageConditionBitmapJobUseCase,
+    private val editAction: EditActionUseCase,
     private val counterOperand: CounterOperandUseCase,
+    private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
+    getDetectedScreenConditions: GetDetectedScreenConditionsUseCase,
 ) : ViewModel() {
 
-    /** The action being configured by the user. */
-    private val configuredChangeCounter = editionRepository.editionState.editedActionState
-        .mapNotNull { action -> action.value }
-        .filterIsInstance<ChangeCounter>()
+    private val editedActionHasChanged: StateFlow<Boolean> = editAction.editedActionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val isEditingAction: Flow<Boolean> = editionRepository.isEditingAction
-        .distinctUntilChanged()
-        .debounce(1000)
+    private val detectedConditions: StateFlow<List<ScreenCondition>> = getDetectedScreenConditions()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** Tells if the user is currently editing an action. If that's not the case, dialog should be closed. */
+    val isEditingAction: Flow<Boolean> = editAction.isEditingAction
+
+    /** Null while loading. */
     val uiState: StateFlow<ChangeCounterUiState?> = combine(
-        configuredChangeCounter,
-        editionRepository.editionState.editedActionState.map { it.hasChanged },
-        editionRepository.editionState.editedActionState.map { it.canBeSaved },
+        editAction.editedActionState,
         editionRepository.editionState.editedEventState.map { it.value is ScreenEvent },
-        editionRepository.editionState.editedEventScreenConditionsState,
-    ) { action, hasChanged, canBeSaved, isScreenEvent, conditionsState ->
-        action.toUiState(
-            context = context,
-            canBeSaved = canBeSaved,
-            hasChanged = hasChanged,
-            isScreenEvent = isScreenEvent,
-            availableConditions = conditionsState.value?.filter { it.shouldBeDetected } ?: emptyList(),
-        )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        detectedConditions,
+    ) { actionState, isScreenEvent, conditions ->
+        actionState.toUiState(isScreenEvent, conditions)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
-        uiState.value?.hasUnsavedModifications == true
+        editedActionHasChanged.value
+
+    /** @return the conditions of the edited event that can be used as operand. */
+    fun getSelectableConditions(): List<ScreenCondition> =
+        detectedConditions.value
 
     fun setName(name: String) {
-        updateEditedChangeCounter { old -> old.copy(name = "" + name) }
+        editAction.setName(name)
     }
 
-    fun setCounterName(counterName: String) {
-        updateEditedChangeCounter { old -> old.copy(counterName = "" + counterName) }
+    /** Change the value of the counter named [counterName]. */
+    fun setCounter(counterName: String) {
+        editAction.updateEditedAction<ChangeCounter> { oldValue -> oldValue.copy(counterName = counterName) }
     }
 
-    fun setOperationItem(item: UiCounterOperatorDropdownItem) {
-        updateEditedChangeCounter { old -> old.copy(operation = item.toAffectationOperation()) }
+    fun setOperation(item: CounterOperationDropdownItem) {
+        editAction.updateEditedAction<ChangeCounter> { oldValue -> oldValue.copy(operation = item.operation) }
     }
 
+    /** Replace the operand with the default value of [type], if it is not already of this type. */
     fun setOperandType(type: UiOperandType) {
-        val action = editionRepository.editionState.getEditedAction<ChangeCounter>() ?: return
+        val action = editAction.getEditedAction() as? ChangeCounter ?: return
         val newValue = counterOperand.changeOperandType(action.operationValue, type) ?: return
-        setOperationValue(newValue)
+        editAction.updateEditedAction<ChangeCounter> { oldValue -> oldValue.copy(operationValue = newValue) }
     }
 
+    /** Set the static value of the operand, as typed by the user. Ignored if it isn't a valid number yet. */
+    fun setStaticValue(value: String) {
+        val number = value.toDoubleOrNull() ?: return
+        editAction.updateEditedAction<ChangeCounter> { oldValue ->
+            oldValue.copy(operationValue = CounterOperationValue.Number(number))
+        }
+    }
+
+    /** Use the value of the counter named [counterName] as operand. */
+    fun setOperandCounter(counterName: String) {
+        editAction.updateEditedAction<ChangeCounter> { oldValue ->
+            oldValue.copy(operationValue = CounterOperationValue.Counter(counterName))
+        }
+    }
+
+    /** Use the position of [condition] as operand, keeping the current position type if any. */
     fun setOperandCondition(condition: ScreenCondition) {
-        updateEditedChangeCounter { old ->
-            val positionType = (old.operationValue as? CounterOperationValue.Condition)?.positionType
+        editAction.updateEditedAction<ChangeCounter> { oldValue ->
+            val positionType = (oldValue.operationValue as? CounterOperationValue.Condition)?.positionType
                 ?: CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X
 
-            old.copy(operationValue = CounterOperationValue.Condition(condition.id, positionType))
+            oldValue.copy(operationValue = CounterOperationValue.Condition(condition.id, positionType))
         }
     }
 
-    fun setOperandConditionPositionType(item: UiConditionPositionTypeDropdownItem) {
-        updateEditedChangeCounter { old ->
-            val value = old.operationValue as? CounterOperationValue.Condition ?: return@updateEditedChangeCounter old
-            old.copy(operationValue = value.copy(positionType = item.toPositionType()))
+    /** Set which position of the condition is used as operand. Ignored if the operand isn't a condition. */
+    fun setOperandConditionPositionType(item: ConditionPositionTypeDropdownItem) {
+        editAction.updateEditedAction<ChangeCounter> { oldValue ->
+            val value = oldValue.operationValue as? CounterOperationValue.Condition ?: return@updateEditedAction oldValue
+            oldValue.copy(operationValue = value.copy(positionType = item.positionType))
         }
     }
 
-    fun getConditionBitmap(condition: ScreenCondition.Image, onBitmapLoaded: (Bitmap?) -> Unit): Job =
-        getImageConditionBitmapJobUseCase(viewModelScope, condition, onBitmapLoaded)
+    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
+        getImageConditionBitmap(condition)
 
-    fun setOperationValue(value: CounterOperationValue) {
-        updateEditedChangeCounter { old ->
-            old.copy(operationValue = value)
-        }
+    /** Add the edited action to the event, or update it if it is already in it. Ends the action edition. */
+    fun saveAction() {
+        editAction.saveEditedAction()
     }
 
-    fun monitorSelectCounterView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.COUNTER_ACTION_DIALOG_FIELD_SELECT_COUNTER, view)
+    /** Remove the edited action from the event. Ends the action edition. */
+    fun deleteAction() {
+        editAction.deleteEditedAction()
     }
 
-    fun monitorSaveButtonView(view: View) {
-        monitoredViewsManager.attach(MonitoredViewType.COUNTER_ACTION_DIALOG_BUTTON_SAVE, view)
+    /** Drop all changes made to the edited action. Ends the action edition. */
+    fun discardAction() {
+        editAction.discardEditedAction()
     }
 
-    fun detachMonitoredViews() {
-        monitoredViewsManager.detach(MonitoredViewType.COUNTER_ACTION_DIALOG_FIELD_SELECT_COUNTER)
-        monitoredViewsManager.detach(MonitoredViewType.COUNTER_ACTION_DIALOG_BUTTON_SAVE)
-    }
-
-    private fun updateEditedChangeCounter(closure: (old: ChangeCounter) -> ChangeCounter) {
-        editionRepository.editionState.getEditedAction<ChangeCounter>()?.let { old ->
-            editionRepository.updateEditedAction(closure(old))
-        }
-    }
-
-    private fun ChangeCounter.toUiState(
-        context: Context,
-        canBeSaved: Boolean,
-        hasChanged: Boolean,
+    private fun EditedElementState<Action>.toUiState(
         isScreenEvent: Boolean,
-        availableConditions: List<ScreenCondition>,
-    ): ChangeCounterUiState {
-        val counterToChange = UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(counterName))
-        val operand = counterOperand.toUiOperand(operationValue, availableConditions)
+        detectedConditions: List<ScreenCondition>,
+    ): ChangeCounterUiState? {
+        val changeCounter = value as? ChangeCounter ?: return null
+        val operand = counterOperand.toUiOperand(changeCounter.operationValue, detectedConditions)
 
         return ChangeCounterUiState(
             canBeSaved = canBeSaved,
-            hasUnsavedModifications = hasChanged,
-            name = name,
-            nameError = name?.isEmpty() ?: true,
-            counter = counterToChange,
-            operator = operation.toCounterOperatorDropdownItem(),
-            operandValue = operand,
+            name = changeCounter.name ?: "",
+            nameError = changeCounter.name.isNullOrEmpty(),
+            counter = editionRepository.editionState.getCounter(changeCounter.counterName),
+            operator = CounterOperationDropdownItem(changeCounter.operation),
+            operand = operand,
             isConditionOperandAvailable = isScreenEvent,
-            availableConditions = availableConditions,
-            actionEffectText = operation.toEffectDescription(
+            effectDescription = changeCounter.operation.toEffectDescription(
                 context = context,
-                counterName = counterName,
+                counterName = changeCounter.counterName,
                 operand = operand.toDisplayValue(context),
-            )
+            ),
         )
     }
 }

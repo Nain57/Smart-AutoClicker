@@ -19,12 +19,14 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.count
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 
 import javax.inject.Inject
 
 /** The operand of a counter operation, shared by the dialogs comparing or changing a counter value. */
 class CounterOperandUseCase @Inject constructor(
     private val editionRepository: EditionRepository,
+    private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
 ) {
 
     /**
@@ -64,8 +66,10 @@ class CounterOperandUseCase @Inject constructor(
                 UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(value.counterName))
 
             is CounterOperationValue.Condition -> UiStaticOrCounterSelection.ConditionValue(
-                condition = value.conditionId?.let { id -> availableConditions.find { it.id == id } },
-                positionType = value.positionType.toDropdownItem(),
+                condition = value.conditionId
+                    ?.let { id -> availableConditions.find { it.id == id } }
+                    ?.let { condition -> getScreenConditionUiItem(condition) },
+                positionType = ConditionPositionTypeDropdownItem(value.positionType),
                 hasAvailableConditions = availableConditions.isNotEmpty(),
             )
         }

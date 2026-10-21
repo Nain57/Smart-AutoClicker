@@ -23,8 +23,10 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue.Condition.PositionType
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 
 import io.mockk.every
 import io.mockk.mockk
@@ -35,6 +37,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -44,6 +47,7 @@ class CounterOperandUseCaseTest {
     private val mockEditionState: IEditionState = mockk()
     private val mockEditionRepository: EditionRepository = mockk()
 
+    private lateinit var getScreenConditionUiItem: GetScreenConditionUiItemUseCase
     private lateinit var useCase: CounterOperandUseCase
 
     @Before
@@ -52,7 +56,8 @@ class CounterOperandUseCaseTest {
         every { mockEditionState.getCounter(any()) } returns null
         every { mockEditionState.getCounter(COUNTER.counterName) } returns COUNTER
 
-        useCase = CounterOperandUseCase(mockEditionRepository)
+        getScreenConditionUiItem = GetScreenConditionUiItemUseCase(RuntimeEnvironment.getApplication())
+        useCase = CounterOperandUseCase(mockEditionRepository, getScreenConditionUiItem)
     }
 
     @Test
@@ -119,8 +124,8 @@ class CounterOperandUseCaseTest {
 
         assertEquals(
             UiStaticOrCounterSelection.ConditionValue(
-                condition = condition,
-                positionType = UiConditionPositionTypeDropdownItem.Top,
+                condition = getScreenConditionUiItem(condition),
+                positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_TOP),
                 hasAvailableConditions = true,
             ),
             useCase.toUiOperand(
@@ -138,7 +143,7 @@ class CounterOperandUseCaseTest {
         assertEquals(
             UiStaticOrCounterSelection.ConditionValue(
                 condition = null,
-                positionType = UiConditionPositionTypeDropdownItem.CenterX,
+                positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
                 hasAvailableConditions = false,
             ),
             useCase.toUiOperand(

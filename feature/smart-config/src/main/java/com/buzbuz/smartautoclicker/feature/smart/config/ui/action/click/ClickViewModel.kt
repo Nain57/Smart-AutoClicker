@@ -36,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapJobUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getOffsetDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.toPositionUiState
@@ -68,6 +69,7 @@ class ClickViewModel @Inject constructor(
     private val displayConfigManager: DisplayConfigManager,
     private val editionRepository: EditionRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
+    getDetectedScreenConditions: GetDetectedScreenConditionsUseCase,
 ) : ViewModel() {
 
     /** Event configuration shared preferences. */
@@ -92,8 +94,8 @@ class ClickViewModel @Inject constructor(
         configuredClick,
         editionRepository.editionState.editedEventState,
         editionRepository.editionState.editedActionState,
-        editionRepository.editionState.editedEventScreenConditionsState,
-    ) { click, event, actionState, conditionsState ->
+        getDetectedScreenConditions(),
+    ) { click, event, actionState, detectedConditions ->
 
         val evt = event.value ?: return@combine null
         click.toDialogUiState(
@@ -101,7 +103,7 @@ class ClickViewModel @Inject constructor(
             event = evt,
             hasUnsavedModifications = actionState.hasChanged,
             canBeSaved = actionState.canBeSaved,
-            availableConditions = conditionsState.value?.filter { it.shouldBeDetected } ?: emptyList(),
+            availableConditions = detectedConditions,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

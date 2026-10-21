@@ -22,11 +22,13 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextDestination
@@ -49,6 +51,11 @@ internal fun OverlayBackStack.pushActionConfig(
     startActionEdition: (Action) -> Unit,
 ) {
     when (action) {
+        is ChangeCounter -> {
+            startActionEdition(action)
+            push(ChangeCounterDestination)
+        }
+
         is Notification -> {
             if (!PermissionPostNotification().checkIfGranted(context)) {
                 pushNotificationPermissionRequest(context)

@@ -33,6 +33,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedEleme
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
@@ -345,7 +346,7 @@ class NumberConditionViewModelTest {
         viewModel = NumberConditionViewModel(
             context = context,
             editScreenCondition = EditScreenConditionUseCase(mockEditionRepository),
-            counterOperand = CounterOperandUseCase(mockEditionRepository),
+            counterOperand = CounterOperandUseCase(mockEditionRepository, GetScreenConditionUiItemUseCase(context)),
         )
     }
 
