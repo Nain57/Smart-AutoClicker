@@ -22,154 +22,81 @@ import android.content.Intent as AndroidIntent
 import android.content.SharedPreferences
 
 import androidx.core.content.edit
-import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.android.application.getAndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.DropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.intent.GetActivityApplicationInfoUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.getEventConfigPreferences
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.putIntentIsAdvancedConfig
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class)
+/** ViewModel for the [IntentScreen]. The action edition must be started before creating it. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@OverlayViewModel
 class IntentViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val editionRepository: EditionRepository,
+    private val editAction: EditActionUseCase,
+    getActivityApplicationInfo: GetActivityApplicationInfoUseCase,
 ) : ViewModel() {
 
-    /** The action being configured by the user. */
-    private val configuredIntent = editionRepository.editionState.editedActionState
-        .mapNotNull { action -> action.value }
-        .filterIsInstance<Intent>()
-
-    private val editedActionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedActionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    /** Event configuration shared preferences. */
+    /** Event configuration shared preferences, keeping the last saved configuration mode for the next intents. */
     private val sharedPreferences: SharedPreferences = context.getEventConfigPreferences()
-    /** The Android package manager. */
-    private val packageManager: PackageManager = context.packageManager
+
+    private val editedActionHasChanged: StateFlow<Boolean> = editAction.editedActionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The application started by the intent in simple mode. */
+    private val application: Flow<AndroidApplicationInfo?> = editAction.editedActionState
+        .map { state -> (state.value as? Intent)?.takeIf { it.isAdvanced != true }?.componentName }
+        .distinctUntilChanged()
+        .mapLatest { componentName -> componentName?.let { getActivityApplicationInfo(it) } }
 
     /** Tells if the user is currently editing an action. If that's not the case, dialog should be closed. */
-    val isEditingAction: Flow<Boolean> = editionRepository.isEditingAction
-        .distinctUntilChanged()
-        .debounce(1000)
+    val isEditingAction: Flow<Boolean> = editAction.isEditingAction
 
-    /** The name of the pause. */
-    val name: Flow<String?> = configuredIntent
-        .map { it.name }
-        .take(1)
-    /** Tells if the action name is valid or not. */
-    val nameError: Flow<Boolean> = configuredIntent.map { it.name?.isEmpty() ?: true }
-
-    /** The intent action. */
-    val action: Flow<String?> = configuredIntent
-        .map { it.intentAction }
-        .take(1)
-    /** Tells if the intent action is valid or not. */
-    val actionError: Flow<Boolean> = configuredIntent.map { it.intentAction?.isEmpty() ?: true }
-
-    /** The flags for this intent. */
-    val flags: Flow<String> = configuredIntent
-        .map { it.flags?.toString() ?: "0" }
-        .take(1)
-
-    /** The component name for the intent. */
-    val componentName: Flow<String?> = configuredIntent
-        .map { it.componentName?.flattenToString() }
-        .take(1)
-    /** Tells if the intent component name is valid or not. */
-    val componentNameError: Flow<Boolean> = configuredIntent.map { intent ->
-        !intent.isBroadcast && intent.componentName == null
-    }
-
-    val sendingTypeActivity = DropdownItem(title = R.string.dropdown_intent_sending_type_item_activity)
-    val sendingTypeBroadcast = DropdownItem(title = R.string.dropdown_intent_sending_type_item_broadcast)
-    /** Sending types choices for the dropdown field. */
-    val sendingTypeItems = listOf(sendingTypeActivity, sendingTypeBroadcast)
-    /** Current choice for the sending type dropdown field. */
-    val sendingType: Flow<DropdownItem> = configuredIntent
-        .map {
-            when (it.isBroadcast) {
-                true -> sendingTypeBroadcast
-                false -> sendingTypeActivity
-            }
-        }
-        .filterNotNull()
-
-    /** The list of extra items to be displayed. */
-    val extras: Flow<List<ExtraListItem>> = editionRepository.editionState.editedActionIntentExtrasState
-        .map { intentExtra ->
-            buildList {
-                intentExtra.value?.forEach { extra ->
-                    val lastDotIndex = extra.key!!.lastIndexOf('.', 0)
-                    add(
-                        ExtraListItem.ExtraItem(
-                            extra = extra,
-                            name = if (lastDotIndex == -1) extra.key!! else extra.key!!.substring(lastDotIndex),
-                            value = extra.value.toString()
-                        )
-                    )
-                }
-
-                add(ExtraListItem.AddExtraItem)
-            }
-        }
-
-    /** Name and icon of the selected application in simple edition mode. */
-    val activityInfo: Flow<AndroidApplicationInfo?> = configuredIntent
-        .filter { it.isAdvanced == false }
-        .map { intent ->
-            if (intent.componentName == null) return@map null
-
-            packageManager.getAndroidApplicationInfo(
-                AndroidIntent(intent.intentAction).setComponent(intent.componentName!!)
-            )
-        }
-
-    /** Tells if the configured intent is valid and can be saved. */
-    val isValidAction: Flow<Boolean> = editionRepository.editionState.editedActionState
-        .map { it.canBeSaved }
-
+    /** Null while loading. */
+    val uiState: StateFlow<IntentUiState?> =
+        combine(editAction.editedActionState, application) { state, app -> state.toUiState(app) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
         editedActionHasChanged.value
 
-    fun isAdvanced(): Boolean = editionRepository.editionState.getEditedAction<Intent>()?.isAdvanced ?: false
-
-    /**
-     * Set the name of the intent.
-     * @param name the new name.
-     */
     fun setName(name: String) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(intent.copy(name = "" + name))
-        }
+        editAction.setName(name)
     }
 
-    /** Set the configuration mode. */
+    /** Set the configuration mode. Only activities can be started in simple mode. */
     fun setIsAdvancedConfiguration(isAdvanced: Boolean) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(
-                intent.copy(
-                    isAdvanced = isAdvanced,
-                    isBroadcast = if(!isAdvanced) false else intent.isBroadcast
-                )
+        editAction.updateEditedAction<Intent> { oldValue ->
+            if (oldValue.isAdvanced == isAdvanced) return@updateEditedAction oldValue
+            oldValue.copy(
+                isAdvanced = isAdvanced,
+                isBroadcast = if (isAdvanced) oldValue.isBroadcast else false,
             )
         }
     }
@@ -177,104 +104,101 @@ class IntentViewModel @Inject constructor(
     /**
      * Set the activity selected by the user in simple mode.
      * This will change the component name, but also all other parameters required for a default start activity.
-     *
-     * @param componentName component name of the selected activity.
      */
     fun setActivitySelected(componentName: ComponentName) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(
-                intent.copy(
-                    isBroadcast = false,
-                    intentAction = AndroidIntent.ACTION_MAIN,
-                    flags = AndroidIntent.FLAG_ACTIVITY_NEW_TASK or AndroidIntent.FLAG_ACTIVITY_CLEAR_TOP,
-                    componentName = componentName,
-                )
+        editAction.updateEditedAction<Intent> { oldValue ->
+            oldValue.copy(
+                isBroadcast = false,
+                intentAction = AndroidIntent.ACTION_MAIN,
+                flags = AndroidIntent.FLAG_ACTIVITY_NEW_TASK or AndroidIntent.FLAG_ACTIVITY_CLEAR_TOP,
+                componentName = componentName,
             )
         }
     }
 
-    /** Set the action for the intent. */
+    fun setSendingType(item: IntentSendingTypeDropdownItem) {
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.copy(isBroadcast = item.isBroadcast) }
+    }
+
     fun setIntentAction(action: String) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(intent.copy(intentAction = action))
-        }
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.copy(intentAction = action) }
     }
 
-    /** Set the action for the intent. */
+    /** @param flags the new flags, as typed by the user. Anything that isn't a number removes the flags. */
+    fun setIntentFlags(flags: String) {
+        setIntentFlags(flags.toIntOrNull())
+    }
+
     fun setIntentFlags(flags: Int?) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(intent.copy(flags = flags))
-        }
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.copy(flags = flags) }
     }
 
-    /** Set the component name for the intent. */
+    /** @param componentName the flattened component name. An invalid one removes the component name. */
     fun setComponentName(componentName: String) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(
-                intent.copy(componentName = ComponentName.unflattenFromString(componentName))
-            )
-        }
+        setComponentName(ComponentName.unflattenFromString(componentName))
     }
 
-    /** Set the component name for the intent. */
-    fun setComponentName(componentName: ComponentName) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            editionRepository.updateEditedAction(
-                intent.copy(componentName = componentName.clone())
-            )
-        }
+    fun setComponentName(componentName: ComponentName?) {
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.copy(componentName = componentName?.clone()) }
     }
 
-    /** Set the sending type. of the intent */
-    fun setSendingType(newType: DropdownItem) {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
-            val isBroadcast = when (newType) {
-                sendingTypeBroadcast -> true
-                sendingTypeActivity -> false
-                else -> return
-            }
+    fun getIntentAction(): String? =
+        (editAction.getEditedAction() as? Intent)?.intentAction
 
-            editionRepository.updateEditedAction(intent.copy(isBroadcast = isBroadcast))
-        }
-    }
+    fun getIntentFlags(): Int =
+        (editAction.getEditedAction() as? Intent)?.flags ?: 0
 
-    fun getConfiguredIntentAction(): String? =
-        editionRepository.editionState.getEditedAction<Intent>()?.intentAction
+    fun isIntentBroadcast(): Boolean =
+        (editAction.getEditedAction() as? Intent)?.isBroadcast ?: false
 
-    fun getConfiguredIntentFlags(): Int =
-        editionRepository.editionState.getEditedAction<Intent>()?.flags ?: 0
-
-    fun isConfiguredIntentBroadcast(): Boolean =
-        editionRepository.editionState.getEditedAction<Intent>()?.isBroadcast ?: false
-
-
-    /** @return creates a new extra for this intent. */
+    /** @return a new extra for the edited intent, that must be edited to be added to it. */
     fun createNewExtra(): IntentExtra<Any> =
         editionRepository.editedItemsBuilder.createNewIntentExtra()
 
-    /** Start the edition of an intent extra. */
-    fun startIntentExtraEdition(extra: IntentExtra<out Any>) = editionRepository.startIntentExtraEdition(extra)
+    /** Start the edition of an extra of the edited intent. Its config dialog must end it. */
+    fun startExtraEdition(extra: IntentExtra<out Any>) {
+        editionRepository.startIntentExtraEdition(extra)
+    }
 
-    /** Add or update an extra. If the extra id is unset, it will be added. If not, updated. */
-    fun saveIntentExtraEdition() = editionRepository.upsertEditedIntentExtra()
-
-    /** Delete an extra. */
-    fun deleteIntentExtraEvent() = editionRepository.deleteEditedIntentExtra()
-
-    /** Drop all changes made to the currently edited extra. */
-    fun dismissIntentExtraEvent() = editionRepository.stopIntentExtraEdition()
-
-    fun saveLastConfig() {
-        editionRepository.editionState.getEditedAction<Intent>()?.let { intent ->
+    /**
+     * Add the edited action to the event, or update it if it is already in it. Ends the action edition.
+     * The configuration mode of the intent is kept as default for the next ones.
+     */
+    fun saveAction() {
+        (editAction.getEditedAction() as? Intent)?.let { intent ->
             sharedPreferences.edit { putIntentIsAdvancedConfig(intent.isAdvanced == true) }
         }
+        editAction.saveEditedAction()
     }
-}
 
-/** Items displayed in the extra list. */
-sealed class ExtraListItem {
-    /** The add extra item. */
-    data object AddExtraItem : ExtraListItem()
-    /** Item representing an intent extra. */
-    data class ExtraItem(val extra: IntentExtra<out Any>, val name: String, val value: String) : ExtraListItem()
+    /** Remove the edited action from the event. Ends the action edition. */
+    fun deleteAction() {
+        editAction.deleteEditedAction()
+    }
+
+    /** Drop all changes made to the edited action. Ends the action edition. */
+    fun discardAction() {
+        editAction.discardEditedAction()
+    }
+
+    private fun EditedElementState<Action>.toUiState(application: AndroidApplicationInfo?): IntentUiState? {
+        val intent = value as? Intent ?: return null
+
+        return IntentUiState(
+            canBeSaved = canBeSaved,
+            name = intent.name ?: "",
+            nameError = intent.name.isNullOrEmpty(),
+            isAdvanced = intent.isAdvanced == true,
+            application = application,
+            sendingType = IntentSendingTypeDropdownItem(intent.isBroadcast),
+            intentAction = intent.intentAction ?: "",
+            intentActionError = intent.intentAction.isNullOrEmpty(),
+            flags = intent.flags?.toString() ?: "",
+            componentName = intent.componentName?.flattenToString() ?: "",
+            componentNameError = !intent.isBroadcast && intent.componentName == null,
+            extras = intent.extras.orEmpty().map { extra ->
+                IntentExtraItem(extra = extra, key = extra.key ?: "", value = extra.value?.toString() ?: "")
+            },
+        )
+    }
 }

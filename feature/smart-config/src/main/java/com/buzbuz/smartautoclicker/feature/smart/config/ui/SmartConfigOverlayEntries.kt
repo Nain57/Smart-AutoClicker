@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartAct
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
@@ -179,6 +181,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ChangeCounterDestination> {
             SmartConfigEntry {
                 ChangeCounterScreen(backStack = backStack)
+            }
+        }
+        entry<IntentDestination> {
+            SmartConfigEntry {
+                IntentScreen(backStack = backStack)
             }
         }
         entry<NotificationDestination> {

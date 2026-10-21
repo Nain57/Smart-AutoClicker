@@ -23,12 +23,14 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
+import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextDestination
@@ -54,6 +56,11 @@ internal fun OverlayBackStack.pushActionConfig(
         is ChangeCounter -> {
             startActionEdition(action)
             push(ChangeCounterDestination)
+        }
+
+        is Intent -> {
+            startActionEdition(action)
+            push(IntentDestination)
         }
 
         is Notification -> {
@@ -86,7 +93,7 @@ internal fun OverlayBackStack.pushActionConfig(
             push(ToggleEventDestination)
         }
 
-        // TODO: The other action config dialogs (ClickDialog, GestureDialog, IntentDialog...) are not migrated to the
+        // TODO: The other action config dialogs (ClickDialog, GestureDialog) are not migrated to the
         //  Compose overlays yet. Start the edition of the action and push its config dialog, as for the system action.
         else -> Log.w(TAG, "Action configuration is not available yet for ${action.id}")
     }

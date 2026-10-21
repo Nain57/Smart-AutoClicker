@@ -433,6 +433,7 @@
     <string name="field_intent_component_name_label" translatable="false">Component name</string>
 
     <string name="field_intent_extra_title" translatable="false">Extras</string>
+    <string name="field_intent_extras_desc_empty">No extras defined</string>
 
 
     <!-- Dialogs Intent Extras ===================================================================================== -->

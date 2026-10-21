@@ -16,191 +16,168 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
-import android.content.Context
-import android.text.InputFilter
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.content.res.Configuration
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialogContent
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.dialogViewModels
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.DropdownItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setNumericValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTextValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.ContentIntentConfigAdvancedBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDialog
 
-import kotlinx.coroutines.launch
+/** The [IntentPage.ADVANCED] page of the [IntentDialog], configuring each field of the intent. */
+@Composable
+internal fun AdvancedIntentContent(
+    uiState: IntentUiState,
+    onNameChanged: (String) -> Unit,
+    onSendingTypeSelected: (IntentSendingTypeDropdownItem) -> Unit,
+    onIntentActionChanged: (String) -> Unit,
+    onIntentActionSearchClicked: () -> Unit,
+    onFlagsChanged: (String) -> Unit,
+    onFlagsSearchClicked: () -> Unit,
+    onComponentNameChanged: (String) -> Unit,
+    onComponentNameSearchClicked: () -> Unit,
+    onExtraClicked: (IntentExtra<out Any>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isActivity = !uiState.sendingType.isBroadcast
 
-class AdvancedIntentContent(appContext: Context) : NavBarDialogContent(appContext) {
-
-    /** View model for the container dialog. */
-    private val dialogViewModel: IntentViewModel by dialogViewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { intentViewModel() },
-    )
-
-    /** View binding for all views in this content. */
-    private lateinit var viewBinding: ContentIntentConfigAdvancedBinding
-    /** The adapter for the list of extras in advanced configuration mode. */
-    private lateinit var extrasAdapter: ExtrasAdapter
-
-    override fun onCreateView(container: ViewGroup): ViewGroup {
-        extrasAdapter = ExtrasAdapter(
-            addExtraClickedListener = { debounceUserInteraction { showExtraDialog(dialogViewModel.createNewExtra()) } },
-            extraClickedListener = { extra -> debounceUserInteraction { showExtraDialog(extra) } },
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+    ) {
+        TextInputField(
+            value = uiState.name,
+            onValueChange = onNameChanged,
+            label = stringResource(R.string.generic_name),
+            isError = uiState.nameError,
+            inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
         )
 
-        viewBinding = ContentIntentConfigAdvancedBinding.inflate(LayoutInflater.from(context)).apply {
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { dialogViewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-                )
-            }
-            dialogController.hideSoftInputOnFocusLoss(fieldName.textField)
+        DropdownField(
+            items = intentSendingTypeDropdownItems,
+            selectedItem = uiState.sendingType,
+            onItemSelected = onSendingTypeSelected,
+            label = stringResource(R.string.dropdown_intent_sending_type_label),
+        )
 
-            intentSendingTypeField.setItems(
-                label = context.getString(R.string.dropdown_intent_sending_type_label),
-                items = dialogViewModel.sendingTypeItems,
-                onItemSelected = dialogViewModel::setSendingType,
+        TextInputWithButtonField(
+            value = uiState.intentAction,
+            onValueChange = onIntentActionChanged,
+            label = stringResource(R.string.field_intent_action_label),
+            buttonIcon = R.drawable.ic_search,
+            onButtonClick = onIntentActionSearchClicked,
+            showButton = isActivity,
+            isError = uiState.intentActionError,
+        )
+
+        TextInputWithButtonField(
+            value = uiState.flags,
+            onValueChange = onFlagsChanged,
+            label = stringResource(R.string.field_intent_flags_label),
+            buttonIcon = R.drawable.ic_search,
+            onButtonClick = onFlagsSearchClicked,
+            inputTransformation = InputTransformation.digits(),
+        )
+
+        TextInputWithButtonField(
+            value = uiState.componentName,
+            onValueChange = onComponentNameChanged,
+            label = stringResource(R.string.field_intent_component_name_label),
+            buttonIcon = R.drawable.ic_search,
+            onButtonClick = onComponentNameSearchClicked,
+            showButton = isActivity,
+            isError = uiState.componentNameError,
+        )
+
+        IntentExtrasCard(
+            extras = uiState.extras,
+            onExtraClicked = onExtraClicked,
+        )
+    }
+}
+
+@Composable
+private fun IntentExtrasCard(
+    extras: List<IntentExtraItem>,
+    onExtraClicked: (IntentExtra<out Any>) -> Unit,
+) {
+    ContentCard(
+        modifier = Modifier.fillMaxWidth(),
+        title = stringResource(R.string.field_intent_extra_title),
+    ) {
+        if (extras.isEmpty()) {
+            Text(
+                text = stringResource(R.string.field_intent_extras_desc_empty),
+                style = KlickrTheme.typography.fieldDescription,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            editActionLayout.apply {
-                setup(R.string.field_intent_action_label, R.drawable.ic_search, disableInputWithCheckbox = false)
-                setOnTextChangedListener { dialogViewModel.setIntentAction(it.toString()) }
-                setOnCheckboxClickedListener { showActionsDialog() }
-            }
-            dialogController.hideSoftInputOnFocusLoss(editActionLayout.textField)
-
-            editFlagsLayout.apply {
-                setup(R.string.field_intent_flags_label, R.drawable.ic_search, disableInputWithCheckbox = false)
-                setOnTextChangedListener {
-                    dialogViewModel.setIntentFlags(
-                        try { if (it.isNotEmpty()) it.toString().toInt() else null }
-                        catch (nfe: NumberFormatException) { null }
-                    )
-                }
-                setOnCheckboxClickedListener { showFlagsDialog() }
-            }
-            dialogController.hideSoftInputOnFocusLoss(editFlagsLayout.textField)
-
-            editComponentNameLayout.apply {
-                setup(R.string.field_intent_component_name_label, R.drawable.ic_search, disableInputWithCheckbox = false)
-                setOnTextChangedListener { dialogViewModel.setComponentName(it.toString()) }
-                setOnCheckboxClickedListener { showComponentNameDialog() }
-            }
-            dialogController.hideSoftInputOnFocusLoss(editComponentNameLayout.textField)
-
-            extrasList.adapter = extrasAdapter
+            return@ContentCard
         }
 
-        return viewBinding.root
-    }
+        extras.forEachIndexed { index, item ->
+            if (index != 0) HorizontalFieldDivider()
 
-    override fun onViewCreated() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { dialogViewModel.name.collect(viewBinding.fieldName::setText) }
-                launch { dialogViewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { dialogViewModel.sendingType.collect(::updateSendingType) }
-                launch { dialogViewModel.action.collect(viewBinding.editActionLayout::setTextValue) }
-                launch { dialogViewModel.actionError.collect(viewBinding.editActionLayout::setError) }
-                launch { dialogViewModel.flags.collect(viewBinding.editFlagsLayout::setNumericValue) }
-                launch { dialogViewModel.componentName.collect(viewBinding.editComponentNameLayout::setTextValue) }
-                launch { dialogViewModel.componentNameError.collect(viewBinding.editComponentNameLayout::setError) }
-                launch { dialogViewModel.extras.collect(extrasAdapter::submitList) }
-            }
+            SelectorField(
+                title = item.key,
+                onClick = { onExtraClicked(item.extra) },
+                description = FieldDescription.Single(item.value),
+            )
         }
     }
+}
 
-    private fun updateSendingType(type: DropdownItem) {
-        viewBinding.intentSendingTypeField.setSelectedItem(type)
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AdvancedIntentContentPreview() {
+    val extra = IntentExtra(id = Identifier(id = 1L), actionId = Identifier(id = 2L), key = "EXTRA_TEXT", value = "Hello")
 
-        when (type) {
-            dialogViewModel.sendingTypeActivity -> {
-                viewBinding.editComponentNameLayout.setButtonVisibility(true)
-                viewBinding.editActionLayout.setButtonVisibility(true)
-            }
-            dialogViewModel.sendingTypeBroadcast -> {
-                viewBinding.editComponentNameLayout.setButtonVisibility(false)
-                viewBinding.editActionLayout.setButtonVisibility(false)
-            }
+    KlickrTheme(dynamicColor = false) {
+        Surface {
+            AdvancedIntentContent(
+                uiState = previewIntentUiState.copy(
+                    isAdvanced = true,
+                    sendingType = IntentSendingTypeDropdownItem(isBroadcast = true),
+                    intentAction = "com.example.ACTION",
+                    componentNameError = false,
+                    extras = listOf(IntentExtraItem(extra = extra, key = "EXTRA_TEXT", value = "Hello")),
+                ),
+                onNameChanged = {},
+                onSendingTypeSelected = {},
+                onIntentActionChanged = {},
+                onIntentActionSearchClicked = {},
+                onFlagsChanged = {},
+                onFlagsSearchClicked = {},
+                onComponentNameChanged = {},
+                onComponentNameSearchClicked = {},
+                onExtraClicked = {},
+            )
         }
-    }
-
-    private fun showActionsDialog() {
-        dialogController.overlayManager.navigateTo(
-            context = context,
-            newOverlay = IntentActionsSelectionDialog(
-                currentAction = dialogViewModel.getConfiguredIntentAction(),
-                onConfigComplete = { newAction ->
-                    dialogViewModel.setIntentAction(newAction ?: "")
-                    viewBinding.editActionLayout.textField.setText(newAction)
-                },
-            ),
-            hideCurrent = true,
-        )
-    }
-
-    private fun showFlagsDialog() {
-        dialogController.overlayManager.navigateTo(
-            context = context,
-            newOverlay = FlagsSelectionDialog(
-                currentFlags = dialogViewModel.getConfiguredIntentFlags(),
-                startActivityFlags = !dialogViewModel.isConfiguredIntentBroadcast(),
-                onConfigComplete = { newFlags ->
-                    dialogViewModel.setIntentFlags(newFlags)
-                    viewBinding.editFlagsLayout.setNumericValue(newFlags.toString())
-                },
-            ),
-            hideCurrent = true,
-        )
-    }
-
-    private fun showComponentNameDialog() {
-        dialogController.overlayManager.navigateTo(
-            context = context,
-            newOverlay = ComponentSelectionDialog(
-                onApplicationSelected = { newCompName ->
-                    dialogViewModel.setComponentName(newCompName)
-                    viewBinding.editComponentNameLayout.setTextValue(newCompName.flattenToString())
-                },
-            ),
-            hideCurrent = true,
-        )
-    }
-
-    private fun showExtraDialog(extra: IntentExtra<out Any>) {
-        dialogViewModel.startIntentExtraEdition(extra)
-
-        dialogController.overlayManager.navigateTo(
-            context = context,
-            newOverlay = ExtraConfigDialog(
-                onConfigComplete = dialogViewModel::saveIntentExtraEdition,
-                onDeleteClicked = dialogViewModel::deleteIntentExtraEvent,
-                onDismissClicked = dialogViewModel::dismissIntentExtraEvent,
-            ),
-            hideCurrent = false,
-        )
     }
 }

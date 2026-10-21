@@ -23,7 +23,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickVie
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureDialogViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigModel
@@ -64,7 +63,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun gestureEditorViewModel(): GestureEditorViewModel
     fun gestureOffsetViewModel(): GestureOffsetViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
-    fun intentViewModel(): IntentViewModel
 }
 @Module
 @InstallIn(SingletonComponent::class)

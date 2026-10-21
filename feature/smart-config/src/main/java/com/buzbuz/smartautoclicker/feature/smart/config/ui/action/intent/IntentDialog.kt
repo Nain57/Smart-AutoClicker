@@ -16,130 +16,235 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
+import android.content.ComponentName
+import android.content.res.Configuration
 import android.util.Log
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialogContent
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.navigation.NavigationBarView
+/**
+ * The configuration of the edited intent action. The action edition must be started before pushing it, and this
+ * dialog ends it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object IntentDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+enum class IntentPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
+    SIMPLE(R.drawable.ic_settings, R.string.menu_item_title_simple),
+    ADVANCED(R.drawable.ic_settings_advanced, R.string.menu_item_title_advanced),
+}
 
-class IntentDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : NavBarDialog(R.style.ScenarioConfigTheme) {
+@Composable
+internal fun IntentScreen(
+    backStack: OverlayBackStack,
+    viewModel: IntentViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.INTENT.name
-
-    /** The view model for this dialog. */
-    private val viewModel: IntentViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { intentViewModel() },
-    )
-
-    override fun onCreateView(): ViewGroup {
-        return super.onCreateView().also {
-            topBarBinding.apply {
-                dialogTitle.setText(R.string.dialog_title_intent)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-                setButtonVisibility(DialogNavigationButton.DELETE, View.VISIBLE)
-            }
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === IntentDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
         }
+        else close(viewModel::discardAction)
+    }
+    val pushExtraConfig: (IntentExtra<out Any>) -> Unit = { extra ->
+        onExtraConfigClicked(extra, viewModel::startExtraEdition)
     }
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        navBarView.selectedItemId =
-            if (viewModel.isAdvanced()) R.id.page_advanced
-            else R.id.page_simple
+    BackHandler(onBack = onDismiss)
 
-        super.onDialogCreated(dialog)
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingAction.collect(::onActionEditingStateChanged) }
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isValidAction.collect(::updateSaveButton) }
-            }
-        }
-    }
-
-    override fun inflateMenu(navBarView: NavigationBarView) {
-        navBarView.inflateMenu(R.menu.menu_intent_config)
-    }
-
-    override fun onCreateContent(navItemId: Int): NavBarDialogContent {
-        return when (navItemId) {
-            R.id.page_simple -> SimpleIntentContent(context.applicationContext)
-            R.id.page_advanced -> AdvancedIntentContent(context.applicationContext)
-            else -> throw IllegalArgumentException("Unknown menu id $navItemId")
-        }
-    }
-
-    override fun onContentViewChanged(navItemId: Int) {
-        when (navItemId) {
-            R.id.page_simple -> viewModel.setIsAdvancedConfiguration(false)
-            R.id.page_advanced -> viewModel.setIsAdvancedConfiguration(true)
-        }
-    }
-
-    override fun onDialogButtonPressed(buttonType: DialogNavigationButton) {
-        when (buttonType) {
-            DialogNavigationButton.SAVE -> {
-                viewModel.saveLastConfig()
-                listener.onConfirmClicked()
-                super.back()
-            }
-            DialogNavigationButton.DISMISS -> back()
-            DialogNavigationButton.DELETE -> {
-                listener.onDeleteClicked()
-                super.back()
-            }
-        }
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun updateSaveButton(isValidCondition: Boolean) {
-        topBarBinding.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
-    }
-
-    private fun onActionEditingStateChanged(isEditingAction: Boolean) {
-        if (!isEditingAction) {
             Log.e(TAG, "Closing IntentDialog because there is no action edited")
-            finish()
+            backStack.popUpTo(inclusive = true) { it === IntentDestination }
+        }
+    }
+
+    IntentDialog(
+        uiState = uiState,
+        onPageSelected = { page -> viewModel.setIsAdvancedConfiguration(page == IntentPage.ADVANCED) },
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onAddExtraClicked = dropUnlessResumed { pushExtraConfig(viewModel.createNewExtra()) },
+    ) { page, state ->
+        when (page) {
+            IntentPage.SIMPLE -> SimpleIntentContent(
+                uiState = state,
+                onNameChanged = viewModel::setName,
+                onApplicationClicked = dropUnlessResumed { onActivitySelectionClicked(viewModel::setActivitySelected) },
+            )
+
+            IntentPage.ADVANCED -> AdvancedIntentContent(
+                uiState = state,
+                onNameChanged = viewModel::setName,
+                onSendingTypeSelected = viewModel::setSendingType,
+                onIntentActionChanged = viewModel::setIntentAction,
+                onIntentActionSearchClicked = dropUnlessResumed {
+                    onIntentActionSelectionClicked(viewModel.getIntentAction(), viewModel::setIntentAction)
+                },
+                onFlagsChanged = viewModel::setIntentFlags,
+                onFlagsSearchClicked = dropUnlessResumed {
+                    onFlagsSelectionClicked(
+                        currentFlags = viewModel.getIntentFlags(),
+                        startActivityFlags = !viewModel.isIntentBroadcast(),
+                        onFlagsSelected = viewModel::setIntentFlags,
+                    )
+                },
+                onComponentNameChanged = viewModel::setComponentName,
+                onComponentNameSearchClicked = dropUnlessResumed {
+                    onComponentSelectionClicked(viewModel::setComponentName)
+                },
+                onExtraClicked = pushExtraConfig,
+            )
         }
     }
 }
 
+// TODO: ActivitySelectionDialog not migrated to the Compose overlays yet. Push it displayed over this dialog, and set
+//  the selected activity with onActivitySelected.
+private fun onActivitySelectionClicked(onActivitySelected: (ComponentName) -> Unit) {
+    Log.w(TAG, "Activity selection is not available yet $onActivitySelected")
+}
+
+// TODO: IntentActionsSelectionDialog not migrated to the Compose overlays yet. Push it with
+//  forBroadcastReception = false and the current intent action, and set the selected one with onActionSelected.
+private fun onIntentActionSelectionClicked(currentAction: String?, onActionSelected: (String) -> Unit) {
+    Log.w(TAG, "Intent action selection is not available yet $currentAction $onActionSelected")
+}
+
+// TODO: FlagsSelectionDialog not migrated to the Compose overlays yet. Push it with the current flags and
+//  startActivityFlags, and set the selected ones with onFlagsSelected.
+private fun onFlagsSelectionClicked(currentFlags: Int, startActivityFlags: Boolean, onFlagsSelected: (Int?) -> Unit) {
+    Log.w(TAG, "Flags selection is not available yet $currentFlags $startActivityFlags $onFlagsSelected")
+}
+
+// TODO: ComponentSelectionDialog not migrated to the Compose overlays yet. Push it, and set the selected component
+//  name with onComponentSelected.
+private fun onComponentSelectionClicked(onComponentSelected: (ComponentName?) -> Unit) {
+    Log.w(TAG, "Component selection is not available yet $onComponentSelected")
+}
+
+// TODO: ExtraConfigDialog not migrated to the Compose overlays yet. Start the edition of the extra with startEdition,
+//  then push it displayed over this dialog: it upserts, deletes or dismisses the edited extra.
+private fun onExtraConfigClicked(extra: IntentExtra<out Any>, startEdition: (IntentExtra<out Any>) -> Unit) {
+    Log.w(TAG, "Extra configuration is not available yet for ${extra.id} $startEdition")
+}
+
+/**
+ * @param uiState the state of the dialog, null while it is loading.
+ * @param content the content of the selected page, displayed once loaded.
+ */
+@Composable
+internal fun IntentDialog(
+    uiState: IntentUiState?,
+    onPageSelected: (IntentPage) -> Unit,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onAddExtraClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (page: IntentPage, uiState: IntentUiState) -> Unit,
+) {
+    val selectedPage = if (uiState?.isAdvanced == true) IntentPage.ADVANCED else IntentPage.SIMPLE
+
+    NavigationDialogScaffold(
+        title = stringResource(R.string.dialog_title_intent),
+        onDismissClick = onDismissClicked,
+        pages = IntentPage.entries.map { page ->
+            NavigationDialogPage(icon = page.icon, label = stringResource(page.label))
+        },
+        selectedPage = selectedPage.ordinal,
+        onPageSelected = { index -> onPageSelected(IntentPage.entries[index]) },
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+        floatingActionButton = { index ->
+            if (uiState != null && IntentPage.entries[index] == IntentPage.ADVANCED) {
+                FabColumn {
+                    PrimaryFab(
+                        icon = R.drawable.ic_add,
+                        contentDescription = stringResource(R.string.content_desc_add_button),
+                        onClick = onAddExtraClicked,
+                    )
+                }
+            }
+        },
+    ) { index ->
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@NavigationDialogScaffold
+        }
+
+        content(IntentPage.entries[index], uiState)
+    }
+}
+
 private const val TAG = "IntentDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun IntentDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        IntentDialog(
+            uiState = previewIntentUiState,
+            onPageSelected = {},
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onAddExtraClicked = {},
+        ) { _, uiState ->
+            SimpleIntentContent(uiState = uiState, onNameChanged = {}, onApplicationClicked = {})
+        }
+    }
+}

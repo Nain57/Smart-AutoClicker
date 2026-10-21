@@ -16,98 +16,115 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
-import android.content.Context
-import android.text.InputFilter
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.content.res.Configuration
+import android.graphics.drawable.Drawable
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.graphics.drawable.toBitmap
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialogContent
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.dialogViewModels
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setImageDrawable
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.ContentIntentConfigSimpleBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionDialog
 
-import kotlinx.coroutines.launch
+/** The [IntentPage.SIMPLE] page of the [IntentDialog], starting an application. */
+@Composable
+internal fun SimpleIntentContent(
+    uiState: IntentUiState,
+    onNameChanged: (String) -> Unit,
+    onApplicationClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+    ) {
+        TextInputField(
+            value = uiState.name,
+            onValueChange = onNameChanged,
+            label = stringResource(R.string.generic_name),
+            isError = uiState.nameError,
+            inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+        )
 
-class SimpleIntentContent(appContext: Context) : NavBarDialogContent(appContext) {
-
-    /** View model for the container dialog. */
-    private val dialogViewModel: IntentViewModel by dialogViewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { intentViewModel() },
-    )
-
-    /** View binding for all views in this content. */
-    private lateinit var viewBinding: ContentIntentConfigSimpleBinding
-
-    override fun onCreateView(container: ViewGroup): ViewGroup {
-        viewBinding = ContentIntentConfigSimpleBinding.inflate(LayoutInflater.from(context)).apply {
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { dialogViewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
+        ContentCard(modifier = Modifier.fillMaxWidth()) {
+            val application = uiState.application
+            if (application == null) {
+                SelectorField(
+                    title = stringResource(R.string.field_application_selection_title),
+                    onClick = onApplicationClicked,
+                    description = FieldDescription.Single(stringResource(R.string.field_application_selection_desc)),
+                    isError = uiState.componentNameError,
+                )
+            } else {
+                SelectorField(
+                    title = application.name,
+                    onClick = onApplicationClicked,
+                    description = FieldDescription.Single(application.componentName.packageName),
+                    icon = { ApplicationIcon(application.icon) },
                 )
             }
-            dialogController.hideSoftInputOnFocusLoss(fieldName.textField)
-
-            fieldSelectionApplication.apply {
-                setOnClickListener { debounceUserInteraction { showApplicationSelectionDialog() } }
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onViewCreated() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { dialogViewModel.name.collect(::updateClickName) }
-                launch { dialogViewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { dialogViewModel.activityInfo.collect(::updateActivityInfo) }
-            }
         }
     }
-
-    private fun updateClickName(newName: String?) {
-        viewBinding.fieldName.setText(newName)
-    }
-
-    private fun updateActivityInfo(activityInfo: AndroidApplicationInfo?) {
-        viewBinding.fieldSelectionApplication.apply {
-            if (activityInfo == null) {
-                setTitle(context.getString(R.string.field_application_selection_title))
-                setDescription(context.getString(R.string.field_application_selection_desc))
-            } else {
-                setImageDrawable(activityInfo.icon)
-                setTitle(activityInfo.name)
-                setDescription(activityInfo.componentName.packageName)
-            }
-        }
-    }
-
-    private fun showApplicationSelectionDialog() =
-        dialogController.overlayManager.navigateTo(
-            context = context,
-            newOverlay = ActivitySelectionDialog(
-                onApplicationSelected = { componentName ->
-                    dialogViewModel.setActivitySelected(componentName)
-                }
-            ),
-            hideCurrent = false,
-        )
 }
+
+@Composable
+private fun ApplicationIcon(icon: Drawable) {
+    val bitmap = remember(icon) { icon.toBitmap().asImageBitmap() }
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        modifier = Modifier.size(KlickrTheme.dimensions.dialogChoiceIconSize),
+    )
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SimpleIntentContentPreview() {
+    KlickrTheme(dynamicColor = false) {
+        Surface {
+            SimpleIntentContent(
+                uiState = previewIntentUiState,
+                onNameChanged = {},
+                onApplicationClicked = {},
+            )
+        }
+    }
+}
+
+internal val previewIntentUiState = IntentUiState(
+    canBeSaved = false,
+    name = "Start application",
+    nameError = false,
+    isAdvanced = false,
+    application = null,
+    sendingType = IntentSendingTypeDropdownItem(isBroadcast = false),
+    intentAction = "android.intent.action.MAIN",
+    intentActionError = false,
+    flags = "335544320",
+    componentName = "",
+    componentNameError = true,
+    extras = emptyList(),
+)
