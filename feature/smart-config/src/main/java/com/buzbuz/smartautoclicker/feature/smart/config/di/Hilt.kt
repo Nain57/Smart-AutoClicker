@@ -26,7 +26,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.Gestur
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigModel
@@ -80,7 +79,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun notificationViewModel(): NotificationViewModel
     fun pauseViewModel(): PauseViewModel
     fun setTextViewModel(): SetTextViewModel
-    fun smartActionsLegacyViewModel(): SmartActionsLegacyViewModel
     fun systemActionViewModel(): SystemActionViewModel
     fun toggleEventViewModel(): ToggleEventViewModel
 }

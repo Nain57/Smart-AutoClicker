@@ -39,11 +39,9 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +60,7 @@ class SmartActionsBriefViewModel @Inject constructor(
     destination: OverlayDestination,
     private val editionRepository: EditionRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
-    private val getActionUiItem: GetActionUiItemUseCase,
+    getEditedEventActions: GetEditedEventActionsUseCase,
     private val getActionBriefVisualization: GetActionBriefVisualizationUseCase,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     tutorialRepository: TutorialRepository,
@@ -72,26 +70,9 @@ class SmartActionsBriefViewModel @Inject constructor(
         BriefState(focusedIndex = (destination as SmartActionsBriefDestination).initialFocusedIndex)
     )
 
-    private val actions: Flow<EditedActions> = combine(
-        editionRepository.editionState.editedEventState,
-        editionRepository.editionState.editedEventActionsState,
-    ) { eventState, actionsState ->
-        val actions = actionsState.value.orEmpty()
-        EditedActions(
-            actions = actions,
-            items = actions.mapIndexed { index, action ->
-                getActionUiItem(
-                    action = action,
-                    parent = eventState.value,
-                    isInError = !actionsState.itemValidity.getOrElse(index) { true },
-                )
-            },
-        )
-    }
-
     /** Null while loading. */
     val uiState: StateFlow<SmartActionsBriefUiState?> = combine(
-        actions,
+        getEditedEventActions(),
         briefState,
         smartProcessingRepository.detectionState,
         tutorialRepository.tutorialState.map { it is TutorialState.Started },
@@ -288,11 +269,6 @@ private data class BriefState(
     val recordedGesture: RecordedGesture? = null,
     /** Action created from the last recorded gesture, until the brief focuses it. */
     val recordedActionId: Identifier? = null,
-)
-
-private data class EditedActions(
-    val actions: List<Action>,
-    val items: List<ActionUiItem>,
 )
 
 private val ACTION_TRY_DELAY = 500.milliseconds

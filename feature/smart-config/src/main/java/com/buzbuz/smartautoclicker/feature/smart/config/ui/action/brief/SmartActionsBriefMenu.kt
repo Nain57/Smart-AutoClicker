@@ -133,16 +133,16 @@ internal fun SmartActionsBriefScreen(
 
 // TODO: ActionTypeSelectionDialog not migrated to the Compose overlays yet. Push it with ActionTypeChoice.Copy first
 //  if IsActionCopyAvailableUseCase allows it, followed by all the other choices. Copy pushes the ActionCopyDialog,
-//  opening the copied action if there is a single one; the others open the action created with createNewAction, as
-//  onActionClicked.
+//  opening the copied action if there is a single one; the others open a new action created with the default values
+//  of the EditedItemsBuilder, as onActionClicked.
 private fun onAddActionClicked() {
     Log.w(TAG, "Action creation is not available yet")
 }
 
 // TODO: The action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the Compose
-//  overlays yet. Start the edition of the action, and push its config dialog hiding this menu, as
-//  showActionConfigDialog: the dialog upserts, deletes or dismisses the edited action. The notification action requires
-//  the notification permission first.
+//  overlays yet. Start the edition of the action with EditionRepository.startActionEdition, and push its config dialog
+//  hiding this menu: the dialog upserts, deletes or dismisses the edited action. The notification action requires the
+//  notification permission first.
 private fun onActionClicked(action: Action) {
     Log.w(TAG, "Action configuration is not available yet for ${action.id}")
 }

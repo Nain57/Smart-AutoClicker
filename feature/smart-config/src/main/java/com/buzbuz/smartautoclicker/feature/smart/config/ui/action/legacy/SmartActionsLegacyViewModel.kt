@@ -16,79 +16,61 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.ActionConfigurator
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.createNewAction
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeChoice
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.UiAction
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toItemBriefs
-
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-
+/** ViewModel for the [SmartActionsLegacyScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class SmartActionsLegacyViewModel @Inject constructor(
-    @ApplicationContext context: Context,
     isActionCopyAvailableUseCase: IsActionCopyAvailableUseCase,
+    getEditedEventActions: GetEditedEventActionsUseCase,
     private val editionRepository: EditionRepository,
-) : ViewModel(), ActionConfigurator {
+) : ViewModel() {
 
+    /** Null while loading. */
     val uiState: StateFlow<SmartActionsLegacyUiState?> = combine(
-        editionRepository.editionState.editedEventState.mapNotNull { it.value },
-        editionRepository.editionState.editedEventActionsState,
+        getEditedEventActions(),
         isActionCopyAvailableUseCase(),
-    ) { event, actions, canCopy ->
+    ) { editedActions, isCopyAvailable ->
         SmartActionsLegacyUiState(
-            actionBriefs = actions.toItemBriefs(context, event),
-            isCopyButtonVisible = canCopy,
+            actions = editedActions.items,
+            isCopyVisible = isCopyAvailable,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    // The legacy dialog exposes copy through its own button, not through the type selection
-    override fun getActionTypeChoices(): List<ActionTypeChoice> = listOf(
-        ActionTypeChoice.Click,
-        ActionTypeChoice.Gesture,
-        ActionTypeChoice.Pause,
-        ActionTypeChoice.SetText,
-        ActionTypeChoice.System,
-        ActionTypeChoice.ChangeCounter,
-        ActionTypeChoice.ToggleEvent,
-        ActionTypeChoice.Notification,
-        ActionTypeChoice.Intent,
-    )
+    /** @return the action of the edited event with this [id], null if it doesn't exist. */
+    fun getAction(id: Identifier): Action? =
+        editionRepository.editionState.getEditedEventActions<Action>()?.find { it.id == id }
 
-    override fun createAction(context: Context, choice: ActionTypeChoice): Action =
-        editionRepository.createNewAction(context, choice)
+    /**
+     * Update the execution order of the actions of the edited event.
+     *
+     * @param orderedItems all the actions items, in their new order. Ignored if they don't match the edited actions,
+     * as they may have changed during the reordering.
+     */
+    fun updateActionsOrder(orderedItems: List<ActionUiItem>) {
+        val actionsById = editionRepository.editionState.getEditedEventActions<Action>()
+            ?.associateBy { it.id }
+            ?: return
 
-    override fun startActionEdition(action: Action) {
-        editionRepository.startActionEdition(action)
+        val orderedIds = orderedItems.map { it.id }
+        if (orderedIds.size != actionsById.size || orderedIds.toSet() != actionsById.keys) return
+
+        editionRepository.updateActionsOrder(orderedIds.map(actionsById::getValue))
     }
-
-    override fun upsertEditedAction() {
-        editionRepository.upsertEditedAction()
-    }
-
-    override fun removeEditedAction() {
-        editionRepository.deleteEditedAction()
-    }
-
-    override fun dismissEditedAction() {
-        editionRepository.stopActionEdition()
-    }
-
-    fun updateActionOrder(actionsBrief: List<ItemBrief>) =
-        editionRepository.updateActionsOrder(actionsBrief.map { brief -> (brief.data as UiAction).action })
 }

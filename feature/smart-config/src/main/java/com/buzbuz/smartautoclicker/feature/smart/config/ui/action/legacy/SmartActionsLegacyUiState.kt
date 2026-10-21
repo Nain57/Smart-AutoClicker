@@ -16,9 +16,15 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
 
+/**
+ * State of the [SmartActionsLegacyDialog].
+ *
+ * @param actions the actions of the edited event, by execution order.
+ * @param isCopyVisible true if there is at least one action to copy.
+ */
 data class SmartActionsLegacyUiState(
-    val actionBriefs: List<ItemBrief>,
-    val isCopyButtonVisible: Boolean,
+    val actions: List<ActionUiItem>,
+    val isCopyVisible: Boolean,
 )

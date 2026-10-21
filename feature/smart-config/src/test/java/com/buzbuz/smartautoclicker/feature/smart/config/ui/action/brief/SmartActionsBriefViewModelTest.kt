@@ -46,6 +46,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListS
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -478,7 +479,7 @@ class SmartActionsBriefViewModelTest {
             destination = SmartActionsBriefDestination(initialFocusedIndex),
             editionRepository = mockEditionRepository,
             smartProcessingRepository = mockSmartProcessingRepository,
-            getActionUiItem = GetActionUiItemUseCase(context),
+            getEditedEventActions = GetEditedEventActionsUseCase(mockEditionRepository, GetActionUiItemUseCase(context)),
             getActionBriefVisualization = mockGetActionBriefVisualization,
             getImageConditionBitmap = mockGetImageConditionBitmap,
             tutorialRepository = mockTutorialRepository,
