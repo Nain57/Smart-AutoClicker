@@ -16,30 +16,22 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities
 
-import android.content.Context
-
 import androidx.lifecycle.ViewModel
 
 import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.android.application.getAllAndroidApplicationsInfo
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.intent.GetLauncherApplicationsInfoUseCase
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
 /** View model for the [ActivitySelectionDialog]. */
 class ActivitySelectionModel @Inject constructor(
-    @ApplicationContext context: Context,
+    getLauncherApplicationsInfo: GetLauncherApplicationsInfoUseCase,
 ) : ViewModel() {
 
     /** Retrieves the list of activities visible on the Android launcher. */
     val activities: Flow<List<AndroidApplicationInfo>> = flow {
-        emit(
-            context.packageManager.getAllAndroidApplicationsInfo()
-                .sortedBy { it.name.lowercase() })
-    }.flowOn(Dispatchers.IO)
+        emit(getLauncherApplicationsInfo())
+    }
 }

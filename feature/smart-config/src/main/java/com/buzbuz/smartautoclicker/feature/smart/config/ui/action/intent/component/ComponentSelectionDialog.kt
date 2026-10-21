@@ -17,82 +17,148 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component
 
 import android.content.ComponentName
-import android.view.LayoutInflater
-import android.view.ViewGroup
+import android.content.res.Configuration
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-
-import com.google.android.material.bottomsheet.BottomSheetDialog
-
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.ApplicationIcon
 
 /**
- * [OverlayDialog] implementation for displaying a list of Android activities.
+ * Selects an activity visible on the Android launcher. Push it over the current dialog, as the user goes back to it
+ * right after the selection.
  *
- * @param onApplicationSelected called when the user clicks on an application.
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param onComponentSelected called with the component name of the selected activity, before closing the dialog.
  */
-class ComponentSelectionDialog(
-    private val onApplicationSelected: (ComponentName) -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+internal class ComponentSelectionDestination(
+    val onComponentSelected: (ComponentName) -> Unit,
+) : DialogDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.COMPONENT_SELECTION.name
+@Composable
+internal fun ComponentSelectionScreen(
+    backStack: OverlayBackStack,
+    destination: ComponentSelectionDestination,
+    viewModel: ComponentSelectionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** The view model for this dialog. */
-    private val viewModel: ComponentSelectionModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { componentSelectionViewModel() },
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+
+    BackHandler(onBack = close)
+
+    ComponentSelectionDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onApplicationClicked = { componentName ->
+            destination.onComponentSelected(componentName)
+            close()
+        },
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
+}
 
-    /** Handle the binding between the application list and the views displaying them. */
-    private lateinit var activitiesAdapter: ComponentSelectionAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_intent_component_name)
-                buttonDismiss.setDebouncedOnClickListener { back() }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun ComponentSelectionDialog(
+    uiState: ComponentSelectionUiState?,
+    onDismissClicked: () -> Unit,
+    onApplicationClicked: (ComponentName) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_intent_component_name),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+            return@DialogScaffold
+        }
 
-            activitiesAdapter = ComponentSelectionAdapter { selectedComponentName ->
-                debounceUserInteraction {
-                    onApplicationSelected(selectedComponentName)
-                    back()
+        LazyColumn {
+            itemsIndexed(
+                items = uiState.applications,
+                key = { _, application -> application.componentName.flattenToString() },
+            ) { index, application ->
+                Column {
+                    if (index > 0) HorizontalDivider()
+                    ApplicationListItem(
+                        application = application,
+                        onClick = dropUnlessResumed { onApplicationClicked(application.componentName) },
+                    )
                 }
             }
-
-            layoutLoadableList.list.apply {
-                adapter = activitiesAdapter
-                addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.activities.collect(::updateActivityList)
-            }
         }
     }
+}
 
-    private fun updateActivityList(activities: List<AndroidApplicationInfo>) {
-        viewBinding.layoutLoadableList.updateState(activities)
-        activitiesAdapter.submitList(activities)
+@Composable
+private fun ApplicationListItem(application: AndroidApplicationInfo, onClick: () -> Unit) {
+    ChoiceListItem(
+        title = application.name,
+        description = application.componentName.packageName,
+        onClick = onClick,
+        icon = { ApplicationIcon(application.icon) },
+    )
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ComponentSelectionDialogPreview() {
+    val icon = checkNotNull(ContextCompat.getDrawable(LocalContext.current, R.drawable.ic_settings))
+
+    KlickrTheme(dynamicColor = false) {
+        ComponentSelectionDialog(
+            uiState = ComponentSelectionUiState(
+                applications = listOf(
+                    AndroidApplicationInfo(
+                        componentName = ComponentName("com.example.calendar", "com.example.calendar.Main"),
+                        name = "Calendar",
+                        icon = icon,
+                    ),
+                    AndroidApplicationInfo(
+                        componentName = ComponentName("com.buzbuz.smartautoclicker", "com.buzbuz.Main"),
+                        name = "Klick'r",
+                        icon = icon,
+                    ),
+                    AndroidApplicationInfo(
+                        componentName = ComponentName("com.example.very.long.package.name.app", "Main"),
+                        name = "Application with a very long name",
+                        icon = icon,
+                    ),
+                ),
+            ),
+            onDismissClicked = {},
+            onApplicationClicked = {},
+        )
     }
 }

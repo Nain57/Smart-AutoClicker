@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,33 +14,32 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.intent
 
 import android.content.Context
 
-import androidx.lifecycle.ViewModel
-
 import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.android.application.getAllAndroidApplicationsInfo
+import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
+import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+
 import javax.inject.Inject
 
-/** View model for the [ComponentSelectionDialog]. */
-class ComponentSelectionModel @Inject constructor(
-    @ApplicationContext context: Context,
-) : ViewModel() {
+/** Lists the activities visible on the Android launcher, from the caller coroutine. */
+class GetLauncherApplicationsInfoUseCase @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
+) {
 
-    /** Retrieves the list of activities visible on the Android launcher. */
-    val activities: Flow<List<AndroidApplicationInfo>> = flow {
-        emit(
+    /** @return the info of the launcher activities, sorted by application name, ignoring the case. */
+    suspend operator fun invoke(): List<AndroidApplicationInfo> =
+        withContext(ioDispatcher) {
             context.packageManager.getAllAndroidApplicationsInfo()
-                .sortedBy { it.name.lowercase() })
-    }.flowOn(Dispatchers.IO)
-
+                .sortedBy { it.name.lowercase() }
+        }
 }

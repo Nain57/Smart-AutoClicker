@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
@@ -133,7 +134,10 @@ internal fun IntentScreen(
                 },
                 onComponentNameChanged = viewModel::setComponentName,
                 onComponentNameSearchClicked = dropUnlessResumed {
-                    onComponentSelectionClicked(viewModel::setComponentName)
+                    backStack.push(
+                        ComponentSelectionDestination(onComponentSelected = viewModel::setComponentName),
+                        displayOverCurrent = true,
+                    )
                 },
                 onExtraClicked = pushExtraConfig,
             )
@@ -151,12 +155,6 @@ private fun onActivitySelectionClicked(onActivitySelected: (ComponentName) -> Un
 //  forBroadcastReception = false and the current intent action, and set the selected one with onActionSelected.
 private fun onIntentActionSelectionClicked(currentAction: String?, onActionSelected: (String) -> Unit) {
     Log.w(TAG, "Intent action selection is not available yet $currentAction $onActionSelected")
-}
-
-// TODO: ComponentSelectionDialog not migrated to the Compose overlays yet. Push it, and set the selected component
-//  name with onComponentSelected.
-private fun onComponentSelectionClicked(onComponentSelected: (ComponentName?) -> Unit) {
-    Log.w(TAG, "Component selection is not available yet $onComponentSelected")
 }
 
 /**

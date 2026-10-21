@@ -17,27 +17,21 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
 import android.content.res.Configuration
-import android.graphics.drawable.Drawable
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.graphics.drawable.toBitmap
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
@@ -87,16 +81,6 @@ internal fun SimpleIntentContent(
             }
         }
     }
-}
-
-@Composable
-private fun ApplicationIcon(icon: Drawable) {
-    val bitmap = remember(icon) { icon.toBitmap().asImageBitmap() }
-    Image(
-        bitmap = bitmap,
-        contentDescription = null,
-        modifier = Modifier.size(KlickrTheme.dimensions.dialogChoiceIconSize),
-    )
 }
 
 @Preview(name = "Light")
