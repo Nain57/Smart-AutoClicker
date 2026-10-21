@@ -30,7 +30,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.compone
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventViewModel
@@ -74,7 +73,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
     fun intentViewModel(): IntentViewModel
     fun notificationViewModel(): NotificationViewModel
-    fun pauseViewModel(): PauseViewModel
     fun setTextViewModel(): SetTextViewModel
     fun toggleEventViewModel(): ToggleEventViewModel
 }

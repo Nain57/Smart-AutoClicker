@@ -20,7 +20,9 @@ import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
 
 /**
@@ -31,12 +33,17 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemA
  */
 internal fun OverlayBackStack.pushActionConfig(action: Action, startActionEdition: (Action) -> Unit) {
     when (action) {
+        is Pause -> {
+            startActionEdition(action)
+            push(PauseDestination)
+        }
+
         is SystemAction -> {
             startActionEdition(action)
             push(SystemActionDestination)
         }
 
-        // TODO: The other action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the
+        // TODO: The other action config dialogs (ClickDialog, GestureDialog, IntentDialog...) are not migrated to the
         //  Compose overlays yet. Start the edition of the action and push its config dialog, as for the system action.
         //  The notification action requires the notification permission first.
         else -> Log.w(TAG, "Action configuration is not available yet for ${action.id}")

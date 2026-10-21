@@ -16,159 +16,195 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause
 
-import android.text.InputFilter
-import android.text.InputType
+import android.content.res.Configuration
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.timeUnitDropdownItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionPauseBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited pause. The action edition must be started before pushing it, and this dialog ends
+ * it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object PauseDestination : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun PauseScreen(
+    backStack: OverlayBackStack,
+    viewModel: PauseViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class PauseDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === PauseDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
+        }
+        else close(viewModel::discardAction)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.PAUSE.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: PauseViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { pauseViewModel() },
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
+
+            Log.e(TAG, "Closing PauseDialog because there is no action edited")
+            backStack.popUpTo(inclusive = true) { it === PauseDestination }
+        }
+    }
+
+    PauseDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onDurationChanged = viewModel::setDuration,
+        onTimeUnitSelected = viewModel::setTimeUnit,
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionPauseBinding
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionPauseBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_pause)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun PauseDialog(
+    uiState: PauseUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onDurationChanged: (String) -> Unit,
+    onTimeUnitSelected: (TimeUnitDropdownItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_pause),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+            return@DialogScaffold
+        }
 
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextInputField(
+                    value = uiState.duration,
+                    onValueChange = onDurationChanged,
+                    label = stringResource(R.string.input_field_label_pause_duration),
+                    modifier = Modifier.weight(0.6f),
+                    isError = uiState.durationError,
+                    inputTransformation = InputTransformation.digits()
+                        .then(InputTransformation.maxLength(DURATION_VALUE_MAX_LENGTH)),
+                )
+
+                TimeUnitDropdownField(
+                    selectedUnit = uiState.unit,
+                    onUnitSelected = onTimeUnitSelected,
+                    modifier = Modifier.weight(0.4f),
                 )
             }
-            hideSoftInputOnFocusLoss(fieldName.textField)
-
-            editPauseDurationLayout.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(min = 1))
-                setLabel(R.string.input_field_label_pause_duration)
-                setOnTextChangedListener {
-                    viewModel.setPauseDuration(if (it.isNotEmpty()) it.toString().toLong() else null)
-                }
-            }
-            hideSoftInputOnFocusLoss(editPauseDurationLayout.textField)
-
-            timeUnitField.setItems(
-                label = context.getString(R.string.dropdown_label_time_unit),
-                items = timeUnitDropdownItems,
-                onItemSelected = viewModel::setTimeUnit,
-            )
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingAction.collect(::onActionEditingStateChanged) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.name.collect(::updateClickName) }
-                launch { viewModel.nameError.collect(viewBinding.fieldName::setError)}
-                launch { viewModel.pauseDuration.collect(::updatePauseDuration) }
-                launch { viewModel.pauseDurationError.collect(viewBinding.editPauseDurationLayout::setError)}
-                launch { viewModel.selectedUnitItem.collect(viewBinding.timeUnitField::setSelectedItem) }
-                launch { viewModel.isValidAction.collect(::updateSaveButton) }
-            }
-        }
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun onSaveButtonClicked() {
-        viewModel.saveLastConfig()
-        listener.onConfirmClicked()
-        super.back()
-    }
-
-    private fun onDeleteButtonClicked() {
-        listener.onDeleteClicked()
-        super.back()
-    }
-
-    private fun updateClickName(newName: String?) {
-        viewBinding.fieldName.setText(newName)
-    }
-
-    private fun updatePauseDuration(newDuration: String?) {
-        viewBinding.editPauseDurationLayout.setText(newDuration, InputType.TYPE_CLASS_NUMBER)
-    }
-
-    private fun updateSaveButton(isValidCondition: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
-    }
-
-    private fun onActionEditingStateChanged(isEditingAction: Boolean) {
-        if (!isEditingAction) {
-            Log.e(TAG, "Closing PauseDialog because there is no action edited")
-            finish()
         }
     }
 }
 
+/** Keeps the duration in milliseconds below [Long.MAX_VALUE], even in hours. */
+private const val DURATION_VALUE_MAX_LENGTH = 9
+
 private const val TAG = "PauseDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PauseDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        PauseDialog(
+            uiState = PauseUiState(
+                canBeSaved = true,
+                name = "Wait for the page",
+                nameError = false,
+                duration = "2",
+                durationError = false,
+                unit = TimeUnitDropdownItem.Seconds,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onDurationChanged = {},
+            onTimeUnitSelected = {},
+        )
+    }
+}

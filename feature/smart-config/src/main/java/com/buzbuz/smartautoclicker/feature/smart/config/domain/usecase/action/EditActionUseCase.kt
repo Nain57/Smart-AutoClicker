@@ -44,6 +44,10 @@ class EditActionUseCase @Inject constructor(
         .distinctUntilChanged()
         .debounce(1000.milliseconds)
 
+    /** @return the action currently edited, null if there is none. */
+    fun getEditedAction(): Action? =
+        editionRepository.editionState.getEditedAction<Action>()
+
     /** Replace the edited action with the result of [closure]. Ignored if the edited action isn't a [type]. */
     fun <T : Action> updateEditedAction(type: KClass<T>, closure: (oldValue: T) -> T) {
         val action = type.safeCast(editionRepository.editionState.getEditedAction<Action>()) ?: return

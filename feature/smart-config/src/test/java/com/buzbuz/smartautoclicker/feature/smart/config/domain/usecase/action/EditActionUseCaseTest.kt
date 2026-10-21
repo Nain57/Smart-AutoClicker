@@ -101,6 +101,14 @@ class EditActionUseCaseTest {
     }
 
     @Test
+    fun `edited action is the one of the edition`() {
+        val action = pause()
+        setEditedAction(action)
+
+        assertSame(action, useCase.getEditedAction())
+    }
+
+    @Test
     fun `edited action of the requested type is updated`() {
         val action = systemAction()
         setEditedAction(action)
