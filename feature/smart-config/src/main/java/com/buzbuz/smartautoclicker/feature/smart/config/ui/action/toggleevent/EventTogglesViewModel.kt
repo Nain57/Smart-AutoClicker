@@ -16,10 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -27,129 +29,102 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+
 import javax.inject.Inject
 
+/**
+ * ViewModel for the [EventTogglesScreen]. The action edition must be started before creating it, the toggles are
+ * created for the edited action.
+ */
+@OverlayViewModel
 class EventTogglesViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    destination: OverlayDestination,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val userModifications: MutableStateFlow<Map<Event, Pair<Identifier?, ToggleEvent.ToggleType?>>> =
-        MutableStateFlow(emptyMap())
+    private val args = destination as EventTogglesDestination
 
-    /** Final items list, with all events and the user modifications applied. */
-    val currentItems: Flow<List<EventTogglesListItem>> =
-        userModifications.map { modifications ->
-            buildList {
-                val imageEvents = mutableListOf<EventTogglesListItem>().apply {
-                    add(EventTogglesListItem.Header(context.getString(R.string.list_header_image_events)))
-                }
-                val triggerEvents = mutableListOf<EventTogglesListItem>().apply {
-                    add(EventTogglesListItem.Header(context.getString(R.string.list_header_trigger_events)))
-                }
-
-                modifications.keys
-                    .sortedBy { event ->
-                        when (event) {
-                            is ScreenEvent -> event.priority
-                            is TriggerEvent -> -1
-                        }
-                    }
-                    .forEach { event ->
-                        val item = event.toEventTogglesListItems(
-                            toggleState = modifications[event]?.second,
-                        )
-
-                        when (event) {
-                            is ScreenEvent -> imageEvents.add(item)
-                            is TriggerEvent -> triggerEvents.add(item)
-                        }
-                    }
-
-                when (editionRepository.editionState.getEditedEvent()) {
-                    is TriggerEvent -> {
-                        if (triggerEvents.size > 1) addAll(triggerEvents)
-                        if (imageEvents.size > 1) addAll(imageEvents)
-                    }
-
-                    else -> {
-                        if (imageEvents.size > 1) addAll(imageEvents)
-                        if (triggerEvents.size > 1) addAll(triggerEvents)
-                    }
-                }
-            }
+    /** The toggle type selected for each event of the scenario, null for the events that are not changed. */
+    private val selectedToggleTypes: MutableStateFlow<Map<Identifier, ToggleEvent.ToggleType?>> = MutableStateFlow(
+        args.scenarioEvents.associate { event ->
+            event.id to args.eventToggles.find { toggle -> toggle.targetEventId == event.id }?.toggleType
         }
+    )
 
-    fun setDialogArgs(toggleEventAction: ToggleEvent, events: List<Event>) {
-        userModifications.update {
-            buildMap {
-                events.forEach { event ->
-                    findAndPutToggleState(event, toggleEventAction.eventToggles)
-                }
-            }
+    val uiState: StateFlow<EventTogglesUiState?> = selectedToggleTypes
+        .map { toggleTypes -> toUiState(toggleTypes) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** @param type the new change of the event state, null to not change it. */
+    fun setEventToggleType(eventId: Identifier, type: ToggleEvent.ToggleType?) {
+        selectedToggleTypes.update { toggleTypes ->
+            if (!toggleTypes.containsKey(eventId)) return@update toggleTypes
+            toggleTypes + (eventId to type)
         }
     }
 
-    fun changeEventToggleState(event: Event, newState: ToggleEvent.ToggleType?) {
-        userModifications.value = userModifications.value.toMutableMap().apply {
-            get(event)?.let { (toggleId, _) ->
-                put(event, toggleId to newState)
-            }
-        }
-    }
+    /**
+     * @return the toggles of the events with a selected type. The existing toggles keep their identifier, so they are
+     * updated instead of being recreated.
+     */
+    fun getEventToggles(): List<EventToggle> =
+        args.scenarioEvents.mapNotNull { event ->
+            val type = selectedToggleTypes.value[event.id] ?: return@mapNotNull null
+            val existingToggle = args.eventToggles.find { toggle -> toggle.targetEventId == event.id }
 
-    fun getEditedEventToggleList(): List<EventToggle> =
-        userModifications.value.mapNotNull { (event, eventToggleIdToNewType) ->
-            val (editedToggleId, newType) = eventToggleIdToNewType
-            if (newType == null) return@mapNotNull null
-
-            if (editedToggleId != null) {
+            if (existingToggle != null) {
                 editionRepository.editedItemsBuilder.createNewEventToggle(
-                    id = editedToggleId,
+                    id = existingToggle.id,
                     targetEventId = event.id,
-                    toggleType = newType,
+                    toggleType = type,
                 )
             } else {
                 editionRepository.editedItemsBuilder.createNewEventToggle(
                     targetEventId = event.id,
-                    toggleType = newType,
+                    toggleType = type,
                 )
             }
         }
 
-    private fun Event.toEventTogglesListItems(toggleState: ToggleEvent.ToggleType?) =
-        EventTogglesListItem.Item(
-            event = this,
-            actionsCount = actions.size,
-            conditionsCount = conditions.size,
-            toggleState = toggleState,
+    private fun toUiState(toggleTypes: Map<Identifier, ToggleEvent.ToggleType?>): EventTogglesUiState {
+        val screenSection = EventTogglesSection(
+            title = R.string.list_header_image_events,
+            items = args.scenarioEvents
+                .filterIsInstance<ScreenEvent>()
+                .sortedBy { it.priority }
+                .map { it.toUiItem(toggleTypes[it.id]) },
+        )
+        val triggerSection = EventTogglesSection(
+            title = R.string.list_header_trigger_events,
+            items = args.scenarioEvents
+                .filterIsInstance<TriggerEvent>()
+                .map { it.toUiItem(toggleTypes[it.id]) },
         )
 
-    private fun MutableMap<Event, Pair<Identifier?, ToggleEvent.ToggleType?>>.findAndPutToggleState(
-        event: Event,
-        toggles: List<EventToggle>,
-    ) {
-        val eventToggle = toggles.find { eventToggle -> eventToggle.targetEventId == event.id }
-        put(event, eventToggle?.id to eventToggle?.toggleType)
+        val sections =
+            if (editionRepository.editionState.getEditedEvent() is TriggerEvent) listOf(triggerSection, screenSection)
+            else listOf(screenSection, triggerSection)
+
+        return EventTogglesUiState(sections = sections.filter { it.items.isNotEmpty() })
     }
 }
 
-sealed class EventTogglesListItem {
-
-    data class Header(
-        val title: String,
-    ) : EventTogglesListItem()
-
-    data class Item(
-        val event: Event,
-        val actionsCount: Int,
-        val conditionsCount: Int,
-        val toggleState: ToggleEvent.ToggleType?,
-    ) : EventTogglesListItem()
-}
+private fun Event.toUiItem(toggleType: ToggleEvent.ToggleType?): EventToggleUiItem =
+    EventToggleUiItem(
+        eventId = id,
+        name = name,
+        actionsCount = actions.size.toString(),
+        conditionsCount = conditions.size.toString(),
+        conditionIcon = when (this) {
+            is ScreenEvent -> R.drawable.ic_condition
+            is TriggerEvent -> R.drawable.ic_trigger_condition
+        },
+        toggleType = toggleType,
+    )

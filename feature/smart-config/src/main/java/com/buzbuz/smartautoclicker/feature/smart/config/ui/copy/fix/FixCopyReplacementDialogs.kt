@@ -23,7 +23,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesDialog
 
 
 // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
@@ -37,25 +36,21 @@ internal fun OverlayDialog.showReplaceScreenConditionDialog(
 }
 
 /**
- * [EventTogglesDialog] requires an edited action in the edition repository to create the toggles.
+ * The events toggles selection requires an edited action in the edition repository to create the toggles.
  * Callers must start it before calling this method, and stop it in both callbacks.
  */
+// TODO: EventTogglesDialog is migrated to the Compose overlays, it can't be displayed over this dialog until this one
+//  is migrated too. Push an EventTogglesDestination with the scenario events and the action toggles, and call
+//  onDismissed if it is closed without confirmation.
+@Suppress("UnusedReceiverParameter", "UNUSED_PARAMETER")
 internal fun OverlayDialog.showReplaceEventToggleDialog(
     scenarioEvents: List<Event>,
     action: ToggleEvent,
     onEventTogglesSelected: (List<EventToggle>) -> Unit,
     onDismissed: () -> Unit,
 ) {
-    overlayManager.navigateTo(
-        context = context,
-        hideCurrent = true,
-        newOverlay = EventTogglesDialog(
-            scenarioEvents = scenarioEvents,
-            toggleEventAction = action,
-            onConfirmClicked = onEventTogglesSelected,
-            onDismissed = onDismissed,
-        ),
-    )
+    Log.w(TAG, "Events toggles selection is not available yet")
+    onDismissed()
 }
 
 // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until

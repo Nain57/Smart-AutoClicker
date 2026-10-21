@@ -39,6 +39,10 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTex
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
@@ -188,6 +192,16 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<SystemActionDestination> {
             SmartConfigEntry {
                 SystemActionScreen(backStack = backStack)
+            }
+        }
+        entry<ToggleEventDestination> {
+            SmartConfigEntry {
+                ToggleEventScreen(backStack = backStack)
+            }
+        }
+        entry<EventTogglesDestination> { destination ->
+            SmartConfigEntry {
+                EventTogglesScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ScreenConditionSelectionDestination> { destination ->

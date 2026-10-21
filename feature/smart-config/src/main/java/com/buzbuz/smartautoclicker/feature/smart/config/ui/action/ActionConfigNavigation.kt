@@ -26,10 +26,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
+import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushNotificationPermissionRequest
 
 /**
@@ -70,6 +72,11 @@ internal fun OverlayBackStack.pushActionConfig(
         is SystemAction -> {
             startActionEdition(action)
             push(SystemActionDestination)
+        }
+
+        is ToggleEvent -> {
+            startActionEdition(action)
+            push(ToggleEventDestination)
         }
 
         // TODO: The other action config dialogs (ClickDialog, GestureDialog, IntentDialog...) are not migrated to the

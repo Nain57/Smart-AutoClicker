@@ -16,101 +16,258 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-
-import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.newDividerWithoutHeader
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.setEmptyText
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigEventsToggleBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * Selects the change of state of each event of the scenario. The action edition must be started before pushing it,
+ * the toggles are created for the edited action. Push it over the current dialog, as the user goes back to it right
+ * after the selection.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param scenarioEvents the events that can be toggled.
+ * @param eventToggles the current toggles of the action.
+ * @param onConfirmClicked called with the new toggles of the action, before closing the dialog.
+ */
+internal class EventTogglesDestination(
+    val scenarioEvents: List<Event>,
+    val eventToggles: List<EventToggle>,
+    val onConfirmClicked: (List<EventToggle>) -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun EventTogglesScreen(
+    backStack: OverlayBackStack,
+    destination: EventTogglesDestination,
+    viewModel: EventTogglesViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class EventTogglesDialog(
-    private val toggleEventAction: ToggleEvent,
-    private val scenarioEvents: List<Event>,
-    private val onConfirmClicked: (List<EventToggle>) -> Unit,
-    private val onDismissed: (() -> Unit)? = null,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.EVENT_TOGGLES.name
+    BackHandler(onBack = close)
 
-    /** The view model for this dialog. */
-    private val viewModel: EventTogglesViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { eventTogglesViewModel() },
+    EventTogglesDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed {
+            destination.onConfirmClicked(viewModel.getEventToggles())
+            close()
+        },
+        onDismissClicked = dropUnlessResumed(block = close),
+        onToggleTypeChanged = viewModel::setEventToggleType,
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigEventsToggleBinding
-
-    private lateinit var eventToggleAdapter: EventToggleAdapter
-
-    override fun onCreateView(): ViewGroup {
-        viewModel.setDialogArgs(toggleEventAction, scenarioEvents)
-
-        viewBinding = DialogConfigEventsToggleBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_events_toggle)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-
-                buttonSave.setDebouncedOnClickListener {
-                    onConfirmClicked(viewModel.getEditedEventToggleList())
-                    back()
-                }
-                buttonDismiss.setDebouncedOnClickListener {
-                    back()
-                }
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun EventTogglesDialog(
+    uiState: EventTogglesUiState?,
+    onSaveClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onToggleTypeChanged: (eventId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_events_toggle),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState != null,
+            )
+        },
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            eventToggleAdapter = EventToggleAdapter(onEventToggleStateChanged = viewModel::changeEventToggleState)
+            uiState.sections.isEmpty() -> EmptyListContent(
+                title = stringResource(R.string.message_empty_screen_event_title),
+                description = stringResource(R.string.message_empty_screen_event_desc),
+            )
 
-            layoutLoadableList.apply {
-                setEmptyText(R.string.message_empty_screen_event_title)
+            else -> LazyColumn {
+                uiState.sections.forEach { section ->
+                    item(key = section.title) {
+                        ListHeader(title = stringResource(section.title), modifier = Modifier.animateItem())
+                    }
 
-                list.apply {
-                    addItemDecoration(newDividerWithoutHeader(context))
-                    adapter = eventToggleAdapter
+                    itemsIndexed(section.items, key = { _, item -> item.eventId.listKey }) { index, item ->
+                        Column(modifier = Modifier.animateItem()) {
+                            if (index > 0) HorizontalDivider()
+                            EventToggleListItem(
+                                item = item,
+                                onToggleTypeChanged = { type -> onToggleTypeChanged(item.eventId, type) },
+                            )
+                        }
+                    }
                 }
             }
         }
-
-        return viewBinding.root
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.currentItems.collect(::updateToggleList) }
+@Composable
+private fun EventToggleListItem(
+    item: EventToggleUiItem,
+    onToggleTypeChanged: (ToggleEvent.ToggleType?) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
+            .padding(horizontal = KlickrTheme.spacing.l),
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.name,
+                style = KlickrTheme.typography.listItemTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EventCount(
+                    icon = item.conditionIcon,
+                    iconDescription = stringResource(R.string.content_desc_conditions_count),
+                    text = item.conditionsCount,
+                )
+                EventCount(
+                    icon = R.drawable.ic_click,
+                    iconDescription = stringResource(R.string.content_desc_actions_count),
+                    text = item.actionsCount,
+                )
             }
         }
-    }
 
-    override fun onDestroy() {
-        onDismissed?.invoke()
-        super.onDestroy()
+        SegmentedButtons(
+            items = toggleTypeButtonItems,
+            selectedIndex = item.toggleType.toButtonIndex(),
+            onSelectionChange = { index -> onToggleTypeChanged(index.toToggleType()) },
+            selectionRequired = false,
+        )
     }
+}
 
-    private fun updateToggleList(toggleList: List<EventTogglesListItem>) {
-        viewBinding.layoutLoadableList.updateState(toggleList)
-        eventToggleAdapter.submitList(toggleList)
+@Composable
+private fun EventCount(
+    @DrawableRes icon: Int,
+    iconDescription: String,
+    text: String,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painter = painterResource(icon), contentDescription = iconDescription)
+        Text(
+            text = text,
+            style = KlickrTheme.typography.listItemDescription,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun EventTogglesDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        EventTogglesDialog(
+            uiState = EventTogglesUiState(
+                sections = listOf(
+                    EventTogglesSection(
+                        title = R.string.list_header_image_events,
+                        items = listOf(
+                            EventToggleUiItem(
+                                eventId = Identifier(id = 1L),
+                                name = "Collect the daily reward",
+                                actionsCount = "3",
+                                conditionsCount = "1",
+                                conditionIcon = R.drawable.ic_condition,
+                                toggleType = ToggleEvent.ToggleType.ENABLE,
+                            ),
+                            EventToggleUiItem(
+                                eventId = Identifier(id = 2L),
+                                name = "Close the popup",
+                                actionsCount = "1",
+                                conditionsCount = "2",
+                                conditionIcon = R.drawable.ic_condition,
+                                toggleType = null,
+                            ),
+                        ),
+                    ),
+                    EventTogglesSection(
+                        title = R.string.list_header_trigger_events,
+                        items = listOf(
+                            EventToggleUiItem(
+                                eventId = Identifier(id = 3L),
+                                name = "Timer trigger",
+                                actionsCount = "2",
+                                conditionsCount = "1",
+                                conditionIcon = R.drawable.ic_trigger_condition,
+                                toggleType = ToggleEvent.ToggleType.DISABLE,
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            onSaveClicked = {},
+            onDismissClicked = {},
+            onToggleTypeChanged = { _, _ -> },
+        )
     }
 }
