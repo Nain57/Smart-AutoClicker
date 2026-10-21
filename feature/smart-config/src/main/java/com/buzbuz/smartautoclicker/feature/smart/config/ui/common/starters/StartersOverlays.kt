@@ -35,6 +35,14 @@ internal fun newWebBrowserStarterOverlay(uri: Uri) = ActivityStarterOverlayMenu(
     fallbackIntent = getOpenWebBrowserPickerIntent(uri),
 )
 
+@MainThread
+internal fun OverlayBackStack.pushWebBrowser(uri: Uri) = push(
+    ActivityStarterDestination(
+        intent = getOpenWebBrowserIntent(uri),
+        fallbackIntent = getOpenWebBrowserPickerIntent(uri),
+    )
+)
+
 /** The [RestartMediaProjectionActivity] pops it once done. */
 @MainThread
 internal fun OverlayBackStack.pushRestartMediaProjection(context: Context) = push(

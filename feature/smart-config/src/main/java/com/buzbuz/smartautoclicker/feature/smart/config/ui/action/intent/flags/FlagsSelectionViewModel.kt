@@ -17,55 +17,60 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.android.intent.AndroidIntentApi
 import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastIntentFlags
 import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentFlags
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
 import javax.inject.Inject
 
-class FlagsSelectionViewModel @Inject constructor() : ViewModel() {
+/** ViewModel for the [FlagsSelectionScreen]. */
+@OverlayViewModel
+class FlagsSelectionViewModel @Inject constructor(
+    destination: OverlayDestination,
+) : ViewModel() {
 
-    private val isStartActivitiesFlags: MutableStateFlow<Boolean?> = MutableStateFlow(null)
-    private val selectedFlags: MutableStateFlow<Int> = MutableStateFlow(0)
+    private val args = destination as FlagsSelectionDestination
 
-    private val allAndroidFlags: Flow<List<AndroidIntentApi<Int>>> = isStartActivitiesFlags.mapNotNull { isStartActivity ->
-        isStartActivity ?: return@mapNotNull null
-
-        (if (isStartActivity == true) getStartActivityIntentFlags() else getBroadcastIntentFlags())
+    private val androidFlags: List<AndroidIntentApi<Int>> =
+        (if (args.startActivityFlags) getStartActivityIntentFlags() else getBroadcastIntentFlags())
             .sortedBy { flag -> flag.displayName }
-    }
 
-    val flagsItems: Flow<List<ItemFlag>> =
-        combine(allAndroidFlags, selectedFlags) { allFlags, selection ->
-            allFlags.map { androidFlag ->
-                ItemFlag(
-                    flag = androidFlag,
-                    isSelected = (selection and androidFlag.value) != 0,
-                )
-            }
-        }
+    private val selectedFlags: MutableStateFlow<Int> = MutableStateFlow(args.currentFlags)
+
+    val uiState: StateFlow<FlagsSelectionUiState?> = selectedFlags
+        .map { selection -> toUiState(selection) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun getSelectedFlags(): Int =
         selectedFlags.value
 
-    fun setSelectedFlags(flags: Int, startActivityFlags: Boolean) {
-        isStartActivitiesFlags.value = startActivityFlags
-        selectedFlags.value = flags
-    }
-
     fun setFlagState(flag: Int, isSelected: Boolean) {
-        selectedFlags.value =
-            if (isSelected) selectedFlags.value or flag
-            else selectedFlags.value and flag.inv()
+        selectedFlags.update { selection ->
+            if (isSelected) selection or flag
+            else selection and flag.inv()
+        }
     }
-}
 
-data class ItemFlag(
-    val flag: AndroidIntentApi<Int>,
-    val isSelected: Boolean,
-)
+    private fun toUiState(selection: Int): FlagsSelectionUiState =
+        FlagsSelectionUiState(
+            items = androidFlags.map { flag ->
+                FlagUiItem(
+                    value = flag.value,
+                    name = flag.displayName,
+                    helpUri = flag.helpUri,
+                    isSelected = (selection and flag.value) != 0,
+                )
+            }
+        )
+}

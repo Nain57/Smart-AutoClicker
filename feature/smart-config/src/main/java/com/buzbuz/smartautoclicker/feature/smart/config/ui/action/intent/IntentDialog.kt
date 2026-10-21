@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
 /**
@@ -119,10 +120,13 @@ internal fun IntentScreen(
                 },
                 onFlagsChanged = viewModel::setIntentFlags,
                 onFlagsSearchClicked = dropUnlessResumed {
-                    onFlagsSelectionClicked(
-                        currentFlags = viewModel.getIntentFlags(),
-                        startActivityFlags = !viewModel.isIntentBroadcast(),
-                        onFlagsSelected = viewModel::setIntentFlags,
+                    backStack.push(
+                        FlagsSelectionDestination(
+                            currentFlags = viewModel.getIntentFlags(),
+                            startActivityFlags = !viewModel.isIntentBroadcast(),
+                            onFlagsSelected = viewModel::setIntentFlags,
+                        ),
+                        displayOverCurrent = true,
                     )
                 },
                 onComponentNameChanged = viewModel::setComponentName,
@@ -145,12 +149,6 @@ private fun onActivitySelectionClicked(onActivitySelected: (ComponentName) -> Un
 //  forBroadcastReception = false and the current intent action, and set the selected one with onActionSelected.
 private fun onIntentActionSelectionClicked(currentAction: String?, onActionSelected: (String) -> Unit) {
     Log.w(TAG, "Intent action selection is not available yet $currentAction $onActionSelected")
-}
-
-// TODO: FlagsSelectionDialog not migrated to the Compose overlays yet. Push it with the current flags and
-//  startActivityFlags, and set the selected ones with onFlagsSelected.
-private fun onFlagsSelectionClicked(currentFlags: Int, startActivityFlags: Boolean, onFlagsSelected: (Int?) -> Unit) {
-    Log.w(TAG, "Flags selection is not available yet $currentFlags $startActivityFlags $onFlagsSelected")
 }
 
 // TODO: ComponentSelectionDialog not migrated to the Compose overlays yet. Push it, and set the selected component
