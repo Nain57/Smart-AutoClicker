@@ -31,6 +31,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDestination
@@ -192,6 +194,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<IntentDestination> {
             SmartConfigEntry {
                 IntentScreen(backStack = backStack)
+            }
+        }
+        entry<ActivitySelectionDestination> { destination ->
+            SmartConfigEntry {
+                ActivitySelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ComponentSelectionDestination> { destination ->

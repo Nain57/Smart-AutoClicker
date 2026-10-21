@@ -14,24 +14,29 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.intent.GetLauncherApplicationsInfoUseCase
 
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-/** View model for the [ActivitySelectionDialog]. */
-class ActivitySelectionModel @Inject constructor(
+/** ViewModel for the [ApplicationSelectionDialog]. */
+@OverlayViewModel
+class ApplicationSelectionViewModel @Inject constructor(
     getLauncherApplicationsInfo: GetLauncherApplicationsInfoUseCase,
 ) : ViewModel() {
 
-    /** Retrieves the list of activities visible on the Android launcher. */
-    val activities: Flow<List<AndroidApplicationInfo>> = flow {
-        emit(getLauncherApplicationsInfo())
-    }
+    /** Null while loading. */
+    val uiState: StateFlow<ApplicationSelectionUiState?> =
+        flow { emit(ApplicationSelectionUiState(applications = getLauncherApplicationsInfo())) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

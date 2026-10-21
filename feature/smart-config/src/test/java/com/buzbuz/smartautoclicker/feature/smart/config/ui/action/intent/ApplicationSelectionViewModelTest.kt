@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
 import android.content.ComponentName
 import android.graphics.drawable.Drawable
@@ -49,11 +49,11 @@ import org.robolectric.annotation.Config
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
-class ComponentSelectionViewModelTest {
+class ApplicationSelectionViewModelTest {
 
     private val mockGetLauncherApplicationsInfo: GetLauncherApplicationsInfoUseCase = mockk()
 
-    private lateinit var viewModel: ComponentSelectionViewModel
+    private lateinit var viewModel: ApplicationSelectionViewModel
 
     @Before
     fun setUp() {
@@ -69,7 +69,7 @@ class ComponentSelectionViewModelTest {
     fun `ui state is null while loading`() = runTest {
         val applications = CompletableDeferred<List<AndroidApplicationInfo>>()
         coEvery { mockGetLauncherApplicationsInfo() } coAnswers { applications.await() }
-        viewModel = ComponentSelectionViewModel(mockGetLauncherApplicationsInfo)
+        viewModel = ApplicationSelectionViewModel(mockGetLauncherApplicationsInfo)
 
         collectUiState()
 
@@ -83,18 +83,18 @@ class ComponentSelectionViewModelTest {
             AndroidApplicationInfo(ComponentName("com.b", "com.b.Main"), "Browser", mockk<Drawable>()),
         )
         coEvery { mockGetLauncherApplicationsInfo() } returns applications
-        viewModel = ComponentSelectionViewModel(mockGetLauncherApplicationsInfo)
+        viewModel = ApplicationSelectionViewModel(mockGetLauncherApplicationsInfo)
 
         collectUiState()
 
-        assertEquals(ComponentSelectionUiState(applications = applications), viewModel.uiState.value)
+        assertEquals(ApplicationSelectionUiState(applications = applications), viewModel.uiState.value)
     }
 
     @Test
     fun `applications are not loaded without subscribers`() = runTest {
         coEvery { mockGetLauncherApplicationsInfo() } returns emptyList()
 
-        viewModel = ComponentSelectionViewModel(mockGetLauncherApplicationsInfo)
+        viewModel = ApplicationSelectionViewModel(mockGetLauncherApplicationsInfo)
 
         coVerify(exactly = 0) { mockGetLauncherApplicationsInfo() }
         assertNull(viewModel.uiState.value)

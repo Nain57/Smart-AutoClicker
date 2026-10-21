@@ -14,11 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
 import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
 
-/** State of the [ComponentSelectionDialog]. The applications are sorted by name. */
-data class ComponentSelectionUiState(
+/** State of the [ApplicationSelectionDialog]. The applications are sorted by name. */
+data class ApplicationSelectionUiState(
     val applications: List<AndroidApplicationInfo>,
 )

@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
-import android.content.ComponentName
 import android.content.res.Configuration
 import android.util.Log
 
@@ -49,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDestination
@@ -110,7 +110,12 @@ internal fun IntentScreen(
             IntentPage.SIMPLE -> SimpleIntentContent(
                 uiState = state,
                 onNameChanged = viewModel::setName,
-                onApplicationClicked = dropUnlessResumed { onActivitySelectionClicked(viewModel::setActivitySelected) },
+                onApplicationClicked = dropUnlessResumed {
+                    backStack.push(
+                        ActivitySelectionDestination(onApplicationSelected = viewModel::setActivitySelected),
+                        displayOverCurrent = true,
+                    )
+                },
             )
 
             IntentPage.ADVANCED -> AdvancedIntentContent(
@@ -143,12 +148,6 @@ internal fun IntentScreen(
             )
         }
     }
-}
-
-// TODO: ActivitySelectionDialog not migrated to the Compose overlays yet. Push it displayed over this dialog, and set
-//  the selected activity with onActivitySelected.
-private fun onActivitySelectionClicked(onActivitySelected: (ComponentName) -> Unit) {
-    Log.w(TAG, "Activity selection is not available yet $onActivitySelected")
 }
 
 // TODO: IntentActionsSelectionDialog not migrated to the Compose overlays yet. Push it with
