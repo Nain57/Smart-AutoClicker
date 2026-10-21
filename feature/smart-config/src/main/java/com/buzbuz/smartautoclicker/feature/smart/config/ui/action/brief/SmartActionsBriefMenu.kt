@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
+import android.content.Context
 import android.util.Log
 import android.view.KeyEvent
 
@@ -87,6 +88,7 @@ internal fun SmartActionsBriefScreen(
         onRecordClicked = dropUnlessResumed(block = viewModel::startGestureCapture),
         onAddClicked = dropUnlessResumed {
             backStack.pushActionTypeSelection(
+                context = context,
                 isCopyAvailable = uiState?.isCopyAvailable == true,
                 createAction = { type -> viewModel.createNewAction(context, type) },
                 startActionEdition = viewModel::startActionEdition,
@@ -124,7 +126,7 @@ internal fun SmartActionsBriefScreen(
                 item = state.actions[index],
                 onClick = dropUnlessResumed {
                     viewModel.getAction(index)?.let { action ->
-                        backStack.pushActionConfig(action, viewModel::startActionEdition)
+                        backStack.pushActionConfig(context, action, viewModel::startActionEdition)
                     }
                 },
                 modifier =
@@ -145,13 +147,14 @@ internal fun SmartActionsBriefScreen(
 }
 
 private fun OverlayBackStack.pushActionTypeSelection(
+    context: Context,
     isCopyAvailable: Boolean,
     createAction: (ActionType) -> Action,
     startActionEdition: (Action) -> Unit,
 ) {
     push(
         ActionTypeSelectionDestination(
-            onTypeSelected = { type -> pushActionConfig(createAction(type), startActionEdition) },
+            onTypeSelected = { type -> pushActionConfig(context, createAction(type), startActionEdition) },
             onCopySelected = if (isCopyAvailable) ::onCopyActionClicked else null,
         )
     )

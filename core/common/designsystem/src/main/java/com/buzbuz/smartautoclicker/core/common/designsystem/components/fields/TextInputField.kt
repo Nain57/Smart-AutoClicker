@@ -125,9 +125,12 @@ fun TextInputField(
     )
 }
 
-/** Keeps a [TextFieldState] in sync with a value owned by the caller. */
+/**
+ * Keeps a [TextFieldState] in sync with a value owned by the caller, see the value based [TextInputField].
+ * Use it with the state based fields when the text selection is required, giving them the same [interactionSource].
+ */
 @Composable
-internal fun rememberSyncedTextFieldState(
+fun rememberSyncedTextFieldState(
     value: String,
     onValueChange: (String) -> Unit,
     interactionSource: InteractionSource,

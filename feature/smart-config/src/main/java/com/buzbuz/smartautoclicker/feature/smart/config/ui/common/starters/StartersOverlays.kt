@@ -41,11 +41,14 @@ internal fun OverlayBackStack.pushRestartMediaProjection(context: Context) = pus
     ActivityStarterDestination(intent = RestartMediaProjectionActivity.getStartIntent(context))
 )
 
-internal fun newNotificationPermissionStarterOverlay(context: Context) = ActivityStarterOverlayMenu(
-    intent = RequestNotificationPermissionActivity.getStartIntent(context)
+/** The [RequestNotificationPermissionActivity] pops it once done. */
+@MainThread
+internal fun OverlayBackStack.pushNotificationPermissionRequest(context: Context) = push(
+    ActivityStarterDestination(intent = RequestNotificationPermissionActivity.getStartIntent(context))
 )
 
+@MainThread
 @RequiresApi(Build.VERSION_CODES.O)
-internal fun newNotificationSettingsStarterOverlay() = ActivityStarterOverlayMenu(
-    intent = getNotificationSettingsIntent(),
+internal fun OverlayBackStack.pushNotificationSettings() = push(
+    ActivityStarterDestination(intent = getNotificationSettingsIntent())
 )

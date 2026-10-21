@@ -16,83 +16,95 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification
 
-import android.os.Build
-import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.actions.text.appendCounterReference
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
 
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-@OptIn(FlowPreview::class)
+/** ViewModel for the [NotificationScreen]. The action edition must be started before creating it. */
+@OverlayViewModel
 class NotificationViewModel @Inject constructor(
-    private val editionRepository: EditionRepository,
+    private val editAction: EditActionUseCase,
 ) : ViewModel() {
 
-    private val configuredNotification = editionRepository.editionState.editedActionState
-        .mapNotNull { action -> action.value }
-        .filterIsInstance<Notification>()
+    private val editedActionHasChanged: StateFlow<Boolean> = editAction.editedActionState
+        .map { it.hasChanged }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    private val editedActionHasChanged: StateFlow<Boolean> =
-        editionRepository.editionState.editedActionState
-            .map { it.hasChanged }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    /** Tells if the user is currently editing an action. If that's not the case, dialog should be closed. */
+    val isEditingAction: Flow<Boolean> = editAction.isEditingAction
 
-    val isEditingAction: Flow<Boolean> = editionRepository.isEditingAction
-        .distinctUntilChanged()
-        .debounce(1000)
-
-    val uiState: StateFlow<NotificationDialogUiState?> =
-        combine(configuredNotification, editedActionHasChanged) { notification, hasChanged ->
-            notification.toUiState(hasChanged)
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
+    /** Null while loading. */
+    val uiState: StateFlow<NotificationUiState?> = editAction.editedActionState
+        .map { state -> state.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
-        uiState.value?.hasUnsavedModifications == true
-
-    @ChecksSdkIntAtLeast(Build.VERSION_CODES.O)
-    fun shouldShowSettingsButton(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        editedActionHasChanged.value
 
     fun setName(name: String) {
-        updateEditedNotification { old -> old.copy(name = "" + name) }
+        editAction.setName(name)
     }
 
-    fun setNotificationMessage(message: String) {
-        updateEditedNotification { old -> old.copy(messageText = "" + message) }
+    fun setMessage(message: String) {
+        editAction.updateEditedAction<Notification> { oldValue -> oldValue.copy(messageText = message) }
     }
 
-    fun setNotificationImportance(channelItem: NotificationImportanceItem) {
-        updateEditedNotification { old -> old.copy(channelImportance = channelItem.toNotificationImportance()) }
-    }
-
-    private fun updateEditedNotification(updater: (old: Notification) -> Notification) {
-        editionRepository.editionState.getEditedAction<Notification>()?.let { oldNotification ->
-            editionRepository.updateEditedAction(updater(oldNotification))
+    /**
+     * Insert a reference to a counter in the message, replaced by the counter value when the notification is shown.
+     * @param atIndex the position of the reference in the message. Appended at the end if out of the message.
+     */
+    fun insertCounterReference(counterName: String, atIndex: Int) {
+        editAction.updateEditedAction<Notification> { oldValue ->
+            oldValue.copy(messageText = oldValue.messageText.appendCounterReference(counterName, atIndex))
         }
     }
 
-    private fun Notification.toUiState(hasUnsavedModifications: Boolean): NotificationDialogUiState =
-        NotificationDialogUiState(
-            canBeSaved = isComplete(),
-            hasUnsavedModifications = hasUnsavedModifications,
-            name = name ?: "",
-            nameError = name.isNullOrEmpty(),
-            message = messageText,
-            importance = channelImportance.toImportanceItem(),
+    fun setImportance(importance: NotificationImportanceItem) {
+        editAction.updateEditedAction<Notification> { oldValue ->
+            oldValue.copy(channelImportance = importance.toNotificationImportance())
+        }
+    }
+
+    /** Add the edited action to the event, or update it if it is already in it. Ends the action edition. */
+    fun saveAction() {
+        editAction.saveEditedAction()
+    }
+
+    /** Remove the edited action from the event. Ends the action edition. */
+    fun deleteAction() {
+        editAction.deleteEditedAction()
+    }
+
+    /** Drop all changes made to the edited action. Ends the action edition. */
+    fun discardAction() {
+        editAction.discardEditedAction()
+    }
+
+    private fun EditedElementState<Action>.toUiState(): NotificationUiState? {
+        val notification = value as? Notification ?: return null
+
+        return NotificationUiState(
+            canBeSaved = canBeSaved,
+            name = notification.name ?: "",
+            nameError = notification.name.isNullOrEmpty(),
+            message = notification.messageText,
+            messageError = notification.messageText.isEmpty(),
+            importance = notification.channelImportance.toImportanceItem(),
         )
+    }
 }

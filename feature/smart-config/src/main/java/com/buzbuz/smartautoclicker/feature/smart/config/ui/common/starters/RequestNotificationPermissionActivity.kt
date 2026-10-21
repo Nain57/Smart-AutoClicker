@@ -22,7 +22,8 @@ import android.os.Bundle
 
 import androidx.appcompat.app.AppCompatActivity
 
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.permissions.PermissionsController
 import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -40,14 +41,13 @@ class RequestNotificationPermissionActivity : AppCompatActivity() {
     }
 
     @Inject lateinit var permissionController: PermissionsController
-    @Inject lateinit var overlayManager: OverlayManager
+    @Inject lateinit var overlayBackStack: OverlayBackStack
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_transparent)
 
-        overlayManager.hideAll()
         permissionController.startPermissionsUiFlow(
             this,
             listOf(PermissionPostNotification()),
@@ -57,8 +57,8 @@ class RequestNotificationPermissionActivity : AppCompatActivity() {
     }
 
     private fun finishActivity() {
-        overlayManager.restoreVisibility()
-        overlayManager.navigateUp(this)
+        // Nothing is popped if the user already went back with the menu
+        overlayBackStack.popUpTo(inclusive = true) { it is ActivityStarterDestination }
         finish()
     }
 }

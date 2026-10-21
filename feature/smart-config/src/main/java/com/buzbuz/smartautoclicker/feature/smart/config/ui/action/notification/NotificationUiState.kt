@@ -16,11 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification
 
-data class NotificationDialogUiState(
+/** State of the [NotificationDialog]. */
+data class NotificationUiState(
     val canBeSaved: Boolean,
-    val hasUnsavedModifications: Boolean,
     val name: String,
     val nameError: Boolean,
     val message: String,
+    val messageError: Boolean,
     val importance: NotificationImportanceItem,
 )

@@ -16,23 +16,45 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action
 
+import android.content.Context
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushNotificationPermissionRequest
 
 /**
  * Start the edition of [action] and push its configuration dialog. The dialog upserts, deletes or dismisses the
  * edited action.
  *
+ * A notification requires the notification permission: if not granted, it is requested instead and the action isn't
+ * edited, the user has to open it again once granted.
+ *
  * @param startActionEdition starts the edition of the action, before its configuration.
  */
-internal fun OverlayBackStack.pushActionConfig(action: Action, startActionEdition: (Action) -> Unit) {
+internal fun OverlayBackStack.pushActionConfig(
+    context: Context,
+    action: Action,
+    startActionEdition: (Action) -> Unit,
+) {
     when (action) {
+        is Notification -> {
+            if (!PermissionPostNotification().checkIfGranted(context)) {
+                pushNotificationPermissionRequest(context)
+                return
+            }
+
+            startActionEdition(action)
+            push(NotificationDestination)
+        }
+
         is Pause -> {
             startActionEdition(action)
             push(PauseDestination)
@@ -45,7 +67,6 @@ internal fun OverlayBackStack.pushActionConfig(action: Action, startActionEditio
 
         // TODO: The other action config dialogs (ClickDialog, GestureDialog, IntentDialog...) are not migrated to the
         //  Compose overlays yet. Start the edition of the action and push its config dialog, as for the system action.
-        //  The notification action requires the notification permission first.
         else -> Log.w(TAG, "Action configuration is not available yet for ${action.id}")
     }
 }

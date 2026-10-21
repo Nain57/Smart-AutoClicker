@@ -19,12 +19,9 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.actions.text.appendCounterReference
-import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDialogUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.toImportanceItem
 
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow

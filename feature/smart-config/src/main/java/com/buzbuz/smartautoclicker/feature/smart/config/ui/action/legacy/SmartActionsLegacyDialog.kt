@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
+import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -85,13 +86,16 @@ internal fun SmartActionsLegacyScreen(
         onDismissClicked = dropUnlessResumed(block = close),
         onCreateClicked = dropUnlessResumed {
             backStack.pushActionTypeSelection(
+                context = context,
                 createAction = { type -> viewModel.createNewAction(context, type) },
                 startActionEdition = viewModel::startActionEdition,
             )
         },
         onCopyClicked = dropUnlessResumed(block = ::onCopyActionClicked),
         onActionClicked = { id ->
-            viewModel.getAction(id)?.let { action -> backStack.pushActionConfig(action, viewModel::startActionEdition) }
+            viewModel.getAction(id)?.let { action ->
+                backStack.pushActionConfig(context, action, viewModel::startActionEdition)
+            }
         },
         onActionsReordered = viewModel::updateActionsOrder,
     )
@@ -99,12 +103,13 @@ internal fun SmartActionsLegacyScreen(
 
 /** Copy is not proposed, this dialog having its own copy button. */
 private fun OverlayBackStack.pushActionTypeSelection(
+    context: Context,
     createAction: (ActionType) -> Action,
     startActionEdition: (Action) -> Unit,
 ) {
     push(
         ActionTypeSelectionDestination(
-            onTypeSelected = { type -> pushActionConfig(createAction(type), startActionEdition) },
+            onTypeSelected = { type -> pushActionConfig(context, createAction(type), startActionEdition) },
         )
     )
 }

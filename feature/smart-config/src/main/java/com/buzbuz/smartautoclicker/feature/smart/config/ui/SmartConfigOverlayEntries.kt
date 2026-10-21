@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartAct
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
@@ -164,6 +166,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ActionTypeSelectionDestination> { destination ->
             SmartConfigEntry {
                 ActionTypeSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<NotificationDestination> {
+            SmartConfigEntry {
+                NotificationScreen(backStack = backStack)
             }
         }
         entry<PauseDestination> {
