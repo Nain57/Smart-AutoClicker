@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartAct
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
@@ -153,6 +155,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<SmartActionsLegacyDestination> {
             SmartConfigEntry {
                 SmartActionsLegacyScreen(backStack = backStack)
+            }
+        }
+        entry<ActionTypeSelectionDestination> { destination ->
+            SmartConfigEntry {
+                ActionTypeSelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ScreenConditionSelectionDestination> { destination ->

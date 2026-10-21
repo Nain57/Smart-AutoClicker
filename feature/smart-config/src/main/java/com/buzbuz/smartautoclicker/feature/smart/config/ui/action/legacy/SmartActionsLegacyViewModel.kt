@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
+import android.content.Context
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -24,6 +26,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewMo
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
@@ -40,6 +44,7 @@ class SmartActionsLegacyViewModel @Inject constructor(
     isActionCopyAvailableUseCase: IsActionCopyAvailableUseCase,
     getEditedEventActions: GetEditedEventActionsUseCase,
     private val editionRepository: EditionRepository,
+    private val createNewActionUseCase: CreateNewActionUseCase,
 ) : ViewModel() {
 
     /** Null while loading. */
@@ -52,6 +57,15 @@ class SmartActionsLegacyViewModel @Inject constructor(
             isCopyVisible = isCopyAvailable,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * Create a new action with the default values from configuration.
+     *
+     * @param context the Android Context, for the default action name.
+     * @param type the type of action to create.
+     */
+    fun createNewAction(context: Context, type: ActionType): Action =
+        createNewActionUseCase(context, type)
 
     /** @return the action of the edited event with this [id], null if it doesn't exist. */
     fun getAction(id: Identifier): Action? =

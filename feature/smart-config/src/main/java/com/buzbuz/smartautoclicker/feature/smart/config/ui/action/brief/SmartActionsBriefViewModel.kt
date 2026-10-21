@@ -39,6 +39,9 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
 import kotlinx.coroutines.delay
@@ -64,6 +67,8 @@ class SmartActionsBriefViewModel @Inject constructor(
     private val getActionBriefVisualization: GetActionBriefVisualizationUseCase,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     tutorialRepository: TutorialRepository,
+    isActionCopyAvailable: IsActionCopyAvailableUseCase,
+    private val createNewActionUseCase: CreateNewActionUseCase,
 ) : ViewModel() {
 
     private val briefState: MutableStateFlow<BriefState> = MutableStateFlow(
@@ -76,7 +81,8 @@ class SmartActionsBriefViewModel @Inject constructor(
         briefState,
         smartProcessingRepository.detectionState,
         tutorialRepository.tutorialState.map { it is TutorialState.Started },
-    ) { editedActions, state, detectionState, isTutorialStarted ->
+        isActionCopyAvailable(),
+    ) { editedActions, state, detectionState, isTutorialStarted, isCopyAvailable ->
         val actions = editedActions.actions
         val recordedActionIndex = actions.indexOfFirst { it.id == state.recordedActionId }
         val focusedIndex = when {
@@ -101,6 +107,7 @@ class SmartActionsBriefViewModel @Inject constructor(
                 else -> SmartActionsBriefMode.IDLE
             },
             isAutoHideEnabled = !isTutorialStarted,
+            isCopyAvailable = isCopyAvailable,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -114,6 +121,15 @@ class SmartActionsBriefViewModel @Inject constructor(
             )
         }
     }
+
+    /**
+     * Create a new action with the default values from configuration.
+     *
+     * @param context the Android Context, for the default action name.
+     * @param type the type of action to create.
+     */
+    fun createNewAction(context: Context, type: ActionType): Action =
+        createNewActionUseCase(context, type)
 
     /** @return the action at [index], null if it doesn't exist. */
     fun getAction(index: Int): Action? =

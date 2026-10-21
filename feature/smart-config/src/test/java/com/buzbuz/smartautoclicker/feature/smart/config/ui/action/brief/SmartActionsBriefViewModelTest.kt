@@ -45,6 +45,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedEleme
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
 
@@ -89,6 +92,7 @@ class SmartActionsBriefViewModelTest {
     private val actionsStateFlow = MutableStateFlow(actionsState(emptyList()))
     private val detectionStateFlow = MutableStateFlow(DetectionState.INACTIVE)
     private val tutorialStateFlow = MutableStateFlow<TutorialState>(TutorialState.Stopped)
+    private val isCopyAvailableFlow = MutableStateFlow(false)
 
     private val mockEditionState: IEditionState = mockk(relaxed = true)
     private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
@@ -96,6 +100,8 @@ class SmartActionsBriefViewModelTest {
     private val mockGetActionBriefVisualization: GetActionBriefVisualizationUseCase = mockk()
     private val mockGetImageConditionBitmap: GetImageConditionBitmapUseCase = mockk()
     private val mockTutorialRepository: TutorialRepository = mockk()
+    private val mockIsActionCopyAvailable: IsActionCopyAvailableUseCase = mockk()
+    private val mockCreateNewAction: CreateNewActionUseCase = mockk()
 
     private lateinit var context: Context
     private lateinit var viewModel: SmartActionsBriefViewModel
@@ -114,6 +120,7 @@ class SmartActionsBriefViewModelTest {
         }
         every { mockSmartProcessingRepository.detectionState } returns detectionStateFlow
         every { mockTutorialRepository.tutorialState } returns tutorialStateFlow
+        every { mockIsActionCopyAvailable() } returns isCopyAvailableFlow
         coEvery { mockGetActionBriefVisualization(any()) } answers { visualizationOf(firstArg()) }
     }
 
@@ -179,6 +186,25 @@ class SmartActionsBriefViewModelTest {
         )
 
         assertFalse(uiState().isAutoHideEnabled)
+    }
+
+    @Test
+    fun `copy is available when there are actions to copy`() = runTest {
+        createViewModel(listOf(pause(id = 1)))
+        collectUiState()
+        assertFalse(uiState().isCopyAvailable)
+
+        isCopyAvailableFlow.value = true
+        assertTrue(uiState().isCopyAvailable)
+    }
+
+    @Test
+    fun `new action is created with the selected type`() {
+        val newAction = click(id = 1)
+        every { mockCreateNewAction(context, ActionType.CLICK) } returns newAction
+        createViewModel(emptyList())
+
+        assertSame(newAction, viewModel.createNewAction(context, ActionType.CLICK))
     }
 
     @Test
@@ -483,6 +509,8 @@ class SmartActionsBriefViewModelTest {
             getActionBriefVisualization = mockGetActionBriefVisualization,
             getImageConditionBitmap = mockGetImageConditionBitmap,
             tutorialRepository = mockTutorialRepository,
+            isActionCopyAvailable = mockIsActionCopyAvailable,
+            createNewActionUseCase = mockCreateNewAction,
         )
     }
 

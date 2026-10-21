@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.di
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureDialogViewModel
@@ -57,7 +56,6 @@ import dagger.multibindings.IntoSet
 interface ScenarioConfigViewModelsEntryPoint {
 
     fun actionCopyViewModel(): ActionCopyViewModel
-    fun actionTypeSelectionViewModel(): ActionTypeSelectionViewModel
     fun activitySelectionViewModel(): ActivitySelectionModel
     fun changeCounterViewModel(): ChangeCounterViewModel
     fun clickViewModel(): ClickViewModel

@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
+import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
@@ -24,6 +25,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.EditedEventActions
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
@@ -68,6 +71,7 @@ class SmartActionsLegacyViewModelTest {
     private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
     private val mockIsCopyAvailable: IsActionCopyAvailableUseCase = mockk()
     private val mockGetEditedEventActions: GetEditedEventActionsUseCase = mockk()
+    private val mockCreateNewAction: CreateNewActionUseCase = mockk()
 
     private lateinit var viewModel: SmartActionsLegacyViewModel
 
@@ -84,6 +88,7 @@ class SmartActionsLegacyViewModelTest {
             isActionCopyAvailableUseCase = mockIsCopyAvailable,
             getEditedEventActions = mockGetEditedEventActions,
             editionRepository = mockEditionRepository,
+            createNewActionUseCase = mockCreateNewAction,
         )
     }
 
@@ -138,6 +143,15 @@ class SmartActionsLegacyViewModelTest {
     @Test
     fun `no action is found when no event is edited`() {
         assertNull(viewModel.getAction(Identifier(id = 1L)))
+    }
+
+    @Test
+    fun `new action is created with the selected type`() {
+        val context: Context = mockk()
+        val newAction = pause(id = 1)
+        every { mockCreateNewAction(context, ActionType.PAUSE) } returns newAction
+
+        assertSame(newAction, viewModel.createNewAction(context, ActionType.PAUSE))
     }
 
     @Test

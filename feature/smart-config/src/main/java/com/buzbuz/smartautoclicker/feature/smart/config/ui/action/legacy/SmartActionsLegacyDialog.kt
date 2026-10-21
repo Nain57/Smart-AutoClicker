@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +55,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -70,6 +73,7 @@ internal fun SmartActionsLegacyScreen(
     viewModel: SmartActionsLegacyViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === SmartActionsLegacyDestination } }
 
@@ -78,18 +82,18 @@ internal fun SmartActionsLegacyScreen(
     SmartActionsLegacyDialog(
         uiState = uiState,
         onDismissClicked = dropUnlessResumed(block = close),
-        onCreateClicked = dropUnlessResumed(block = ::onCreateActionClicked),
+        onCreateClicked = dropUnlessResumed {
+            backStack.pushActionTypeSelection { type -> viewModel.createNewAction(context, type) }
+        },
         onCopyClicked = dropUnlessResumed(block = ::onCopyActionClicked),
         onActionClicked = { id -> viewModel.getAction(id)?.let(::onActionClicked) },
         onActionsReordered = viewModel::updateActionsOrder,
     )
 }
 
-// TODO: ActionTypeSelectionDialog not migrated to the Compose overlays yet. Push it with all the action types but
-//  ActionTypeChoice.Copy, this dialog having its own copy button. The selected type opens a new action created with
-//  the default values of the EditedItemsBuilder, as onActionClicked.
-private fun onCreateActionClicked() {
-    Log.w(TAG, "Action creation is not available yet")
+/** Copy is not proposed, this dialog having its own copy button. */
+private fun OverlayBackStack.pushActionTypeSelection(createAction: (ActionType) -> Action) {
+    push(ActionTypeSelectionDestination(onTypeSelected = { type -> onActionClicked(createAction(type)) }))
 }
 
 // TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a

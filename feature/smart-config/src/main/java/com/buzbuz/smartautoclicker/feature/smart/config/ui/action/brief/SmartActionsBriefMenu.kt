@@ -50,6 +50,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -82,7 +84,12 @@ internal fun SmartActionsBriefScreen(
             else backStack.popUpTo(inclusive = true) { it is SmartActionsBriefDestination }
         },
         onRecordClicked = dropUnlessResumed(block = viewModel::startGestureCapture),
-        onAddClicked = dropUnlessResumed(block = ::onAddActionClicked),
+        onAddClicked = dropUnlessResumed {
+            backStack.pushActionTypeSelection(
+                isCopyAvailable = uiState?.isCopyAvailable == true,
+                createAction = { type -> viewModel.createNewAction(context, type) },
+            )
+        },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
     )
@@ -131,12 +138,22 @@ internal fun SmartActionsBriefScreen(
     }
 }
 
-// TODO: ActionTypeSelectionDialog not migrated to the Compose overlays yet. Push it with ActionTypeChoice.Copy first
-//  if IsActionCopyAvailableUseCase allows it, followed by all the other choices. Copy pushes the ActionCopyDialog,
-//  opening the copied action if there is a single one; the others open a new action created with the default values
-//  of the EditedItemsBuilder, as onActionClicked.
-private fun onAddActionClicked() {
-    Log.w(TAG, "Action creation is not available yet")
+private fun OverlayBackStack.pushActionTypeSelection(
+    isCopyAvailable: Boolean,
+    createAction: (ActionType) -> Action,
+) {
+    push(
+        ActionTypeSelectionDestination(
+            onTypeSelected = { type -> onActionClicked(createAction(type)) },
+            onCopySelected = if (isCopyAvailable) ::onCopyActionClicked else null,
+        )
+    )
+}
+
+// TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a
+//  single one, as onActionClicked.
+private fun onCopyActionClicked() {
+    Log.w(TAG, "Action copy is not available yet")
 }
 
 // TODO: The action config dialogs (ClickDialog, GestureDialog, PauseDialog...) are not migrated to the Compose
