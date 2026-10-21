@@ -16,192 +16,224 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext
 
+import android.content.res.Configuration
 import android.os.Build
-import android.text.InputFilter
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.buzbuz.smartautoclicker.core.common.actions.text.appendCounterReference
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTextValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionSetTextBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterReferenceTextField
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * The configuration of the edited set text action. The action edition must be started before pushing it, and this
+ * dialog ends it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object SetTextDestination : DialogDestination
 
+@Composable
+internal fun SetTextScreen(
+    backStack: OverlayBackStack,
+    viewModel: SetTextViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class SetTextDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === SetTextDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
+        }
+        else close(viewModel::discardAction)
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.SET_TEXT.name
+    BackHandler(onBack = onDismiss)
 
-    /** The view model for this dialog. */
-    private val viewModel: SetTextViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { setTextViewModel() },
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
+
+            Log.e(TAG, "Closing SetTextDialog because there is no action edited")
+            backStack.popUpTo(inclusive = true) { it === SetTextDestination }
+        }
+    }
+
+    SetTextDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onTextToWriteChanged = viewModel::setTextToWrite,
+        onAddCounterClicked = { cursorIndex ->
+            backStack.push(
+                CounterSelectionDestination(
+                    onCounterSelected = { counterName -> viewModel.insertCounterReference(counterName, cursorIndex) },
+                ),
+                displayOverCurrent = true,
+            )
+        },
+        onValidateInputChanged =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) viewModel::setValidateInput
+            else null,
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionSetTextBinding
-
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionSetTextBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_set_text_action)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
+/**
+ * @param uiState the state of the dialog, null while it is loading.
+ * @param onAddCounterClicked called with the cursor position in the text, where the counter should be inserted.
+ * @param onValidateInputChanged null if the input validation isn't supported on this device.
+ */
+@Composable
+internal fun SetTextDialog(
+    uiState: SetTextUiState?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onTextToWriteChanged: (String) -> Unit,
+    onAddCounterClicked: (cursorIndex: Int) -> Unit,
+    onValidateInputChanged: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_set_text_action),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+            return@DialogScaffold
+        }
 
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                textField.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(
-                    context.resources.getInteger(R.integer.name_max_length)
-                ))
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-            }
-            hideSoftInputOnFocusLoss(fieldName.textField)
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
 
-            fieldTextToWrite.apply {
-                setup(
-                    label = R.string.field_input_set_text_text_to_write_title,
-                    icon = R.drawable.ic_append_counter,
-                    disableInputWithCheckbox = false,
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                CounterReferenceTextField(
+                    text = uiState.textToWrite,
+                    label = stringResource(R.string.field_input_set_text_text_to_write_title),
+                    maxLength = integerResource(R.integer.set_text_action_max_length),
+                    onTextChanged = onTextToWriteChanged,
+                    onAddCounterClicked = onAddCounterClicked,
                 )
-                textField.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(
-                    context.resources.getInteger(R.integer.set_text_action_max_length)
-                ))
-                setOnTextChangedListener { viewModel.setTextToWrite(it.toString()) }
-                setOnCheckboxClickedListener {
-                    showCounterSelectionDialog { selectedCounter ->
-                        val textToWrite = textField.text.toString().appendCounterReference(
-                            counterName = selectedCounter,
-                            atIndex = textField.selectionEnd,
-                        )
-
-                        viewModel.setTextToWrite(textToWrite)
-                        setTextValue(value = textToWrite, force = true)
-                    }
-                }
             }
-            hideSoftInputOnFocusLoss(fieldTextToWrite.textField)
 
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                toggleValidateTextCard.visibility = View.GONE
-            } else {
-                fieldValidateText.apply {
-                    setTitle(context.resources.getString(R.string.field_set_text_validate_title))
-                    setupDescriptions(
-                        listOf(
-                            context.getString(R.string.field_set_text_validate_desc_disabled),
-                            context.getString(R.string.field_set_text_validate_desc_enabled),
-                        )
+            if (onValidateInputChanged != null) {
+                ContentCard(modifier = Modifier.fillMaxWidth()) {
+                    SwitchField(
+                        title = stringResource(R.string.field_set_text_validate_title),
+                        checked = uiState.validateInput,
+                        onCheckedChange = onValidateInputChanged,
+                        description = FieldDescription.Stable(
+                            texts = listOf(
+                                stringResource(R.string.field_set_text_validate_desc_disabled),
+                                stringResource(R.string.field_set_text_validate_desc_enabled),
+                            ),
+                            selectedIndex = if (uiState.validateInput) 1 else 0,
+                        ),
                     )
-                    setOnClickListener(viewModel::toggleValidateInput)
                 }
             }
-        }
 
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingAction.collect(::onActionEditingStateChanged) }
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.message_set_text_focus),
+                    modifier = Modifier.padding(vertical = KlickrTheme.spacing.s),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::onUiStateUpdated) }
-            }
-        }
-    }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun onSaveButtonClicked() {
-        listener.onConfirmClicked()
-        super.back()
-    }
-
-    private fun onDeleteButtonClicked() {
-        listener.onDeleteClicked()
-        super.back()
-    }
-
-    private fun onUiStateUpdated(uiState: SetTextUiState?) {
-        uiState ?: return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, uiState.canBeSaved)
-
-            fieldName.setText(uiState.name)
-            fieldTextToWrite.setTextValue(uiState.textToWrite)
-            viewBinding.fieldValidateText.apply {
-                setChecked(uiState.validateInput)
-                setDescription(if (uiState.validateInput) 1 else 0)
-            }
-        }
-    }
-
-    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
-    //  this one is migrated too.
-    @Suppress("UNUSED_PARAMETER")
-    private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) {
-        Log.w(TAG, "Counter selection is not available yet")
-    }
-
-    private fun onActionEditingStateChanged(isEditingAction: Boolean) {
-        if (!isEditingAction) {
-            Log.e(TAG, "Closing SystemAction Dialog because there is no action edited")
-            finish()
         }
     }
 }
 
-private const val TAG = "SystemActionDialog"
+private const val TAG = "SetTextDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SetTextDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        SetTextDialog(
+            uiState = SetTextUiState(
+                canBeSaved = true,
+                name = "Write score",
+                nameError = false,
+                textToWrite = "Score: {score}",
+                validateInput = true,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onTextToWriteChanged = {},
+            onAddCounterClicked = {},
+            onValidateInputChanged = {},
+        )
+    }
+}

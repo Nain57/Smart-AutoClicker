@@ -24,9 +24,11 @@ import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostN
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushNotificationPermissionRequest
 
@@ -58,6 +60,11 @@ internal fun OverlayBackStack.pushActionConfig(
         is Pause -> {
             startActionEdition(action)
             push(PauseDestination)
+        }
+
+        is SetText -> {
+            startActionEdition(action)
+            push(SetTextDestination)
         }
 
         is SystemAction -> {

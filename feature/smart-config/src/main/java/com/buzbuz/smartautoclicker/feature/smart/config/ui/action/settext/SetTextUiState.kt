@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2026 Kevin Buzeau
  *
@@ -17,9 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext
 
+/** State of the [SetTextDialog]. */
 data class SetTextUiState(
     val canBeSaved: Boolean,
-    val hasUnsavedModifications: Boolean,
     val name: String,
     val nameError: Boolean,
     val textToWrite: String,

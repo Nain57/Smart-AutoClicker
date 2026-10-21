@@ -29,7 +29,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activit
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
@@ -71,7 +70,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun gestureOffsetViewModel(): GestureOffsetViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
     fun intentViewModel(): IntentViewModel
-    fun setTextViewModel(): SetTextViewModel
     fun toggleEventViewModel(): ToggleEventViewModel
 }
 @Module

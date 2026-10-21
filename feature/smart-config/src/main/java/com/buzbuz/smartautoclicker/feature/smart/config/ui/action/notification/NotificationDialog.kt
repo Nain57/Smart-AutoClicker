@@ -21,7 +21,6 @@ import android.os.Build
 import android.util.Log
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,10 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,12 +53,11 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.rememberSyncedTextFieldState
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterReferenceTextField
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushNotificationSettings
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
@@ -184,11 +180,13 @@ internal fun NotificationDialog(
             )
 
             ContentCard(modifier = Modifier.fillMaxWidth()) {
-                MessageField(
-                    message = uiState.message,
-                    isError = uiState.messageError,
-                    onMessageChanged = onMessageChanged,
+                CounterReferenceTextField(
+                    text = uiState.message,
+                    label = stringResource(R.string.field_notification_message_text_label),
+                    maxLength = MESSAGE_MAX_LENGTH,
+                    onTextChanged = onMessageChanged,
                     onAddCounterClicked = onAddCounterClicked,
+                    isError = uiState.messageError,
                 )
             }
 
@@ -220,36 +218,6 @@ internal fun NotificationDialog(
             }
         }
     }
-}
-
-/**
- * The message of the notification, with a button inserting a counter reference at the cursor position.
- * The field loses the focus when the button is clicked, as a focused field doesn't display the updates of [message].
- */
-@Composable
-private fun MessageField(
-    message: String,
-    isError: Boolean,
-    onMessageChanged: (String) -> Unit,
-    onAddCounterClicked: (cursorIndex: Int) -> Unit,
-) {
-    val focusManager = LocalFocusManager.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val state = rememberSyncedTextFieldState(message, onMessageChanged, interactionSource)
-
-    TextInputWithButtonField(
-        state = state,
-        label = stringResource(R.string.field_notification_message_text_label),
-        buttonIcon = R.drawable.ic_append_counter,
-        onButtonClick = {
-            val cursorIndex = state.selection.end
-            focusManager.clearFocus()
-            onAddCounterClicked(cursorIndex)
-        },
-        isError = isError,
-        inputTransformation = InputTransformation.maxLength(MESSAGE_MAX_LENGTH),
-        interactionSource = interactionSource,
-    )
 }
 
 private const val MESSAGE_MAX_LENGTH = 300

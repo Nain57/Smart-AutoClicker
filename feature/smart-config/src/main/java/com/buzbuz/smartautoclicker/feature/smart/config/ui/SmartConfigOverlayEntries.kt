@@ -35,6 +35,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.settext.SetTextScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.system.SystemActionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
@@ -176,6 +178,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<PauseDestination> {
             SmartConfigEntry {
                 PauseScreen(backStack = backStack)
+            }
+        }
+        entry<SetTextDestination> {
+            SmartConfigEntry {
+                SetTextScreen(backStack = backStack)
             }
         }
         entry<SystemActionDestination> {
