@@ -16,119 +16,189 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.newDividerWithoutHeader
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
+import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixEventsCopyUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import kotlin.getValue
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+/**
+ * Fixes the events being copied into the edited scenario, until they are all complete and only reference reachable
+ * items. Push it over the copy dialog, as the user goes back to it if the fix is dismissed.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param eventsToCopy the copied events.
+ * @param onFixConfirmed called with the fixed copies once they are all valid, after closing the dialog.
+ */
+internal class FixEventsCopyDestination(
+    val eventsToCopy: List<Event>,
+    val onFixConfirmed: (List<Event>) -> Unit,
+) : DialogDestination
 
+@Composable
+internal fun FixEventsCopyScreen(
+    backStack: OverlayBackStack,
+    destination: FixEventsCopyDestination,
+    viewModel: FixEventsCopyViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class FixEventsCopyDialog(
-    private val eventsToCopy: List<Event>,
-    private val onFixConfirmed: (List<Event>) -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.FIX_EVENTS_COPY.name
+    BackHandler(onBack = close)
 
-    /** View model for this content. */
-    private val viewModel: FixEventsCopyViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { fixEventsCopyViewModel() },
+    FixEventsCopyDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onSaveClicked = dropUnlessResumed {
+            if (uiState?.canBeCopied != true) return@dropUnlessResumed
+
+            close()
+            destination.onFixConfirmed(viewModel.getFixedEventsToCopy())
+        },
+        onEventClicked = { item ->
+            if (!item.isValidForCopy) onEventChildrenFixRequired()
+        },
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
-    /** Adapter displaying the list of events. */
-    private val itemAdapter: FixEventsCopyAdapter = FixEventsCopyAdapter(::onItemClicked)
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun FixEventsCopyDialog(
+    uiState: FixEventsCopyUiState?,
+    onDismissClicked: () -> Unit,
+    onSaveClicked: () -> Unit,
+    onEventClicked: (FixEventCopyItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FixCopyDialog(
+        items = uiState?.items,
+        canBeCopied = uiState?.canBeCopied == true,
+        itemKey = { item -> item.uiEvent.event.id.listKey },
+        onDismissClicked = onDismissClicked,
+        onSaveClicked = onSaveClicked,
+        modifier = modifier,
+    ) { item ->
+        FixEventCopyCard(
+            item = item,
+            onClick = { onEventClicked(item) },
+            modifier = Modifier.animateItem(),
+        )
+    }
+}
 
+@Composable
+private fun FixEventCopyCard(
+    item: FixEventCopyItem,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val validityIcon: @Composable () -> Unit = {
+        Icon(
+            painter = painterResource(if (item.isValidForCopy) R.drawable.ic_confirm else R.drawable.ic_warning),
+            contentDescription = null,
+            tint = if (item.isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
+    }
 
-    override fun onCreateView(): ViewGroup {
-        viewModel.setEventsToCopy(eventsToCopy)
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        when (item) {
+            is FixEventCopyItem.Image -> EventListItem(
+                name = item.uiEvent.name,
+                enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+                enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+                actionsCount = item.uiEvent.actionsCountText,
+                conditionsCount = item.uiEvent.conditionsCountText,
+                conditionIcon = R.drawable.ic_condition,
+                haveError = item.uiEvent.haveError,
+                onClick = onClick,
+                trailingContent = { validityIcon() },
+            )
 
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-
-                setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-                buttonSave.setDebouncedOnClickListener { onSaveClicked() }
-
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setDebouncedOnClickListener { back() }
-
-                dialogTitle.setText(R.string.dialog_title_copy_fix)
-            }
-
-            layoutLoadableList.list.apply {
-                addItemDecoration(newDividerWithoutHeader(context))
-                adapter = itemAdapter
-            }
+            is FixEventCopyItem.Trigger -> EventListItem(
+                name = item.uiEvent.name,
+                enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+                enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+                actionsCount = item.uiEvent.actionsCountText,
+                conditionsCount = item.uiEvent.conditionsCountText,
+                conditionIcon = R.drawable.ic_trigger_condition,
+                haveError = item.uiEvent.haveError,
+                onClick = onClick,
+                trailingContent = { validityIcon() },
+            )
         }
-
-        return viewBinding.root
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState)}
-            }
-        }
-    }
+// TODO: FixEventChildrenCopyDialog not migrated to the Compose overlays yet. Push it with
+//  FixEventsCopyViewModel.getResultingEventList and the clicked event, and once the fix is confirmed with the fixed
+//  event, update it with FixEventsCopyViewModel.updateEvent.
+private fun onEventChildrenFixRequired() {
+    Log.w(TAG, "Event children copy fix is not available yet")
+}
 
-    private fun onItemClicked(item: FixCopyUiItem.Item.EventItem) {
-        if (item.isValidForCopy) return
-        showFixChildrenDialog(item.uiEvent.event)
-    }
+private const val TAG = "FixEventsCopyDialog"
 
-    private fun onSaveClicked() {
-        if (viewModel.uiState.value?.canBeCopied != true) return
-
-        back()
-        onFixConfirmed(viewModel.getFixedEventsToCopy())
-    }
-
-    private fun updateUiState(uiState: FixEventsCopyUiState?) {
-        uiState ?: return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, uiState.canBeCopied)
-            layoutLoadableList.updateState(uiState.items)
-            itemAdapter.submitList(uiState.items)
-        }
-    }
-
-    private fun showFixChildrenDialog(event: Event) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = FixEventChildrenCopyDialog(
-                dialogArguments = FixEventChildrenCopyDialog.Arguments(
-                    resultingEventList = viewModel.getResultingEventList(),
-                    parent = event,
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FixEventsCopyDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        FixEventsCopyDialog(
+            uiState = FixEventsCopyUiState(
+                items = listOf(
+                    FixEventCopyItem.Image(
+                        uiEvent = ScreenEvent(
+                            id = Identifier(id = 1L),
+                            scenarioId = Identifier(id = 1L),
+                            name = "Collect the daily reward",
+                            conditionOperator = 1,
+                            priority = 0,
+                            keepDetecting = false,
+                            cooldownMs = 0,
+                        ).toUiImageEvent(inError = false),
+                        isValidForCopy = true,
+                    ),
+                    FixEventCopyItem.Trigger(
+                        uiEvent = TriggerEvent(
+                            id = Identifier(id = 2L),
+                            scenarioId = Identifier(id = 1L),
+                            name = "Timer trigger",
+                            conditionOperator = 1,
+                        ).toUiTriggerEvent(inError = false),
+                        isValidForCopy = false,
+                    ),
                 ),
-                onFixConfirmed = viewModel::updateEvent,
+                canBeCopied = false,
             ),
-            hideCurrent = true,
+            onDismissClicked = {},
+            onSaveClicked = {},
+            onEventClicked = {},
         )
     }
 }

@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event
 
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -88,15 +88,22 @@ internal fun EventCopyScreen(
         onDismissClicked = dropUnlessResumed(block = close),
         onEventClicked = viewModel::toggleCheckedForCopy,
         onCopyClicked = dropUnlessResumed {
+            val saveAndClose: (List<Event>) -> Unit = { events ->
+                viewModel.saveCopyEvents(events)
+                close()
+                destination.onEventsSelected(events)
+            }
+
             val copyEvents = viewModel.getEventsCopy()
             if (viewModel.eventsCopyShouldWarnUser(copyEvents)) {
-                onEventsCopyFixRequired()
+                backStack.push(
+                    FixEventsCopyDestination(eventsToCopy = copyEvents, onFixConfirmed = saveAndClose),
+                    displayOverCurrent = true,
+                )
                 return@dropUnlessResumed
             }
 
-            viewModel.saveCopyEvents(copyEvents)
-            close()
-            destination.onEventsSelected(copyEvents)
+            saveAndClose(copyEvents)
         },
     )
 }
@@ -197,15 +204,6 @@ private val EventCopyItem.listKey: String
         is EventCopyItem.Header -> "header/$title"
         is EventCopyItem.EventItem -> "event/${uiEvent.event.id.listKey}"
     }
-
-// TODO: FixEventsCopyDialog not migrated to the Compose overlays yet. Push it with the events copy, and once the fix is
-//  confirmed with the fixed events, save them with EventCopyViewModel.saveCopyEvents, close this dialog and notify
-//  EventCopyDestination.onEventsSelected.
-private fun onEventsCopyFixRequired() {
-    Log.w(TAG, "Events copy fix is not available yet")
-}
-
-private const val TAG = "EventCopyDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

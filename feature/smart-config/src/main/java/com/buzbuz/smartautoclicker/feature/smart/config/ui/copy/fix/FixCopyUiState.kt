@@ -20,12 +20,6 @@ import androidx.annotation.StringRes
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.UiAction
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiEvent
-
-data class FixEventsCopyUiState(
-    val canBeCopied: Boolean,
-    val items: List<FixCopyUiItem>,
-)
 
 data class FixEventsChildrenCopyUiState(
     val canBeCopied: Boolean,
@@ -41,11 +35,6 @@ sealed class FixCopyUiItem {
     sealed class Item : FixCopyUiItem() {
 
         abstract val isValidForCopy: Boolean
-
-        data class EventItem(
-            val uiEvent: UiEvent,
-            override val isValidForCopy: Boolean,
-        ) : Item()
 
         sealed class EventChildren : Item() {
 

@@ -19,17 +19,15 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixEventsCopyUiState
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,75 +35,59 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import kotlin.collections.map
 
+import javax.inject.Inject
+
+/**
+ * View model for the [FixEventsCopyScreen].
+ * The events are copied into the edited scenario, so its edition state is used as reference.
+ */
+@OverlayViewModel
 class FixEventsCopyViewModel @Inject constructor(
+    destination: OverlayDestination,
     private val editionRepository: EditionRepository,
     private val isEventRelatedToUnreachableItemUseCase: IsEventRelatedToUnreachableItemUseCase,
 ) : ViewModel() {
 
-    private val eventsToCopy: MutableStateFlow<List<Event>?> = MutableStateFlow(null)
+    private val args = destination as FixEventsCopyDestination
+
+    private val eventsToCopy: MutableStateFlow<List<Event>> = MutableStateFlow(args.eventsToCopy)
 
     val uiState: StateFlow<FixEventsCopyUiState?> = eventsToCopy
         .map { events -> events.toUiState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-
-    fun setEventsToCopy(events: List<Event>) {
-        eventsToCopy.update { events }
-    }
 
     fun updateEvent(newEvent: Event) {
         eventsToCopy.update { old ->
-            val eventIndex = old?.indexOfFirst { event -> event.id == newEvent.id } ?: return@update old
-            if (eventIndex !in old.indices) return@update old
-
-            old.toMutableList().apply {
-                removeAt(eventIndex)
-                add(eventIndex, newEvent)
-            }
+            old.map { event -> if (event.id == newEvent.id) newEvent else event }
         }
     }
 
     fun getFixedEventsToCopy(): List<Event> =
-        eventsToCopy.value ?: emptyList()
+        eventsToCopy.value
 
+    /** @return the events of the scenario once the copy is saved. */
     fun getResultingEventList(): List<Event> =
-        (eventsToCopy.value ?: emptyList()) + editionRepository.editionState.getAllEditedEvents()
+        eventsToCopy.value.toResultingEventList()
 
-    private fun List<Event>?.toUiState(): FixEventsCopyUiState {
-        if (this == null) {
-            return FixEventsCopyUiState(
-                items = emptyList(),
-                canBeCopied = false,
-            )
-        }
+    private fun List<Event>.toResultingEventList(): List<Event> =
+        this + editionRepository.editionState.getAllEditedEvents()
 
-        var isCopyValid = true
-        val items = buildList {
-            add(FixCopyUiItem.Header(R.string.item_header_event_copy_fix))
-            addAll(
-                this@toUiState.map { event ->
-                    val isEventValid = event.isComplete() && !isEventRelatedToUnreachableItemUseCase(event, getResultingEventList())
-                    isCopyValid = isCopyValid && isEventValid
-                    FixCopyUiItem.Item.EventItem(
-                        uiEvent = event.toUiEvent(),
-                        isValidForCopy = isEventValid
-                    )
-                }
-            )
+    private fun List<Event>.toUiState(): FixEventsCopyUiState {
+        val resultingEvents = toResultingEventList()
+
+        val items = map { event ->
+            val isValidForCopy = event.isComplete() && !isEventRelatedToUnreachableItemUseCase(event, resultingEvents)
+            when (event) {
+                is ScreenEvent -> FixEventCopyItem.Image(event.toUiImageEvent(inError = false), isValidForCopy)
+                is TriggerEvent -> FixEventCopyItem.Trigger(event.toUiTriggerEvent(inError = false), isValidForCopy)
+            }
         }
 
         return FixEventsCopyUiState(
             items = items,
-            canBeCopied = isCopyValid,
+            canBeCopied = items.all { item -> item.isValidForCopy },
         )
     }
-
-    private fun Event.toUiEvent(): UiEvent =
-        when (this) {
-            is ScreenEvent -> toUiImageEvent(false)
-            is TriggerEvent -> toUiTriggerEvent(false)
-        }
 }
