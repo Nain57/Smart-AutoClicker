@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.GetGestureDescriptionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 
@@ -76,11 +77,14 @@ class GetActionBriefVisualizationUseCaseTest {
         every { mockDisplayConfigManager.displayConfig } returns mockk { every { sizePx } returns Point(1080, 1920) }
 
         useCase = GetActionBriefVisualizationUseCase(
-            context = context,
             editionRepository = mockEditionRepository,
-            displayConfigManager = mockDisplayConfigManager,
-            bitmapRepository = mockBitmapRepository,
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
+            getGestureDescription = GetGestureDescriptionUseCase(
+                context = context,
+                editionRepository = mockEditionRepository,
+                displayConfigManager = mockDisplayConfigManager,
+                bitmapRepository = mockBitmapRepository,
+            ),
         )
     }
 

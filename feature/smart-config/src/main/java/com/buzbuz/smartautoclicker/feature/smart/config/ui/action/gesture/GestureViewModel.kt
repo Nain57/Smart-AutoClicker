@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Point
 import android.os.Build
 
 import androidx.lifecycle.ViewModel
@@ -125,6 +126,19 @@ class GestureViewModel @Inject constructor(
     fun setName(name: String) {
         editAction.setName(name)
     }
+
+    /** @return the edited gesture, null if the edited action isn't one. */
+    fun getEditedGesture(): Gesture? =
+        editAction.getEditedAction() as? Gesture
+
+    /** Replace the edited gesture, with the one edited on the screen. */
+    fun setEditedGesture(gesture: Gesture) {
+        updateGesture { gesture }
+    }
+
+    /** @return the index of the displayed finger, kept in the bounds of the gesture fingers. */
+    fun getSelectedFingerIndex(): Int =
+        getEditedGesture()?.selectedFingerIndex() ?: 0
 
     fun selectFinger(fingerIndex: Int) {
         selectedFinger.value = fingerIndex
@@ -262,6 +276,13 @@ class GestureViewModel @Inject constructor(
     /** Set the y coordinate of a press or a move to the value of the counter named [counterName]. */
     fun setMotionYCounter(motionId: Identifier, counterName: String) {
         updateMotionPosition(motionId) { position -> editGesturePosition.setY(position, CoordinatesValue.Counter(counterName)) }
+    }
+
+    /** Set the position of a press or a move to the literal coordinates of [position], replacing any counter. */
+    fun setMotionPosition(motionId: Identifier, position: Point) {
+        updateMotionPosition(motionId) {
+            Position.Coordinates(x = CoordinatesValue.Literal(position.x), y = CoordinatesValue.Literal(position.y))
+        }
     }
 
     /** Press or move on the condition detected by the parent event, whichever it is. */

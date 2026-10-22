@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.di
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.ActionCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyViewModel
@@ -47,7 +46,6 @@ interface ScenarioConfigViewModelsEntryPoint {
     fun fixConditionsCopyViewModel(): FixConditionsCopyViewModel
     fun fixEventChildrenCopyViewModel(): FixEventChildrenCopyViewModel
     fun fixEventsCopyViewModel(): FixEventsCopyViewModel
-    fun gestureEditorViewModel(): GestureEditorViewModel
     fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
 }
 @Module

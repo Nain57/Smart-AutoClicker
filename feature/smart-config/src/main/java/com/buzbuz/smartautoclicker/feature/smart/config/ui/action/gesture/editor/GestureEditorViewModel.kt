@@ -16,33 +16,25 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor
 
-import android.content.Context
+import android.graphics.Point
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gesture.GestureEditorTarget
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger as RecordedGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion as RecordedGestureFingerMotion
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditGestureUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toGestureDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toWaypointConditions
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.GetGestureDescriptionUseCase
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-
-import kotlin.math.roundToInt
-
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,119 +42,128 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+import kotlin.math.roundToInt
+
 import javax.inject.Inject
 
-
+/**
+ * ViewModel for the [GestureEditorScreen]. The gesture is edited locally, and given back to the caller once the
+ * edition is confirmed.
+ */
+@OverlayViewModel
 class GestureEditorViewModel @Inject constructor(
-    @ApplicationContext context: Context,
-    bitmapRepository: BitmapRepository,
+    destination: OverlayDestination,
     private val editionRepository: EditionRepository,
-    private val displayConfigManager: DisplayConfigManager,
     private val editGesture: EditGestureUseCase,
+    getGestureDescription: GetGestureDescriptionUseCase,
 ) : ViewModel() {
 
-    private val targetMotionId: MutableStateFlow<Identifier?> = MutableStateFlow(null)
+    private val args = destination as GestureEditorDestination
 
-    private val localGesture: MutableStateFlow<Gesture?> = MutableStateFlow(null)
-
-    private val screenConditions: Flow<List<ScreenCondition>> =
-        editionRepository.editionState.editedEventScreenConditionsState
-            .map { state -> state.value ?: emptyList() }
-
-    private val conditionOperator: Flow<Int> =
-        editionRepository.editionState.editedEventState
-            .map { state -> state.value?.conditionOperator ?: AND }
-
-    private val conditionsWithDisplays: Flow<Pair<List<ScreenCondition>, Map<Identifier, GestureWaypointCondition>>> =
-        screenConditions.map { conditions -> conditions to conditions.toWaypointConditions(context, bitmapRepository) }
-
-    val uiState: StateFlow<GestureDescription?> = combine(
-        localGesture,
-        conditionOperator,
-        conditionsWithDisplays,
-        editionRepository.editionState.allEditedCountersFlow,
-        targetMotionId,
-    ) { gesture, operator, (conditions, conditionDisplays), counters, motionId ->
-        gesture?.toGestureDescription(
-            conditionOperator = operator,
-            conditions = conditions,
-            counters = counters,
-            screenSize = displayConfigManager.displayConfig.sizePx,
-            singleEditableMotionId = motionId,
-            conditionDisplays = conditionDisplays,
-        )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    fun setInitialGesture(gesture: Gesture) {
-        localGesture.value = gesture
+    private val target: GestureEditorTarget = when (val mode = args.mode) {
+        is GestureEditorMode.AllMotions -> GestureEditorTarget.AllMotions(mode.fingerIndex)
+        is GestureEditorMode.SingleMotion -> GestureEditorTarget.SingleMotion(mode.motionId)
     }
 
-    fun getCurrentGesture(): Gesture? = localGesture.value
+    private val editedGesture: MutableStateFlow<Gesture> = MutableStateFlow(args.gesture)
+    private val isRecording: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val isGestureVisible: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
-    /** Set the motion to edit in single-motion mode. Null means all-motions mode. */
-    fun setTargetMotionId(motionId: Identifier?) {
-        targetMotionId.value = motionId
+    private val initialUiState = GestureEditorUiState(
+        gesture = null,
+        target = target,
+        isRecordAvailable = target is GestureEditorTarget.AllMotions,
+    )
+
+    val uiState: StateFlow<GestureEditorUiState> = combine(
+        editedGesture.map { gesture ->
+            getGestureDescription(gesture, (target as? GestureEditorTarget.SingleMotion)?.motionId)
+        },
+        isRecording,
+        isGestureVisible,
+    ) { description, recording, visible ->
+        initialUiState.copy(gesture = description, isRecording = recording, isGestureVisible = visible)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initialUiState)
+
+    fun getEditedGesture(): Gesture =
+        editedGesture.value
+
+    /**
+     * @return the screen position of the edited motion in single motion, as displayed to the user. Null in all
+     * motions, or while the gesture is loading.
+     */
+    fun getTargetPosition(): Point? {
+        val motionId = (target as? GestureEditorTarget.SingleMotion)?.motionId ?: return null
+        val waypoint = uiState.value.gesture?.fingers
+            ?.firstNotNullOfOrNull { finger -> finger.waypoints.find { it.isEditable && it.motionId == motionId } }
+            ?: return null
+
+        return Point(waypoint.position.x.roundToInt(), waypoint.position.y.roundToInt())
     }
 
-    fun updateMotionPosition(fingerIndex: Int, motionId: Identifier, newX: Int, newY: Int) {
-        val gesture = localGesture.value ?: return
-        val newPosition = literalPosition(newX, newY)
+    /** Dragging a waypoint always overrides its previous definition, be it a condition or a counter. */
+    fun updateMotionPosition(fingerIndex: Int, motionId: Identifier, x: Int, y: Int) {
+        val position = literalCoordinates(x, y)
 
-        localGesture.value = editGesture.updateMotion(gesture, fingerIndex, motionId) { motion ->
+        editedGesture.value = editGesture.updateMotion(editedGesture.value, fingerIndex, motionId) { motion ->
             when (motion) {
-                is GestureFingerMotion.Press -> motion.copy(position = newPosition)
-                is GestureFingerMotion.Move -> motion.copy(position = newPosition)
+                is GestureFingerMotion.Press -> motion.copy(position = position)
+                is GestureFingerMotion.Move -> motion.copy(position = position)
                 else -> motion
             }
         }
     }
 
-    fun replaceFingerPath(fingerIndex: Int, recordedFinger: RecordedGestureFinger) {
-        val gesture = localGesture.value ?: return
-        val builder = editionRepository.editedItemsBuilder
-
-        val newMotions = recordedFinger.motions.map { motion ->
-            when (motion) {
-                is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
-                    id = builder.newMotionIdentifier(),
-                    position = Position.Coordinates(
-                        x = CoordinatesValue.Literal(motion.position.x.roundToInt()),
-                        y = CoordinatesValue.Literal(motion.position.y.roundToInt()),
-                    ),
-                    offset = Position.Coordinates(
-                        x = CoordinatesValue.Literal(0),
-                        y = CoordinatesValue.Literal(0),
-                    ),
-                )
-                is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
-                    id = builder.newMotionIdentifier(),
-                    position = Position.Coordinates(
-                        x = CoordinatesValue.Literal(motion.moveToPosition.x.roundToInt()),
-                        y = CoordinatesValue.Literal(motion.moveToPosition.y.roundToInt()),
-                    ),
-                    offset = Position.Coordinates(
-                        x = CoordinatesValue.Literal(0),
-                        y = CoordinatesValue.Literal(0),
-                    ),
-                    durationMs = motion.moveToDurationMs,
-                )
-                is RecordedGestureFingerMotion.Wait -> GestureFingerMotion.Wait(
-                    id = builder.newMotionIdentifier(),
-                    durationMs = motion.waitDurationMs,
-                )
-                RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(
-                    id = builder.newMotionIdentifier(),
-                )
-            }
-        }
-
-        localGesture.value = editGesture.updateFinger(gesture, fingerIndex) { finger -> finger.copy(motions = newMotions) }
+    /** Start recording a new finger replacing the edited one. Only in all motions, while the gesture is visible. */
+    fun startRecording() {
+        if (target !is GestureEditorTarget.AllMotions || !isGestureVisible.value) return
+        isRecording.value = true
     }
 
-    /** Dragging a waypoint always overrides its previous definition, be it a condition or a counter. */
-    private fun literalPosition(x: Int, y: Int): Position =
-        Position.Coordinates(
-            x = CoordinatesValue.Literal(x),
-            y = CoordinatesValue.Literal(y),
-        )
+    fun cancelRecording() {
+        isRecording.value = false
+    }
+
+    /** Replace the motions of the edited finger with the recorded ones, and stop recording. */
+    fun setRecordedFinger(recordedFinger: RecordedGestureFinger?) {
+        val fingerIndex = (target as? GestureEditorTarget.AllMotions)?.fingerIndex ?: return
+        if (!isRecording.value) return
+
+        isRecording.value = false
+        if (recordedFinger == null || recordedFinger.motions.isEmpty()) return
+
+        val newMotions = recordedFinger.motions.map { motion -> motion.toGestureFingerMotion() }
+        editedGesture.value = editGesture.updateFinger(editedGesture.value, fingerIndex) { finger ->
+            finger.copy(motions = newMotions)
+        }
+    }
+
+    /** Hide or show the gesture. It can't be changed while recording. */
+    fun toggleGestureVisibility() {
+        if (isRecording.value) return
+        isGestureVisible.value = !isGestureVisible.value
+    }
+
+    private fun RecordedGestureFingerMotion.toGestureFingerMotion(): GestureFingerMotion {
+        val id = editionRepository.editedItemsBuilder.newMotionIdentifier()
+
+        return when (this) {
+            is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
+                id = id,
+                position = literalCoordinates(position.x.roundToInt(), position.y.roundToInt()),
+                offset = literalCoordinates(0, 0),
+            )
+            is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
+                id = id,
+                position = literalCoordinates(moveToPosition.x.roundToInt(), moveToPosition.y.roundToInt()),
+                offset = literalCoordinates(0, 0),
+                durationMs = moveToDurationMs,
+            )
+            is RecordedGestureFingerMotion.Wait -> GestureFingerMotion.Wait(id = id, durationMs = waitDurationMs)
+            RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(id = id)
+        }
+    }
+
+    private fun literalCoordinates(x: Int, y: Int): Position.Coordinates =
+        Position.Coordinates(x = CoordinatesValue.Literal(x), y = CoordinatesValue.Literal(y))
 }

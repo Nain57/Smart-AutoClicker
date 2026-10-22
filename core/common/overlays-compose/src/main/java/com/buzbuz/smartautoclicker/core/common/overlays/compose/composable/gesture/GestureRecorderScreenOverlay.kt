@@ -153,7 +153,7 @@ fun GestureRecorderScreenOverlay(
 }
 
 @Composable
-private fun RecorderScreenBorder() {
+internal fun RecorderScreenBorder() {
     val color = KlickrTheme.overlay.gestureRecorder
     val thickness = KlickrTheme.overlay.gestureRecorderStroke.thickness
     val screenCornerRadius = rememberScreenCornerRadius()

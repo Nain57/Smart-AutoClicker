@@ -479,6 +479,37 @@ class GestureViewModelTest {
     }
 
     @Test
+    fun `position selected on the screen replaces the condition with literal coordinates`() = runTest {
+        createViewModel(gesture(finger(id = 1L, position = Position.Condition(CONDITION_ID))))
+
+        viewModel.setMotionPosition(Identifier(id = PRESS_ID), Point(15, 25))
+
+        assertEquals(coordinates(15, 25), editedPosition(0))
+    }
+
+    @Test
+    fun `gesture edited on the screen replaces the edited one`() = runTest {
+        createViewModel(gesture(finger(id = 1L)))
+        val editedOnScreen = gesture(finger(id = 1L, move(id = 10L)))
+
+        viewModel.setEditedGesture(editedOnScreen)
+
+        assertEquals(editedOnScreen, viewModel.getEditedGesture())
+        assertEquals(editedOnScreen, editedGesture())
+    }
+
+    @Test
+    fun `selected finger index is kept in the gesture fingers`() = runTest {
+        createViewModel(gesture(finger(id = 1L), finger(id = 2L)))
+
+        assertEquals(0, viewModel.getSelectedFingerIndex())
+        viewModel.selectFinger(1)
+        assertEquals(1, viewModel.getSelectedFingerIndex())
+        viewModel.selectFinger(5)
+        assertEquals(1, viewModel.getSelectedFingerIndex())
+    }
+
+    @Test
     fun `literal and counter coordinates are updated`() = runTest {
         createViewModel(gesture(finger(id = 1L, move(id = 10L))))
 

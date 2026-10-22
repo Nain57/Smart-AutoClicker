@@ -64,6 +64,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorMode
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
@@ -96,6 +98,9 @@ internal fun GestureScreen(
     val pushCounterSelection: (onCounterSelected: (String) -> Unit) -> Unit = { onCounterSelected ->
         backStack.push(CounterSelectionDestination(onCounterSelected = onCounterSelected), displayOverCurrent = true)
     }
+    val pushGestureEditor: (mode: GestureEditorMode) -> Unit = { mode ->
+        viewModel.getEditedGesture()?.let { gesture -> backStack.push(GestureEditorDestination(gesture, mode)) }
+    }
     val pushConditionSelection: (motionId: Identifier) -> Unit = { motionId ->
         backStack.push(
             ScreenConditionSelectionDestination(
@@ -127,7 +132,14 @@ internal fun GestureScreen(
         onFingerClicked = viewModel::selectFinger,
         onAddFingerClicked = viewModel::addFinger,
         onDeleteFingerClicked = viewModel::deleteFinger,
-        onRecordFingerClicked = dropUnlessResumed(block = ::showGestureRecorder),
+        onRecordFingerClicked = dropUnlessResumed {
+            pushGestureEditor(
+                GestureEditorMode.AllMotions(
+                    fingerIndex = viewModel.getSelectedFingerIndex(),
+                    onGestureEdited = viewModel::setEditedGesture,
+                )
+            )
+        },
         onStartTimeChanged = viewModel::setFingerStartTime,
         onAddMoveClicked = viewModel::addMove,
         onAddWaitClicked = viewModel::addWait,
@@ -145,7 +157,14 @@ internal fun GestureScreen(
             onYCounterClicked = { motionId ->
                 pushCounterSelection { counterName -> viewModel.setMotionYCounter(motionId, counterName) }
             },
-            onSelectPositionClicked = ::showPositionSelector,
+            onSelectPositionClicked = { motionId ->
+                pushGestureEditor(
+                    GestureEditorMode.SingleMotion(
+                        motionId = motionId,
+                        onPositionConfirmed = { position -> viewModel.setMotionPosition(motionId, position) },
+                    )
+                )
+            },
             onConditionButtonClicked = { motionId, isOnCondition ->
                 when {
                     isOnCondition -> viewModel.removeMotionCondition(motionId)
@@ -347,19 +366,6 @@ private fun AddMotionCard(
             }
         }
     }
-}
-
-// TODO: GestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it with the edited gesture in the
-//  AllMotions mode for the selected finger, replacing the edited gesture with the recorded one.
-private fun showGestureRecorder() {
-    Log.w(TAG, "Gesture recording is not available yet")
-}
-
-// TODO: GestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it with the edited gesture in the
-//  SingleMotion mode for this motion, setting the confirmed point as the motion position with literal coordinates.
-@Suppress("UNUSED_PARAMETER")
-private fun showPositionSelector(motionId: Identifier) {
-    Log.w(TAG, "Position selection is not available yet")
 }
 
 private const val TAG = "GestureDialog"

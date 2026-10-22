@@ -16,32 +16,24 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
-import android.content.Context
 import androidx.core.graphics.toPointF
 
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toGestureDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toWaypointConditions
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.GetGestureDescriptionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /** Get what an action of the edited event does on the screen. The event edition must be started. */
 class GetActionBriefVisualizationUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val editionRepository: EditionRepository,
-    private val displayConfigManager: DisplayConfigManager,
-    private val bitmapRepository: BitmapRepository,
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
+    private val getGestureDescription: GetGestureDescriptionUseCase,
 ) {
 
     suspend operator fun invoke(action: Action): ActionBriefVisualization =
@@ -65,18 +57,6 @@ class GetActionBriefVisualizationUseCase @Inject constructor(
         )
     }
 
-    private suspend fun Gesture.toGestureVisualization(): ActionBriefVisualization.Gesture {
-        val editionState = editionRepository.editionState
-        val conditions = editionState.getEditedEventScreenConditions().orEmpty()
-
-        return ActionBriefVisualization.Gesture(
-            toGestureDescription(
-                conditionOperator = editionState.getEditedEvent()?.conditionOperator ?: AND,
-                conditions = conditions,
-                counters = editionState.getAllEditedCounters(),
-                screenSize = displayConfigManager.displayConfig.sizePx,
-                conditionDisplays = conditions.toWaypointConditions(context, bitmapRepository),
-            )
-        )
-    }
+    private suspend fun Gesture.toGestureVisualization(): ActionBriefVisualization.Gesture =
+        ActionBriefVisualization.Gesture(getGestureDescription(this))
 }
