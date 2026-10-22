@@ -16,75 +16,76 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixEventsChildrenCopyUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.toFixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.toFixCopyUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
 
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+
 import javax.inject.Inject
 
 /**
- * View model for the [FixConditionsCopyDialog].
+ * View model for the [FixConditionsCopyScreen].
  * The conditions are copied into the currently edited event, so its edition state is used as reference.
  */
+@OverlayViewModel
 class FixConditionsCopyViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    destination: OverlayDestination,
     private val getConditionMissingReferencesUseCase: GetConditionMissingReferencesUseCase,
     private val replaceMissingCounterReferenceUseCase: ReplaceMissingCounterReferenceUseCase,
 ) : ViewModel() {
 
-    private val conditionsToCopy: MutableStateFlow<List<Condition>?> = MutableStateFlow(null)
+    private val args = destination as FixConditionsCopyDestination
 
-    val uiState: StateFlow<FixEventsChildrenCopyUiState?> = conditionsToCopy
-        .map { conditions -> conditions.toUiItems(context).toFixCopyUiState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+    private val conditionsToCopy: MutableStateFlow<List<Condition>> = MutableStateFlow(args.conditionsToCopy)
 
+    val uiState: StateFlow<FixConditionsCopyUiState?> = conditionsToCopy
+        .map { conditions -> conditions.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun setConditionsToCopy(conditions: List<Condition>) {
-        conditionsToCopy.update { conditions }
-    }
 
     fun updateCounter(
-        item: FixCopyUiItem.Item.EventChildren.ConditionItem,
+        conditionId: Identifier,
         missingRef: MissingCopyReference.CounterReference,
         replacement: String,
     ) {
-        val oldCondition = item.uiCondition.condition
-        val newCondition = replaceMissingCounterReferenceUseCase(oldCondition, missingRef, replacement)
-            ?: return
+        val condition = conditionsToCopy.value.find { condition -> condition.id == conditionId } ?: return
+        val newCondition = replaceMissingCounterReferenceUseCase(condition, missingRef, replacement) ?: return
 
         conditionsToCopy.update { old ->
-            old?.map { condition -> if (condition.id == oldCondition.id) newCondition else condition }
+            old.map { condition -> if (condition.id == newCondition.id) newCondition else condition }
         }
     }
 
     fun getFixedConditionsToCopy(): List<Condition> =
-        conditionsToCopy.value ?: emptyList()
+        conditionsToCopy.value
 
-    private fun List<Condition>?.toUiItems(context: Context): List<FixCopyUiItem> {
-        this ?: return emptyList()
-
-        return buildList {
-            add(FixCopyUiItem.Header(R.string.item_header_event_copy_fix))
-            this@toUiItems.forEach { condition ->
-                add(getConditionMissingReferencesUseCase(condition).toFixCopyUiItem(context))
-            }
+    private fun List<Condition>.toUiState(): FixConditionsCopyUiState {
+        val items = map { condition ->
+            FixConditionCopyItem(
+                id = condition.id,
+                icon = condition.getIconRes(),
+                name = condition.name,
+                missingReferences = getConditionMissingReferencesUseCase(condition).missingReferences,
+            )
         }
+
+        return FixConditionsCopyUiState(
+            items = items,
+            canBeCopied = items.all { item -> item.isValidForCopy },
+        )
     }
 }

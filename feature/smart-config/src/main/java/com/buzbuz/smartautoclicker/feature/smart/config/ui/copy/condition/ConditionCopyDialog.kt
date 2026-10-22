@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +64,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.prev
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -101,15 +101,22 @@ internal fun ConditionCopyScreen(
         onDismissClicked = dropUnlessResumed(block = close),
         onConditionClicked = viewModel::toggleCheckedForCopy,
         onCopyClicked = dropUnlessResumed {
+            val saveAndClose: (List<Condition>) -> Unit = { conditions ->
+                viewModel.saveCopyConditions(conditions)
+                close()
+                destination.onConditionsCopied(conditions)
+            }
+
             val copyConditions = viewModel.getConditionsCopy()
             if (viewModel.conditionsCopyShouldWarnUser(copyConditions)) {
-                onConditionsCopyFixRequired()
+                backStack.push(
+                    FixConditionsCopyDestination(conditionsToCopy = copyConditions, onFixConfirmed = saveAndClose),
+                    displayOverCurrent = true,
+                )
                 return@dropUnlessResumed
             }
 
-            viewModel.saveCopyConditions(copyConditions)
-            close()
-            destination.onConditionsCopied(copyConditions)
+            saveAndClose(copyConditions)
         },
     )
 }
@@ -235,15 +242,7 @@ private val ConditionCopyItem.listKey: String
         is ConditionCopyItem.ConditionItem -> "condition/${id.listKey}"
     }
 
-// TODO: FixConditionsCopyDialog not migrated to the Compose overlays yet. Push it with the conditions copy, and once
-//  the fix is confirmed with the fixed conditions, save them with ConditionCopyViewModel.saveCopyConditions, close this
-//  dialog and notify ConditionCopyDestination.onConditionsCopied.
-private fun onConditionsCopyFixRequired() {
-    Log.w(TAG, "Conditions copy fix is not available yet")
-}
-
 private const val GridColumnCount = 2
-private const val TAG = "ConditionCopyDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

@@ -18,45 +18,16 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action
 
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
@@ -66,6 +37,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.mode
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.previewActionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyItemCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -155,154 +128,26 @@ internal fun FixActionsCopyDialog(
     onMissingReferenceClicked: (actionId: Identifier, reference: MissingCopyReference) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DialogScaffold(
-        title = stringResource(R.string.dialog_title_copy_fix),
-        onDismissClick = onDismissClicked,
-        modifier = modifier,
-        actions = {
-            ActionIconButton(
-                icon = R.drawable.ic_save_filled,
-                contentDescription = null,
-                onClick = onSaveClicked,
-                style = IconButtonStyle.Filled,
-                enabled = uiState?.canBeCopied == true,
-            )
-        },
-    ) {
-        if (uiState == null) {
-            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
-            return@DialogScaffold
-        }
-
-        LazyColumn(
-            contentPadding = PaddingValues(KlickrTheme.spacing.l),
-            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-        ) {
-            item(key = HEADER_KEY) {
-                Text(
-                    text = stringResource(R.string.item_header_event_copy_fix),
-                    style = KlickrTheme.typography.listItemDescription,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            items(uiState.items, key = { item -> item.uiAction.id.listKey }) { item ->
-                FixActionCopyCard(
-                    item = item,
-                    onMissingReferenceClicked = { reference -> onMissingReferenceClicked(item.uiAction.id, reference) },
-                    modifier = Modifier.animateItem(),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FixActionCopyCard(
-    item: FixActionCopyItem,
-    onMissingReferenceClicked: (MissingCopyReference) -> Unit,
-    modifier: Modifier = Modifier,
-) {
     val itemTypeColor = colorResource(R.color.event_actions_color)
 
-    OutlinedCard(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(),
-        border = BorderStroke(FixCardBorderWidth, itemTypeColor),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
-                .padding(horizontal = KlickrTheme.spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painter = painterResource(item.uiAction.icon),
-                contentDescription = null,
-                tint = if (item.uiAction.isInError) MaterialTheme.colorScheme.error else LocalContentColor.current,
-            )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = KlickrTheme.spacing.s),
-                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xxs),
-            ) {
-                Text(
-                    text = item.uiAction.name,
-                    style = KlickrTheme.typography.listItemTitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(
-                        if (item.isValidForCopy) R.string.item_copy_fix_description_ok
-                        else R.string.item_copy_fix_description_missing
-                    ),
-                    style = KlickrTheme.typography.listItemDescription,
-                    color =
-                        if (item.isValidForCopy) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.error,
-                )
-            }
-
-            Icon(
-                painter = painterResource(if (item.isValidForCopy) R.drawable.ic_confirm else R.drawable.ic_warning),
-                contentDescription = null,
-                tint = if (item.isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            )
-        }
-
-        item.missingReferences.forEach { reference ->
-            HorizontalDivider()
-            MissingReferenceItem(reference = reference, onClick = { onMissingReferenceClicked(reference) })
-        }
-    }
-}
-
-@Composable
-private fun MissingReferenceItem(
-    reference: MissingCopyReference,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = KlickrTheme.dimensions.itemHeight)
-            .clickable(onClick = onClick)
-            .padding(horizontal = KlickrTheme.spacing.l),
-        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painter = painterResource(reference.iconRes),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-        )
-        Text(
-            text = reference.name,
-            modifier = Modifier.weight(1f),
-            style = KlickrTheme.typography.listItemDescription,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+    FixCopyDialog(
+        items = uiState?.items,
+        canBeCopied = uiState?.canBeCopied == true,
+        itemKey = { item -> item.uiAction.id.listKey },
+        onDismissClicked = onDismissClicked,
+        onSaveClicked = onSaveClicked,
+        modifier = modifier,
+    ) { item ->
+        FixCopyItemCard(
+            icon = item.uiAction.icon,
+            name = item.uiAction.name,
+            missingReferences = item.missingReferences,
+            itemTypeColor = itemTypeColor,
+            onMissingReferenceClicked = { reference -> onMissingReferenceClicked(item.uiAction.id, reference) },
+            modifier = Modifier.animateItem(),
         )
     }
 }
-
-@get:DrawableRes
-private val MissingCopyReference.iconRes: Int
-    get() = when (this) {
-        is MissingCopyReference.EventToggleReference -> R.drawable.ic_toggle_event
-        is MissingCopyReference.ScreenConditionReference -> R.drawable.ic_image_condition
-        is MissingCopyReference.CounterReference -> R.drawable.ic_change_counter
-    }
-
-private val FixCardBorderWidth = 2.dp
-private const val HEADER_KEY = "header"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

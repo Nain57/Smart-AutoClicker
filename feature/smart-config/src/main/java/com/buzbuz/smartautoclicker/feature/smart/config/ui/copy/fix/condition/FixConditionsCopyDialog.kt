@@ -16,117 +16,137 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogBaseListBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixEventsChildrenCopyUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyAdapter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.showReplaceCounterDialog
-
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyItemCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
- * Dialog allowing the user to fix the missing references of a list of conditions being copied into the edited event.
+ * Fixes the missing references of conditions being copied into the edited event. The event edition must be started
+ * before pushing it. Push it over the copy dialog, as the user goes back to it if the fix is dismissed.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
  * @param conditionsToCopy the copied conditions.
- * @param onFixConfirmed called with the fixed copies once all references are valid.
+ * @param onFixConfirmed called with the fixed copies once all references are valid, after closing the dialog.
  */
-class FixConditionsCopyDialog(
-    private val conditionsToCopy: List<Condition>,
-    private val onFixConfirmed: (List<Condition>) -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+internal class FixConditionsCopyDestination(
+    val conditionsToCopy: List<Condition>,
+    val onFixConfirmed: (List<Condition>) -> Unit,
+) : DialogDestination
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.FIX_CONDITIONS_COPY.name
+@Composable
+internal fun FixConditionsCopyScreen(
+    backStack: OverlayBackStack,
+    destination: FixConditionsCopyDestination,
+    viewModel: FixConditionsCopyViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** View model for this content. */
-    private val viewModel: FixConditionsCopyViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { fixConditionsCopyViewModel() },
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+
+    BackHandler(onBack = close)
+
+    FixConditionsCopyDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onSaveClicked = dropUnlessResumed {
+            if (uiState?.canBeCopied != true) return@dropUnlessResumed
+
+            close()
+            destination.onFixConfirmed(viewModel.getFixedConditionsToCopy())
+        },
+        onMissingReferenceClicked = { conditionId, reference ->
+            when (reference) {
+                is MissingCopyReference.CounterReference -> backStack.push(
+                    CounterSelectionDestination(
+                        onCounterSelected = { counterName -> viewModel.updateCounter(conditionId, reference, counterName) },
+                    ),
+                    displayOverCurrent = true,
+                )
+
+                // Conditions can only reference counters
+                is MissingCopyReference.EventToggleReference,
+                is MissingCopyReference.ScreenConditionReference -> Unit
+            }
+        },
     )
+}
 
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogBaseListBinding
-    /** Adapter displaying the list of conditions to fix. */
-    private val itemAdapter: FixEventChildrenCopyAdapter = FixEventChildrenCopyAdapter(
-        onMissingReferenceClicked = ::onMissingReferenceClicked,
-    )
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun FixConditionsCopyDialog(
+    uiState: FixConditionsCopyUiState?,
+    onDismissClicked: () -> Unit,
+    onSaveClicked: () -> Unit,
+    onMissingReferenceClicked: (conditionId: Identifier, reference: MissingCopyReference) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val itemTypeColor = colorResource(R.color.event_conditions_color)
 
-    override fun onCreateView(): ViewGroup {
-        viewModel.setConditionsToCopy(conditionsToCopy)
-
-        viewBinding = DialogBaseListBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-
-                setButtonVisibility(DialogNavigationButton.SAVE, View.VISIBLE)
-                buttonSave.setDebouncedOnClickListener { onSaveClicked() }
-
-                setButtonVisibility(DialogNavigationButton.DISMISS, View.VISIBLE)
-                buttonDismiss.setDebouncedOnClickListener { back() }
-
-                dialogTitle.setText(R.string.dialog_title_copy_fix)
-            }
-
-            layoutLoadableList.list.adapter = itemAdapter
-        }
-
-        return viewBinding.root
+    FixCopyDialog(
+        items = uiState?.items,
+        canBeCopied = uiState?.canBeCopied == true,
+        itemKey = { item -> item.id.listKey },
+        onDismissClicked = onDismissClicked,
+        onSaveClicked = onSaveClicked,
+        modifier = modifier,
+    ) { item ->
+        FixCopyItemCard(
+            icon = item.icon,
+            name = item.name,
+            missingReferences = item.missingReferences,
+            itemTypeColor = itemTypeColor,
+            onMissingReferenceClicked = { reference -> onMissingReferenceClicked(item.id, reference) },
+            modifier = Modifier.animateItem(),
+        )
     }
+}
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-            }
-        }
-    }
-
-    private fun updateUiState(uiState: FixEventsChildrenCopyUiState?) {
-        uiState ?: return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, uiState.canBeCopied)
-            layoutLoadableList.updateState(uiState.items)
-            itemAdapter.submitList(uiState.items)
-        }
-    }
-
-    private fun onSaveClicked() {
-        if (viewModel.uiState.value?.canBeCopied != true) return
-
-        back()
-        onFixConfirmed(viewModel.getFixedConditionsToCopy())
-    }
-
-    private fun onMissingReferenceClicked(item: FixCopyUiItem.Item.EventChildren, reference: MissingCopyReference) {
-        if (item !is FixCopyUiItem.Item.EventChildren.ConditionItem) return
-
-        when (reference) {
-            is MissingCopyReference.CounterReference -> showReplaceCounterDialog { replacement ->
-                viewModel.updateCounter(item, reference, replacement)
-            }
-
-            // Conditions can only reference counters
-            is MissingCopyReference.EventToggleReference,
-            is MissingCopyReference.ScreenConditionReference -> Unit
-        }
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun FixConditionsCopyDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        FixConditionsCopyDialog(
+            uiState = FixConditionsCopyUiState(
+                items = listOf(
+                    FixConditionCopyItem(
+                        id = Identifier(id = 1L),
+                        icon = R.drawable.ic_image_condition,
+                        name = "Reward button",
+                        missingReferences = emptyList(),
+                    ),
+                    FixConditionCopyItem(
+                        id = Identifier(id = 2L),
+                        icon = R.drawable.ic_change_counter,
+                        name = "Enough victories",
+                        missingReferences = listOf(MissingCopyReference.CounterReference(name = "Victories")),
+                    ),
+                ),
+                canBeCopied = false,
+            ),
+            onDismissClicked = {},
+            onSaveClicked = {},
+            onMissingReferenceClicked = { _, _ -> },
+        )
     }
 }
