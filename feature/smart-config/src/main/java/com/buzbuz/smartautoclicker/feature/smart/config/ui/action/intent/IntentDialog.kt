@@ -52,6 +52,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activit
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.flags.FlagsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
 /**
@@ -124,7 +125,14 @@ internal fun IntentScreen(
                 onSendingTypeSelected = viewModel::setSendingType,
                 onIntentActionChanged = viewModel::setIntentAction,
                 onIntentActionSearchClicked = dropUnlessResumed {
-                    onIntentActionSelectionClicked(viewModel.getIntentAction(), viewModel::setIntentAction)
+                    backStack.push(
+                        IntentActionsSelectionDestination(
+                            currentAction = viewModel.getIntentAction(),
+                            forBroadcastReception = false,
+                            onActionSelected = viewModel::setIntentAction,
+                        ),
+                        displayOverCurrent = true,
+                    )
                 },
                 onFlagsChanged = viewModel::setIntentFlags,
                 onFlagsSearchClicked = dropUnlessResumed {
@@ -148,12 +156,6 @@ internal fun IntentScreen(
             )
         }
     }
-}
-
-// TODO: IntentActionsSelectionDialog not migrated to the Compose overlays yet. Push it with
-//  forBroadcastReception = false and the current intent action, and set the selected one with onActionSelected.
-private fun onIntentActionSelectionClicked(currentAction: String?, onActionSelected: (String) -> Unit) {
-    Log.w(TAG, "Intent action selection is not available yet $currentAction $onActionSelected")
 }
 
 /**

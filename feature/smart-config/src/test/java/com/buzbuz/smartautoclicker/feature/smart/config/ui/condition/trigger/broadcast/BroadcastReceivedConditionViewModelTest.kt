@@ -149,6 +149,20 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
+    fun `intent action of the edited condition is provided`() = runTest {
+        createViewModel(broadcastCondition())
+
+        assertEquals(INTENT_ACTION, viewModel.getIntentAction())
+    }
+
+    @Test
+    fun `no intent action is provided when the edited condition is not a broadcast`() = runTest {
+        createViewModel(timerCondition())
+
+        assertNull(viewModel.getIntentAction())
+    }
+
+    @Test
     fun `unsaved modifications are detected`() = runTest {
         createViewModel(broadcastCondition())
         assertFalse(viewModel.hasUnsavedModifications())

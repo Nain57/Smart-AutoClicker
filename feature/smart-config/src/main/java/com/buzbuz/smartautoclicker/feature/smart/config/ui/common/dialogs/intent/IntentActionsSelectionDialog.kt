@@ -16,93 +16,184 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent
 
+import android.content.res.Configuration
 import android.net.Uri
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionIntentActionsBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.newWebBrowserStarterOverlay
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushWebBrowser
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * Selects the action of an intent. Push it over the current dialog, as the user goes back to it right after the
+ * selection. The selection is applied when the dialog is closed.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param currentAction the action selected when the dialog is opened.
+ * @param forBroadcastReception true to select an action for receiving a broadcast, false for starting an activity.
+ * @param onActionSelected called with the selected action, empty if there is none, before closing the dialog.
+ */
+internal class IntentActionsSelectionDestination(
+    val currentAction: String?,
+    val forBroadcastReception: Boolean,
+    val onActionSelected: (String) -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun IntentActionsSelectionScreen(
+    backStack: OverlayBackStack,
+    destination: IntentActionsSelectionDestination,
+    viewModel: IntentActionsSelectionViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class IntentActionsSelectionDialog (
-    private val currentAction: String?,
-    private val onConfigComplete: (action: String?) -> Unit,
-    private val forBroadcastReception: Boolean = false,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    val close: () -> Unit = {
+        destination.onActionSelected(viewModel.getSelectedAction())
+        backStack.popUpTo(inclusive = true) { it === destination }
+    }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.INTENT_ACTIONS_SELECTION.name
+    BackHandler(onBack = close)
 
-    /** The view model for this dialog. */
-    private val viewModel: IntentActionsSelectionViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { intentActionsSelectionViewModel() },
+    IntentActionsSelectionDialog(
+        uiState = uiState,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onActionCheckedChange = viewModel::setActionState,
+        onActionHelpClicked = { uri -> backStack.pushWebBrowser(uri) },
     )
+}
 
-    private lateinit var viewBinding: DialogConfigActionIntentActionsBinding
-    private lateinit var actionsAdapter: IntentActionsSelectionAdapter
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun IntentActionsSelectionDialog(
+    uiState: IntentActionsSelectionUiState?,
+    onDismissClicked: () -> Unit,
+    onActionCheckedChange: (action: String, isSelected: Boolean) -> Unit,
+    onActionHelpClicked: (Uri) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_intent_actions),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@DialogScaffold
+        }
 
-    override fun onCreateView(): ViewGroup {
-        viewModel.setRequestedActionsType(forBroadcastReception)
-
-        actionsAdapter = IntentActionsSelectionAdapter(
-            onActionCheckClicked = viewModel::setActionSelectionState,
-            onActionHelpClicked = { uri -> debounceUserInteraction { onActionHelpClicked(uri) } },
-        )
-
-        viewBinding = DialogConfigActionIntentActionsBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_intent_actions)
-
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                buttonDismiss.setOnClickListener {
-                    debounceUserInteraction {
-                        onConfigComplete(viewModel.getSelectedAction())
-                        back()
-                    }
+        LazyColumn {
+            // Some actions are aliases sharing the same value (ex: ACTION_DEFAULT and ACTION_VIEW), only names are unique.
+            itemsIndexed(uiState.items, key = { _, item -> item.name }) { index, item ->
+                Column {
+                    if (index > 0) HorizontalDivider()
+                    IntentActionListItem(
+                        item = item,
+                        onCheckedChange = { isSelected -> onActionCheckedChange(item.value, isSelected) },
+                        onHelpClicked = { onActionHelpClicked(item.helpUri) },
+                    )
                 }
             }
-
-            actionsList.apply {
-                addItemDecoration(DividerItemDecoration(context, DividerItemDecoration.VERTICAL))
-                adapter = actionsAdapter
-            }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        viewModel.setSelectedAction(currentAction)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.actionsItems.collect(actionsAdapter::submitList) }
-            }
         }
     }
+}
 
-    private fun onActionHelpClicked(uri: Uri) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = newWebBrowserStarterOverlay(uri),
-            hideCurrent = true,
+@Composable
+private fun IntentActionListItem(
+    item: IntentActionUiItem,
+    onCheckedChange: (Boolean) -> Unit,
+    onHelpClicked: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
+            .toggleable(value = item.isSelected, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .padding(horizontal = KlickrTheme.spacing.l),
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = item.name,
+            modifier = Modifier.weight(1f),
+            style = KlickrTheme.typography.listItemTitle,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        ActionIconButton(
+            icon = R.drawable.ic_help,
+            contentDescription = stringResource(R.string.content_desc_help),
+            onClick = onHelpClicked,
+        )
+        // The row handles the toggle: without onCheckedChange, the checkbox doesn't reserve a minimum touch target size.
+        Checkbox(checked = item.isSelected, onCheckedChange = null)
+    }
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun IntentActionsSelectionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        IntentActionsSelectionDialog(
+            uiState = IntentActionsSelectionUiState(
+                items = listOf(
+                    IntentActionUiItem(
+                        value = "android.intent.action.BATTERY_LOW",
+                        name = "BATTERY LOW",
+                        helpUri = "https://developer.android.com".toUri(),
+                        isSelected = true,
+                    ),
+                    IntentActionUiItem(
+                        value = "android.intent.action.SCREEN_ON",
+                        name = "SCREEN ON",
+                        helpUri = "https://developer.android.com".toUri(),
+                        isSelected = false,
+                    ),
+                    IntentActionUiItem(
+                        value = "android.intent.action.MY_PACKAGE_UNSUSPENDED",
+                        name = "MY PACKAGE UNSUSPENDED WITH A VERY LONG NAME",
+                        helpUri = "https://developer.android.com".toUri(),
+                        isSelected = false,
+                    ),
+                ),
+            ),
+            onDismissClicked = {},
+            onActionCheckedChange = { _, _ -> },
+            onActionHelpClicked = {},
         )
     }
 }

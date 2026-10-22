@@ -63,6 +63,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.Ev
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.EventTogglesScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.toggleevent.ToggleEventScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
@@ -291,6 +293,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<FlagsSelectionDestination> { destination ->
             SmartConfigEntry {
                 FlagsSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<IntentActionsSelectionDestination> { destination ->
+            SmartConfigEntry {
+                IntentActionsSelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<NotificationDestination> {

@@ -22,64 +22,52 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.android.intent.AndroidIntentApi
 import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastReceptionIntentActions
 import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentActions
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class IntentActionsSelectionViewModel @Inject constructor() : ViewModel() {
+/** ViewModel for the [IntentActionsSelectionScreen]. */
+@OverlayViewModel
+class IntentActionsSelectionViewModel @Inject constructor(
+    destination: OverlayDestination,
+) : ViewModel() {
 
-    private val selectedAction: MutableStateFlow<String?> = MutableStateFlow(null)
-    private val getBroadcastActions: MutableStateFlow<Boolean?> = MutableStateFlow(null)
+    private val args = destination as IntentActionsSelectionDestination
 
-    private val startActivityActions: Flow<List<AndroidIntentApi<String>>> = flow {
-        emit(getStartActivityIntentActions().sortedBy { flag -> flag.displayName })
-    }
-    private val receiveBroadcastActions: Flow<List<AndroidIntentApi<String>>> = flow {
-        emit(getBroadcastReceptionIntentActions().sortedBy { flag -> flag.displayName })
-    }
+    private val androidActions: List<AndroidIntentApi<String>> =
+        (if (args.forBroadcastReception) getBroadcastReceptionIntentActions() else getStartActivityIntentActions())
+            .sortedBy { action -> action.displayName }
 
-    private val requestedActions: Flow<List<AndroidIntentApi<String>>> = getBroadcastActions
-        .filterNotNull()
-        .flatMapLatest { getBroadcast ->
-            if (getBroadcast) receiveBroadcastActions
-            else startActivityActions
-        }
+    private val selectedAction: MutableStateFlow<String?> = MutableStateFlow(args.currentAction?.trim())
 
-    val actionsItems: Flow<List<ItemAction>> =
-        combine(requestedActions, selectedAction) { allActions, selection ->
-            allActions.map { androidAction ->
-                ItemAction(
-                    action = androidAction,
-                    isSelected = androidAction.value == selection,
-                )
-            }
-        }
+    val uiState: StateFlow<IntentActionsSelectionUiState?> = selectedAction
+        .map { selection -> toUiState(selection) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun setRequestedActionsType(requestBroadcast: Boolean) {
-        viewModelScope.launch { getBroadcastActions.emit(requestBroadcast) }
-    }
+    /** @return the selected action, or an empty string if there is none. */
+    fun getSelectedAction(): String =
+        selectedAction.value ?: ""
 
-    fun getSelectedAction(): String? =
-        selectedAction.value
-
-    fun setSelectedAction(action: String?) {
-        selectedAction.value = action?.trim()
-    }
-
-    fun setActionSelectionState(action: String, isSelected: Boolean) {
+    fun setActionState(action: String, isSelected: Boolean) {
         selectedAction.value = if (isSelected) action else null
     }
-}
 
-data class ItemAction(
-    val action: AndroidIntentApi<String>,
-    val isSelected: Boolean,
-)
+    private fun toUiState(selection: String?): IntentActionsSelectionUiState =
+        IntentActionsSelectionUiState(
+            items = androidActions.map { action ->
+                IntentActionUiItem(
+                    value = action.value,
+                    name = action.displayName,
+                    helpUri = action.helpUri,
+                    isSelected = action.value == selection,
+                )
+            }
+        )
+}

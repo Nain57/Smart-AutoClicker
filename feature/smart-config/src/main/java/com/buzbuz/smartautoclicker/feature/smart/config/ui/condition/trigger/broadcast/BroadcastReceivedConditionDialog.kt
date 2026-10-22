@@ -51,6 +51,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 
 /**
@@ -95,14 +96,17 @@ internal fun BroadcastReceivedConditionScreen(
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setName,
         onIntentActionChanged = viewModel::setIntentAction,
-        onIntentActionSearchClicked = dropUnlessResumed { onIntentActionSelectionClicked(viewModel::setIntentAction) },
+        onIntentActionSearchClicked = dropUnlessResumed {
+            backStack.push(
+                IntentActionsSelectionDestination(
+                    currentAction = viewModel.getIntentAction(),
+                    forBroadcastReception = true,
+                    onActionSelected = viewModel::setIntentAction,
+                ),
+                displayOverCurrent = true,
+            )
+        },
     )
-}
-
-// TODO: IntentActionsSelectionDialog not migrated to the Compose overlays yet. Push it with forBroadcastReception = true
-//  and the current intent action, and set the selected one with onActionSelected.
-private fun onIntentActionSelectionClicked(onActionSelected: (String) -> Unit) {
-    Log.w(TAG, "Broadcast action selection is not available yet $onActionSelected")
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */

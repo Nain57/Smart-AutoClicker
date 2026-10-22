@@ -58,6 +58,9 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
         editTriggerCondition.setName(name)
     }
 
+    fun getIntentAction(): String? =
+        (editTriggerCondition.getEditedCondition() as? TriggerCondition.OnBroadcastReceived)?.intentAction
+
     fun setIntentAction(action: String) {
         updateEditedCondition { oldValue -> oldValue.copy(intentAction = action) }
     }

@@ -17,23 +17,14 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.di
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
 
 import dagger.Binds
 import dagger.Module
-import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 
-@EntryPoint
-@InstallIn(OverlayComponent::class)
-interface ScenarioConfigViewModelsEntryPoint {
-
-    fun intentActionsSelectionViewModel(): IntentActionsSelectionViewModel
-}
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class SmartConfigOverlaysModule {
