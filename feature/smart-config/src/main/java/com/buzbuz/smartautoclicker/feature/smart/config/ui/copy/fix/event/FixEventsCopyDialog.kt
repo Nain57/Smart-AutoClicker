@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event
 
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
@@ -43,6 +42,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -82,7 +82,16 @@ internal fun FixEventsCopyScreen(
             destination.onFixConfirmed(viewModel.getFixedEventsToCopy())
         },
         onEventClicked = { item ->
-            if (!item.isValidForCopy) onEventChildrenFixRequired()
+            if (item.isValidForCopy) return@FixEventsCopyDialog
+
+            backStack.push(
+                FixEventChildrenCopyDestination(
+                    resultingEventList = viewModel.getResultingEventList(),
+                    eventToCopy = item.uiEvent.event,
+                    onFixConfirmed = viewModel::updateEvent,
+                ),
+                displayOverCurrent = true,
+            )
         },
     )
 }
@@ -154,15 +163,6 @@ private fun FixEventCopyCard(
         }
     }
 }
-
-// TODO: FixEventChildrenCopyDialog not migrated to the Compose overlays yet. Push it with
-//  FixEventsCopyViewModel.getResultingEventList and the clicked event, and once the fix is confirmed with the fixed
-//  event, update it with FixEventsCopyViewModel.updateEvent.
-private fun onEventChildrenFixRequired() {
-    Log.w(TAG, "Event children copy fix is not available yet")
-}
-
-private const val TAG = "FixEventsCopyDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

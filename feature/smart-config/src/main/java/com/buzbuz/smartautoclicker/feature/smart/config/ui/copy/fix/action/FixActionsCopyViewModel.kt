@@ -29,11 +29,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetActionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingEventToggleReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingScreenConditionReferenceUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,8 +50,7 @@ import javax.inject.Inject
 @OverlayViewModel
 class FixActionsCopyViewModel @Inject constructor(
     destination: OverlayDestination,
-    private val getActionMissingReferencesUseCase: GetActionMissingReferencesUseCase,
-    private val getActionUiItem: GetActionUiItemUseCase,
+    private val getFixActionCopyItem: GetFixActionCopyItemUseCase,
     private val replaceMissingCounterReferenceUseCase: ReplaceMissingCounterReferenceUseCase,
     private val replaceMissingEventToggleReferenceUseCase: ReplaceMissingEventToggleReferenceUseCase,
     private val replaceMissingScreenConditionReferenceUseCase: ReplaceMissingScreenConditionReferenceUseCase,
@@ -138,13 +135,7 @@ class FixActionsCopyViewModel @Inject constructor(
         // The edited event might not be saved in the edited list yet, use its current state for references resolution
         val editedEvents = listOfNotNull(editionRepository.editionState.getEditedEvent())
 
-        val items = map { action ->
-            val missingReferences = getActionMissingReferencesUseCase(action, editedEvents).missingReferences
-            FixActionCopyItem(
-                uiAction = getActionUiItem(action = action, parent = null, isInError = missingReferences.isNotEmpty()),
-                missingReferences = missingReferences,
-            )
-        }
+        val items = map { action -> getFixActionCopyItem(action, editedEvents) }
 
         return FixActionsCopyUiState(
             items = items,

@@ -105,6 +105,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.Fi
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
@@ -234,6 +236,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<FixEventsCopyDestination> { destination ->
             SmartConfigEntry {
                 FixEventsCopyScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<FixEventChildrenCopyDestination> { destination ->
+            SmartConfigEntry {
+                FixEventChildrenCopyScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ChangeCounterDestination> {

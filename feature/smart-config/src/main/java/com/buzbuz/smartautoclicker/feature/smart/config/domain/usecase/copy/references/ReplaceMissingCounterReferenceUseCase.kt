@@ -36,25 +36,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 
 import javax.inject.Inject
 
 class ReplaceMissingCounterReferenceUseCase @Inject constructor() {
-
-    operator fun invoke(
-        event: Event,
-        itemToEdit: ItemWithMissingReferences,
-        missingReference: MissingCopyReference.CounterReference,
-        replacement: String,
-    ): Event = when (itemToEdit) {
-        is ItemWithMissingReferences.ActionItem ->
-            event.replaceInAction(itemToEdit, missingReference, replacement)
-        is ItemWithMissingReferences.ConditionItem ->
-            event.replaceInCondition(itemToEdit, missingReference, replacement)
-    }
 
     /** Returns null if the action type can't reference a counter. */
     operator fun invoke(
@@ -69,50 +55,6 @@ class ReplaceMissingCounterReferenceUseCase @Inject constructor() {
         missingReference: MissingCopyReference.CounterReference,
         replacement: String,
     ): Condition? = condition.replaceCounterReference(missingReference.name, replacement)
-
-    private fun Event.replaceInAction(
-        itemToEdit: ItemWithMissingReferences.ActionItem,
-        missingReference: MissingCopyReference.CounterReference,
-        replacement: String,
-    ): Event {
-        val newAction = invoke(itemToEdit.item, missingReference, replacement)
-            ?: return this
-
-        val actionIndex = actions.indexOf(itemToEdit.item)
-        if (actionIndex !in actions.indices) {
-            Log.e(TAG, "Can't find action to edit in provided event.")
-            return this
-        }
-
-        return copyBase(
-            actions = actions.toMutableList().apply {
-                removeAt(actionIndex)
-                add(actionIndex, newAction)
-            }
-        )
-    }
-
-    private fun Event.replaceInCondition(
-        itemToEdit: ItemWithMissingReferences.ConditionItem,
-        missingReference: MissingCopyReference.CounterReference,
-        replacement: String,
-    ): Event {
-        val newCondition = invoke(itemToEdit.item, missingReference, replacement)
-            ?: return this
-
-        val conditionIndex = conditions.indexOf(itemToEdit.item)
-        if (conditionIndex !in conditions.indices) {
-            Log.e(TAG, "Can't find condition to edit in provided event.")
-            return this
-        }
-
-        return copyBase(
-            conditions = conditions.toMutableList().apply {
-                removeAt(conditionIndex)
-                add(conditionIndex, newCondition)
-            }
-        )
-    }
 
     private fun Action.replaceCounterReference(oldName: String, newName: String): Action? =
         when (this) {

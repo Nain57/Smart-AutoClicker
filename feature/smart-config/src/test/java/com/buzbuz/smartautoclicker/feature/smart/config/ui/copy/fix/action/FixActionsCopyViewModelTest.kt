@@ -299,8 +299,7 @@ class FixActionsCopyViewModelTest {
     private fun createViewModel(vararg actions: Action) {
         viewModel = FixActionsCopyViewModel(
             destination = FixActionsCopyDestination(actionsToCopy = actions.toList(), onFixConfirmed = {}),
-            getActionMissingReferencesUseCase = mockGetActionMissingReferences,
-            getActionUiItem = mockGetActionUiItem,
+            getFixActionCopyItem = GetFixActionCopyItemUseCase(mockGetActionMissingReferences, mockGetActionUiItem),
             replaceMissingCounterReferenceUseCase = mockReplaceCounter,
             replaceMissingEventToggleReferenceUseCase = mockReplaceEventToggle,
             replaceMissingScreenConditionReferenceUseCase = mockReplaceScreenCondition,

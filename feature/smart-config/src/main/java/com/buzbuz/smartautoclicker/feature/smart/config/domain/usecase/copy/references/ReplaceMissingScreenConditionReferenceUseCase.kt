@@ -33,36 +33,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 import javax.inject.Inject
 
 
 class ReplaceMissingScreenConditionReferenceUseCase @Inject constructor() {
-
-    operator fun invoke(
-        event: Event,
-        itemToEdit: ItemWithMissingReferences.ActionItem,
-        missingReference: MissingCopyReference.ScreenConditionReference,
-        replacement: ScreenCondition,
-    ): Event {
-        val newAction = invoke(itemToEdit.item, missingReference, replacement)
-            ?: return event
-
-        val actionIndex = event.actions.indexOf(itemToEdit.item)
-        if (actionIndex !in event.actions.indices) {
-            Log.e(TAG, "Can't find action to edit in provided event.")
-            return event
-        }
-
-        return event.copyBase(
-            actions = event.actions.toMutableList().apply {
-                removeAt(actionIndex)
-                add(actionIndex, newAction)
-            }
-        )
-    }
 
     /** Returns null if the action type can't reference a screen condition, or if the reference isn't found. */
     operator fun invoke(

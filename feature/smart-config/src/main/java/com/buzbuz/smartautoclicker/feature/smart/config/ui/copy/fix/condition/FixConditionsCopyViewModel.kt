@@ -24,9 +24,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewMo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,7 +42,7 @@ import javax.inject.Inject
 @OverlayViewModel
 class FixConditionsCopyViewModel @Inject constructor(
     destination: OverlayDestination,
-    private val getConditionMissingReferencesUseCase: GetConditionMissingReferencesUseCase,
+    private val getFixConditionCopyItem: GetFixConditionCopyItemUseCase,
     private val replaceMissingCounterReferenceUseCase: ReplaceMissingCounterReferenceUseCase,
 ) : ViewModel() {
 
@@ -74,14 +72,7 @@ class FixConditionsCopyViewModel @Inject constructor(
         conditionsToCopy.value
 
     private fun List<Condition>.toUiState(): FixConditionsCopyUiState {
-        val items = map { condition ->
-            FixConditionCopyItem(
-                id = condition.id,
-                icon = condition.getIconRes(),
-                name = condition.name,
-                missingReferences = getConditionMissingReferencesUseCase(condition).missingReferences,
-            )
-        }
+        val items = map { condition -> getFixConditionCopyItem(condition) }
 
         return FixConditionsCopyUiState(
             items = items,

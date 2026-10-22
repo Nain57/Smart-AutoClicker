@@ -20,34 +20,10 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 import javax.inject.Inject
 
 class ReplaceMissingEventToggleReferenceUseCase @Inject constructor() {
-
-    operator fun invoke(
-        event: Event,
-        itemToEdit: ItemWithMissingReferences.ActionItem,
-        missingReference: MissingCopyReference.EventToggleReference,
-        replacement: List<EventToggle>,
-    ): Event {
-        val newAction = invoke(itemToEdit.item, missingReference, replacement)
-            ?: return event
-
-        val actionIndex = event.actions.indexOf(itemToEdit.item)
-        if (actionIndex !in event.actions.indices) {
-            Log.e(TAG, "Can't find action to edit in provided event.")
-            return event
-        }
-
-        return event.copyBase(
-            actions = event.actions.toMutableList().apply {
-                set(actionIndex, newAction)
-            }
-        )
-    }
 
     /** Returns null if the action is not a [ToggleEvent]. */
     operator fun invoke(

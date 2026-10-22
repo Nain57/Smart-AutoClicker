@@ -17,12 +17,9 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 
 import android.util.Log
@@ -40,6 +37,8 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
 
     private lateinit var useCase: ReplaceMissingEventToggleReferenceUseCase
 
+    private val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
+
     @Before
     fun setUp() {
         mockkStatic(Log::class)
@@ -49,16 +48,11 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
 
     @Test
     fun `replace event toggles in toggle event action`() {
-        val originalToggle = eventToggle(targetEventId = OLD_EVENT_ID)
-        val action = toggleEvent(toggles = listOf(originalToggle))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
+        val action = toggleEvent(toggles = listOf(eventToggle(targetEventId = OLD_EVENT_ID)))
         val replacementToggle = eventToggle(targetEventId = NEW_EVENT_ID)
 
-        val result = useCase(event, item, missingRef, listOf(replacementToggle)) as TriggerEvent
-        val updatedAction = result.actions[0] as ToggleEvent
-        assertEquals(listOf(replacementToggle), updatedAction.eventToggles)
+        val result = useCase(action, missingRef, listOf(replacementToggle)) as ToggleEvent
+        assertEquals(listOf(replacementToggle), result.eventToggles)
     }
 
     @Test
@@ -66,58 +60,6 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
         val toggle1 = eventToggle(targetEventId = OLD_EVENT_ID)
         val toggle2 = eventToggle(targetEventId = Identifier(databaseId = 99L))
         val action = toggleEvent(toggles = listOf(toggle1, toggle2))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
-        val newToggle = eventToggle(targetEventId = NEW_EVENT_ID)
-
-        val result = useCase(event, item, missingRef, listOf(newToggle)) as TriggerEvent
-        val updatedAction = result.actions[0] as ToggleEvent
-        assertEquals(listOf(newToggle), updatedAction.eventToggles)
-    }
-
-    @Test
-    fun `non-toggle-event action returns unchanged event`() {
-        val pause = mockk<Pause>(relaxed = true)
-        val event = triggerEventWithActions(listOf(pause))
-        val item = ItemWithMissingReferences.ActionItem(item = pause, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
-
-        val result = useCase(event, item, missingRef, emptyList())
-        assertEquals(event, result)
-    }
-
-    @Test
-    fun `action not found in event returns unchanged event`() {
-        val action = toggleEvent(toggles = listOf(eventToggle(targetEventId = OLD_EVENT_ID)))
-        val otherAction = toggleEvent(toggles = listOf(eventToggle(targetEventId = NEW_EVENT_ID)))
-        val event = triggerEventWithActions(listOf(otherAction))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
-
-        val result = useCase(event, item, missingRef, emptyList())
-        assertEquals(event, result)
-    }
-
-    @Test
-    fun `action position in event is preserved after replacement`() {
-        val pause = mockk<Pause>(relaxed = true)
-        val action = toggleEvent(toggles = listOf(eventToggle(targetEventId = OLD_EVENT_ID)))
-        val event = triggerEventWithActions(listOf(pause, action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
-        val newToggle = eventToggle(targetEventId = NEW_EVENT_ID)
-
-        val result = useCase(event, item, missingRef, listOf(newToggle)) as TriggerEvent
-        assertEquals(pause, result.actions[0])
-        val updatedAction = result.actions[1] as ToggleEvent
-        assertEquals(listOf(newToggle), updatedAction.eventToggles)
-    }
-
-    @Test
-    fun `replace event toggles in standalone toggle event action`() {
-        val action = toggleEvent(toggles = listOf(eventToggle(targetEventId = OLD_EVENT_ID)))
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
         val newToggle = eventToggle(targetEventId = NEW_EVENT_ID)
 
         val result = useCase(action, missingRef, listOf(newToggle)) as ToggleEvent
@@ -125,21 +67,11 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
     }
 
     @Test
-    fun `standalone non-toggle-event action returns null`() {
+    fun `non-toggle-event action returns null`() {
         val pause = mockk<Pause>(relaxed = true)
-        val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
 
         assertNull(useCase(pause, missingRef, emptyList()))
     }
-
-    private fun triggerEventWithActions(actions: List<com.buzbuz.smartautoclicker.core.domain.model.action.Action>) = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = "test event",
-        conditionOperator = AND,
-        actions = actions,
-        conditions = emptyList(),
-    )
 
     private fun eventToggle(targetEventId: Identifier?) = EventToggle(
         id = Identifier(databaseId = 1L),
@@ -159,7 +91,6 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
     private companion object {
         val ACTION_ID = Identifier(databaseId = 1L)
         val EVENT_ID = Identifier(databaseId = 10L)
-        val SCENARIO_ID = Identifier(databaseId = 20L)
         val OLD_EVENT_ID = Identifier(databaseId = 30L)
         val NEW_EVENT_ID = Identifier(databaseId = 31L)
     }

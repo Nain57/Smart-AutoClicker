@@ -1,0 +1,42 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren
+
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixActionCopyItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionCopyItem
+
+/** @param items the conditions of the event, followed by its actions. */
+data class FixEventChildrenCopyUiState(
+    val items: List<FixEventChildCopyItem>,
+    val canBeCopied: Boolean,
+)
+
+/** A condition or an action of the event being copied. */
+sealed class FixEventChildCopyItem {
+
+    abstract val isValidForCopy: Boolean
+
+    data class Condition(val item: FixConditionCopyItem) : FixEventChildCopyItem() {
+        override val isValidForCopy: Boolean
+            get() = item.isValidForCopy
+    }
+
+    data class Action(val item: FixActionCopyItem) : FixEventChildCopyItem() {
+        override val isValidForCopy: Boolean
+            get() = item.isValidForCopy
+    }
+}

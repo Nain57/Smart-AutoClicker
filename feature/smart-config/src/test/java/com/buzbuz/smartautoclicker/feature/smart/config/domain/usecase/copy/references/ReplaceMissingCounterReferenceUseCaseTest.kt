@@ -21,7 +21,6 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
@@ -35,8 +34,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 
 import android.util.Log
@@ -59,6 +56,8 @@ class ReplaceMissingCounterReferenceUseCaseTest {
 
     private lateinit var useCase: ReplaceMissingCounterReferenceUseCase
 
+    private val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
+
     @Before
     fun setUp() {
         mockkStatic(Log::class)
@@ -71,39 +70,27 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     @Test
     fun `replace counter name in change counter action`() {
         val action = changeCounter(counterName = OLD_COUNTER, operationValue = CounterOperationValue.Number(1.0))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedAction = result.actions[0] as ChangeCounter
-        assertEquals(NEW_COUNTER, updatedAction.counterName)
+        val result = useCase(action, missingRef, NEW_COUNTER) as ChangeCounter
+        assertEquals(NEW_COUNTER, result.counterName)
     }
 
     @Test
     fun `replace counter operation value in change counter action`() {
         val action = changeCounter(counterName = "other", operationValue = CounterOperationValue.Counter(OLD_COUNTER))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedAction = result.actions[0] as ChangeCounter
-        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), updatedAction.operationValue)
-        assertEquals("other", updatedAction.counterName)
+        val result = useCase(action, missingRef, NEW_COUNTER) as ChangeCounter
+        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), result.operationValue)
+        assertEquals("other", result.counterName)
     }
 
     @Test
     fun `replace both counter name and operation value in change counter action`() {
         val action = changeCounter(counterName = OLD_COUNTER, operationValue = CounterOperationValue.Counter(OLD_COUNTER))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedAction = result.actions[0] as ChangeCounter
-        assertEquals(NEW_COUNTER, updatedAction.counterName)
-        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), updatedAction.operationValue)
+        val result = useCase(action, missingRef, NEW_COUNTER) as ChangeCounter
+        assertEquals(NEW_COUNTER, result.counterName)
+        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), result.operationValue)
     }
 
     // endregion
@@ -113,13 +100,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     @Test
     fun `replace counter reference in notification message text`() {
         val action = notification(messageText = "Value: {$OLD_COUNTER}")
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedAction = result.actions[0] as Notification
-        assertEquals("Value: {$NEW_COUNTER}", updatedAction.messageText)
+        val result = useCase(action, missingRef, NEW_COUNTER) as Notification
+        assertEquals("Value: {$NEW_COUNTER}", result.messageText)
     }
 
     // endregion
@@ -129,13 +112,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     @Test
     fun `replace counter reference in set text`() {
         val action = setText(text = "Value: {$OLD_COUNTER}")
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedAction = result.actions[0] as SetText
-        assertEquals("Value: {$NEW_COUNTER}", updatedAction.text)
+        val result = useCase(action, missingRef, NEW_COUNTER) as SetText
+        assertEquals("Value: {$NEW_COUNTER}", result.text)
     }
 
     // endregion
@@ -147,13 +126,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val action = gesture(finger(pressMotion(Position.Coordinates(
             CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0),
         ))))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val updatedCoords = (updatedGesture.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val updatedCoords = (result.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedCoords.x)
     }
 
@@ -162,37 +137,21 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val action = gesture(finger(pressMotion(Position.Coordinates(
             CoordinatesValue.Literal(0), CoordinatesValue.Counter(OLD_COUNTER),
         ))))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val updatedCoords = (updatedGesture.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val updatedCoords = (result.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedCoords.y)
     }
 
     @Test
     fun `replace counter coordinate in gesture move position`() {
-        val press = GestureFingerMotion.Press(
-            id = Identifier(databaseId = 51L),
-            position = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)),
-            offset = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)),
-        )
-        val move = GestureFingerMotion.Move(
-            id = Identifier(databaseId = 52L),
-            position = Position.Coordinates(CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0)),
-            offset = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)),
-            durationMs = 100L,
-        )
-        val action = gesture(finger(press, move))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
+        val action = gesture(finger(
+            pressMotion(literalPosition()),
+            moveMotion(Position.Coordinates(CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0))),
+        ))
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val updatedCoords = (updatedGesture.fingers[0].motions[1] as GestureFingerMotion.Move).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val updatedCoords = (result.fingers[0].motions[1] as GestureFingerMotion.Move).position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedCoords.x)
     }
 
@@ -202,13 +161,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             position = literalPosition(),
             offset = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Counter(OLD_COUNTER)),
         )))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val updatedOffset = (updatedGesture.fingers[0].motions[0] as GestureFingerMotion.Press).offset as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val updatedOffset = (result.fingers[0].motions[0] as GestureFingerMotion.Press).offset as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedOffset.y)
     }
 
@@ -222,13 +177,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             ),
             releaseMotion(),
         ))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val updatedOffset = (updatedGesture.fingers[0].motions[1] as GestureFingerMotion.Move).offset as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val updatedOffset = (result.fingers[0].motions[1] as GestureFingerMotion.Move).offset as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedOffset.x)
     }
 
@@ -238,14 +189,10 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             finger(pressMotion(Position.Coordinates(CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0)))),
             finger(pressMotion(Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Counter(OLD_COUNTER)))),
         )
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedGesture = result.actions[0] as Gesture
-        val firstCoords = (updatedGesture.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
-        val secondCoords = (updatedGesture.fingers[1].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Gesture
+        val firstCoords = (result.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
+        val secondCoords = (result.fingers[1].motions[0] as GestureFingerMotion.Press).position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), firstCoords.x)
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), secondCoords.y)
     }
@@ -258,12 +205,8 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             waitMotion(),
             releaseMotion(),
         ))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
+        assertEquals(action, useCase(action, missingRef, NEW_COUNTER))
     }
 
     // endregion
@@ -275,12 +218,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val action = click(position = Position.Coordinates(
             CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0),
         ))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedCoords = (result.actions[0] as Click).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Click
+        val updatedCoords = result.position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedCoords.x)
         assertEquals(CoordinatesValue.Literal(0), updatedCoords.y)
     }
@@ -290,12 +230,9 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val action = click(position = Position.Coordinates(
             CoordinatesValue.Literal(0), CoordinatesValue.Counter(OLD_COUNTER),
         ))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedCoords = (result.actions[0] as Click).position as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Click
+        val updatedCoords = result.position as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedCoords.y)
     }
 
@@ -306,14 +243,10 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             position = Position.Condition(conditionId),
             offset = Position.Coordinates(CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0)),
         )
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedClick = result.actions[0] as Click
-        assertEquals(Position.Condition(conditionId), updatedClick.position)
-        val updatedOffset = updatedClick.offset as Position.Coordinates
+        val result = useCase(action, missingRef, NEW_COUNTER) as Click
+        assertEquals(Position.Condition(conditionId), result.position)
+        val updatedOffset = result.offset as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedOffset.x)
     }
 
@@ -322,12 +255,8 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val action = click(position = Position.Coordinates(
             CoordinatesValue.Counter("other"), CoordinatesValue.Literal(0),
         ))
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
+        assertEquals(action, useCase(action, missingRef, NEW_COUNTER))
     }
 
     // endregion
@@ -335,30 +264,10 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     // region Unsupported action type
 
     @Test
-    fun `unsupported action type returns unchanged event`() {
+    fun `unsupported action type returns null`() {
         val action = mockk<Pause>(relaxed = true)
-        val event = triggerEventWithActions(listOf(action))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
-    }
-
-    // endregion
-
-    // region Action not found in event
-
-    @Test
-    fun `action not found in event actions returns unchanged event`() {
-        val action = changeCounter(counterName = OLD_COUNTER, operationValue = CounterOperationValue.Number(1.0))
-        val otherAction = changeCounter(counterName = "other", operationValue = CounterOperationValue.Number(2.0))
-        val event = triggerEventWithActions(listOf(otherAction))
-        val item = ItemWithMissingReferences.ActionItem(item = action, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
+        assertNull(useCase(action, missingRef, NEW_COUNTER))
     }
 
     // endregion
@@ -368,26 +277,18 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     @Test
     fun `replace counter name in counter reached condition`() {
         val condition = counterReachedCondition(counterName = OLD_COUNTER, counterValue = CounterOperationValue.Number(1.0))
-        val event = triggerEventWithConditions(listOf(condition))
-        val item = ItemWithMissingReferences.ConditionItem(item = condition, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedCondition = result.conditions[0] as TriggerCondition.OnCounterCountReached
-        assertEquals(NEW_COUNTER, updatedCondition.counterName)
+        val result = useCase(condition, missingRef, NEW_COUNTER) as TriggerCondition.OnCounterCountReached
+        assertEquals(NEW_COUNTER, result.counterName)
     }
 
     @Test
     fun `replace counter value in counter reached condition`() {
         val condition = counterReachedCondition(counterName = "other", counterValue = CounterOperationValue.Counter(OLD_COUNTER))
-        val event = triggerEventWithConditions(listOf(condition))
-        val item = ItemWithMissingReferences.ConditionItem(item = condition, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
-        val result = useCase(event, item, missingRef, NEW_COUNTER) as TriggerEvent
-        val updatedCondition = result.conditions[0] as TriggerCondition.OnCounterCountReached
-        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), updatedCondition.counterValue)
-        assertEquals("other", updatedCondition.counterName)
+        val result = useCase(condition, missingRef, NEW_COUNTER) as TriggerCondition.OnCounterCountReached
+        assertEquals(CounterOperationValue.Counter(NEW_COUNTER), result.counterValue)
+        assertEquals("other", result.counterName)
     }
 
     // endregion
@@ -395,7 +296,7 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     // region Unsupported condition type
 
     @Test
-    fun `unsupported condition type returns unchanged event`() {
+    fun `unsupported condition type returns null`() {
         val condition = TriggerCondition.OnTimerReached(
             id = CONDITION_ID,
             eventId = EVENT_ID,
@@ -403,93 +304,11 @@ class ReplaceMissingCounterReferenceUseCaseTest {
             durationMs = 1000L,
             restartWhenReached = false,
         )
-        val event = triggerEventWithConditions(listOf(condition))
-        val item = ItemWithMissingReferences.ConditionItem(item = condition, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
-    }
-
-    // endregion
-
-    // region Condition not found in event
-
-    @Test
-    fun `condition not found in event conditions returns unchanged event`() {
-        val condition = counterReachedCondition(counterName = OLD_COUNTER, counterValue = CounterOperationValue.Number(1.0))
-        val otherCondition = counterReachedCondition(counterName = "other", counterValue = CounterOperationValue.Number(2.0))
-        val event = triggerEventWithConditions(listOf(otherCondition))
-        val item = ItemWithMissingReferences.ConditionItem(item = condition, missingReferences = emptyList())
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        val result = useCase(event, item, missingRef, NEW_COUNTER)
-        assertEquals(event, result)
-    }
-
-    // endregion
-
-    // region Item level replacement
-
-    @Test
-    fun `replace counter reference in standalone action`() {
-        val action = changeCounter(counterName = OLD_COUNTER, operationValue = CounterOperationValue.Number(1.0))
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        val result = useCase(action, missingRef, NEW_COUNTER) as ChangeCounter
-        assertEquals(NEW_COUNTER, result.counterName)
-    }
-
-    @Test
-    fun `unsupported standalone action type returns null`() {
-        val action = mockk<Pause>(relaxed = true)
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        assertNull(useCase(action, missingRef, NEW_COUNTER))
-    }
-
-    @Test
-    fun `replace counter reference in standalone condition`() {
-        val condition = counterReachedCondition(counterName = OLD_COUNTER, counterValue = CounterOperationValue.Number(1.0))
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
-
-        val result = useCase(condition, missingRef, NEW_COUNTER) as TriggerCondition.OnCounterCountReached
-        assertEquals(NEW_COUNTER, result.counterName)
-    }
-
-    @Test
-    fun `unsupported standalone condition type returns null`() {
-        val condition = TriggerCondition.OnTimerReached(
-            id = CONDITION_ID,
-            eventId = EVENT_ID,
-            name = "timer",
-            durationMs = 1000L,
-            restartWhenReached = false,
-        )
-        val missingRef = MissingCopyReference.CounterReference(OLD_COUNTER)
 
         assertNull(useCase(condition, missingRef, NEW_COUNTER))
     }
 
     // endregion
-
-    private fun triggerEventWithActions(actions: List<com.buzbuz.smartautoclicker.core.domain.model.action.Action>) = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = "test event",
-        conditionOperator = AND,
-        actions = actions,
-        conditions = emptyList(),
-    )
-
-    private fun triggerEventWithConditions(conditions: List<TriggerCondition>) = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = "test event",
-        conditionOperator = AND,
-        actions = emptyList(),
-        conditions = conditions,
-    )
 
     private fun gesture(vararg fingers: GestureFinger) = Gesture(
         id = ACTION_ID,
@@ -578,7 +397,6 @@ class ReplaceMissingCounterReferenceUseCaseTest {
         val ACTION_ID = Identifier(databaseId = 1L)
         val CONDITION_ID = Identifier(databaseId = 2L)
         val EVENT_ID = Identifier(databaseId = 10L)
-        val SCENARIO_ID = Identifier(databaseId = 20L)
         const val OLD_COUNTER = "oldCounter"
         const val NEW_COUNTER = "newCounter"
         val NO_OFFSET = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0))

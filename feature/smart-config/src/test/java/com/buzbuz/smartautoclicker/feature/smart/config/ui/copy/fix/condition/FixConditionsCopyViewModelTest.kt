@@ -146,7 +146,7 @@ class FixConditionsCopyViewModelTest {
     private fun createViewModel(vararg conditions: Condition) {
         viewModel = FixConditionsCopyViewModel(
             destination = FixConditionsCopyDestination(conditionsToCopy = conditions.toList(), onFixConfirmed = {}),
-            getConditionMissingReferencesUseCase = mockGetConditionMissingReferences,
+            getFixConditionCopyItem = GetFixConditionCopyItemUseCase(mockGetConditionMissingReferences),
             replaceMissingCounterReferenceUseCase = mockReplaceCounter,
         )
     }
