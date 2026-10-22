@@ -17,9 +17,19 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event
 
 import androidx.annotation.StringRes
+
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
+
+/**
+ * @param items the events available for copy, by sections. Without sections when there is a search.
+ * @param canBeCopied true when at least one event is checked for copy.
+ */
+data class EventCopyUiState(
+    val items: List<EventCopyItem>,
+    val canBeCopied: Boolean,
+)
 
 /** Types of items in the event copy list. */
 sealed class EventCopyItem {
@@ -34,22 +44,17 @@ sealed class EventCopyItem {
 
     sealed class EventItem : EventCopyItem() {
 
-        abstract val name: String
         abstract val uiEvent: UiEvent
         abstract val checked: Boolean
 
-        data class Image (
-            override val name: String,
+        data class Image(
             override val uiEvent: UiImageEvent,
             override val checked: Boolean,
-            val actionsIcons: List<Int>,
         ) : EventItem()
 
-        data class Trigger (
-            override val name: String,
+        data class Trigger(
             override val uiEvent: UiTriggerEvent,
             override val checked: Boolean,
         ) : EventItem()
     }
-
 }

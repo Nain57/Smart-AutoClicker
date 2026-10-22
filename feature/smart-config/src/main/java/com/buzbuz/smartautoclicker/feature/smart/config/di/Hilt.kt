@@ -22,7 +22,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEnt
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.ActionCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixActionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyViewModel
@@ -41,7 +40,6 @@ interface ScenarioConfigViewModelsEntryPoint {
 
     fun actionCopyViewModel(): ActionCopyViewModel
     fun conditionCopyViewModel(): ConditionCopyViewModel
-    fun eventCopyModel(): EventCopyViewModel
     fun fixActionsCopyViewModel(): FixActionsCopyViewModel
     fun fixConditionsCopyViewModel(): FixConditionsCopyViewModel
     fun fixEventChildrenCopyViewModel(): FixEventChildrenCopyViewModel

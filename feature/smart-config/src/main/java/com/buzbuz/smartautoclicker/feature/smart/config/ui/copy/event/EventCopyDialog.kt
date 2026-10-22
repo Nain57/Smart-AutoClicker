@@ -16,99 +16,246 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.content.res.Configuration
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.newDividerWithoutHeader
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.CopyDialog
+import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * Selects events to copy into the edited scenario. The copies are added to the scenario before closing the dialog.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param requestTriggerEvents true to copy trigger events, false for screen events.
+ * @param onEventsSelected called with the copied events, once they are added to the scenario and the dialog is closed.
+ */
+internal class EventCopyDestination(
+    val requestTriggerEvents: Boolean,
+    val onEventsSelected: (List<Event>) -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+@Composable
+internal fun EventCopyScreen(
+    backStack: OverlayBackStack,
+    destination: EventCopyDestination,
+    viewModel: EventCopyViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class EventCopyDialog(
-    private val requestTriggerEvents: Boolean,
-    private val onEventsSelected: (List<Event>) -> Unit,
-) : CopyDialog(R.style.ScenarioConfigTheme) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.EVENT_COPY.name
+    BackHandler(onBack = close)
 
-    /** View model for this content. */
-    private val viewModel: EventCopyViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { eventCopyModel() },
+    EventCopyDialog(
+        uiState = uiState,
+        onSearchQueryChange = viewModel::updateSearchQuery,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onEventClicked = viewModel::toggleCheckedForCopy,
+        onCopyClicked = dropUnlessResumed {
+            val copyEvents = viewModel.getEventsCopy()
+            if (viewModel.eventsCopyShouldWarnUser(copyEvents)) {
+                onEventsCopyFixRequired()
+                return@dropUnlessResumed
+            }
+
+            viewModel.saveCopyEvents(copyEvents)
+            close()
+            destination.onEventsSelected(copyEvents)
+        },
     )
-    /** Adapter displaying the list of events. */
-    private lateinit var eventCopyAdapter: EventCopyAdapter
+}
 
-    override val titleRes: Int = R.string.dialog_overlay_title_copy_from
-    override val searchHintRes: Int = R.string.search_view_hint_event_copy
-    override val emptyRes: Int = R.string.message_empty_copy
+/** @param uiState the state of the dialog, null while it is loading. */
+@Composable
+internal fun EventCopyDialog(
+    uiState: EventCopyUiState?,
+    onSearchQueryChange: (String) -> Unit,
+    onDismissClicked: () -> Unit,
+    onEventClicked: (Event) -> Unit,
+    onCopyClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        topBar = {
+            SearchDialogTopBar(
+                title = stringResource(R.string.dialog_overlay_title_copy_from),
+                searchHint = stringResource(R.string.search_view_hint_event_copy),
+                onSearchQueryChange = onSearchQueryChange,
+                onDismissClick = onDismissClicked,
+            ) {
+                ActionIconButton(
+                    icon = R.drawable.ic_copy,
+                    contentDescription = stringResource(R.string.content_desc_copy_button),
+                    onClick = onCopyClicked,
+                    style = IconButtonStyle.Filled,
+                    enabled = uiState?.canBeCopied == true,
+                )
+            }
+        },
+        modifier = modifier,
+        minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        viewModel.setCopyListType(requestTriggerEvents)
-        eventCopyAdapter = EventCopyAdapter(
-            onEventSelected = { item -> debounceUserInteraction { onEventClicked(item) } },
-            onEventCheckboxClicked = { item -> viewModel.toggleCheckedForCopy(item)}
-        )
+            uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.message_empty_copy))
 
-        viewBinding.layoutLoadableList.list.apply {
-            addItemDecoration(newDividerWithoutHeader(context))
-            adapter = eventCopyAdapter
-        }
+            else -> LazyColumn {
+                itemsIndexed(uiState.items, key = { _, item -> item.listKey }) { index, item ->
+                    when (item) {
+                        is EventCopyItem.Header ->
+                            ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateEventList)
+                        is EventCopyItem.EventItem -> Column(modifier = Modifier.animateItem()) {
+                            if (uiState.items.getOrNull(index - 1) is EventCopyItem.EventItem) HorizontalDivider()
+                            EventCopyListItem(item = item, onClick = { onEventClicked(item.uiEvent.event) })
+                        }
+                    }
+                }
             }
         }
     }
+}
 
-    private fun updateEventList(newItems: List<EventCopyItem>?) {
-        viewBinding.layoutLoadableList.updateState(newItems)
-        eventCopyAdapter.submitList(newItems)
-        viewBinding.layoutTopBar.buttonCopy.isEnabled = !newItems.isNullOrEmpty()
+@Composable
+private fun EventCopyListItem(
+    item: EventCopyItem.EventItem,
+    onClick: () -> Unit,
+) {
+    val checkbox: @Composable () -> Unit = {
+        // The item handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target size.
+        Checkbox(checked = item.checked, onCheckedChange = null)
     }
 
-    override fun onSearchQueryChanged(newText: String?) {
-        viewModel.updateSearchQuery(newText)
-    }
+    when (item) {
+        is EventCopyItem.EventItem.Image -> EventListItem(
+            name = item.uiEvent.name,
+            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+            actionsCount = item.uiEvent.actionsCountText,
+            conditionsCount = item.uiEvent.conditionsCountText,
+            conditionIcon = R.drawable.ic_condition,
+            haveError = item.uiEvent.haveError,
+            onClick = onClick,
+            trailingContent = { checkbox() },
+        )
 
-    private fun onEventClicked(event: Event) {
-        viewModel.toggleCheckedForCopy(event)
-    }
-
-    override fun onCopyClicked() {
-        val copyEvents = viewModel.getEventsCopy()
-        if (viewModel.eventsCopyShouldWarnUser(copyEvents)) {
-            showCopyFixDialog(copyEvents)
-        } else {
-            notifySelectionAndDestroy(copyEvents)
-        }
-    }
-
-    private fun showCopyFixDialog(eventsToCopy: List<Event>) {
-        overlayManager.navigateTo(
-            context = context,
-            hideCurrent = false,
-            newOverlay = FixEventsCopyDialog(
-                eventsToCopy = eventsToCopy,
-                onFixConfirmed = ::notifySelectionAndDestroy,
-            )
+        is EventCopyItem.EventItem.Trigger -> EventListItem(
+            name = item.uiEvent.name,
+            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+            actionsCount = item.uiEvent.actionsCountText,
+            conditionsCount = item.uiEvent.conditionsCountText,
+            conditionIcon = R.drawable.ic_trigger_condition,
+            haveError = item.uiEvent.haveError,
+            onClick = onClick,
+            trailingContent = { checkbox() },
         )
     }
+}
 
-    private fun notifySelectionAndDestroy(eventsToCopy: List<Event>) {
-        viewModel.saveCopyEvents(eventsToCopy)
-        back()
-        onEventsSelected(eventsToCopy)
+private val EventCopyItem.listKey: String
+    get() = when (this) {
+        is EventCopyItem.Header -> "header/$title"
+        is EventCopyItem.EventItem -> "event/${uiEvent.event.id.listKey}"
+    }
+
+// TODO: FixEventsCopyDialog not migrated to the Compose overlays yet. Push it with the events copy, and once the fix is
+//  confirmed with the fixed events, save them with EventCopyViewModel.saveCopyEvents, close this dialog and notify
+//  EventCopyDestination.onEventsSelected.
+private fun onEventsCopyFixRequired() {
+    Log.w(TAG, "Events copy fix is not available yet")
+}
+
+private const val TAG = "EventCopyDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun EventCopyDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        EventCopyDialog(
+            uiState = EventCopyUiState(
+                items = listOf(
+                    EventCopyItem.Header(R.string.list_header_copy_event_this),
+                    EventCopyItem.EventItem.Image(
+                        uiEvent = previewScreenEvent(id = 1, name = "Collect the daily reward")
+                            .toUiImageEvent(inError = false),
+                        checked = true,
+                    ),
+                    EventCopyItem.EventItem.Image(
+                        uiEvent = previewScreenEvent(id = 2, name = "Close the ad").toUiImageEvent(inError = true),
+                        checked = false,
+                    ),
+                    EventCopyItem.Header(R.string.list_header_copy_event_all),
+                    EventCopyItem.EventItem.Trigger(
+                        uiEvent = previewTriggerEvent(id = 3, name = "Timer trigger").toUiTriggerEvent(inError = false),
+                        checked = false,
+                    ),
+                ),
+                canBeCopied = true,
+            ),
+            onSearchQueryChange = {},
+            onDismissClicked = {},
+            onEventClicked = {},
+            onCopyClicked = {},
+        )
     }
 }
+
+private fun previewScreenEvent(id: Long, name: String): ScreenEvent =
+    ScreenEvent(
+        id = Identifier(id = id),
+        scenarioId = Identifier(id = 1L),
+        name = name,
+        conditionOperator = 1,
+        priority = id.toInt(),
+        keepDetecting = false,
+        cooldownMs = 0,
+    )
+
+private fun previewTriggerEvent(id: Long, name: String): TriggerEvent =
+    TriggerEvent(
+        id = Identifier(id = id),
+        scenarioId = Identifier(id = 1L),
+        name = name,
+        conditionOperator = 1,
+    )

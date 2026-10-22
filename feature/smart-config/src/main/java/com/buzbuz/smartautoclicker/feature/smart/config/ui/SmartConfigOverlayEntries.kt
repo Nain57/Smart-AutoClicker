@@ -93,6 +93,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.sel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
@@ -157,6 +159,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<EventDestination> {
             SmartConfigEntry {
                 EventScreen(backStack = backStack)
+            }
+        }
+        entry<EventCopyDestination> { destination ->
+            SmartConfigEntry {
+                EventCopyScreen(backStack = backStack, destination = destination)
             }
         }
         entry<CaptureDestination> { destination ->

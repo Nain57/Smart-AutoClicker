@@ -20,8 +20,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
@@ -29,102 +31,89 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetS
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetTriggerEventsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.EventsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+
 import javax.inject.Inject
-import kotlin.collections.forEach
 
-
-/** View model for the [EventCopyDialog]. */
-@OptIn(ExperimentalCoroutinesApi::class)
+/** ViewModel for the [EventCopyScreen]. */
+@OverlayViewModel
 class EventCopyViewModel @Inject constructor(
+    destination: OverlayDestination,
     getScreenEventsForCopyUseCase: GetScreenEventsForCopyUseCase,
     getTriggerEventsForCopyUseCase: GetTriggerEventsForCopyUseCase,
     private val isEventRelatedToUnreachableItemUseCase: IsEventRelatedToUnreachableItemUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val requestTriggerEvents: MutableStateFlow<Boolean?> = MutableStateFlow(null)
+    private val args = destination as EventCopyDestination
 
-    private val searchQuery = MutableStateFlow<String?>(null)
-    private val checkedForCopy: MutableStateFlow<Map<Identifier, Event>> = MutableStateFlow(emptyMap())
+    private val searchQuery: MutableStateFlow<String> = MutableStateFlow("")
+    private val checkedForCopy: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
-    private val eventsToCopy: Flow<EventsForCopy<out Event>> = requestTriggerEvents
-        .flatMapLatest { isRequestingTriggerEvents ->
-            if (isRequestingTriggerEvents == true) getTriggerEventsForCopyUseCase()
-            else getScreenEventsForCopyUseCase()
-        }
-
-    private val allCopyItems: Flow<List<EventCopyItem>> =
-        combine(eventsToCopy, checkedForCopy) { events, checked ->
-            buildList {
-                if (events.thisScenario.isNotEmpty()) {
-                    add(EventCopyItem.Header(R.string.list_header_copy_event_this))
-                    addAll(events.thisScenario.toCopyItems(checked).sortedBy { it.name })
-                }
-                if (events.otherScenario.isNotEmpty()) {
-                    add(EventCopyItem.Header(R.string.list_header_copy_event_all))
-                    addAll(events.otherScenario.toCopyItems(checked).sortedBy { it.name })
-                }
+    /** The events available for copy, in their displayed order. */
+    private val sortedEventsToCopy: StateFlow<EventsForCopy<Event>?> =
+        (if (args.requestTriggerEvents) getTriggerEventsForCopyUseCase() else getScreenEventsForCopyUseCase())
+            .map { events ->
+                EventsForCopy(
+                    thisScenario = events.thisScenario.sortedBy { it.name },
+                    otherScenario = events.otherScenario.sortedBy { it.name },
+                )
             }
-        }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val uiState: StateFlow<List<EventCopyItem>?> = allCopyItems
-        .combine(searchQuery) { allItems, query ->
-            if (query.isNullOrEmpty()) allItems
-            else allItems
-                .filterIsInstance<EventCopyItem.EventItem>()
-                .filter { item -> item.name.contains(query, true) }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+    val uiState: StateFlow<EventCopyUiState?> =
+        combine(sortedEventsToCopy, checkedForCopy, searchQuery) { events, checked, query ->
+            events ?: return@combine null
+            EventCopyUiState(
+                items =
+                    if (query.isEmpty()) events.toCopyItemsWithHeaders(checked)
+                    else events.all().filter { event -> event.name.contains(query, true) }.toCopyItems(checked),
+                canBeCopied = events.all().any { event -> event.id in checked },
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
 
-    fun setCopyListType(triggerEvents: Boolean) {
-        requestTriggerEvents.update { triggerEvents }
+    fun updateSearchQuery(query: String) {
+        searchQuery.update { query }
     }
 
     fun toggleCheckedForCopy(event: Event) {
         checkedForCopy.update { old ->
-            if (old.contains(event.id)) old - event.id
-            else old + (event.id to event)
+            if (event.id in old) old - event.id
+            else old + event.id
         }
     }
 
-    fun updateSearchQuery(query: String?) {
-        searchQuery.update { query }
+    /** @return a copy of each checked event, including the ones hidden by the search, in their displayed order. */
+    fun getEventsCopy(): List<Event> {
+        val checked = checkedForCopy.value
+        return sortedEventsToCopy.value?.all()
+            ?.filter { event -> event.id in checked }
+            ?.map { event -> event.createCopy() }
+            ?: emptyList()
     }
 
-    fun getEventsCopy(): List<Event> =
-        uiState.value?.mapNotNull { item ->
-            if (item !is EventCopyItem.EventItem || !item.checked) return@mapNotNull null
-            item.uiEvent.event.createCopy()
-        } ?: emptyList()
-
-
-    fun eventsCopyShouldWarnUser(copyEvents: List<Event>): Boolean {
-        copyEvents.forEach { event ->
-            if (isEventRelatedToUnreachableItemUseCase(event, copyEvents)) return true
-        }
-
-        return false
-    }
+    fun eventsCopyShouldWarnUser(copyEvents: List<Event>): Boolean =
+        copyEvents.any { event -> isEventRelatedToUnreachableItemUseCase(event, copyEvents) }
 
     fun saveCopyEvents(eventCopies: List<Event>) {
+        if (eventCopies.isEmpty()) return
+
         eventCopies.forEach { event ->
             editionRepository.startEventEdition(event)
             editionRepository.upsertEditedEvent()
         }
+        editionRepository.stopEventEdition()
     }
 
     private fun Event.createCopy(): Event =
@@ -133,19 +122,31 @@ class EventCopyViewModel @Inject constructor(
             is TriggerEvent -> editionRepository.editedItemsBuilder.createNewTriggerEventFrom(this)
         }
 
-    private fun List<Event>.toCopyItems(checked: Map<Identifier, Event>): List<EventCopyItem.EventItem> = map { event ->
+    private fun EventsForCopy<Event>.all(): List<Event> =
+        thisScenario + otherScenario
+
+    private fun EventsForCopy<Event>.toCopyItemsWithHeaders(checked: Set<Identifier>): List<EventCopyItem> =
+        buildList {
+            if (thisScenario.isNotEmpty()) {
+                add(EventCopyItem.Header(R.string.list_header_copy_event_this))
+                addAll(thisScenario.toCopyItems(checked))
+            }
+            if (otherScenario.isNotEmpty()) {
+                add(EventCopyItem.Header(R.string.list_header_copy_event_all))
+                addAll(otherScenario.toCopyItems(checked))
+            }
+        }
+
+    private fun List<Event>.toCopyItems(checked: Set<Identifier>): List<EventCopyItem.EventItem> = map { event ->
         when (event) {
             is ScreenEvent -> EventCopyItem.EventItem.Image(
-                name = event.name,
                 uiEvent = event.toUiImageEvent(inError = !event.isComplete()),
-                actionsIcons = event.actions.map { it.getIconRes() },
-                checked = checked.contains(event.id),
+                checked = event.id in checked,
             )
 
             is TriggerEvent -> EventCopyItem.EventItem.Trigger(
-                name = event.name,
                 uiEvent = event.toUiTriggerEvent(inError = !event.isComplete()),
-                checked = checked.contains(event.id),
+                checked = event.id in checked,
             )
         }
     }

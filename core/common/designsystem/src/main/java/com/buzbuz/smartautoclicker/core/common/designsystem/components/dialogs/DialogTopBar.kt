@@ -54,6 +54,32 @@ fun DialogTopBar(
     dismissButtonModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    DialogTopBarSurface(modifier = modifier) {
+        ActionIconButton(
+            icon = R.drawable.ds_ic_clear,
+            contentDescription = stringResource(R.string.ds_content_desc_close_dialog),
+            onClick = onDismissClick,
+            modifier = dismissButtonModifier,
+        )
+
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = KlickrTheme.typography.topBarTitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        actions()
+    }
+}
+
+/** The background and the row shared by the dialog top bars. */
+@Composable
+internal fun DialogTopBarSurface(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -65,24 +91,8 @@ fun DialogTopBar(
             modifier = Modifier.padding(horizontal = KlickrTheme.spacing.s),
             horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
             verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ActionIconButton(
-                icon = R.drawable.ds_ic_clear,
-                contentDescription = stringResource(R.string.ds_content_desc_close_dialog),
-                onClick = onDismissClick,
-                modifier = dismissButtonModifier,
-            )
-
-            Text(
-                text = title,
-                modifier = Modifier.weight(1f),
-                style = KlickrTheme.typography.topBarTitle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            actions()
-        }
+            content = content,
+        )
     }
 }
 

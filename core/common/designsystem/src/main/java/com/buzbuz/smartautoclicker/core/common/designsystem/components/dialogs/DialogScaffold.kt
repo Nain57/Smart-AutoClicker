@@ -70,16 +70,39 @@ fun DialogScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
+    DialogScaffold(
+        topBar = {
+            DialogTopBar(
+                title = title,
+                onDismissClick = onDismissClick,
+                dismissButtonModifier = dismissButtonModifier,
+                actions = actions,
+            )
+        },
+        modifier = modifier,
+        minHeight = minHeight,
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+        content = content,
+    )
+}
+
+/**
+ * Base layout of the dialogs with a custom [topBar], such as a [SearchDialogTopBar].
+ * See the other DialogScaffold for the layout of the [content], [bottomBar] and [floatingActionButton].
+ */
+@Composable
+fun DialogScaffold(
+    topBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = 0.dp,
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     Layout(
         contents = listOf(
-            {
-                DialogTopBar(
-                    title = title,
-                    onDismissClick = onDismissClick,
-                    dismissButtonModifier = dismissButtonModifier,
-                    actions = actions,
-                )
-            },
+            topBar,
             { Box(propagateMinConstraints = true) { content() } },
             { Box(modifier = Modifier.padding(KlickrTheme.spacing.l)) { floatingActionButton() } },
             bottomBar,

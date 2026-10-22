@@ -53,6 +53,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
  * An event of the scenario lists: its name, if it is enabled on start, and its number of actions and conditions.
  *
  * @param isReorderable true to display the drag and drop icon at the start.
+ * @param trailingContent displayed at the end of the item, such as a checkbox.
  */
 @Composable
 internal fun EventListItem(
@@ -66,6 +67,7 @@ internal fun EventListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isReorderable: Boolean = false,
+    trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -112,6 +114,8 @@ internal fun EventListItem(
                 )
             }
         }
+
+        trailingContent()
     }
 }
 

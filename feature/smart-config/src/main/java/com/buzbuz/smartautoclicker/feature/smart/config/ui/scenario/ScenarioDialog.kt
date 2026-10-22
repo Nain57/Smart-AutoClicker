@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.config.ScenarioConfigPage
@@ -106,6 +107,14 @@ internal fun ScenarioScreen(
     val onEventCreationClicked: () -> Unit = {
         if (viewModel.startNewEventEdition(selectedPage)) backStack.push(EventDestination)
     }
+    val onEventCopyClicked: (requestTriggerEvents: Boolean) -> Unit = { requestTriggerEvents ->
+        backStack.push(
+            EventCopyDestination(requestTriggerEvents = requestTriggerEvents) { copiedEvents ->
+                // Several copies are only added to the scenario, a single one is opened for edition
+                copiedEvents.singleOrNull()?.let(onEventClicked)
+            }
+        )
+    }
 
     BackHandler(onBack = onDismiss)
 
@@ -135,7 +144,7 @@ internal fun ScenarioScreen(
                     EventsFab(
                         isCopyVisible = imageEventsUiState?.isCopyVisible == true,
                         onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
-                        onCopyClicked = dropUnlessResumed(block = ::onEventCopyClicked),
+                        onCopyClicked = dropUnlessResumed { onEventCopyClicked(false) },
                     )
                 }
 
@@ -145,7 +154,7 @@ internal fun ScenarioScreen(
                     EventsFab(
                         isCopyVisible = triggerEventsUiState?.isCopyVisible == true,
                         onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
-                        onCopyClicked = dropUnlessResumed(block = ::onEventCopyClicked),
+                        onCopyClicked = dropUnlessResumed { onEventCopyClicked(true) },
                     )
                 }
 
@@ -235,12 +244,6 @@ private fun EventsFab(
             modifier = Modifier.tutorialMonitored(MonitoredViewType.SCENARIO_DIALOG_BUTTON_CREATE_EVENT),
         )
     }
-}
-
-// TODO: EventCopyDialog not migrated to the Compose overlays yet. Once an event is selected, start its edition with
-//  ScenarioDialogViewModel.startEventEdition and push the EventDestination.
-private fun onEventCopyClicked() {
-    Log.w(TAG, "Event copy is not available yet")
 }
 
 private const val TAG = "ScenarioDialog"

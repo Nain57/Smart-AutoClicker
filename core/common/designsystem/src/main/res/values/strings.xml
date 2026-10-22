@@ -19,6 +19,8 @@
     <string name="ds_content_desc_clear_text">Clear text</string>
     <string name="ds_content_desc_close_dialog">Close</string>
     <string name="ds_content_desc_navigate_up">Navigate up</string>
+    <string name="ds_content_desc_search">Search</string>
+    <string name="ds_content_desc_close_search">Close search</string>
 
     <string name="ds_dropdown_label_time_unit_ms">ms</string>
     <string name="ds_dropdown_label_time_unit_s">s</string>
