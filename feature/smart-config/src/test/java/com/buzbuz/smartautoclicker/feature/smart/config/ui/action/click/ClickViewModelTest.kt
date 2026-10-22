@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetGesturePositionUiStateUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetOffsetDescriptionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.getClickPressDurationConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.getEventConfigPreferences
 
@@ -410,6 +411,7 @@ class ClickViewModelTest {
             editAction = EditActionUseCase(mockEditionRepository),
             editGesturePosition = EditGesturePositionUseCase(mockEditionRepository, mockDisplayConfigManager),
             getGesturePositionUiState = GetGesturePositionUiStateUseCase(getScreenConditionUiItem),
+            getOffsetDescription = GetOffsetDescriptionUseCase(context),
             getImageConditionBitmap = mockGetImageConditionBitmap,
             editionRepository = mockEditionRepository,
             getDetectedScreenConditions = GetDetectedScreenConditionsUseCase(mockEditionRepository),

@@ -16,209 +16,485 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture
 
-import android.graphics.Point
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FingerSelector
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.TitleAndDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionGestureBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorOverlayMenu
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDialog
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import kotlin.getValue
+/**
+ * The configuration of the edited gesture. The action edition must be started before pushing it, and this dialog ends
+ * it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object GestureDestination : DialogDestination
 
-class GestureDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+@Composable
+internal fun GestureScreen(
+    backStack: OverlayBackStack,
+    viewModel: GestureViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.GESTURE.name
-
-    /** The view model for this dialog. */
-    private val viewModel: GestureDialogViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { gestureDialogViewModel() },
-    )
-
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionGestureBinding
-
-    private val adapter: GestureDialogAdapter = GestureDialogAdapter(
-        bitmapProvider = { condition, onBitmapLoaded -> viewModel.getConditionBitmap(condition, onBitmapLoaded) },
-        onNameChanged = { name -> viewModel.setActionName(name) },
-        onStartTimeChanged = { newValue -> viewModel.setFingerStartTime(newValue) },
-        onFingerClicked = { fingerIndex -> viewModel.setSelectedFinger(fingerIndex) },
-        onFingerAddClicked = { viewModel.addFinger() },
-        onFingerDeleteClicked = { viewModel.deleteFinger() },
-        onFingerRecordClicked = { showUpdateGestureScreen() },
-        onExpandCollapseClicked = { item -> viewModel.expandCollapseItem(item) },
-        onAddMoveClicked = { viewModel.addMove() },
-        onAddWaitClicked = { viewModel.addWait() },
-        onDeleteMotionClicked = { item -> viewModel.deleteMotion(item) },
-        onMoveMotionUpClicked = { item -> viewModel.moveMotionUp(item) },
-        onMoveMotionDownClicked = { item -> viewModel.moveMotionDown(item) },
-        onDurationChanged = { item, newValue -> viewModel.setItemDurationMs(item, newValue) },
-        onReleaseWhenSelected = { item, whenItem -> viewModel.setItemReleaseWhen(item, whenItem) },
-        onReleaseHoldDurationChanged = { item, newValue -> viewModel.setItemReleaseHoldDurationMs(item, newValue) },
-        onXValueChanged = { item, newValue -> viewModel.setItemXPosition(item, newValue) },
-        onYValueChanged = { item, newValue -> viewModel.setItemYPosition(item, newValue) },
-        onSetCounterXClicked = { item ->
-            showCounterSelectionDialog { counterName -> viewModel.setItemXCounter(item, counterName) }
-        },
-        onSetCounterYClicked = { item ->
-            showCounterSelectionDialog { counterName -> viewModel.setItemYCounter(item, counterName) }
-        },
-        onSelectPositionClicked = { item ->
-            showPositionSelector(item) { position -> viewModel.setItemPosition(item, position) }
-        },
-        onOffsetFieldClicked = { item ->
-            showClickOffsetDialog(item) { offset -> viewModel.setItemOffset(item, offset) }
-        },
-        onSelectConditionClicked = { item ->
-            if (viewModel.shouldSelectCondition())
-                showConditionSelector { condition -> viewModel.setItemCondition(item, condition) }
-            else viewModel.setItemCondition(item, null)
-        },
-        onRemoveConditionClicked = { item -> viewModel.removeItemCondition(item) },
-    )
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionGestureBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_gesture)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
-
-            dialogContent.adapter = adapter
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === GestureDestination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
         }
-
-        return viewBinding.root
+        else close(viewModel::discardAction)
     }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-            }
-        }
+    val pushCounterSelection: (onCounterSelected: (String) -> Unit) -> Unit = { onCounterSelected ->
+        backStack.push(CounterSelectionDestination(onCounterSelected = onCounterSelected), displayOverCurrent = true)
     }
-
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
-            }
-            return
-        }
-
-        listener.onDismissClicked()
-        super.back()
-    }
-
-    private fun onSaveButtonClicked() {
-        listener.onConfirmClicked()
-        super.back()
-    }
-
-    private fun onDeleteButtonClicked() {
-        listener.onDeleteClicked()
-        super.back()
-    }
-
-    private fun updateUiState(state: GestureDialogUiState) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, state.canBeSaved)
-        adapter.submitList(state.uiItems)
-    }
-
-    private fun showUpdateGestureScreen() {
-        val gesture = viewModel.getCurrentGesture() ?: return
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = GestureEditorOverlayMenu(
-                gesture = gesture,
-                mode = GestureEditorOverlayMenu.GestureEditorMode.AllMotions(
-                    fingerIndex = viewModel.selectedFinger.value,
-                    onGestureEdited = { viewModel.updateGesture(it) },
-                ),
+    val pushConditionSelection: (motionId: Identifier) -> Unit = { motionId ->
+        backStack.push(
+            ScreenConditionSelectionDestination(
+                conditions = viewModel.getSelectableConditions(),
+                onConditionSelected = { condition -> viewModel.setMotionCondition(motionId, condition) },
             ),
-            hideCurrent = true,
+            displayOverCurrent = true,
         )
     }
 
-    private fun showPositionSelector(item: GestureDialogUiStateItem, onPositionSelected: (Point) -> Unit) {
-        val motionId = (item as? GestureDialogUiStateItem.Collapsable)?.id ?: return
-        val gesture = viewModel.getCurrentGesture() ?: return
+    BackHandler(onBack = onDismiss)
 
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = GestureEditorOverlayMenu(
-                gesture = gesture,
-                mode = GestureEditorOverlayMenu.GestureEditorMode.SingleMotion(
-                    motionId = motionId,
-                    onPositionConfirmed = onPositionSelected,
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
+
+            Log.e(TAG, "Closing GestureDialog because there is no action edited")
+            backStack.popUpTo(inclusive = true) { it === GestureDestination }
+        }
+    }
+
+    GestureDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onFingerClicked = viewModel::selectFinger,
+        onAddFingerClicked = viewModel::addFinger,
+        onDeleteFingerClicked = viewModel::deleteFinger,
+        onRecordFingerClicked = dropUnlessResumed(block = ::showGestureRecorder),
+        onStartTimeChanged = viewModel::setFingerStartTime,
+        onAddMoveClicked = viewModel::addMove,
+        onAddWaitClicked = viewModel::addWait,
+        motionCallbacks = GestureMotionCallbacks(
+            onExpandToggled = viewModel::toggleMotionExpanded,
+            onMoveUpClicked = viewModel::moveMotionUp,
+            onMoveDownClicked = viewModel::moveMotionDown,
+            onDeleteClicked = viewModel::deleteMotion,
+            onDurationChanged = viewModel::setMotionDuration,
+            onXChanged = viewModel::setMotionX,
+            onYChanged = viewModel::setMotionY,
+            onXCounterClicked = { motionId ->
+                pushCounterSelection { counterName -> viewModel.setMotionXCounter(motionId, counterName) }
+            },
+            onYCounterClicked = { motionId ->
+                pushCounterSelection { counterName -> viewModel.setMotionYCounter(motionId, counterName) }
+            },
+            onSelectPositionClicked = ::showPositionSelector,
+            onConditionButtonClicked = { motionId, isOnCondition ->
+                when {
+                    isOnCondition -> viewModel.removeMotionCondition(motionId)
+                    viewModel.shouldSelectCondition() -> pushConditionSelection(motionId)
+                    else -> viewModel.setMotionOnDetectedCondition(motionId)
+                }
+            },
+            onConditionClicked = pushConditionSelection,
+            onOffsetClicked = ::showOffsetDialog,
+            onReleaseWhenSelected = viewModel::setReleaseWhen,
+            onHoldDurationChanged = viewModel::setReleaseHoldDuration,
+        ),
+    )
+}
+
+/**
+ * @param uiState the state of the dialog, null while it is loading.
+ * @param bitmapProvider loads the bitmap of the condition pressed on, null if it can't be loaded.
+ */
+@Composable
+internal fun GestureDialog(
+    uiState: GestureUiState?,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onFingerClicked: (Int) -> Unit,
+    onAddFingerClicked: () -> Unit,
+    onDeleteFingerClicked: () -> Unit,
+    onRecordFingerClicked: () -> Unit,
+    onStartTimeChanged: (String) -> Unit,
+    onAddMoveClicked: () -> Unit,
+    onAddWaitClicked: () -> Unit,
+    motionCallbacks: GestureMotionCallbacks,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_gesture),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@DialogScaffold
+        }
+
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
+
+            GestureFingerCard(
+                finger = uiState.finger,
+                onFingerClicked = onFingerClicked,
+                onAddFingerClicked = onAddFingerClicked,
+                onDeleteFingerClicked = onDeleteFingerClicked,
+                onRecordFingerClicked = onRecordFingerClicked,
+                onStartTimeChanged = onStartTimeChanged,
+            )
+
+            uiState.motions.forEach { motion ->
+                if (motion is GestureMotionUiState.Release) {
+                    AddMotionCard(
+                        isAddWaitVisible = uiState.isAddWaitVisible,
+                        onAddMoveClicked = onAddMoveClicked,
+                        onAddWaitClicked = onAddWaitClicked,
+                    )
+                }
+
+                key(uiState.finger.selectedIndex, motion.id) {
+                    GestureMotionCard(
+                        motion = motion,
+                        bitmapProvider = bitmapProvider,
+                        callbacks = motionCallbacks,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The selection of the finger displayed, and its timing. */
+@Composable
+private fun GestureFingerCard(
+    finger: GestureFingerUiState,
+    onFingerClicked: (Int) -> Unit,
+    onAddFingerClicked: () -> Unit,
+    onDeleteFingerClicked: () -> Unit,
+    onRecordFingerClicked: () -> Unit,
+    onStartTimeChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m)) {
+            FingerSelector(
+                fingerCount = finger.count,
+                selectedIndex = finger.selectedIndex,
+                onFingerClick = onFingerClicked,
+                onAddClick = onAddFingerClicked,
+                fingersInError = finger.indexesInError,
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TitleAndDescription(
+                    title = stringResource(R.string.item_header_finger_title, finger.selectedIndex + 1),
+                    modifier = Modifier.weight(1f),
+                    description = FieldDescription.Single(finger.durationDescription),
+                    isError = finger.durationError,
+                )
+                IconTextButton(
+                    icon = R.drawable.ic_position,
+                    text = stringResource(R.string.item_header_button_capture),
+                    onClick = onRecordFingerClicked,
+                    style = IconTextButtonStyle.FilledTonal,
+                )
+                ActionIconButton(
+                    icon = R.drawable.ic_delete,
+                    contentDescription = null,
+                    onClick = onDeleteFingerClicked,
+                    style = IconButtonStyle.Outlined,
+                    enabled = finger.isDeletable,
+                )
+            }
+
+            TextInputField(
+                value = finger.startTimeMs,
+                onValueChange = onStartTimeChanged,
+                label = stringResource(R.string.item_header_finger_start_at),
+                enabled = finger.isStartTimeEditable,
+                inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(DURATION_MAX_LENGTH)),
+            )
+        }
+    }
+}
+
+/** Adds a motion before the release of the finger. */
+@Composable
+private fun AddMotionCard(
+    isAddWaitVisible: Boolean,
+    onAddMoveClicked: () -> Unit,
+    onAddWaitClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
+            IconTextButton(
+                icon = R.drawable.ic_add,
+                text = stringResource(R.string.item_title_gesture_move),
+                onClick = onAddMoveClicked,
+                modifier = Modifier.weight(1f),
+                style = IconTextButtonStyle.Outlined,
+            )
+            if (isAddWaitVisible) {
+                IconTextButton(
+                    icon = R.drawable.ic_add,
+                    text = stringResource(R.string.item_title_gesture_wait),
+                    onClick = onAddWaitClicked,
+                    modifier = Modifier.weight(1f),
+                    style = IconTextButtonStyle.Outlined,
+                )
+            }
+        }
+    }
+}
+
+// TODO: GestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it with the edited gesture in the
+//  AllMotions mode for the selected finger, replacing the edited gesture with the recorded one.
+private fun showGestureRecorder() {
+    Log.w(TAG, "Gesture recording is not available yet")
+}
+
+// TODO: GestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it with the edited gesture in the
+//  SingleMotion mode for this motion, setting the confirmed point as the motion position with literal coordinates.
+@Suppress("UNUSED_PARAMETER")
+private fun showPositionSelector(motionId: Identifier) {
+    Log.w(TAG, "Position selection is not available yet")
+}
+
+// TODO: GestureOffsetDialog is not migrated to the Compose overlays yet. Push it with the current offset of this
+//  motion, setting the new offset of the motion.
+@Suppress("UNUSED_PARAMETER")
+private fun showOffsetDialog(motionId: Identifier) {
+    Log.w(TAG, "Motion offset configuration is not available yet")
+}
+
+private const val TAG = "GestureDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun GestureDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        GestureDialog(
+            uiState = GestureUiState(
+                canBeSaved = true,
+                name = "Swipe up",
+                nameError = false,
+                finger = previewFingerUiState(),
+                motions = listOf(
+                    previewPressUiState(isExpanded = false),
+                    previewMoveUiState(isExpanded = true),
+                    previewReleaseUiState(isExpanded = false),
                 ),
+                isAddWaitVisible = true,
             ),
-            hideCurrent = true,
-        )
-    }
-
-    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
-    //  this one is migrated too.
-    @Suppress("UNUSED_PARAMETER")
-    private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) {
-        Log.w(TAG, "Counter selection is not available yet")
-    }
-
-    // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
-    //  until this one is migrated too. Push it with getConditionsForPosition.
-    @Suppress("UNUSED_PARAMETER")
-    private fun showConditionSelector(onConditionSelected: (ScreenCondition) -> Unit) {
-        Log.w(TAG, "Condition selection is not available yet")
-    }
-
-    private fun showClickOffsetDialog(item: GestureDialogUiStateItem, onOffsetSelected: (Position.Coordinates) -> Unit) {
-        val currentOffset = viewModel.getItemOffset(item) ?: return
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = GestureOffsetDialog(
-                currentOffset = currentOffset,
-                onNewOffset = onOffsetSelected,
-            ),
-            hideCurrent = false,
+            bitmapProvider = { null },
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onFingerClicked = {},
+            onAddFingerClicked = {},
+            onDeleteFingerClicked = {},
+            onRecordFingerClicked = {},
+            onStartTimeChanged = {},
+            onAddMoveClicked = {},
+            onAddWaitClicked = {},
+            motionCallbacks = previewGestureMotionCallbacks(),
         )
     }
 }
 
-private const val TAG = "GestureDialog"
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun GestureFingerCardPreview() {
+    KlickrTheme(dynamicColor = false) {
+        Surface {
+            Column(
+                modifier = Modifier.padding(KlickrTheme.spacing.l),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+            ) {
+                GestureFingerCard(
+                    finger = previewFingerUiState(),
+                    onFingerClicked = {},
+                    onAddFingerClicked = {},
+                    onDeleteFingerClicked = {},
+                    onRecordFingerClicked = {},
+                    onStartTimeChanged = {},
+                )
+                GestureFingerCard(
+                    finger = previewFingerUiState().copy(
+                        selectedIndex = 1,
+                        indexesInError = setOf(1),
+                        startTimeMs = "200",
+                        isStartTimeEditable = true,
+                        isDeletable = true,
+                        durationDescription = "60200ms / 60000ms",
+                        durationError = true,
+                    ),
+                    onFingerClicked = {},
+                    onAddFingerClicked = {},
+                    onDeleteFingerClicked = {},
+                    onRecordFingerClicked = {},
+                    onStartTimeChanged = {},
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AddMotionCardPreview() {
+    KlickrTheme(dynamicColor = false) {
+        Surface {
+            AddMotionCard(
+                isAddWaitVisible = true,
+                onAddMoveClicked = {},
+                onAddWaitClicked = {},
+                modifier = Modifier.padding(KlickrTheme.spacing.l),
+            )
+        }
+    }
+}
+
+private fun previewFingerUiState() = GestureFingerUiState(
+    count = 2,
+    selectedIndex = 0,
+    indexesInError = emptySet(),
+    startTimeMs = "0",
+    isStartTimeEditable = false,
+    isDeletable = false,
+    durationDescription = "300ms / 60000ms",
+    durationError = false,
+)
+
+internal fun previewPressUiState(isExpanded: Boolean) = GestureMotionUiState.Press(
+    id = Identifier(id = 1L),
+    isExpanded = isExpanded,
+    description = "Press at [540, 1800]",
+    isInError = false,
+    position = GesturePositionUiState.Coordinates(x = "540", y = "1800"),
+    isConditionSelectionVisible = true,
+    offsetDescription = "None",
+)
+
+internal fun previewMoveUiState(isExpanded: Boolean) = GestureMotionUiState.Move(
+    id = Identifier(id = 2L),
+    isExpanded = isExpanded,
+    description = "Move at [540, {top}]",
+    isInError = false,
+    canMoveUp = false,
+    canMoveDown = false,
+    position = GesturePositionUiState.Coordinates(x = "540", y = "{top}"),
+    isConditionSelectionVisible = true,
+    offsetDescription = "X=0 Y=0",
+    durationMs = "300",
+    durationError = false,
+)
+
+internal fun previewReleaseUiState(isExpanded: Boolean) = GestureMotionUiState.Release(
+    id = Identifier(id = 3L),
+    isExpanded = isExpanded,
+    description = "Release immediately",
+    isInError = false,
+    isExpandable = true,
+    releaseWhen = ReleaseWhenItem.Now,
+    releaseWhenDescription = "Release the finger immediately.",
+    holdDurationMs = null,
+    holdDurationError = false,
+)

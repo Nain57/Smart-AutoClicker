@@ -33,7 +33,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
@@ -42,7 +41,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.up
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetGesturePositionUiStateUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.toDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetOffsetDescriptionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.getEventConfigPreferences
 import com.buzbuz.smartautoclicker.feature.smart.config.utils.putClickPressDurationConfig
 
@@ -60,10 +59,11 @@ import javax.inject.Inject
 /** ViewModel for the [ClickScreen]. The action edition must be started before creating it. */
 @OverlayViewModel
 class ClickViewModel @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    @ApplicationContext context: Context,
     private val editAction: EditActionUseCase,
     private val editGesturePosition: EditGesturePositionUseCase,
     private val getGesturePositionUiState: GetGesturePositionUiStateUseCase,
+    private val getOffsetDescription: GetOffsetDescriptionUseCase,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     editionRepository: EditionRepository,
     getDetectedScreenConditions: GetDetectedScreenConditionsUseCase,
@@ -200,18 +200,7 @@ class ClickViewModel @Inject constructor(
             position = getGesturePositionUiState(click.position, event.conditionOperator, eventConditions),
             isConditionSelectionVisible = isScreenEvent,
             isOffsetVisible = isScreenEvent,
-            offsetDescription = click.getOffsetDescription(),
-        )
-    }
-
-    private fun Click.getOffsetDescription(): String {
-        val coordinates = offset as? Position.Coordinates
-            ?: return context.getString(R.string.field_click_offset_desc_none)
-
-        return context.getString(
-            R.string.field_click_offset_desc,
-            coordinates.x.toDisplayString(),
-            coordinates.y.toDisplayString(),
+            offsetDescription = getOffsetDescription(click.offset),
         )
     }
 }

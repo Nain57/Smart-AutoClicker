@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureF
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditGestureUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toGestureDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.toWaypointConditions
 
@@ -57,6 +58,7 @@ class GestureEditorViewModel @Inject constructor(
     bitmapRepository: BitmapRepository,
     private val editionRepository: EditionRepository,
     private val displayConfigManager: DisplayConfigManager,
+    private val editGesture: EditGestureUseCase,
 ) : ViewModel() {
 
     private val targetMotionId: MutableStateFlow<Identifier?> = MutableStateFlow(null)
@@ -104,29 +106,19 @@ class GestureEditorViewModel @Inject constructor(
 
     fun updateMotionPosition(fingerIndex: Int, motionId: Identifier, newX: Int, newY: Int) {
         val gesture = localGesture.value ?: return
-        val finger = gesture.fingers.getOrNull(fingerIndex) ?: return
-        val motionIdx = finger.motions.indexOfFirst { it.id == motionId }
-        if (motionIdx == -1) return
-
         val newPosition = literalPosition(newX, newY)
-        val updatedMotion = when (val motion = finger.motions[motionIdx]) {
-            is GestureFingerMotion.Press -> motion.copy(position = newPosition)
-            is GestureFingerMotion.Move -> motion.copy(position = newPosition)
-            else -> return
-        }
 
-        localGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply {
-                set(fingerIndex, finger.copy(
-                    motions = finger.motions.toMutableList().apply { set(motionIdx, updatedMotion) }
-                ))
+        localGesture.value = editGesture.updateMotion(gesture, fingerIndex, motionId) { motion ->
+            when (motion) {
+                is GestureFingerMotion.Press -> motion.copy(position = newPosition)
+                is GestureFingerMotion.Move -> motion.copy(position = newPosition)
+                else -> motion
             }
-        )
+        }
     }
 
     fun replaceFingerPath(fingerIndex: Int, recordedFinger: RecordedGestureFinger) {
         val gesture = localGesture.value ?: return
-        val existingFinger = gesture.fingers.getOrNull(fingerIndex) ?: return
         val builder = editionRepository.editedItemsBuilder
 
         val newMotions = recordedFinger.motions.map { motion ->
@@ -164,11 +156,7 @@ class GestureEditorViewModel @Inject constructor(
             }
         }
 
-        localGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply {
-                set(fingerIndex, existingFinger.copy(motions = newMotions))
-            }
-        )
+        localGesture.value = editGesture.updateFinger(gesture, fingerIndex) { finger -> finger.copy(motions = newMotions) }
     }
 
     /** Dragging a waypoint always overrides its previous definition, be it a condition or a counter. */

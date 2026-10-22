@@ -17,13 +17,13 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action
 
 import android.content.Context
-import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
+import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter.ChangeCounterDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.notification.NotificationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pause.PauseDestination
@@ -63,6 +64,11 @@ internal fun OverlayBackStack.pushActionConfig(
         is Click -> {
             startActionEdition(action)
             push(ClickDestination)
+        }
+
+        is Gesture -> {
+            startActionEdition(action)
+            push(GestureDestination)
         }
 
         is Intent -> {
@@ -99,11 +105,5 @@ internal fun OverlayBackStack.pushActionConfig(
             startActionEdition(action)
             push(ToggleEventDestination)
         }
-
-        // TODO: The GestureDialog is not migrated to the Compose overlays yet. Start the edition of the action and push
-        //  its config dialog, as for the system action.
-        else -> Log.w(TAG, "Action configuration is not available yet for ${action.id}")
     }
 }
-
-private const val TAG = "ActionConfigNavigation"
