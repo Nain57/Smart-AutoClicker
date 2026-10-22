@@ -53,6 +53,11 @@ class EditGesturePositionUseCase @Inject constructor(
         (position as? Position.Coordinates)?.copy(y = y)
             ?: Position.Coordinates(x = CoordinatesValue.Literal(0), y = y)
 
+    /** @return [offset] as coordinates to be edited, with both at 0 if it is missing or isn't coordinates. */
+    fun getOffsetCoordinates(offset: Position?): Position.Coordinates =
+        offset as? Position.Coordinates
+            ?: Position.Coordinates(x = CoordinatesValue.Literal(0), y = CoordinatesValue.Literal(0))
+
     /** @return the center of the screen, the position used when it stops being on a condition. */
     fun getScreenCenter(): Position.Coordinates {
         val displaySize = displayConfigManager.displayConfig.sizePx

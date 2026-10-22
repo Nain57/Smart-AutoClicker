@@ -64,6 +64,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
@@ -153,7 +154,15 @@ internal fun GestureScreen(
                 }
             },
             onConditionClicked = pushConditionSelection,
-            onOffsetClicked = ::showOffsetDialog,
+            onOffsetClicked = { motionId ->
+                backStack.push(
+                    GestureOffsetDestination(
+                        currentOffset = viewModel.getMotionOffset(motionId),
+                        onNewOffset = { offset -> viewModel.setMotionOffset(motionId, offset) },
+                    ),
+                    displayOverCurrent = true,
+                )
+            },
             onReleaseWhenSelected = viewModel::setReleaseWhen,
             onHoldDurationChanged = viewModel::setReleaseHoldDuration,
         ),
@@ -351,13 +360,6 @@ private fun showGestureRecorder() {
 @Suppress("UNUSED_PARAMETER")
 private fun showPositionSelector(motionId: Identifier) {
     Log.w(TAG, "Position selection is not available yet")
-}
-
-// TODO: GestureOffsetDialog is not migrated to the Compose overlays yet. Push it with the current offset of this
-//  motion, setting the new offset of the motion.
-@Suppress("UNUSED_PARAMETER")
-private fun showOffsetDialog(motionId: Identifier) {
-    Log.w(TAG, "Motion offset configuration is not available yet")
 }
 
 private const val TAG = "GestureDialog"

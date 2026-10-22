@@ -16,77 +16,83 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset
 
-import android.graphics.PointF
-
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
-
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.toDisplayString
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 import javax.inject.Inject
 
+/** ViewModel for the [GestureOffsetScreen]. */
+@OverlayViewModel
+class GestureOffsetViewModel @Inject constructor(
+    destination: OverlayDestination,
+) : ViewModel() {
 
-class GestureOffsetViewModel @Inject constructor() : ViewModel() {
+    private val args = destination as GestureOffsetDestination
 
-    private val editedOffset = MutableStateFlow<Position.Coordinates?>(null)
-    private val updateSource = MutableStateFlow(GestureOffsetUpdateSource.OTHER)
+    private val editedOffset: MutableStateFlow<Position.Coordinates> = MutableStateFlow(args.currentOffset)
 
-    val uiState: Flow<GestureOffsetUiState> =
-        combine(editedOffset, updateSource) { offset, source ->
-            offset ?: return@combine null
-            GestureOffsetUiState(
-                xState = offset.x.toValueUiState(),
-                yState = offset.y.toValueUiState(),
-                updateFrom = source,
-            )
-        }.filterNotNull()
+    val uiState: StateFlow<GestureOffsetUiState> = editedOffset
+        .map { offset -> offset.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), args.currentOffset.toUiState())
 
-    fun initialize(currentOffset: Position.Coordinates) {
-        if (editedOffset.value != null) return
-        editedOffset.value = currentOffset
+    fun getOffset(): Position.Coordinates =
+        editedOffset.value
+
+    /** Set the x offset to a literal value, 0 if it isn't a number. */
+    fun setX(value: String) {
+        editedOffset.update { offset -> offset.copy(x = value.toLiteral()) }
     }
 
-    fun setXLiteral(value: Int) {
-        editedOffset.update { it?.copy(x = CoordinatesValue.Literal(value)) }
-        updateSource.value = GestureOffsetUpdateSource.TEXT_INPUT
+    /** Set the y offset to a literal value, 0 if it isn't a number. */
+    fun setY(value: String) {
+        editedOffset.update { offset -> offset.copy(y = value.toLiteral()) }
     }
 
+    /** Set the x offset to the value of the counter named [counterName]. */
     fun setXCounter(counterName: String) {
-        editedOffset.update { it?.copy(x = CoordinatesValue.Counter(counterName)) }
-        updateSource.value = GestureOffsetUpdateSource.OTHER
+        editedOffset.update { offset -> offset.copy(x = CoordinatesValue.Counter(counterName)) }
     }
 
-    fun setYLiteral(value: Int) {
-        editedOffset.update { it?.copy(y = CoordinatesValue.Literal(value)) }
-        updateSource.value = GestureOffsetUpdateSource.TEXT_INPUT
-    }
-
+    /** Set the y offset to the value of the counter named [counterName]. */
     fun setYCounter(counterName: String) {
-        editedOffset.update { it?.copy(y = CoordinatesValue.Counter(counterName)) }
-        updateSource.value = GestureOffsetUpdateSource.OTHER
+        editedOffset.update { offset -> offset.copy(y = CoordinatesValue.Counter(counterName)) }
     }
 
-    fun setOffsetFromView(pointF: PointF) {
-        editedOffset.update { current ->
-            current?.copy(
-                x = CoordinatesValue.Literal(pointF.x.toInt()),
-                y = CoordinatesValue.Literal(pointF.y.toInt()),
-            )
-        }
-        updateSource.value = GestureOffsetUpdateSource.VIEW
+    /** Set both offsets to the literal values picked on the preview, replacing any counter. */
+    fun setPreviewOffset(offset: IntOffset) {
+        editedOffset.value = Position.Coordinates(
+            x = CoordinatesValue.Literal(offset.x),
+            y = CoordinatesValue.Literal(offset.y),
+        )
     }
 
-    fun getCurrentOffset(): Position.Coordinates? = editedOffset.value
+    private fun String.toLiteral(): CoordinatesValue.Literal =
+        CoordinatesValue.Literal(toIntOrNull() ?: 0)
 
-    private fun CoordinatesValue.toValueUiState(): GestureOffsetValueUiState =
-        when (this) {
-            is CoordinatesValue.Literal -> GestureOffsetValueUiState.Literal(value.toString())
-            is CoordinatesValue.Counter -> GestureOffsetValueUiState.Counter("{$counterName}")
-        }
+    private fun Position.Coordinates.toUiState(): GestureOffsetUiState {
+        val xLiteral = x as? CoordinatesValue.Literal
+        val yLiteral = y as? CoordinatesValue.Literal
+
+        return GestureOffsetUiState(
+            x = x.toDisplayString(),
+            y = y.toDisplayString(),
+            previewOffset =
+                if (xLiteral != null && yLiteral != null) IntOffset(xLiteral.value, yLiteral.value)
+                else null,
+        )
+    }
 }

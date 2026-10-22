@@ -61,6 +61,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.position.GesturePositionField
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
@@ -135,7 +136,12 @@ internal fun ClickScreen(
             }
         },
         onConditionClicked = dropUnlessResumed(block = pushConditionSelection),
-        onOffsetClicked = dropUnlessResumed(block = ::showClickOffsetDialog),
+        onOffsetClicked = dropUnlessResumed {
+            backStack.push(
+                GestureOffsetDestination(currentOffset = viewModel.getOffset(), onNewOffset = viewModel::setOffset),
+                displayOverCurrent = true,
+            )
+        },
     )
 }
 
@@ -248,12 +254,6 @@ internal fun ClickDialog(
 //  click and its press duration, setting the selected point as the click position with literal coordinates.
 private fun showPositionSelector() {
     Log.w(TAG, "Position selection is not available yet")
-}
-
-// TODO: GestureOffsetDialog is not migrated to the Compose overlays yet. Push it with the current click offset
-//  (defaulting to 0, 0), setting the new offset of the edited click.
-private fun showClickOffsetDialog() {
-    Log.w(TAG, "Click offset configuration is not available yet")
 }
 
 /** Enough digits for the maximum gesture duration. */

@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
@@ -276,6 +277,23 @@ class GestureViewModel @Inject constructor(
     /** Stop pressing or moving on a condition and go back to the center of the screen. */
     fun removeMotionCondition(motionId: Identifier) {
         updateMotionPosition(motionId) { editGesturePosition.getScreenCenter() }
+    }
+
+    /** @return the offset of a press or a move of the selected finger, at 0 if it has none. */
+    fun getMotionOffset(motionId: Identifier): Position.Coordinates {
+        val gesture = editAction.getEditedAction() as? Gesture
+        val motion = gesture?.fingers?.getOrNull(gesture.selectedFingerIndex())?.motions?.find { it.id == motionId }
+        return editGesturePosition.getOffsetCoordinates((motion as? Positionable)?.offset)
+    }
+
+    fun setMotionOffset(motionId: Identifier, offset: Position.Coordinates) {
+        updateMotion(motionId) { motion ->
+            when (motion) {
+                is GestureFingerMotion.Press -> motion.copy(offset = offset)
+                is GestureFingerMotion.Move -> motion.copy(offset = offset)
+                else -> motion
+            }
+        }
     }
 
     /** Add the edited action to the event, or update it if it is already in it. Ends the action edition. */

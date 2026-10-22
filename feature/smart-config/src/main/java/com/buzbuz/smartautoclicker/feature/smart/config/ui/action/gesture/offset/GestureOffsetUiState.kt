@@ -16,15 +16,15 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset
 
+import androidx.compose.ui.unit.IntOffset
+
+/**
+ * @param x the x offset as displayed in its field: the number, or the counter reference as `{name}`.
+ * @param y the y offset as displayed in its field: the number, or the counter reference as `{name}`.
+ * @param previewOffset the offset in px drawn over the preview, null if any of its coordinates is a counter.
+ */
 data class GestureOffsetUiState(
-    val xState: GestureOffsetValueUiState,
-    val yState: GestureOffsetValueUiState,
-    val updateFrom: GestureOffsetUpdateSource,
+    val x: String,
+    val y: String,
+    val previewOffset: IntOffset?,
 )
-
-sealed interface GestureOffsetValueUiState {
-    data class Literal(val displayText: String) : GestureOffsetValueUiState
-    data class Counter(val displayText: String) : GestureOffsetValueUiState
-}
-
-enum class GestureOffsetUpdateSource { TEXT_INPUT, VIEW, OTHER }

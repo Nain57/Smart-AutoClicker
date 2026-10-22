@@ -498,6 +498,28 @@ class GestureViewModelTest {
     }
 
     @Test
+    fun `motion offset is updated`() = runTest {
+        val offset = Position.Coordinates(x = CoordinatesValue.Literal(-5), y = CoordinatesValue.Counter("dy"))
+        createViewModel(gesture(finger(id = 1L, move(id = 10L))))
+
+        viewModel.setMotionOffset(Identifier(id = 10L), offset)
+
+        assertEquals(coordinates(0, 0), viewModel.getMotionOffset(Identifier(id = PRESS_ID)))
+        assertEquals(offset, viewModel.getMotionOffset(Identifier(id = 10L)))
+        assertEquals(offset, (editedGesture().fingers.first().motions[1] as GestureFingerMotion.Move).offset)
+    }
+
+    @Test
+    fun `offset of a motion without position is at 0 and not updated`() = runTest {
+        createViewModel(gesture(finger(id = 1L, wait(id = 10L))))
+
+        viewModel.setMotionOffset(Identifier(id = 10L), coordinates(5, 5))
+
+        assertEquals(coordinates(0, 0), viewModel.getMotionOffset(Identifier(id = 10L)))
+        verify(exactly = 0) { mockEditionRepository.updateEditedAction(any()) }
+    }
+
+    @Test
     fun `motion on conditions`() = runTest {
         val condition = imageCondition(shouldBeDetected = true)
         createViewModel(gesture(finger(id = 1L)))

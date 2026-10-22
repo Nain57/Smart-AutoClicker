@@ -158,6 +158,14 @@ class ClickViewModel @Inject constructor(
         updatePosition { editGesturePosition.getScreenCenter() }
     }
 
+    /** @return the offset of the click, at 0 if it has none. */
+    fun getOffset(): Position.Coordinates =
+        editGesturePosition.getOffsetCoordinates((editAction.getEditedAction() as? Click)?.offset)
+
+    fun setOffset(offset: Position.Coordinates) {
+        editAction.updateEditedAction<Click> { oldValue -> oldValue.copy(offset = offset) }
+    }
+
     suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
         getImageConditionBitmap(condition)
 

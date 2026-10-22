@@ -19,29 +19,20 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.position
 import android.content.res.Configuration
 import android.graphics.Bitmap
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
@@ -49,8 +40,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.I
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.DataDisplayField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.rememberSyncedTextFieldState
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -139,33 +128,6 @@ internal fun GesturePositionField(
     }
 }
 
-/**
- * A coordinate, with a button to use a counter value instead. The field loses the focus when the button is clicked,
- * as a focused field doesn't display the updates of [value].
- */
-@Composable
-private fun CoordinateField(
-    value: String,
-    label: String,
-    onValueChanged: (String) -> Unit,
-    onCounterClicked: () -> Unit,
-) {
-    val focusManager = LocalFocusManager.current
-    val interactionSource = remember { MutableInteractionSource() }
-
-    TextInputWithButtonField(
-        state = rememberSyncedTextFieldState(value, onValueChanged, interactionSource),
-        label = label,
-        buttonIcon = R.drawable.ic_append_counter,
-        onButtonClick = {
-            focusManager.clearFocus()
-            onCounterClicked()
-        },
-        inputTransformation = CoordinateInputTransformation.then(InputTransformation.maxLength(COORDINATE_MAX_LENGTH)),
-        interactionSource = interactionSource,
-    )
-}
-
 /** The condition clicked on, selecting another one when clicked if the user must pick it. */
 @Composable
 private fun PositionConditionField(
@@ -218,34 +180,6 @@ private fun PositionConditionField(
     }
 }
 
-/**
- * Accepts only digits. A counter reference can't be edited, any input on it replaces it with the typed digits, or
- * clears it if the reference itself was modified.
- */
-private object CoordinateInputTransformation : InputTransformation {
-
-    override val keyboardOptions: KeyboardOptions =
-        KeyboardOptions(keyboardType = KeyboardType.Number)
-
-    override fun TextFieldBuffer.transformInput() {
-        val original = originalText.toString()
-        val text = asCharSequence().toString()
-
-        val typed =
-            if (!original.isCounterReference()) text
-            else if (text.contains(original)) text.replaceFirst(original, "")
-            else ""
-
-        if (!typed.all(Char::isDigit)) revertAllChanges()
-        else if (typed != text) replace(0, length, typed)
-    }
-
-    private fun String.isCounterReference(): Boolean =
-        length > 2 && first() == '{' && last() == '}'
-}
-
-/** Enough digits for any screen size, and keeps the value in an Int. */
-private const val COORDINATE_MAX_LENGTH = 5
 private val ConditionThumbnailSize = 40.dp
 
 @Preview(name = "Light")

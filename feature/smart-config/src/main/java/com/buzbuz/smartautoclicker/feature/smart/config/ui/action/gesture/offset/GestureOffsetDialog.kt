@@ -16,149 +16,154 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset
 
-import android.graphics.PointF
-import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.content.res.Configuration
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigGestureOffsetBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.enableClearCounterOnType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.setPositionValue
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.position.CoordinateField
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * Configures the offset in px applied to the position of a click or of a gesture motion. Push it over the current
+ * dialog, as the user goes back to it right after the configuration. The scenario edition must be started before
+ * pushing it, for the counter selection.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param currentOffset the offset when the dialog is opened.
+ * @param onNewOffset called with the new offset when it is saved, before closing the dialog.
+ */
+internal class GestureOffsetDestination(
+    val currentOffset: Position.Coordinates,
+    val onNewOffset: (Position.Coordinates) -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
+@Composable
+internal fun GestureOffsetScreen(
+    backStack: OverlayBackStack,
+    destination: GestureOffsetDestination,
+    viewModel: GestureOffsetViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+    val pushCounterSelection: (onCounterSelected: (String) -> Unit) -> Unit = { onCounterSelected ->
+        backStack.push(CounterSelectionDestination(onCounterSelected = onCounterSelected), displayOverCurrent = true)
+    }
 
-class GestureOffsetDialog(
-    private val currentOffset: Position.Coordinates,
-    private val onNewOffset: (Position.Coordinates) -> Unit,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
+    BackHandler(onBack = close)
 
-    private val viewModel: GestureOffsetViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { gestureOffsetViewModel() },
+    GestureOffsetDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed {
+            destination.onNewOffset(viewModel.getOffset())
+            close()
+        },
+        onDismissClicked = dropUnlessResumed(block = close),
+        onXChanged = viewModel::setX,
+        onYChanged = viewModel::setY,
+        onXCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setXCounter) },
+        onYCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setYCounter) },
+        onPreviewOffsetChanged = viewModel::setPreviewOffset,
     )
+}
 
-    private lateinit var viewBinding: DialogConfigGestureOffsetBinding
+@Composable
+internal fun GestureOffsetDialog(
+    uiState: GestureOffsetUiState,
+    onSaveClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onXChanged: (String) -> Unit,
+    onYChanged: (String) -> Unit,
+    onXCounterClicked: () -> Unit,
+    onYCounterClicked: () -> Unit,
+    onPreviewOffsetChanged: (IntOffset) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.field_click_offset_title),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            GestureOffsetVisualisation(
+                offset = uiState.previewOffset,
+                onOffsetChanged = onPreviewOffsetChanged,
+            )
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigGestureOffsetBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.field_click_offset_title)
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener {
-                        viewModel.getCurrentOffset()?.let { onNewOffset(it) }
-                        back()
-                    }
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m)) {
+                    CoordinateField(
+                        value = uiState.x,
+                        label = stringResource(R.string.field_title_position_x),
+                        onValueChanged = onXChanged,
+                        onCounterClicked = onXCounterClicked,
+                        allowNegative = true,
+                    )
+                    CoordinateField(
+                        value = uiState.y,
+                        label = stringResource(R.string.field_title_position_y),
+                        onValueChanged = onYChanged,
+                        onCounterClicked = onYCounterClicked,
+                        allowNegative = true,
+                    )
                 }
             }
-
-            fieldX.apply {
-                setup(
-                    label = R.string.field_title_position_x,
-                    icon = R.drawable.ic_append_counter,
-                    disableInputWithCheckbox = false,
-                )
-                enableClearCounterOnType()
-                setOnTextChangedListener { editable ->
-                    viewModel.setXLiteral(editable.toString().toIntOrNull() ?: 0)
-                }
-                setOnCheckboxClickedListener { showCounterSelectionDialog(isX = true) }
-            }
-
-            fieldY.apply {
-                setup(
-                    label = R.string.field_title_position_y,
-                    icon = R.drawable.ic_append_counter,
-                    disableInputWithCheckbox = false,
-                )
-                enableClearCounterOnType()
-                setOnTextChangedListener { editable ->
-                    viewModel.setYLiteral(editable.toString().toIntOrNull() ?: 0)
-                }
-                setOnCheckboxClickedListener { showCounterSelectionDialog(isX = false) }
-            }
-
-            viewClickOffset.apply {
-                setImageResource(R.drawable.ic_image_condition_big)
-                onOffsetChangedListener = { offsetF -> viewModel.setOffsetFromView(offsetF) }
-            }
         }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        viewModel.initialize(currentOffset)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateUiState)
-            }
-        }
-    }
-
-    private fun updateUiState(state: GestureOffsetUiState) {
-        if (state.updateFrom != GestureOffsetUpdateSource.TEXT_INPUT) {
-            updateFieldX(state.xState)
-            updateFieldY(state.yState)
-        }
-        if (state.updateFrom != GestureOffsetUpdateSource.VIEW) {
-            updateClickOffsetView(state.xState, state.yState)
-        }
-    }
-
-    private fun updateFieldX(xState: GestureOffsetValueUiState) {
-        viewBinding.fieldX.textField.apply {
-            when (xState) {
-                is GestureOffsetValueUiState.Literal ->
-                    viewBinding.fieldX.setPositionValue(xState.displayText)
-
-                is GestureOffsetValueUiState.Counter ->
-                    viewBinding.fieldX.setPositionValue(xState.displayText)
-            }
-        }
-    }
-
-    private fun updateFieldY(yState: GestureOffsetValueUiState) {
-        viewBinding.fieldX.textField.apply {
-            when (yState) {
-                is GestureOffsetValueUiState.Literal ->
-                    viewBinding.fieldY.setPositionValue(yState.displayText)
-
-                is GestureOffsetValueUiState.Counter ->
-                    viewBinding.fieldY.setPositionValue(yState.displayText)
-            }
-        }
-    }
-
-    private fun updateClickOffsetView(xState: GestureOffsetValueUiState, yState: GestureOffsetValueUiState) {
-        val xLiteral = (xState as? GestureOffsetValueUiState.Literal)?.displayText?.toFloatOrNull() ?: return
-        val yLiteral = (yState as? GestureOffsetValueUiState.Literal)?.displayText?.toFloatOrNull() ?: return
-        viewBinding.viewClickOffset.offsetValue = PointF(xLiteral, yLiteral)
-    }
-
-    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
-    //  this one is migrated too. Once selected, set the counter with viewModel.setXCounter or setYCounter.
-    private fun showCounterSelectionDialog(isX: Boolean) {
-        Log.w(TAG, "Counter selection is not available yet, isX=$isX")
     }
 }
 
-private const val TAG = "GestureOffsetDialog"
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun GestureOffsetDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        GestureOffsetDialog(
+            uiState = GestureOffsetUiState(x = "40", y = "-25", previewOffset = IntOffset(40, -25)),
+            onSaveClicked = {},
+            onDismissClicked = {},
+            onXChanged = {},
+            onYChanged = {},
+            onXCounterClicked = {},
+            onYCounterClicked = {},
+            onPreviewOffsetChanged = {},
+        )
+    }
+}

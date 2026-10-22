@@ -315,6 +315,27 @@ class ClickViewModelTest {
     }
 
     @Test
+    fun `missing offset is at 0`() = runTest {
+        createViewModel(click())
+
+        assertEquals(
+            Position.Coordinates(x = CoordinatesValue.Literal(0), y = CoordinatesValue.Literal(0)),
+            viewModel.getOffset(),
+        )
+    }
+
+    @Test
+    fun `offset is updated`() = runTest {
+        val offset = Position.Coordinates(x = CoordinatesValue.Literal(-5), y = CoordinatesValue.Counter("dy"))
+        createViewModel(click())
+
+        viewModel.setOffset(offset)
+
+        assertEquals(offset, editedAction().offset)
+        assertEquals(offset, viewModel.getOffset())
+    }
+
+    @Test
     fun `typing a coordinate on a condition click switches to coordinates`() = runTest {
         createViewModel(click(position = Position.Condition(conditionId = null)))
 

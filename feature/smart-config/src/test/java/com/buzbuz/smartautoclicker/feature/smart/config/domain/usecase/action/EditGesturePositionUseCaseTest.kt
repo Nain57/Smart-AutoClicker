@@ -133,6 +133,21 @@ class EditGesturePositionUseCaseTest {
     }
 
     @Test
+    fun `offset coordinates are kept`() {
+        val offset = Position.Coordinates(x = CoordinatesValue.Literal(-5), y = CoordinatesValue.Counter("dy"))
+
+        assertEquals(offset, useCase.getOffsetCoordinates(offset))
+    }
+
+    @Test
+    fun `missing offset or offset on a condition is at 0`() {
+        val zero = Position.Coordinates(x = CoordinatesValue.Literal(0), y = CoordinatesValue.Literal(0))
+
+        assertEquals(zero, useCase.getOffsetCoordinates(null))
+        assertEquals(zero, useCase.getOffsetCoordinates(Position.Condition(conditionId = null)))
+    }
+
+    @Test
     fun `screen center is the middle of the display`() {
         assertEquals(
             Position.Coordinates(x = CoordinatesValue.Literal(540), y = CoordinatesValue.Literal(1200)),

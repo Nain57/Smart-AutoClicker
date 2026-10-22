@@ -33,6 +33,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickDes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.ClickScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.GestureScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.IntentScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionDestination
@@ -203,6 +205,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<GestureDestination> {
             SmartConfigEntry {
                 GestureScreen(backStack = backStack)
+            }
+        }
+        entry<GestureOffsetDestination> { destination ->
+            SmartConfigEntry {
+                GestureOffsetScreen(backStack = backStack, destination = destination)
             }
         }
         entry<IntentDestination> {
