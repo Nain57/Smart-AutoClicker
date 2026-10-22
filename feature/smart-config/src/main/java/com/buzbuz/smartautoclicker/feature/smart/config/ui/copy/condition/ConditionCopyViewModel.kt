@@ -16,133 +16,108 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 
-import android.content.Context
 import android.graphics.Bitmap
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapJobUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetScreenConditionsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetTriggerConditionsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ConditionsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsConditionRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListEntry
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopySection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.allItems
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import kotlin.collections.forEach
-import kotlin.collections.mapNotNull
-import kotlin.collections.plus
 
-/** View model for the [ConditionCopyDialog]. */
+import javax.inject.Inject
+
+/** ViewModel for the [ConditionCopyScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class ConditionCopyViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    destination: OverlayDestination,
     getScreenConditionsForCopyUseCase: GetScreenConditionsForCopyUseCase,
     getTriggerConditionsForCopyUseCase: GetTriggerConditionsForCopyUseCase,
-    private val getImageConditionBitmapJobUseCase: GetImageConditionBitmapJobUseCase,
+    private val getCopyListEntries: GetCopyListEntriesUseCase,
+    private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
+    private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
+    private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val isConditionRelatedToUnreachableItemUseCase: IsConditionRelatedToUnreachableItemUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val requestTriggerConditions: MutableStateFlow<Boolean?> = MutableStateFlow(null)
+    private val args = destination as ConditionCopyDestination
 
-    /** The currently searched action name. Null if none is. */
-    private val searchQuery = MutableStateFlow<String?>(null)
-    private val checkedForCopy: MutableStateFlow<Map<Identifier, ConditionWithIndex>> = MutableStateFlow(emptyMap())
+    private val searchQuery: MutableStateFlow<String> = MutableStateFlow("")
+    private val checkedForCopy: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val conditionsToCopy: Flow<ConditionsForCopy<out Condition>> = requestTriggerConditions
-        .flatMapLatest { isRequestingTriggerConditions ->
-            if (isRequestingTriggerConditions == true) getTriggerConditionsForCopyUseCase()
-            else getScreenConditionsForCopyUseCase()
-        }
+    /** The conditions available for copy, in their displayed order. */
+    private val sortedConditionsToCopy: StateFlow<List<CopySection<Condition>>?> =
+        (if (args.requestTriggerConditions) getTriggerConditionsForCopyUseCase() else getScreenConditionsForCopyUseCase())
+            .map { conditions -> conditions.toSortedSections() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val allCopyItems: Flow<ConditionCopyUiState> =
-        combine(conditionsToCopy, checkedForCopy) { conditions, checked ->
+    val uiState: StateFlow<ConditionCopyUiState?> =
+        combine(sortedConditionsToCopy, checkedForCopy, searchQuery) { sections, checked, query ->
+            sections ?: return@combine null
             ConditionCopyUiState(
-                items = buildList {
-                    if (conditions.thisEvent.isNotEmpty()) {
-                        add(ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_this))
-                        addAll(conditions.thisEvent.toCopyItems(context, checked).sortedBy { it.uiCondition.name })
-                    }
-                    if (conditions.thisScenario.isNotEmpty()) {
-                        add(ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_this_scenario))
-                        addAll(conditions.thisScenario.toCopyItems(context, checked).sortedBy { it.uiCondition.name })
-                    }
-                    if (conditions.otherScenario.isNotEmpty()) {
-                        add(ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_all))
-                        addAll(conditions.otherScenario.toCopyItems(context, checked).sortedBy { it.uiCondition.name })
+                items = getCopyListEntries(sections, query, Condition::name).map { entry ->
+                    when (entry) {
+                        is CopyListEntry.Header -> ConditionCopyItem.HeaderItem(entry.title)
+                        is CopyListEntry.Item -> entry.value.toCopyItem(checked)
                     }
                 },
-                thisEventSize = if (conditions.thisEvent.isNotEmpty()) conditions.thisEvent.size + 1 else 0,
-                thisScenarioSize = if (conditions.thisScenario.isNotEmpty()) conditions.thisScenario.size + 1 else 0,
-                otherScenarioSize = if (conditions.otherScenario.isNotEmpty()) conditions.otherScenario.size + 1 else 0,
+                canBeCopied = sections.allItems().any { condition -> condition.id in checked },
             )
-        }
-
-    val uiState: StateFlow<ConditionCopyUiState?> = allCopyItems
-        .combine(searchQuery) { state, query ->
-            if (query.isNullOrEmpty()) state
-            else state.copy(
-                items = state.items
-                    .filterIsInstance<ConditionCopyItem.ConditionItem>()
-                    .filter { item -> item.uiCondition.name.contains(query, true) }
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
 
-    fun setCopyListType(triggerConditions: Boolean) {
-        requestTriggerConditions.update { triggerConditions }
+    fun updateSearchQuery(query: String) {
+        searchQuery.update { query }
     }
 
-    fun toggleCheckedForCopy(condition: Condition, index: Int) {
+    fun toggleCheckedForCopy(conditionId: Identifier) {
         checkedForCopy.update { old ->
-            if (old.contains(condition.id)) old - condition.id
-            else old + (condition.id to ConditionWithIndex(condition, index))
+            if (conditionId in old) old - conditionId
+            else old + conditionId
         }
     }
 
-    fun updateSearchQuery(query: String?) {
-        searchQuery.value = query
+    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
+        getImageConditionBitmap(condition)
+
+    /** @return a copy of each checked condition, including the ones hidden by the search, in their displayed order. */
+    fun getConditionsCopy(): List<Condition> {
+        val checked = checkedForCopy.value
+        return sortedConditionsToCopy.value?.allItems()
+            ?.filter { condition -> condition.id in checked }
+            ?.map { condition -> condition.createCopy() }
+            ?: emptyList()
     }
 
-    fun getConditionBitmap(condition: ScreenCondition.Image, onBitmapLoaded: (Bitmap?) -> Unit): Job =
-        getImageConditionBitmapJobUseCase(viewModelScope, condition, onBitmapLoaded)
+    fun conditionsCopyShouldWarnUser(copyConditions: List<Condition>): Boolean =
+        copyConditions.any { condition -> isConditionRelatedToUnreachableItemUseCase(condition) }
 
-    fun getConditionsCopy(): List<Condition> =
-        uiState.value?.items?.mapNotNull { item ->
-            if (item !is ConditionCopyItem.ConditionItem || !item.isChecked) return@mapNotNull null
-            item.uiCondition.condition.createCopy()
-        } ?: emptyList()
-
-
-    fun conditionCopyShouldWarnUser(copyConditions: List<Condition>): Boolean {
-        copyConditions.forEach { condition ->
-            if (isConditionRelatedToUnreachableItemUseCase(condition)) return true
-        }
-
-        return false
-    }
-
+    /** Add the copies to the edited event. */
     fun saveCopyConditions(conditionCopies: List<Condition>) {
         conditionCopies.forEach { condition ->
             editionRepository.startConditionEdition(condition)
@@ -156,21 +131,22 @@ class ConditionCopyViewModel @Inject constructor(
             is TriggerCondition -> editionRepository.editedItemsBuilder.createNewTriggerConditionFrom(this)
         }
 
-    private fun List<Condition>.toCopyItems(context: Context, checked: Map<Identifier, ConditionWithIndex>) = map { condition ->
-        when (condition) {
+    private fun ConditionsForCopy<out Condition>.toSortedSections(): List<CopySection<Condition>> =
+        listOf(
+            CopySection(R.string.list_header_copy_conditions_this, thisEvent.sortedBy { it.name }),
+            CopySection(R.string.list_header_copy_conditions_this_scenario, thisScenario.sortedBy { it.name }),
+            CopySection(R.string.list_header_copy_conditions_all, otherScenario.sortedBy { it.name }),
+        )
+
+    private fun Condition.toCopyItem(checked: Set<Identifier>): ConditionCopyItem.ConditionItem =
+        when (this) {
             is ScreenCondition -> ConditionCopyItem.ConditionItem.Screen(
-                uiCondition = condition.toUiScreenCondition(context, shortThreshold = true, inError = !condition.isComplete()),
-                isChecked = checked.contains(condition.id),
+                uiCondition = getScreenConditionUiItem(this),
+                checked = id in checked,
             )
             is TriggerCondition -> ConditionCopyItem.ConditionItem.Trigger(
-                uiCondition = condition.toUiTriggerCondition(context, inError = !condition.isComplete()),
-                isChecked = checked.contains(condition.id),
+                uiCondition = getTriggerConditionUiItem(this),
+                checked = id in checked,
             )
         }
-    }
-
-    private data class ConditionWithIndex(
-        val condition: Condition,
-        val index: Int,
-    )
 }

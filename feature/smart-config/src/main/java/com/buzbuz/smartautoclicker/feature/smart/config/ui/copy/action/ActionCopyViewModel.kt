@@ -16,114 +16,90 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetActionsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ActionsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsActionRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListEntry
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopySection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.allItems
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import kotlin.collections.forEach
-import kotlin.collections.mapNotNull
 
-/**
- * View model for the [ActionCopyDialog].
- */
+import javax.inject.Inject
+
+/** ViewModel for the [ActionCopyScreen]. The event edition must be started before creating it. */
+@OverlayViewModel
 class ActionCopyViewModel @Inject constructor(
-    @ApplicationContext context: Context,
     getActionsForCopyUseCase: GetActionsForCopyUseCase,
+    private val getCopyListEntries: GetCopyListEntriesUseCase,
+    private val getActionUiItem: GetActionUiItemUseCase,
     private val isActionRelatedToUnreachableItemUseCase: IsActionRelatedToUnreachableItemUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    /** The currently searched action name. Null if none is. */
-    private val searchQuery: MutableStateFlow<String?> = MutableStateFlow(null)
+    private val searchQuery: MutableStateFlow<String> = MutableStateFlow("")
+    private val checkedForCopy: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
-    /** Contains map of action id to the list index checked for copy. */
-    private val checkedForCopy: MutableStateFlow<Map<Identifier, ActionWithIndex>> = MutableStateFlow(emptyMap())
+    /** The actions available for copy, in their displayed order. */
+    private val sortedActionsToCopy: StateFlow<List<CopySection<Action>>?> = getActionsForCopyUseCase()
+        .map { actions -> actions.toSortedSections() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val actionsToCopy: Flow<ActionsForCopy> = getActionsForCopyUseCase()
-
-    /** List of all actions available for copy */
-    private val allCopyItemsState: Flow<ActionCopyUiState> =
-        combine(actionsToCopy, checkedForCopy) { actions, checked ->
+    val uiState: StateFlow<ActionCopyUiState?> =
+        combine(sortedActionsToCopy, checkedForCopy, searchQuery) { sections, checked, query ->
+            sections ?: return@combine null
             ActionCopyUiState(
-                items = buildList {
-                    if (actions.thisEvent.isNotEmpty()) {
-                        add(ActionCopyItem.HeaderItem(R.string.list_header_copy_action_this))
-                        addAll(actions.thisEvent.toCopyItems(context, checked).sortedBy { it.uiAction.name })
-                    }
-                    if (actions.thisScenario.isNotEmpty()) {
-                        add(ActionCopyItem.HeaderItem(R.string.list_header_copy_action_this_scenario))
-                        addAll(actions.thisScenario.toCopyItems(context, checked).sortedBy { it.uiAction.name })
-                    }
-                    if (actions.otherScenario.isNotEmpty()) {
-                        add(ActionCopyItem.HeaderItem(R.string.list_header_copy_action_all))
-                        addAll(actions.otherScenario.toCopyItems(context, checked).sortedBy { it.uiAction.name })
+                items = getCopyListEntries(sections, query) { action -> action.name.orEmpty() }.map { entry ->
+                    when (entry) {
+                        is CopyListEntry.Header -> ActionCopyItem.HeaderItem(entry.title)
+                        is CopyListEntry.Item -> entry.value.toCopyItem(checked)
                     }
                 },
-                thisEventSize = if (actions.thisEvent.isNotEmpty()) actions.thisEvent.size + 1 else 0,
-                thisScenarioSize = if (actions.thisScenario.isNotEmpty()) actions.thisScenario.size + 1 else 0,
-                otherScenarioSize = if (actions.otherScenario.isNotEmpty()) actions.otherScenario.size + 1 else 0,
+                canBeCopied = sections.allItems().any { action -> action.id in checked },
             )
-        }
-
-    /**
-     * List of displayed action items.
-     * This list can contain all events with headers, or the search result depending on the current search query.
-     */
-    val uiState: StateFlow<ActionCopyUiState?> = allCopyItemsState
-        .combine(searchQuery) { state, query ->
-            if (query.isNullOrEmpty()) state
-            else state.copy(
-                items = state.items
-                    .filterIsInstance<ActionCopyItem.ActionItem>()
-                    .filter { item -> item.uiAction.name.contains(query, true) }
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
 
-    fun updateSearchQuery(query: String?) {
-        searchQuery.value = query
+    fun updateSearchQuery(query: String) {
+        searchQuery.update { query }
     }
 
-    fun toggleCheckedForCopy(action: Action, index: Int) {
+    fun toggleCheckedForCopy(actionId: Identifier) {
         checkedForCopy.update { old ->
-            if (old.contains(action.id)) old - action.id
-            else old + (action.id to ActionWithIndex(action, index))
+            if (actionId in old) old - actionId
+            else old + actionId
         }
     }
 
-    fun getActionsCopy(): List<Action> =
-        uiState.value?.items?.mapNotNull { item ->
-            if (item !is ActionCopyItem.ActionItem || !item.checked) return@mapNotNull null
-            item.uiAction.action.createCopy()
-        } ?: emptyList()
-
-    fun actionCopyShouldWarnUser(copyActions: List<Action>): Boolean {
-        copyActions.forEach { action ->
-            if (isActionRelatedToUnreachableItemUseCase(action)) return true
-        }
-
-        return false
+    /** @return a copy of each checked action, including the ones hidden by the search, in their displayed order. */
+    fun getActionsCopy(): List<Action> {
+        val checked = checkedForCopy.value
+        return sortedActionsToCopy.value?.allItems()
+            ?.filter { action -> action.id in checked }
+            ?.map { action -> editionRepository.editedItemsBuilder.createNewActionFrom(action) }
+            ?: emptyList()
     }
 
+    fun actionsCopyShouldWarnUser(copyActions: List<Action>): Boolean =
+        copyActions.any { action -> isActionRelatedToUnreachableItemUseCase(action) }
+
+    /** Add the copies to the edited event. */
     fun saveCopyActions(actionCopies: List<Action>) {
         actionCopies.forEach { action ->
             editionRepository.startActionEdition(action)
@@ -131,19 +107,16 @@ class ActionCopyViewModel @Inject constructor(
         }
     }
 
-    private fun Action.createCopy(): Action =
-        editionRepository.editedItemsBuilder.createNewActionFrom(this)
-
-    /** Creates copy items from a list of edited actions from this scenario. */
-    private fun List<Action>.toCopyItems(context: Context, checked: Map<Identifier, ActionWithIndex>) = map { action ->
-        ActionCopyItem.ActionItem(
-            uiAction = action.toUiAction(context),
-            checked = checked.contains(action.id),
+    private fun ActionsForCopy.toSortedSections(): List<CopySection<Action>> =
+        listOf(
+            CopySection(R.string.list_header_copy_action_this, thisEvent.sortedBy { it.name.orEmpty() }),
+            CopySection(R.string.list_header_copy_action_this_scenario, thisScenario.sortedBy { it.name.orEmpty() }),
+            CopySection(R.string.list_header_copy_action_all, otherScenario.sortedBy { it.name.orEmpty() }),
         )
-    }
 
-    private data class ActionWithIndex(
-        val action: Action,
-        val index: Int,
-    )
+    private fun Action.toCopyItem(checked: Set<Identifier>): ActionCopyItem.ActionItem =
+        ActionCopyItem.ActionItem(
+            uiAction = getActionUiItem(action = this, parent = null),
+            checked = id in checked,
+        )
 }

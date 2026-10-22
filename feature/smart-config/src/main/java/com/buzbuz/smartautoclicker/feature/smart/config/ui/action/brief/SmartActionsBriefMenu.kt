@@ -54,6 +54,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.pushActionCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -155,15 +156,9 @@ private fun OverlayBackStack.pushActionTypeSelection(
     push(
         ActionTypeSelectionDestination(
             onTypeSelected = { type -> pushActionConfig(context, createAction(type), startActionEdition) },
-            onCopySelected = if (isCopyAvailable) ::onCopyActionClicked else null,
+            onCopySelected = { pushActionCopy(context, startActionEdition) }.takeIf { isCopyAvailable },
         )
     )
-}
-
-// TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a
-//  single one, with pushActionConfig.
-private fun onCopyActionClicked() {
-    Log.w(TAG, "Action copy is not available yet")
 }
 
 // TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move

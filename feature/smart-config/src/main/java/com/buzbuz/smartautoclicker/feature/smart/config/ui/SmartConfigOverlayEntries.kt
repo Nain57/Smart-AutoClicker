@@ -93,6 +93,10 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.sel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.ActionCopyDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.ActionCopyScreen
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
@@ -166,6 +170,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
                 EventCopyScreen(backStack = backStack, destination = destination)
             }
         }
+        entry<ConditionCopyDestination> { destination ->
+            SmartConfigEntry {
+                ConditionCopyScreen(backStack = backStack, destination = destination)
+            }
+        }
         entry<CaptureDestination> { destination ->
             SmartConfigEntry {
                 CaptureScreen(backStack = backStack, destination = destination)
@@ -199,6 +208,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ActionTypeSelectionDestination> { destination ->
             SmartConfigEntry {
                 ActionTypeSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<ActionCopyDestination> { destination ->
+            SmartConfigEntry {
+                ActionCopyScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ChangeCounterDestination> {

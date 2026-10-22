@@ -17,15 +17,18 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 
 import androidx.annotation.StringRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiTriggerCondition
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.TriggerConditionUiItem
+
+/**
+ * @param items the conditions available for copy, by sections. Without sections when there is a search.
+ * @param canBeCopied true when at least one condition is checked for copy.
+ */
 data class ConditionCopyUiState(
     val items: List<ConditionCopyItem>,
-    val thisEventSize: Int,
-    val thisScenarioSize: Int,
-    val otherScenarioSize: Int,
+    val canBeCopied: Boolean,
 )
 
 /** Types of items in the condition copy list. */
@@ -37,28 +40,24 @@ sealed class ConditionCopyItem {
      */
     data class HeaderItem(@field:StringRes val title: Int) : ConditionCopyItem()
 
+    /** A condition available for copy, checked or not for the copy. */
     sealed class ConditionItem : ConditionCopyItem() {
 
-        abstract val uiCondition: UiCondition
-        abstract val isChecked: Boolean
+        abstract val id: Identifier
+        abstract val checked: Boolean
 
-
-        /**
-         * Screen Condition item.
-         * @param uiCondition the details for the condition.
-         */
         data class Screen(
-            override val uiCondition: UiScreenCondition,
-            override val isChecked: Boolean,
-        ) : ConditionItem()
+            val uiCondition: ScreenConditionUiItem,
+            override val checked: Boolean,
+        ) : ConditionItem() {
+            override val id: Identifier get() = uiCondition.id
+        }
 
-        /**
-         * Trigger Condition item.
-         * @param uiCondition the details for the condition.
-         */
         data class Trigger(
-            override val uiCondition: UiTriggerCondition,
-            override val isChecked: Boolean,
-        ) : ConditionItem()
+            val uiCondition: TriggerConditionUiItem,
+            override val checked: Boolean,
+        ) : ConditionItem() {
+            override val id: Identifier get() = uiCondition.id
+        }
     }
 }

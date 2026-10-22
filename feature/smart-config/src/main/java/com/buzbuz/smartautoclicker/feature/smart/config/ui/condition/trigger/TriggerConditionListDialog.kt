@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger
 
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +56,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.cou
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.timer.TimerReachedConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -84,7 +84,7 @@ internal fun TriggerConditionListScreen(
                 startConditionEdition = viewModel::startConditionEdition,
             )
         },
-        onCopyClicked = dropUnlessResumed { onCopyTriggerConditionClicked(viewModel::startConditionEdition) },
+        onCopyClicked = dropUnlessResumed { backStack.pushTriggerConditionCopy(viewModel::startConditionEdition) },
         onConditionClicked = { id ->
             viewModel.getCondition(id)?.let { condition ->
                 backStack.pushTriggerConditionConfig(condition, viewModel::startConditionEdition)
@@ -108,10 +108,15 @@ private fun OverlayBackStack.pushTriggerConditionTypeSelection(
     )
 }
 
-// TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = true,
-//  and open the copied condition, if there is a single one, as in pushTriggerConditionConfig.
-private fun onCopyTriggerConditionClicked(startConditionEdition: (TriggerCondition) -> Unit) {
-    Log.w(TAG, "Trigger condition copy is not available yet $startConditionEdition")
+/** Push the trigger conditions copy, and open the configuration of the copied condition if there is a single one. */
+private fun OverlayBackStack.pushTriggerConditionCopy(startConditionEdition: (TriggerCondition) -> Unit) {
+    push(
+        ConditionCopyDestination(requestTriggerConditions = true) { copiedConditions ->
+            (copiedConditions.singleOrNull() as? TriggerCondition)?.let { condition ->
+                pushTriggerConditionConfig(condition, startConditionEdition)
+            }
+        }
+    )
 }
 
 /**
@@ -196,8 +201,6 @@ internal fun TriggerConditionListDialog(
         }
     }
 }
-
-private const val TAG = "TriggerConditionListDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

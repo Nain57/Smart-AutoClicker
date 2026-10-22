@@ -57,6 +57,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.numb
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.TextConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition.ConditionCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -89,7 +90,7 @@ internal fun ScreenConditionsBriefScreen(
                 startConditionEdition = viewModel::startConditionEdition,
             )
         },
-        onCopyClicked = dropUnlessResumed(block = ::onCopyConditionClicked),
+        onCopyClicked = dropUnlessResumed { backStack.pushScreenConditionCopy(viewModel::startConditionEdition) },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
     )
@@ -198,10 +199,15 @@ private fun OverlayBackStack.pushScreenConditionConfig(
     }
 }
 
-// TODO: ConditionCopyDialog not migrated to the Compose overlays yet. Push it with requestTriggerConditions = false,
-//  and open the copied condition, if there is a single one, with pushScreenConditionConfig.
-private fun onCopyConditionClicked() {
-    Log.w(TAG, "Screen condition copy is not available yet")
+/** Push the screen conditions copy, and open the configuration of the copied condition if there is a single one. */
+private fun OverlayBackStack.pushScreenConditionCopy(startConditionEdition: (ScreenCondition) -> Unit) {
+    push(
+        ConditionCopyDestination(requestTriggerConditions = false) { copiedConditions ->
+            (copiedConditions.singleOrNull() as? ScreenCondition)?.let { condition ->
+                pushScreenConditionConfig(condition, startConditionEdition)
+            }
+        }
+    )
 }
 
 // TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move

@@ -17,13 +17,16 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action
 
 import androidx.annotation.StringRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.UiAction
 
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+
+/**
+ * @param items the actions available for copy, by sections. Without sections when there is a search.
+ * @param canBeCopied true when at least one action is checked for copy.
+ */
 data class ActionCopyUiState(
     val items: List<ActionCopyItem>,
-    val thisEventSize: Int,
-    val thisScenarioSize: Int,
-    val otherScenarioSize: Int,
+    val canBeCopied: Boolean,
 )
 
 /** Types of items in the action copy list. */
@@ -38,9 +41,10 @@ sealed class ActionCopyItem {
     /**
      * Action item.
      * @param uiAction the details for the action.
+     * @param checked true if the action is checked for copy.
      */
     data class ActionItem(
-        val uiAction: UiAction,
+        val uiAction: ActionUiItem,
         val checked: Boolean,
     ) : ActionCopyItem()
 }

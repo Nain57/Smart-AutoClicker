@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.mode
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
 
 import io.mockk.every
 import io.mockk.mockk
@@ -334,6 +335,7 @@ class EventCopyViewModelTest {
             destination = EventCopyDestination(requestTriggerEvents = requestTriggerEvents, onEventsSelected = {}),
             getScreenEventsForCopyUseCase = mockGetScreenEventsForCopyUseCase,
             getTriggerEventsForCopyUseCase = mockGetTriggerEventsForCopyUseCase,
+            getCopyListEntries = GetCopyListEntriesUseCase(),
             isEventRelatedToUnreachableItemUseCase = mockIsEventRelatedToUnreachableItemUseCase,
             editionRepository = mockEditionRepository,
         )

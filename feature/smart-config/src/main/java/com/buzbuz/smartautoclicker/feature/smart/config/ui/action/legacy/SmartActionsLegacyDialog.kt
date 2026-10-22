@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy
 
 import android.content.Context
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +59,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConf
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.pushActionCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
@@ -91,7 +91,7 @@ internal fun SmartActionsLegacyScreen(
                 startActionEdition = viewModel::startActionEdition,
             )
         },
-        onCopyClicked = dropUnlessResumed(block = ::onCopyActionClicked),
+        onCopyClicked = dropUnlessResumed { backStack.pushActionCopy(context, viewModel::startActionEdition) },
         onActionClicked = { id ->
             viewModel.getAction(id)?.let { action ->
                 backStack.pushActionConfig(context, action, viewModel::startActionEdition)
@@ -112,12 +112,6 @@ private fun OverlayBackStack.pushActionTypeSelection(
             onTypeSelected = { type -> pushActionConfig(context, createAction(type), startActionEdition) },
         )
     )
-}
-
-// TODO: ActionCopyDialog not migrated to the Compose overlays yet. Push it, and open the copied action, if there is a
-//  single one, with pushActionConfig.
-private fun onCopyActionClicked() {
-    Log.w(TAG, "Action copy is not available yet")
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */
@@ -204,8 +198,6 @@ private fun ReorderableActionList(
         }
     }
 }
-
-private const val TAG = "SmartActionsLegacyDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

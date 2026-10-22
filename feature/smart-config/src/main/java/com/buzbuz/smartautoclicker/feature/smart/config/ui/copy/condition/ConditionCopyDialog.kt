@@ -16,107 +16,278 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.GridLayoutManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.ui.bindings.lists.updateState
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.CopyDialog
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyDialog
-
-import com.google.android.material.bottomsheet.BottomSheetDialog
-
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
- * [CopyDialog] implementation for displaying the whole list of conditions for a copy.
- * @param onConditionsCopied the listener called when the user select Conditions.
+ * Selects conditions to copy into the edited event. The copies are added to the event before closing the dialog. The
+ * event edition must be started before pushing it.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param requestTriggerConditions true to copy trigger conditions, false for screen conditions.
+ * @param onConditionsCopied called with the copied conditions, once they are added to the event and the dialog is
+ * closed.
  */
-class ConditionCopyDialog(
-    private val requestTriggerConditions: Boolean,
-    private val onConditionsCopied: (List<Condition>) -> Unit,
-) : CopyDialog(R.style.ScenarioConfigTheme)  {
+internal class ConditionCopyDestination(
+    val requestTriggerConditions: Boolean,
+    val onConditionsCopied: (List<Condition>) -> Unit,
+) : DialogDestination
 
-    /** View model for this content. */
-    private val viewModel: ConditionCopyViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { conditionCopyViewModel() },
+@Composable
+internal fun ConditionCopyScreen(
+    backStack: OverlayBackStack,
+    destination: ConditionCopyDestination,
+    viewModel: ConditionCopyViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+
+    BackHandler(onBack = close)
+
+    ConditionCopyDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onSearchQueryChange = viewModel::updateSearchQuery,
+        onDismissClicked = dropUnlessResumed(block = close),
+        onConditionClicked = viewModel::toggleCheckedForCopy,
+        onCopyClicked = dropUnlessResumed {
+            val copyConditions = viewModel.getConditionsCopy()
+            if (viewModel.conditionsCopyShouldWarnUser(copyConditions)) {
+                onConditionsCopyFixRequired()
+                return@dropUnlessResumed
+            }
+
+            viewModel.saveCopyConditions(copyConditions)
+            close()
+            destination.onConditionsCopied(copyConditions)
+        },
     )
+}
 
-    /** Adapter displaying the list of conditions. */
-    private lateinit var conditionAdapter: ConditionCopyAdapter
+/**
+ * @param uiState the state of the dialog, null while it is loading.
+ * @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded.
+ */
+@Composable
+internal fun ConditionCopyDialog(
+    uiState: ConditionCopyUiState?,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onSearchQueryChange: (String) -> Unit,
+    onDismissClicked: () -> Unit,
+    onConditionClicked: (id: Identifier) -> Unit,
+    onCopyClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        topBar = {
+            SearchDialogTopBar(
+                title = stringResource(R.string.dialog_overlay_title_copy_from),
+                searchHint = stringResource(R.string.search_view_hint_condition_copy),
+                onSearchQueryChange = onSearchQueryChange,
+                onDismissClick = onDismissClicked,
+            ) {
+                ActionIconButton(
+                    icon = R.drawable.ic_copy,
+                    contentDescription = stringResource(R.string.content_desc_copy_button),
+                    onClick = onCopyClicked,
+                    style = IconButtonStyle.Filled,
+                    enabled = uiState?.canBeCopied == true,
+                )
+            }
+        },
+        modifier = modifier,
+        minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
+    ) {
+        when {
+            uiState == null -> Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
 
-    override val titleRes: Int = R.string.dialog_overlay_title_copy_from
-    override val searchHintRes: Int = R.string.search_view_hint_condition_copy
-    override val emptyRes: Int = R.string.message_empty_copy
+            uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.message_empty_copy))
 
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.CONDITION_COPY.name
+            else -> LazyVerticalGrid(
+                columns = GridCells.Fixed(GridColumnCount),
+                contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
+            ) {
+                itemsIndexed(
+                    items = uiState.items,
+                    key = { _, item -> item.listKey },
+                    span = { _, item ->
+                        if (item is ConditionCopyItem.ConditionItem.Screen) GridItemSpan(1)
+                        else GridItemSpan(maxLineSpan)
+                    },
+                ) { index, item ->
+                    when (item) {
+                        is ConditionCopyItem.HeaderItem ->
+                            ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
+                        is ConditionCopyItem.ConditionItem.Screen -> ScreenConditionCopyCard(
+                            item = item,
+                            bitmapProvider = bitmapProvider,
+                            onClick = { onConditionClicked(item.id) },
+                            modifier = Modifier.animateItem(),
+                        )
 
-        viewModel.setCopyListType(requestTriggerConditions)
-        conditionAdapter = ConditionCopyAdapter(
-            conditionClickedListener = { selectedCondition, index ->
-                viewModel.toggleCheckedForCopy(selectedCondition, index)
-            },
-            bitmapProvider = { bitmap, onLoaded ->
-                viewModel.getConditionBitmap(bitmap, onLoaded)
-            },
-        )
-
-        viewBinding.layoutLoadableList.list.apply {
-            adapter = conditionAdapter
-
-            layoutManager = GridLayoutManager(context, 2).apply {
-                spanSizeLookup = conditionAdapter.spanSizeLookup
+                        is ConditionCopyItem.ConditionItem.Trigger -> Column(modifier = Modifier.animateItem()) {
+                            if (uiState.items.getOrNull(index - 1) is ConditionCopyItem.ConditionItem) HorizontalDivider()
+                            CopyListItem(
+                                icon = item.uiCondition.icon,
+                                name = item.uiCondition.name,
+                                description = item.uiCondition.description,
+                                isInError = item.uiCondition.isInError,
+                                checked = item.checked,
+                                onClick = { onConditionClicked(item.id) },
+                            )
+                        }
+                    }
+                }
             }
         }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::updateUiState)
-            }
-        }
     }
+}
 
-    private fun updateUiState(uiState: ConditionCopyUiState?) {
-        viewBinding.layoutLoadableList.updateState(uiState?.items)
-        conditionAdapter.submitList(ArrayList(uiState?.items ?: emptyList<ConditionCopyItem>()))
-    }
-
-    override fun onSearchQueryChanged(newText: String?) {
-        viewModel.updateSearchQuery(newText)
-    }
-
-    override fun onCopyClicked() {
-        val copyConditions = viewModel.getConditionsCopy()
-        if (viewModel.conditionCopyShouldWarnUser(copyConditions)) {
-            showCopyFixDialog(copyConditions)
-        } else {
-            notifySelectionAndDestroy(copyConditions)
-        }
-    }
-
-    private fun showCopyFixDialog(conditionsToCopy: List<Condition>) {
-        overlayManager.navigateTo(
-            context = context,
-            hideCurrent = false,
-            newOverlay = FixConditionsCopyDialog(
-                conditionsToCopy = conditionsToCopy,
-                onFixConfirmed = ::notifySelectionAndDestroy,
-            )
+/** A screen condition available for copy, with a checkbox telling if it is checked for copy. */
+@Composable
+private fun ScreenConditionCopyCard(
+    item: ConditionCopyItem.ConditionItem.Screen,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(ScreenConditionCardSize)
+            .padding(horizontal = KlickrTheme.spacing.m, vertical = KlickrTheme.spacing.xs),
+    ) {
+        ScreenConditionCard(
+            item = item.uiCondition,
+            bitmapProvider = bitmapProvider,
+            onClick = onClick,
+            modifier = Modifier.fillMaxSize(),
         )
+
+        // The card handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target size.
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(KlickrTheme.spacing.xs),
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Checkbox(checked = item.checked, onCheckedChange = null)
+        }
+    }
+}
+
+private val ConditionCopyItem.listKey: String
+    get() = when (this) {
+        is ConditionCopyItem.HeaderItem -> "header/$title"
+        is ConditionCopyItem.ConditionItem -> "condition/${id.listKey}"
     }
 
-    private fun notifySelectionAndDestroy(conditionsToCopy: List<Condition>) {
-        viewModel.saveCopyConditions(conditionsToCopy)
-        back()
-        onConditionsCopied(conditionsToCopy)
+// TODO: FixConditionsCopyDialog not migrated to the Compose overlays yet. Push it with the conditions copy, and once
+//  the fix is confirmed with the fixed conditions, save them with ConditionCopyViewModel.saveCopyConditions, close this
+//  dialog and notify ConditionCopyDestination.onConditionsCopied.
+private fun onConditionsCopyFixRequired() {
+    Log.w(TAG, "Conditions copy fix is not available yet")
+}
+
+private const val GridColumnCount = 2
+private const val TAG = "ConditionCopyDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ConditionCopyDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ConditionCopyDialog(
+            uiState = ConditionCopyUiState(
+                items = listOf(
+                    ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_this),
+                    ConditionCopyItem.ConditionItem.Screen(
+                        uiCondition = previewScreenConditionItem(
+                            name = "Reward button",
+                            visualization = ScreenConditionVisualization.Image(previewImageCondition()),
+                            detectionTypeIcon = R.drawable.ic_detect_exact,
+                            isInError = false,
+                        ),
+                        checked = true,
+                    ),
+                    ConditionCopyItem.ConditionItem.Screen(
+                        uiCondition = previewScreenConditionItem(
+                            name = "Red pixel",
+                            visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                            isInError = false,
+                        ),
+                        checked = false,
+                    ),
+                    ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_all),
+                    ConditionCopyItem.ConditionItem.Screen(
+                        uiCondition = previewScreenConditionItem(
+                            name = "Victory text",
+                            visualization = ScreenConditionVisualization.Text("Victory"),
+                            isInError = true,
+                        ),
+                        checked = false,
+                    ),
+                ),
+                canBeCopied = true,
+            ),
+            bitmapProvider = { null },
+            onSearchQueryChange = {},
+            onDismissClicked = {},
+            onConditionClicked = {},
+            onCopyClicked = {},
+        )
     }
 }
