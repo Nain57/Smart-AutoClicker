@@ -17,11 +17,10 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate
 
 import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.action.Click
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.toDisplayString
 
 sealed interface UiGesturePosition {
 
@@ -40,8 +39,8 @@ internal fun Position.toPositionUiState(editionRepository: EditionRepository): U
     when (this) {
         is Position.Coordinates ->
             UiGesturePosition.Position(
-                xValue = x.toValueString(),
-                yValue = y.toValueString(),
+                xValue = x.toDisplayString(),
+                yValue = y.toDisplayString(),
             )
 
         is Position.Condition -> {
@@ -57,15 +56,4 @@ internal fun Position.toPositionUiState(editionRepository: EditionRepository): U
                 condition = resolvedCondition,
             )
         }
-    }
-
-/** A click without a position yet is displayed as an empty pair of coordinates. */
-internal fun Click.toPositionUiState(editionRepository: EditionRepository): UiGesturePosition =
-    position?.toPositionUiState(editionRepository)
-        ?: UiGesturePosition.Position(xValue = "", yValue = "")
-
-private fun CoordinatesValue.toValueString(): String =
-    when (this) {
-        is CoordinatesValue.Literal -> value.toString()
-        is CoordinatesValue.Counter -> "{$counterName}"
     }

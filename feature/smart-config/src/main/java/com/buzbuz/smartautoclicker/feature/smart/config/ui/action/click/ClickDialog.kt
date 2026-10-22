@@ -16,316 +16,282 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click
 
-import android.text.InputFilter
-import android.text.InputType
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 
-import androidx.core.graphics.toPoint
-import androidx.core.graphics.toPointF
-import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.actions.GESTURE_DURATION_MAX_VALUE
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.PositionSelectorMenu
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
-import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.databinding.DialogConfigActionClickBinding
-import com.buzbuz.smartautoclicker.feature.smart.config.di.ScenarioConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.OnActionConfigCompleteListener
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.bindCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.enableClearCounterOnType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.bindings.setPositionValue
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.showCloseWithoutSavingDialog
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.UiGesturePosition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.position.GesturePositionField
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of the edited click. The action edition must be started before pushing it, and this dialog ends
+ * it: the action is either saved, deleted or discarded once closed.
+ */
+internal data object ClickDestination : DialogDestination
 
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getOffsetDescription
+@Composable
+internal fun ClickScreen(
+    backStack: OverlayBackStack,
+    viewModel: ClickViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class ClickDialog(
-    private val listener: OnActionConfigCompleteListener,
-) : OverlayDialog(R.style.ScenarioConfigTheme) {
-
-    override fun tutorialMonitoringTag(): String = MonitoredOverlayType.CLICK.name
-
-    /** The view model for this dialog. */
-    private val viewModel: ClickViewModel by viewModels(
-        entryPoint = ScenarioConfigViewModelsEntryPoint::class.java,
-        creator = { clickViewModel() },
-    )
-
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigActionClickBinding
-    /** Loading of the bitmap of the condition to click on, if any. */
-    private var conditionBitmapLoadingJob: Job? = null
-
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogConfigActionClickBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_title_click)
-
-                buttonDismiss.setDebouncedOnClickListener { back() }
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
-
-            fieldName.apply {
-                setLabel(R.string.generic_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
-                )
-            }
-            hideSoftInputOnFocusLoss(fieldName.textField)
-
-            fieldPressDuration.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(1, GESTURE_DURATION_MAX_VALUE.toInt()))
-                setLabel(R.string.input_field_label_click_press_duration)
-                setOnTextChangedListener {
-                    viewModel.setPressDuration(if (it.isNotEmpty()) it.toString().toLong() else null)
-                }
-            }
-            hideSoftInputOnFocusLoss(fieldPressDuration.textField)
-
-            fieldPosition.fieldX.apply {
-                setup(
-                    label = R.string.field_title_position_x,
-                    icon = R.drawable.ic_append_counter,
-                    disableInputWithCheckbox = false,
-                )
-                enableClearCounterOnType()
-                setOnTextChangedListener { viewModel.setPositionX(it.toString()) }
-                setOnCheckboxClickedListener {
-                    showCounterSelectionDialog(viewModel::setPositionXCounter)
-                }
-            }
-            hideSoftInputOnFocusLoss(fieldPosition.fieldX.textField)
-
-            fieldPosition.fieldY.apply {
-                setup(
-                    label = R.string.field_title_position_y,
-                    icon = R.drawable.ic_append_counter,
-                    disableInputWithCheckbox = false,
-                )
-                enableClearCounterOnType()
-                setOnTextChangedListener { viewModel.setPositionY(it.toString()) }
-                setOnCheckboxClickedListener {
-                    showCounterSelectionDialog(viewModel::setPositionYCounter)
-                }
-            }
-            hideSoftInputOnFocusLoss(fieldPosition.fieldY.textField)
-
-            fieldPosition.buttonSelectPosition.setDebouncedOnClickListener { showPositionSelector() }
-            fieldPosition.buttonSelectCondition.setDebouncedOnClickListener { onSelectConditionClicked() }
-            fieldPosition.conditionSplash.conditionCard.setDebouncedOnClickListener {
-                val position = viewModel.uiState.value?.positionState?.position
-                if (position is UiGesturePosition.Condition && position.condition != null && !position.inError) {
-                    showConditionSelector()
-                }
-            }
-
-            fieldClickOffset.apply {
-                setTitle(context.getString(R.string.field_click_offset_title))
-                setOnClickListener { showClickOffsetDialog() }
-            }
-        }
-
-        return viewBinding.root
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === ClickDestination }
+        onClosed()
     }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch { viewModel.isEditingAction.collect(::onActionEditingStateChanged) }
-            }
+    val onDismiss: () -> Unit = {
+        if (viewModel.hasUnsavedModifications()) backStack.pushCloseWithoutSavingAlert {
+            close(viewModel::discardAction)
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUi) }
-            }
-        }
+        else close(viewModel::discardAction)
     }
-
-    override fun onStart() {
-        super.onStart()
-        viewModel.monitorViews(
-            selectConditionButton = viewBinding.fieldPosition.buttonSelectCondition,
-            selectPositionButton = viewBinding.fieldPosition.buttonSelectPosition,
-            saveButton = viewBinding.layoutTopBar.buttonSave,
+    val pushCounterSelection: (onCounterSelected: (String) -> Unit) -> Unit = { onCounterSelected ->
+        backStack.push(CounterSelectionDestination(onCounterSelected = onCounterSelected), displayOverCurrent = true)
+    }
+    val pushConditionSelection: () -> Unit = {
+        backStack.push(
+            ScreenConditionSelectionDestination(
+                conditions = viewModel.getSelectableConditions(),
+                onConditionSelected = viewModel::setConditionToBeClicked,
+            ),
+            displayOverCurrent = true,
         )
     }
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopViewMonitoring()
+    BackHandler(onBack = onDismiss)
+
+    LaunchedEffect(viewModel) {
+        viewModel.isEditingAction.collect { isEditingAction ->
+            if (isEditingAction) return@collect
+
+            Log.e(TAG, "Closing ClickDialog because there is no action edited")
+            backStack.popUpTo(inclusive = true) { it === ClickDestination }
+        }
     }
 
-    override fun back() {
-        if (viewModel.hasUnsavedModifications()) {
-            context.showCloseWithoutSavingDialog {
-                listener.onDismissClicked()
-                super.back()
+    ClickDialog(
+        uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onPressDurationChanged = viewModel::setPressDuration,
+        onXChanged = viewModel::setPositionX,
+        onYChanged = viewModel::setPositionY,
+        onXCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setPositionXCounter) },
+        onYCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setPositionYCounter) },
+        onSelectPositionClicked = dropUnlessResumed(block = ::showPositionSelector),
+        onConditionButtonClicked = dropUnlessResumed {
+            when {
+                uiState?.position is GesturePositionUiState.OnCondition -> viewModel.removeClickOnCondition()
+                viewModel.shouldSelectCondition() -> pushConditionSelection()
+                else -> viewModel.setClickOnDetectedCondition()
             }
-            return
+        },
+        onConditionClicked = dropUnlessResumed(block = pushConditionSelection),
+        onOffsetClicked = dropUnlessResumed(block = ::showClickOffsetDialog),
+    )
+}
+
+/**
+ * @param uiState the state of the dialog, null while it is loading.
+ * @param bitmapProvider loads the bitmap of the condition clicked on, null if it can't be loaded.
+ */
+@Composable
+internal fun ClickDialog(
+    uiState: ClickUiState?,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onPressDurationChanged: (String) -> Unit,
+    onXChanged: (String) -> Unit,
+    onYChanged: (String) -> Unit,
+    onXCounterClicked: () -> Unit,
+    onYCounterClicked: () -> Unit,
+    onSelectPositionClicked: () -> Unit,
+    onConditionButtonClicked: () -> Unit,
+    onConditionClicked: () -> Unit,
+    onOffsetClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_title_click),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+                enabled = uiState != null,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                modifier = Modifier.tutorialMonitored(MonitoredViewType.CLICK_DIALOG_BUTTON_SAVE),
+                style = IconButtonStyle.Filled,
+                enabled = uiState?.canBeSaved == true,
+            )
+        },
+    ) {
+        if (uiState == null) {
+            Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            return@DialogScaffold
         }
 
-        listener.onDismissClicked()
-        super.back()
-    }
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
 
-    private fun onSaveButtonClicked() {
-        viewModel.saveLastConfig()
-        listener.onConfirmClicked()
-        super.back()
-    }
+            TextInputField(
+                value = uiState.pressDuration,
+                onValueChange = onPressDurationChanged,
+                label = stringResource(R.string.input_field_label_click_press_duration),
+                isError = uiState.pressDurationError,
+                inputTransformation = InputTransformation.digits()
+                    .then(InputTransformation.maxLength(PRESS_DURATION_MAX_LENGTH)),
+            )
 
-    private fun onDeleteButtonClicked() {
-        listener.onDeleteClicked()
-        super.back()
-    }
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                GesturePositionField(
+                    position = uiState.position,
+                    isConditionSelectionVisible = uiState.isConditionSelectionVisible,
+                    bitmapProvider = bitmapProvider,
+                    onXChanged = onXChanged,
+                    onYChanged = onYChanged,
+                    onXCounterClicked = onXCounterClicked,
+                    onYCounterClicked = onYCounterClicked,
+                    onSelectPositionClicked = onSelectPositionClicked,
+                    onConditionButtonClicked = onConditionButtonClicked,
+                    onConditionClicked = onConditionClicked,
+                    selectPositionButtonModifier =
+                        Modifier.tutorialMonitored(MonitoredViewType.CLICK_DIALOG_BUTTON_POSITION),
+                    conditionButtonModifier =
+                        Modifier.tutorialMonitored(MonitoredViewType.CLICK_DIALOG_BUTTON_CONDITION),
+                )
 
-    private fun updateUi(state: ClickUiState?) {
-        state ?: return
-
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, state.canBeSaved)
-            fieldName.setText(state.name)
-            fieldName.setError(state.nameError)
-            fieldPressDuration.setText(state.pressDuration, InputType.TYPE_CLASS_NUMBER)
-            fieldPressDuration.setError(state.pressDurationError)
-        }
-
-        updateClickPositionUiState(state.positionState)
-    }
-
-    private fun updateClickPositionUiState(state: ClickPositionUiState?) {
-        state ?: return
-
-        viewBinding.fieldPosition.apply {
-            buttonSelectCondition.isVisible = state.isConditionSelectionVisible
-
-            when (val position = state.position) {
-                is UiGesturePosition.Condition -> {
-                    buttonSelectCondition.setText(R.string.button_title_condition_remove)
-                    buttonSelectCondition.setIconResource(R.drawable.ic_cancel)
-
-                    conditionBitmapLoadingJob?.cancel()
-                    conditionBitmapLoadingJob = conditionSplash.bindCondition(
-                        condition = position.condition,
-                        inError = position.inError,
-                        bitmapProvider = { condition, onBitmapLoaded ->
-                            viewModel.getConditionBitmap(condition, onBitmapLoaded)
-                        },
+                if (uiState.isOffsetVisible) {
+                    HorizontalFieldDivider()
+                    SelectorField(
+                        title = stringResource(R.string.field_click_offset_title),
+                        onClick = onOffsetClicked,
+                        description = FieldDescription.Single(uiState.offsetDescription),
                     )
                 }
-
-                is UiGesturePosition.Position -> {
-                    conditionSplash.root.isVisible = false
-                    buttonSelectCondition.setText(R.string.button_title_condition_pick)
-                    buttonSelectCondition.setIconResource(R.drawable.ic_screen_event)
-                    fieldX.setPositionValue(position.xValue)
-                    fieldY.setPositionValue(position.yValue)
-                }
             }
-        }
-
-        viewBinding.fieldClickOffset.apply {
-            setDescription(state.clickOffsetDescription)
-
-            root.isVisible = state.isClickOffsetVisible
-            viewBinding.dividerClickOffset.isVisible = state.isClickOffsetVisible
-        }
-    }
-
-    private fun onSelectConditionClicked() {
-        if (viewModel.uiState.value?.positionState?.position is UiGesturePosition.Condition) {
-            viewModel.removeClickOnCondition()
-            return
-        }
-
-        if (viewModel.shouldSelectCondition()) showConditionSelector()
-        else viewModel.setClickOnDetectedCondition()
-    }
-
-    private fun showPositionSelector() {
-        viewModel.getEditedClick()?.let { click ->
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = PositionSelectorMenu(
-                    tutorialMonitoringTag = MonitoredOverlayType.CLICK_POSITION.name,
-                    itemBriefDescription = ClickDescription(
-                        position = click.getLiteralPosition()?.toPointF(),
-                        pressDurationMs = click.pressDuration ?: 1L,
-                    ),
-                    onConfirm = { description ->
-                        (description as ClickDescription).position?.let {
-                            viewModel.setPosition(it.toPoint())
-                        }
-                    },
-                ),
-                hideCurrent = true,
-            )
-        }
-    }
-
-    // TODO: ScreenConditionSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog
-    //  until this one is migrated too. Push it with the availableConditions, selecting with setConditionToBeClicked.
-    private fun showConditionSelector() {
-        Log.w(TAG, "Condition selection is not available yet")
-    }
-
-    // TODO: CounterSelectionDialog is migrated to the Compose overlays, it can't be displayed over this dialog until
-    //  this one is migrated too.
-    @Suppress("UNUSED_PARAMETER")
-    private fun showCounterSelectionDialog(onCounterSelected: (String) -> Unit) {
-        Log.w(TAG, "Counter selection is not available yet")
-    }
-
-    private fun showClickOffsetDialog() =
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = GestureOffsetDialog(
-                currentOffset = viewModel.getClickOffset(),
-                onNewOffset = viewModel::setClickOffset,
-            ),
-            hideCurrent = false,
-        )
-
-    private fun onActionEditingStateChanged(isEditingAction: Boolean) {
-        if (!isEditingAction) {
-            Log.e(TAG, "Closing ClickDialog because there is no action edited")
-            finish()
         }
     }
 }
 
+// TODO: PositionSelectorMenu is not migrated to the Compose overlays yet. Push it with the literal position of the
+//  click and its press duration, setting the selected point as the click position with literal coordinates.
+private fun showPositionSelector() {
+    Log.w(TAG, "Position selection is not available yet")
+}
+
+// TODO: GestureOffsetDialog is not migrated to the Compose overlays yet. Push it with the current click offset
+//  (defaulting to 0, 0), setting the new offset of the edited click.
+private fun showClickOffsetDialog() {
+    Log.w(TAG, "Click offset configuration is not available yet")
+}
+
+/** Enough digits for the maximum gesture duration. */
+private val PRESS_DURATION_MAX_LENGTH = GESTURE_DURATION_MAX_VALUE.toString().length
+
 private const val TAG = "ClickDialog"
+
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ClickDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ClickDialog(
+            uiState = ClickUiState(
+                canBeSaved = true,
+                name = "Click on play",
+                nameError = false,
+                pressDuration = "50",
+                pressDurationError = false,
+                position = GesturePositionUiState.Coordinates(x = "540", y = "{offset}"),
+                isConditionSelectionVisible = true,
+                isOffsetVisible = true,
+                offsetDescription = "X=0 Y=0",
+            ),
+            bitmapProvider = { null },
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onPressDurationChanged = {},
+            onXChanged = {},
+            onYChanged = {},
+            onXCounterClicked = {},
+            onYCounterClicked = {},
+            onSelectPositionClicked = {},
+            onConditionButtonClicked = {},
+            onConditionClicked = {},
+            onOffsetClicked = {},
+        )
+    }
+}

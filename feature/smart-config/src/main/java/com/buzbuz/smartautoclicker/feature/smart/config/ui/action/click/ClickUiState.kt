@@ -16,24 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click
 
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.UiGesturePosition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
 
+/** State of the [ClickDialog]. */
 data class ClickUiState(
     val canBeSaved: Boolean,
-    val hasUnsavedModifications: Boolean,
-    val name: String?,
+    val name: String,
     val nameError: Boolean,
-    val pressDuration: String?,
+    /** The press duration in milliseconds. Empty if there is none. */
+    val pressDuration: String,
     val pressDurationError: Boolean,
-    val positionState: ClickPositionUiState?,
-    val availableConditions: List<ScreenCondition>,
-)
-
-data class ClickPositionUiState(
-    val position: UiGesturePosition,
+    val position: GesturePositionUiState,
     /** False when the parent event has no screen condition to click on, forcing the click on a position. */
     val isConditionSelectionVisible: Boolean,
-    val isClickOffsetVisible: Boolean,
-    val clickOffsetDescription: String? = null,
+    val isOffsetVisible: Boolean,
+    val offsetDescription: String,
 )

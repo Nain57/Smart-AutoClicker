@@ -23,8 +23,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
@@ -35,6 +33,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditGesturePositionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapJobUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.toPositionUiState
 
@@ -58,7 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class GestureDialogViewModel @Inject constructor(
     private val getImageConditionBitmapJobUseCase: GetImageConditionBitmapJobUseCase,
-    private val displayConfigManager: DisplayConfigManager,
+    private val editGesturePosition: EditGesturePositionUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
@@ -100,7 +99,7 @@ class GestureDialogViewModel @Inject constructor(
         uiState.value.hasChanged
 
     fun shouldSelectCondition(): Boolean =
-        editionRepository.editionState.getEditedEvent()?.conditionOperator?.let { it == AND } ?: false
+        editGesturePosition.isConditionSelectionRequired()
 
     fun getConditionsForPosition(): List<ScreenCondition> =
         editionRepository.editionState.getEditedEvent()?.conditions?.filterIsInstance<ScreenCondition>() ?: emptyList()
@@ -264,22 +263,12 @@ class GestureDialogViewModel @Inject constructor(
 
     fun setItemXPosition(item: GestureDialogUiStateItem, newXValue: String) {
         val newX = CoordinatesValue.Literal(newXValue.toIntOrNull() ?: 0)
-        updateMotionMainPosition(item) { pos ->
-            when (pos) {
-                is Position.Coordinates -> pos.copy(x = newX)
-                is Position.Condition -> Position.Coordinates(x = newX, y = CoordinatesValue.Literal(0))
-            }
-        }
+        updateMotionMainPosition(item) { pos -> editGesturePosition.setX(pos, newX) }
     }
 
     fun setItemYPosition(item: GestureDialogUiStateItem, newYValue: String) {
         val newY = CoordinatesValue.Literal(newYValue.toIntOrNull() ?: 0)
-        updateMotionMainPosition(item) { pos ->
-            when (pos) {
-                is Position.Coordinates -> pos.copy(y = newY)
-                is Position.Condition -> Position.Coordinates(x = CoordinatesValue.Literal(0), y = newY)
-            }
-        }
+        updateMotionMainPosition(item) { pos -> editGesturePosition.setY(pos, newY) }
     }
 
     fun setItemPosition(item: GestureDialogUiStateItem, newValue: Point) {
@@ -295,33 +284,17 @@ class GestureDialogViewModel @Inject constructor(
     }
 
     fun removeItemCondition(item: GestureDialogUiStateItem) {
-        val displaySize = displayConfigManager.displayConfig.sizePx
-        updateMotionMainPosition(item) {
-            Position.Coordinates(
-                x = CoordinatesValue.Literal(displaySize.x / 2),
-                y = CoordinatesValue.Literal(displaySize.y / 2),
-            )
-        }
+        updateMotionMainPosition(item) { editGesturePosition.getScreenCenter() }
     }
 
     fun setItemXCounter(item: GestureDialogUiStateItem, counterName: String) {
         val newX = CoordinatesValue.Counter(counterName)
-        updateMotionMainPosition(item) { pos ->
-            when (pos) {
-                is Position.Coordinates -> pos.copy(x = newX)
-                is Position.Condition -> Position.Coordinates(x = newX, y = CoordinatesValue.Literal(0))
-            }
-        }
+        updateMotionMainPosition(item) { pos -> editGesturePosition.setX(pos, newX) }
     }
 
     fun setItemYCounter(item: GestureDialogUiStateItem, counterName: String) {
         val newY = CoordinatesValue.Counter(counterName)
-        updateMotionMainPosition(item) { pos ->
-            when (pos) {
-                is Position.Coordinates -> pos.copy(y = newY)
-                is Position.Condition -> Position.Coordinates(x = CoordinatesValue.Literal(0), y = newY)
-            }
-        }
+        updateMotionMainPosition(item) { pos -> editGesturePosition.setY(pos, newY) }
     }
 
     fun getItemOffset(item: GestureDialogUiStateItem): Position.Coordinates? {
