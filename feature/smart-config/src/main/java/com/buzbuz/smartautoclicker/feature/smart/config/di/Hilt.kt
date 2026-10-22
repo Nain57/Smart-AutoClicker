@@ -20,7 +20,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent.IntentActionsSelectionViewModel
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixActionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event.FixEventsCopyViewModel
@@ -36,7 +35,6 @@ import dagger.multibindings.IntoSet
 @InstallIn(OverlayComponent::class)
 interface ScenarioConfigViewModelsEntryPoint {
 
-    fun fixActionsCopyViewModel(): FixActionsCopyViewModel
     fun fixConditionsCopyViewModel(): FixConditionsCopyViewModel
     fun fixEventChildrenCopyViewModel(): FixEventChildrenCopyViewModel
     fun fixEventsCopyViewModel(): FixEventsCopyViewModel

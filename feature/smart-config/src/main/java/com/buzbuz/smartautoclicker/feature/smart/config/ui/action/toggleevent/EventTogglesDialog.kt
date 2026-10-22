@@ -71,11 +71,13 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
  * @param scenarioEvents the events that can be toggled.
  * @param eventToggles the current toggles of the action.
  * @param onConfirmClicked called with the new toggles of the action, before closing the dialog.
+ * @param onDismissed called when the dialog is closed without confirmation.
  */
 internal class EventTogglesDestination(
     val scenarioEvents: List<Event>,
     val eventToggles: List<EventToggle>,
     val onConfirmClicked: (List<EventToggle>) -> Unit,
+    val onDismissed: () -> Unit = {},
 ) : DialogDestination
 
 @Composable
@@ -87,8 +89,12 @@ internal fun EventTogglesScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+    val dismiss: () -> Unit = {
+        close()
+        destination.onDismissed()
+    }
 
-    BackHandler(onBack = close)
+    BackHandler(onBack = dismiss)
 
     EventTogglesDialog(
         uiState = uiState,
@@ -96,7 +102,7 @@ internal fun EventTogglesScreen(
             destination.onConfirmClicked(viewModel.getEventToggles())
             close()
         },
-        onDismissClicked = dropUnlessResumed(block = close),
+        onDismissClicked = dropUnlessResumed(block = dismiss),
         onToggleTypeChanged = viewModel::setEventToggleType,
     )
 }

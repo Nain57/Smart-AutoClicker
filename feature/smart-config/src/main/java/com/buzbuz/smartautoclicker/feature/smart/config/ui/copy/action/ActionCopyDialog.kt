@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action
 
 import android.content.Context
 import android.content.res.Configuration
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +52,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.previewActionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixActionsCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -94,15 +94,22 @@ internal fun ActionCopyScreen(
         onDismissClicked = dropUnlessResumed(block = close),
         onActionClicked = viewModel::toggleCheckedForCopy,
         onCopyClicked = dropUnlessResumed {
+            val saveAndClose: (List<Action>) -> Unit = { actions ->
+                viewModel.saveCopyActions(actions)
+                close()
+                destination.onActionsCopied(actions)
+            }
+
             val copyActions = viewModel.getActionsCopy()
             if (viewModel.actionsCopyShouldWarnUser(copyActions)) {
-                onActionsCopyFixRequired()
+                backStack.push(
+                    FixActionsCopyDestination(actionsToCopy = copyActions, onFixConfirmed = saveAndClose),
+                    displayOverCurrent = true,
+                )
                 return@dropUnlessResumed
             }
 
-            viewModel.saveCopyActions(copyActions)
-            close()
-            destination.onActionsCopied(copyActions)
+            saveAndClose(copyActions)
         },
     )
 }
@@ -173,15 +180,6 @@ private val ActionCopyItem.listKey: String
         is ActionCopyItem.HeaderItem -> "header/$title"
         is ActionCopyItem.ActionItem -> "action/${uiAction.id.listKey}"
     }
-
-// TODO: FixActionsCopyDialog not migrated to the Compose overlays yet. Push it with the actions copy, and once the fix
-//  is confirmed with the fixed actions, save them with ActionCopyViewModel.saveCopyActions, close this dialog and
-//  notify ActionCopyDestination.onActionsCopied.
-private fun onActionsCopyFixRequired() {
-    Log.w(TAG, "Actions copy fix is not available yet")
-}
-
-private const val TAG = "ActionCopyDialog"
 
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)

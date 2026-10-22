@@ -16,28 +16,25 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetActionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingEventToggleReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingScreenConditionReferenceUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixEventsChildrenCopyUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.toFixCopyUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.toFixCopyUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
 
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,98 +42,113 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+
 import javax.inject.Inject
 
 /**
  * View model for the [FixActionsCopyDialog].
  * The actions are copied into the currently edited event, so its edition state is used as reference.
  */
+@OverlayViewModel
 class FixActionsCopyViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    destination: OverlayDestination,
     private val getActionMissingReferencesUseCase: GetActionMissingReferencesUseCase,
+    private val getActionUiItem: GetActionUiItemUseCase,
     private val replaceMissingCounterReferenceUseCase: ReplaceMissingCounterReferenceUseCase,
     private val replaceMissingEventToggleReferenceUseCase: ReplaceMissingEventToggleReferenceUseCase,
     private val replaceMissingScreenConditionReferenceUseCase: ReplaceMissingScreenConditionReferenceUseCase,
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val actionsToCopy: MutableStateFlow<List<Action>?> = MutableStateFlow(null)
+    private val args = destination as FixActionsCopyDestination
+
+    private val actionsToCopy: MutableStateFlow<List<Action>> = MutableStateFlow(args.actionsToCopy)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<FixEventsChildrenCopyUiState?> = actionsToCopy
-        .mapLatest { actions -> actions.toUiItems(context).toFixCopyUiState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), null)
+    val uiState: StateFlow<FixActionsCopyUiState?> = actionsToCopy
+        .mapLatest { actions -> actions.toUiState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-
-    fun setActionsToCopy(actions: List<Action>) {
-        actionsToCopy.update { actions }
-    }
 
     fun getScreenConditionReplacementCandidates(): List<ScreenCondition> =
-        (editionRepository.editionState.getEditedEvent() as? ScreenEvent)?.conditions ?: emptyList()
+        editionRepository.editionState.getEditedEventScreenConditions() ?: emptyList()
 
     fun getScenarioEvents(): List<Event> =
         editionRepository.editionState.getAllEditedEvents()
 
-    /** An event edition is already running, only the action one must be started to create correct sub elements. */
-    fun startActionEdition(action: Action) {
+    /**
+     * An event edition is already running, only the action one must be started for the event toggles selection to
+     * create correct toggles. It must be stopped with [updateEventToggles] or [cancelEventTogglesEdition].
+     *
+     * @return the edited action, or null if it isn't a [ToggleEvent].
+     */
+    fun startEventTogglesEdition(actionId: Identifier): ToggleEvent? {
+        val action = getActionToCopy(actionId) as? ToggleEvent ?: return null
         editionRepository.startActionEdition(action)
+        return action
     }
 
-    fun stopActionEdition() {
+    fun cancelEventTogglesEdition() {
         editionRepository.stopActionEdition()
     }
 
     fun updateEventToggles(
-        item: FixCopyUiItem.Item.EventChildren.ActionItem,
+        actionId: Identifier,
         missingRef: MissingCopyReference.EventToggleReference,
         replacement: List<EventToggle>,
     ) {
-        val newAction = replaceMissingEventToggleReferenceUseCase(item.uiAction.action, missingRef, replacement)
-            ?: return
-        replaceAction(item.uiAction.action, newAction)
+        editionRepository.stopActionEdition()
+
+        val action = getActionToCopy(actionId) ?: return
+        replaceAction(replaceMissingEventToggleReferenceUseCase(action, missingRef, replacement))
     }
 
     fun updateScreenCondition(
-        item: FixCopyUiItem.Item.EventChildren.ActionItem,
+        actionId: Identifier,
         missingRef: MissingCopyReference.ScreenConditionReference,
         replacement: ScreenCondition,
     ) {
-        val newAction = replaceMissingScreenConditionReferenceUseCase(item.uiAction.action, missingRef, replacement)
-            ?: return
-        replaceAction(item.uiAction.action, newAction)
+        val action = getActionToCopy(actionId) ?: return
+        replaceAction(replaceMissingScreenConditionReferenceUseCase(action, missingRef, replacement))
     }
 
     fun updateCounter(
-        item: FixCopyUiItem.Item.EventChildren.ActionItem,
+        actionId: Identifier,
         missingRef: MissingCopyReference.CounterReference,
         replacement: String,
     ) {
-        val newAction = replaceMissingCounterReferenceUseCase(item.uiAction.action, missingRef, replacement)
-            ?: return
-        replaceAction(item.uiAction.action, newAction)
+        val action = getActionToCopy(actionId) ?: return
+        replaceAction(replaceMissingCounterReferenceUseCase(action, missingRef, replacement))
     }
 
     fun getFixedActionsToCopy(): List<Action> =
-        actionsToCopy.value ?: emptyList()
+        actionsToCopy.value
 
-    private fun replaceAction(oldAction: Action, newAction: Action) {
+    private fun getActionToCopy(actionId: Identifier): Action? =
+        actionsToCopy.value.find { action -> action.id == actionId }
+
+    private fun replaceAction(newAction: Action?) {
+        newAction ?: return
         actionsToCopy.update { old ->
-            old?.map { action -> if (action.id == oldAction.id) newAction else action }
+            old.map { action -> if (action.id == newAction.id) newAction else action }
         }
     }
 
-    private suspend fun List<Action>?.toUiItems(context: Context): List<FixCopyUiItem> {
-        this ?: return emptyList()
-
+    private suspend fun List<Action>.toUiState(): FixActionsCopyUiState {
         // The edited event might not be saved in the edited list yet, use its current state for references resolution
         val editedEvents = listOfNotNull(editionRepository.editionState.getEditedEvent())
 
-        return buildList {
-            add(FixCopyUiItem.Header(R.string.item_header_event_copy_fix))
-            this@toUiItems.forEach { action ->
-                add(getActionMissingReferencesUseCase(action, editedEvents).toFixCopyUiItem(context))
-            }
+        val items = map { action ->
+            val missingReferences = getActionMissingReferencesUseCase(action, editedEvents).missingReferences
+            FixActionCopyItem(
+                uiAction = getActionUiItem(action = action, parent = null, isInError = missingReferences.isNotEmpty()),
+                missingReferences = missingReferences,
+            )
         }
+
+        return FixActionsCopyUiState(
+            items = items,
+            canBeCopied = items.all { item -> item.isValidForCopy },
+        )
     }
 }
