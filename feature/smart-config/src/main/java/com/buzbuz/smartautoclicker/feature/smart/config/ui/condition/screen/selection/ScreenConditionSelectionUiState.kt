@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
 
 /**
  * State of the [ScreenConditionSelectionDialog].

@@ -26,7 +26,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewMo
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsTriggerConditionCopyAvailableUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.selection.TriggerConditionType
 
 import kotlinx.coroutines.flow.SharingStarted

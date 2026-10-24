@@ -28,13 +28,13 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetScreenConditionsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetTriggerConditionsForCopyUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ConditionsForCopy
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.ConditionsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsConditionRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
 
 import io.mockk.coEvery

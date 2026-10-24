@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,11 +45,11 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewImageCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 /**
@@ -149,7 +150,7 @@ private fun ScreenConditionSelectionDialogPreview() {
                     ),
                     previewScreenConditionItem(
                         name = "Red pixel",
-                        visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                        visualization = ScreenConditionVisualization.Color(Color.RED),
                         isInError = false,
                     ),
                     previewScreenConditionItem(

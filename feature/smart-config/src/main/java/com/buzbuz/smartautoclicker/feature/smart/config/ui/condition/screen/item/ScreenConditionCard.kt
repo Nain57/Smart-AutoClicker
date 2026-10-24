@@ -14,9 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,8 +42,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 
 /**
  * A screen condition, with a preview of what is detected. Its size is set by the [modifier], usually to
@@ -123,7 +124,7 @@ private fun ScreenConditionCardPreview() {
                 ScreenConditionCard(
                     item = previewScreenConditionItem(
                         name = "Red pixel",
-                        visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                        visualization = ScreenConditionVisualization.Color(Color.RED),
                         isInError = false,
                     ),
                     bitmapProvider = { null },

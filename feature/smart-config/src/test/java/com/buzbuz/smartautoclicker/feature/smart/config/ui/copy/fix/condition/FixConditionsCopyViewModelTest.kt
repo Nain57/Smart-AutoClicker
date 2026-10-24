@@ -19,11 +19,11 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.ItemWithMissingReferences
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.ItemWithMissingReferences
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
 
 import io.mockk.every
 import io.mockk.mockk
@@ -173,7 +173,7 @@ class FixConditionsCopyViewModelTest {
     private fun fixItem(condition: Condition, missing: List<MissingCopyReference> = emptyList()): FixConditionCopyItem =
         FixConditionCopyItem(
             id = condition.id,
-            icon = condition.getIconRes(),
+            icon = condition.getConditionIconRes(),
             name = condition.name,
             missingReferences = missing,
         )

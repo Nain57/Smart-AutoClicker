@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -64,10 +65,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDestination
 
@@ -296,7 +297,7 @@ private fun EventDialogPreview() {
                 conditions = listOf(
                     previewScreenConditionItem(
                         name = "Red pixel",
-                        visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                        visualization = ScreenConditionVisualization.Color(Color.RED),
                         isInError = false,
                     ),
                     previewScreenConditionItem(

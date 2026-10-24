@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter
 
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.ReferencedCounter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

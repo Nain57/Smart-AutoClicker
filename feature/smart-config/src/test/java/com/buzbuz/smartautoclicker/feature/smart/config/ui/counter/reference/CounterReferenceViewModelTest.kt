@@ -29,12 +29,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationVal
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiTriggerCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 
 import io.mockk.every
 import io.mockk.mockk
@@ -122,15 +122,15 @@ class CounterReferenceViewModelTest {
         referencedCountersFlow.emit(listOf(referencedCounterA()))
 
         val condition = counterReachedCondition(COUNTER_A)
-        val uiCondition = condition.toUiTriggerCondition(context, inError = !condition.isComplete())
+        val item = GetTriggerConditionUiItemUseCase(context)(condition)
         assertEquals(
             listOf(
                 CounterReferenceUiItem(
-                    elementIconRes = uiCondition.iconRes,
-                    elementName = uiCondition.name,
+                    elementIconRes = item.icon,
+                    elementName = item.name,
                     eventIconRes = R.drawable.ic_trigger_event,
                     eventName = EVENT_NAME,
-                    referenceDesc = uiCondition.description,
+                    referenceDesc = item.description,
                 ),
             ),
             uiState().references,
@@ -182,6 +182,7 @@ class CounterReferenceViewModelTest {
             context = context,
             destination = CounterReferenceDestination(counterName, type),
             getReferencedCountersUseCase = mockGetReferencedCounters,
+            getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
         )
     }

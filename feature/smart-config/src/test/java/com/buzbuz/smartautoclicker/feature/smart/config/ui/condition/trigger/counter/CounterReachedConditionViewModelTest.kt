@@ -29,7 +29,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditTriggerConditionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType

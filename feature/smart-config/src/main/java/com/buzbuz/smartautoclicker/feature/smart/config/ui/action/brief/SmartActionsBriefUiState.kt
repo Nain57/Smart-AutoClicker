@@ -23,7 +23,7 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 
 /** State of the [SmartActionsBriefMenu]. */
 data class SmartActionsBriefUiState(

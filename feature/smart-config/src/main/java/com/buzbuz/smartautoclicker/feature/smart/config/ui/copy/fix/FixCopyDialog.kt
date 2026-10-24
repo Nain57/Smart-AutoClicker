@@ -39,7 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 
 /**
  * Dialog listing the items being copied, for the user to fix their missing references before saving the copy.

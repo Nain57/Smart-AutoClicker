@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 

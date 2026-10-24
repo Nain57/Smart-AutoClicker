@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action
 
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
 
 data class FixActionsCopyUiState(

@@ -49,7 +49,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.Ed
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditGestureUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetGesturePositionUiStateUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetOffsetDescriptionUseCase

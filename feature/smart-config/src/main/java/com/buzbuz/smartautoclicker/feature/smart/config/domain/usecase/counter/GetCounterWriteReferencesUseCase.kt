@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

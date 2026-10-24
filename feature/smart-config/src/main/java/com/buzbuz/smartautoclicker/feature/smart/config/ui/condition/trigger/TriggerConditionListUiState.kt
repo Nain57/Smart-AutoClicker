@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
 
 /**
  * State of the [TriggerConditionListDialog].

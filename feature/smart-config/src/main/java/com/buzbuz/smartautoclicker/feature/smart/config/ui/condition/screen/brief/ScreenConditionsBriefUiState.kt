@@ -20,7 +20,7 @@ import android.graphics.Point
 import android.graphics.Rect
 
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
 
 /** State of the [ScreenConditionsBriefMenu]. */
 data class ScreenConditionsBriefUiState(

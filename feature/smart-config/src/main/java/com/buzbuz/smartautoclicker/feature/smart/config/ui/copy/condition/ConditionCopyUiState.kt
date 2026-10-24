@@ -19,8 +19,8 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
 
 /**
  * @param items the conditions available for copy, by sections. Without sections when there is a search.

@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.G
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetCounterWriteReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.ReplaceCounterUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
 
 import io.mockk.every
 import io.mockk.mockk

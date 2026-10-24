@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 import androidx.annotation.DrawableRes
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 
 data class FixConditionsCopyUiState(
     val items: List<FixConditionCopyItem>,

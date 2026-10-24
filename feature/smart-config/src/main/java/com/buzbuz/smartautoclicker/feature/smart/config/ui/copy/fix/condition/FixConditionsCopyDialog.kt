@@ -32,7 +32,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.MissingCopyReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyItemCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination

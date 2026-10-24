@@ -70,7 +70,7 @@ import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDesc
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionThumbnail
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionThumbnail
 
 import kotlinx.coroutines.delay
 

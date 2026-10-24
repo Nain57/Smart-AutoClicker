@@ -38,8 +38,8 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
 
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -219,7 +219,7 @@ class EventDialogViewModel @Inject constructor(
 
     @JvmName("conditionsToChildrenUiItems")
     private fun List<TriggerCondition>.toChildrenUiItems(): List<EventChildUiItem> =
-        map { condition -> EventChildUiItem(icon = condition.getIconRes(), isInError = !condition.isComplete()) }
+        map { condition -> EventChildUiItem(icon = condition.getConditionIconRes(), isInError = !condition.isComplete()) }
 }
 
 private const val DEFAULT_COOLDOWN_MS = 100L

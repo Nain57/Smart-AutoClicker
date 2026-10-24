@@ -27,9 +27,6 @@
     <string name="item_event_desc_enabled_children">Bật</string>
     <string name="item_event_desc_disabled_children">Tắt</string>
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
-    <string name="item_image_condition_desc_complete_threshold">Chênh lệch: %1$d%%</string>
-    <string name="item_image_condition_visible">Dễ thấy</string>
-    <string name="item_image_condition_not_visible">Không hiển thị</string>
     <string name="item_counter_reached_title">Khi bộ đếm đạt đến ngưỡng</string>
     <string name="item_counter_reached_desc">Xác minh giá trị của bộ đếm được sửa đổi bởi Hành động</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>

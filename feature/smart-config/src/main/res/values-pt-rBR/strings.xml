@@ -31,10 +31,7 @@
     <string name="item_event_desc_disabled_children">Desabilitado</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
-    <string name="item_image_condition_desc_complete_threshold">Diferença: %1$d%%</string>
 
-    <string name="item_image_condition_visible">Visível</string>
-    <string name="item_image_condition_not_visible">Não visível</string>
 
     <string name="item_counter_reached_title">Quando o contador for alcançado</string>
     <string name="item_counter_reached_desc">Verifique o valor de um contador modificado por uma ação</string>

@@ -14,11 +14,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition
 
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import androidx.annotation.DrawableRes
 
-data class EventsForCopy<T: Event>(
-    val thisScenario: List<T>,
-    val otherScenario: List<T>
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+
+/** A trigger condition, displayed with its type icon and a description of what triggers it. */
+data class TriggerConditionUiItem(
+    val id: Identifier,
+    val name: String,
+    val description: String,
+    @param:DrawableRes val icon: Int,
+    val isInError: Boolean,
 )

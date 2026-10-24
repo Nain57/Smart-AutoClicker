@@ -14,23 +14,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy
 
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
-sealed class CounterReference {
-
-    abstract val event: Event
-
-    data class ActionElement(
-        override val event: Event,
-        val action: Action,
-    ): CounterReference()
-
-    data class ConditionElement(
-        override val event: Event,
-        val condition: Condition,
-    ): CounterReference()
-}
+data class ActionsForCopy(
+    val thisEvent: List<Action>,
+    val thisScenario: List<Action>,
+    val otherScenario: List<Action>,
+)

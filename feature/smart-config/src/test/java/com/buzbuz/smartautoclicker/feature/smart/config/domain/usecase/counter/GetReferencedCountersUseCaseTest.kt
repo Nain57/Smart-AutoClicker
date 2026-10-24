@@ -20,7 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
 
 import io.mockk.every
 import io.mockk.mockk

@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.condition
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,11 +58,11 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewImageCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewImageCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionsCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
@@ -263,7 +264,7 @@ private fun ConditionCopyDialogPreview() {
                     ConditionCopyItem.ConditionItem.Screen(
                         uiCondition = previewScreenConditionItem(
                             name = "Red pixel",
-                            visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                            visualization = ScreenConditionVisualization.Color(Color.RED),
                             isInError = false,
                         ),
                         checked = false,

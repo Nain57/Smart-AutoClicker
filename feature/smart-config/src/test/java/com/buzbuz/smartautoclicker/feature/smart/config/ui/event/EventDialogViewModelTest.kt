@@ -41,10 +41,10 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedEleme
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -187,7 +187,7 @@ class EventDialogViewModelTest {
                 enabledOnStart = true,
                 conditionOperator = OR,
                 actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), isInError = false)),
-                conditions = listOf(EventChildUiItem(icon = condition.getIconRes(), isInError = false)),
+                conditions = listOf(EventChildUiItem(icon = condition.getConditionIconRes(), isInError = false)),
             ),
             viewModel.uiState.value,
         )

@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.event
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -43,10 +44,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCard
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.ScreenConditionCardSize
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.condition.previewScreenConditionItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 
@@ -146,7 +147,7 @@ private fun EventConditionsCardPreview() {
                         conditions = listOf(
                             previewScreenConditionItem(
                                 name = "Red pixel",
-                                visualization = ScreenConditionVisualization.Color(android.graphics.Color.RED),
+                                visualization = ScreenConditionVisualization.Color(Color.RED),
                                 isInError = false,
                             ),
                             previewScreenConditionItem(

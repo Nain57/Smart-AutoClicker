@@ -31,7 +31,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.Cho
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
 
 /** A trigger condition of the [TriggerConditionListDialog]: its name, its description and its type icon. */
 @Composable

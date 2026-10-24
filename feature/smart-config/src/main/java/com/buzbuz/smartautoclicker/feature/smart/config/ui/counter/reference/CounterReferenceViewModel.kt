@@ -28,12 +28,13 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.CounterReference
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.model.ReferencedCounter
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.ReferencedCounter
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetTriggerConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toUiScreenCondition
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -49,6 +50,7 @@ class CounterReferenceViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     destination: OverlayDestination,
     getReferencedCountersUseCase: GetReferencedCountersUseCase,
+    private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
 ) : ViewModel() {
 
@@ -60,7 +62,7 @@ class CounterReferenceViewModel @Inject constructor(
             val counter = counters.find { it.counter.counterName == args.counterName }
             CounterReferenceUiState(
                 references = counter?.getReferences(args.type).orEmpty()
-                    .map { it.toUiItem(context, getTriggerConditionUiItem) },
+                    .map { it.toUiItem(context, getScreenConditionUiItem, getTriggerConditionUiItem) },
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -74,6 +76,7 @@ private fun ReferencedCounter.getReferences(type: CounterReferencesType): Set<Co
 
 private fun CounterReference.toUiItem(
     context: Context,
+    getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
 ): CounterReferenceUiItem {
     val eventName = event.name
@@ -93,13 +96,13 @@ private fun CounterReference.toUiItem(
 
         is CounterReference.ConditionElement -> when (val cond = condition) {
             is ScreenCondition -> {
-                val uiCond = cond.toUiScreenCondition(context, shortThreshold = false, inError = !cond.isComplete())
+                val item = getScreenConditionUiItem(cond)
                 CounterReferenceUiItem(
-                    elementIconRes = uiCond.detectionTypeIconRes,
-                    elementName = uiCond.name,
+                    elementIconRes = cond.getConditionIconRes(),
+                    elementName = item.name,
                     eventIconRes = eventIcon,
                     eventName = eventName,
-                    referenceDesc = uiCond.thresholdText,
+                    referenceDesc = item.thresholdText,
                 )
             }
 

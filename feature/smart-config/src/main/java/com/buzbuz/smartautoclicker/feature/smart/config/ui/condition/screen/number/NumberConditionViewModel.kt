@@ -30,9 +30,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.toNumberFormatType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
@@ -103,7 +100,7 @@ class NumberConditionViewModel @Inject constructor(
         }
     }
 
-    fun setNumberFormat(item: UiNumberFormatDropdownItem) {
+    fun setNumberFormat(item: NumberFormatDropdownItem) {
         updateEditedCondition { oldCondition -> oldCondition.copy(numberFormatType = item.toNumberFormatType()) }
     }
 

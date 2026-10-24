@@ -22,7 +22,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model.EventsForCopy
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.EventsForCopy
 import kotlinx.coroutines.CoroutineDispatcher
 
 import kotlinx.coroutines.flow.Flow

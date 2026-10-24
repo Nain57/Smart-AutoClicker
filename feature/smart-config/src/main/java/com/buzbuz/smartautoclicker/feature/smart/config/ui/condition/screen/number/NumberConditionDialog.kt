@@ -64,8 +64,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterComparisonCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.allNumberFormatDropdownItems
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
@@ -154,7 +152,7 @@ internal fun NumberConditionDialog(
     onOperandTypeSelected: (UiOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
-    onNumberFormatSelected: (UiNumberFormatDropdownItem) -> Unit,
+    onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
     onDetectionAreaClicked: () -> Unit,
     onThresholdChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -279,7 +277,7 @@ private fun NumberConditionDialogPreview() {
                 operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
                 operand = UiStaticOrCounterSelection.StaticValue(150.0),
                 effectDescription = "The detected number must be greater than 150",
-                numberFormat = UiNumberFormatDropdownItem.Auto,
+                numberFormat = NumberFormatDropdownItem.Auto,
                 detectionAreaDescription = "[0, 100, 500, 300]",
                 detectionAreaError = false,
                 threshold = 4,

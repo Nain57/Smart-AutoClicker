@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
 
 import javax.inject.Inject
 
@@ -32,7 +32,7 @@ class GetFixConditionCopyItemUseCase @Inject constructor(
     operator fun invoke(condition: Condition, eventsToCopy: List<Event> = emptyList()): FixConditionCopyItem =
         FixConditionCopyItem(
             id = condition.id,
-            icon = condition.getIconRes(),
+            icon = condition.getConditionIconRes(),
             name = condition.name,
             missingReferences = getConditionMissingReferencesUseCase(condition, eventsToCopy).missingReferences,
         )

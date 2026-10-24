@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,30 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition
+package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping
 
-import android.content.Context
 import androidx.annotation.DrawableRes
+
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.ui.R
+import com.buzbuz.smartautoclicker.feature.smart.config.R
 
-sealed class UiCondition {
-    abstract val condition: Condition
-    abstract val name: String
-    abstract val haveError: Boolean
-    abstract val iconRes: Int
-}
-
-internal fun Condition.toUiCondition(context: Context, shortThreshold: Boolean? = null, inError: Boolean): UiCondition =
-    when (this) {
-        is ScreenCondition -> toUiScreenCondition(context, shortThreshold = shortThreshold == true, inError = inError)
-        is TriggerCondition -> toUiTriggerCondition(context, inError = inError)
-    }
 
 @DrawableRes
-internal fun Condition.getIconRes(): Int =
+internal fun Condition.getConditionIconRes(): Int =
     when (this) {
         is ScreenCondition.Color -> R.drawable.ic_color_condition
         is ScreenCondition.Image -> R.drawable.ic_image_condition

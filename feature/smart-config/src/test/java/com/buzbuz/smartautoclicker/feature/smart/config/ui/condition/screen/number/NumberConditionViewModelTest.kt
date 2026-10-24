@@ -32,8 +32,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.UiNumberFormatDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
@@ -134,7 +133,7 @@ class NumberConditionViewModelTest {
                     context.getString(R.string.comparison_operator_greater_full),
                     "150",
                 ),
-                numberFormat = UiNumberFormatDropdownItem.CommaDecimal,
+                numberFormat = NumberFormatDropdownItem.CommaDecimal,
                 detectionAreaDescription = context.getString(R.string.generic_area_desc, 10, 20, 110, 70),
                 detectionAreaError = false,
                 threshold = THRESHOLD,
@@ -282,7 +281,7 @@ class NumberConditionViewModelTest {
     fun `number format is updated`() = runTest {
         createViewModel(numberCondition())
 
-        viewModel.setNumberFormat(UiNumberFormatDropdownItem.DotDecimal)
+        viewModel.setNumberFormat(NumberFormatDropdownItem.DotDecimal)
 
         assertEquals(NumberFormatType.DOT_DECIMAL, editedCondition().numberFormatType)
     }

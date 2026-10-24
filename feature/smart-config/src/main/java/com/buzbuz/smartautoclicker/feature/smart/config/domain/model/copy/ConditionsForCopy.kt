@@ -14,12 +14,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.model
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy
 
-import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 
-data class ActionsForCopy(
-    val thisEvent: List<Action>,
-    val thisScenario: List<Action>,
-    val otherScenario: List<Action>,
+data class ConditionsForCopy<T: Condition>(
+    val thisEvent: List<T>,
+    val thisScenario: List<T>,
+    val otherScenario: List<T>,
 )
