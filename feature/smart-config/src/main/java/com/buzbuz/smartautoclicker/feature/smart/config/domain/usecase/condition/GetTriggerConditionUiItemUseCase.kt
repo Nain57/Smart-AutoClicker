@@ -27,8 +27,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

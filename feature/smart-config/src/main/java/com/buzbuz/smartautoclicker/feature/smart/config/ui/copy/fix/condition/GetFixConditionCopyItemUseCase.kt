@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
 
 import javax.inject.Inject
 

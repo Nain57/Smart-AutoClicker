@@ -58,7 +58,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
 
 /**
  * The configuration of the edited toggle event action. The action edition must be started before pushing it, and this

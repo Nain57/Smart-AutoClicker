@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.count
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNameRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNameRes
 
 /** Item of the Compose dropdown selecting the [operation] comparing a counter value with an operand. */
 data class ComparisonOperationDropdownItem(

@@ -48,7 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.event.EventDestination

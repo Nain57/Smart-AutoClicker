@@ -27,13 +27,7 @@ import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.ActivityStarterOverlayMenu
 
-
-internal fun newWebBrowserStarterOverlay(uri: Uri) = ActivityStarterOverlayMenu(
-    intent = getOpenWebBrowserIntent(uri),
-    fallbackIntent = getOpenWebBrowserPickerIntent(uri),
-)
 
 @MainThread
 internal fun OverlayBackStack.pushWebBrowser(uri: Uri) = push(

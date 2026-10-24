@@ -22,9 +22,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getConditionOperandDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionOperandDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
 
 

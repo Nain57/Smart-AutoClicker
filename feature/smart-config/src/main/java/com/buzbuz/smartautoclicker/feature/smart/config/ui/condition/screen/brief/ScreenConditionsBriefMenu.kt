@@ -48,7 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.CaptureDestination

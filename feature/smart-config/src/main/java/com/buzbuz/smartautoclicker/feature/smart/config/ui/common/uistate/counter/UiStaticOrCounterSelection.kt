@@ -19,8 +19,8 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.count
 import android.content.Context
 
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getConditionOperandDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionOperandDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
 
 sealed class UiStaticOrCounterSelection {

@@ -32,7 +32,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 
 /** The selected [counter], in error if there is none, selecting another one when clicked. */
 @Composable

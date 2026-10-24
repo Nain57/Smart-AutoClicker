@@ -34,7 +34,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.Ed
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toEffectDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toEffectDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem

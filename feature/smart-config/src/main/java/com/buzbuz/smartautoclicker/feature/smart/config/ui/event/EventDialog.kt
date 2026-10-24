@@ -66,8 +66,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.pushDeleteEventWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushDeleteEventWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief.ScreenConditionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.TriggerConditionListDestination

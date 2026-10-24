@@ -50,7 +50,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.Fiel
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 
 import kotlin.math.roundToInt
 

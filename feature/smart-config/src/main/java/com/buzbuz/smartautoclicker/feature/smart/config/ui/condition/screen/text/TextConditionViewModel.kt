@@ -27,8 +27,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.getDisplayNameResId
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toAreaDisplayText
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getDisplayNameResId
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toAreaDisplayText
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 

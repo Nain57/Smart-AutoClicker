@@ -34,7 +34,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 

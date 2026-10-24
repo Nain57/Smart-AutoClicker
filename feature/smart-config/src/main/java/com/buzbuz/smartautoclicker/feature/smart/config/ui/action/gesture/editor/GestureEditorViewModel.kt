@@ -33,7 +33,7 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureF
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditGestureUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper.GetGestureDescriptionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetGestureDescriptionUseCase
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

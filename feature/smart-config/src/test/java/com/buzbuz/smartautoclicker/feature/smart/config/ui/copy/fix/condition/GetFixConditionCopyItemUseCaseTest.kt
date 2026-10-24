@@ -22,7 +22,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.mapping.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
 
 import io.mockk.every
 import io.mockk.mockk

@@ -49,7 +49,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewImageCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterSelectorField
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters.toNaturalDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem

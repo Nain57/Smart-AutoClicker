@@ -21,6 +21,10 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastReceptionIntentActions
 import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentActions
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.intent.IntentActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.intent.IntentActionsSelectionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.intent.IntentActionsSelectionViewModel
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

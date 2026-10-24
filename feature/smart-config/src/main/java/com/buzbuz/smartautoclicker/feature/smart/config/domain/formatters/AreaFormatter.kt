@@ -14,19 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.dialogs.intent
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters
 
-import android.net.Uri
+import android.content.Context
+import android.graphics.Rect
 
-/** State of the [IntentActionsSelectionDialog]. The actions are sorted by name. */
-data class IntentActionsSelectionUiState(
-    val items: List<IntentActionUiItem>,
-)
+import com.buzbuz.smartautoclicker.feature.smart.config.R
 
-/** @param helpUri the Android documentation of the action. */
-data class IntentActionUiItem(
-    val value: String,
-    val name: String,
-    val helpUri: Uri,
-    val isSelected: Boolean,
-)
+
+internal fun Rect.toAreaDisplayText(context: Context): String =
+    if (isEmpty) context.getString(R.string.generic_detection_area_desc_empty)
+    else context.getString(R.string.generic_area_desc, left, top, right, bottom)

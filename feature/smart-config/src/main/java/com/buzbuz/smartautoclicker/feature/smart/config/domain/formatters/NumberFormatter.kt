@@ -14,12 +14,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.formatters
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters
 
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
 import java.math.BigDecimal
 import java.math.RoundingMode
+
 
 fun Double.toNaturalDisplayString(maxFractionDigits: Int? = null): String {
     if (!isFinite()) return toString()
@@ -30,7 +31,6 @@ fun Double.toNaturalDisplayString(maxFractionDigits: Int? = null): String {
 
     return value.stripTrailingZeros().toPlainString()
 }
-
 fun CounterOperationValue.toNaturalDisplayString(): String =
     when (this) {
         is CounterOperationValue.Counter -> counterName
