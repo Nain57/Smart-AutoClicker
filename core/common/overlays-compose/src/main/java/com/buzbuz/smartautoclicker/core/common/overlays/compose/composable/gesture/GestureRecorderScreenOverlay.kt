@@ -39,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,7 +85,6 @@ import kotlin.time.Duration.Companion.seconds
  * @param onGestureRecorded called once the user has released all fingers, with the recorded gesture. Null if nothing
  *                          was recorded.
  * @param onCancelled called when the screen is rotated during the recording.
- * @param maxDurationMs the recording ends automatically once the gesture lasts this duration.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -94,7 +92,6 @@ fun GestureRecorderScreenOverlay(
     onGestureChanged: (gesture: RecordedGesture?) -> Unit,
     onGestureRecorded: (gesture: RecordedGesture?) -> Unit,
     onCancelled: () -> Unit,
-    maxDurationMs: Long = Long.MAX_VALUE,
 ) {
     val currentOnGestureChanged by rememberUpdatedState(onGestureChanged)
     val currentOnGestureRecorded by rememberUpdatedState(onGestureRecorded)
@@ -111,7 +108,6 @@ fun GestureRecorderScreenOverlay(
             else currentOnGestureChanged(gesture)
         }
     }
-    SideEffect { recorder.maxDurationMs = maxDurationMs }
 
     DisposableEffect(recorder) {
         onDispose { recorder.clearCapture() }

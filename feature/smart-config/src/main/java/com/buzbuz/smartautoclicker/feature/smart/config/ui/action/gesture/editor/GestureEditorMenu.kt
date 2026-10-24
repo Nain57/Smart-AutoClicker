@@ -119,7 +119,6 @@ internal fun GestureEditorScreen(
         isRecording = uiState.isRecording,
         onFingerRecorded = viewModel::setRecordedFinger,
         onRecordingCancelled = viewModel::cancelRecording,
-        maxRecordingDurationMs = Gesture.GESTURE_MAXIMUM_DURATION_MS,
     )
 }
 

@@ -87,7 +87,6 @@ sealed interface GestureEditorTarget {
  * @param onFingerRecorded called once the user has released all fingers, with the first recorded one. Null if nothing
  *                         was recorded.
  * @param onRecordingCancelled called when the screen is rotated during the recording.
- * @param maxRecordingDurationMs the recording ends automatically once the finger is pressed for this duration.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -99,7 +98,6 @@ fun GestureEditorScreenOverlay(
     isRecording: Boolean = false,
     onFingerRecorded: (finger: RecordedGestureFinger?) -> Unit = {},
     onRecordingCancelled: () -> Unit = {},
-    maxRecordingDurationMs: Long = Long.MAX_VALUE,
 ) {
     val displayedFingerIndex = gesture?.displayedFingerIndex(target)
     val recordingStartTimeMs = displayedFingerIndex?.let { gesture.fingers.getOrNull(it)?.startTimeMs } ?: 0L
@@ -123,7 +121,9 @@ fun GestureEditorScreenOverlay(
             if (isFinished) currentOnFingerRecorded(firstFinger)
         }
     }
-    SideEffect { recorder.maxDurationMs = maxRecordingDurationMs }
+    // The recorded finger is placed at its start time, it must still end before the Android limit
+    val defaultMaxDurationMs = remember(recorder) { recorder.maxDurationMs }
+    SideEffect { recorder.maxDurationMs = (defaultMaxDurationMs - recordingStartTimeMs).coerceAtLeast(1L) }
 
     DisposableEffect(recorder) {
         onDispose { recorder.clearCapture() }
