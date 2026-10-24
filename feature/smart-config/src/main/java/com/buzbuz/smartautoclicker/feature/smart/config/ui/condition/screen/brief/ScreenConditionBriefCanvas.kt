@@ -43,12 +43,12 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.rememberScreenCornerRadius
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -239,7 +239,7 @@ private val TextMargin = 8.dp
 private val MaxTextSize = 48.dp
 private val TextGradientCenterColor = Color(0xA0000000)
 
-@Preview(widthDp = 360, heightDp = 640)
+@ScreenPreviews
 @Composable
 private fun ScreenConditionBriefCanvasPreview() {
     KlickrTheme(dynamicColor = false) {

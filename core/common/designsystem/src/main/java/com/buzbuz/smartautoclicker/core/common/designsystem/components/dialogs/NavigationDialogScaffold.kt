@@ -46,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
@@ -55,6 +54,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.dimensions.Dimensions
 
@@ -192,9 +192,7 @@ private fun PageIcon(page: NavigationDialogPage) {
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(name = "Landscape", widthDp = 720, heightDp = 360)
+@ScreenPreviews
 @Composable
 private fun NavigationDialogScaffoldPreview() {
     var selectedPage by remember { mutableIntStateOf(0) }

@@ -51,12 +51,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.ScreenOverlay
 
@@ -268,7 +268,7 @@ private const val GRID_WIDTH_PX = 1f
 private const val SELECTOR_OUTLINE_WIDTH_PX = 7f
 private const val SELECTOR_WIDTH_PX = 5f
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun PixelMagnifierPreview() {
     val capture = remember {

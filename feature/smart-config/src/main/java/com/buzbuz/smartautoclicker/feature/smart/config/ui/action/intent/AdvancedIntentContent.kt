@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 
-import android.content.res.Configuration
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
@@ -44,6 +42,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.Te
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -152,8 +151,7 @@ private fun IntentExtrasCard(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun AdvancedIntentContentPreview() {
     val extra = IntentExtra(id = Identifier(id = 1L), actionId = Identifier(id = 2L), key = "EXTRA_TEXT", value = "Hello")

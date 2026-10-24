@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.fields
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,9 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 import kotlin.math.roundToInt
@@ -90,8 +89,7 @@ fun SliderField(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun SliderFieldPreview() {
     KlickrTheme(dynamicColor = false) {

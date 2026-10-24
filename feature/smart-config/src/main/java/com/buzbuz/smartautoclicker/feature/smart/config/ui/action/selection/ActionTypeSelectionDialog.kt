@@ -16,18 +16,17 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection
 
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ChoiceDialog
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
@@ -109,8 +108,7 @@ internal fun ActionTypeSelectionDialog(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ScreenPreviews
 @Composable
 private fun ActionTypeSelectionDialogPreview() {
     KlickrTheme(dynamicColor = false) {

@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,10 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 
@@ -58,8 +57,7 @@ fun <T> ChoiceDialog(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ScreenPreviews
 @Composable
 private fun ChoiceDialogPreview() {
     KlickrTheme(dynamicColor = false) {

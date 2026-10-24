@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter
 
-import android.content.res.Configuration
 import android.graphics.Bitmap
 
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
@@ -41,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.Se
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.decimal
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -199,8 +198,7 @@ private val allOperandTypes = valueOperandTypes + UiOperandType.CONDITION
 
 private val ConditionThumbnailSize = 40.dp
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun CounterOperationCardPreview() {
     KlickrTheme(dynamicColor = false) {

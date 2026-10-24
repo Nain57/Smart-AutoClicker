@@ -16,13 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required
 
-import android.content.res.Configuration
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +29,7 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlp
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.AlphabetList
@@ -84,8 +83,7 @@ internal fun RequiredAlphabetSheet(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ScreenPreviews
 @Composable
 private fun RequiredAlphabetSheetPreview() {
     KlickrTheme(dynamicColor = false) {

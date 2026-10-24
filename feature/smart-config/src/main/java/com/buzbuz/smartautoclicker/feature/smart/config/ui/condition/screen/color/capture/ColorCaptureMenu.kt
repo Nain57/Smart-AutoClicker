@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -40,6 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
@@ -168,7 +168,7 @@ internal fun ColorCaptureMenu(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ColorCaptureMenuPreview() {
     val previewWindow = object : OverlayMenuWindow {

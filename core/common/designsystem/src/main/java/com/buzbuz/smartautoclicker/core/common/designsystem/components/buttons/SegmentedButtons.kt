@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons
 
-import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,9 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 
@@ -135,8 +134,7 @@ internal fun SegmentedButtonLabel(item: SegmentedButtonItem) {
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun SegmentedButtonsPreview() {
     KlickrTheme(dynamicColor = false) {

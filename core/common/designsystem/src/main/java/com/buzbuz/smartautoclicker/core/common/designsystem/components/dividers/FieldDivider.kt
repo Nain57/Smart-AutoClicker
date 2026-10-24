@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,10 +26,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SliderField
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 
@@ -54,8 +53,7 @@ fun VerticalFieldDivider(modifier: Modifier = Modifier) {
     )
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun FieldDividerPreview() {
     KlickrTheme(dynamicColor = false) {

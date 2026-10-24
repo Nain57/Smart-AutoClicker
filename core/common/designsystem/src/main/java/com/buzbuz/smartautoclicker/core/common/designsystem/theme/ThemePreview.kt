@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.theme
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,10 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun ThemePreview() {
     KlickrTheme(dynamicColor = false) {

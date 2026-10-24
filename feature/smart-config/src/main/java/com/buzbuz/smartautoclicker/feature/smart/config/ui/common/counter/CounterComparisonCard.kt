@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter
 
-import android.content.res.Configuration
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -28,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
@@ -36,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.Con
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.decimal
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -125,8 +124,7 @@ private fun UiStaticOrCounterSelection.toOperandType(): UiOperandType =
 /** The operand types, in the order of their buttons. */
 private val operandTypes = listOf(UiOperandType.STATIC, UiOperandType.COUNTER)
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun CounterComparisonCardPreview() {
     KlickrTheme(dynamicColor = false) {

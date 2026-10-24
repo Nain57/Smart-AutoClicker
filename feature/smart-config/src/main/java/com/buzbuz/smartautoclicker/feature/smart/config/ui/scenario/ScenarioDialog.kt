@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario
 
-import android.content.res.Configuration
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -30,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.P
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
@@ -248,9 +247,7 @@ private fun EventsFab(
 
 private const val TAG = "ScenarioDialog"
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(name = "Landscape", widthDp = 720, heightDp = 360)
+@ScreenPreviews
 @Composable
 private fun ScenarioDialogPreview() {
     KlickrTheme(dynamicColor = false) {

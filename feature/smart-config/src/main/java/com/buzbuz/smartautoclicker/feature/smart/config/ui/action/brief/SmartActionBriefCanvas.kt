@@ -57,11 +57,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.colors.FingerColors
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -463,7 +463,7 @@ private const val PAUSE_REPEAT_DELAY_MS = 500L
 private const val GESTURE_MIN_ANIMATION_DURATION_MS = 250L
 private const val GESTURE_REPEAT_DELAY_MS = 1_000L
 
-@Preview(widthDp = 360, heightDp = 640)
+@ScreenPreviews
 @Composable
 private fun SmartActionBriefCanvasGesturePreview() {
     KlickrTheme(dynamicColor = false) {

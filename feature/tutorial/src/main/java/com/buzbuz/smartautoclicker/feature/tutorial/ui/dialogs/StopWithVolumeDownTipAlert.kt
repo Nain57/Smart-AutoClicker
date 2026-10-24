@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs
 
-import android.content.res.Configuration
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -47,10 +46,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.R
@@ -165,8 +164,7 @@ internal fun StopWithVolumeDownTipAlert(
     }
 }
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun StopWithVolumeDownTipAlertPreview() {
     KlickrTheme(dynamicColor = false) {

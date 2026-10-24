@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color
 
-import android.content.res.Configuration
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,9 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
 import kotlin.math.roundToInt
@@ -116,8 +115,7 @@ private val ThumbSize = 20.dp
 private val ThumbBorderWidth = 2.dp
 private val TrackHeight = 12.dp
 
-@Preview(name = "Light")
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@ComponentPreviews
 @Composable
 private fun ColorChannelSliderPreview() {
     KlickrTheme(dynamicColor = false) {

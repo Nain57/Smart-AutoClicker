@@ -45,11 +45,11 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
@@ -316,7 +316,7 @@ private const val ANIMATION_START_DELAY_MS = 250L
 private const val ANIMATION_REPEAT_DELAY_MS = 1_000L
 private const val MIN_ANIMATION_DURATION_MS = 250L
 
-@Preview(widthDp = 360, heightDp = 640)
+@ScreenPreviews
 @Composable
 private fun GestureEditorCanvasPreview() {
     KlickrTheme(dynamicColor = false) {

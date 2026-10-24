@@ -54,13 +54,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.R as OverlaysR
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
@@ -295,8 +295,7 @@ private val FadeColor = Color(0x88000000)
 private val ItemHeightPortrait: Dp = 80.dp
 private val ItemSizeLandscape: Dp = 124.dp
 
-@Preview(name = "Portrait", widthDp = 360, heightDp = 300)
-@Preview(name = "Landscape", widthDp = 640, heightDp = 360, device = "spec:width=640dp,height=360dp,orientation=landscape")
+@ScreenPreviews
 @Composable
 private fun ItemBriefPanelPreview() {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE

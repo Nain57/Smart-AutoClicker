@@ -20,11 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
@@ -51,7 +51,7 @@ internal fun ActivityStarterMenu(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ActivityStarterMenuPreview() {
     val previewWindow = object : OverlayMenuWindow {
