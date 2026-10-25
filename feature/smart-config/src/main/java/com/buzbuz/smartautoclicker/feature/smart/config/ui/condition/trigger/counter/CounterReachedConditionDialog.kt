@@ -57,12 +57,12 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterComparisonCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterSelectorField
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
 /**
@@ -127,7 +127,7 @@ internal fun CounterReachedConditionDialog(
     onNameChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
     onOperatorSelected: (ComparisonOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onOperandCounterClicked: () -> Unit,
     modifier: Modifier = Modifier,
@@ -219,7 +219,7 @@ private fun CounterReachedConditionDialogPreview() {
                 nameError = false,
                 counter = Counter(counterName = "Score", defaultValue = 0.0, scenarioId = Identifier(id = 1L)),
                 operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER_OR_EQUALS),
-                operand = UiStaticOrCounterSelection.StaticValue(100.0),
+                operand = CounterOperandUiItem.StaticValue(100.0),
                 effectDescription = "Fulfilled when Score is greater or equals to 100",
             ),
             onSaveClicked = {},

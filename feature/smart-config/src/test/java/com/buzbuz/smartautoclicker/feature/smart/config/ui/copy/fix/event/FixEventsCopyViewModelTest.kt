@@ -24,8 +24,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiTriggerEvent
 
 import io.mockk.every
 import io.mockk.mockk

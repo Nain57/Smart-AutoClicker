@@ -43,11 +43,11 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.Ed
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.CounterOperandUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -151,7 +151,7 @@ class ChangeCounterViewModelTest {
                 nameError = false,
                 counter = COUNTER,
                 operator = CounterOperationDropdownItem(ChangeCounter.OperationType.ADD),
-                operand = UiStaticOrCounterSelection.StaticValue(10.0),
+                operand = CounterOperandUiItem.StaticValue(10.0),
                 isConditionOperandAvailable = true,
                 effectDescription = context.getString(
                     R.string.field_change_counter_effect_desc_operation,
@@ -236,16 +236,16 @@ class ChangeCounterViewModelTest {
     fun `operand type change uses the default value of the new type`() = runTest {
         createViewModel(changeCounter())
 
-        viewModel.setOperandType(UiOperandType.COUNTER)
+        viewModel.setOperandType(CounterOperandType.COUNTER)
         assertEquals(CounterOperationValue.Counter(""), editedAction().operationValue)
 
-        viewModel.setOperandType(UiOperandType.CONDITION)
+        viewModel.setOperandType(CounterOperandType.CONDITION)
         assertEquals(
             CounterOperationValue.Condition(conditionId = null, positionType = PositionType.CONDITION_CENTER_X),
             editedAction().operationValue,
         )
 
-        viewModel.setOperandType(UiOperandType.STATIC)
+        viewModel.setOperandType(CounterOperandType.STATIC)
         assertEquals(CounterOperationValue.Number(0.0), editedAction().operationValue)
     }
 
@@ -253,7 +253,7 @@ class ChangeCounterViewModelTest {
     fun `same operand type keeps the current value`() = runTest {
         createViewModel(changeCounter(operationValue = CounterOperationValue.Number(42.0)))
 
-        viewModel.setOperandType(UiOperandType.STATIC)
+        viewModel.setOperandType(CounterOperandType.STATIC)
 
         assertEquals(CounterOperationValue.Number(42.0), editedAction().operationValue)
         verify(exactly = 0) { mockEditionRepository.updateEditedAction(any()) }
@@ -285,7 +285,7 @@ class ChangeCounterViewModelTest {
         viewModel.setOperandCounter(OTHER_COUNTER.counterName)
 
         assertEquals(CounterOperationValue.Counter(OTHER_COUNTER.counterName), editedAction().operationValue)
-        assertEquals(UiStaticOrCounterSelection.CounterValue(OTHER_COUNTER), uiState().operand)
+        assertEquals(CounterOperandUiItem.CounterValue(OTHER_COUNTER), uiState().operand)
     }
 
     @Test
@@ -302,7 +302,7 @@ class ChangeCounterViewModelTest {
             editedAction().operationValue,
         )
         assertEquals(
-            UiStaticOrCounterSelection.ConditionValue(
+            CounterOperandUiItem.ConditionValue(
                 condition = getScreenConditionUiItem(condition),
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
                 hasAvailableConditions = true,
@@ -368,7 +368,7 @@ class ChangeCounterViewModelTest {
         collectUiState()
 
         assertEquals(
-            UiStaticOrCounterSelection.ConditionValue(
+            CounterOperandUiItem.ConditionValue(
                 condition = null,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_TOP),
                 hasAvailableConditions = false,
@@ -393,7 +393,7 @@ class ChangeCounterViewModelTest {
 
         viewModel.setCounter(OTHER_COUNTER.counterName)
         viewModel.setOperation(CounterOperationDropdownItem(ChangeCounter.OperationType.SET))
-        viewModel.setOperandType(UiOperandType.COUNTER)
+        viewModel.setOperandType(CounterOperandType.COUNTER)
         viewModel.setStaticValue("3")
         viewModel.setOperandCounter(OTHER_COUNTER.counterName)
         viewModel.setOperandCondition(imageCondition(shouldBeDetected = true))

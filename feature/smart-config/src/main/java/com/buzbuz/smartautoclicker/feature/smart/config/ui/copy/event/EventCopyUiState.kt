@@ -18,9 +18,9 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event
 
 import androidx.annotation.StringRes
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiTriggerEvent
 
 /**
  * @param items the events available for copy, by sections. Without sections when there is a search.

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.ItemWi
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionCopyItem
 
 import io.mockk.every
 import io.mockk.mockk

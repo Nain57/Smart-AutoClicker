@@ -14,13 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter
 
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
-
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
 import javax.inject.Inject
 
 /** The operand of a counter operation, shared by the dialogs comparing or changing a counter value. */
@@ -33,17 +35,17 @@ class CounterOperandUseCase @Inject constructor(
      * @return the operand replacing [current] when the user selects the operand [type], with its default value. Null
      * if [current] is already of this type, as its value must be kept.
      */
-    fun changeOperandType(current: CounterOperationValue, type: UiOperandType): CounterOperationValue? =
+    fun changeOperandType(current: CounterOperationValue, type: CounterOperandType): CounterOperationValue? =
         when (type) {
-            UiOperandType.STATIC ->
+            CounterOperandType.STATIC ->
                 if (current is CounterOperationValue.Number) null
                 else CounterOperationValue.Number(0.0)
 
-            UiOperandType.COUNTER ->
+            CounterOperandType.COUNTER ->
                 if (current is CounterOperationValue.Counter) null
                 else CounterOperationValue.Counter("")
 
-            UiOperandType.CONDITION ->
+            CounterOperandType.CONDITION ->
                 if (current is CounterOperationValue.Condition) null
                 else CounterOperationValue.Condition(
                     conditionId = null,
@@ -58,14 +60,14 @@ class CounterOperandUseCase @Inject constructor(
     fun toUiOperand(
         value: CounterOperationValue,
         availableConditions: List<ScreenCondition> = emptyList(),
-    ): UiStaticOrCounterSelection =
+    ): CounterOperandUiItem =
         when (value) {
-            is CounterOperationValue.Number -> UiStaticOrCounterSelection.StaticValue(value.value)
+            is CounterOperationValue.Number -> CounterOperandUiItem.StaticValue(value.value)
 
             is CounterOperationValue.Counter ->
-                UiStaticOrCounterSelection.CounterValue(editionRepository.editionState.getCounter(value.counterName))
+                CounterOperandUiItem.CounterValue(editionRepository.editionState.getCounter(value.counterName))
 
-            is CounterOperationValue.Condition -> UiStaticOrCounterSelection.ConditionValue(
+            is CounterOperationValue.Condition -> CounterOperandUiItem.ConditionValue(
                 condition = value.conditionId
                     ?.let { id -> availableConditions.find { it.id == id } }
                     ?.let { condition -> getScreenConditionUiItem(condition) },

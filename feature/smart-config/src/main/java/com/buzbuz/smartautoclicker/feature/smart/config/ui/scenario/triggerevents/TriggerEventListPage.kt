@@ -40,7 +40,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiTriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey

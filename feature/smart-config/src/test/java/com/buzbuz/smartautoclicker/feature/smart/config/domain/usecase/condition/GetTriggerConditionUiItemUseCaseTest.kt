@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.condition
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition
 
 import android.content.Context
 import android.os.Build
@@ -25,7 +25,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.TriggerConditionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 

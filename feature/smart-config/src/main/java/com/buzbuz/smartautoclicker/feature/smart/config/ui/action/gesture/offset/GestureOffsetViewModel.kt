@@ -24,7 +24,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewMo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.toDisplayString
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.toDisplayString
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

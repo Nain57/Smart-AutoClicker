@@ -68,7 +68,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor.GestureEditorMode
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.position.GesturePositionUiState
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 

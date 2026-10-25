@@ -24,6 +24,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.Missin
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.GetConditionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetFixConditionCopyItemUseCase
 
 import io.mockk.every
 import io.mockk.mockk

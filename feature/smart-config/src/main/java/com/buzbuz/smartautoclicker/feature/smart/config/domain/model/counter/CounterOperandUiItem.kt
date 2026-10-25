@@ -14,27 +14,23 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter
 
+import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
 
-/** The position of a click or of a gesture motion, in the Compose UI. */
-sealed interface GesturePositionUiState {
 
-    /** @param x the x coordinate as displayed: a number, or a counter reference as `{name}`. */
-    data class Coordinates(
-        val x: String,
-        val y: String,
-    ) : GesturePositionUiState
-
+sealed class CounterOperandUiItem {
+    data class StaticValue(val value: Double): CounterOperandUiItem()
+    data class CounterValue(val counter: Counter?): CounterOperandUiItem()
     /**
-     * @param condition the condition to click on. Null with the OR operator, as it is the first detected one, or when
-     * the selected condition doesn't exist anymore.
-     * @param isConditionSelectable true when the user must pick the condition, with the AND operator.
+     * @param condition the condition to get the position from, null if none is selected.
+     * @param hasAvailableConditions false if the edited event has no detectable condition to select.
      */
-    data class OnCondition(
+    data class ConditionValue(
         val condition: ScreenConditionUiItem?,
-        val isConditionSelectable: Boolean,
-        val inError: Boolean,
-    ) : GesturePositionUiState
+        val positionType: ConditionPositionTypeDropdownItem,
+        val hasAvailableConditions: Boolean,
+    ): CounterOperandUiItem()
 }

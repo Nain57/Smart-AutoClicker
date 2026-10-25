@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -63,7 +63,10 @@ class GetCopyListEntriesUseCaseTest {
     @Test
     fun `query lists the matching items of all sections, ignoring the case, without headers`() {
         val entries = useCase(
-            sections = listOf(CopySection(HEADER_1, listOf("Click ad", "Wait")), CopySection(HEADER_2, listOf("Ad skip"))),
+            sections = listOf(
+                CopySection(HEADER_1, listOf("Click ad", "Wait")),
+                CopySection(HEADER_2, listOf("Ad skip"))
+            ),
             query = "ad",
             nameOf = { it },
         )

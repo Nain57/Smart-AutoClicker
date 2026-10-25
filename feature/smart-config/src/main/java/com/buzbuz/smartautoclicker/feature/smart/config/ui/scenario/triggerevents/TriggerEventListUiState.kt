@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.triggerevents
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiTriggerEvent
 
 /**
  * State of the [TriggerEventListPage].

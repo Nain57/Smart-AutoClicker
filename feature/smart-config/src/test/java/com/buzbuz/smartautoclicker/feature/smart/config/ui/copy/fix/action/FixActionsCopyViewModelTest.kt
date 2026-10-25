@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.refe
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingEventToggleReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingScreenConditionReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetFixActionCopyItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionUiItemUseCase
 
 import io.mockk.coEvery

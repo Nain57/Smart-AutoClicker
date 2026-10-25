@@ -34,9 +34,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.refe
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.references.ReplaceMissingScreenConditionReferenceUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.FixActionCopyItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action.GetFixActionCopyItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetFixActionCopyItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.FixConditionCopyItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.condition.GetFixConditionCopyItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetFixConditionCopyItemUseCase
 
 import io.mockk.coEvery
 import io.mockk.coVerify

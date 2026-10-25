@@ -22,8 +22,8 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsTriggerEventCopyAvailableUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiTriggerEvent
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted

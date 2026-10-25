@@ -33,10 +33,10 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedEleme
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.EditScreenConditionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.CounterOperandUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 
 import io.mockk.every
 import io.mockk.mockk
@@ -127,7 +127,7 @@ class NumberConditionViewModelTest {
                 name = CONDITION_NAME,
                 nameError = false,
                 operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
-                operand = UiStaticOrCounterSelection.StaticValue(150.0),
+                operand = CounterOperandUiItem.StaticValue(150.0),
                 effectDescription = context.getString(
                     R.string.message_number_condition_static_value_desc,
                     context.getString(R.string.comparison_operator_greater_full),
@@ -155,7 +155,7 @@ class NumberConditionViewModelTest {
         createViewModel(numberCondition(counterValue = CounterOperationValue.Counter(COUNTER.counterName)))
         collectUiState()
 
-        assertEquals(UiStaticOrCounterSelection.CounterValue(COUNTER), uiState().operand)
+        assertEquals(CounterOperandUiItem.CounterValue(COUNTER), uiState().operand)
         assertEquals(
             context.getString(
                 R.string.message_number_condition_counter_value_desc,
@@ -171,7 +171,7 @@ class NumberConditionViewModelTest {
         createViewModel(numberCondition(counterValue = CounterOperationValue.Counter("")))
         collectUiState()
 
-        assertEquals(UiStaticOrCounterSelection.CounterValue(null), uiState().operand)
+        assertEquals(CounterOperandUiItem.CounterValue(null), uiState().operand)
     }
 
     @Test
@@ -216,7 +216,7 @@ class NumberConditionViewModelTest {
     fun `counter operand type replaces the static value`() = runTest {
         createViewModel(numberCondition())
 
-        viewModel.setOperandType(UiOperandType.COUNTER)
+        viewModel.setOperandType(CounterOperandType.COUNTER)
 
         assertEquals(CounterOperationValue.Counter(""), editedCondition().counterValue)
     }
@@ -225,7 +225,7 @@ class NumberConditionViewModelTest {
     fun `static operand type replaces the counter`() = runTest {
         createViewModel(numberCondition(counterValue = CounterOperationValue.Counter(COUNTER.counterName)))
 
-        viewModel.setOperandType(UiOperandType.STATIC)
+        viewModel.setOperandType(CounterOperandType.STATIC)
 
         assertEquals(CounterOperationValue.Number(0.0), editedCondition().counterValue)
     }
@@ -234,7 +234,7 @@ class NumberConditionViewModelTest {
     fun `same operand type keeps the operand value`() = runTest {
         createViewModel(numberCondition())
 
-        viewModel.setOperandType(UiOperandType.STATIC)
+        viewModel.setOperandType(CounterOperandType.STATIC)
 
         assertEquals(CounterOperationValue.Number(150.0), editedCondition().counterValue)
         verify(exactly = 0) { mockEditionRepository.updateEditedCondition(any()) }
@@ -244,7 +244,7 @@ class NumberConditionViewModelTest {
     fun `condition operand type is ignored`() = runTest {
         createViewModel(numberCondition())
 
-        viewModel.setOperandType(UiOperandType.CONDITION)
+        viewModel.setOperandType(CounterOperandType.CONDITION)
 
         assertEquals(CounterOperationValue.Number(150.0), editedCondition().counterValue)
     }

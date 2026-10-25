@@ -31,12 +31,12 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetS
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetTriggerEventsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.EventsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopyListEntry
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.CopySection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.allItems
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.CopyListEntry
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.CopySection
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetCopyListEntriesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.allItems
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

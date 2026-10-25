@@ -39,10 +39,10 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.comparisonOperationDropdownItems
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.comparisonOperationDropdownItems
 
 /**
  * The comparison between a value and the operand, a static value or the value of a counter.
@@ -54,9 +54,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counte
 @Composable
 internal fun CounterComparisonCard(
     operator: ComparisonOperationDropdownItem,
-    operand: UiStaticOrCounterSelection,
+    operand: CounterOperandUiItem,
     onOperatorSelected: (ComparisonOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,7 +92,7 @@ internal fun CounterComparisonCard(
         }
 
         when (operand) {
-            is UiStaticOrCounterSelection.StaticValue -> TextInputField(
+            is CounterOperandUiItem.StaticValue -> TextInputField(
                 value = operand.value.toNaturalDisplayString(),
                 onValueChange = onStaticValueChanged,
                 label = stringResource(R.string.field_counter_operation_value_label),
@@ -102,27 +102,27 @@ internal fun CounterComparisonCard(
                 inputTransformation = InputTransformation.decimal(),
             )
 
-            is UiStaticOrCounterSelection.CounterValue -> CounterSelectorField(
+            is CounterOperandUiItem.CounterValue -> CounterSelectorField(
                 counter = operand.counter,
                 onClick = onCounterClicked,
                 modifier = Modifier.padding(top = KlickrTheme.spacing.s),
             )
 
             // Comparisons can't be made with the position of a condition
-            is UiStaticOrCounterSelection.ConditionValue -> Unit
+            is CounterOperandUiItem.ConditionValue -> Unit
         }
     }
 }
 
-private fun UiStaticOrCounterSelection.toOperandType(): UiOperandType =
+private fun CounterOperandUiItem.toOperandType(): CounterOperandType =
     when (this) {
-        is UiStaticOrCounterSelection.StaticValue -> UiOperandType.STATIC
-        is UiStaticOrCounterSelection.CounterValue -> UiOperandType.COUNTER
-        is UiStaticOrCounterSelection.ConditionValue -> UiOperandType.CONDITION
+        is CounterOperandUiItem.StaticValue -> CounterOperandType.STATIC
+        is CounterOperandUiItem.CounterValue -> CounterOperandType.COUNTER
+        is CounterOperandUiItem.ConditionValue -> CounterOperandType.CONDITION
     }
 
 /** The operand types, in the order of their buttons. */
-private val operandTypes = listOf(UiOperandType.STATIC, UiOperandType.COUNTER)
+private val operandTypes = listOf(CounterOperandType.STATIC, CounterOperandType.COUNTER)
 
 @ComponentPreviews
 @Composable
@@ -131,7 +131,7 @@ private fun CounterComparisonCardPreview() {
         Surface {
             CounterComparisonCard(
                 operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
-                operand = UiStaticOrCounterSelection.StaticValue(150.0),
+                operand = CounterOperandUiItem.StaticValue(150.0),
                 onOperatorSelected = {},
                 onOperandTypeSelected = {},
                 onStaticValueChanged = {},

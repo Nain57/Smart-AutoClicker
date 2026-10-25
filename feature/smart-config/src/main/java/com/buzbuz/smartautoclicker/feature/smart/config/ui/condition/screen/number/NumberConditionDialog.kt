@@ -61,12 +61,12 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterComparisonCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image.MAX_THRESHOLD
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
@@ -149,7 +149,7 @@ internal fun NumberConditionDialog(
     onDismissClicked: () -> Unit,
     onNameChanged: (String) -> Unit,
     onOperatorSelected: (ComparisonOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
     onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
@@ -275,7 +275,7 @@ private fun NumberConditionDialogPreview() {
                 name = "Score",
                 nameError = false,
                 operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
-                operand = UiStaticOrCounterSelection.StaticValue(150.0),
+                operand = CounterOperandUiItem.StaticValue(150.0),
                 effectDescription = "The detected number must be greater than 150",
                 numberFormat = NumberFormatDropdownItem.Auto,
                 detectionAreaDescription = "[0, 100, 500, 300]",

@@ -59,12 +59,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterSelectorField
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.CounterSelectionDestination
 
@@ -145,7 +145,7 @@ internal fun ChangeCounterDialog(
     onNameChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
     onOperatorSelected: (CounterOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onOperandCounterClicked: () -> Unit,
     onOperandConditionClicked: () -> Unit,
@@ -242,7 +242,7 @@ private fun ChangeCounterDialogPreview() {
                 nameError = false,
                 counter = Counter(counterName = "Score", defaultValue = 0.0, scenarioId = Identifier(id = 1L)),
                 operator = CounterOperationDropdownItem(ChangeCounter.OperationType.ADD),
-                operand = UiStaticOrCounterSelection.StaticValue(10.0),
+                operand = CounterOperandUiItem.StaticValue(10.0),
                 isConditionOperandAvailable = true,
                 effectDescription = "Score = Score + 10",
             ),

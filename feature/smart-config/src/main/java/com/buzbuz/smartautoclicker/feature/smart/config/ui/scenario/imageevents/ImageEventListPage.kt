@@ -48,7 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey

@@ -47,7 +47,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewImageCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.position.GesturePositionUiState
 
 /**
  * The position of a click or of a gesture motion: either a pair of coordinates, each one being a number or a counter,

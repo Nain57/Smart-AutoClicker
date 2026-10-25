@@ -30,9 +30,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toAreaDisplayText
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.CounterOperandUseCase
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -79,8 +79,8 @@ class NumberConditionViewModel @Inject constructor(
     }
 
     /** Replace the operand with the default value of [type], if it is not already of this type. */
-    fun setOperandType(type: UiOperandType) {
-        if (type == UiOperandType.CONDITION) return
+    fun setOperandType(type: CounterOperandType) {
+        if (type == CounterOperandType.CONDITION) return
 
         val condition = editScreenCondition.getEditedCondition() as? ScreenCondition.Number ?: return
         val newValue = counterOperand.changeOperandType(condition.counterValue, type) ?: return

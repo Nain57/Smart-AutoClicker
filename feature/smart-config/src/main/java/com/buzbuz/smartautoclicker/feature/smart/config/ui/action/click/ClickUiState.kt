@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.position.GesturePositionUiState
 
 /** State of the [ClickDialog]. */
 data class ClickUiState(

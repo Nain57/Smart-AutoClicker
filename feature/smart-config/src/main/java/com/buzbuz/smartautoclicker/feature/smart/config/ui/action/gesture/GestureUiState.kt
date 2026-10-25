@@ -21,7 +21,7 @@ import androidx.annotation.StringRes
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.position.GesturePositionUiState
 
 /** State of the [GestureDialog]. */
 data class GestureUiState(

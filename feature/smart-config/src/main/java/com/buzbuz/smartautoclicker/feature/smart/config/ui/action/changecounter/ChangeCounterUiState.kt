@@ -17,8 +17,8 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.changecounter
 
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterOperationDropdownItem
 
 /** State of the [ChangeCounterDialog]. */
 data class ChangeCounterUiState(
@@ -29,7 +29,7 @@ data class ChangeCounterUiState(
     val counter: Counter?,
     val operator: CounterOperationDropdownItem,
     /** The value applied to the counter: a static one, the value of another counter or the position of a condition. */
-    val operand: UiStaticOrCounterSelection,
+    val operand: CounterOperandUiItem,
     /** True when the parent event is a screen event, false for trigger events. */
     val isConditionOperandAvailable: Boolean,
     val effectDescription: String,

@@ -16,8 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.number
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
 
 /** State of the [NumberConditionDialog]. */
 data class NumberConditionUiState(
@@ -26,7 +26,7 @@ data class NumberConditionUiState(
     val nameError: Boolean,
     val operator: ComparisonOperationDropdownItem,
     /** The value compared with the detected number, either a static one or the value of a counter. */
-    val operand: UiStaticOrCounterSelection,
+    val operand: CounterOperandUiItem,
     val effectDescription: String,
     val numberFormat: NumberFormatDropdownItem,
     val detectionAreaDescription: String,

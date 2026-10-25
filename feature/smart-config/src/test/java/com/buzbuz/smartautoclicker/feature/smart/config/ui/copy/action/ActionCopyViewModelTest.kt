@@ -27,7 +27,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsActionRelatedToUnreachableItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.common.GetCopyListEntriesUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetCopyListEntriesUseCase
 
 import io.mockk.every
 import io.mockk.mockk

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter
 
 import android.graphics.Rect
 import android.os.Build
@@ -27,6 +27,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationVal
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
 
 import io.mockk.every
 import io.mockk.mockk
@@ -64,32 +67,32 @@ class CounterOperandUseCaseTest {
     fun `operand type change uses the default value of the new type`() {
         assertEquals(
             CounterOperationValue.Number(0.0),
-            useCase.changeOperandType(CounterOperationValue.Counter("Score"), UiOperandType.STATIC),
+            useCase.changeOperandType(CounterOperationValue.Counter("Score"), CounterOperandType.STATIC),
         )
         assertEquals(
             CounterOperationValue.Counter(""),
-            useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.COUNTER),
+            useCase.changeOperandType(CounterOperationValue.Number(12.0), CounterOperandType.COUNTER),
         )
         assertEquals(
             CounterOperationValue.Condition(
                 conditionId = null,
                 positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
             ),
-            useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.CONDITION),
+            useCase.changeOperandType(CounterOperationValue.Number(12.0), CounterOperandType.CONDITION),
         )
     }
 
     @Test
     fun `same operand type keeps the current value`() {
-        assertNull(useCase.changeOperandType(CounterOperationValue.Number(12.0), UiOperandType.STATIC))
-        assertNull(useCase.changeOperandType(CounterOperationValue.Counter("Score"), UiOperandType.COUNTER))
+        assertNull(useCase.changeOperandType(CounterOperationValue.Number(12.0), CounterOperandType.STATIC))
+        assertNull(useCase.changeOperandType(CounterOperationValue.Counter("Score"), CounterOperandType.COUNTER))
         assertNull(
             useCase.changeOperandType(
                 CounterOperationValue.Condition(
                     conditionId = Identifier(id = 1L),
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
                 ),
-                UiOperandType.CONDITION,
+                CounterOperandType.CONDITION,
             )
         )
     }
@@ -97,7 +100,7 @@ class CounterOperandUseCaseTest {
     @Test
     fun `static operand is displayed with its value`() {
         assertEquals(
-            UiStaticOrCounterSelection.StaticValue(12.5),
+            CounterOperandUiItem.StaticValue(12.5),
             useCase.toUiOperand(CounterOperationValue.Number(12.5)),
         )
     }
@@ -105,7 +108,7 @@ class CounterOperandUseCaseTest {
     @Test
     fun `counter operand is displayed with the counter of the scenario`() {
         assertEquals(
-            UiStaticOrCounterSelection.CounterValue(COUNTER),
+            CounterOperandUiItem.CounterValue(COUNTER),
             useCase.toUiOperand(CounterOperationValue.Counter(COUNTER.counterName)),
         )
     }
@@ -113,7 +116,7 @@ class CounterOperandUseCaseTest {
     @Test
     fun `unknown counter operand is displayed without counter`() {
         assertEquals(
-            UiStaticOrCounterSelection.CounterValue(null),
+            CounterOperandUiItem.CounterValue(null),
             useCase.toUiOperand(CounterOperationValue.Counter("Unknown")),
         )
     }
@@ -123,7 +126,7 @@ class CounterOperandUseCaseTest {
         val condition = colorCondition()
 
         assertEquals(
-            UiStaticOrCounterSelection.ConditionValue(
+            CounterOperandUiItem.ConditionValue(
                 condition = getScreenConditionUiItem(condition),
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_TOP),
                 hasAvailableConditions = true,
@@ -141,7 +144,7 @@ class CounterOperandUseCaseTest {
     @Test
     fun `condition operand without available conditions is displayed without condition`() {
         assertEquals(
-            UiStaticOrCounterSelection.ConditionValue(
+            CounterOperandUiItem.ConditionValue(
                 condition = null,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
                 hasAvailableConditions = false,

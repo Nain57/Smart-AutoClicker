@@ -38,8 +38,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiTriggerEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.FixCopyDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.eventchildren.FixEventChildrenCopyDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.EventListItem

@@ -16,9 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.event
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiImageEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.event.UiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiImageEvent
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.UiTriggerEvent
 
 data class FixEventsCopyUiState(
     val items: List<FixEventCopyItem>,

@@ -29,17 +29,17 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.toDisplayValue
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toEffectDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperandUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.toDisplayValue
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.CounterOperandUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterOperationDropdownItem
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -103,7 +103,7 @@ class ChangeCounterViewModel @Inject constructor(
     }
 
     /** Replace the operand with the default value of [type], if it is not already of this type. */
-    fun setOperandType(type: UiOperandType) {
+    fun setOperandType(type: CounterOperandType) {
         val action = editAction.getEditedAction() as? ChangeCounter ?: return
         val newValue = counterOperand.changeOperandType(action.operationValue, type) ?: return
         editAction.updateEditedAction<ChangeCounter> { oldValue -> oldValue.copy(operationValue = newValue) }

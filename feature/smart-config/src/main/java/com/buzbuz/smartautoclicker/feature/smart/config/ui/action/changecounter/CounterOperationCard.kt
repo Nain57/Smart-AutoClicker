@@ -51,12 +51,12 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterSelectorField
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ConditionPositionTypeDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiOperandType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.conditionPositionTypeDropdownItems
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.counterOperationDropdownItems
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.ConditionPositionTypeDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterOperationDropdownItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.conditionPositionTypeDropdownItems
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.counterOperationDropdownItems
 
 /**
  * The operation applied to a counter with the operand, a static value, the value of another counter or the position
@@ -68,11 +68,11 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counte
 @Composable
 internal fun CounterOperationCard(
     operator: CounterOperationDropdownItem,
-    operand: UiStaticOrCounterSelection,
+    operand: CounterOperandUiItem,
     isConditionOperandAvailable: Boolean,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onOperatorSelected: (CounterOperationDropdownItem) -> Unit,
-    onOperandTypeSelected: (UiOperandType) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
     onConditionClicked: () -> Unit,
@@ -102,7 +102,7 @@ internal fun CounterOperationCard(
         }
 
         when (operand) {
-            is UiStaticOrCounterSelection.StaticValue -> TextInputField(
+            is CounterOperandUiItem.StaticValue -> TextInputField(
                 value = operand.value.toNaturalDisplayString(),
                 onValueChange = onStaticValueChanged,
                 label = stringResource(R.string.field_counter_operation_value_label),
@@ -110,13 +110,13 @@ internal fun CounterOperationCard(
                 inputTransformation = InputTransformation.decimal(),
             )
 
-            is UiStaticOrCounterSelection.CounterValue -> CounterSelectorField(
+            is CounterOperandUiItem.CounterValue -> CounterSelectorField(
                 counter = operand.counter,
                 onClick = onCounterClicked,
                 modifier = Modifier.padding(top = KlickrTheme.spacing.s),
             )
 
-            is UiStaticOrCounterSelection.ConditionValue -> {
+            is CounterOperandUiItem.ConditionValue -> {
                 ConditionOperandSelectorField(
                     operand = operand,
                     bitmapProvider = bitmapProvider,
@@ -138,7 +138,7 @@ internal fun CounterOperationCard(
 /** The condition used as operand, in error if there is none, selecting another one when clicked. */
 @Composable
 private fun ConditionOperandSelectorField(
-    operand: UiStaticOrCounterSelection.ConditionValue,
+    operand: CounterOperandUiItem.ConditionValue,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -178,23 +178,23 @@ private fun ConditionOperandSelectorField(
     }
 }
 
-private fun UiStaticOrCounterSelection.toOperandType(): UiOperandType =
+private fun CounterOperandUiItem.toOperandType(): CounterOperandType =
     when (this) {
-        is UiStaticOrCounterSelection.StaticValue -> UiOperandType.STATIC
-        is UiStaticOrCounterSelection.CounterValue -> UiOperandType.COUNTER
-        is UiStaticOrCounterSelection.ConditionValue -> UiOperandType.CONDITION
+        is CounterOperandUiItem.StaticValue -> CounterOperandType.STATIC
+        is CounterOperandUiItem.CounterValue -> CounterOperandType.COUNTER
+        is CounterOperandUiItem.ConditionValue -> CounterOperandType.CONDITION
     }
 
-private fun UiOperandType.toIconRes(): Int =
+private fun CounterOperandType.toIconRes(): Int =
     when (this) {
-        UiOperandType.STATIC -> R.drawable.ic_numbers
-        UiOperandType.COUNTER -> R.drawable.ic_change_counter
-        UiOperandType.CONDITION -> R.drawable.ic_screen_event
+        CounterOperandType.STATIC -> R.drawable.ic_numbers
+        CounterOperandType.COUNTER -> R.drawable.ic_change_counter
+        CounterOperandType.CONDITION -> R.drawable.ic_screen_event
     }
 
 /** The operand types, in the order of their buttons. */
-private val valueOperandTypes = listOf(UiOperandType.STATIC, UiOperandType.COUNTER)
-private val allOperandTypes = valueOperandTypes + UiOperandType.CONDITION
+private val valueOperandTypes = listOf(CounterOperandType.STATIC, CounterOperandType.COUNTER)
+private val allOperandTypes = valueOperandTypes + CounterOperandType.CONDITION
 
 private val ConditionThumbnailSize = 40.dp
 
@@ -205,7 +205,7 @@ private fun CounterOperationCardPreview() {
         Surface {
             CounterOperationCard(
                 operator = CounterOperationDropdownItem(ChangeCounter.OperationType.SET),
-                operand = UiStaticOrCounterSelection.ConditionValue(
+                operand = CounterOperandUiItem.ConditionValue(
                     condition = previewScreenConditionItem(
                         name = "Reward button",
                         visualization = ScreenConditionVisualization.Image(previewImageCondition()),

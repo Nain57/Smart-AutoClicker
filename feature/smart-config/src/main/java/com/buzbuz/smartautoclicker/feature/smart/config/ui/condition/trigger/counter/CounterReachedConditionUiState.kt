@@ -17,8 +17,8 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.trigger.counter
 
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.ComparisonOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.counter.UiStaticOrCounterSelection
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.operation.ComparisonOperationDropdownItem
 
 /** State of the [CounterReachedConditionDialog]. */
 data class CounterReachedConditionUiState(
@@ -29,6 +29,6 @@ data class CounterReachedConditionUiState(
     val counter: Counter?,
     val operator: ComparisonOperationDropdownItem,
     /** The value compared with the counter value, either a static one or the value of another counter. */
-    val operand: UiStaticOrCounterSelection,
+    val operand: CounterOperandUiItem,
     val effectDescription: String,
 )

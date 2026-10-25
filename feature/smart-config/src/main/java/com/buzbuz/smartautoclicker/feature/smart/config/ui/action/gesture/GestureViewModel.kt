@@ -47,9 +47,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.ca
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetDetectedScreenConditionsUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GesturePositionUiState
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetGesturePositionUiStateUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.position.GetOffsetDescriptionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.position.GesturePositionUiState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetGesturePositionUiStateUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetOffsetDescriptionUseCase
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
