@@ -38,11 +38,13 @@ import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.toBriefVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionBriefVisualizationUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.CreateNewActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetEditedEventActionsUseCase
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

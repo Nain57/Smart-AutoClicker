@@ -14,19 +14,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action
 
 import androidx.core.graphics.toPointF
-
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetGestureDescriptionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
-
 import javax.inject.Inject
 
 /** Get what an action of the edited event does on the screen. The event edition must be started. */

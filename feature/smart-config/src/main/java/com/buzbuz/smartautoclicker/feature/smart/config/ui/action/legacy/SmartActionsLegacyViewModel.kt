@@ -27,9 +27,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.CreateNewActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetEditedEventActionsUseCase
 
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

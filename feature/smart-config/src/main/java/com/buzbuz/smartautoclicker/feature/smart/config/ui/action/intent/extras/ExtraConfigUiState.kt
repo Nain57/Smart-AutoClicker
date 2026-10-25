@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.extras
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIntentExtraTypeDisplayName
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getIntentExtraTypeDisplayName
 
 import kotlin.math.absoluteValue
 import kotlin.reflect.KClass

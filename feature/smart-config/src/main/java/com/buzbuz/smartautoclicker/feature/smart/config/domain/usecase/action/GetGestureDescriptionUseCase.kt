@@ -167,7 +167,7 @@ private class PositionResolver(
  * that condition. See [toWaypointConditions]. Waypoints with counter based coordinates get a label with those
  * coordinates instead, such as "counterX / 120".
  */
-private fun Gesture.toGestureDescription(
+internal fun Gesture.toGestureDescription(
     @ConditionOperator conditionOperator: Int,
     conditions: List<ScreenCondition>,
     counters: List<Counter>,
@@ -236,7 +236,7 @@ private fun GestureFinger.toFingerPath(
  * @return the display of each condition, by condition identifier. Conditions that can't be displayed, like an image
  * with a missing bitmap, are absent.
  */
-private suspend fun List<ScreenCondition>.toWaypointConditions(
+internal suspend fun List<ScreenCondition>.toWaypointConditions(
     context: Context,
     bitmapRepository: BitmapRepository,
 ): Map<Identifier, GestureWaypointCondition> =

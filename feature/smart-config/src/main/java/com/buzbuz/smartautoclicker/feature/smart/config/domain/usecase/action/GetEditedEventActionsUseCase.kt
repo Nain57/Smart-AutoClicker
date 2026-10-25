@@ -14,10 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action
 
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

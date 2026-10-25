@@ -21,15 +21,15 @@ import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getChangeCounterIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getClickIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getGestureIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIntentIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getNotificationIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getPauseIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getSetTextIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getSystemActionIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getToggleEventIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getChangeCounterIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getClickIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getGestureIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getIntentIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getNotificationIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getPauseIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getSetTextIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getSystemActionIconRes
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.getToggleEventIconRes
 
 /**
  * The types of action the user can create, in their display order.

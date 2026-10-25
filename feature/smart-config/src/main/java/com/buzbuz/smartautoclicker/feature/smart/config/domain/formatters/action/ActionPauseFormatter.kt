@@ -14,18 +14,24 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action
 
 import android.content.Context
 import androidx.annotation.DrawableRes
-import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
+import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 
 @DrawableRes
-internal fun getNotificationIconRes(): Int = R.drawable.ic_action_notification
+internal fun getPauseIconRes(): Int =
+    R.drawable.ic_wait
 
-internal fun Notification.getDescription(context: Context, inError: Boolean): String {
-    if (inError) return context.getString(R.string.item_error_action_invalid_generic)
-    return context.getString(R.string.item_notification_details_text, messageText)
+internal fun Pause.getDescription(context: Context, inError: Boolean): String = when {
+    inError -> context.getString(R.string.item_error_action_invalid_generic)
+
+    else -> context.getString(
+        R.string.item_pause_details,
+        formatDuration(pauseDuration ?: 1)
+    )
 }

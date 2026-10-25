@@ -41,7 +41,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 
 /**
  * An action of the [SmartActionsLegacyDialog]: the drag and drop icon, its name, its description and its type icon.

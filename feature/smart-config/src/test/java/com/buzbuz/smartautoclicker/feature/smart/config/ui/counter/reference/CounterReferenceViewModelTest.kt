@@ -31,8 +31,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.CounterReference
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.counter.ReferencedCounter
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.getIconRes
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.toUiAction
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 
@@ -100,15 +99,15 @@ class CounterReferenceViewModelTest {
         collectUiState()
         referencedCountersFlow.emit(listOf(referencedCounterA()))
 
-        val action = changeCounterAction(COUNTER_A)
+        val item = GetActionUiItemUseCase(context)(changeCounterAction(COUNTER_A), event)
         assertEquals(
             listOf(
                 CounterReferenceUiItem(
-                    elementIconRes = action.getIconRes(),
-                    elementName = action.name!!,
+                    elementIconRes = item.icon,
+                    elementName = item.name,
                     eventIconRes = R.drawable.ic_trigger_event,
                     eventName = EVENT_NAME,
-                    referenceDesc = action.toUiAction(context, event, !action.isComplete()).description,
+                    referenceDesc = item.description,
                 ),
             ),
             uiState().references,
@@ -179,9 +178,9 @@ class CounterReferenceViewModelTest {
 
     private fun createViewModel(counterName: String, type: CounterReferencesType) {
         viewModel = CounterReferenceViewModel(
-            context = context,
             destination = CounterReferenceDestination(counterName, type),
             getReferencedCountersUseCase = mockGetReferencedCounters,
+            getActionUiItem = GetActionUiItemUseCase(context),
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
         )

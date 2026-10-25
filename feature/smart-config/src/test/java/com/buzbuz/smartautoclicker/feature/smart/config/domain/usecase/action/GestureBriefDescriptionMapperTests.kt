@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.mapper
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action
 
 import android.graphics.Point
 import android.graphics.PointF
@@ -40,7 +40,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationVal
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.toGestureDescription
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

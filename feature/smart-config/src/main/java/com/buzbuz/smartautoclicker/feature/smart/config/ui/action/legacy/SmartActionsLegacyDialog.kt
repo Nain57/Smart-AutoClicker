@@ -57,7 +57,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionTypeSelectionDestination
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action.pushActionCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey

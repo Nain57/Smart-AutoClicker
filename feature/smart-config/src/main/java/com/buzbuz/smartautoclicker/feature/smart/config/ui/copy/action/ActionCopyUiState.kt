@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action
 
 import androidx.annotation.StringRes
 
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 
 /**
  * @param items the actions available for copy, by sections. Without sections when there is a search.

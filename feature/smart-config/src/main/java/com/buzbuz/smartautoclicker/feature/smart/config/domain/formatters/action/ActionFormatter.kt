@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action
 
 import android.content.Context
 import androidx.annotation.DrawableRes
@@ -30,23 +30,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
-
-data class UiAction(
-    @param:DrawableRes val icon: Int,
-    val name: String,
-    val description: String,
-    val action: Action,
-    val haveError: Boolean,
-)
-
-internal fun Action.toUiAction(context: Context, parent: Event? = null, inError: Boolean = !isComplete()): UiAction =
-    UiAction(
-        action = this,
-        name = name!!,
-        icon = getIconRes(),
-        description = getActionDescription(context, parent, inError),
-        haveError = inError,
-    )
 
 @DrawableRes
 internal fun Action.getIconRes(): Int = when (this) {

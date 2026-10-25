@@ -44,12 +44,14 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionBriefVisualizationUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.availability.IsActionCopyAvailableUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.CreateNewActionUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetActionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.GetEditedEventActionsUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.CreateNewActionUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetEditedEventActionsUseCase
 
 import io.mockk.coEvery
 import io.mockk.coVerify

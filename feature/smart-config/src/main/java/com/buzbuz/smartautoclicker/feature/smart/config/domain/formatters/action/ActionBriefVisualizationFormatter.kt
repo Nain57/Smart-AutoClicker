@@ -14,16 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action
+package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action
 
-import androidx.annotation.DrawableRes
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 
-data class ActionUiItem(
-    val id: Identifier,
-    @param:DrawableRes val icon: Int,
-    val name: String,
-    val description: String,
-    val isInError: Boolean,
-)
+internal fun RecordedGesture.toBriefVisualization(): ActionBriefVisualization =
+    when (this) {
+        is RecordedGesture.Click -> ActionBriefVisualization.Click(position = position, pressDurationMs = durationMs)
+        is RecordedGesture.Gesture -> ActionBriefVisualization.Gesture(fingers.toGestureDescription())
+    }

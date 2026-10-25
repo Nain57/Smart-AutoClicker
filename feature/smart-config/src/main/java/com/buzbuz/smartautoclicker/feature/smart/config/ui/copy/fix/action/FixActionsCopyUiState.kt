@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.fix.action
 
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 
 data class FixActionsCopyUiState(
     val items: List<FixActionCopyItem>,

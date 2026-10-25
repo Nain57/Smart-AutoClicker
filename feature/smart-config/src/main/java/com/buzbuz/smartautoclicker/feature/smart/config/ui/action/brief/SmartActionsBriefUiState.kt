@@ -16,14 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
-import android.graphics.PointF
-import androidx.annotation.DrawableRes
-
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.ActionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
 
 /** State of the [SmartActionsBriefMenu]. */
 data class SmartActionsBriefUiState(
@@ -48,30 +42,3 @@ enum class SmartActionsBriefMode {
     /** An action is executed: the screen must be left to it. */
     ACTION_TESTING,
 }
-
-/** What an action does on the screen. All positions are in screen coordinates. */
-sealed interface ActionBriefVisualization {
-
-    /**
-     * @param position where the click is made. Null when clicking on a condition, or on a position read from a counter.
-     * @param condition the condition clicked on, if any. Displayed at the center of the screen, with the click.
-     */
-    data class Click(
-        val position: PointF?,
-        val pressDurationMs: Long,
-        val condition: ScreenConditionVisualization? = null,
-    ) : ActionBriefVisualization
-
-    data class Gesture(val description: GestureDescription) : ActionBriefVisualization
-
-    data class Pause(val durationMs: Long) : ActionBriefVisualization
-
-    /** For the actions without any visual effect on the screen. */
-    data class Icon(@param:DrawableRes val icon: Int) : ActionBriefVisualization
-}
-
-internal fun RecordedGesture.toBriefVisualization(): ActionBriefVisualization =
-    when (this) {
-        is RecordedGesture.Click -> ActionBriefVisualization.Click(position = position, pressDurationMs = durationMs)
-        is RecordedGesture.Gesture -> ActionBriefVisualization.Gesture(fingers.toGestureDescription())
-    }
