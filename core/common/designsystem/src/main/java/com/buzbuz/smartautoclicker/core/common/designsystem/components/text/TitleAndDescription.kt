@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,9 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.badges.ErrorBadge
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -46,7 +52,10 @@ fun TitleAndDescription(
     modifier: Modifier = Modifier,
     description: FieldDescription? = null,
     isError: Boolean = false,
+    titleIcon: Painter? = null,
 ) {
+    val titleStyle = KlickrTheme.typography.fieldTitle
+
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.padding(vertical = KlickrTheme.spacing.xxs),
@@ -57,9 +66,20 @@ fun TitleAndDescription(
                 Spacer(Modifier.width(KlickrTheme.spacing.s))
             }
 
+            // Sized on the title line height, as a compound drawable would be.
+            if (titleIcon != null) {
+                Icon(
+                    painter = titleIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(with(LocalDensity.current) { titleStyle.lineHeight.toDp() }),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.width(KlickrTheme.spacing.s))
+            }
+
             Text(
                 text = title,
-                style = KlickrTheme.typography.fieldTitle,
+                style = titleStyle,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -122,6 +142,12 @@ private fun TitleAndDescriptionPreview() {
                         ),
                         selectedIndex = 0,
                     ),
+                )
+
+                TitleAndDescription(
+                    title = "Title icon",
+                    description = FieldDescription.Single("Simple description"),
+                    titleIcon = painterResource(R.drawable.ds_ic_chevron_right),
                 )
 
                 TitleAndDescription(

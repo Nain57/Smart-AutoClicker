@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 
@@ -44,6 +45,7 @@ fun SwitchField(
     modifier: Modifier = Modifier,
     description: FieldDescription? = null,
     enabled: Boolean = true,
+    titleIcon: Painter? = null,
 ) {
     FieldRow(
         modifier = modifier.toggleable(
@@ -56,7 +58,7 @@ fun SwitchField(
         // The row handles the toggle, and its alpha already renders the disabled state.
         trailing = { Switch(checked = checked, onCheckedChange = null) },
     ) {
-        TitleAndDescription(title = title, description = description)
+        TitleAndDescription(title = title, description = description, titleIcon = titleIcon)
     }
 }
 

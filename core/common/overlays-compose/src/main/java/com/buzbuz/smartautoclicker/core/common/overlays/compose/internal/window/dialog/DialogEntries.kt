@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
 
@@ -101,7 +102,7 @@ internal fun AnimatedVisibilityScope.DialogEntries(
                                 exit = fadeOut(tween(SHEET_HIDE_DURATION_MS)),
                             ),
                     ) {
-                        entryContent(layerScope, entry)
+                        ProvideDialogSizeClass { entryContent(layerScope, entry) }
                     }
                 } else {
                     Sheet(
@@ -117,7 +118,7 @@ internal fun AnimatedVisibilityScope.DialogEntries(
                                 ) { it },
                             ),
                     ) {
-                        entryContent(layerScope, entry)
+                        ProvideDialogSizeClass { entryContent(layerScope, entry) }
                     }
                 }
             }
@@ -165,9 +166,9 @@ private fun AlertContainer(modifier: Modifier = Modifier, content: @Composable (
     }
 }
 
-/** Same values as Widget.Material3.BottomSheet.Modal. */
+/** Same shape as Widget.Material3.BottomSheet.Modal, wider to use more of the screen in landscape. */
 private val SHEET_SHAPE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-private val SHEET_MAX_WIDTH = 640.dp
+private val SHEET_MAX_WIDTH = 800.dp
 private const val SCRIM_ALPHA = 0.5f
 
 private val ALERT_MIN_WIDTH = 280.dp

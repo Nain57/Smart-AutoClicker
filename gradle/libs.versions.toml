@@ -34,6 +34,7 @@ androidxViewPager2 = "1.1.0"
 androidxRoom = "2.8.5"
 androidxSplashScreen = "1.2.0"
 androidxVectorDrawable = "1.2.0"
+androidxWindow = "1.5.0"
 
 # Other
 airbnbLottie = "6.7.1"
@@ -123,6 +124,7 @@ androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "androidxRoom" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "androidxRoom" }
 androidx-vectorDrawable = { group = "androidx.vectordrawable", name = "vectordrawable-animated", version.ref = "androidxVectorDrawable" }
+androidx-window-core = { group = "androidx.window", name = "window-core", version.ref = "androidxWindow" }
 
 # Other
 airbnb-lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "airbnbLottie" }

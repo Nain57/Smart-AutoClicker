@@ -39,7 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
  */
 @Composable
 fun HorizontalFieldDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier = modifier.padding(top = KlickrTheme.spacing.s, bottom = KlickrTheme.spacing.xs))
+    HorizontalDivider(modifier = modifier.padding(top = KlickrTheme.spacing.m, bottom = KlickrTheme.spacing.s))
 }
 
 /**
