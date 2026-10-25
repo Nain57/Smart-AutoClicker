@@ -37,6 +37,8 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import io.mockk.every
 import io.mockk.mockk
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -95,6 +97,7 @@ class MenuWindowHostTests {
             content = {},
             displayConfigManager = displayConfigManager,
             positionDataSource = positionDataSource,
+            displayOrientation = MutableStateFlow(Configuration.ORIENTATION_PORTRAIT),
         )
     }
 

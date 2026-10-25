@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
 import android.view.Gravity
@@ -36,6 +37,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.SideEffect
@@ -46,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.core.view.OneShotPreDrawListener
@@ -69,6 +72,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.splash.dispatchScreenTouchEvent
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.splash.isUnder
 
+import kotlinx.coroutines.flow.StateFlow
+
 import java.io.PrintWriter
 
 /**
@@ -88,11 +93,14 @@ import java.io.PrintWriter
  * Single use: once destroyed, a new instance must be created.
  *
  * @param context must serve the WindowManager of the accessibility service, see core:common:overlays OverlayContext.
+ * @param displayOrientation the orientation of the display, replacing the one of the configuration of the content,
+ *                           see [ProvideDisplayOrientation].
  */
 internal abstract class OverlayWindowHost(
     protected val context: Context,
     protected val backStack: OverlayBackStackImpl,
     private val content: OverlayContentProvider,
+    val displayOrientation: StateFlow<Int>,
 ) : LifecycleOwner, SavedStateRegistryOwner, OverlayTouchTarget, Dumpable {
 
     private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry(this)
@@ -156,7 +164,7 @@ internal abstract class OverlayWindowHost(
             // Kept while the window is re-added by bringToFront
             setParentCompositionContext(createWindowRecomposer())
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@OverlayWindowHost))
-            setContent { KlickrTheme { WindowContent() } }
+            setContent { ProvideDisplayOrientation(displayOrientation) { KlickrTheme { WindowContent() } } }
         }
         val root = createRootView().apply {
             addView(compose)
@@ -443,6 +451,40 @@ internal abstract class OverlayWindowHost(
             append(contentPrefix)
                 .append("- displayedEntries=${displayedEntries.value.map(OverlayEntry::id)}")
                 .println()
+        }
+    }
+}
+
+/**
+ * Replace the orientation of [LocalConfiguration] with the one of the display.
+ *
+ * A window added outside of any Activity receives the configuration of the process, which follows the top Activity of
+ * the application: while an orientation locked Activity is shown below the overlays (as the scenario one), it is the
+ * orientation of this Activity, not the one of the display. The screen sizes are swapped to match it.
+ *
+ * Each ComposeView provides its own [LocalConfiguration], so it must be applied in each of them.
+ */
+@Composable
+internal fun ProvideDisplayOrientation(displayOrientation: StateFlow<Int>, content: @Composable () -> Unit) {
+    val orientation by displayOrientation.collectAsState()
+    val configuration = LocalConfiguration.current
+
+    val displayConfiguration = remember(configuration, orientation) {
+        configuration.withOrientation(orientation)
+    }
+    CompositionLocalProvider(LocalConfiguration provides displayConfiguration, content = content)
+}
+
+private fun Configuration.withOrientation(displayOrientation: Int): Configuration {
+    if (displayOrientation == Configuration.ORIENTATION_UNDEFINED || orientation == displayOrientation) return this
+
+    val isLandscape = displayOrientation == Configuration.ORIENTATION_LANDSCAPE
+    val isSizeLandscape = screenWidthDp > screenHeightDp
+    return Configuration(this).apply {
+        orientation = displayOrientation
+        if (isLandscape != isSizeLandscape) {
+            screenWidthDp = this@withOrientation.screenHeightDp
+            screenHeightDp = this@withOrientation.screenWidthDp
         }
     }
 }

@@ -92,6 +92,13 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
 
     private val content: OverlayContentProvider = entries.toContentProvider()
 
+    /** The configuration of the windows follows the top Activity of the application, not the display: see the hosts. */
+    private val displayOrientation: MutableStateFlow<Int> =
+        MutableStateFlow(displayConfigManager.displayConfig.orientation)
+    private val orientationListener: (Context) -> Unit = {
+        displayOrientation.value = displayConfigManager.displayConfig.orientation
+    }
+
     private var mainScope: CoroutineScope? = null
     private var context: Context? = null
 
@@ -113,6 +120,8 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         Log.d(TAG, "start")
         // A service has no display, but the views can request the one of their context (the text selection toolbar)
         this.context = OverlayWindowManagerContext(context)
+        displayOrientation.value = displayConfigManager.displayConfig.orientation
+        displayConfigManager.addOrientationListener(orientationListener)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
             combine(backStack.entries, backStack.fullscreen, _isSuspended, isHiddenByKeyguard) {
                     entries, fullscreen, suspended, hiddenByKeyguard ->
@@ -130,6 +139,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         Log.d(TAG, "stop")
         mainScope?.cancel()
         mainScope = null
+        displayConfigManager.removeOrientationListener(orientationListener)
 
         menuHost?.destroy(animate = false)
         menuHost = null
@@ -265,13 +275,14 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
             content = content,
             displayConfigManager = displayConfigManager,
             positionDataSource = menuPositionDataSource,
+            displayOrientation = displayOrientation,
         )
 
     private fun createDialogHost(): DialogWindowHost =
-        DialogWindowHost(requireNotNull(context), backStack, content, ::onBackFallback)
+        DialogWindowHost(requireNotNull(context), backStack, content, displayOrientation, ::onBackFallback)
 
     private fun createFullscreenHost(): SplashWindowHost =
-        SplashWindowHost(requireNotNull(context), backStack, content, ::windowsBelowFullscreen)
+        SplashWindowHost(requireNotNull(context), backStack, content, displayOrientation, ::windowsBelowFullscreen)
 
     /** The dialog and the menu windows are never shown together. */
     private fun windowsBelowFullscreen(): List<OverlayTouchTarget> =

@@ -31,6 +31,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OverlayWindowHost
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.setLayoutInScreenOrigin
 
+import kotlinx.coroutines.flow.StateFlow
+
 /**
  * Fullscreen window displayed over all the other overlay windows, for the FullscreenDestination.
  *
@@ -50,8 +52,9 @@ internal class SplashWindowHost(
     context: Context,
     backStack: OverlayBackStackImpl,
     content: OverlayContentProvider,
+    displayOrientation: StateFlow<Int>,
     windowsBelow: () -> List<OverlayTouchTarget>,
-) : OverlayWindowHost(context, backStack, content) {
+) : OverlayWindowHost(context, backStack, content, displayOrientation) {
 
     private val touchForwarder: TouchForwarder = TouchForwarder(windowsBelow)
 

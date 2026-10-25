@@ -37,6 +37,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OverlayRootLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OverlayWindowHost
 
+import kotlinx.coroutines.flow.StateFlow
+
 /**
  * Fullscreen and focusable window, allowing text input. Every dialog of the back stack is displayed in this single
  * window: navigating between dialogs is only a recomposition.
@@ -56,8 +58,9 @@ internal class DialogWindowHost(
     context: Context,
     backStack: OverlayBackStackImpl,
     content: OverlayContentProvider,
+    displayOrientation: StateFlow<Int>,
     private val onBackFallback: () -> Unit,
-) : OverlayWindowHost(context, backStack, content) {
+) : OverlayWindowHost(context, backStack, content, displayOrientation) {
 
     override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,

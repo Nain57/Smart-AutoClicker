@@ -38,6 +38,7 @@ import com.buzbuz.smartautoclicker.core.base.extensions.safeRemoveViewImmediate
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OVERLAY_WINDOW_TYPE
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OverlayRootLayout
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.ProvideDisplayOrientation
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.setLayoutInScreenOrigin
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.splash.OverlayTouchTarget
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.splash.dispatchScreenTouchEvent
@@ -122,7 +123,7 @@ internal class ScreenOverlayWindow(
         val composeView = ComposeView(context).apply {
             visibility = View.GONE
             setParentCompositionContext(parent)
-            setContent(content)
+            setContent { ProvideDisplayOrientation(menuHost.displayOrientation, content) }
         }
         root.addView(composeView, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 

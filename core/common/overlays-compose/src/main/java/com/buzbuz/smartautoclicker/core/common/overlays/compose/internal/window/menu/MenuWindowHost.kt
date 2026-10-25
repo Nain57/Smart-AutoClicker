@@ -44,6 +44,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.internal.window.
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
+import kotlinx.coroutines.flow.StateFlow
+
 import java.io.PrintWriter
 
 import kotlin.math.max
@@ -76,7 +78,8 @@ internal class MenuWindowHost(
     content: OverlayContentProvider,
     private val displayConfigManager: DisplayConfigManager,
     private val positionDataSource: OverlayMenuPositionDataSource,
-) : OverlayWindowHost(context, backStack, content), OverlayMenuWindow {
+    displayOrientation: StateFlow<Int>,
+) : OverlayWindowHost(context, backStack, content, displayOrientation), OverlayMenuWindow {
 
     override val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
