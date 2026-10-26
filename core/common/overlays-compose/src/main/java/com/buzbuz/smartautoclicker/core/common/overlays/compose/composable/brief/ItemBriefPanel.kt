@@ -260,7 +260,13 @@ private fun ItemIndexCard(controls: ItemBriefControlsState, isLandscape: Boolean
         modifier = modifier,
         enabled = controls.itemCount > 1,
     ) {
-        Box(modifier = Modifier.fillMaxSize().padding(KlickrTheme.spacing.xs), contentAlignment = Alignment.Center) {
+        // In landscape, the card height is unbounded in the controls column: filling it would push the next buttons out.
+        Box(
+            modifier = Modifier
+                .then(if (isLandscape) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
+                .padding(KlickrTheme.spacing.xs),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium,

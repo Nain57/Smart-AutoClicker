@@ -124,6 +124,11 @@ fun ItemBriefScreenOverlay(
         pagerState.animateScrollToPage(focusedIndex)
     }
 
+    // The pager is in the ScreenOverlay composition, while its page count is updated by this one. Updating the item
+    // lambdas from here too keeps them consistent with the page count, instead of lagging until the layer recomposes.
+    val currentItemKey by rememberUpdatedState(itemKey)
+    val currentItemContent by rememberUpdatedState(itemContent)
+
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val panelAction: (action: (index: Int) -> Unit) -> Unit = { action ->
         showPanel()
@@ -143,13 +148,13 @@ fun ItemBriefScreenOverlay(
                 isLandscape = isLandscape,
                 pagerState = pagerState,
                 emptyText = emptyText,
-                itemKey = itemKey,
+                itemKey = { index -> currentItemKey(index) },
                 onMovePreviousClicked = { panelAction { index -> onMoveClicked(index, index - 1) } },
                 onMoveNextClicked = { panelAction { index -> onMoveClicked(index, index + 1) } },
                 onDeleteClicked = { panelAction(onDeleteClicked) },
                 onPlayClicked = { panelAction(onPlayClicked) },
                 onIndexClicked = { panelAction(onIndexClicked) },
-                itemContent = itemContent,
+                itemContent = { index -> currentItemContent(index) },
             )
         }
     }
