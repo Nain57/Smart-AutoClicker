@@ -63,6 +63,7 @@ fun DialogScaffold(
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
     minHeight: Dp = 0.dp,
+    dismissIcon: DialogDismissIcon = DialogDismissIcon.Close,
     dismissButtonModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
@@ -74,6 +75,7 @@ fun DialogScaffold(
             DialogTopBar(
                 title = title,
                 onDismissClick = onDismissClick,
+                dismissIcon = dismissIcon,
                 dismissButtonModifier = dismissButtonModifier,
                 actions = actions,
             )

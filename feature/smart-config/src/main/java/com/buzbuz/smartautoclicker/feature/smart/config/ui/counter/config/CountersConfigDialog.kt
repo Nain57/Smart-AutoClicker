@@ -22,8 +22,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +37,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogDismissIcon
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -106,6 +111,7 @@ internal fun CountersConfigDialog(
         onDismissClick = onDismissClicked,
         modifier = modifier,
         minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
+        dismissIcon = DialogDismissIcon.Back,
         floatingActionButton = {
             if (uiState?.isReplacing == false) {
                 FabColumn {
@@ -128,7 +134,8 @@ internal fun CountersConfigDialog(
                 description = stringResource(R.string.message_empty_counter_name_list_desc),
             )
 
-            else -> LazyColumn(
+            else -> LazyVerticalGrid(
+                columns = GridCells.Fixed(if (LocalDialogSizeClass.current.isTwoPanes) 2 else 1),
                 contentPadding = PaddingValues(
                     start = KlickrTheme.spacing.l,
                     end = KlickrTheme.spacing.l,
@@ -136,6 +143,7 @@ internal fun CountersConfigDialog(
                     bottom = ListBottomPaddingWithFab,
                 ),
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
             ) {
                 items(uiState.counters, key = { it.name }) { item ->
                     CounterConfigListItem(
@@ -175,23 +183,25 @@ private fun OverlayBackStack.pushCounterReferences(counterName: String, type: Co
 @Composable
 private fun CountersConfigDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        CountersConfigDialog(
-            uiState = CountersConfigUiState(
-                counters = listOf(
-                    previewCounterItem(name = "Lives", isExpanded = true, isSelectedForReplacement = false),
-                    previewCounterItem(name = "Score", isExpanded = false, isSelectedForReplacement = false),
+        ProvideDialogSizeClass {
+            CountersConfigDialog(
+                uiState = CountersConfigUiState(
+                    counters = listOf(
+                        previewCounterItem(name = "Lives", isExpanded = true, isSelectedForReplacement = false),
+                        previewCounterItem(name = "Score", isExpanded = false, isSelectedForReplacement = false),
+                    ),
+                    isReplacing = false,
                 ),
-                isReplacing = false,
-            ),
-            onDismissClicked = {},
-            onCreateClicked = {},
-            onCounterClicked = {},
-            onExpandCollapseClicked = {},
-            onStartingValueChanged = { _, _ -> },
-            onWrittenByClicked = {},
-            onReadByClicked = {},
-            onDeleteClicked = {},
-            onCancelReplacementClicked = {},
-        )
+                onDismissClicked = {},
+                onCreateClicked = {},
+                onCounterClicked = {},
+                onExpandCollapseClicked = {},
+                onStartingValueChanged = { _, _ -> },
+                onWrittenByClicked = {},
+                onReadByClicked = {},
+                onDeleteClicked = {},
+                onCancelReplacementClicked = {},
+            )
+        }
     }
 }

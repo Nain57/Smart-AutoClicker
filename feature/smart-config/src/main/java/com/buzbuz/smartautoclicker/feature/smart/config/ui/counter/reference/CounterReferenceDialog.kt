@@ -22,8 +22,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,11 +34,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogDismissIcon
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
+
 
 /** The actions and conditions of the edited scenario reading or writing a counter. */
 internal enum class CounterReferencesType {
@@ -83,6 +90,7 @@ internal fun CounterReferenceDialog(
 ) {
     DialogScaffold(
         title = counterName,
+        dismissIcon = DialogDismissIcon.Back,
         onDismissClick = onDismissClicked,
         modifier = modifier,
     ) {
@@ -91,9 +99,16 @@ internal fun CounterReferenceDialog(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(KlickrTheme.spacing.l),
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(if (LocalDialogSizeClass.current.isTwoPanes) 2 else 1),
+                contentPadding = PaddingValues(
+                    start = KlickrTheme.spacing.l,
+                    end = KlickrTheme.spacing.l,
+                    top = KlickrTheme.spacing.l,
+                    bottom = ListBottomPaddingWithFab,
+                ),
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
             ) {
                 items(uiState.references) { item ->
                     CounterReferenceListItem(item = item)
@@ -107,15 +122,17 @@ internal fun CounterReferenceDialog(
 @Composable
 private fun CounterReferenceDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        CounterReferenceDialog(
-            counterName = "Score",
-            uiState = CounterReferenceUiState(
-                references = listOf(
-                    previewCounterReferenceItem(eventName = "First event", elementName = "Increment score"),
-                    previewCounterReferenceItem(eventName = "Second event", elementName = "Reset score"),
+        ProvideDialogSizeClass {
+            CounterReferenceDialog(
+                counterName = "Score",
+                uiState = CounterReferenceUiState(
+                    references = listOf(
+                        previewCounterReferenceItem(eventName = "First event", elementName = "Increment score"),
+                        previewCounterReferenceItem(eventName = "Second event", elementName = "Reset score"),
+                    ),
                 ),
-            ),
-            onDismissClicked = {},
-        )
+                onDismissClicked = {},
+            )
+        }
     }
 }

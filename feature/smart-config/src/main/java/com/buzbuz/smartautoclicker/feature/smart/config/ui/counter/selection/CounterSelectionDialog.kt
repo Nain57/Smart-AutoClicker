@@ -17,28 +17,30 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogDismissIcon
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.BoundedSizeGridCells
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -98,6 +100,8 @@ internal fun CounterSelectionDialog(
 ) {
     DialogScaffold(
         title = stringResource(R.string.generic_counters),
+        minHeight = KlickrTheme.dimensions.dialogSelectionMinHeight,
+        dismissIcon = DialogDismissIcon.Back,
         onDismissClick = onDismissClicked,
         modifier = modifier,
         floatingActionButton = {
@@ -121,36 +125,50 @@ internal fun CounterSelectionDialog(
                 description = stringResource(R.string.message_empty_counter_name_list_desc),
             )
 
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab)) {
-                itemsIndexed(uiState.counters, key = { _, item -> item.counterName }) { index, item ->
-                    Column(modifier = Modifier.animateItem()) {
-                        if (index > 0) HorizontalDivider()
-                        ChoiceListItem(
-                            title = item.counterName,
-                            description = item.counterStartingValueDesc,
-                            onClick = dropUnlessResumed { onCounterClicked(item.counterName) },
-                        )
-                    }
+            else -> LazyVerticalGrid(
+                columns = BoundedSizeGridCells(minSize = CounterItemMinWidth, maxSize = CounterItemMaxWidth),
+                contentPadding = PaddingValues(
+                    start = KlickrTheme.spacing.l,
+                    end = KlickrTheme.spacing.l,
+                    top = KlickrTheme.spacing.l,
+                    bottom = ListBottomPaddingWithFab,
+                ),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            ) {
+                items(uiState.counters, key = { it.counterName }) { item ->
+                    CounterSelectionListItem(
+                        item = item,
+                        onClick = dropUnlessResumed { onCounterClicked(item.counterName) },
+                        modifier = Modifier.animateItem(),
+                    )
                 }
             }
         }
     }
 }
 
+private val CounterItemMinWidth = 240.dp
+private val CounterItemMaxWidth = 360.dp
+
 @ScreenPreviews
 @Composable
 private fun CounterSelectionDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        CounterSelectionDialog(
-            uiState = CounterSelectionUiState(
-                counters = listOf(
-                    CounterSelectionUiItem(counterName = "Lives", counterStartingValueDesc = "Starting value: 3"),
-                    CounterSelectionUiItem(counterName = "Score", counterStartingValueDesc = "Starting value: 0"),
+        ProvideDialogSizeClass {
+            CounterSelectionDialog(
+                uiState = CounterSelectionUiState(
+                    counters = listOf(
+                        CounterSelectionUiItem(counterName = "Lives", counterStartingValueDesc = "Starting value: 3"),
+                        CounterSelectionUiItem(counterName = "Retry another game", counterStartingValueDesc = "Starting value: 0"),
+                        CounterSelectionUiItem(counterName = "Score", counterStartingValueDesc = "Starting value: 0"),
+                        CounterSelectionUiItem(counterName = "Time", counterStartingValueDesc = "Starting value: 0"),
+                    ),
                 ),
-            ),
-            onDismissClicked = {},
-            onCreateClicked = {},
-            onCounterClicked = {},
-        )
+                onDismissClicked = {},
+                onCreateClicked = {},
+                onCounterClicked = {},
+            )
+        }
     }
 }

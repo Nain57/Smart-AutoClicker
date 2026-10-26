@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,13 +52,14 @@ fun DialogTopBar(
     title: String,
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissIcon: DialogDismissIcon = DialogDismissIcon.Close,
     dismissButtonModifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     DialogTopBarSurface(modifier = modifier) {
         ActionIconButton(
-            icon = R.drawable.ds_ic_clear,
-            contentDescription = stringResource(R.string.ds_content_desc_close_dialog),
+            icon = dismissIcon.icon,
+            contentDescription = stringResource(dismissIcon.contentDescription),
             onClick = onDismissClick,
             modifier = dismissButtonModifier,
         )
@@ -71,6 +74,12 @@ fun DialogTopBar(
 
         actions()
     }
+}
+
+/** Icon of the dialog top bar dismiss button: [Back] when the dialog returns to the one below it. */
+enum class DialogDismissIcon(@DrawableRes val icon: Int, @StringRes val contentDescription: Int) {
+    Close(R.drawable.ds_ic_clear, R.string.ds_content_desc_close_dialog),
+    Back(R.drawable.ds_ic_back, R.string.ds_content_desc_navigate_up),
 }
 
 /** The background and the row shared by the dialog top bars. */
@@ -105,6 +114,7 @@ private fun DialogTopBarPreview() {
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
             ) {
                 DialogTopBar(title = "Without actions", onDismissClick = {})
+                DialogTopBar(title = "Back dismiss icon", onDismissClick = {}, dismissIcon = DialogDismissIcon.Back)
                 DialogTopBar(title = "With actions and a very long title that doesn't fit", onDismissClick = {}) {
                     ActionIconButton(
                         icon = R.drawable.ds_ic_clear,
