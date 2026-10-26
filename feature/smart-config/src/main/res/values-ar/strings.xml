@@ -32,6 +32,8 @@
     <string name="item_event_desc_disabled_children">عاجز</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">مرئي</string>
+    <string name="item_image_condition_not_visible">غير مرئية</string>
 
 
     <string name="item_counter_reached_title">على العداد وصلت</string>

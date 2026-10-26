@@ -34,6 +34,7 @@ data class Dimensions(
     val dialogSelectionMinHeight: Dp = 400.dp,
     val dialogChoiceIconSize: Dp = 32.dp,
     val dropdownIconSize: Dp = 24.dp,
+    val iconButtonIconSize: Dp = 24.dp,
     val overlayMenuButtonSize: Dp = 48.dp,
     val elevationLevel2: Dp = 3.dp,
     val elevationLevel3: Dp = 6.dp,

@@ -158,6 +158,8 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">可见</string>
+    <string name="item_image_condition_not_visible">不可见</string>
     <string name="warning_dialog_message_toggle_action_from_another_scenario">此事件包含一个或多个「更改事件状态」操作，其目标位于其他场景。保存前请更新这些目标事件。</string>
     <string name="warning_dialog_message_event_delete_associated_action">此事件被其他操作引用。删除该事件将同时删除相关操作。\n是否确认删除？</string>
     <string name="warning_dialog_message_condition_delete_associated_action">此条件被其他操作引用。删除该条件将同时删除关联操作。\n是否确认删除？</string>

@@ -9,6 +9,8 @@
     <string name="item_event_desc_enabled_children">有効</string>
     <string name="item_event_desc_disabled_children">無効</string>
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">表示</string>
+    <string name="item_image_condition_not_visible">非表示</string>
     <string name="item_counter_reached_title">カウンター到達時</string>
     <string name="item_counter_reached_desc">アクションによって変更されたカウンターの値を確認する</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>

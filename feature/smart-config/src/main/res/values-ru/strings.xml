@@ -32,6 +32,8 @@
     <string name="item_event_desc_disabled_children">Отключено</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">Видимо</string>
+    <string name="item_image_condition_not_visible">Не видимо</string>
 
 
     <string name="item_counter_reached_title">При достижении счётчика</string>

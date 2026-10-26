@@ -38,6 +38,8 @@
     <string name="item_event_desc_disabled_children">Disabled</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">Visible</string>
+    <string name="item_image_condition_not_visible">Not visible</string>
 
 
     <string name="item_counter_reached_title">On counter reached</string>

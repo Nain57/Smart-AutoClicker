@@ -16,14 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.BorderStroke
+import android.content.res.Configuration
+
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,77 +33,73 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.badges.ErrorBadge
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionThumbnail
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionValues
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewImageCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 
 /**
- * A screen condition in the brief panel, filling the space given to it. Its preview is on its side when it is wider
- * than tall, on its top otherwise.
- *
- * @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded.
+ * A screen condition in the brief panel, [CardWidthPortrait] or [CardWidthLandscape] wide depending on the
+ * orientation, and filling the height given to it, centered in its space. Its details are on the side of its icon.
  */
 @Composable
 internal fun ScreenConditionBriefCard(
-    item: ScreenConditionUiItem,
-    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    item: ScreenConditionBriefItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxSize(),
-        border = if (item.isInError) BorderStroke(ErrorBorderWidth, MaterialTheme.colorScheme.error) else null,
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val thumbnailModifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val cardWidth = if (isLandscape) CardWidthLandscape else CardWidthPortrait
+    val titleMaxLines = if (isLandscape) 2 else 1
 
-            if (maxWidth > maxHeight) {
-                Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    ScreenConditionThumbnail(
-                        visualization = item.visualization,
-                        bitmapProvider = bitmapProvider,
-                        modifier = thumbnailModifier.fillMaxHeight().aspectRatio(1f),
-                    )
-                    VerticalDivider()
-                    ScreenConditionDetails(
-                        item = item,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.weight(1f).padding(horizontal = KlickrTheme.spacing.m),
-                    )
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Card(onClick = onClick, modifier = modifier.width(cardWidth).fillMaxHeight()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = KlickrTheme.spacing.l),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ConditionIcon(icon = item.icon, modifier = Modifier.padding(end = KlickrTheme.spacing.m))
+                    Column(
+                        modifier = Modifier.weight(1f).padding(start = KlickrTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+                    ) {
+                        ConditionName(name = item.name, maxLines = titleMaxLines)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                        ) {
+                            ConditionThresholdWithIcon(threshold = item.threshold)
+                            ConditionShouldBeDetected(item = item)
+                        }
+                    }
                 }
-            } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    ScreenConditionThumbnail(
-                        visualization = item.visualization,
-                        bitmapProvider = bitmapProvider,
-                        modifier = thumbnailModifier.weight(1f).fillMaxWidth(),
-                    )
-                    HorizontalDivider()
-                    ScreenConditionDetails(
-                        item = item,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(KlickrTheme.spacing.xs),
-                    )
+
+                if (item.isInError) {
+                    ErrorBadge(modifier = Modifier.align(Alignment.TopEnd).padding(KlickrTheme.spacing.s))
                 }
             }
         }
@@ -109,51 +107,124 @@ internal fun ScreenConditionBriefCard(
 }
 
 @Composable
-private fun ScreenConditionDetails(item: ScreenConditionUiItem, textAlign: TextAlign, modifier: Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs)) {
-        Text(
-            text = item.name,
-            modifier = Modifier.fillMaxWidth(),
-            style = KlickrTheme.typography.cardTitle,
-            textAlign = textAlign,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+private fun ConditionName(name: String, maxLines: Int) {
+    Text(
+        text = name,
+        modifier = Modifier.fillMaxWidth(),
+        style = KlickrTheme.typography.cardTitle,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun ConditionThresholdWithIcon(threshold: Int) {
+    IconWithText(
+        icon = R.drawable.ic_threshold,
+        text = stringResource(R.string.item_image_condition_desc_threshold, threshold),
+    )
+}
+
+@Composable
+private fun ConditionShouldBeDetected(item: ScreenConditionBriefItem) {
+    IconWithText(icon = item.shouldBeDetectedIcon, text = stringResource(item.shouldBeDetectedText))
+}
+
+@Composable
+private fun IconWithText(@DrawableRes icon: Int, text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xxs),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(DetailIconSize),
         )
-        ScreenConditionValues(item = item, modifier = Modifier.fillMaxWidth())
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontStyle = FontStyle.Italic,
+            maxLines = 1,
+        )
     }
 }
 
-private val ErrorBorderWidth = 2.dp
+@Composable
+private fun ConditionIcon(icon: ScreenConditionBriefIcon, modifier: Modifier = Modifier) {
+    val iconModifier = modifier.size(KlickrTheme.dimensions.dialogChoiceIconSize)
+
+    when (icon) {
+        is ScreenConditionBriefIcon.Color -> Box(
+            modifier = iconModifier
+                .border(ColorIndicatorBorderWidth, LocalContentColor.current, CircleShape)
+                .padding(ColorIndicatorBorderWidth)
+                .background(Color(icon.color), CircleShape),
+        )
+
+        is ScreenConditionBriefIcon.Drawable -> Icon(
+            painter = painterResource(icon.icon),
+            contentDescription = null,
+            modifier = iconModifier,
+        )
+    }
+}
+
+private val CardWidthPortrait = 300.dp
+private val CardWidthLandscape = 225.dp
+internal val ScreenConditionBriefCardLandscapeSize = DpSize(CardWidthLandscape, 80.dp)
+private val DetailIconSize = 18.dp
+private val ColorIndicatorBorderWidth = 3.dp
 
 @ComponentPreviews
 @Composable
 private fun ScreenConditionBriefCardPreview() {
     KlickrTheme(dynamicColor = false) {
         Column(
-            modifier = Modifier.padding(KlickrTheme.spacing.l),
+            modifier = Modifier.width(400.dp).padding(KlickrTheme.spacing.l),
             verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
         ) {
-            ScreenConditionBriefCard(
-                item = previewScreenConditionItem(
+            PreviewSlot { ScreenConditionBriefCard(
+                item = ScreenConditionBriefItem(
+                    id = Identifier(id = 1L),
                     name = "Reward button",
-                    visualization = ScreenConditionVisualization.Image(previewImageCondition()),
-                    detectionTypeIcon = R.drawable.ic_detect_exact,
+                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedText = R.string.item_image_condition_visible,
+                    threshold = 4,
+                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition),
                     isInError = false,
                 ),
-                bitmapProvider = { null },
                 onClick = {},
-                modifier = Modifier.width(312.dp).height(80.dp),
-            )
-            ScreenConditionBriefCard(
-                item = previewScreenConditionItem(
-                    name = "Victory text",
-                    visualization = ScreenConditionVisualization.Text("Victory"),
+            ) }
+            PreviewSlot { ScreenConditionBriefCard(
+                item = ScreenConditionBriefItem(
+                    id = Identifier(id = 3L),
+                    name = "Reward Color",
+                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedText = R.string.item_image_condition_visible,
+                    threshold = 4,
+                    icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),
+                    isInError = false,
+                ),
+                onClick = {},
+            ) }
+            PreviewSlot { ScreenConditionBriefCard(
+                item = ScreenConditionBriefItem(
+                    id = Identifier(id = 2L),
+                    name = "Red pixel",
+                    shouldBeDetectedIcon = R.drawable.ic_cancel,
+                    shouldBeDetectedText = R.string.item_image_condition_not_visible,
+                    threshold = 12,
+                    icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),
                     isInError = true,
                 ),
-                bitmapProvider = { null },
                 onClick = {},
-                modifier = Modifier.size(124.dp),
-            )
+            ) }
         }
     }
+}
+
+@Composable
+private fun PreviewSlot(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(80.dp)) { content() }
 }

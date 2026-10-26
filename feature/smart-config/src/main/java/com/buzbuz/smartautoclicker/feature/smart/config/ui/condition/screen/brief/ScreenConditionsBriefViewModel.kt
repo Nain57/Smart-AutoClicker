@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.GetImageConditionBitmapUseCase
@@ -85,7 +86,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         }
 
         ScreenConditionsBriefUiState(
-            conditions = items,
+            conditions = conditions.zip(items) { condition, item -> condition.toBriefItem(item) },
             focusedIndex = focused,
             visualization = conditions.getOrNull(focused)?.toBriefVisualization(items[focused]),
             isAutoHideEnabled = !isTutorialStarted,
@@ -204,6 +205,24 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         val newConditionIndex = conditionIds.indexOfLast { it !in previousIds }
         if (newConditionIndex != -1) focusedIndex.value = newConditionIndex
     }
+
+    private fun ScreenCondition.toBriefItem(item: ScreenConditionUiItem): ScreenConditionBriefItem =
+        ScreenConditionBriefItem(
+            id = item.id,
+            name = item.name,
+            shouldBeDetectedIcon = item.shouldBeDetectedIcon,
+            shouldBeDetectedText =
+                if (shouldBeDetected) R.string.item_image_condition_visible
+                else R.string.item_image_condition_not_visible,
+            threshold = threshold,
+            icon = when (this) {
+                is ScreenCondition.Color -> ScreenConditionBriefIcon.Color(color)
+                is ScreenCondition.Image -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition)
+                is ScreenCondition.Number -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_number_condition)
+                is ScreenCondition.Text -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_text_condition)
+            },
+            isInError = item.isInError,
+        )
 
     private fun ScreenCondition.toBriefVisualization(item: ScreenConditionUiItem): ScreenConditionBriefVisualization =
         when (this) {

@@ -19,11 +19,16 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brie
 import android.content.res.Configuration
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.ScreenOverlay
@@ -52,12 +59,13 @@ import kotlin.time.Duration.Companion.seconds
  * hidden after a few seconds without interaction while [isAutoHideEnabled].
  *
  * @param focusedIndex the index of the item displayed by the panel, it scrolls to it when it changes.
- * @param itemKey a stable key for the item at the index: the panel keeps displaying an item when it is moved.
+ * @param itemKey a stable key for the item at the index: the panel slides an item to its new position when it is moved.
  * @param onFocusedIndexChanged called once the user has scrolled the panel to another item.
  * @param onIndexClicked called when the position of the focused item is clicked, to move it at another position.
  * @param visible false to hide the brief, letting the touches reach the application below.
  * @param isPanelEnabled false to keep the panel hidden, such as while the screen touches are used to record a gesture.
  * @param visualization the focused item on the screen. Positions in it are screen positions.
+ * @param landscapeItemSize the size of the items in the panel in landscape, square by default.
  * @param itemContent the item at the index in the panel, filling the space given to it.
  */
 @Composable
@@ -74,6 +82,7 @@ fun ItemBriefScreenOverlay(
     visible: Boolean = true,
     isPanelEnabled: Boolean = true,
     isAutoHideEnabled: Boolean = true,
+    landscapeItemSize: DpSize = ItemSizeLandscape,
     visualization: @Composable () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
 ) {
@@ -124,6 +133,19 @@ fun ItemBriefScreenOverlay(
         pagerState.animateScrollToPage(focusedIndex)
     }
 
+    // By default, the pager keeps displaying the item at the current page when it is moved, snapping all others to
+    // their new positions. Keeping the current page instead lets the pages slide to their new positions, and the
+    // pager then scrolls to the focused index.
+    val previousItems = remember { PreviousItems(itemCount, itemKey) }
+    SideEffect {
+        val page = pagerState.currentPage
+        if (itemCount == previousItems.count && page in 0 until itemCount && itemKey(page) != previousItems.key(page)) {
+            pagerState.requestScrollToPage(page, pagerState.currentPageOffsetFraction)
+        }
+        previousItems.count = itemCount
+        previousItems.key = itemKey
+    }
+
     // The pager is in the ScreenOverlay composition, while its page count is updated by this one. Updating the item
     // lambdas from here too keeps them consistent with the page count, instead of lagging until the layer recomposes.
     val currentItemKey by rememberUpdatedState(itemKey)
@@ -135,17 +157,34 @@ fun ItemBriefScreenOverlay(
         if (pagerState.currentPage in 0 until itemCount) action(pagerState.currentPage)
     }
 
+    // Swipes anywhere on the screen scroll the panel, as the ones on the panel itself.
+    val scrollOrientation = if (isLandscape) Orientation.Vertical else Orientation.Horizontal
+    val scrollReverseDirection = ScrollableDefaults.reverseDirection(
+        layoutDirection = LocalLayoutDirection.current,
+        orientation = scrollOrientation,
+        reverseScrolling = false,
+    )
+    val flingBehavior = PagerDefaults.flingBehavior(pagerState)
+
     ScreenOverlay(visible = visible) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(interactionSource = null, indication = null, onClick = showPanel),
+                .clickable(interactionSource = null, indication = null, onClick = showPanel)
+                .scrollable(
+                    state = pagerState,
+                    orientation = scrollOrientation,
+                    enabled = isPanelEnabled,
+                    reverseDirection = scrollReverseDirection,
+                    flingBehavior = flingBehavior,
+                ),
         ) {
             visualization()
 
             ItemBriefPanel(
                 visible = isPanelVisible && isPanelEnabled,
                 isLandscape = isLandscape,
+                landscapeItemSize = landscapeItemSize,
                 pagerState = pagerState,
                 emptyText = emptyText,
                 itemKey = { index -> currentItemKey(index) },
@@ -159,6 +198,8 @@ fun ItemBriefScreenOverlay(
         }
     }
 }
+
+private class PreviousItems(var count: Int, var key: (index: Int) -> Any)
 
 /** Same as the View based brief menus. */
 private val PANEL_AUTO_HIDE_DELAY = 3.seconds

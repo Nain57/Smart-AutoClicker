@@ -19,11 +19,16 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brie
 import android.content.res.Configuration
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -46,15 +51,23 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 
@@ -65,6 +78,10 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.R as OverlaysR
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 
+import kotlinx.coroutines.launch
+
+import kotlin.math.absoluteValue
+
 /**
  * The panel of [ItemBriefScreenOverlay], showing one item at a time. Displayed at the bottom of the screen in portrait,
  * on its left in landscape.
@@ -73,6 +90,7 @@ import com.buzbuz.smartautoclicker.core.ui.R as UiR
 internal fun BoxScope.ItemBriefPanel(
     visible: Boolean,
     isLandscape: Boolean,
+    landscapeItemSize: DpSize,
     pagerState: PagerState,
     emptyText: String,
     itemKey: (index: Int) -> Any,
@@ -110,14 +128,14 @@ internal fun BoxScope.ItemBriefPanel(
             ) {
                 ItemBriefControls(controls = controls, isLandscape = true)
 
-                BoxWithConstraints(modifier = Modifier.width(ItemSizeLandscape).fillMaxHeight()) {
+                BoxWithConstraints(modifier = Modifier.width(landscapeItemSize.width).fillMaxHeight()) {
                     if (pagerState.pageCount == 0) {
                         EmptyItemBrief(
                             text = emptyText,
                             modifier = Modifier
                                 .align(Alignment.Center)
                                 .fillMaxWidth()
-                                .height(ItemSizeLandscape),
+                                .height(landscapeItemSize.height),
                         )
                         return@BoxWithConstraints
                     }
@@ -125,12 +143,14 @@ internal fun BoxScope.ItemBriefPanel(
                     VerticalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize(),
-                        pageSize = PageSize.Fixed(ItemSizeLandscape),
-                        contentPadding = PaddingValues(vertical = ((maxHeight - ItemSizeLandscape) / 2).coerceAtLeast(0.dp)),
+                        pageSize = PageSize.Fixed(landscapeItemSize.height),
+                        contentPadding = PaddingValues(
+                            vertical = ((maxHeight - landscapeItemSize.height) / 2).coerceAtLeast(0.dp),
+                        ),
                         pageSpacing = KlickrTheme.spacing.s,
                         key = itemKey,
                     ) { page ->
-                        itemContent(page)
+                        ItemBriefPage(pagerState, page, Orientation.Vertical, fadeUnfocused = true, itemContent)
                     }
                 }
             }
@@ -163,11 +183,11 @@ internal fun BoxScope.ItemBriefPanel(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(ItemHeightPortrait),
-                        contentPadding = PaddingValues(horizontal = KlickrTheme.spacing.xl),
+                        contentPadding = PaddingValues(horizontal = ItemPeekWidthPortrait + KlickrTheme.spacing.s),
                         pageSpacing = KlickrTheme.spacing.s,
                         key = itemKey,
                     ) { page ->
-                        itemContent(page)
+                        ItemBriefPage(pagerState, page, Orientation.Horizontal, fadeUnfocused = false, itemContent)
                     }
                 }
 
@@ -177,6 +197,72 @@ internal fun BoxScope.ItemBriefPanel(
                     modifier = Modifier.padding(horizontal = KlickrTheme.spacing.s),
                 )
             }
+        }
+    }
+}
+
+/** A page of the panel. Clicking an unfocused item scrolls to it, instead of reaching the item content. */
+@Composable
+private fun ItemBriefPage(
+    pagerState: PagerState,
+    page: Int,
+    orientation: Orientation,
+    fadeUnfocused: Boolean,
+    itemContent: @Composable (index: Int) -> Unit,
+) {
+    val coroutineScope = rememberCoroutineScope()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .animatePageMove(pagerState, page, orientation, fadeUnfocused),
+    ) {
+        itemContent(page)
+
+        if (page != pagerState.currentPage) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable(interactionSource = null, indication = null) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(page) }
+                    },
+            )
+        }
+    }
+}
+
+/**
+ * Slides the page from its previous position when its item is moved to an adjacent one, instead of snapping to its new
+ * position. Further moves, such as the ones from the index dialog, are not animated.
+ */
+@Composable
+private fun Modifier.animatePageMove(
+    pagerState: PagerState,
+    page: Int,
+    orientation: Orientation,
+    fadeUnfocused: Boolean,
+): Modifier {
+    val displayedPage = remember { Animatable(page.toFloat()) }
+    LaunchedEffect(page) {
+        if ((displayedPage.targetValue - page).absoluteValue == 1f) {
+            displayedPage.animateTo(page.toFloat(), PageMoveAnimationSpec)
+        } else {
+            displayedPage.snapTo(page.toFloat())
+        }
+    }
+
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return graphicsLayer {
+        val pageStride = pagerState.layoutInfo.pageSize + pagerState.layoutInfo.pageSpacing
+        val translation = (displayedPage.value - page) * pageStride
+        if (orientation == Orientation.Vertical) translationY = translation
+        else translationX = if (isRtl) -translation else translation
+
+        if (fadeUnfocused) {
+            val distance = (displayedPage.value - pagerState.currentPage - pagerState.currentPageOffsetFraction)
+                .absoluteValue
+                .coerceAtMost(1f)
+            alpha = lerp(1f, UnfocusedItemAlpha, distance)
         }
     }
 }
@@ -299,7 +385,12 @@ private fun EmptyItemBrief(text: String, modifier: Modifier) {
 
 private val FadeColor = Color(0x88000000)
 private val ItemHeightPortrait: Dp = 80.dp
-private val ItemSizeLandscape: Dp = 124.dp
+/** The width of the previous and next items visible on each side of the focused one in portrait. */
+private val ItemPeekWidthPortrait: Dp = 40.dp
+private const val UnfocusedItemAlpha = 0.5f
+/** Same as the pager scroll to the focused item, for the moved item to stay in place while the pager follows it. */
+private val PageMoveAnimationSpec = spring<Float>(stiffness = Spring.StiffnessMediumLow)
+internal val ItemSizeLandscape: DpSize = DpSize(124.dp, 124.dp)
 
 @ScreenPreviews
 @Composable
@@ -311,6 +402,7 @@ private fun ItemBriefPanelPreview() {
             ItemBriefPanel(
                 visible = true,
                 isLandscape = isLandscape,
+                landscapeItemSize = ItemSizeLandscape,
                 pagerState = rememberPagerState(initialPage = 1) { 3 },
                 emptyText = "No items",
                 itemKey = { index -> index },

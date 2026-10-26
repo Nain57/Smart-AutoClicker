@@ -33,6 +33,8 @@
     <string name="item_event_desc_disabled_children">Вимкнено</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_visible">Видимий</string>
+    <string name="item_image_condition_not_visible">Невидимий</string>
 
 
     <string name="item_counter_reached_title">При досягненні лічильника</string>

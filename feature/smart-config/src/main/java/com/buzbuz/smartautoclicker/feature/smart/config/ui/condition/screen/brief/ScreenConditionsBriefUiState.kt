@@ -19,12 +19,16 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.bri
 import android.graphics.Point
 import android.graphics.Rect
 
+import androidx.annotation.ColorInt
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionUiItem
 
 /** State of the [ScreenConditionsBriefMenu]. */
 data class ScreenConditionsBriefUiState(
-    val conditions: List<ScreenConditionUiItem>,
+    val conditions: List<ScreenConditionBriefItem>,
     /** The index of the condition displayed in the brief. 0 when there is no conditions. */
     val focusedIndex: Int,
     /** The focused condition on the screen. Null when there is no conditions. */
@@ -32,6 +36,24 @@ data class ScreenConditionsBriefUiState(
     /** False while a tutorial is running: the brief panel must stay displayed for its instructions. */
     val isAutoHideEnabled: Boolean,
 )
+
+/** A screen condition, displayed as a card in the brief panel. */
+data class ScreenConditionBriefItem(
+    val id: Identifier,
+    val name: String,
+    @param:DrawableRes val shouldBeDetectedIcon: Int,
+    @param:StringRes val shouldBeDetectedText: Int,
+    val threshold: Int,
+    val icon: ScreenConditionBriefIcon,
+    val isInError: Boolean,
+)
+
+/** The icon of a screen condition in the brief panel. */
+sealed interface ScreenConditionBriefIcon {
+    /** The color detected by a color condition. */
+    data class Color(@param:ColorInt val color: Int) : ScreenConditionBriefIcon
+    data class Drawable(@param:DrawableRes val icon: Int) : ScreenConditionBriefIcon
+}
 
 /** Where a screen condition is looking on the screen. All positions are in screen coordinates. */
 sealed interface ScreenConditionBriefVisualization {

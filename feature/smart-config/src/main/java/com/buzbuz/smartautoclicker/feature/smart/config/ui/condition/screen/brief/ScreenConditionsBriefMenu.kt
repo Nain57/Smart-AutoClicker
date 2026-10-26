@@ -116,6 +116,7 @@ internal fun ScreenConditionsBriefScreen(
         onIndexClicked = { index -> onMoveConditionToClicked(index, state.conditions.size) },
         visible = isBriefVisible,
         isAutoHideEnabled = state.isAutoHideEnabled,
+        landscapeItemSize = ScreenConditionBriefCardLandscapeSize,
         visualization = {
             state.visualization?.let { visualization ->
                 ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)
@@ -124,7 +125,6 @@ internal fun ScreenConditionsBriefScreen(
         itemContent = { index ->
             ScreenConditionBriefCard(
                 item = state.conditions[index],
-                bitmapProvider = viewModel::getConditionBitmap,
                 onClick = dropUnlessResumed {
                     viewModel.getCondition(index)?.let { condition ->
                         backStack.pushScreenConditionConfig(condition, viewModel::startConditionEdition)

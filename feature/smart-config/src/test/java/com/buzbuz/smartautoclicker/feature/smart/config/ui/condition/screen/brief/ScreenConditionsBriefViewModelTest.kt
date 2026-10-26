@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState
@@ -223,11 +224,54 @@ class ScreenConditionsBriefViewModelTest {
 
     @Test
     fun `number condition is visualized with its comparison`() = runTest {
-        createViewModel(listOf(numberCondition(id = 1)))
+        val condition = numberCondition(id = 1)
+        createViewModel(listOf(condition))
         collectUiState()
 
-        val expectedText = (uiState().conditions.single().visualization as ScreenConditionVisualization.Text).text
+        val expectedText = (GetScreenConditionUiItemUseCase(context)(condition).visualization
+                as ScreenConditionVisualization.Text).text
         assertEquals(ScreenConditionBriefVisualization.Text(expectedText, TEXT_AREA), uiState().visualization)
+    }
+
+    @Test
+    fun `conditions are displayed with their detection values`() = runTest {
+        createViewModel(listOf(colorCondition(id = 1).copy(shouldBeDetected = false), textCondition(id = 2)))
+        collectUiState()
+
+        assertEquals(
+            listOf(
+                ScreenConditionBriefItem(
+                    id = Identifier(id = 1L),
+                    name = "Color 1",
+                    shouldBeDetectedIcon = R.drawable.ic_cancel,
+                    shouldBeDetectedText = R.string.item_image_condition_not_visible,
+                    threshold = THRESHOLD,
+                    icon = ScreenConditionBriefIcon.Color(0xFFFF0000.toInt()),
+                    isInError = false,
+                ),
+                ScreenConditionBriefItem(
+                    id = Identifier(id = 2L),
+                    name = "Text 2",
+                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedText = R.string.item_image_condition_visible,
+                    threshold = THRESHOLD,
+                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_text_condition),
+                    isInError = false,
+                ),
+            ),
+            uiState().conditions,
+        )
+    }
+
+    @Test
+    fun `image condition icon is the image condition type`() = runTest {
+        createViewModel(listOf(imageCondition(detectionType = WHOLE_SCREEN)))
+        collectUiState()
+
+        assertEquals(
+            ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition),
+            uiState().conditions.single().icon,
+        )
     }
 
     @Test
