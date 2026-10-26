@@ -131,7 +131,7 @@ class EventDialogViewModelTest {
                 nameError = false,
                 enabledOnStart = true,
                 conditionOperator = AND,
-                actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), isInError = false)),
+                actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), name = "Pause", isInError = false)),
                 conditions = listOf(
                     ScreenConditionUiItem(
                         id = COLOR_CONDITION_ID,
@@ -168,7 +168,7 @@ class EventDialogViewModelTest {
         createViewModel(screenEvent(actions = listOf(incompletePause)))
         collectUiState()
 
-        assertEquals(listOf(EventChildUiItem(incompletePause.getIconRes(), isInError = true)), screenUiState().actions)
+        assertEquals(listOf(EventChildUiItem(incompletePause.getIconRes(), name = "Pause", isInError = true)), screenUiState().actions)
         assertFalse(screenUiState().canTryEvent)
     }
 
@@ -186,8 +186,8 @@ class EventDialogViewModelTest {
                 nameError = false,
                 enabledOnStart = true,
                 conditionOperator = OR,
-                actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), isInError = false)),
-                conditions = listOf(EventChildUiItem(icon = condition.getConditionIconRes(), isInError = false)),
+                actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), name = "Pause", isInError = false)),
+                conditions = listOf(EventChildUiItem(icon = condition.getConditionIconRes(), name = CONDITION_NAME, isInError = false)),
             ),
             viewModel.uiState.value,
         )

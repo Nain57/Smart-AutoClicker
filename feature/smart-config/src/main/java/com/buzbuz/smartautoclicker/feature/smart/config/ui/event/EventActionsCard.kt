@@ -30,16 +30,19 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.item.EventActionCard
 
 @Composable
 internal fun EventActionsCard(
     actions: List<EventChildUiItem>,
     onActionsClicked: () -> Unit,
     onActionClicked: (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     EventSectionCard(
         title = stringResource(R.string.menu_item_title_actions),
         color = R.color.event_actions_color,
+        modifier = modifier,
     ) {
         val actionsModifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS)
 
@@ -51,7 +54,7 @@ internal fun EventActionsCard(
         )
         else ChildrenRow(onClick = onActionsClicked, modifier = actionsModifier) {
             itemsIndexed(actions) { index, item ->
-                EventChildIcon(item = item, onClick = dropUnlessResumed { onActionClicked(index) })
+                EventActionCard(item = item, onClick = dropUnlessResumed { onActionClicked(index) })
             }
         }
     }
@@ -68,8 +71,8 @@ private fun EventActionsCardPreview() {
             ) {
                 EventActionsCard(
                     actions = listOf(
-                        EventChildUiItem(icon = R.drawable.ic_click, isInError = false),
-                        EventChildUiItem(icon = R.drawable.ic_wait, isInError = true),
+                        EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
+                        EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
                     ),
                     onActionsClicked = {},
                     onActionClicked = {},

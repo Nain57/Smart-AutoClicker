@@ -58,9 +58,10 @@ sealed interface EventDialogUiState {
     ) : EventDialogUiState
 }
 
-/** An action or a trigger condition of the event, displayed as its icon. */
+/** An action or a trigger condition of the event, displayed as its icon, and its name in two panes dialogs. */
 data class EventChildUiItem(
     @param:DrawableRes val icon: Int,
+    val name: String,
     val isInError: Boolean,
 )
 

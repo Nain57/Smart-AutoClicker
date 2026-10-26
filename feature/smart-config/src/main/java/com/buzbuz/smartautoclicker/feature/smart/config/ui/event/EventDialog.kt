@@ -50,6 +50,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -215,19 +218,40 @@ internal fun EventDialog(
                 inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            EventConditionsCard(
-                uiState = uiState,
-                bitmapProvider = bitmapProvider,
-                onConditionsClicked = onConditionsClicked,
-                onScreenConditionClicked = onScreenConditionClicked,
-                onConditionOperatorChanged = onConditionOperatorChanged,
-            )
-
-            EventActionsCard(
-                actions = uiState.actions,
-                onActionsClicked = onActionsClicked,
-                onActionClicked = onActionClicked,
-            )
+            if (LocalDialogSizeClass.current.isTwoPanes) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                ) {
+                    EventConditionsCard(
+                        uiState = uiState,
+                        bitmapProvider = bitmapProvider,
+                        onConditionsClicked = onConditionsClicked,
+                        onScreenConditionClicked = onScreenConditionClicked,
+                        onConditionOperatorChanged = onConditionOperatorChanged,
+                        modifier = Modifier.weight(1f),
+                    )
+                    EventActionsCard(
+                        actions = uiState.actions,
+                        onActionsClicked = onActionsClicked,
+                        onActionClicked = onActionClicked,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else {
+                EventConditionsCard(
+                    uiState = uiState,
+                    bitmapProvider = bitmapProvider,
+                    onConditionsClicked = onConditionsClicked,
+                    onScreenConditionClicked = onScreenConditionClicked,
+                    onConditionOperatorChanged = onConditionOperatorChanged,
+                )
+                EventActionsCard(
+                    actions = uiState.actions,
+                    onActionsClicked = onActionsClicked,
+                    onActionClicked = onActionClicked,
+                )
+            }
 
             EventStateCard(
                 uiState = uiState,
@@ -283,49 +307,52 @@ private const val TAG = "EventDialog"
 @Composable
 private fun EventDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        EventDialog(
-            uiState = EventDialogUiState.Screen(
-                canBeSaved = false,
-                name = "Collect the daily reward",
-                nameError = false,
-                enabledOnStart = true,
-                conditionOperator = AND,
-                actions = listOf(
-                    EventChildUiItem(icon = R.drawable.ic_click, isInError = false),
-                    EventChildUiItem(icon = R.drawable.ic_wait, isInError = true),
-                ),
-                conditions = listOf(
-                    previewScreenConditionItem(
-                        name = "Red pixel",
-                        visualization = ScreenConditionVisualization.Color(Color.RED),
-                        isInError = false,
+        ProvideDialogSizeClass {
+
+            EventDialog(
+                uiState = EventDialogUiState.Screen(
+                    canBeSaved = false,
+                    name = "Collect the daily reward",
+                    nameError = false,
+                    enabledOnStart = true,
+                    conditionOperator = AND,
+                    actions = listOf(
+                        EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
+                        EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
                     ),
-                    previewScreenConditionItem(
-                        name = "Victory",
-                        visualization = ScreenConditionVisualization.Text("Victory"),
-                        isInError = true,
+                    conditions = listOf(
+                        previewScreenConditionItem(
+                            name = "Red pixel",
+                            visualization = ScreenConditionVisualization.Color(Color.RED),
+                            isInError = false,
+                        ),
+                        previewScreenConditionItem(
+                            name = "Victory",
+                            visualization = ScreenConditionVisualization.Text("Victory"),
+                            isInError = true,
+                        ),
                     ),
+                    keepDetecting = false,
+                    cooldown = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
+                    canTryEvent = false,
                 ),
-                keepDetecting = false,
-                cooldown = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
-                canTryEvent = false,
-            ),
-            bitmapProvider = { null },
-            onSaveClicked = {},
-            onDeleteClicked = {},
-            onDismissClicked = {},
-            onNameChanged = {},
-            onConditionsClicked = {},
-            onScreenConditionClicked = {},
-            onConditionOperatorChanged = {},
-            onActionsClicked = {},
-            onActionClicked = {},
-            onEnabledOnStartClicked = {},
-            onKeepDetectingClicked = {},
-            onCooldownClicked = {},
-            onCooldownValueChanged = {},
-            onCooldownUnitSelected = {},
-            onTryClicked = {},
-        )
+                bitmapProvider = { null },
+                onSaveClicked = {},
+                onDeleteClicked = {},
+                onDismissClicked = {},
+                onNameChanged = {},
+                onConditionsClicked = {},
+                onScreenConditionClicked = {},
+                onConditionOperatorChanged = {},
+                onActionsClicked = {},
+                onActionClicked = {},
+                onEnabledOnStartClicked = {},
+                onKeepDetectingClicked = {},
+                onCooldownClicked = {},
+                onCooldownValueChanged = {},
+                onCooldownUnitSelected = {},
+                onTryClicked = {},
+            )
+        }
     }
 }

@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.Fiel
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.item.EventActionCard
 
 /** A field displayed instead of the children of the event when there is none, always in error. */
 @Composable
@@ -93,10 +94,10 @@ private fun EventChildrenFieldsPreview() {
                 ChildrenRow(onClick = {}, modifier = Modifier) {
                     items(
                         listOf(
-                            EventChildUiItem(icon = R.drawable.ic_click, isInError = false),
-                            EventChildUiItem(icon = R.drawable.ic_wait, isInError = true),
+                            EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
+                            EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
                         )
-                    ) { item -> EventChildIcon(item = item, onClick = {}) }
+                    ) { item -> EventActionCard(item = item, onClick = {}) }
                 }
             }
         }

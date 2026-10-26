@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.item.EventActionCard
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 
 
@@ -58,10 +59,12 @@ internal fun EventConditionsCard(
     onConditionsClicked: () -> Unit,
     onScreenConditionClicked: (index: Int) -> Unit,
     onConditionOperatorChanged: (operator: Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     EventSectionCard(
         title = stringResource(R.string.menu_item_title_conditions),
         color = R.color.event_conditions_color,
+        modifier = modifier,
     ) {
         val conditionsModifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_FIELD_CONDITIONS)
         when (uiState) {
@@ -91,7 +94,7 @@ internal fun EventConditionsCard(
                     modifier = conditionsModifier,
                 )
                 else ChildrenRow(onClick = onConditionsClicked, modifier = conditionsModifier) {
-                    items(uiState.conditions) { item -> EventChildIcon(item = item, onClick = onConditionsClicked) }
+                    items(uiState.conditions) { item -> EventActionCard(item = item, onClick = onConditionsClicked) }
                 }
         }
 

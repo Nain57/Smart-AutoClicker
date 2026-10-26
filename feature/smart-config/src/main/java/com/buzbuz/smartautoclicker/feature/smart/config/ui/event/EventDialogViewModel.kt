@@ -215,11 +215,19 @@ class EventDialogViewModel @Inject constructor(
 
     @JvmName("actionsToChildrenUiItems")
     private fun List<Action>.toChildrenUiItems(): List<EventChildUiItem> =
-        map { action -> EventChildUiItem(icon = action.getIconRes(), isInError = !action.isComplete()) }
+        map { action ->
+            EventChildUiItem(icon = action.getIconRes(), name = action.name ?: "", isInError = !action.isComplete())
+        }
 
     @JvmName("conditionsToChildrenUiItems")
     private fun List<TriggerCondition>.toChildrenUiItems(): List<EventChildUiItem> =
-        map { condition -> EventChildUiItem(icon = condition.getConditionIconRes(), isInError = !condition.isComplete()) }
+        map { condition ->
+            EventChildUiItem(
+                icon = condition.getConditionIconRes(),
+                name = condition.name,
+                isInError = !condition.isComplete(),
+            )
+        }
 }
 
 private const val DEFAULT_COOLDOWN_MS = 100L
