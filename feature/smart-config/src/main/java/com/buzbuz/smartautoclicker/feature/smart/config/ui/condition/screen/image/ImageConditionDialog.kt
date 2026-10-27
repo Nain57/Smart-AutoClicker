@@ -24,6 +24,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.I
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SegmentedButtonsField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
@@ -195,39 +199,38 @@ internal fun ImageConditionDialog(
                 inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            ContentCard(modifier = Modifier.fillMaxWidth()) {
-                ScreenConditionThumbnail(
-                    visualization = uiState.image,
+            if (LocalDialogSizeClass.current.isTwoPanes) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                ) {
+                    ThumbnailCard(
+                        uiState = uiState,
+                        bitmapProvider = bitmapProvider,
+                        onShouldBeDetectedClicked = onShouldBeDetectedClicked,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DetectionTypeCard(
+                        detectionType = uiState.detectionType,
+                        detectionArea = uiState.detectionArea,
+                        onDetectionTypeSelected = onDetectionTypeSelected,
+                        onDetectionAreaClicked = onDetectionAreaClicked,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else {
+                ThumbnailCard(
+                    uiState = uiState,
                     bitmapProvider = bitmapProvider,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(ConditionImageHeight)
-                        .padding(bottom = KlickrTheme.spacing.l),
+                    onShouldBeDetectedClicked = onShouldBeDetectedClicked,
                 )
-
-                HorizontalFieldDivider()
-
-                SwitchField(
-                    title = stringResource(R.string.field_condition_visibility_title),
-                    checked = uiState.shouldBeDetected,
-                    onCheckedChange = { onShouldBeDetectedClicked() },
-                    modifier = Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_FIELD_VISIBILITY),
-                    description = FieldDescription.Stable(
-                        texts = listOf(
-                            stringResource(R.string.field_condition_visibility_desc_absent),
-                            stringResource(R.string.field_condition_visibility_desc_present),
-                        ),
-                        selectedIndex = if (uiState.shouldBeDetected) 1 else 0,
-                    ),
+                DetectionTypeCard(
+                    detectionType = uiState.detectionType,
+                    detectionArea = uiState.detectionArea,
+                    onDetectionTypeSelected = onDetectionTypeSelected,
+                    onDetectionAreaClicked = onDetectionAreaClicked,
                 )
             }
-
-            DetectionTypeCard(
-                detectionType = uiState.detectionType,
-                detectionArea = uiState.detectionArea,
-                onDetectionTypeSelected = onDetectionTypeSelected,
-                onDetectionAreaClicked = onDetectionAreaClicked,
-            )
 
             ContentCard(modifier = Modifier.fillMaxWidth()) {
                 val thresholdLabel = stringResource(R.string.item_image_condition_desc_threshold, uiState.threshold)
@@ -244,15 +247,51 @@ internal fun ImageConditionDialog(
 }
 
 @Composable
+private fun ThumbnailCard(
+    uiState: ImageConditionUiState,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onShouldBeDetectedClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
+        ScreenConditionThumbnail(
+            visualization = uiState.image,
+            bitmapProvider = bitmapProvider,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ConditionImageHeight)
+                .padding(bottom = KlickrTheme.spacing.l),
+        )
+
+        HorizontalFieldDivider()
+
+        SwitchField(
+            title = stringResource(R.string.field_condition_visibility_title),
+            checked = uiState.shouldBeDetected,
+            onCheckedChange = { onShouldBeDetectedClicked() },
+            modifier = Modifier.tutorialMonitored(MonitoredViewType.SCREEN_CONDITION_DIALOG_FIELD_VISIBILITY),
+            description = FieldDescription.Stable(
+                texts = listOf(
+                    stringResource(R.string.field_condition_visibility_desc_absent),
+                    stringResource(R.string.field_condition_visibility_desc_present),
+                ),
+                selectedIndex = if (uiState.shouldBeDetected) 1 else 0,
+            ),
+        )
+    }
+}
+
+@Composable
 private fun DetectionTypeCard(
     @DetectionType detectionType: Int,
     detectionArea: Rect,
     onDetectionTypeSelected: (type: Int) -> Unit,
     onDetectionAreaClicked: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val selectedIndex = detectionTypes.indexOf(detectionType).takeIf { it != -1 }
 
-    ContentCard(modifier = Modifier.fillMaxWidth()) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
         SegmentedButtonsField(
             title = stringResource(R.string.field_detection_type_title),
             items = listOf(
@@ -308,26 +347,28 @@ private const val TAG = "ImageConditionDialog"
 @Composable
 private fun ImageConditionDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        ImageConditionDialog(
-            uiState = ImageConditionUiState(
-                canBeSaved = true,
-                name = "Reward button",
-                nameError = false,
-                image = ScreenConditionVisualization.Image(previewImageCondition()),
-                shouldBeDetected = true,
-                detectionType = IN_AREA,
-                detectionArea = Rect(0, 100, 500, 800),
-                threshold = 4,
-            ),
-            bitmapProvider = { null },
-            onSaveClicked = {},
-            onDeleteClicked = {},
-            onDismissClicked = {},
-            onNameChanged = {},
-            onShouldBeDetectedClicked = {},
-            onDetectionTypeSelected = {},
-            onDetectionAreaClicked = {},
-            onThresholdChanged = {},
-        )
+        ProvideDialogSizeClass {
+            ImageConditionDialog(
+                uiState = ImageConditionUiState(
+                    canBeSaved = true,
+                    name = "Reward button",
+                    nameError = false,
+                    image = ScreenConditionVisualization.Image(previewImageCondition()),
+                    shouldBeDetected = true,
+                    detectionType = IN_AREA,
+                    detectionArea = Rect(0, 100, 500, 800),
+                    threshold = 4,
+                ),
+                bitmapProvider = { null },
+                onSaveClicked = {},
+                onDeleteClicked = {},
+                onDismissClicked = {},
+                onNameChanged = {},
+                onShouldBeDetectedClicked = {},
+                onDetectionTypeSelected = {},
+                onDetectionAreaClicked = {},
+                onThresholdChanged = {},
+            )
+        }
     }
 }

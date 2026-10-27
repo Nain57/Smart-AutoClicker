@@ -17,12 +17,14 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet
 
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,9 +33,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.BoundedSizeGridCells
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -57,18 +61,16 @@ internal fun AlphabetList(
         return
     }
 
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = BoundedSizeGridCells(minSize = AlphabetItemMinWidth, maxSize = AlphabetItemMaxWidth),
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = KlickrTheme.spacing.l),
+        contentPadding = PaddingValues(KlickrTheme.spacing.l),
+        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
     ) {
         if (alphabets.isNotEmpty()) {
-            item(key = HEADER_KEY) {
-                ContentCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = KlickrTheme.spacing.l)
-                        .padding(bottom = KlickrTheme.spacing.l),
-                ) {
+            item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                ContentCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = header,
                         modifier = Modifier.fillMaxWidth().padding(vertical = KlickrTheme.spacing.s),
@@ -90,6 +92,9 @@ internal fun AlphabetList(
 }
 
 private const val HEADER_KEY = "header"
+
+private val AlphabetItemMinWidth = 240.dp
+private val AlphabetItemMaxWidth = 360.dp
 
 @ComponentPreviews
 @Composable

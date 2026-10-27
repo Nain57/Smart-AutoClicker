@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -163,7 +163,8 @@ internal fun ConditionCopyDialog(
             uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.message_empty_copy))
 
             else -> LazyVerticalGrid(
-                columns = GridCells.Fixed(GridColumnCount),
+                // Not GridCells.FixedSize: the headers and trigger items must span the whole width.
+                columns = GridCells.Adaptive(ScreenConditionCardSize + KlickrTheme.spacing.m * 2),
                 contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
             ) {
                 itemsIndexed(
@@ -214,24 +215,27 @@ private fun ScreenConditionCopyCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ScreenConditionCardSize)
-            .padding(horizontal = KlickrTheme.spacing.m, vertical = KlickrTheme.spacing.xs),
+            .padding(vertical = KlickrTheme.spacing.xs),
+        contentAlignment = Alignment.Center,
     ) {
-        ScreenConditionCard(
-            item = item.uiCondition,
-            bitmapProvider = bitmapProvider,
-            onClick = onClick,
-            modifier = Modifier.fillMaxSize(),
-        )
+        Box(modifier = Modifier.size(ScreenConditionCardSize)) {
+            ScreenConditionCard(
+                item = item.uiCondition,
+                bitmapProvider = bitmapProvider,
+                onClick = onClick,
+                modifier = Modifier.fillMaxSize(),
+            )
 
-        // The card handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target size.
-        Surface(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(KlickrTheme.spacing.xs),
-            shape = MaterialTheme.shapes.small,
-        ) {
-            Checkbox(checked = item.checked, onCheckedChange = null)
+            // The card handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target
+            // size.
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(KlickrTheme.spacing.xs),
+                shape = MaterialTheme.shapes.small,
+            ) {
+                Checkbox(checked = item.checked, onCheckedChange = null)
+            }
         }
     }
 }
@@ -241,8 +245,6 @@ private val ConditionCopyItem.listKey: String
         is ConditionCopyItem.HeaderItem -> "header/$title"
         is ConditionCopyItem.ConditionItem -> "condition/${id.listKey}"
     }
-
-private const val GridColumnCount = 2
 
 @ScreenPreviews
 @Composable

@@ -24,9 +24,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -101,6 +104,29 @@ fun DialogScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
+    val backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest
+
+    CompositionLocalProvider(LocalContentColor provides contentColorFor(backgroundColor)) {
+        DialogScaffoldLayout(
+            topBar = topBar,
+            modifier = modifier.background(backgroundColor),
+            minHeight = minHeight,
+            bottomBar = bottomBar,
+            floatingActionButton = floatingActionButton,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun DialogScaffoldLayout(
+    topBar: @Composable () -> Unit,
+    modifier: Modifier,
+    minHeight: Dp,
+    bottomBar: @Composable () -> Unit,
+    floatingActionButton: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
     Layout(
         contents = listOf(
             topBar,
@@ -108,9 +134,7 @@ fun DialogScaffold(
             { Box(modifier = Modifier.padding(KlickrTheme.spacing.l)) { floatingActionButton() } },
             bottomBar,
         ),
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+        modifier = modifier.fillMaxWidth(),
     ) { (topBarMeasurables, contentMeasurables, fabMeasurables, bottomBarMeasurables), constraints ->
         val maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
         val barsConstraints = constraints.copy(minHeight = 0)

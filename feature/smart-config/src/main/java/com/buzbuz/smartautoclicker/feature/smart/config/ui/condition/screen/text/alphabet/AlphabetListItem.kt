@@ -17,16 +17,13 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet
 
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -37,11 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -55,13 +52,8 @@ internal fun AlphabetListItem(
 ) {
     val isClickable = item.state is AlphabetModelState.Downloadable || item.state is AlphabetModelState.Selectable
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    ContentCard(modifier = modifier.fillMaxWidth(), onClick = if (isClickable) onClick else null) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = isClickable, role = Role.Button, onClick = onClick)
-                .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
-                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),
             horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -84,8 +76,6 @@ internal fun AlphabetListItem(
                 AlphabetModelStateIndicator(state = item.state, onClick = onClick)
             }
         }
-
-        HorizontalDivider()
     }
 }
 
@@ -116,7 +106,10 @@ private fun AlphabetModelStateIndicator(state: AlphabetModelState, onClick: () -
 private fun AlphabetListItemPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            Column {
+            Column(
+                modifier = Modifier.padding(KlickrTheme.spacing.l),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            ) {
                 listOf(
                     AlphabetModelState.Selectable(selected = true),
                     AlphabetModelState.Selectable(selected = false),

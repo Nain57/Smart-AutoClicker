@@ -22,6 +22,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -46,6 +47,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
@@ -199,53 +203,40 @@ internal fun NumberConditionDialog(
                 inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            CounterComparisonCard(
-                operator = uiState.operator,
-                operand = uiState.operand,
-                onOperatorSelected = onOperatorSelected,
-                onOperandTypeSelected = onOperandTypeSelected,
-                onStaticValueChanged = onStaticValueChanged,
-                onCounterClicked = onCounterClicked,
-                operatorModifier = Modifier
-                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN),
-                operatorItemModifier = { item ->
-                    if (item.operation == ComparisonOperation.GREATER) Modifier.tutorialMonitored(
-                        MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER
+            if (LocalDialogSizeClass.current.isTwoPanes) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                ) {
+                    ComparisonCard(
+                        uiState = uiState,
+                        onOperatorSelected = onOperatorSelected,
+                        onOperandTypeSelected = onOperandTypeSelected,
+                        onStaticValueChanged = onStaticValueChanged,
+                        onCounterClicked = onCounterClicked,
+                        modifier = Modifier.weight(1f),
                     )
-                    else Modifier
-                },
-                staticValueModifier = Modifier
-                    .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT),
-            )
-
-            ContentCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.field_number_condition_effect_title),
-            ) {
-                Text(
-                    text = uiState.effectDescription,
-                    style = KlickrTheme.typography.fieldDescription,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    DetectionCard(
+                        uiState = uiState,
+                        onNumberFormatSelected = onNumberFormatSelected,
+                        onDetectionAreaClicked = onDetectionAreaClicked,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                EffectCard(effectDescription = uiState.effectDescription)
+            } else {
+                ComparisonCard(
+                    uiState = uiState,
+                    onOperatorSelected = onOperatorSelected,
+                    onOperandTypeSelected = onOperandTypeSelected,
+                    onStaticValueChanged = onStaticValueChanged,
+                    onCounterClicked = onCounterClicked,
                 )
-            }
-
-            ContentCard(modifier = Modifier.fillMaxWidth()) {
-                DropdownField(
-                    items = allNumberFormatDropdownItems(),
-                    selectedItem = uiState.numberFormat,
-                    onItemSelected = onNumberFormatSelected,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = KlickrTheme.spacing.s),
-                    label = stringResource(R.string.field_number_condition_number_format_label),
-                )
-
-                HorizontalFieldDivider()
-
-                SelectorField(
-                    title = stringResource(R.string.generic_detection_area_title),
-                    onClick = onDetectionAreaClicked,
-                    modifier = Modifier.tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR),
-                    description = FieldDescription.Single(uiState.detectionAreaDescription),
-                    isError = uiState.detectionAreaError,
+                EffectCard(effectDescription = uiState.effectDescription)
+                DetectionCard(
+                    uiState = uiState,
+                    onNumberFormatSelected = onNumberFormatSelected,
+                    onDetectionAreaClicked = onDetectionAreaClicked,
                 )
             }
 
@@ -263,36 +254,113 @@ internal fun NumberConditionDialog(
     }
 }
 
+@Composable
+private fun ComparisonCard(
+    uiState: NumberConditionUiState,
+    onOperatorSelected: (ComparisonOperationDropdownItem) -> Unit,
+    onOperandTypeSelected: (CounterOperandType) -> Unit,
+    onStaticValueChanged: (String) -> Unit,
+    onCounterClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CounterComparisonCard(
+        operator = uiState.operator,
+        operand = uiState.operand,
+        onOperatorSelected = onOperatorSelected,
+        onOperandTypeSelected = onOperandTypeSelected,
+        onStaticValueChanged = onStaticValueChanged,
+        onCounterClicked = onCounterClicked,
+        modifier = modifier,
+        operatorModifier = Modifier
+            .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN),
+        operatorItemModifier = { item ->
+            if (item.operation == ComparisonOperation.GREATER) Modifier.tutorialMonitored(
+                MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER
+            )
+            else Modifier
+        },
+        staticValueModifier = Modifier
+            .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT),
+    )
+}
+
+@Composable
+private fun DetectionCard(
+    uiState: NumberConditionUiState,
+    onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
+    onDetectionAreaClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
+        DropdownField(
+            items = allNumberFormatDropdownItems(),
+            selectedItem = uiState.numberFormat,
+            onItemSelected = onNumberFormatSelected,
+            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.field_number_condition_number_format_label),
+        )
+
+        HorizontalFieldDivider()
+
+        SelectorField(
+            title = stringResource(R.string.generic_detection_area_title),
+            onClick = onDetectionAreaClicked,
+            modifier = Modifier.tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR),
+            description = FieldDescription.Single(uiState.detectionAreaDescription),
+            isError = uiState.detectionAreaError,
+        )
+    }
+}
+
+@Composable
+private fun EffectCard(
+    effectDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(
+        modifier = modifier.fillMaxWidth(),
+        title = stringResource(R.string.field_number_condition_effect_title),
+    ) {
+        Text(
+            text = effectDescription,
+            style = KlickrTheme.typography.fieldDescription,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 private const val TAG = "NumberConditionDialog"
 
 @ScreenPreviews
 @Composable
 private fun NumberConditionDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        NumberConditionDialog(
-            uiState = NumberConditionUiState(
-                canBeSaved = true,
-                name = "Score",
-                nameError = false,
-                operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
-                operand = CounterOperandUiItem.StaticValue(150.0),
-                effectDescription = "The detected number must be greater than 150",
-                numberFormat = NumberFormatDropdownItem.Auto,
-                detectionAreaDescription = "[0, 100, 500, 300]",
-                detectionAreaError = false,
-                threshold = 4,
-            ),
-            onSaveClicked = {},
-            onDeleteClicked = {},
-            onDismissClicked = {},
-            onNameChanged = {},
-            onOperatorSelected = {},
-            onOperandTypeSelected = {},
-            onStaticValueChanged = {},
-            onCounterClicked = {},
-            onNumberFormatSelected = {},
-            onDetectionAreaClicked = {},
-            onThresholdChanged = {},
-        )
+        ProvideDialogSizeClass {
+            NumberConditionDialog(
+                uiState = NumberConditionUiState(
+                    canBeSaved = true,
+                    name = "Score",
+                    nameError = false,
+                    operator = ComparisonOperationDropdownItem(ComparisonOperation.GREATER),
+                    operand = CounterOperandUiItem.StaticValue(150.0),
+                    effectDescription = "The detected number must be greater than 150",
+                    numberFormat = NumberFormatDropdownItem.Auto,
+                    detectionAreaDescription = "[0, 100, 500, 300]",
+                    detectionAreaError = false,
+                    threshold = 4,
+                ),
+                onSaveClicked = {},
+                onDeleteClicked = {},
+                onDismissClicked = {},
+                onNameChanged = {},
+                onOperatorSelected = {},
+                onOperandTypeSelected = {},
+                onStaticValueChanged = {},
+                onCounterClicked = {},
+                onNumberFormatSelected = {},
+                onDetectionAreaClicked = {},
+                onThresholdChanged = {},
+            )
+        }
     }
 }

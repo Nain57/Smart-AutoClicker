@@ -21,8 +21,7 @@ import android.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -37,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.SpaceBetweenArrangement
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
@@ -106,9 +106,9 @@ internal fun ScreenConditionSelectionDialog(
             EmptyListContent(title = stringResource(R.string.message_empty_screen_condition_list_title))
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(GridColumnCount),
+                columns = GridCells.FixedSize(ScreenConditionCardSize),
                 contentPadding = PaddingValues(KlickrTheme.spacing.l),
-                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                horizontalArrangement = SpaceBetweenArrangement(minSpacing = KlickrTheme.spacing.m),
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
             ) {
                 itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
@@ -118,8 +118,7 @@ internal fun ScreenConditionSelectionDialog(
                         onClick = dropUnlessResumed { onConditionClicked(item.id) },
                         modifier = Modifier
                             .animateItem()
-                            .fillMaxWidth()
-                            .height(ScreenConditionCardSize)
+                            .size(ScreenConditionCardSize)
                             .then(
                                 if (index == 0) Modifier.tutorialMonitored(
                                     MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST
@@ -132,8 +131,6 @@ internal fun ScreenConditionSelectionDialog(
         }
     }
 }
-
-private const val GridColumnCount = 2
 
 @ScreenPreviews
 @Composable
