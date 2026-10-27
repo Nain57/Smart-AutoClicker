@@ -16,13 +16,14 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
+import android.content.res.Configuration
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,9 +37,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -48,92 +49,88 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.brief.briefCardWidth
 
+/**
+ * An action in the brief panel, [briefCardWidth] wide and filling the height given to it, centered in its space. Its
+ * details are on the side of its icon.
+ */
 @Composable
 internal fun SmartActionBriefCard(
     item: ActionUiItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxSize(),
-        border = if (item.isInError) BorderStroke(ErrorBorderWidth, MaterialTheme.colorScheme.error) else null,
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            if (maxWidth > maxHeight) {
-                Row(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = KlickrTheme.spacing.l),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-                ) {
-                    ActionDetails(item = item, textAlign = TextAlign.Start, modifier = Modifier.weight(1f))
-                    ActionIcon(item = item)
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(KlickrTheme.spacing.s),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs, Alignment.CenterVertically),
-                ) {
-                    ActionIcon(item = item)
-                    ActionDetails(item = item, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                }
-            }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val titleMaxLines = if (isLandscape) 2 else 1
 
-            if (item.isInError) {
-                ErrorBadge(modifier = Modifier.align(Alignment.TopEnd).padding(KlickrTheme.spacing.s))
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Card(onClick = onClick, modifier = modifier.width(briefCardWidth).fillMaxHeight()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = KlickrTheme.spacing.l),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painter = painterResource(item.icon),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = KlickrTheme.spacing.m)
+                            .size(KlickrTheme.dimensions.dialogChoiceIconSize),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f).padding(start = KlickrTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+                    ) {
+                        ActionName(name = item.name, maxLines = titleMaxLines)
+                        ActionDescription(description = item.description, maxLines = 2)
+                    }
+                }
+
+                if (item.isInError) {
+                    ErrorBadge(modifier = Modifier.align(Alignment.TopEnd).padding(KlickrTheme.spacing.s))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ActionIcon(item: ActionUiItem) {
-    Box(modifier = Modifier.size(ActionIconSize), contentAlignment = Alignment.Center) {
-        Icon(
-            painter = painterResource(item.icon),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+private fun ActionName(name: String, maxLines: Int) {
+    Text(
+        text = name,
+        modifier = Modifier.fillMaxWidth(),
+        style = KlickrTheme.typography.cardTitle,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
-private fun ActionDetails(item: ActionUiItem, textAlign: TextAlign, modifier: Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs)) {
-        Text(
-            text = item.name,
-            modifier = Modifier.fillMaxWidth(),
-            style = KlickrTheme.typography.cardTitle,
-            textAlign = textAlign,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = item.description,
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodySmall,
-            fontStyle = FontStyle.Italic,
-            textAlign = textAlign,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+private fun ActionDescription(description: String, maxLines: Int) {
+    Text(
+        text = description,
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium,
+        fontStyle = FontStyle.Italic,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
-
-private val ErrorBorderWidth = 2.dp
-private val ActionIconSize = 40.dp
 
 @ComponentPreviews
 @Composable
 private fun SmartActionBriefCardPreview() {
     KlickrTheme(dynamicColor = false) {
         Column(
-            modifier = Modifier.padding(KlickrTheme.spacing.l),
+            modifier = Modifier.width(400.dp).padding(KlickrTheme.spacing.l),
             verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
         ) {
-            SmartActionBriefCard(
+            PreviewSlot { SmartActionBriefCard(
                 item = ActionUiItem(
                     id = Identifier(id = 1L),
                     icon = R.drawable.ic_click,
@@ -142,9 +139,8 @@ private fun SmartActionBriefCardPreview() {
                     isInError = false,
                 ),
                 onClick = {},
-                modifier = Modifier.width(312.dp).height(80.dp),
-            )
-            SmartActionBriefCard(
+            ) }
+            PreviewSlot { SmartActionBriefCard(
                 item = ActionUiItem(
                     id = Identifier(id = 2L),
                     icon = R.drawable.ic_wait,
@@ -153,8 +149,12 @@ private fun SmartActionBriefCardPreview() {
                     isInError = true,
                 ),
                 onClick = {},
-                modifier = Modifier.size(124.dp),
-            )
+            ) }
         }
     }
+}
+
+@Composable
+private fun PreviewSlot(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(80.dp)) { content() }
 }

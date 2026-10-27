@@ -51,6 +51,7 @@ internal fun CopyListItem(
     checked: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    nameMaxLines: Int = 1,
 ) {
     Row(
         modifier = modifier
@@ -76,7 +77,7 @@ internal fun CopyListItem(
             Text(
                 text = name,
                 style = KlickrTheme.typography.listItemTitle,
-                maxLines = 1,
+                maxLines = nameMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

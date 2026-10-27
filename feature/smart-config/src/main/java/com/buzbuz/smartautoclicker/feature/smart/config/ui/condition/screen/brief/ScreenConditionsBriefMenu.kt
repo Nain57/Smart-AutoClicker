@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.brief.BriefCardLandscapeSize
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.color.capture.ColorCaptureDestination
@@ -116,7 +117,7 @@ internal fun ScreenConditionsBriefScreen(
         onIndexClicked = { index -> onMoveConditionToClicked(index, state.conditions.size) },
         visible = isBriefVisible,
         isAutoHideEnabled = state.isAutoHideEnabled,
-        landscapeItemSize = ScreenConditionBriefCardLandscapeSize,
+        landscapeItemSize = BriefCardLandscapeSize,
         visualization = {
             state.visualization?.let { visualization ->
                 ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)

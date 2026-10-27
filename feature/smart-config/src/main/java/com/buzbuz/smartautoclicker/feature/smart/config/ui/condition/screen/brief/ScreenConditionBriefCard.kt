@@ -48,7 +48,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
@@ -56,10 +55,11 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.badges.Er
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.brief.briefCardWidth
 
 /**
- * A screen condition in the brief panel, [CardWidthPortrait] or [CardWidthLandscape] wide depending on the
- * orientation, and filling the height given to it, centered in its space. Its details are on the side of its icon.
+ * A screen condition in the brief panel, [briefCardWidth] wide and filling the height given to it, centered in its
+ * space. Its details are on the side of its icon.
  */
 @Composable
 internal fun ScreenConditionBriefCard(
@@ -68,11 +68,10 @@ internal fun ScreenConditionBriefCard(
     modifier: Modifier = Modifier,
 ) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val cardWidth = if (isLandscape) CardWidthLandscape else CardWidthPortrait
     val titleMaxLines = if (isLandscape) 2 else 1
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Card(onClick = onClick, modifier = modifier.width(cardWidth).fillMaxHeight()) {
+        Card(onClick = onClick, modifier = modifier.width(briefCardWidth).fillMaxHeight()) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier
@@ -170,9 +169,6 @@ private fun ConditionIcon(icon: ScreenConditionBriefIcon, modifier: Modifier = M
     }
 }
 
-private val CardWidthPortrait = 300.dp
-private val CardWidthLandscape = 225.dp
-internal val ScreenConditionBriefCardLandscapeSize = DpSize(CardWidthLandscape, 80.dp)
 private val DetailIconSize = 18.dp
 private val ColorIndicatorBorderWidth = 3.dp
 
