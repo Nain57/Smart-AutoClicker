@@ -22,6 +22,8 @@ import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
@@ -37,61 +39,60 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
-import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugLiveDetectionResultUseCase
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.TryEventActionsItem
+import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.TryElementUseCase
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.EventResultUiState
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.ScreenConditionResultUiState
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.TryEventActionsItem
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.mapping.toConditionUiState
 
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
 import javax.inject.Inject
-import kotlin.collections.map
-import kotlin.collections.toMutableList
 import kotlin.time.Duration.Companion.milliseconds
 
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class TryElementViewModel @Inject constructor(
+/** ViewModel for the [TryEventScreen]. The try is started once created, and stopped once cleared. */
+@OverlayViewModel
+class TryEventViewModel @Inject constructor(
     @ApplicationContext context: Context,
-    detectionResultUseCase: GetDebugLiveDetectionResultUseCase,
-    private val smartProcessingRepository: SmartProcessingRepository,
+    destination: OverlayDestination,
+    private val tryElement: TryElementUseCase,
 ) : ViewModel() {
 
-    private val isPlaying: Flow<Boolean> = smartProcessingRepository.detectionState
-        .map { state -> state == DetectionState.DETECTING }
-        .distinctUntilChanged()
+    private val args = destination as TryEventDestination
 
-    /** The info on the last positive detection. */
-    val displayResults: Flow<EventResultUiState?> = detectionResultUseCase
-        .invoke(minDisplayDuration = POSITIVE_VALUE_DISPLAY_TIMEOUT_MS, filterNotFulfilled = false)
-        .combine(isPlaying) { result, isPlaying ->
-            if (isPlaying) result?.toUiState(context) else null
-        }
+    private val isOverlayVisible: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
-    fun startTry(context: Context, scenario: Scenario, screenEvent: ScreenEvent) {
-        viewModelScope.launch {
-            delay(500.milliseconds)
-            smartProcessingRepository.tryEvent(context, scenario, screenEvent)
-        }
+    val uiState: StateFlow<TryEventUiState> = combine(
+        tryElement.results(minDisplayDuration = POSITIVE_VALUE_DISPLAY_TIMEOUT),
+        isOverlayVisible,
+    ) { result, visible ->
+        TryEventUiState(result = result?.toUiState(context), isOverlayVisible = visible)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TryEventUiState())
+
+    init {
+        viewModelScope.launch { tryElement.tryEvent(context, args.scenario, args.event) }
     }
 
     fun stopTry() {
-        viewModelScope.launch {
-            smartProcessingRepository.stopDetection()
-        }
+        tryElement.stop()
+    }
+
+    fun toggleOverlayVisibility() {
+        isOverlayVisible.value = !isOverlayVisible.value
+    }
+
+    override fun onCleared() {
+        tryElement.stop()
     }
 }
 
@@ -107,17 +108,13 @@ private fun DebugLiveEventOccurrence.toUiState(context: Context): EventResultUiS
     )
 
 private fun List<DebugLiveEventConditionResult>.toUiState(): List<ScreenConditionResultUiState> =
-    mapNotNull { result ->
-        if (result !is DebugLiveEventConditionResult.Screen) return@mapNotNull null
-        else result.toConditionUiState()
-    }
+    mapNotNull { result -> (result as? DebugLiveEventConditionResult.Screen)?.toConditionUiState() }
 
 private fun List<Action>.toActionItems(): List<TryEventActionsItem> =
-    if (size <= 5) map { action -> TryEventActionsItem(action.getDebugIcon()) }
-    else subList(0, 4)
+    if (size <= MAX_DISPLAYED_ACTIONS) map { action -> TryEventActionsItem(action.getDebugIcon()) }
+    else subList(0, MAX_DISPLAYED_ACTIONS - 1)
         .map { action -> TryEventActionsItem(action.getDebugIcon()) }
-        .toMutableList()
-        .apply { add(TryEventActionsItem(R.drawable.ic_more)) }
+        .plus(TryEventActionsItem(R.drawable.ic_more))
 
 @DrawableRes
 private fun Event.getDebugIcon(): Int =
@@ -150,5 +147,7 @@ private fun Event.getConditionOperatorText(context: Context): String =
 private fun Context.getDurationText(durationMs: Long): String =
     "$durationMs${getString(R.string.dropdown_label_time_unit_ms)}"
 
+/** Above this count, the last displayed action icon is replaced by a "more" icon. */
+private const val MAX_DISPLAYED_ACTIONS = 5
 /** Delay before removing the last positive result display in debug. */
-private val POSITIVE_VALUE_DISPLAY_TIMEOUT_MS = 1500.milliseconds
+private val POSITIVE_VALUE_DISPLAY_TIMEOUT = 1500.milliseconds

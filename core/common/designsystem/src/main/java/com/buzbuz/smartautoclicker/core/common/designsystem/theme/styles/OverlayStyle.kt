@@ -42,7 +42,7 @@ data class OverlayStyle(
     val scrim: Color = Color(0xBB000000),
     val menuShape: Shape = RoundedCornerShape(10.dp),
     val text: TextStyle = OverlayTextStyle.copy(fontSize = 16.sp),
-    val textBig: TextStyle = OverlayTextStyle.copy(fontSize = 26.sp),
+    val textBig: TextStyle = OverlayTextStyle.copy(fontSize = 22.sp),
     val debugText: TextStyle = OverlayTextStyle.copy(fontSize = 14.sp),
     val debugTextSmall: TextStyle = OverlayTextStyle.copy(fontSize = 13.sp),
     val positionSelector: PositionSelectorStyle = PositionSelectorStyle(),

@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
@@ -47,7 +48,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.brief.BriefCardLandscapeSize
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
@@ -111,8 +111,10 @@ internal fun ScreenConditionsBriefScreen(
             }
         },
         onPlayClicked = { index ->
-            viewModel.getTryInfo(index)?.let { tryInfo ->
-                onTryConditionClicked(tryInfo) { threshold -> viewModel.updateConditionThreshold(index, threshold) }
+            viewModel.getTryInfo(index)?.let { (scenario, condition) ->
+                context.getDebuggingNavigator().pushTryConditionMenu(backStack, scenario, condition) { threshold ->
+                    viewModel.updateConditionThreshold(index, threshold)
+                }
             }
         },
         onIndexClicked = { index ->
@@ -214,12 +216,6 @@ private fun OverlayBackStack.pushScreenConditionCopy(startConditionEdition: (Scr
             }
         }
     )
-}
-
-// TODO: TryElementOverlayMenu of smart-debugging not migrated to the Compose overlays yet. Show it with
-//  DebuggingNavigator.showTryConditionOverlayMenu, giving it onNewThresholdSelected.
-private fun onTryConditionClicked(tryInfo: Pair<Scenario, ScreenCondition>, onNewThresholdSelected: (Int) -> Unit) {
-    Log.w(TAG, "Screen condition try is not available yet for ${tryInfo.second.id} $onNewThresholdSelected")
 }
 
 // TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.SCREEN_CONDITION_BRIEF one

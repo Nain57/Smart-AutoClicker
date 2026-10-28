@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.core.common.navigation
 
 import android.content.Context
+import androidx.annotation.MainThread
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -26,12 +28,21 @@ interface DebuggingNavigator {
 
     fun showDebugReportDialog(context: Context)
 
-    fun showTryEventOverlayMenu(context: Context, scenario: Scenario, triedElement: ScreenEvent)
+    /** Push the menu trying [triedElement] on the current screen, until it is closed. */
+    @MainThread
+    fun pushTryEventMenu(backStack: OverlayBackStack, scenario: Scenario, triedElement: ScreenEvent)
 
-    fun showTryConditionOverlayMenu(
-        context: Context,
+    /**
+     * Push the menu trying [condition] on the current screen, until it is closed.
+     *
+     * @param onNewThresholdSelected called with the threshold selected by the user once the menu is closed, after it
+     *                               is popped.
+     */
+    @MainThread
+    fun pushTryConditionMenu(
+        backStack: OverlayBackStack,
         scenario: Scenario,
-        imageCondition: ScreenCondition,
+        condition: ScreenCondition,
         onNewThresholdSelected: (Int) -> Unit,
     )
 }

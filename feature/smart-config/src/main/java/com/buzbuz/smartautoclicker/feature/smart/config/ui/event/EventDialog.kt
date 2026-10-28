@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
@@ -57,14 +58,13 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.SmartActionsLegacyDestination
@@ -87,6 +87,7 @@ internal fun EventScreen(
     viewModel: EventDialogViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
         backStack.popUpTo(inclusive = true) { it === EventDestination }
@@ -140,14 +141,12 @@ internal fun EventScreen(
         onCooldownClicked = viewModel::toggleCooldownState,
         onCooldownValueChanged = viewModel::setCooldownValue,
         onCooldownUnitSelected = viewModel::setCooldownTimeUnit,
-        onTryClicked = dropUnlessResumed { viewModel.getTryInfo()?.let(::onTryEventClicked) },
+        onTryClicked = dropUnlessResumed {
+            viewModel.getTryInfo()?.let { (scenario, event) ->
+                context.getDebuggingNavigator().pushTryEventMenu(backStack, scenario, event)
+            }
+        },
     )
-}
-
-// TODO: TryElementOverlayMenu of smart-debugging not migrated to the Compose overlays yet. Show it with
-//  DebuggingNavigator.showTryEventOverlayMenu.
-private fun onTryEventClicked(tryInfo: Pair<Scenario, ScreenEvent>) {
-    Log.w(TAG, "Event try is not available yet for ${tryInfo.second.id}")
 }
 
 /** @param uiState the state of the dialog, null while it is loading. */

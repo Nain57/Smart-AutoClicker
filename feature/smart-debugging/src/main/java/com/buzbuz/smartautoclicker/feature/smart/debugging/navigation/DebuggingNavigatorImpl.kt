@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kevin Buzeau
+ * Copyright (C) 2025 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,12 +18,13 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.navigation
 
 import android.content.Context
 import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.conditiontry.TryImageConditionOverlayMenu
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventOverlayMenu
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.conditiontry.TryImageConditionDestination
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportDialog
 import javax.inject.Inject
 
@@ -39,29 +40,16 @@ internal class DebuggingNavigatorImpl @Inject constructor(
         )
     }
 
-    override fun showTryEventOverlayMenu(context: Context, scenario: Scenario, triedElement: ScreenEvent) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = TryEventOverlayMenu(scenario, triedElement),
-            hideCurrent = true,
-        )
+    override fun pushTryEventMenu(backStack: OverlayBackStack, scenario: Scenario, triedElement: ScreenEvent) {
+        backStack.push(TryEventDestination(scenario, triedElement))
     }
 
-    override fun showTryConditionOverlayMenu(
-        context: Context,
+    override fun pushTryConditionMenu(
+        backStack: OverlayBackStack,
         scenario: Scenario,
-        imageCondition: ScreenCondition,
+        condition: ScreenCondition,
         onNewThresholdSelected: (Int) -> Unit,
     ) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = TryImageConditionOverlayMenu(
-                scenario = scenario,
-                imageCondition = imageCondition,
-                onNewThresholdSelected = onNewThresholdSelected,
-            ),
-            hideCurrent = true,
-        )
+        backStack.push(TryImageConditionDestination(scenario, condition, onNewThresholdSelected))
     }
-
 }

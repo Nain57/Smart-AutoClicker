@@ -18,13 +18,8 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uista
 
 import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.utils.formatDebugConfidenceRate
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.ScreenConditionResultUiState
-
-
-internal fun DebugLiveEventOccurrence.Screen.toConditionResultsUiState(): List<ScreenConditionResultUiState> =
-    conditionsResults.map { result -> result.toConditionUiState() }
 
 internal fun DebugLiveEventConditionResult.Screen.toConditionUiState(): ScreenConditionResultUiState =
     ScreenConditionResultUiState(

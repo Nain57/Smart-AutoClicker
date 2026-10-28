@@ -18,10 +18,10 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.di
 
 import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.debugging.navigation.DebuggingNavigatorImpl
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.conditiontry.TryImageConditionViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryElementViewModel
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.SmartDebuggingOverlayEntries
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineViewModel
@@ -37,6 +37,7 @@ import dagger.Module
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @EntryPoint
@@ -51,8 +52,6 @@ interface DebuggingViewModelsEntryPoint {
     fun debugReportTimelineViewModel(): DebugReportTimelineViewModel
     fun debugReportTimelineFiltersViewModel(): DebugReportTimelineFiltersViewModel
     fun filteredEventsSelectorViewModel(): FilteredEventsSelectorViewModel
-    fun tryElementViewModel(): TryElementViewModel
-    fun tryImageConditionViewModel(): TryImageConditionViewModel
 }
 
 @Module
@@ -62,4 +61,7 @@ internal abstract class DebuggingNavigationModule {
     @Binds
     @Singleton
     abstract fun bindDebuggingNavigator(impl: DebuggingNavigatorImpl): DebuggingNavigator
+
+    @Binds @IntoSet
+    abstract fun bindsSmartDebuggingOverlayEntries(entries: SmartDebuggingOverlayEntries): OverlayEntries
 }

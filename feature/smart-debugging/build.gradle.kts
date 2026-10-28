@@ -17,6 +17,8 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
 }
@@ -27,18 +29,25 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.recyclerView)
 
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+
     implementation(libs.google.material)
 
     implementation(project(":core:common:base"))
     implementation(project(":core:common:bitmaps"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:overlays"))
+    implementation(project(":core:common:overlays-compose"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:smart:debugging"))
     implementation(project(":core:smart:detection"))

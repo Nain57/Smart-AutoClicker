@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,10 +14,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate
+package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry
 
-data class ImageEventResultUiState(
-    val eventText: String,
-    val conditionsText: String,
-    val detectionResults: List<ScreenConditionResultUiState>,
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.EventResultUiState
+
+/**
+ * @param result the last processing result of the tried event, null if there is none to display.
+ * @param isOverlayVisible false when the results are hidden from the screen to let the touches reach the application
+ *                         below.
+ */
+data class TryEventUiState(
+    val result: EventResultUiState? = null,
+    val isOverlayVisible: Boolean = true,
 )
