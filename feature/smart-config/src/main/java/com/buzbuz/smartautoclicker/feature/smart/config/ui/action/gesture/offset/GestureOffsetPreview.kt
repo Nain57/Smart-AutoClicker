@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,7 +48,8 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**
  * A condition image with the offset applied to its center drawn over it. The user touches or drags on it to pick the
- * offset, in px from the center.
+ * offset, in px from the center, within its bounds. It fills the size given by its [modifier], the image is scaled
+ * down if it doesn't fit.
  *
  * @param offset the offset to draw, null to draw nothing, when it can't be known before the detection.
  * @param onOffsetChanged called with the offset touched by the user.
@@ -67,8 +69,7 @@ internal fun GestureOffsetVisualisation(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(GestureOffsetPreviewHeight)
+            .clipToBounds()
             .pointerInput(Unit) {
                 awaitEachGesture {
                     var change = awaitFirstDown()
@@ -109,8 +110,12 @@ internal fun GestureOffsetVisualisation(
     }
 }
 
+/** The pointer keeps being tracked when dragged out of the visualisation, the offset stays on its border. */
 private fun Offset.toOffsetFromCenter(size: IntSize): IntOffset =
-    IntOffset(x = (x - size.width / 2f).toInt(), y = (y - size.height / 2f).toInt())
+    IntOffset(
+        x = (x.coerceIn(0f, size.width.toFloat()) - size.width / 2f).toInt(),
+        y = (y.coerceIn(0f, size.height.toFloat()) - size.height / 2f).toInt(),
+    )
 
 private val GestureOffsetPreviewHeight = 400.dp
 
@@ -119,7 +124,13 @@ private val GestureOffsetPreviewHeight = 400.dp
 private fun GestureOffsetVisualisationPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            GestureOffsetVisualisation(offset = IntOffset(40, -25), onOffsetChanged = {})
+            GestureOffsetVisualisation(
+                offset = IntOffset(40, -25),
+                onOffsetChanged = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(GestureOffsetPreviewHeight),
+            )
         }
     }
 }

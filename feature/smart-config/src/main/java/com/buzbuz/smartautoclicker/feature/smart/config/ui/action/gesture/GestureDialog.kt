@@ -20,6 +20,7 @@ import android.graphics.Bitmap
 import android.util.Log
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +57,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.Con
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.animateReorder
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.TitleAndDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
@@ -260,7 +263,7 @@ internal fun GestureDialog(
                 onStartTimeChanged = onStartTimeChanged,
             )
 
-            uiState.motions.forEach { motion ->
+            uiState.motions.forEachIndexed { index, motion ->
                 if (motion is GestureMotionUiState.Release) {
                     AddMotionCard(
                         isAddWaitVisible = uiState.isAddWaitVisible,
@@ -274,6 +277,7 @@ internal fun GestureDialog(
                         motion = motion,
                         bitmapProvider = bitmapProvider,
                         callbacks = motionCallbacks,
+                        modifier = Modifier.animateReorder(index, uiState.motions.size),
                     )
                 }
             }
@@ -346,7 +350,10 @@ private fun AddMotionCard(
     onAddWaitClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ContentCard(modifier = modifier.fillMaxWidth()) {
+    ContentCard(
+        modifier = modifier.fillMaxWidth(),
+        border = BorderStroke(MotionBorderWidth, colorResource(R.color.gesture_add_color)),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
             IconTextButton(
                 icon = R.drawable.ic_add,

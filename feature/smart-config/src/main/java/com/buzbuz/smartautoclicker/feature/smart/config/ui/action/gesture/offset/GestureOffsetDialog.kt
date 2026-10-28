@@ -20,15 +20,18 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offse
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,6 +40,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
@@ -116,52 +122,104 @@ internal fun GestureOffsetDialog(
             )
         },
     ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-        ) {
-            GestureOffsetVisualisation(
-                offset = uiState.previewOffset,
-                onOffsetChanged = onPreviewOffsetChanged,
-            )
-
-            ContentCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m)) {
-                    CoordinateField(
-                        value = uiState.x,
-                        label = stringResource(R.string.field_title_position_x),
-                        onValueChanged = onXChanged,
-                        onCounterClicked = onXCounterClicked,
-                        allowNegative = true,
-                    )
-                    CoordinateField(
-                        value = uiState.y,
-                        label = stringResource(R.string.field_title_position_y),
-                        onValueChanged = onYChanged,
-                        onCounterClicked = onYCounterClicked,
-                        allowNegative = true,
-                    )
-                }
+        if (LocalDialogSizeClass.current.isTwoPanes) {
+            Row(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OffsetFieldsCard(
+                    uiState = uiState,
+                    onXChanged = onXChanged,
+                    onYChanged = onYChanged,
+                    onXCounterClicked = onXCounterClicked,
+                    onYCounterClicked = onYCounterClicked,
+                    modifier = Modifier.width(OffsetFieldsCardWidthTwoPanes),
+                )
+                GestureOffsetVisualisation(
+                    offset = uiState.previewOffset,
+                    onOffsetChanged = onPreviewOffsetChanged,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+            ) {
+                GestureOffsetVisualisation(
+                    offset = uiState.previewOffset,
+                    onOffsetChanged = onPreviewOffsetChanged,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                )
+                OffsetFieldsCard(
+                    uiState = uiState,
+                    onXChanged = onXChanged,
+                    onYChanged = onYChanged,
+                    onXCounterClicked = onXCounterClicked,
+                    onYCounterClicked = onYCounterClicked,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
 }
 
+@Composable
+private fun OffsetFieldsCard(
+    uiState: GestureOffsetUiState,
+    onXChanged: (String) -> Unit,
+    onYChanged: (String) -> Unit,
+    onXCounterClicked: () -> Unit,
+    onYCounterClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m)) {
+            CoordinateField(
+                value = uiState.x,
+                label = stringResource(R.string.field_title_position_x),
+                onValueChanged = onXChanged,
+                onCounterClicked = onXCounterClicked,
+                allowNegative = true,
+            )
+            CoordinateField(
+                value = uiState.y,
+                label = stringResource(R.string.field_title_position_y),
+                onValueChanged = onYChanged,
+                onCounterClicked = onYCounterClicked,
+                allowNegative = true,
+            )
+        }
+    }
+}
+
+/** Same width as the fields card of the View based landscape layout, the visualisation takes the rest. */
+private val OffsetFieldsCardWidthTwoPanes = 200.dp
+
 @ScreenPreviews
 @Composable
 private fun GestureOffsetDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        GestureOffsetDialog(
-            uiState = GestureOffsetUiState(x = "40", y = "-25", previewOffset = IntOffset(40, -25)),
-            onSaveClicked = {},
-            onDismissClicked = {},
-            onXChanged = {},
-            onYChanged = {},
-            onXCounterClicked = {},
-            onYCounterClicked = {},
-            onPreviewOffsetChanged = {},
-        )
+        ProvideDialogSizeClass {
+            GestureOffsetDialog(
+                uiState = GestureOffsetUiState(x = "40", y = "-25", previewOffset = IntOffset(40, -25)),
+                onSaveClicked = {},
+                onDismissClicked = {},
+                onXChanged = {},
+                onYChanged = {},
+                onXCounterClicked = {},
+                onYCounterClicked = {},
+                onPreviewOffsetChanged = {},
+            )
+        }
     }
 }

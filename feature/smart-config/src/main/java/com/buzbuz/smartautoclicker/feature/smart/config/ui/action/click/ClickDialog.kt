@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
@@ -264,32 +265,34 @@ private const val TAG = "ClickDialog"
 @Composable
 private fun ClickDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        ClickDialog(
-            uiState = ClickUiState(
-                canBeSaved = true,
-                name = "Click on play",
-                nameError = false,
-                pressDuration = "50",
-                pressDurationError = false,
-                position = GesturePositionUiState.Coordinates(x = "540", y = "{offset}"),
-                isConditionSelectionVisible = true,
-                isOffsetVisible = true,
-                offsetDescription = "X=0 Y=0",
-            ),
-            bitmapProvider = { null },
-            onSaveClicked = {},
-            onDeleteClicked = {},
-            onDismissClicked = {},
-            onNameChanged = {},
-            onPressDurationChanged = {},
-            onXChanged = {},
-            onYChanged = {},
-            onXCounterClicked = {},
-            onYCounterClicked = {},
-            onSelectPositionClicked = {},
-            onConditionButtonClicked = {},
-            onConditionClicked = {},
-            onOffsetClicked = {},
-        )
+        ProvideDialogSizeClass {
+            ClickDialog(
+                uiState = ClickUiState(
+                    canBeSaved = true,
+                    name = "Click on play",
+                    nameError = false,
+                    pressDuration = "50",
+                    pressDurationError = false,
+                    position = GesturePositionUiState.Coordinates(x = "540", y = "{offset}"),
+                    isConditionSelectionVisible = true,
+                    isOffsetVisible = true,
+                    offsetDescription = "X=0 Y=0",
+                ),
+                bitmapProvider = { null },
+                onSaveClicked = {},
+                onDeleteClicked = {},
+                onDismissClicked = {},
+                onNameChanged = {},
+                onPressDurationChanged = {},
+                onXChanged = {},
+                onYChanged = {},
+                onXCounterClicked = {},
+                onYCounterClicked = {},
+                onSelectPositionClicked = {},
+                onConditionButtonClicked = {},
+                onConditionClicked = {},
+                onOffsetClicked = {},
+            )
+        }
     }
 }

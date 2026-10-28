@@ -34,6 +34,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
@@ -44,7 +46,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 /** Emphasis of an [IconTextButton], from the lowest ([Outlined]) to the highest ([Filled]). */
 enum class IconTextButtonStyle { Outlined, FilledTonal, Filled }
 
-/** Button displaying an icon before a single line [text]. */
+/** Button displaying an icon before a [text] of at most [maxLines]. */
 @Composable
 fun IconTextButton(
     @DrawableRes icon: Int,
@@ -53,6 +55,7 @@ fun IconTextButton(
     modifier: Modifier = Modifier,
     style: IconTextButtonStyle = IconTextButtonStyle.Filled,
     enabled: Boolean = true,
+    maxLines: Int = 1,
 ) {
     val content: @Composable RowScope.() -> Unit = {
         Icon(
@@ -61,7 +64,7 @@ fun IconTextButton(
             modifier = Modifier.size(ButtonDefaults.IconSize),
         )
         Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-        Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = text, textAlign = TextAlign.Center, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
     val contentPadding = ButtonDefaults.ButtonWithIconContentPadding
 
@@ -103,6 +106,13 @@ private fun IconTextButtonPreview() {
                     IconTextButton(icon = R.drawable.ds_ic_add, text = style.name, onClick = {}, style = style)
                 }
                 IconTextButton(icon = R.drawable.ds_ic_add, text = "Disabled", onClick = {}, enabled = false)
+                IconTextButton(
+                    icon = R.drawable.ds_ic_add,
+                    text = "A long text wrapping on two lines",
+                    onClick = {},
+                    modifier = Modifier.width(160.dp),
+                    maxLines = 2,
+                )
             }
         }
     }

@@ -18,10 +18,13 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture
 
 import android.graphics.Bitmap
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
@@ -32,14 +35,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.CardStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.VerticalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
@@ -92,6 +101,7 @@ internal fun GestureMotionCard(
         onClick =
             if (isExpandable && !motion.isExpanded) { { callbacks.onExpandToggled(motion.id) } }
             else null,
+        border = BorderStroke(MotionBorderWidth, colorResource(motion.colorRes())),
     ) {
         GestureMotionHeader(motion = motion, isExpandable = isExpandable, callbacks = callbacks)
 
@@ -112,21 +122,22 @@ internal fun GestureMotionCard(
                     callbacks = callbacks,
                 )
 
-                is GestureMotionUiState.Move -> {
-                    PositionFields(
-                        motionId = motion.id,
-                        position = motion.position,
-                        isConditionSelectionVisible = motion.isConditionSelectionVisible,
-                        offsetDescription = motion.offsetDescription,
-                        bitmapProvider = bitmapProvider,
-                        callbacks = callbacks,
-                    )
-                    DurationField(
-                        value = motion.durationMs,
-                        isError = motion.durationError,
-                        onValueChanged = { callbacks.onDurationChanged(motion.id, it) },
-                    )
-                }
+                is GestureMotionUiState.Move -> PositionFields(
+                    motionId = motion.id,
+                    position = motion.position,
+                    isConditionSelectionVisible = motion.isConditionSelectionVisible,
+                    offsetDescription = motion.offsetDescription,
+                    bitmapProvider = bitmapProvider,
+                    callbacks = callbacks,
+                    durationField = { durationModifier ->
+                        DurationField(
+                            value = motion.durationMs,
+                            isError = motion.durationError,
+                            onValueChanged = { callbacks.onDurationChanged(motion.id, it) },
+                            modifier = durationModifier,
+                        )
+                    },
+                )
 
                 is GestureMotionUiState.Wait -> DurationField(
                     value = motion.durationMs,
@@ -196,7 +207,10 @@ private fun PositionFields(
     offsetDescription: String,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     callbacks: GestureMotionCallbacks,
+    durationField: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val isTwoPanes = LocalDialogSizeClass.current.isTwoPanes
+
     GesturePositionField(
         position = position,
         isConditionSelectionVisible = isConditionSelectionVisible,
@@ -214,20 +228,59 @@ private fun PositionFields(
 
     Column {
         HorizontalFieldDivider()
-        SelectorField(
-            title = stringResource(R.string.field_click_offset_title),
-            onClick = { callbacks.onOffsetClicked(motionId) },
-            description = FieldDescription.Single(offsetDescription),
-        )
+
+        if (isTwoPanes && durationField != null) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OffsetField(
+                    offsetDescription = offsetDescription,
+                    onClick = { callbacks.onOffsetClicked(motionId) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = KlickrTheme.spacing.s),
+                )
+                VerticalFieldDivider()
+                durationField(
+                    Modifier
+                        .weight(1f)
+                        .padding(start = KlickrTheme.spacing.s)
+                )
+            }
+        } else {
+            OffsetField(
+                offsetDescription = offsetDescription,
+                onClick = { callbacks.onOffsetClicked(motionId) },
+            )
+        }
     }
+
+    if (!isTwoPanes) durationField?.invoke(Modifier)
 }
 
 @Composable
-private fun DurationField(value: String, isError: Boolean, onValueChanged: (String) -> Unit) {
+private fun OffsetField(offsetDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SelectorField(
+        title = stringResource(R.string.field_click_offset_title),
+        onClick = onClick,
+        modifier = modifier,
+        description = FieldDescription.Single(offsetDescription),
+    )
+}
+
+@Composable
+private fun DurationField(
+    value: String,
+    isError: Boolean,
+    onValueChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     TextInputField(
         value = value,
         onValueChange = onValueChanged,
         label = stringResource(R.string.field_title_duration_ms),
+        modifier = modifier,
         isError = isError,
         inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(DURATION_MAX_LENGTH)),
     )
@@ -272,6 +325,16 @@ private fun GestureMotionUiState.titleRes(): Int =
         is GestureMotionUiState.Release -> R.string.item_title_gesture_release
     }
 
+private fun GestureMotionUiState.colorRes(): Int =
+    when (this) {
+        is GestureMotionUiState.Press -> R.color.gesture_press_color
+        is GestureMotionUiState.Move -> R.color.gesture_move_color
+        is GestureMotionUiState.Wait -> R.color.gesture_wait_color
+        is GestureMotionUiState.Release -> R.color.gesture_release_color
+    }
+
+internal val MotionBorderWidth = 2.dp
+
 /** Enough digits for the maximum duration of a gesture. */
 internal val DURATION_MAX_LENGTH: Int = Gesture.GESTURE_MAXIMUM_DURATION_MS.toString().length
 private val HOLD_DURATION_MAX_LENGTH: Int = Hold.ForDuration.MAXIMUM_DURATION_MS.toString().length
@@ -299,42 +362,44 @@ internal fun previewGestureMotionCallbacks() = GestureMotionCallbacks(
 private fun GestureMotionCardPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            Column(
-                modifier = Modifier.padding(KlickrTheme.spacing.l),
-                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-            ) {
-                listOf(
-                    previewPressUiState(isExpanded = false),
-                    previewPressUiState(isExpanded = true).copy(
-                        isInError = true,
-                        position = GesturePositionUiState.OnCondition(
-                            condition = null,
-                            isConditionSelectable = true,
-                            inError = true,
+            ProvideDialogSizeClass {
+                Column(
+                    modifier = Modifier.padding(KlickrTheme.spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                ) {
+                    listOf(
+                        previewPressUiState(isExpanded = false),
+                        previewPressUiState(isExpanded = true).copy(
+                            isInError = true,
+                            position = GesturePositionUiState.OnCondition(
+                                condition = null,
+                                isConditionSelectable = true,
+                                inError = true,
+                            ),
                         ),
-                    ),
-                    previewMoveUiState(isExpanded = true).copy(canMoveDown = true),
-                    GestureMotionUiState.Wait(
-                        id = Identifier(id = 4L),
-                        isExpanded = false,
-                        description = "Wait for 0 ms",
-                        isInError = true,
-                        canMoveUp = true,
-                        canMoveDown = false,
-                        durationMs = "0",
-                        durationError = true,
-                    ),
-                    previewReleaseUiState(isExpanded = true).copy(
-                        releaseWhen = ReleaseWhenItem.ForDuration,
-                        releaseWhenDescription = "Release the finger after 1000 ms.",
-                        holdDurationMs = "1000",
-                    ),
-                ).forEach { motion ->
-                    GestureMotionCard(
-                        motion = motion,
-                        bitmapProvider = { null },
-                        callbacks = previewGestureMotionCallbacks(),
-                    )
+                        previewMoveUiState(isExpanded = true).copy(canMoveDown = true),
+                        GestureMotionUiState.Wait(
+                            id = Identifier(id = 4L),
+                            isExpanded = false,
+                            description = "Wait for 0 ms",
+                            isInError = true,
+                            canMoveUp = true,
+                            canMoveDown = false,
+                            durationMs = "0",
+                            durationError = true,
+                        ),
+                        previewReleaseUiState(isExpanded = true).copy(
+                            releaseWhen = ReleaseWhenItem.ForDuration,
+                            releaseWhenDescription = "Release the finger after 1000 ms.",
+                            holdDurationMs = "1000",
+                        ),
+                    ).forEach { motion ->
+                        GestureMotionCard(
+                            motion = motion,
+                            bitmapProvider = { null },
+                            callbacks = previewGestureMotionCallbacks(),
+                        )
+                    }
                 }
             }
         }
