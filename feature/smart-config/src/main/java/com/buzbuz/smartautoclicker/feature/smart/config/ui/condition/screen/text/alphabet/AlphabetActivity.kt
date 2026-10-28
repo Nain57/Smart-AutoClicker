@@ -34,12 +34,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlaysEntryPoint
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.required.RequiredAlphabetScreen
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text.alphabet.selection.AlphabetSelectionScreen
 
-import dagger.hilt.EntryPoints
 import dagger.hilt.android.AndroidEntryPoint
 
 import kotlinx.coroutines.launch
@@ -71,16 +68,10 @@ class AlphabetActivity : ComponentActivity() {
     @Inject lateinit var overlayBackStack: OverlayBackStack
     @Inject lateinit var overlayWindowsController: OverlayWindowsController
 
-    private val overlayManager: OverlayManager by lazy {
-        EntryPoints.get(applicationContext, OverlaysEntryPoint::class.java)
-            .overlayManager()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // The Compose overlays are not hidden by the OverlayManager, the ActivityStarterMenu would be shown over the sheet
-        overlayManager.hideAll()
+        // The ActivityStarterMenu would be shown over the sheet
         overlayWindowsController.setSuspended(true)
 
         val extra = intent?.getStringExtra(EXTRA_SHEET)
@@ -112,7 +103,6 @@ class AlphabetActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        overlayManager.restoreVisibility()
 
         // Nothing is popped if the user already went back with the menu, or if it was started without it
         if (!isChangingConfigurations) {

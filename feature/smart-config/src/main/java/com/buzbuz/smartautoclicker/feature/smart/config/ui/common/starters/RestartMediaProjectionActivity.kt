@@ -59,7 +59,6 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_transparent)
 
         val forceEntireScreen = viewModel.isEntireScreenCaptureForced()
         logEvent("projection requested forceEntireScreen=$forceEntireScreen")
