@@ -29,17 +29,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.decimal
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.PREVIEW_DEVICE_PHONE_LARGE_LANDSCAPE
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -116,23 +121,55 @@ internal fun CounterOperationCard(
                 modifier = Modifier.padding(top = KlickrTheme.spacing.s),
             )
 
-            is CounterOperandUiItem.ConditionValue -> {
-                ConditionOperandSelectorField(
-                    operand = operand,
-                    bitmapProvider = bitmapProvider,
-                    onClick = onConditionClicked,
-                    modifier = Modifier.padding(top = KlickrTheme.spacing.s),
-                )
-                DropdownField(
-                    items = conditionPositionTypeDropdownItems,
-                    selectedItem = operand.positionType,
-                    onItemSelected = onPositionTypeSelected,
-                    modifier = Modifier.padding(top = KlickrTheme.spacing.s),
-                    label = stringResource(R.string.dropdown_condition_position_type_label),
-                )
-            }
+            is CounterOperandUiItem.ConditionValue ->
+                if (LocalDialogSizeClass.current.isTwoPanes) {
+                    Row(
+                        modifier = Modifier.padding(top = KlickrTheme.spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ConditionOperandSelectorField(
+                            operand = operand,
+                            bitmapProvider = bitmapProvider,
+                            onClick = onConditionClicked,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PositionTypeDropdownField(
+                            operand = operand,
+                            onPositionTypeSelected = onPositionTypeSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                } else {
+                    ConditionOperandSelectorField(
+                        operand = operand,
+                        bitmapProvider = bitmapProvider,
+                        onClick = onConditionClicked,
+                        modifier = Modifier.padding(top = KlickrTheme.spacing.s),
+                    )
+                    PositionTypeDropdownField(
+                        operand = operand,
+                        onPositionTypeSelected = onPositionTypeSelected,
+                        modifier = Modifier.padding(top = KlickrTheme.spacing.s),
+                    )
+                }
         }
     }
+}
+
+@Composable
+private fun PositionTypeDropdownField(
+    operand: CounterOperandUiItem.ConditionValue,
+    onPositionTypeSelected: (ConditionPositionTypeDropdownItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DropdownField(
+        items = conditionPositionTypeDropdownItems,
+        selectedItem = operand.positionType,
+        onItemSelected = onPositionTypeSelected,
+        modifier = modifier,
+        label = stringResource(R.string.dropdown_condition_position_type_label),
+    )
 }
 
 /** The condition used as operand, in error if there is none, selecting another one when clicked. */
@@ -199,33 +236,36 @@ private val allOperandTypes = valueOperandTypes + CounterOperandType.CONDITION
 private val ConditionThumbnailSize = 40.dp
 
 @ComponentPreviews
+@Preview(device = PREVIEW_DEVICE_PHONE_LARGE_LANDSCAPE)
 @Composable
 private fun CounterOperationCardPreview() {
     KlickrTheme(dynamicColor = false) {
-        Surface {
-            CounterOperationCard(
-                operator = CounterOperationDropdownItem(ChangeCounter.OperationType.SET),
-                operand = CounterOperandUiItem.ConditionValue(
-                    condition = previewScreenConditionItem(
-                        name = "Reward button",
-                        visualization = ScreenConditionVisualization.Image(previewImageCondition()),
-                        isInError = false,
+        ProvideDialogSizeClass {
+            Surface {
+                CounterOperationCard(
+                    operator = CounterOperationDropdownItem(ChangeCounter.OperationType.SET),
+                    operand = CounterOperandUiItem.ConditionValue(
+                        condition = previewScreenConditionItem(
+                            name = "Reward button",
+                            visualization = ScreenConditionVisualization.Image(previewImageCondition()),
+                            isInError = false,
+                        ),
+                        positionType = ConditionPositionTypeDropdownItem(
+                            CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                        ),
+                        hasAvailableConditions = true,
                     ),
-                    positionType = ConditionPositionTypeDropdownItem(
-                        CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
-                    ),
-                    hasAvailableConditions = true,
-                ),
-                isConditionOperandAvailable = true,
-                bitmapProvider = { null },
-                onOperatorSelected = {},
-                onOperandTypeSelected = {},
-                onStaticValueChanged = {},
-                onCounterClicked = {},
-                onConditionClicked = {},
-                onPositionTypeSelected = {},
-                modifier = Modifier.padding(KlickrTheme.spacing.l),
-            )
+                    isConditionOperandAvailable = true,
+                    bitmapProvider = { null },
+                    onOperatorSelected = {},
+                    onOperandTypeSelected = {},
+                    onStaticValueChanged = {},
+                    onCounterClicked = {},
+                    onConditionClicked = {},
+                    onPositionTypeSelected = {},
+                    modifier = Modifier.padding(KlickrTheme.spacing.l),
+                )
+            }
         }
     }
 }
