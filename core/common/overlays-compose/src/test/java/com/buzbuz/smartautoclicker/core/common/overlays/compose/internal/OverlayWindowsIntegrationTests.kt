@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.internal
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.os.Looper
 import android.provider.Settings
@@ -122,6 +124,7 @@ class OverlayWindowsIntegrationTests {
     private var compositionDurationScale: Float? = null
 
     private val addedViews: MutableList<View> = mutableListOf()
+    private val frameCanvas: Canvas = Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
     private lateinit var windowManager: WindowManager
 
     private val keyguardVisibleFlow: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -216,8 +219,21 @@ class OverlayWindowsIntegrationTests {
     /** Frame by frame: idling for a duration jumps the clock at once, running a single frame. */
     private fun advanceBy(ms: Long) {
         val looper = shadowOf(Looper.getMainLooper())
-        repeat((ms / FRAME_MS).toInt()) { looper.idleFor(Duration.ofMillis(FRAME_MS)) }
+        repeat((ms / FRAME_MS).toInt()) {
+            looper.idleFor(Duration.ofMillis(FRAME_MS))
+            drawShownWindows()
+        }
         looper.idle()
+    }
+
+    /**
+     * Robolectric never draws the windows. Compose measures again the content of a window that keeps its size only when
+     * it is drawn: without it, the content of a SubcomposeLayout (as BoxWithConstraints) is never composed.
+     */
+    private fun drawShownWindows() {
+        addedViews
+            .filter { it.visibility == View.VISIBLE && it.isLaidOut }
+            .forEach { it.draw(frameCanvas) }
     }
 
     private fun entry(destination: OverlayDestination): OverlayEntry =

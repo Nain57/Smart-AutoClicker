@@ -46,6 +46,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ItemBriefScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gesture.GestureRecorderScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
@@ -110,7 +111,9 @@ internal fun SmartActionsBriefScreen(
         onMoveClicked = viewModel::moveAction,
         onDeleteClicked = viewModel::deleteAction,
         onPlayClicked = { index -> viewModel.playAction(context, index) },
-        onIndexClicked = { index -> onMoveActionToClicked(index, state.actions.size) },
+        onIndexClicked = { index ->
+            backStack.push(MoveToDialogDestination(index, state.actions.size) { to -> viewModel.moveAction(index, to) })
+        },
         visible = isBriefVisible && state.mode != SmartActionsBriefMode.ACTION_TESTING,
         isPanelEnabled = state.mode != SmartActionsBriefMode.GESTURE_CAPTURE,
         isAutoHideEnabled = state.isAutoHideEnabled,
@@ -161,12 +164,6 @@ private fun OverlayBackStack.pushActionTypeSelection(
             onCopySelected = { pushActionCopy(context, startActionEdition) }.takeIf { isCopyAvailable },
         )
     )
-}
-
-// TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move
-//  the action with SmartActionsBriefViewModel.moveAction once a new position is selected.
-private fun onMoveActionToClicked(index: Int, itemCount: Int) {
-    Log.w(TAG, "Moving an action to a position is not available yet, index $index/$itemCount")
 }
 
 // TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.ACTIONS_BRIEF one with the

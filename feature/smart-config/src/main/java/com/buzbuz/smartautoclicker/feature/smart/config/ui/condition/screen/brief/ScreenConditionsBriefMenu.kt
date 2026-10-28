@@ -42,6 +42,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ItemBriefScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
@@ -114,7 +115,11 @@ internal fun ScreenConditionsBriefScreen(
                 onTryConditionClicked(tryInfo) { threshold -> viewModel.updateConditionThreshold(index, threshold) }
             }
         },
-        onIndexClicked = { index -> onMoveConditionToClicked(index, state.conditions.size) },
+        onIndexClicked = { index ->
+            backStack.push(
+                MoveToDialogDestination(index, state.conditions.size) { to -> viewModel.moveCondition(index, to) }
+            )
+        },
         visible = isBriefVisible,
         isAutoHideEnabled = state.isAutoHideEnabled,
         landscapeItemSize = BriefCardLandscapeSize,
@@ -209,12 +214,6 @@ private fun OverlayBackStack.pushScreenConditionCopy(startConditionEdition: (Scr
             }
         }
     )
-}
-
-// TODO: MoveToDialog not migrated to the Compose overlays yet. Push it with the index + 1 as default value, and move
-//  the condition with ScreenConditionsBriefViewModel.moveCondition once a new position is selected.
-private fun onMoveConditionToClicked(index: Int, itemCount: Int) {
-    Log.w(TAG, "Moving a screen condition to a position is not available yet, index $index/$itemCount")
 }
 
 // TODO: TryElementOverlayMenu of smart-debugging not migrated to the Compose overlays yet. Show it with

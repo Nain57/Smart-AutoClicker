@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +54,35 @@ fun AlertDialogContent(
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
 ) {
+    AlertDialogContent(
+        title = title,
+        confirmButton = confirmButton,
+        modifier = modifier,
+        dismissButton = dismissButton,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Content of an alert dialog with a custom [content] between the [title] and the buttons, see the text based
+ * [AlertDialogContent].
+ */
+@Composable
+fun AlertDialogContent(
+    title: String,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(modifier = modifier.padding(KlickrTheme.spacing.xl)) {
         Text(
             text = title,
@@ -62,14 +92,7 @@ fun AlertDialogContent(
 
         Spacer(Modifier.height(KlickrTheme.spacing.l))
 
-        Text(
-            text = text,
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        content()
 
         Spacer(Modifier.height(KlickrTheme.spacing.xl))
 
