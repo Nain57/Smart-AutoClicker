@@ -87,6 +87,10 @@ class DebugReportTimelineViewModel @Inject constructor(
 
     fun getFilters(): List<DebugReportTimelineFilter> = filters.value
 
+    /** @return the duration of the last debug report, or 0 if it isn't available. */
+    fun getReportDurationMs(): Long =
+        (uiState.value as? DebugReportTimelineUiState.Available)?.durationMs ?: 0L
+
     private fun List<DebugReportEventOccurrence>?.toUiState(
         context: Context,
         screenEvents: List<ScreenEvent>?,

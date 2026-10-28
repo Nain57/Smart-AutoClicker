@@ -16,77 +16,46 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter
 
-/** Ui state for the time filter in the debug report timeline filter dialog. */
+/**
+ * Ui state of the [DebugReportTimelineFiltersDialog].
+ *
+ * @param hold the state of the gesture hold filters, null when gestures can't be held on this device.
+ */
+data class DebugReportTimelineFiltersUiState(
+    val time: DebugReportTimeFilterUiState,
+    val imageEvents: DebugReportEventsFilterUiState,
+    val triggerEvents: DebugReportEventsFilterUiState,
+    val hold: DebugReportHoldFilterUiState?,
+)
+
+/**
+ * Ui state for the time filter, selecting a range between 0 and [durationMs].
+ *
+ * @param isRangeSelectable false when the report is too short to select a range in it.
+ */
 data class DebugReportTimeFilterUiState(
-
-    /** The lower possible bound for the time filter. Usually 0. */
-    val lowerBoundMs: Long,
-
-    /** The upper possible bound for the time filter. Usually the duration of the debug report. */
-    val upperBoundMs: Long,
-
-    /**
-     * The lower bound of the filter, as selected by the user.
-     * Defaults to [lowerBoundMs] when the user haven't specified anything yet.
-     */
+    val durationMs: Long,
     val lowerValueMs: Long,
-
-    /**
-     * The upper bound of the filter, as selected by the user.
-     * Defaults to [upperBoundMs] when the user haven't specified anything yet.
-     */
     val upperValueMs: Long,
-
-    /** Display value of [lowerValueMs]. */
     val lowerValueText: String,
-
-    /** Display value of [upperBoundMs]. */
     val upperValueText: String,
+    val isRangeSelectable: Boolean,
 )
 
-
-/** Ui state for the Image Events filter in the debug report timeline filter dialog. */
-data class DebugReportImageEventFilterUiState(
-
-    /** State of the checkbox telling if the image events should be shown or not. */
-    val checkboxState: Boolean,
-    /** Secondary text explaining current effect. */
-    val checkboxDescId: Int,
-
-    /** Tells if the event id selector is enabled or not. */
-    val filteredIdsSelectorState: Boolean,
-    /** The event ids to be filtered. */
-    val filteredIds: Set<Long>,
-    /** The text for the event ids to be filtered. */
-    val filteredIdsText: String,
+/**
+ * Ui state for an events filter, Image or Trigger.
+ *
+ * @param isShown true if the occurrences of these events are shown in the timeline. The selection of the filtered
+ * events is only enabled in that case.
+ * @param filteredCount the number of events filtered, 0 when they are all hidden.
+ */
+data class DebugReportEventsFilterUiState(
+    val isShown: Boolean,
+    val filteredCount: Int,
 )
 
-/** Ui state for the gesture hold filter in the debug report timeline filter dialog. */
+/** Ui state for the gesture hold filter. */
 data class DebugReportHoldFilterUiState(
-
-    /** State of the checkbox telling if the gesture hold verifications should be shown or not. */
-    val holdChecksCheckboxState: Boolean,
-    /** Secondary text explaining current effect of the hold verifications checkbox. */
-    val holdChecksCheckboxDescId: Int,
-
-    /** State of the checkbox telling if the gesture releases should be shown or not. */
-    val releasesCheckboxState: Boolean,
-    /** Secondary text explaining current effect of the releases checkbox. */
-    val releasesCheckboxDescId: Int,
-)
-
-/** Ui state for the Trigger Events filter in the debug report timeline filter dialog. */
-data class DebugReportTriggerEventFilterUiState(
-
-    /** State of the checkbox telling if the image events should be shown or not. */
-    val checkboxState: Boolean,
-    /** Secondary text explaining current effect. */
-    val checkboxDescId: Int,
-
-    /** Tells if the event id selector is enabled or not. */
-    val filteredIdsSelectorState: Boolean,
-    /** The event ids to be filtered. */
-    val filteredIds: Set<Long>,
-    /** The text for the event ids to be filtered. */
-    val filteredIdsText: String,
+    val showHoldChecks: Boolean,
+    val showReleases: Boolean,
 )

@@ -16,224 +16,267 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setDescription
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setEnabled
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
-import com.buzbuz.smartautoclicker.feature.smart.debugging.databinding.DialogDebugReportTimelineFiltersBinding
-import com.buzbuz.smartautoclicker.feature.smart.debugging.di.DebuggingViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorDialog
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import kotlinx.coroutines.launch
-import kotlin.getValue
+import kotlin.math.roundToLong
 
+/**
+ * Selects the filters applied to the debug report timeline.
+ *
+ * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
+ *
+ * @param reportDurationMs the duration of the debug report, the upper bound of the time filter.
+ * @param currentFilters the filters applied to the timeline when the dialog is opened.
+ * @param onFiltersApplied called with the selected filters when they are saved, before closing the dialog.
+ */
+internal class DebugReportTimelineFiltersDestination(
+    val reportDurationMs: Long,
+    val currentFilters: List<DebugReportTimelineFilter>,
+    val onFiltersApplied: (List<DebugReportTimelineFilter>) -> Unit,
+) : DialogDestination
 
-/** Displays the filters applied to the debugging timeline. */
-class DebugReportTimelineFiltersDialog(
-    private val reportDurationMs: Long,
-    private val currentFilters: List<DebugReportTimelineFilter>,
-    private val onFiltersApplied: (List<DebugReportTimelineFilter>) -> Unit,
-): OverlayDialog(R.style.AppTheme) {
+@Composable
+internal fun DebugReportTimelineFiltersScreen(
+    backStack: OverlayBackStack,
+    destination: DebugReportTimelineFiltersDestination,
+    viewModel: DebugReportTimelineFiltersViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** View model for this dialog. */
-    private val viewModel: DebugReportTimelineFiltersViewModel by viewModels(
-        entryPoint = DebuggingViewModelsEntryPoint::class.java,
-        creator = { debugReportTimelineFiltersViewModel() },
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
+    val onEventsSelectorClicked: (DebugReportTimelineFilter.Events) -> Unit = {
+        // TODO: FilteredEventsSelectorDialog is not migrated to the Compose overlays yet. Push it over this dialog
+        //  with the given filter, applying the selected one with viewModel.setEventsFilter.
+        Log.w(TAG, "Filtered events selection is not available yet")
+    }
+
+    BackHandler(onBack = close)
+
+    DebugReportTimelineFiltersDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed {
+            destination.onFiltersApplied(viewModel.getFilters())
+            close()
+        },
+        onDismissClicked = dropUnlessResumed(block = close),
+        onTimeRangeChanged = viewModel::setTimeRange,
+        onShowImageEventsChanged = viewModel::setShowImageEvents,
+        onSelectImageEventsClicked = dropUnlessResumed { onEventsSelectorClicked(viewModel.getImageEventsFilter()) },
+        onShowTriggerEventsChanged = viewModel::setShowTriggerEvents,
+        onSelectTriggerEventsClicked = dropUnlessResumed {
+            onEventsSelectorClicked(viewModel.getTriggerEventsFilter())
+        },
+        onShowHoldChecksChanged = viewModel::setShowHoldChecks,
+        onShowReleasesChanged = viewModel::setShowReleases,
     )
+}
 
-    private lateinit var viewBinding: DialogDebugReportTimelineFiltersBinding
+@Composable
+internal fun DebugReportTimelineFiltersDialog(
+    uiState: DebugReportTimelineFiltersUiState,
+    onSaveClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onTimeRangeChanged: (lowerValueMs: Long, upperValueMs: Long) -> Unit,
+    onShowImageEventsChanged: (Boolean) -> Unit,
+    onSelectImageEventsClicked: () -> Unit,
+    onShowTriggerEventsChanged: (Boolean) -> Unit,
+    onSelectTriggerEventsClicked: () -> Unit,
+    onShowHoldChecksChanged: (Boolean) -> Unit,
+    onShowReleasesChanged: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.dialog_overlay_title_timeline_filters),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TimeFilterCard(
+                uiState = uiState.time,
+                onTimeRangeChanged = onTimeRangeChanged,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-    override fun onCreateView(): ViewGroup {
-        viewBinding = DialogDebugReportTimelineFiltersBinding.inflate(LayoutInflater.from(context)).apply {
-            // Top bar
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.dialog_overlay_title_timeline_filters)
-
-                buttonDelete.visibility = View.GONE
-                buttonDismiss.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { back() }
-                }
-
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSave() }
-                }
+            ContentCard(modifier = Modifier.fillMaxWidth()) {
+                EventsFilterFields(
+                    uiState = uiState.imageEvents,
+                    title = stringResource(R.string.field_debug_filter_image_events_title),
+                    showDescriptionOn = stringResource(R.string.field_debug_filter_image_events_show_desc_on),
+                    showDescriptionOff = stringResource(R.string.field_debug_filter_image_events_show_desc_off),
+                    onShowChanged = onShowImageEventsChanged,
+                    onSelectClicked = onSelectImageEventsClicked,
+                )
+                HorizontalFieldDivider()
+                EventsFilterFields(
+                    uiState = uiState.triggerEvents,
+                    title = stringResource(R.string.field_debug_filter_trigger_events_title),
+                    showDescriptionOn = stringResource(R.string.field_debug_filter_trigger_events_show_desc_on),
+                    showDescriptionOff = stringResource(R.string.field_debug_filter_trigger_events_show_desc_off),
+                    onShowChanged = onShowTriggerEventsChanged,
+                    onSelectClicked = onSelectTriggerEventsClicked,
+                )
             }
 
-            // Time filter
-            rangeSliderTime.addOnChangeListener { rangeSlider, value, fromUser ->
-                if (!fromUser) return@addOnChangeListener
-
-                if (value == rangeSlider.values[0]) viewModel.setUserTimeLowerBound(value.toLong())
-                else if (value == rangeSlider.values[1]) viewModel.setUserTimeUpperBound(value.toLong())
-            }
-
-            // Image events filter
-            fieldShowImageEvents.apply {
-                setTitle(context.getString(R.string.field_debug_filter_image_events_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_debug_filter_image_events_show_desc_on),
-                        context.getString(R.string.field_debug_filter_image_events_show_desc_off),
+            uiState.hold?.let { holdUiState ->
+                ContentCard(modifier = Modifier.fillMaxWidth()) {
+                    SwitchField(
+                        title = stringResource(R.string.field_debug_filter_hold_checks_title),
+                        checked = holdUiState.showHoldChecks,
+                        onCheckedChange = onShowHoldChecksChanged,
+                        description = showDescription(
+                            isShown = holdUiState.showHoldChecks,
+                            on = stringResource(R.string.field_debug_filter_hold_checks_show_desc_on),
+                            off = stringResource(R.string.field_debug_filter_hold_checks_show_desc_off),
+                        ),
                     )
-                )
-                setOnClickListener { viewModel.toggleShowImageEvents(context) }
-            }
-            fieldSelectImageEvents.apply {
-                setTitle(context.getString(R.string.field_debug_filter_events_show_title))
-                setOnClickListener {
-                    showEventSelectionDialog(viewModel.getImageEventsFilter())
+                    HorizontalFieldDivider()
+                    SwitchField(
+                        title = stringResource(R.string.field_debug_filter_releases_title),
+                        checked = holdUiState.showReleases,
+                        onCheckedChange = onShowReleasesChanged,
+                        description = showDescription(
+                            isShown = holdUiState.showReleases,
+                            on = stringResource(R.string.field_debug_filter_releases_show_desc_on),
+                            off = stringResource(R.string.field_debug_filter_releases_show_desc_off),
+                        ),
+                    )
                 }
             }
-
-            // Trigger events filter
-            fieldShowTriggerEvents.apply {
-                setTitle(context.getString(R.string.field_debug_filter_trigger_events_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_debug_filter_trigger_events_show_desc_on),
-                        context.getString(R.string.field_debug_filter_trigger_events_show_desc_off),
-                    )
-                )
-                setOnClickListener { viewModel.toggleShowTriggerEvents(context) }
-            }
-            fieldSelectTriggerEvents.apply {
-                setTitle(context.getString(R.string.field_debug_filter_events_show_title))
-                setOnClickListener {
-                    showEventSelectionDialog(viewModel.getTriggerEventsFilter())
-                }
-            }
-
-            // Gesture hold filter
-            val holdFilterVisibility = if (viewModel.isHoldFilterAvailable()) View.VISIBLE else View.GONE
-            cardHoldChecks.visibility = holdFilterVisibility
-            cardReleases.visibility = holdFilterVisibility
-
-            fieldShowHoldChecks.apply {
-                setTitle(context.getString(R.string.field_debug_filter_hold_checks_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_debug_filter_hold_checks_show_desc_on),
-                        context.getString(R.string.field_debug_filter_hold_checks_show_desc_off),
-                    )
-                )
-                setOnClickListener { viewModel.toggleShowHoldChecks() }
-            }
-            fieldShowReleases.apply {
-                setTitle(context.getString(R.string.field_debug_filter_releases_title))
-                setupDescriptions(
-                    listOf(
-                        context.getString(R.string.field_debug_filter_releases_show_desc_on),
-                        context.getString(R.string.field_debug_filter_releases_show_desc_off),
-                    )
-                )
-                setOnClickListener { viewModel.toggleShowReleases() }
-            }
-        }
-
-        viewModel.setupUserValues(context, reportDurationMs, currentFilters)
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.timeUiState.collect(::updateTimeFilterUiState) }
-                launch { viewModel.imageEventsUiState.collect(::updateImageEventFilterUiState) }
-                launch { viewModel.triggerEventsUiState.collect(::updateTriggerEventFilterUiState) }
-                launch { viewModel.holdUiState.collect(::updateHoldFilterUiState) }
-            }
         }
     }
+}
 
-    private fun onSave() {
-        onFiltersApplied(viewModel.getAllFilters())
-        back()
-    }
+@Composable
+private fun TimeFilterCard(
+    uiState: DebugReportTimeFilterUiState,
+    onTimeRangeChanged: (lowerValueMs: Long, upperValueMs: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier) {
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text(text = uiState.lowerValueText, style = MaterialTheme.typography.bodyLarge)
+            Text(text = uiState.upperValueText, style = MaterialTheme.typography.bodyLarge)
+        }
 
-    private fun updateTimeFilterUiState(uiState: DebugReportTimeFilterUiState?) {
-        uiState ?: return
-
-        viewBinding.apply {
-            textStartTime.text = uiState.lowerValueText
-            textEndTime.text = uiState.upperValueText
-
-            if (uiState.lowerBoundMs >= uiState.upperBoundMs) return
-            rangeSliderTime.apply {
-                valueFrom = uiState.lowerBoundMs.toFloat()
-                valueTo = uiState.upperBoundMs.toFloat()
-                values = listOf(
-                    uiState.lowerValueMs.toFloat(),
-                    uiState.upperValueMs.toFloat(),
-                )
-            }
+        if (uiState.isRangeSelectable) {
+            RangeSlider(
+                value = uiState.lowerValueMs.toFloat()..uiState.upperValueMs.toFloat(),
+                onValueChange = { range ->
+                    onTimeRangeChanged(range.start.roundToLong(), range.endInclusive.roundToLong())
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = KlickrTheme.spacing.s),
+                valueRange = 0f..uiState.durationMs.toFloat(),
+            )
         }
     }
+}
 
-    private fun updateImageEventFilterUiState(uiState: DebugReportImageEventFilterUiState?) {
-        uiState ?: return
+@Composable
+private fun EventsFilterFields(
+    uiState: DebugReportEventsFilterUiState,
+    title: String,
+    showDescriptionOn: String,
+    showDescriptionOff: String,
+    onShowChanged: (Boolean) -> Unit,
+    onSelectClicked: () -> Unit,
+) {
+    SwitchField(
+        title = title,
+        checked = uiState.isShown,
+        onCheckedChange = onShowChanged,
+        description = showDescription(isShown = uiState.isShown, on = showDescriptionOn, off = showDescriptionOff),
+    )
+    HorizontalFieldDivider()
+    SelectorField(
+        title = stringResource(R.string.field_debug_filter_events_show_title),
+        onClick = onSelectClicked,
+        enabled = uiState.isShown,
+        description = FieldDescription.Single(
+            if (uiState.filteredCount == 0) stringResource(R.string.field_debug_filter_events_show_select_desc_none)
+            else stringResource(R.string.field_debug_filter_events_show_select_desc, uiState.filteredCount)
+        ),
+    )
+}
 
-        viewBinding.fieldShowImageEvents.apply {
-            setChecked(uiState.checkboxState)
-            setDescription(uiState.checkboxDescId)
-        }
+private fun showDescription(isShown: Boolean, on: String, off: String): FieldDescription =
+    FieldDescription.Stable(texts = listOf(on, off), selectedIndex = if (isShown) 0 else 1)
 
-        viewBinding.fieldSelectImageEvents.apply {
-            setEnabled(uiState.filteredIdsSelectorState)
-            setDescription(uiState.filteredIdsText)
-        }
-    }
+private const val TAG = "DebugReportTimelineFiltersDialog"
 
-    private fun updateTriggerEventFilterUiState(uiState: DebugReportTriggerEventFilterUiState?) {
-        uiState ?: return
-
-        viewBinding.fieldShowTriggerEvents.apply {
-            setChecked(uiState.checkboxState)
-            setDescription(uiState.checkboxDescId)
-        }
-
-        viewBinding.fieldSelectTriggerEvents.apply {
-            setEnabled(uiState.filteredIdsSelectorState)
-            setDescription(uiState.filteredIdsText)
-        }
-    }
-
-    private fun updateHoldFilterUiState(uiState: DebugReportHoldFilterUiState?) {
-        uiState ?: return
-
-        viewBinding.fieldShowHoldChecks.apply {
-            setChecked(uiState.holdChecksCheckboxState)
-            setDescription(uiState.holdChecksCheckboxDescId)
-        }
-
-        viewBinding.fieldShowReleases.apply {
-            setChecked(uiState.releasesCheckboxState)
-            setDescription(uiState.releasesCheckboxDescId)
-        }
-    }
-
-    private fun showEventSelectionDialog(filter: DebugReportTimelineFilter.Events) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = FilteredEventsSelectorDialog(
-                eventsFilter = filter,
-                onFilteredIdsChanged = { viewModel.setEventsFilter(context, filter = it) }
+@ScreenPreviews
+@Composable
+private fun DebugReportTimelineFiltersDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DebugReportTimelineFiltersDialog(
+            uiState = DebugReportTimelineFiltersUiState(
+                time = DebugReportTimeFilterUiState(
+                    durationMs = 120_000,
+                    lowerValueMs = 15_000,
+                    upperValueMs = 90_000,
+                    lowerValueText = "00:00:15.000",
+                    upperValueText = "00:01:30.000",
+                    isRangeSelectable = true,
+                ),
+                imageEvents = DebugReportEventsFilterUiState(isShown = true, filteredCount = 2),
+                triggerEvents = DebugReportEventsFilterUiState(isShown = false, filteredCount = 0),
+                hold = DebugReportHoldFilterUiState(showHoldChecks = true, showReleases = false),
             ),
-            hideCurrent = false,
+            onSaveClicked = {},
+            onDismissClicked = {},
+            onTimeRangeChanged = { _, _ -> },
+            onShowImageEventsChanged = {},
+            onSelectImageEventsClicked = {},
+            onShowTriggerEventsChanged = {},
+            onSelectTriggerEventsClicked = {},
+            onShowHoldChecksChanged = {},
+            onShowReleasesChanged = {},
         )
     }
 }

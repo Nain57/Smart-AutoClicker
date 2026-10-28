@@ -44,6 +44,8 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.R
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewPage
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineEventOccurrenceItem
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelinePage
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineViewModel
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersDestination
 
 /** Displays the content of the last debug report. Closed automatically if there is no report available. */
 internal data object DebugReportDestination : DialogDestination
@@ -57,6 +59,7 @@ enum class DebugReportPage(@param:DrawableRes val icon: Int, @param:StringRes va
 internal fun DebugReportScreen(
     backStack: OverlayBackStack,
     viewModel: DebugReportViewModel = viewModel(),
+    timelineViewModel: DebugReportTimelineViewModel = viewModel(),
 ) {
     var selectedPage by rememberSaveable { mutableStateOf(DebugReportPage.OVERVIEW) }
 
@@ -70,9 +73,14 @@ internal fun DebugReportScreen(
         Log.w(TAG, "Event occurrence details are not available yet")
     }
     val onFiltersClicked: () -> Unit = {
-        // TODO: DebugReportTimelineFiltersDialog is not migrated to the Compose overlays yet. Push it with the
-        //  report duration and the filters of the DebugReportTimelineViewModel, applying the selected ones to it.
-        Log.w(TAG, "Timeline filters are not available yet")
+        backStack.push(
+            destination = DebugReportTimelineFiltersDestination(
+                reportDurationMs = timelineViewModel.getReportDurationMs(),
+                currentFilters = timelineViewModel.getFilters(),
+                onFiltersApplied = timelineViewModel::setFilters,
+            ),
+            displayOverCurrent = true,
+        )
     }
 
     BackHandler(onBack = close)
@@ -99,6 +107,7 @@ internal fun DebugReportScreen(
             DebugReportPage.TIMELINE -> DebugReportTimelinePage(
                 onReportNotAvailable = close,
                 onOccurrenceClicked = onOccurrenceClicked,
+                viewModel = timelineViewModel,
             )
         }
     }

@@ -26,7 +26,6 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.deta
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.condition.DebugConditionContentViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.counter.DebugCounterStateContentViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.event.DebugEventsStateContentViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorViewModel
 import dagger.Binds
 import dagger.Module
@@ -44,7 +43,6 @@ interface DebuggingViewModelsEntryPoint {
     fun debugCounterStateContentViewModel(): DebugCounterStateContentViewModel
     fun debugEventStateContentViewModel(): DebugEventsStateContentViewModel
     fun debugReportEventOccurrenceViewModel(): DebugReportEventOccurrenceDetailsViewModel
-    fun debugReportTimelineFiltersViewModel(): DebugReportTimelineFiltersViewModel
     fun filteredEventsSelectorViewModel(): FilteredEventsSelectorViewModel
 }
 

@@ -213,6 +213,24 @@ class DebugReportTimelineViewModelTest {
         assertEquals(listOf(TRIGGER_EVENT_NAME), items.map { it.eventName })
     }
 
+    @Test
+    fun `report duration is 0 when not available`() = runTest {
+        collectUiState()
+
+        assertEquals(0L, viewModel.getReportDurationMs())
+    }
+
+    @Test
+    fun `report duration is the timestamp of the last occurrence`() = runTest {
+        setReport(
+            occurrences = listOf(screenOccurrence(timestampMs = 100), screenOccurrence(timestampMs = 2_500)),
+            screenEvents = listOf(screenEvent()),
+        )
+        collectUiState()
+
+        assertEquals(2_500L, viewModel.getReportDurationMs())
+    }
+
     private fun TestScope.collectUiState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
