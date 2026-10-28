@@ -19,17 +19,27 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.tim
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.feature.smart.debugging.R
 import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.GetLastReportScenarioUseCase
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFilter
 
 import io.mockk.every
 import io.mockk.mockk
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -45,24 +55,32 @@ class FilteredEventsSelectorViewModelTest {
 
     @Before
     fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+
         every { mockGetLastReportScenario.screenEvents() } returns screenEvents
         every { mockGetLastReportScenario.triggerEvents() } returns triggerEvents
+    }
 
-        viewModel = FilteredEventsSelectorViewModel(mockGetLastReportScenario)
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
-    fun `no items before the filter is set`() = runTest {
-        screenEvents.value = listOf(screenEvent(1L, "Screen"))
+    fun `loading until the events are available`() = runTest {
+        every { mockGetLastReportScenario.screenEvents() } returns MutableSharedFlow()
+        createViewModel(DebugReportTimelineFilter.Events.Image())
 
-        assertTrue(viewModel.eventsItems.first().isEmpty())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertNull(viewModel.uiState.value)
     }
 
     @Test
     fun `no items without report`() = runTest {
-        viewModel.setEventFilter(DebugReportTimelineFilter.Events.Image())
+        createViewModel(DebugReportTimelineFilter.Events.Image())
 
-        assertTrue(viewModel.eventsItems.first().isEmpty())
+        assertTrue(currentUiState().items.isEmpty())
     }
 
     @Test
@@ -70,14 +88,17 @@ class FilteredEventsSelectorViewModelTest {
         screenEvents.value = listOf(screenEvent(1L, "First"), screenEvent(2L, "Second"))
         triggerEvents.value = listOf(triggerEvent(3L, "Trigger"))
 
-        viewModel.setEventFilter(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(2L)))
+        createViewModel(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(2L)))
 
         assertEquals(
-            listOf(
-                FilteredEventsSelectorItem(eventId = 1L, eventName = "First", eventState = true),
-                FilteredEventsSelectorItem(eventId = 2L, eventName = "Second", eventState = false),
+            FilteredEventsSelectorUiState(
+                title = R.string.field_debug_filter_image_events_title,
+                items = listOf(
+                    FilteredEventsSelectorItem(eventId = 1L, eventName = "First", eventState = true),
+                    FilteredEventsSelectorItem(eventId = 2L, eventName = "Second", eventState = false),
+                ),
             ),
-            viewModel.eventsItems.first(),
+            currentUiState(),
         )
     }
 
@@ -86,23 +107,65 @@ class FilteredEventsSelectorViewModelTest {
         screenEvents.value = listOf(screenEvent(1L, "Screen"))
         triggerEvents.value = listOf(triggerEvent(3L, "Trigger"))
 
-        viewModel.setEventFilter(DebugReportTimelineFilter.Events.Trigger())
+        createViewModel(DebugReportTimelineFilter.Events.Trigger())
 
         assertEquals(
-            listOf(FilteredEventsSelectorItem(eventId = 3L, eventName = "Trigger", eventState = true)),
-            viewModel.eventsItems.first(),
+            FilteredEventsSelectorUiState(
+                title = R.string.field_debug_filter_trigger_events_title,
+                items = listOf(FilteredEventsSelectorItem(eventId = 3L, eventName = "Trigger", eventState = true)),
+            ),
+            currentUiState(),
         )
     }
 
     @Test
-    fun `filtered states are saved in the filter`() = runTest {
-        viewModel.setEventFilter(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L)))
+    fun `items are updated with the filtered states`() = runTest {
+        screenEvents.value = listOf(screenEvent(1L, "First"), screenEvent(2L, "Second"))
+        createViewModel(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L)))
+
+        viewModel.setFilteredState(eventId = 1L, state = true)
+        viewModel.setFilteredState(eventId = 2L, state = false)
+
+        assertEquals(
+            listOf(
+                FilteredEventsSelectorItem(eventId = 1L, eventName = "First", eventState = true),
+                FilteredEventsSelectorItem(eventId = 2L, eventName = "Second", eventState = false),
+            ),
+            currentUiState().items,
+        )
+    }
+
+    @Test
+    fun `filtered states are saved in the filter`() {
+        createViewModel(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L)))
 
         viewModel.setFilteredState(eventId = 1L, state = true)
         viewModel.setFilteredState(eventId = 2L, state = false)
 
         assertEquals(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(2L)), viewModel.getFilter())
     }
+
+    @Test
+    fun `saved filter keeps its type and filter all state`() {
+        createViewModel(DebugReportTimelineFilter.Events.Trigger(filterAll = true))
+
+        viewModel.setFilteredState(eventId = 3L, state = false)
+
+        assertEquals(
+            DebugReportTimelineFilter.Events.Trigger(filterAll = true, filteredIds = setOf(3L)),
+            viewModel.getFilter(),
+        )
+    }
+
+    private fun createViewModel(filter: DebugReportTimelineFilter.Events) {
+        viewModel = FilteredEventsSelectorViewModel(
+            destination = FilteredEventsSelectorDestination(eventsFilter = filter, onFilterSelected = {}),
+            getLastReportScenario = mockGetLastReportScenario,
+        )
+    }
+
+    private suspend fun currentUiState(): FilteredEventsSelectorUiState =
+        viewModel.uiState.filterNotNull().first()
 
     private fun screenEvent(id: Long, name: String) = ScreenEvent(
         id = Identifier(id = id),

@@ -28,6 +28,8 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.Debu
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportScreen
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersScreen
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorDestination
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorScreen
 
 import javax.inject.Inject
 
@@ -48,6 +50,9 @@ internal class SmartDebuggingOverlayEntries @Inject constructor(
         }
         entry<DebugReportTimelineFiltersDestination> { destination ->
             DebugReportTimelineFiltersScreen(backStack = backStack, destination = destination)
+        }
+        entry<FilteredEventsSelectorDestination> { destination ->
+            FilteredEventsSelectorScreen(backStack = backStack, destination = destination)
         }
     }
 }

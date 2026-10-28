@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter
 
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorDestination
 
 import kotlin.math.roundToLong
 
@@ -76,10 +76,14 @@ internal fun DebugReportTimelineFiltersScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
-    val onEventsSelectorClicked: (DebugReportTimelineFilter.Events) -> Unit = {
-        // TODO: FilteredEventsSelectorDialog is not migrated to the Compose overlays yet. Push it over this dialog
-        //  with the given filter, applying the selected one with viewModel.setEventsFilter.
-        Log.w(TAG, "Filtered events selection is not available yet")
+    val onEventsSelectorClicked: (DebugReportTimelineFilter.Events) -> Unit = { filter ->
+        backStack.push(
+            destination = FilteredEventsSelectorDestination(
+                eventsFilter = filter,
+                onFilterSelected = viewModel::setEventsFilter,
+            ),
+            displayOverCurrent = true,
+        )
     }
 
     BackHandler(onBack = close)
@@ -247,8 +251,6 @@ private fun EventsFilterFields(
 
 private fun showDescription(isShown: Boolean, on: String, off: String): FieldDescription =
     FieldDescription.Stable(texts = listOf(on, off), selectedIndex = if (isShown) 0 else 1)
-
-private const val TAG = "DebugReportTimelineFiltersDialog"
 
 @ScreenPreviews
 @Composable
