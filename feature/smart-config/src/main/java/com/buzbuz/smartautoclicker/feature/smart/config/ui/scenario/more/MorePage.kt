@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.more
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -60,6 +59,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 internal fun MorePage(
     onCountersClicked: () -> Unit,
     onDebugViewSettingsClicked: () -> Unit,
+    onShowDebugReportClicked: () -> Unit,
     viewModel: MoreViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,10 +70,7 @@ internal fun MorePage(
         onDebugViewClicked = viewModel::toggleIsDebugViewEnabled,
         onDebugViewSettingsClicked = dropUnlessResumed(block = onDebugViewSettingsClicked),
         onDebugReportClicked = viewModel::toggleIsDebugReportEnabled,
-        onShowDebugReportClicked = dropUnlessResumed {
-            // TODO: DebugReportDialog not migrated to the Compose overlays yet
-            Log.w(TAG, "Debug report is not available yet")
-        },
+        onShowDebugReportClicked = dropUnlessResumed(block = onShowDebugReportClicked),
     )
 }
 
@@ -224,8 +221,6 @@ private fun DebugReportCard(
         )
     }
 }
-
-private const val TAG = "MorePage"
 
 @ScreenPreviews
 @Composable

@@ -16,79 +16,141 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report
 
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import android.util.Log
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialogContent
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
-import com.buzbuz.smartautoclicker.feature.smart.debugging.di.DebuggingViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewContent
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineContent
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewPage
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineEventOccurrenceItem
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelinePage
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.navigation.NavigationBarView
-import kotlinx.coroutines.launch
+/** Displays the content of the last debug report. Closed automatically if there is no report available. */
+internal data object DebugReportDestination : DialogDestination
 
+enum class DebugReportPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
+    OVERVIEW(R.drawable.ic_debug_overview, R.string.menu_item_debug_report_overview),
+    TIMELINE(R.drawable.ic_debug_timeline, R.string.menu_item_debug_report_timeline),
+}
 
-/** Displays the content of the current debug report. */
-class DebugReportDialog : NavBarDialog(R.style.AppTheme) {
+@Composable
+internal fun DebugReportScreen(
+    backStack: OverlayBackStack,
+    viewModel: DebugReportViewModel = viewModel(),
+) {
+    var selectedPage by rememberSaveable { mutableStateOf(DebugReportPage.OVERVIEW) }
 
-    /** View model for this dialog. */
-    private val viewModel: DebugReportViewModel by viewModels(
-        entryPoint = DebuggingViewModelsEntryPoint::class.java,
-        creator = { debugReportViewModel() },
+    val close: () -> Unit = {
+        backStack.popUpTo(inclusive = true) { it === DebugReportDestination }
+    }
+    val onOccurrenceClicked: (DebugReportTimelineEventOccurrenceItem) -> Unit = {
+        // TODO: DebugReportEventOccurrenceDetailsDialog and DebugReportHeldEventReleaseDetailsDialog are not
+        //  migrated to the Compose overlays yet. Push the held event release details for a HeldEventCheck
+        //  occurrence, the event occurrence details otherwise.
+        Log.w(TAG, "Event occurrence details are not available yet")
+    }
+    val onFiltersClicked: () -> Unit = {
+        // TODO: DebugReportTimelineFiltersDialog is not migrated to the Compose overlays yet. Push it with the
+        //  report duration and the filters of the DebugReportTimelineViewModel, applying the selected ones to it.
+        Log.w(TAG, "Timeline filters are not available yet")
+    }
+
+    BackHandler(onBack = close)
+
+    LaunchedEffect(viewModel) {
+        viewModel.isDebugReportAvailable.collect { isAvailable ->
+            if (!isAvailable) close()
+        }
+    }
+
+    DebugReportDialog(
+        selectedPage = selectedPage,
+        onPageSelected = { selectedPage = it },
+        onDismissClicked = dropUnlessResumed(block = close),
+        floatingActionButton = { page ->
+            when (page) {
+                DebugReportPage.OVERVIEW -> Unit
+                DebugReportPage.TIMELINE -> FiltersFab(onClick = dropUnlessResumed(block = onFiltersClicked))
+            }
+        },
+    ) { page ->
+        when (page) {
+            DebugReportPage.OVERVIEW -> DebugReportOverviewPage(onReportNotAvailable = close)
+            DebugReportPage.TIMELINE -> DebugReportTimelinePage(
+                onReportNotAvailable = close,
+                onOccurrenceClicked = onOccurrenceClicked,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun DebugReportDialog(
+    selectedPage: DebugReportPage,
+    onPageSelected: (DebugReportPage) -> Unit,
+    onDismissClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    floatingActionButton: @Composable (DebugReportPage) -> Unit = {},
+    content: @Composable (DebugReportPage) -> Unit,
+) {
+    NavigationDialogScaffold(
+        title = stringResource(R.string.dialog_overlay_title_debug_report),
+        onDismissClick = onDismissClicked,
+        pages = DebugReportPage.entries.map { page ->
+            NavigationDialogPage(icon = page.icon, label = stringResource(page.label))
+        },
+        selectedPage = selectedPage.ordinal,
+        onPageSelected = { index -> onPageSelected(DebugReportPage.entries[index]) },
+        modifier = modifier,
+        floatingActionButton = { index -> floatingActionButton(DebugReportPage.entries[index]) },
+        content = { index -> content(DebugReportPage.entries[index]) },
     )
+}
 
-    override fun onCreateView(): ViewGroup {
-        return super.onCreateView().also {
-            topBarBinding.apply {
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-                dialogTitle.setText(R.string.dialog_overlay_title_debug_report)
-            }
+@Composable
+private fun FiltersFab(onClick: () -> Unit) {
+    FabColumn {
+        PrimaryFab(
+            icon = R.drawable.ic_filter,
+            contentDescription = stringResource(R.string.dialog_overlay_title_timeline_filters),
+            onClick = onClick,
+        )
+    }
+}
+
+private const val TAG = "DebugReportDialog"
+
+@ScreenPreviews
+@Composable
+private fun DebugReportDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DebugReportDialog(
+            selectedPage = DebugReportPage.TIMELINE,
+            onPageSelected = {},
+            onDismissClicked = {},
+            floatingActionButton = { FiltersFab(onClick = {}) },
+        ) {
+            Text(text = "Page content")
         }
-    }
-
-    override fun inflateMenu(navBarView: NavigationBarView) {
-        navBarView.inflateMenu(R.menu.menu_debug_report)
-    }
-
-    override fun onCreateContent(navItemId: Int): NavBarDialogContent = when (navItemId) {
-        R.id.page_overview -> DebugReportOverviewContent(context.applicationContext)
-        R.id.page_timeline -> DebugReportTimelineContent(context.applicationContext)
-        else -> throw IllegalArgumentException("Unknown menu id $navItemId")
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        super.onDialogCreated(dialog)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isDebugReportAvailable.collect(::updateReportAvailability) }
-            }
-        }
-    }
-
-    override fun onDialogButtonPressed(buttonType: DialogNavigationButton) {
-        when (buttonType) {
-            DialogNavigationButton.DISMISS -> {
-                back()
-                return
-            }
-
-            DialogNavigationButton.SAVE -> Unit
-            DialogNavigationButton.DELETE -> Unit
-        }
-    }
-
-    private fun updateReportAvailability(isAvailable: Boolean) {
-        if (!isAvailable) back()
     }
 }

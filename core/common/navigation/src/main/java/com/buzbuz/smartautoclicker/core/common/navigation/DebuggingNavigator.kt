@@ -26,7 +26,9 @@ import dagger.hilt.EntryPoints
 
 interface DebuggingNavigator {
 
-    fun showDebugReportDialog(context: Context)
+    /** Push the dialog displaying the last debug report. */
+    @MainThread
+    fun pushDebugReportDialog(backStack: OverlayBackStack)
 
     /** Push the menu trying [triedElement] on the current screen, until it is closed. */
     @MainThread

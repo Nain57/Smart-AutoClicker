@@ -19,37 +19,37 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.ove
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportOverview
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
+import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.GetLastReportScenarioUseCase
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-
+/** ViewModel for the [DebugReportOverviewPage]. */
+@OverlayViewModel
 class DebugReportOverviewViewModel @Inject constructor(
     debuggingRepository: DebuggingRepository,
-    private val smartRepository: IRepository,
+    getLastReportScenario: GetLastReportScenarioUseCase,
 ) : ViewModel() {
 
-    private val lastReportOverview: Flow<DebugReportOverview?> = debuggingRepository.getLastReportOverview()
-
-    val uiState: StateFlow<DebugReportOverviewUiState> = lastReportOverview
-        .map { overview -> overview.toUiState() }
-        .stateIn(
+    val uiState: StateFlow<DebugReportOverviewUiState> =
+        combine(debuggingRepository.getLastReportOverview(), getLastReportScenario.scenario()) { overview, scenario ->
+            overview.toUiState(scenario)
+        }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = DebugReportOverviewUiState.Loading,
         )
 
-    private suspend fun DebugReportOverview?.toUiState(): DebugReportOverviewUiState {
-        if (this == null) return DebugReportOverviewUiState.NotAvailable
-        val scenario = smartRepository.getScenario(scenarioId) ?: return DebugReportOverviewUiState.NotAvailable
+    private fun DebugReportOverview?.toUiState(scenario: Scenario?): DebugReportOverviewUiState {
+        if (this == null || scenario == null) return DebugReportOverviewUiState.NotAvailable
 
         return DebugReportOverviewUiState.Available(
             scenario = OverviewEntry(
@@ -78,5 +78,4 @@ class DebugReportOverviewViewModel @Inject constructor(
             ),
         )
     }
-
 }

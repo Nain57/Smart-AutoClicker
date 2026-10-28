@@ -18,10 +18,8 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.tim
 
 import androidx.lifecycle.ViewModel
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.GetLastReportScenarioUseCase
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFilter
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,13 +28,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 class FilteredEventsSelectorViewModel @Inject constructor(
-    debuggingRepository: DebuggingRepository,
-    smartRepository: IRepository,
+    private val getLastReportScenario: GetLastReportScenarioUseCase,
 ) : ViewModel() {
 
     /** The filter defined by the user when opening the dialog. */
@@ -44,25 +40,15 @@ class FilteredEventsSelectorViewModel @Inject constructor(
     /** Contains the ids of the events to be filtered. Basically the inverse of the checkbox state. */
     private val filteredIds: MutableStateFlow<Set<Long>> = MutableStateFlow(emptySet())
 
-    /** The scenario referenced by the last debug report. Null if not found or no reports. */
-    private val scenario: Flow<Scenario?> = debuggingRepository.getLastReportOverview()
-        .map { overview ->
-            overview?.scenarioId?.let { id -> smartRepository.getScenario(id) }
-        }
-
     /** The events of the scenario referenced by the last debug report. Null if not found or no reports. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val allEvents: Flow<List<Event>?> = scenario
-        .combine(userFilter) { scenario, filter -> scenario to filter }
-        .flatMapLatest { (scenario, filter) ->
-            scenario?.id?.databaseId?.let { dbId ->
-                when (filter) {
-                    is DebugReportTimelineFilter.Events.Image -> smartRepository.getScreenEventsFlow(dbId)
-                    is DebugReportTimelineFilter.Events.Trigger -> smartRepository.getTriggerEventsFlow(dbId)
-                    null -> flowOf(null)
-                }
-            } ?: flowOf(null)
+    private val allEvents: Flow<List<Event>?> = userFilter.flatMapLatest { filter ->
+        when (filter) {
+            is DebugReportTimelineFilter.Events.Image -> getLastReportScenario.screenEvents()
+            is DebugReportTimelineFilter.Events.Trigger -> getLastReportScenario.triggerEvents()
+            null -> flowOf(null)
         }
+    }
 
     val eventsItems: Flow<List<FilteredEventsSelectorItem>> = combine(allEvents, filteredIds) { events, ids ->
         events?.map { event ->

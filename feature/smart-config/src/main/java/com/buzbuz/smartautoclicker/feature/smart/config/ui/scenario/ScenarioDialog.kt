@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -42,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.N
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -88,6 +90,7 @@ internal fun ScenarioScreen(
     viewModel: ScenarioDialogViewModel = viewModel(),
     moreViewModel: MoreViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedPage by rememberSaveable { mutableStateOf(ScenarioPage.IMAGE_EVENTS) }
 
@@ -169,6 +172,7 @@ internal fun ScenarioScreen(
             ScenarioPage.MORE -> MorePage(
                 onCountersClicked = { backStack.push(CountersConfigDestination) },
                 onDebugViewSettingsClicked = { backStack.push(DebugViewSettingsDestination) },
+                onShowDebugReportClicked = { context.getDebuggingNavigator().pushDebugReportDialog(backStack) },
             )
         }
     }

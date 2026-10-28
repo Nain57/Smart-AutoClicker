@@ -22,9 +22,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.debugging.navigation.DebuggingNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.SmartDebuggingOverlayEntries
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.condition.DebugConditionContentViewModel
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.counter.DebugCounterStateContentViewModel
@@ -46,10 +43,7 @@ interface DebuggingViewModelsEntryPoint {
     fun debugConditionContentViewModel(): DebugConditionContentViewModel
     fun debugCounterStateContentViewModel(): DebugCounterStateContentViewModel
     fun debugEventStateContentViewModel(): DebugEventsStateContentViewModel
-    fun debugReportViewModel(): DebugReportViewModel
     fun debugReportEventOccurrenceViewModel(): DebugReportEventOccurrenceDetailsViewModel
-    fun debugReportOverviewViewModel(): DebugReportOverviewViewModel
-    fun debugReportTimelineViewModel(): DebugReportTimelineViewModel
     fun debugReportTimelineFiltersViewModel(): DebugReportTimelineFiltersViewModel
     fun filteredEventsSelectorViewModel(): FilteredEventsSelectorViewModel
 }

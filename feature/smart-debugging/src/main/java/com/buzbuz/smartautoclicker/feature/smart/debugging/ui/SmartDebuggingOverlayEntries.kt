@@ -24,6 +24,8 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.condit
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.conditiontry.TryImageConditionScreen
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventScreen
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportDestination
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportScreen
 
 import javax.inject.Inject
 
@@ -38,6 +40,9 @@ internal class SmartDebuggingOverlayEntries @Inject constructor(
         }
         entry<TryImageConditionDestination> { destination ->
             TryImageConditionScreen(backStack = backStack, destination = destination)
+        }
+        entry<DebugReportDestination> {
+            DebugReportScreen(backStack = backStack)
         }
     }
 }

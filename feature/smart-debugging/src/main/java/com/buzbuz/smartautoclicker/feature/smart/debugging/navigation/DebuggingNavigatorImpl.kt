@@ -16,28 +16,21 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.navigation
 
-import android.content.Context
 import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.conditiontry.TryImageConditionDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventDestination
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportDialog
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportDestination
 import javax.inject.Inject
 
 
-internal class DebuggingNavigatorImpl @Inject constructor(
-    private val overlayManager: OverlayManager,
-) : DebuggingNavigator {
+internal class DebuggingNavigatorImpl @Inject constructor() : DebuggingNavigator {
 
-    override fun showDebugReportDialog(context: Context) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = DebugReportDialog(),
-        )
+    override fun pushDebugReportDialog(backStack: OverlayBackStack) {
+        backStack.push(DebugReportDestination)
     }
 
     override fun pushTryEventMenu(backStack: OverlayBackStack, scenario: Scenario, triedElement: ScreenEvent) {

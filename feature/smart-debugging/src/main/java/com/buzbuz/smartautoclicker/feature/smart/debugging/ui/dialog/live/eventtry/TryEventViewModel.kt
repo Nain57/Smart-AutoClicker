@@ -27,15 +27,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
-import com.buzbuz.smartautoclicker.core.domain.model.action.Click
-import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
-import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
-import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
-import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
-import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
-import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
-import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
@@ -47,6 +38,7 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistat
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.ScreenConditionResultUiState
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.TryEventActionsItem
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.mapping.toConditionUiState
+import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.getDebugIconRes
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
@@ -111,9 +103,9 @@ private fun List<DebugLiveEventConditionResult>.toUiState(): List<ScreenConditio
     mapNotNull { result -> (result as? DebugLiveEventConditionResult.Screen)?.toConditionUiState() }
 
 private fun List<Action>.toActionItems(): List<TryEventActionsItem> =
-    if (size <= MAX_DISPLAYED_ACTIONS) map { action -> TryEventActionsItem(action.getDebugIcon()) }
+    if (size <= MAX_DISPLAYED_ACTIONS) map { action -> TryEventActionsItem(action.getDebugIconRes()) }
     else subList(0, MAX_DISPLAYED_ACTIONS - 1)
-        .map { action -> TryEventActionsItem(action.getDebugIcon()) }
+        .map { action -> TryEventActionsItem(action.getDebugIconRes()) }
         .plus(TryEventActionsItem(R.drawable.ic_more))
 
 @DrawableRes
@@ -121,20 +113,6 @@ private fun Event.getDebugIcon(): Int =
     when (this) {
         is ScreenEvent -> R.drawable.ic_condition
         is TriggerEvent -> R.drawable.ic_trigger_event
-    }
-
-@DrawableRes
-private fun Action.getDebugIcon(): Int =
-    when (this) {
-        is ChangeCounter -> R.drawable.ic_change_counter
-        is Click -> R.drawable.ic_click
-        is Intent -> R.drawable.ic_intent
-        is Notification -> R.drawable.ic_action_notification
-        is Pause -> R.drawable.ic_wait
-        is SetText -> R.drawable.ic_action_set_text
-        is Gesture -> R.drawable.ic_gesture
-        is SystemAction -> R.drawable.ic_action_system
-        is ToggleEvent -> R.drawable.ic_toggle_event
     }
 
 private fun Event.getConditionOperatorText(context: Context): String =

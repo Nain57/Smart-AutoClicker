@@ -18,12 +18,14 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report
 
 
 import androidx.lifecycle.ViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 
-/** ViewModel for the [DebugReportDialog]. */
+/** ViewModel for the [DebugReportScreen]. */
+@OverlayViewModel
 class DebugReportViewModel @Inject constructor(
     debuggingRepository: DebuggingRepository,
 ) : ViewModel() {

@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline
 
-import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 
@@ -38,7 +37,7 @@ data class DebugReportTimelineEventOccurrenceItem(
     val scenarioId: Long,
     val eventName: String,
     @field:DrawableRes val eventNameIconRes: Int,
-    @field:ColorRes val cardColorRes: Int,
+    val kind: DebugReportTimelineOccurrenceKind,
     /** True if this occurrence can be clicked to display its details. */
     val hasDetails: Boolean,
     val timeText: String,
@@ -47,6 +46,13 @@ data class DebugReportTimelineEventOccurrenceItem(
     val actions: List<DebugReportTimelineEventActionItem>,
     val occurrence: DebugReportEventOccurrence,
 )
+
+/** Defines the color of an occurrence in the timeline. */
+enum class DebugReportTimelineOccurrenceKind {
+    EVENT,
+    HOLD,
+    RELEASE,
+}
 
 data class DebugReportTimelineEventActionItem(
     val id: Int,
