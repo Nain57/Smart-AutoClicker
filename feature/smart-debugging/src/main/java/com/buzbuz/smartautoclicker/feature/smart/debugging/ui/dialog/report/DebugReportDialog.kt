@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report
 
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -41,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.overview.DebugReportOverviewPage
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelineEventOccurrenceItem
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.DebugReportTimelinePage
@@ -66,11 +66,14 @@ internal fun DebugReportScreen(
     val close: () -> Unit = {
         backStack.popUpTo(inclusive = true) { it === DebugReportDestination }
     }
-    val onOccurrenceClicked: (DebugReportTimelineEventOccurrenceItem) -> Unit = {
-        // TODO: DebugReportEventOccurrenceDetailsDialog and DebugReportHeldEventReleaseDetailsDialog are not
-        //  migrated to the Compose overlays yet. Push the held event release details for a HeldEventCheck
-        //  occurrence, the event occurrence details otherwise.
-        Log.w(TAG, "Event occurrence details are not available yet")
+    val onOccurrenceClicked: (DebugReportTimelineEventOccurrenceItem) -> Unit = { item ->
+        backStack.push(
+            destination = DebugReportEventOccurrenceDetailsDestination(
+                scenarioId = item.scenarioId,
+                occurrence = item.occurrence,
+            ),
+            displayOverCurrent = true,
+        )
     }
     val onFiltersClicked: () -> Unit = {
         backStack.push(
@@ -146,8 +149,6 @@ private fun FiltersFab(onClick: () -> Unit) {
         )
     }
 }
-
-private const val TAG = "DebugReportDialog"
 
 @ScreenPreviews
 @Composable

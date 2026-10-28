@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.utils
 
+import java.math.BigDecimal
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -53,4 +54,10 @@ internal fun Long.formatDebugTimelineTimestamp(): String {
     value += "${duration.inWholeMilliseconds % 1000}".padStart(3, '0')
 
     return value.trim()
+}
+
+/** Displays a double without its trailing zeros, and without the scientific notation. */
+internal fun Double.toNaturalDisplayString(): String {
+    if (!isFinite()) return toString()
+    return BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
 }

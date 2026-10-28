@@ -25,7 +25,6 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.smart.debugging"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
@@ -34,7 +33,6 @@ dependencies {
     implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.recyclerView)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -26,6 +26,8 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventt
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.eventtry.TryEventScreen
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.DebugReportScreen
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsScreen
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFiltersScreen
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.events.FilteredEventsSelectorDestination
@@ -53,6 +55,9 @@ internal class SmartDebuggingOverlayEntries @Inject constructor(
         }
         entry<FilteredEventsSelectorDestination> { destination ->
             FilteredEventsSelectorScreen(backStack = backStack, destination = destination)
+        }
+        entry<DebugReportEventOccurrenceDetailsDestination> { destination ->
+            DebugReportEventOccurrenceDetailsScreen(backStack = backStack, destination = destination)
         }
     }
 }

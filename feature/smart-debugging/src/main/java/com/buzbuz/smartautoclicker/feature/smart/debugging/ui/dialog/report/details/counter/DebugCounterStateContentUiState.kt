@@ -27,8 +27,8 @@ sealed class DebugCounterStateContentUiState {
     ) : DebugCounterStateContentUiState()
 }
 
+/** @param valueText the value of the counter, with its previous value if it was changed by the occurrence. */
 data class CounterStateItem(
     val counterName: String,
-    val currentCounterValue: Double,
-    val oldCounterValue: Double?,
+    val valueText: String,
 )

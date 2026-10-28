@@ -24,9 +24,9 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.Main
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.ext.getConditionBitmap
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
@@ -43,106 +43,71 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.smart.debugging.R
-import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.findWithId
+import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.GetOccurrenceEventUseCase
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.formatDebugDuration
+import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.toNaturalDisplayString
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.math.BigDecimal
+
 import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
-
-@OptIn(ExperimentalCoroutinesApi::class)
+/** ViewModel for the [DebugConditionPage]. */
+@OverlayViewModel
 class DebugConditionContentViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
-    @param:Dispatcher(Main) private val mainDispatcher: CoroutineDispatcher,
-    private val smartRepository: IRepository,
+    destination: OverlayDestination,
+    getOccurrenceEvent: GetOccurrenceEventUseCase,
     private val bitmapRepository: BitmapRepository,
 ) : ViewModel() {
 
+    private val args = destination as DebugReportEventOccurrenceDetailsDestination
 
-    private val eventOccurrence: MutableStateFlow<Pair<Event?, DebugReportEventOccurrence?>> =
-        MutableStateFlow(Pair(null, null))
-
-    val uiState: StateFlow<DebugConditionContentUiState> = eventOccurrence
-        .mapNotNull { (event, occurrence) ->
-            if (event == null || occurrence == null) return@mapNotNull null
-            else DebugConditionContentUiState.Available(
-                items = buildList {
-                    add(event.toHeaderItem(context))
-                    addAll(occurrence.conditionsResults.toItems(context, event))
-                },
+    val uiState: StateFlow<DebugConditionContentUiState> =
+        flow {
+            val event = getOccurrenceEvent(args.scenarioId, args.occurrence) ?: return@flow
+            emit(
+                DebugConditionContentUiState.Available(
+                    items = buildList {
+                        add(event.toHeaderItem())
+                        addAll(args.occurrence.conditionsResults.toItems(event))
+                    },
+                )
             )
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DebugConditionContentUiState.Loading,
         )
 
-    /**
-     * Get the bitmap corresponding to a condition.
-     * Loading is async and the result notified via the onBitmapLoaded argument.
-     *
-     * @param condition the condition to load the bitmap of.
-     * @param onBitmapLoaded the callback notified upon completion.
-     */
-    fun getConditionBitmap(condition: ScreenCondition.Image, onBitmapLoaded: (Bitmap?) -> Unit): Job =
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                val bitmap = bitmapRepository.getConditionBitmap(condition)
-                withContext(mainDispatcher) { onBitmapLoaded(bitmap) }
-            } catch (_: CancellationException) {
-                withContext(mainDispatcher) { onBitmapLoaded(null) }
-            }
+    /** @return the bitmap of the condition, or null if it can't be loaded. */
+    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
+        withContext(ioDispatcher) {
+            bitmapRepository.getConditionBitmap(condition)
         }
 
-
-    fun setOccurrence(scenarioId: Long, occurrence: DebugReportEventOccurrence) {
-        viewModelScope.launch {
-            val event = when (occurrence) {
-                is DebugReportEventOccurrence.ScreenEvent,
-                is DebugReportEventOccurrence.HeldEventCheck.Screen -> smartRepository.getScreenEvents(scenarioId)
-                is DebugReportEventOccurrence.TriggerEvent,
-                is DebugReportEventOccurrence.HeldEventCheck.Trigger -> smartRepository.getTriggerEvents(scenarioId)
-            }.findWithId(occurrence.eventId) ?: return@launch
-
-            eventOccurrence.update { event to occurrence }
-        }
-    }
-
-
-    private fun Event.toHeaderItem(context: Context): EventOccurrenceItem.Header =
+    private fun Event.toHeaderItem(): EventOccurrenceItem.Header =
         EventOccurrenceItem.Header(
-            conditionOperatorValueText = conditionOperator.getOperatorDisplayName(context),
+            conditionOperatorValueText = conditionOperator.getOperatorDisplayName(),
         )
 
     @Suppress("UNCHECKED_CAST")
-    private fun List<DebugReportConditionResult>.toItems(
-        context: Context,
-        event: Event,
-    ): List<EventOccurrenceItem> =
+    private fun List<DebugReportConditionResult>.toItems(event: Event): List<EventOccurrenceItem> =
         when (event) {
-            is ScreenEvent -> (this@toItems as? List<DebugReportConditionResult.ScreenCondition>)?.toImageItems(context, event)
-            is TriggerEvent -> (this@toItems as? List<DebugReportConditionResult.TriggerCondition>)?.toTriggerItems(context, event)
+            is ScreenEvent -> (this@toItems as? List<DebugReportConditionResult.ScreenCondition>)?.toImageItems(event)
+            is TriggerEvent -> (this@toItems as? List<DebugReportConditionResult.TriggerCondition>)?.toTriggerItems(event)
         } ?: emptyList()
 
     private fun List<DebugReportConditionResult.ScreenCondition>.toImageItems(
-        context: Context,
         event: ScreenEvent,
     ): List<EventOccurrenceItem> =
         event.conditions
@@ -166,7 +131,6 @@ class DebugConditionContentViewModel @Inject constructor(
             }
 
     private fun List<DebugReportConditionResult.TriggerCondition>.toTriggerItems(
-        context: Context,
         event: TriggerEvent,
     ): List<EventOccurrenceItem> =
         event.conditions
@@ -176,12 +140,12 @@ class DebugConditionContentViewModel @Inject constructor(
                         id = result.conditionId,
                         conditionName = condition.name,
                         iconRes = condition.getIcon(),
-                        description = condition.getDescription(context),
+                        description = condition.getDescription(),
                     )
                 }
             }
 
-    private fun TriggerCondition.getDescription(context: Context): String =
+    private fun TriggerCondition.getDescription(): String =
         when (this) {
             is TriggerCondition.OnBroadcastReceived -> context.getString(
                 R.string.item_event_occurrence_details_trigger_desc_broadcast,
@@ -190,7 +154,7 @@ class DebugConditionContentViewModel @Inject constructor(
             is TriggerCondition.OnCounterCountReached -> context.getString(
                 R.string.item_event_occurrence_details_trigger_desc_counter,
                 counterName,
-                comparisonOperation.getComparisonOperationDisplayName(context),
+                comparisonOperation.getComparisonOperationDisplayName(),
                 counterValue.toNaturalDisplayString(),
             )
             is TriggerCondition.OnTimerReached -> context.getString(
@@ -207,7 +171,7 @@ class DebugConditionContentViewModel @Inject constructor(
             is TriggerCondition.OnTimerReached -> R.drawable.ic_timer_reached
         }
 
-    private fun Int.getOperatorDisplayName(context: Context) : String =
+    private fun Int.getOperatorDisplayName(): String =
         when (this) {
             AND -> context.getString(R.string.condition_operator_and)
             OR -> context.getString(R.string.condition_operator_or)
@@ -221,7 +185,7 @@ class DebugConditionContentViewModel @Inject constructor(
         else this
     }
 
-    private fun ComparisonOperation.getComparisonOperationDisplayName(context: Context): String =
+    private fun ComparisonOperation.getComparisonOperationDisplayName(): String =
         when (this) {
             GREATER -> context.getString(R.string.comparison_operator_greater)
             GREATER_OR_EQUALS -> context.getString(R.string.comparison_operator_greater_or_equals)
@@ -235,11 +199,6 @@ class DebugConditionContentViewModel @Inject constructor(
 
     private fun Int.toMinimumConfidence(): Double =
         100.00 - this
-
-    private fun Double.toNaturalDisplayString(): String {
-        if (!isFinite()) return toString()
-        return BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
-    }
 
     private fun CounterOperationValue.toNaturalDisplayString(): String =
         when (this) {

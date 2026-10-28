@@ -37,8 +37,9 @@ sealed class DebugEventStateItem {
         @field:DrawableRes val icon: Int,
     ) : DebugEventStateItem()
 
+    /** @param key unique in the list, screen and trigger events can have the same id. */
     data class EventState(
-        val eventId: String,
+        val key: String,
         val eventName: String,
         val isEnabled: Boolean,
         val haveChanged: Boolean,

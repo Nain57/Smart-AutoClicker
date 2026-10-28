@@ -17,32 +17,16 @@
 package com.buzbuz.smartautoclicker.feature.smart.debugging.di
 
 import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.smart.debugging.navigation.DebuggingNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.SmartDebuggingOverlayEntries
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.condition.DebugConditionContentViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.counter.DebugCounterStateContentViewModel
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.event.DebugEventsStateContentViewModel
 import dagger.Binds
 import dagger.Module
 
-import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Singleton
-
-@EntryPoint
-@InstallIn(OverlayComponent::class)
-interface DebuggingViewModelsEntryPoint {
-    fun debugConditionContentViewModel(): DebugConditionContentViewModel
-    fun debugCounterStateContentViewModel(): DebugCounterStateContentViewModel
-    fun debugEventStateContentViewModel(): DebugEventsStateContentViewModel
-    fun debugReportEventOccurrenceViewModel(): DebugReportEventOccurrenceDetailsViewModel
-}
 
 @Module
 @InstallIn(SingletonComponent::class)

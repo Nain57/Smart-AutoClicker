@@ -16,104 +16,117 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details
 
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.navbar.NavBarDialogContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonVisibility
-import com.buzbuz.smartautoclicker.feature.smart.debugging.R
-import com.buzbuz.smartautoclicker.feature.smart.debugging.di.DebuggingViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.condition.DebugConditionContent
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.counter.DebugCounterStateContent
-import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.event.DebugEventsStateContent
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.condition.DebugConditionPage
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.counter.DebugCounterStatePage
+import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.details.event.DebugEventsStatePage
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.navigation.NavigationBarView
-import kotlinx.coroutines.launch
-import kotlin.getValue
+/**
+ * Displays the details of an event occurrence of the last debug report. For a [DebugReportEventOccurrence.HeldEventCheck],
+ * only the conditions results keeping the event held or causing its release are displayed.
+ * Push it over the current dialog, as the user goes back to the report right after.
+ *
+ * @param scenarioId the database id of the scenario of the report.
+ * @param occurrence the occurrence to display the details of.
+ */
+internal class DebugReportEventOccurrenceDetailsDestination(
+    val scenarioId: Long,
+    val occurrence: DebugReportEventOccurrence,
+) : DialogDestination
 
+@Composable
+internal fun DebugReportEventOccurrenceDetailsScreen(
+    backStack: OverlayBackStack,
+    destination: DebugReportEventOccurrenceDetailsDestination,
+    viewModel: DebugReportEventOccurrenceDetailsViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var selectedPage by rememberSaveable { mutableStateOf(DebugReportEventOccurrencePage.CONDITIONS) }
 
-/** Displays the content of the current debug report. */
-class DebugReportEventOccurrenceDetailsDialog(
-    private val scenarioId: Long,
-    private val eventOccurrence: DebugReportEventOccurrence,
-): NavBarDialog(R.style.AppTheme) {
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
 
-    /** View model for this dialog. */
-    private val viewModel: DebugReportEventOccurrenceDetailsViewModel by viewModels(
-        entryPoint = DebuggingViewModelsEntryPoint::class.java,
-        creator = { debugReportEventOccurrenceViewModel() },
+    BackHandler(onBack = close)
+
+    DebugReportEventOccurrenceDetailsDialog(
+        uiState = uiState,
+        selectedPage = selectedPage,
+        onPageSelected = { selectedPage = it },
+        onDismissClicked = dropUnlessResumed(block = close),
+    ) { page ->
+        when (page) {
+            DebugReportEventOccurrencePage.CONDITIONS -> DebugConditionPage()
+            DebugReportEventOccurrencePage.EVENTS_STATE -> DebugEventsStatePage()
+            DebugReportEventOccurrencePage.COUNTERS -> DebugCounterStatePage()
+        }
+    }
+}
+
+@Composable
+internal fun DebugReportEventOccurrenceDetailsDialog(
+    uiState: DebugReportEventOccurrenceUiState,
+    selectedPage: DebugReportEventOccurrencePage,
+    onPageSelected: (DebugReportEventOccurrencePage) -> Unit,
+    onDismissClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (DebugReportEventOccurrencePage) -> Unit,
+) {
+    val pages = uiState.pages
+    if (pages.size == 1) {
+        DialogScaffold(
+            title = uiState.dialogTitle,
+            onDismissClick = onDismissClicked,
+            modifier = modifier,
+        ) {
+            content(pages.first())
+        }
+        return
+    }
+
+    NavigationDialogScaffold(
+        title = uiState.dialogTitle,
+        onDismissClick = onDismissClicked,
+        pages = pages.map { page -> NavigationDialogPage(icon = page.icon, label = stringResource(page.label)) },
+        selectedPage = pages.indexOf(selectedPage).coerceAtLeast(0),
+        onPageSelected = { index -> onPageSelected(pages[index]) },
+        modifier = modifier,
+        content = { index -> content(pages[index]) },
     )
+}
 
-    override fun onCreateView(): ViewGroup {
-        return super.onCreateView().also {
-            topBarBinding.apply {
-                setButtonVisibility(DialogNavigationButton.DELETE, View.GONE)
-                setButtonVisibility(DialogNavigationButton.SAVE, View.GONE)
-            }
-
-            viewModel.setOccurrence(scenarioId, eventOccurrence)
+@ScreenPreviews
+@Composable
+private fun DebugReportEventOccurrenceDetailsDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DebugReportEventOccurrenceDetailsDialog(
+            uiState = DebugReportEventOccurrenceUiState(
+                dialogTitle = "Collect the daily reward",
+                pages = DebugReportEventOccurrencePage.entries,
+            ),
+            selectedPage = DebugReportEventOccurrencePage.EVENTS_STATE,
+            onPageSelected = {},
+            onDismissClicked = {},
+        ) {
+            Text(text = "Page content")
         }
-    }
-
-    override fun inflateMenu(navBarView: NavigationBarView) {
-        navBarView.inflateMenu(R.menu.menu_debug_event_occurence)
-    }
-
-    override fun onCreateContent(navItemId: Int): NavBarDialogContent =
-        when (navItemId) {
-            R.id.page_conditions -> DebugConditionContent(
-                appContext = context.applicationContext,
-                scenarioId = scenarioId,
-                eventOccurrence = eventOccurrence,
-            )
-
-            R.id.page_events_state -> DebugEventsStateContent(
-                appContext = context.applicationContext,
-                scenarioId = scenarioId,
-                eventOccurrence = eventOccurrence,
-            )
-
-            R.id.page_counters -> DebugCounterStateContent(
-                appContext = context.applicationContext,
-                scenarioId = scenarioId,
-                eventOccurrence = eventOccurrence,
-            )
-
-            else -> throw IllegalArgumentException("Unknown menu id $navItemId")
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        super.onDialogCreated(dialog)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-            }
-        }
-    }
-
-    override fun onDialogButtonPressed(buttonType: DialogNavigationButton) {
-        when (buttonType) {
-            DialogNavigationButton.DISMISS -> {
-                back()
-                return
-            }
-
-            DialogNavigationButton.SAVE -> Unit
-            DialogNavigationButton.DELETE -> Unit
-        }
-    }
-
-    private fun updateUiState(uiState: DebugReportEventOccurrenceUiState?) {
-        uiState ?: return
-        topBarBinding.dialogTitle.text = uiState.dialogTitle
     }
 }

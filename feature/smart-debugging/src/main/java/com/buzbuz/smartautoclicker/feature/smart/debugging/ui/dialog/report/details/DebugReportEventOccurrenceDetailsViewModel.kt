@@ -19,44 +19,39 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.det
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
-import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.findWithId
+import com.buzbuz.smartautoclicker.feature.smart.debugging.domain.usecase.GetOccurrenceEventUseCase
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
-
-@OptIn(ExperimentalCoroutinesApi::class)
+/** ViewModel for the [DebugReportEventOccurrenceDetailsScreen]. */
+@OverlayViewModel
 class DebugReportEventOccurrenceDetailsViewModel @Inject constructor(
-    private val smartRepository: IRepository,
+    destination: OverlayDestination,
+    getOccurrenceEvent: GetOccurrenceEventUseCase,
 ) : ViewModel() {
 
+    private val args = destination as DebugReportEventOccurrenceDetailsDestination
 
-    private val eventOccurrence: MutableStateFlow<Event?> = MutableStateFlow(null)
+    /** The release of a held event only depends on its conditions, the other pages are not relevant. */
+    private val pages: List<DebugReportEventOccurrencePage> =
+        if (args.occurrence is DebugReportEventOccurrence.HeldEventCheck) listOf(DebugReportEventOccurrencePage.CONDITIONS)
+        else DebugReportEventOccurrencePage.entries
 
-    val uiState: Flow<DebugReportEventOccurrenceUiState> = eventOccurrence
-        .mapNotNull { event ->
-            event ?: return@mapNotNull null
-            DebugReportEventOccurrenceUiState(dialogTitle = event.name)
-        }
-
-    fun setOccurrence(scenarioId: Long, occurrence: DebugReportEventOccurrence) {
-        viewModelScope.launch {
-            val event = when (occurrence) {
-                is DebugReportEventOccurrence.ScreenEvent,
-                is DebugReportEventOccurrence.HeldEventCheck.Screen -> smartRepository.getScreenEvents(scenarioId)
-                is DebugReportEventOccurrence.TriggerEvent,
-                is DebugReportEventOccurrence.HeldEventCheck.Trigger -> smartRepository.getTriggerEvents(scenarioId)
-            }.findWithId(occurrence.eventId) ?: return@launch
-
-            eventOccurrence.update { event }
-        }
-    }
+    val uiState: StateFlow<DebugReportEventOccurrenceUiState> =
+        flow {
+            val event = getOccurrenceEvent(args.scenarioId, args.occurrence) ?: return@flow
+            emit(DebugReportEventOccurrenceUiState(dialogTitle = event.name, pages = pages))
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DebugReportEventOccurrenceUiState(dialogTitle = "", pages = pages),
+        )
 }
