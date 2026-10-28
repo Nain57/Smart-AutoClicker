@@ -209,7 +209,7 @@ internal class FingerResolver(
         val condId = condition.conditionId
         val result = when {
             event.conditionOperator == AND && condId != null -> {
-                val condResult = results?.getScreenConditionResult(condId.databaseId)
+                val condResult = results?.getScreenConditionResult(condId)
                 if (condResult == null) {
                     Log.d(TAG, "Cannot resolve position for $condId, condition has not been processed")
                     return false

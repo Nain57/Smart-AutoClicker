@@ -65,7 +65,7 @@ internal class ConditionsVerifier(
         var verificationResult: ProcessedConditionResult
         for (condition in conditions) {
             verificationResult = verifyCondition(condition)
-            verificationResults.addResult(condition.getValidId(), verificationResult)
+            verificationResults.addResult(condition.id, verificationResult)
 
             if (operator == OR && verificationResult.isFulfilled) {
                 verificationResults.setFulfilledState(true)
@@ -123,11 +123,11 @@ internal class ConditionsVerifier(
 
     private fun verifyOnTimerReached(condition: TriggerCondition.OnTimerReached): Boolean {
         val currentTsMs = currentVerificationTsMs ?: return false
-        val timerEndMs = state.getTimerEndMs(condition.getValidId()) ?: return false
+        val timerEndMs = state.getTimerEndMs(condition.id) ?: return false
 
         return if (currentTsMs > timerEndMs) {
             if (condition.restartWhenReached) state.setTimerStartToNow(condition)
-            else state.setTimerToDisabled(condition.getValidId())
+            else state.setTimerToDisabled(condition.id)
             true
         } else false
     }

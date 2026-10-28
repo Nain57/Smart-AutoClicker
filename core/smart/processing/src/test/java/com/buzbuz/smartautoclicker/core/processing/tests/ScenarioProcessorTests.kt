@@ -1456,7 +1456,7 @@ class ScenarioProcessorTests {
         scenarioProcessor.process(mockScreenBitmap)
         Assert.assertEquals("Event1 should hold the pointer", event1, heldEvent())
 
-        scenarioProcessor.processingState.disableEvent(event1.id.databaseId)
+        scenarioProcessor.processingState.disableEvent(event1.id)
         scenarioProcessor.process(mockScreenBitmap)
 
         // Only checked right before the release, the disabled event is not verified as a still held one
@@ -1745,7 +1745,7 @@ class ScenarioProcessorTests {
 
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
-        scenarioProcessor.processingState.disableEvent(event1.id.databaseId)
+        scenarioProcessor.processingState.disableEvent(event1.id)
         scenarioProcessor.process(mockScreenBitmap)
 
         verify(mockProgressListener).onHeldEventReleased(event1, HoldReleaseReason.EventDisabled)

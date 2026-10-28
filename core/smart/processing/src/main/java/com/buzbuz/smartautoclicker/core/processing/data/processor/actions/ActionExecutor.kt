@@ -281,9 +281,9 @@ internal class ActionExecutor(
 
         toggleEvent.eventToggles.forEach { eventToggle ->
             when (eventToggle.toggleType) {
-                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.targetEventId!!.databaseId)
-                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.targetEventId!!.databaseId)
-                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.targetEventId!!.databaseId)
+                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.targetEventId!!)
+                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.targetEventId!!)
+                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.targetEventId!!)
             }
         }
     }
@@ -327,10 +327,10 @@ internal class ActionExecutor(
 
         androidExecutor.postNotification(
             ActionNotificationRequest(
-                actionId = notification.id.databaseId,
+                actionId = notification.id.validId,
                 title = notification.name ?: "Klick'r",
                 message = notification.messageText.replaceCounterReferences(counters),
-                eventId = event.id.databaseId,
+                eventId = event.id.validId,
                 groupName = event.name,
                 importance = notification.channelImportance,
             )

@@ -16,22 +16,23 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 
 interface ITimersState {
 
-    fun getTimerEndMs(conditionId: Long): Long?
+    fun getTimerEndMs(conditionId: Identifier): Long?
     fun setTimerStartToNow(condition: TriggerCondition.OnTimerReached)
 
-    fun setTimerToDisabled(conditionId: Long)
+    fun setTimerToDisabled(conditionId: Identifier)
 }
 
 internal class TimersState(
     private val triggerEvents: List<TriggerEvent>,
 ): ITimersState {
 
-    private val idToTimerEnd: MutableMap<Long, Long> = mutableMapOf()
+    private val idToTimerEnd: MutableMap<Identifier, Long> = mutableMapOf()
 
     fun onProcessingStarted() {
         val startTimeMs = System.currentTimeMillis()
@@ -41,7 +42,7 @@ internal class TimersState(
 
             triggerEvent.conditions.forEach { triggerCondition ->
                 if (triggerCondition is TriggerCondition.OnTimerReached) {
-                    idToTimerEnd[triggerCondition.getValidId()] = triggerCondition.getEndTimeMs(startTimeMs)
+                    idToTimerEnd[triggerCondition.id] = triggerCondition.getEndTimeMs(startTimeMs)
                 }
             }
         }
@@ -51,14 +52,14 @@ internal class TimersState(
         idToTimerEnd.clear()
     }
 
-    override fun getTimerEndMs(conditionId: Long): Long? =
+    override fun getTimerEndMs(conditionId: Identifier): Long? =
         idToTimerEnd[conditionId]
 
     override fun setTimerStartToNow(condition: TriggerCondition.OnTimerReached) {
-        idToTimerEnd[condition.getValidId()] = condition.getEndTimeMs(System.currentTimeMillis())
+        idToTimerEnd[condition.id] = condition.getEndTimeMs(System.currentTimeMillis())
     }
 
-    override fun setTimerToDisabled(conditionId: Long) {
+    override fun setTimerToDisabled(conditionId: Identifier) {
         idToTimerEnd.remove(conditionId)
     }
 

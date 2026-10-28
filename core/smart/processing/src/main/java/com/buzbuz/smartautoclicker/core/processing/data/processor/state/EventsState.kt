@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
@@ -23,7 +24,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 
 interface IEventsState {
 
-    fun isEventEnabled(eventId: Long): Boolean
+    fun isEventEnabled(eventId: Identifier): Boolean
     fun areAllEventsDisabled(): Boolean
     fun areAllScreenEventsDisabled(): Boolean
     fun areAllTriggerEventsDisabled(): Boolean
@@ -32,11 +33,11 @@ interface IEventsState {
     fun getTriggerEvents(): Collection<TriggerEvent>
 
     fun enableAll()
-    fun enableEvent(eventId: Long)
+    fun enableEvent(eventId: Identifier)
     fun disableAll()
-    fun disableEvent(eventId: Long)
+    fun disableEvent(eventId: Identifier)
     fun toggleAll()
-    fun toggleEvent(eventId: Long)
+    fun toggleEvent(eventId: Identifier)
     fun setEventStateListener(listener: EventStateListener)
 }
 
@@ -68,7 +69,7 @@ internal class EventsState(
         screenEventList.eventEnabledListener = listener
     }
 
-    override fun isEventEnabled(eventId: Long): Boolean =
+    override fun isEventEnabled(eventId: Identifier): Boolean =
         triggerEventList.isEventEnabled(eventId) || screenEventList.isEventEnabled(eventId)
 
     override fun areAllEventsDisabled(): Boolean =
@@ -86,17 +87,17 @@ internal class EventsState(
     override fun getTriggerEvents(): Collection<TriggerEvent> =
         triggerEventList.getEvents().toList()
 
-    override fun enableEvent(eventId: Long) {
+    override fun enableEvent(eventId: Identifier) {
         screenEventList.enableEvent(eventId)
         triggerEventList.enableEvent(eventId)
     }
 
-    override fun disableEvent(eventId: Long) {
+    override fun disableEvent(eventId: Identifier) {
         screenEventList.disableEvent(eventId)
         triggerEventList.disableEvent(eventId)
     }
 
-    override fun toggleEvent(eventId: Long) {
+    override fun toggleEvent(eventId: Identifier) {
         screenEventList.toggleEvent(eventId)
         triggerEventList.toggleEvent(eventId)
     }
@@ -120,19 +121,19 @@ internal class EventsState(
 private class EventList<T : Event>(events: List<T>) {
 
     /** Set of enabled events ids. */
-    private val enabledEventsMap: MutableMap<Long, T> = mutableMapOf()
+    private val enabledEventsMap: MutableMap<Identifier, T> = mutableMapOf()
     /** Map of the all events. */
-    private val eventsMap: Map<Long, T> = buildMap {
+    private val eventsMap: Map<Identifier, T> = buildMap {
         events.forEach { event ->
-            if (event.enabledOnStart) enabledEventsMap[event.getValidId()] = event
-            put(event.getValidId(), event)
+            if (event.enabledOnStart) enabledEventsMap[event.id] = event
+            put(event.id, event)
         }
     }
 
     var eventEnabledListener: EventStateListener? = null
 
-    fun isEventEnabled(eventDbId: Long): Boolean =
-        enabledEventsMap.containsKey(eventDbId)
+    fun isEventEnabled(eventId: Identifier): Boolean =
+        enabledEventsMap.containsKey(eventId)
 
     fun areAllEventsDisabled(): Boolean =
         enabledEventsMap.isEmpty()
@@ -140,7 +141,7 @@ private class EventList<T : Event>(events: List<T>) {
     fun getEvents(): Collection<T> =
         eventsMap.values
 
-    fun enableEvent(eventId: Long) {
+    fun enableEvent(eventId: Identifier) {
         if (enabledEventsMap.containsKey(eventId)) return
         val event = eventsMap[eventId] ?: return
 
@@ -148,7 +149,7 @@ private class EventList<T : Event>(events: List<T>) {
         eventEnabledListener?.onEventEnabled(event)
     }
 
-    fun disableEvent(eventId: Long) {
+    fun disableEvent(eventId: Identifier) {
         if (!enabledEventsMap.containsKey(eventId)) return
         val event = eventsMap[eventId] ?: return
 
@@ -156,7 +157,7 @@ private class EventList<T : Event>(events: List<T>) {
         eventEnabledListener?.onEventDisabled(event)
     }
 
-    fun toggleEvent(eventId: Long) {
+    fun toggleEvent(eventId: Identifier) {
         if (enabledEventsMap.containsKey(eventId)) disableEvent(eventId)
         else enableEvent(eventId)
     }

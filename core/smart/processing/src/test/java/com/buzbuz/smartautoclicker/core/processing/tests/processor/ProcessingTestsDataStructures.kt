@@ -59,6 +59,6 @@ internal fun TestImageCondition.expectedResult(detected: Boolean) = ProcessedCon
 internal fun TriggerEvent.expectedResult(detected: Boolean): List<ProcessedConditionResult.Trigger> =
     ConditionsResults().apply {
         addResult(
-            conditionId = id.databaseId,
+            conditionId = id,
             result = ProcessedConditionResult.Trigger(isFulfilled = detected, condition = conditions.first()))
     }.getAllTriggerConditionsResults()

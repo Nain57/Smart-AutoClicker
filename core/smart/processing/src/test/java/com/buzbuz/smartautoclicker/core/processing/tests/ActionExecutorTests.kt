@@ -209,7 +209,7 @@ class ActionExecutorTests {
         val event = getNewDefaultEvent(AND, conditions = listOf(condition), actions = listOf(clickAction))
         val results = ConditionsResults()
         results.addResult(
-            conditionId = condition.getDatabaseId(),
+            conditionId = condition.id,
             result = ProcessedConditionResult.Screen(
                 isFulfilled = true,
                 haveBeenDetected = true,
@@ -241,7 +241,7 @@ class ActionExecutorTests {
 
         val results = ConditionsResults()
         results.addResult(
-            conditionId = condition.getDatabaseId(),
+            conditionId = condition.id,
             result = ProcessedConditionResult.Screen(
                 isFulfilled = true,
                 haveBeenDetected = true,
@@ -272,7 +272,7 @@ class ActionExecutorTests {
         )
         val results = ConditionsResults()
         results.addResult(
-            conditionId = conditionValid.getDatabaseId(),
+            conditionId = conditionValid.id,
             result = ProcessedConditionResult.Screen(
                 isFulfilled = true,
                 haveBeenDetected = true,
@@ -283,7 +283,7 @@ class ActionExecutorTests {
             )
         )
         results.addResult(
-            conditionId = conditionOther.getDatabaseId(),
+            conditionId = conditionOther.id,
             result = ProcessedConditionResult.Screen(
                 isFulfilled = true,
                 haveBeenDetected = false,
@@ -471,7 +471,7 @@ class ActionExecutorTests {
     private fun getConditionsResultsWithDetection(condition: ScreenCondition, detected: Boolean) =
         ConditionsResults().apply {
             addResult(
-                conditionId = condition.getDatabaseId(),
+                conditionId = condition.id,
                 result = ProcessedConditionResult.Screen(
                     isFulfilled = detected,
                     haveBeenDetected = detected,
@@ -547,7 +547,7 @@ class ActionExecutorTests {
         )
         val results = getConditionsResultsWithDetection(conditionNotDetected, detected = false)
         results.addResult(
-            conditionId = conditionDetected.getDatabaseId(),
+            conditionId = conditionDetected.id,
             result = ProcessedConditionResult.Screen(
                 isFulfilled = true,
                 haveBeenDetected = true,

@@ -34,6 +34,9 @@ data class Identifier(
         tempId = if (asTemporary) id else null,
     )
 
+    val validId: Long = tempId ?: databaseId
+
+
     /** Ensure correctness of ids. */
     init {
         if (databaseId == DATABASE_ID_INSERTION && tempId == null)

@@ -123,7 +123,7 @@ internal class ScenarioProcessor(
         // Finally, release it if it was held for a duration that has elapsed.
         val heldEvent = actionExecutor.getHeldEvent()
         if (heldEvent != null) {
-            if (!processingState.isEventEnabled(heldEvent.id.databaseId)) {
+            if (!processingState.isEventEnabled(heldEvent.id)) {
                 Log.d(TAG, "Held event ${heldEvent.name} is disabled, releasing it")
                 releaseHeldEvent(HoldReleaseReason.EventDisabled, cooldown = false)
             } else if (!actionExecutor.checkHeldFinger()) {
@@ -166,7 +166,7 @@ internal class ScenarioProcessor(
 
         for (triggerEvent in processingState.getTriggerEvents()) {
             // Enabled state of the event might have changed during the loop
-            if (!processingState.isEventEnabled(triggerEvent.id.databaseId)) continue
+            if (!processingState.isEventEnabled(triggerEvent.id)) continue
             // No conditions ? This should not happen, skip this event
             if (triggerEvent.conditions.isEmpty()) continue
             // Event has a gesture currently held, skip interpretation
@@ -196,7 +196,7 @@ internal class ScenarioProcessor(
                 // No conditions ? This should not happen, skip this event
                 if (screenEvent.conditions.isEmpty()) continue
                 // Enabled state of the event might have changed during the loop
-                if (!processingState.isEventEnabled(screenEvent.id.databaseId)) continue
+                if (!processingState.isEventEnabled(screenEvent.id)) continue
                 // Event has a gesture currently held, skip interpretation
                 if (actionExecutor.isEventHeld(screenEvent)) continue
                 // Event is under cooldown, skip it

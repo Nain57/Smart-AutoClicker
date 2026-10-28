@@ -16,18 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.data.processor
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
 
 internal class ConditionsResults {
 
-    private val _results: MutableMap<Long, ProcessedConditionResult> = mutableMapOf()
+    private val _results: MutableMap<Identifier, ProcessedConditionResult> = mutableMapOf()
 
     var fulfilled: Boolean? = null
         private set
 
-    fun getScreenConditionResult(conditionId: Long): ProcessedConditionResult.Screen? =
+    fun getScreenConditionResult(conditionId: Identifier): ProcessedConditionResult.Screen? =
         _results[conditionId]?.let { result -> result as? ProcessedConditionResult.Screen }
 
     fun getFirstScreenConditionDetectedResult(): ProcessedConditionResult.Screen? =
@@ -71,7 +72,7 @@ internal class ConditionsResults {
         fulfilled = null
     }
 
-    fun addResult(conditionId: Long, result: ProcessedConditionResult) {
+    fun addResult(conditionId: Identifier, result: ProcessedConditionResult) {
         if (fulfilled != null) return
         _results[conditionId] = result
     }

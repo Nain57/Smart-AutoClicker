@@ -20,6 +20,7 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.extensions.ensureMinSize
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
@@ -33,7 +34,7 @@ class ScalingManager @Inject constructor(
     private val displayConfigManager: DisplayConfigManager,
 ) {
 
-    private val conditionScalingInfo: MutableMap<Long, ScreenConditionScalingInfo> = mutableMapOf()
+    private val conditionScalingInfo: MutableMap<Identifier, ScreenConditionScalingInfo> = mutableMapOf()
 
     private var detectionQuality: Double = QUALITY_MAX
     private var scalingRatio: Double = 1.0
@@ -63,7 +64,7 @@ class ScalingManager @Inject constructor(
     }
 
     internal fun getScreenConditionScalingInfo(imageCondition: ScreenCondition): ScreenConditionScalingInfo? =
-        conditionScalingInfo[imageCondition.id.databaseId]
+        conditionScalingInfo[imageCondition.id]
 
     internal fun scaleUpDetectionResult(result: Point): Point =
         result.scaleUp()
@@ -89,7 +90,7 @@ class ScalingManager @Inject constructor(
         conditionScalingInfo.clear()
 
         screenConditions.forEach { screenCondition ->
-            conditionScalingInfo[screenCondition.id.databaseId] = when (screenCondition) {
+            conditionScalingInfo[screenCondition.id] = when (screenCondition) {
                 is ScreenCondition.Color -> screenCondition.toColorScalingInfo(scaledScreenSize)
                 is ScreenCondition.Image -> screenCondition.toImageScalingInfo(scaledScreenSize)
                 is ScreenCondition.Number -> screenCondition.toNumberScalingInfo(scaledScreenSize)

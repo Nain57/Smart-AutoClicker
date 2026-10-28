@@ -20,6 +20,7 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.EventsState
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData
 
@@ -46,7 +47,7 @@ class ScenarioStateTests {
 
         Assert.assertFalse("All events should be enabled", scenarioState.areAllScreenEventsDisabled())
         eventList.forEach { event ->
-            Assert.assertTrue("Event ${event.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(event.getDatabaseId()))
+            Assert.assertTrue("Event ${event.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(event.id))
         }
     }
 
@@ -75,9 +76,9 @@ class ScenarioStateTests {
         val scenarioState = EventsState(eventList, emptyList())
 
         Assert.assertFalse("All events should not be disabled", scenarioState.areAllScreenEventsDisabled())
-        Assert.assertTrue("Event ${enabledEvent.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(enabledEvent.getDatabaseId()))
-        Assert.assertFalse("Event 1 should be disabled", scenarioState.isEventEnabled(1L))
-        Assert.assertFalse("Event 3 should be disabled", scenarioState.isEventEnabled(3L))
+        Assert.assertTrue("Event ${enabledEvent.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(enabledEvent.id))
+        Assert.assertFalse("Event 1 should be disabled", scenarioState.isEventEnabled(Identifier(databaseId = 1L)))
+        Assert.assertFalse("Event 3 should be disabled", scenarioState.isEventEnabled(Identifier(databaseId = 3L)))
     }
 
     @Test
@@ -90,10 +91,10 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            enableEvent(changingEvent.getDatabaseId())
+            enableEvent(changingEvent.id)
         }
 
-        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 
     @Test
@@ -106,10 +107,10 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            enableEvent(changingEvent.getDatabaseId())
+            enableEvent(changingEvent.id)
         }
 
-        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 
     @Test
@@ -122,10 +123,10 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            disableEvent(changingEvent.getDatabaseId())
+            disableEvent(changingEvent.id)
         }
 
-        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 
     @Test
@@ -138,10 +139,10 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            disableEvent(changingEvent.getDatabaseId())
+            disableEvent(changingEvent.id)
         }
 
-        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 
     @Test
@@ -154,10 +155,10 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            toggleEvent(changingEvent.getDatabaseId())
+            toggleEvent(changingEvent.id)
         }
 
-        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertFalse("Event should not be enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 
     @Test
@@ -170,9 +171,9 @@ class ScenarioStateTests {
         )
 
         val scenarioState = EventsState(eventList, emptyList()).apply {
-            toggleEvent(changingEvent.getDatabaseId())
+            toggleEvent(changingEvent.id)
         }
 
-        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.getDatabaseId()))
+        Assert.assertTrue("Event not enabled", scenarioState.isEventEnabled(changingEvent.id))
     }
 }

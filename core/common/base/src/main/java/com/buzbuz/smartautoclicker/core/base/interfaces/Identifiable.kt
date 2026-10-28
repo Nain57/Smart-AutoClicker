@@ -23,10 +23,5 @@ interface Identifiable {
 
     fun getDatabaseId(): Long = id.databaseId
     fun getDomainId(): Long? = id.tempId
-    fun getValidId(): Long = if (isInDatabase()) id.databaseId else id.tempId
-        ?: throw IllegalStateException("Identifier is invalid")
-    fun isInDatabase(): Boolean = id.isInDatabase()
+    fun getValidId(): Long = id.validId
 }
-
-fun List<Identifiable>.containsIdentifiable(id: Identifier): Boolean =
-    find { it.id == id } != null

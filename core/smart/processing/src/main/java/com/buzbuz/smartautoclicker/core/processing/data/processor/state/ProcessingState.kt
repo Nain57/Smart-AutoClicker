@@ -69,7 +69,7 @@ internal class ProcessingState(
 
     private fun onEventDisabled(event: Event) {
         event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerToDisabled(condition.getValidId())
+            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerToDisabled(condition.id)
         }
 
         cooldownState.removeCooldown(event)

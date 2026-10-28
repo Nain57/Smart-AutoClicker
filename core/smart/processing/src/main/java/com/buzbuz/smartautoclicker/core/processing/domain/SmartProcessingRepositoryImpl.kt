@@ -107,7 +107,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     private val shouldKeepScreenOn: Flow<Boolean> = _scenarioId
         .combine(detectionState) { id, state ->
             id ?: return@combine false
-            val scenario = scenarioRepository.getScenario(id.databaseId) ?: return@combine false
+            val scenario = scenarioRepository.getScenario(id.validId) ?: return@combine false
 
             state == DetectionState.DETECTING && scenario.keepScreenOn
         }
@@ -115,7 +115,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
 
     override val canStartDetection: Flow<Boolean> = scenarioId
         .filterNotNull()
-        .flatMapLatest { scenarioRepository.getEventsFlow(it.databaseId) }
+        .flatMapLatest { scenarioRepository.getEventsFlow(it.validId) }
         .combine(detectionState) { events, state ->
             if (state == DetectionState.INACTIVE || state == DetectionState.ERROR_NO_NATIVE_LIB)
                 return@combine false

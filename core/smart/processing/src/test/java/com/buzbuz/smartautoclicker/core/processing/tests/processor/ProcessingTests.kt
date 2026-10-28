@@ -193,33 +193,33 @@ class ProcessingTests {
         // Then: Event1 actions are executed: event1 is disabled, event2 is enabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertFalse("First frame: event1 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId1))
         assertTrue("First frame: event2 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId2))
 
         // When: Second frame, event1 is disabled allowing event2 to be detected.
         // Then: Event2 actions are executed: event1 is enabled, event2 is disabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertTrue("Second frame: event1 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId1))
         assertFalse("Second frame: event2 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId2))
 
         // When: Third frame, event1 is detected.
         // Then: Event1 actions are executed: event1 is disabled, event2 is enabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertFalse("Third frame: event1 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId1))
         assertTrue("Third frame: event2 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId2))
 
         // When: Fourth frame, event1 is disabled allowing event2 to be detected.
         // Then: Event2 actions are executed: event1 is enabled, event2 is disabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertTrue("Fourth frame: event1 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId1))
         assertFalse("Fourth frame: event2 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2.databaseId))
+            scenarioProcessor.processingState.isEventEnabled(eventId2))
     }
 
     /**
