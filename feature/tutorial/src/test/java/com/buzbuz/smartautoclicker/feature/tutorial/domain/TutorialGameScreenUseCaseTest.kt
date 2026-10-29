@@ -19,6 +19,8 @@ package com.buzbuz.smartautoclicker.feature.tutorial.domain
 import android.graphics.Point
 import android.os.Build
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -54,6 +56,7 @@ class TutorialGameScreenUseCaseTest {
     private val isFloatingUiDisplayedFlow = MutableSharedFlow<Boolean>(replay = 1)
     private val isGameCompletedFlow = MutableStateFlow(false)
     private val isStepOverlayDisplayedFlow = MutableStateFlow(false)
+    private val overlayBelowFlow = MutableStateFlow<OverlayDestination?>(null)
 
     private val mockTutorialGame: TutorialGameUseCase = mockk(relaxed = true) {
         every { isScenarioStopped } returns MutableStateFlow(false)
@@ -61,6 +64,7 @@ class TutorialGameScreenUseCaseTest {
         every { isFloatingUiSuspended } returns MutableStateFlow(false)
         every { isGameCompleted } returns isGameCompletedFlow
         every { isStepOverlayDisplayed } returns isStepOverlayDisplayedFlow
+        every { overlayBelowStepOverlay } returns overlayBelowFlow
     }
 
     private lateinit var useCase: TutorialGameScreenUseCase
@@ -160,10 +164,31 @@ class TutorialGameScreenUseCaseTest {
         useCase.onScreenStarted(screenScope)
 
         isStepOverlayDisplayedFlow.value = true
-        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
+        verify { mockTutorialGame.redisplayStepOverlay() }
 
         isStepOverlayDisplayedFlow.value = false
         verify(exactly = 2) { mockTutorialGame.setStepOverlayDisplayed(false) }
+    }
+
+    @Test
+    fun `step overlay is displayed again when the overlay below changes`() {
+        isStepOverlayDisplayedFlow.value = true
+        useCase.onScreenStarted(screenScope)
+        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
+
+        overlayBelowFlow.value = mockk<OverlayDestination>()
+
+        verify(exactly = 1) { mockTutorialGame.redisplayStepOverlay() }
+    }
+
+    @Test
+    fun `step overlay is not displayed when the overlay below changes while hidden`() {
+        useCase.onScreenStarted(screenScope)
+        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
+
+        overlayBelowFlow.value = mockk<OverlayDestination>()
+
+        verify(exactly = 0) { mockTutorialGame.redisplayStepOverlay() }
     }
 
     @Test
@@ -175,7 +200,7 @@ class TutorialGameScreenUseCaseTest {
 
         useCase.onScreenStarted(screenScope)
 
-        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
+        verify { mockTutorialGame.redisplayStepOverlay() }
     }
 
     @Test
@@ -186,7 +211,7 @@ class TutorialGameScreenUseCaseTest {
 
         isStepOverlayDisplayedFlow.value = true
 
-        verify(exactly = 0) { mockTutorialGame.setStepOverlayDisplayed(any()) }
+        verify(exactly = 0) { mockTutorialGame.redisplayStepOverlay() }
     }
 
     @Test
@@ -198,7 +223,7 @@ class TutorialGameScreenUseCaseTest {
 
         isStepOverlayDisplayedFlow.value = true
 
-        verify(exactly = 0) { mockTutorialGame.setStepOverlayDisplayed(any()) }
+        verify(exactly = 0) { mockTutorialGame.redisplayStepOverlay() }
     }
 
     @Test

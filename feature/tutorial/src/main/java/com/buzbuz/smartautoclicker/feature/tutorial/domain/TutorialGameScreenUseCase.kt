@@ -92,10 +92,16 @@ class TutorialGameScreenUseCase @Inject constructor(
                         tutorialGame.setFloatingUiSuspended(!isDisplayed)
                     }
             }
+            // Without a new overlay below, the step overlay is kept and only its content changes with the step
             launch {
-                tutorialGame.isStepOverlayDisplayed
-                    .distinctUntilChanged()
-                    .collect(tutorialGame::setStepOverlayDisplayed)
+                combine(
+                    tutorialGame.isStepOverlayDisplayed.distinctUntilChanged(),
+                    tutorialGame.overlayBelowStepOverlay,
+                ) { isDisplayed, _ -> isDisplayed }
+                    .collect { isDisplayed ->
+                        if (isDisplayed) tutorialGame.redisplayStepOverlay()
+                        else tutorialGame.setStepOverlayDisplayed(false)
+                    }
             }
         }
     }

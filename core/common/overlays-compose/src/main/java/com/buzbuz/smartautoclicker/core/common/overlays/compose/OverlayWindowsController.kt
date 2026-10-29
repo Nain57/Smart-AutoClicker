@@ -50,7 +50,7 @@ interface OverlayWindowsController : Dumpable {
     @MainThread
     fun stop()
 
-    /** Hides all windows without touching the back stack. */
+    /** Hides the menu and dialog windows without touching the back stack. The fullscreen window stays shown. */
     @MainThread
     fun setSuspended(suspended: Boolean)
 

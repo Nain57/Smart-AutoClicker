@@ -181,6 +181,7 @@ internal class TutorialEngine @Inject constructor(
 
     private fun onStepStartConditionReached(step: TutorialStep) {
         Log.d(TAG, "onStepStartConditionReached: $step")
+        stepStartConditionMonitor.onStepStarted()
 
         // Update state as started
         _tutorialState.update { old ->

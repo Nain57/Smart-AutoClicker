@@ -38,6 +38,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import io.mockk.verifyOrder
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,6 +81,7 @@ class TutorialGameUseCaseTest {
     }
     private val mockMenuPositionDataSource: OverlayMenuPositionDataSource = mockk()
     private val mockOverlayBackStack: OverlayBackStack = mockk {
+        every { topDestination } returns MutableStateFlow(null)
         every { setFullscreen(any()) } just runs
         every { removeFullscreen() } just runs
     }
@@ -132,9 +134,35 @@ class TutorialGameUseCaseTest {
 
     @Test
     fun `step overlay is not displayed before its step is started`() = runTest {
-        tutorialStateFlow.value = started(step = overlayStep(), isCurrentStepStarted = false)
+        tutorialStateFlow.value = started(
+            step = overlayStep(startCondition = TutorialStepStartCondition.GameWon),
+            isCurrentStepStarted = false,
+        )
 
         assertFalse(useCase.isStepOverlayDisplayed.first())
+    }
+
+    @Test
+    fun `step overlay is kept displayed while an immediate step is starting`() = runTest {
+        val values = mutableListOf<Boolean>()
+        tutorialStateFlow.value = started(step = overlayStep(), isCurrentStepStarted = true)
+        backgroundScope.launch { useCase.isStepOverlayDisplayed.toList(values) }
+        runCurrent()
+
+        tutorialStateFlow.value = started(step = overlayStep(), isCurrentStepStarted = false)
+        runCurrent()
+
+        assertEquals(listOf(true), values)
+    }
+
+    @Test
+    fun `step overlay is displayed again in a new window`() {
+        useCase.redisplayStepOverlay()
+
+        verifyOrder {
+            mockOverlayBackStack.removeFullscreen()
+            mockOverlayBackStack.setFullscreen(TutorialSpotlightDestination)
+        }
     }
 
     @Test
@@ -298,9 +326,9 @@ class TutorialGameUseCaseTest {
             currentStep = step,
         )
 
-    private fun overlayStep() =
+    private fun overlayStep(startCondition: TutorialStepStartCondition = TutorialStepStartCondition.Immediate) =
         TutorialStep.TutorialOverlay(
-            stepStartCondition = TutorialStepStartCondition.Immediate,
+            stepStartCondition = startCondition,
             stepEndCondition = TutorialStepEndCondition.NextButton,
             contentTextResId = 1,
         )

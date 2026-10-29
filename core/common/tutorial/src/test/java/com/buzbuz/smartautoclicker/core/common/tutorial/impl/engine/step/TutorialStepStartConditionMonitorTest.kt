@@ -428,6 +428,39 @@ class TutorialStepStartConditionMonitorTest {
     }
 
     @Test
+    fun `monitorCondition MonitoredOverlayDisplayed triggers when the previous step navigated to expected overlay`() {
+        topDestinationFlow.value = scenarioDestination
+        monitor.onStepStarted()
+        // The click ending the previous step opens the overlay before the next step is monitored
+        topDestinationFlow.value = eventDestination
+
+        var reached = false
+        monitor.monitorCondition(
+            TutorialStepStartCondition.MonitoredOverlayDisplayed(MonitoredOverlayType.EVENT),
+            mockSubjectController,
+        ) { reached = true }
+
+        assertEquals(true, reached)
+    }
+
+    @Test
+    fun `monitorCondition MonitoredOverlayDisplayed waits for a leave when the previous step started on expected overlay`() {
+        topDestinationFlow.value = eventDestination
+        monitor.onStepStarted()
+
+        var reached = false
+        monitor.monitorCondition(
+            TutorialStepStartCondition.MonitoredOverlayDisplayed(MonitoredOverlayType.EVENT),
+            mockSubjectController,
+        ) { reached = true }
+        assertEquals(false, reached)
+
+        topDestinationFlow.value = scenarioDestination
+        topDestinationFlow.value = eventDestination
+        assertEquals(true, reached)
+    }
+
+    @Test
     fun `monitorCondition MonitoredOverlayDisplayed does not trigger again after condition reached`() {
         var reachedCount = 0
         monitor.monitorCondition(

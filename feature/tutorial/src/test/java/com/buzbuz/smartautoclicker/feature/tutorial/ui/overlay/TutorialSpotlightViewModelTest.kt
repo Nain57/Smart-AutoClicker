@@ -20,6 +20,8 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -79,12 +81,22 @@ class TutorialSpotlightViewModelTest {
         every { displayConfig } returns mockk { every { sizePx } returns Point(1_000, DISPLAY_HEIGHT) }
     }
 
+    private val topDestinationFlow = MutableStateFlow<OverlayDestination?>(null)
+    private val mockOverlayBackStack: OverlayBackStack = mockk {
+        every { topDestination } returns topDestinationFlow
+    }
+
     private lateinit var viewModel: TutorialSpotlightViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = TutorialSpotlightViewModel(mockTutorialRepository, mockMonitoredViewsManager, mockDisplayConfigManager)
+        viewModel = TutorialSpotlightViewModel(
+            tutorialRepository = mockTutorialRepository,
+            monitoredViewsManager = mockMonitoredViewsManager,
+            displayConfigManager = mockDisplayConfigManager,
+            overlayBackStack = mockOverlayBackStack,
+        )
     }
 
     @After
@@ -184,6 +196,31 @@ class TutorialSpotlightViewModelTest {
 
         assertEquals(null, viewModel.uiState.loaded().target)
         assertEquals(false, viewModel.uiState.loaded().isNextButtonVisible)
+    }
+
+    @Test
+    fun `step is kept displayed until the next one is started`() = runTest(testDispatcher) {
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        tutorialStateFlow.value = started(overlayStep(TutorialStepEndCondition.NextButton))
+
+        val nextStep = overlayStep(TutorialStepEndCondition.NextButton).copy(contentTextResId = INSTRUCTIONS_RES + 1)
+        tutorialStateFlow.value = started(nextStep).copy(isCurrentStepStarted = false)
+        assertEquals(INSTRUCTIONS_RES, viewModel.uiState.loaded().instructionsRes)
+
+        tutorialStateFlow.value = started(nextStep)
+        assertEquals(INSTRUCTIONS_RES + 1, viewModel.uiState.loaded().instructionsRes)
+    }
+
+    @Test
+    fun `step is kept displayed once the overlay below changes`() = runTest(testDispatcher) {
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        tutorialStateFlow.value = started(overlayStep(TutorialStepEndCondition.NextButton))
+
+        topDestinationFlow.value = mockk()
+        tutorialStateFlow.value =
+            started(overlayStep(TutorialStepEndCondition.NextButton).copy(contentTextResId = INSTRUCTIONS_RES + 1))
+
+        assertEquals(INSTRUCTIONS_RES, viewModel.uiState.loaded().instructionsRes)
     }
 
     @Test

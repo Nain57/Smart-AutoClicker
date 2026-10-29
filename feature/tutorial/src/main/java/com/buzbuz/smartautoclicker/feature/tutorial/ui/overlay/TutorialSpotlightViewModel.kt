@@ -23,6 +23,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
@@ -34,7 +36,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -48,13 +52,22 @@ internal class TutorialSpotlightViewModel @Inject constructor(
     private val tutorialRepository: TutorialRepository,
     private val monitoredViewsManager: MonitoredViewsManager,
     private val displayConfigManager: DisplayConfigManager,
+    overlayBackStack: OverlayBackStack,
 ) : ViewModel() {
 
+    /** This overlay is replaced once the overlay below changes, see TutorialGameUseCase.redisplayStepOverlay. */
+    private val overlayBelow: OverlayDestination? = overlayBackStack.topDestination.value
+
+    /**
+     * A step is displayed once started, and kept until the next one is: when a step ends, this overlay is hidden with
+     * an animation, and must not display the next step meanwhile. It is the same once the overlay below changes.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<TutorialSpotlightUiState> = tutorialRepository.tutorialState
-        .map { state -> state.overlayStep }
+        .combine(overlayBackStack.topDestination) { state, top -> state.startedOverlayStep.takeIf { top == overlayBelow } }
+        .filterNotNull()
         .distinctUntilChanged()
-        .flatMapLatest { step -> step?.toUiState() ?: flowOf(TutorialSpotlightUiState.Loading) }
+        .flatMapLatest { step -> step.toUiState() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), TutorialSpotlightUiState.Loading)
 
     fun toNextStep() {
@@ -106,3 +119,6 @@ internal class TutorialSpotlightViewModel @Inject constructor(
 
 private val TutorialState.overlayStep: TutorialStep.TutorialOverlay?
     get() = (this as? TutorialState.Started)?.currentStep as? TutorialStep.TutorialOverlay
+
+private val TutorialState.startedOverlayStep: TutorialStep.TutorialOverlay?
+    get() = overlayStep?.takeIf { (this as TutorialState.Started).isCurrentStepStarted }

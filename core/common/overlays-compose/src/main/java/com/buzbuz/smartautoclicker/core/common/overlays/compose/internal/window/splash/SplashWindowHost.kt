@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
  * Positions in it are screen positions, cutout and system bars included.
  *
  * @param windowsBelow the windows the touches can be forwarded to, from the top-most to the bottom-most one.
+ * @param onWindowRemoved called once the window is removed, after its exit animation if it is destroyed while shown.
  */
 internal class SplashWindowHost(
     context: Context,
@@ -54,6 +55,7 @@ internal class SplashWindowHost(
     content: OverlayContentProvider,
     displayOrientation: StateFlow<Int>,
     windowsBelow: () -> List<OverlayTouchTarget>,
+    private val onWindowRemoved: (SplashWindowHost) -> Unit,
 ) : OverlayWindowHost(context, backStack, content, displayOrientation) {
 
     private val touchForwarder: TouchForwarder = TouchForwarder(windowsBelow)
@@ -72,6 +74,10 @@ internal class SplashWindowHost(
 
     override fun createRootView(): OverlayRootLayout =
         TouchForwardingRootLayout(context, ::isInputEnabled, touchForwarder)
+
+    override fun onAfterWindowRemoved() {
+        onWindowRemoved(this)
+    }
 
     @Composable
     override fun AnimatedVisibilityScope.WindowEntries(

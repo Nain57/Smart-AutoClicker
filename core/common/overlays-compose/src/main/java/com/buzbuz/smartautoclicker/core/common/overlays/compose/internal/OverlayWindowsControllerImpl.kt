@@ -107,6 +107,8 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
     private var fullscreenHost: SplashWindowHost? = null
     /** Hosts destroyed but still attached during their exit animation, removed immediately by [stop]. */
     private val exitingHosts: MutableSet<OverlayWindowHost> = mutableSetOf()
+    /** The fullscreen host during its exit animation: the next one is shown once it is removed, they never cross fade. */
+    private val exitingFullscreenHost: MutableStateFlow<SplashWindowHost?> = MutableStateFlow(null)
 
     private val keyPressDispatcher: KeyPressDispatcher = KeyPressDispatcher(::dispatchKeyPress)
 
@@ -123,13 +125,21 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         displayOrientation.value = displayConfigManager.displayConfig.orientation
         displayConfigManager.addOrientationListener(orientationListener)
         mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { mainScope ->
-            combine(backStack.entries, backStack.fullscreen, _isSuspended, isHiddenByKeyguard) {
-                    entries, fullscreen, suspended, hiddenByKeyguard ->
-                Triple(entries, fullscreen, suspended || hiddenByKeyguard)
+            combine(
+                backStack.entries,
+                backStack.fullscreen,
+                _isSuspended,
+                isHiddenByKeyguard,
+                exitingFullscreenHost,
+            ) { entries, fullscreen, suspended, hiddenByKeyguard, exitingFullscreen ->
+                applyWindowsState(
+                    state = entries.toWindowsState(),
+                    fullscreen = fullscreen,
+                    suspended = suspended,
+                    hiddenByKeyguard = hiddenByKeyguard,
+                    isFullscreenExiting = exitingFullscreen != null,
+                )
             }
-                .onEach { (entries, fullscreen, hidden) ->
-                    applyWindowsState(entries.toWindowsState(), fullscreen, hidden)
-                }
                 .launchIn(mainScope)
         }
     }
@@ -149,6 +159,7 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         fullscreenHost = null
         exitingHosts.forEach { it.destroy(animate = false) }
         exitingHosts.clear()
+        exitingFullscreenHost.value = null
         keyPressDispatcher.clear()
         _isSuspended.value = false
         lastIsHiddenByKeyguard = false
@@ -192,29 +203,42 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
     /**
      * Once a window can't be added, the back stack is changed by [onWindowAddFailed]: the rest of [state] is outdated,
      * and is not applied. The new back stack is applied next.
+     *
+     * The suspension doesn't hide the fullscreen window: the tutorial explains why the floating UI was suspended.
+     *
+     * @param isFullscreenExiting true while the previous fullscreen window plays its exit animation: the new one is
+     *                            shown after it.
      */
-    private fun applyWindowsState(state: OverlayWindowsState, fullscreen: OverlayEntry?, suspended: Boolean) {
+    private fun applyWindowsState(
+        state: OverlayWindowsState,
+        fullscreen: OverlayEntry?,
+        suspended: Boolean,
+        hiddenByKeyguard: Boolean,
+        isFullscreenExiting: Boolean,
+    ) {
         Log.d(
             TAG,
             "Apply windows state: menu=${state.menu?.id} (shown=${state.isMenuShown}), " +
                     "dialogs=${state.dialogs.map(OverlayEntry::id)} (shown=${state.isDialogShown}), " +
-                    "fullscreen=${fullscreen?.id}, suspended=$suspended",
+                    "fullscreen=${fullscreen?.id} (previous exiting=$isFullscreenExiting), " +
+                    "suspended=$suspended, hiddenByKeyguard=$hiddenByKeyguard",
         )
         exitingHosts.removeAll { !it.isAttached }
 
         val previousHosts = listOf(menuHost, dialogHost)
+        val isStackHidden = suspended || hiddenByKeyguard
 
         val menuEntries = listOfNotNull(state.menu)
         menuHost = menuHost.update(
             entries = menuEntries,
-            shown = state.isMenuShown && !suspended,
+            shown = state.isMenuShown && !isStackHidden,
             factory = ::createMenuHost,
         )
         if (menuHost == null && menuEntries.isNotEmpty()) return onWindowAddFailed(menuEntries)
 
         dialogHost = dialogHost.update(
             entries = state.dialogs,
-            shown = state.isDialogShown && !suspended,
+            shown = state.isDialogShown && !isStackHidden,
             factory = ::createDialogHost,
         )
         if (dialogHost == null && state.dialogs.isNotEmpty()) return onWindowAddFailed(state.dialogs)
@@ -225,9 +249,12 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         val fullscreenEntries = listOfNotNull(fullscreen)
         fullscreenHost = fullscreenHost.update(
             entries = fullscreenEntries,
-            shown = !suspended,
+            shown = !hiddenByKeyguard && !isFullscreenExiting,
             factory = ::createFullscreenHost,
         )
+        if (previousFullscreenHost != null && fullscreenHost == null && previousFullscreenHost.isAttached) {
+            exitingFullscreenHost.value = previousFullscreenHost
+        }
         if (fullscreenHost == null && fullscreenEntries.isNotEmpty()) return onWindowAddFailed(fullscreenEntries)
 
         if (isWindowAdded && fullscreenHost === previousFullscreenHost && fullscreenHost?.bringToFront() == false) {
@@ -282,7 +309,14 @@ internal class OverlayWindowsControllerImpl @Inject constructor(
         DialogWindowHost(requireNotNull(context), backStack, content, displayOrientation, ::onBackFallback)
 
     private fun createFullscreenHost(): SplashWindowHost =
-        SplashWindowHost(requireNotNull(context), backStack, content, displayOrientation, ::windowsBelowFullscreen)
+        SplashWindowHost(
+            context = requireNotNull(context),
+            backStack = backStack,
+            content = content,
+            displayOrientation = displayOrientation,
+            windowsBelow = ::windowsBelowFullscreen,
+            onWindowRemoved = { host -> exitingFullscreenHost.compareAndSet(host, null) },
+        )
 
     /** The dialog and the menu windows are never shown together. */
     private fun windowsBelowFullscreen(): List<OverlayTouchTarget> =

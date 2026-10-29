@@ -20,12 +20,14 @@ import android.graphics.Point
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialSubjectState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialSpotlightDestination
 
@@ -63,11 +65,21 @@ class TutorialGameUseCase @Inject constructor(
         .map { id -> id == null }
         .debounce(1.seconds)
 
+    /**
+     * A step started immediately is not started for an instant, kept displayed meanwhile: hiding the step overlay
+     * would make it blink.
+     */
     val isStepOverlayDisplayed: Flow<Boolean> = tutorialRepository.tutorialState
-        .map { state ->
+        .mapNotNull { state ->
+            if (state is TutorialState.Started && !state.isCurrentStepStarted
+                && state.currentStep?.stepStartCondition == TutorialStepStartCondition.Immediate) return@mapNotNull null
+
             state is TutorialState.Started && state.currentStep is TutorialStep.TutorialOverlay
                     && state.isCurrentStepStarted && !state.isCompleted
         }
+
+    /** The overlay below the step overlay. It is displayed again when it changes, see [redisplayStepOverlay]. */
+    val overlayBelowStepOverlay: StateFlow<OverlayDestination?> = overlayBackStack.topDestination
 
     /**
      * The visibility requested by the last started [TutorialStep.ChangeFloatingUiVisibility]. Displayed once the steps
@@ -103,6 +115,12 @@ class TutorialGameUseCase @Inject constructor(
     fun setStepOverlayDisplayed(isDisplayed: Boolean) {
         if (isDisplayed) overlayBackStack.setFullscreen(TutorialSpotlightDestination)
         else overlayBackStack.removeFullscreen()
+    }
+
+    /** Displays the step overlay in a new window: the current one fades out, then the new one fades in. */
+    fun redisplayStepOverlay() {
+        overlayBackStack.removeFullscreen()
+        overlayBackStack.setFullscreen(TutorialSpotlightDestination)
     }
 
     /** Keeps the floating menu at [position], in screen coordinates, until [unlockMenuPosition]. */

@@ -313,6 +313,19 @@ class OverlayWindowsControllerImplTests {
     }
 
     @Test
+    fun `suspension keeps the fullscreen window shown`() {
+        backStack.push(MainMenu)
+        controller.setSuspended(true)
+        idle()
+
+        backStack.setFullscreen(Tutorial)
+        idle()
+
+        val fullscreenWindow = addedViews.last()
+        assertEquals(listOf(fullscreenWindow), addedViews.filter { it.visibility == View.VISIBLE })
+    }
+
+    @Test
     fun `stop resets the suspension`() {
         controller.setSuspended(true)
 

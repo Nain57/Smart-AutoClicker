@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.subject.QuickClickGameEngine
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
@@ -41,6 +42,19 @@ internal class TutorialStepStartConditionMonitor @Inject constructor(
     private val coroutineScopeIo: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private var stepConditionMonitoringJob: Job? = null
 
+    /**
+     * The overlay on top when the previous step started. The navigation ending the previous step (a click opening a
+     * dialog) can be done before the next step is monitored: the top of the back stack is then already the overlay
+     * the next step waits for.
+     */
+    private var previousStepOverlay: MonitoredOverlayType? = null
+    private var hasPreviousStep: Boolean = false
+
+    /** Called when a step starts, see [previousStepOverlay]. */
+    fun onStepStarted() {
+        previousStepOverlay = overlayBackStack.topDestination.value.monitoredOverlayType
+        hasPreviousStep = true
+    }
 
     fun monitorCondition(
         condition: TutorialStepStartCondition,
@@ -60,7 +74,9 @@ internal class TutorialStepStartConditionMonitor @Inject constructor(
                     val topDestination = overlayBackStack.topDestination
 
                     // If we already are on the overlay wanted, we want to user to go away and then go back
-                    var awaitingCurrentLeave = topDestination.value.monitoredOverlayType == condition.type
+                    val currentOverlay =
+                        if (hasPreviousStep) previousStepOverlay else topDestination.value.monitoredOverlayType
+                    var awaitingCurrentLeave = currentOverlay == condition.type
 
                     topDestination.collect { newTop ->
                         if (awaitingCurrentLeave && condition.type == newTop.monitoredOverlayType) return@collect
@@ -135,5 +151,7 @@ internal class TutorialStepStartConditionMonitor @Inject constructor(
     fun clearMonitoring() {
         stepConditionMonitoringJob?.cancel()
         stepConditionMonitoringJob = null
+        previousStepOverlay = null
+        hasPreviousStep = false
     }
 }
