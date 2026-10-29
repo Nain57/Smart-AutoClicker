@@ -21,15 +21,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.DumbRepository
-import com.buzbuz.smartautoclicker.core.common.permissions.PermissionsController
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionOverlay
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
 
@@ -43,25 +39,17 @@ import javax.inject.Inject
 class QSTileLauncherViewModel @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val qsTileRepository: QSTileRepository,
-    private val permissionController: PermissionsController,
+    private val requestServicePermissions: RequestServicePermissionsUseCase,
     private val smartRepository: IRepository,
     private val dumbRepository: DumbRepository,
     private val settingsRepository: SettingsRepository,
-    private val appComponentsProvider: AppComponentsProvider,
 ) : ViewModel() {
 
 
     fun startPermissionFlowIfNeeded(activity: AppCompatActivity, onAllGranted: () -> Unit, onMandatoryDenied: () -> Unit) {
-        permissionController.startPermissionsUiFlow(
+        requestServicePermissions(
             activity = activity,
-            permissions = listOf(
-                PermissionOverlay(),
-                PermissionAccessibilityService(
-                    componentName = appComponentsProvider.klickrServiceComponentName,
-                    isServiceRunning = { qsTileRepository.isAccessibilityServiceStarted() },
-                ),
-                PermissionPostNotification(optional = true),
-            ),
+            isServiceRunning = { qsTileRepository.isAccessibilityServiceStarted() },
             onAllGranted = onAllGranted,
             onMandatoryDenied = onMandatoryDenied,
         )

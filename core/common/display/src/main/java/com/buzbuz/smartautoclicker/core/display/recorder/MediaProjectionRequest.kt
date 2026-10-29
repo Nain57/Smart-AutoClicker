@@ -86,12 +86,12 @@ class MediaProjectionRequest {
           successListener = null
           failureListener = null
      }
-
-     private fun MediaProjectionManager.createScreenCaptureIntentCompat(forceEntireScreen: Boolean): Intent =
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && forceEntireScreen)
-               createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-          else createScreenCaptureIntent()
-
 }
+
+/** @param forceEntireScreen true to prevent the user from selecting a single app to share, when supported. */
+fun MediaProjectionManager.createScreenCaptureIntentCompat(forceEntireScreen: Boolean): Intent =
+     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && forceEntireScreen)
+          createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+     else createScreenCaptureIntent()
 
 private const val TAG = "MediaProjectionRequest"

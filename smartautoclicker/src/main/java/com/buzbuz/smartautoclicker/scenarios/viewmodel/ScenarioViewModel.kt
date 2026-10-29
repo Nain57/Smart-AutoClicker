@@ -28,15 +28,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
-import com.buzbuz.smartautoclicker.core.common.permissions.PermissionsController
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionOverlay
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
@@ -52,9 +48,8 @@ import javax.inject.Inject
 class ScenarioViewModel @Inject constructor(
     private val revenueRepository: IRevenueRepository,
     private val qualityRepository: QualityRepository,
-    private val permissionController: PermissionsController,
+    private val requestServicePermissions: RequestServicePermissionsUseCase,
     private val settingsRepository: SettingsRepository,
-    private val appComponentsProvider: AppComponentsProvider,
     private val serviceConnection: LocalAccessibilityServiceConnection,
 ) : ViewModel() {
 
@@ -74,16 +69,9 @@ class ScenarioViewModel @Inject constructor(
     }
 
     fun startPermissionFlowIfNeeded(activity: AppCompatActivity, onAllGranted: () -> Unit) {
-        permissionController.startPermissionsUiFlow(
+        requestServicePermissions(
             activity = activity,
-            permissions = listOf(
-                PermissionOverlay(),
-                PermissionAccessibilityService(
-                    componentName = appComponentsProvider.klickrServiceComponentName,
-                    isServiceRunning = { serviceConnection.isServiceStarted() },
-                ),
-                PermissionPostNotification(optional = true),
-            ),
+            isServiceRunning = { serviceConnection.isServiceStarted() },
             onAllGranted = onAllGranted,
         )
     }
