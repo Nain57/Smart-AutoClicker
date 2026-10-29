@@ -16,23 +16,38 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,8 +79,8 @@ internal fun TutorialSpotlightScreen(
 }
 
 /**
- * Dims the screen, except the target of the step, and displays the instructions in the half of the screen without it.
- * The touches on the target are forwarded to the overlay UI below.
+ * Dims the screen, except the target of the step, and displays the instructions between the target and the edge of
+ * the screen of the selected half. The touches on the target are forwarded to the overlay UI below.
  *
  * @param onTargetClicked called once a gesture on the target is completed.
  */
@@ -78,57 +93,91 @@ internal fun TutorialSpotlight(
     modifier: Modifier = Modifier,
 ) {
     val loadedState = uiState as? TutorialSpotlightUiState.Loaded
+    var closeButtonHeightPx by remember { mutableIntStateOf(0) }
+    var nextButtonHeightPx by remember { mutableIntStateOf(0) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         Spotlight(
             target = loadedState?.target,
             onTargetGestureEnd = { isCompleted -> if (isCompleted) onTargetClicked() },
         )
 
-        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                CompositionLocalProvider(LocalContentColor provides Color.White) {
-                    ActionIconButton(
-                        icon = UiR.drawable.ic_cancel,
-                        contentDescription = stringResource(R.string.button_text_tutorial_close),
-                        onClick = onSkipClicked,
-                        modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
-                    )
-                }
+        if (loadedState != null) {
+            InstructionsArea(
+                uiState = loadedState,
+                screenHeightPx = constraints.maxHeight,
+                closeButtonHeightPx = closeButtonHeightPx,
+                nextButtonHeightPx = if (loadedState.isNextButtonVisible) nextButtonHeightPx else 0,
+            )
+        }
 
-                if (loadedState?.isInstructionsInTopHalf == true) InstructionsArea(loadedState)
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
+                ActionIconButton(
+                    icon = UiR.drawable.ic_cancel,
+                    contentDescription = stringResource(R.string.button_text_tutorial_close),
+                    onClick = onSkipClicked,
+                    modifier = Modifier
+                        .onSizeChanged { closeButtonHeightPx = it.height }
+                        .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
+                )
             }
 
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (loadedState?.isInstructionsInTopHalf == false) InstructionsArea(loadedState)
-                }
+            Spacer(modifier = Modifier.weight(1f))
 
-                if (loadedState?.isNextButtonVisible == true) {
-                    Button(
-                        onClick = onNextClicked,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(horizontal = KlickrTheme.spacing.xl, vertical = KlickrTheme.spacing.xxl),
-                    ) {
-                        Text(text = stringResource(R.string.button_text_tutorial_next))
-                    }
+            if (loadedState?.isNextButtonVisible == true) {
+                Button(
+                    onClick = onNextClicked,
+                    modifier = Modifier
+                        .onSizeChanged { nextButtonHeightPx = it.height }
+                        .fillMaxWidth()
+                        .padding(horizontal = KlickrTheme.spacing.xl, vertical = KlickrTheme.spacing.xxl),
+                ) {
+                    Text(text = stringResource(R.string.button_text_tutorial_next))
                 }
             }
         }
     }
 }
 
+/**
+ * Centers the instructions between the buttons and the target, so they can use more than half of the screen when the
+ * target is close to the other edge. They scroll if there is still not enough space.
+ */
 @Composable
-private fun ColumnScope.InstructionsArea(uiState: TutorialSpotlightUiState.Loaded) {
+private fun InstructionsArea(
+    uiState: TutorialSpotlightUiState.Loaded,
+    screenHeightPx: Int,
+    closeButtonHeightPx: Int,
+    nextButtonHeightPx: Int,
+) {
+    val density = LocalDensity.current
+    val insets = WindowInsets.safeDrawing
+    val target = uiState.target?.takeUnless { it.isEmpty }
+
+    var topPx = (insets.getTop(density) + closeButtonHeightPx).toFloat()
+    var bottomPx = (insets.getBottom(density) + nextButtonHeightPx).toFloat()
+    if (target != null) {
+        if (uiState.isInstructionsInTopHalf) bottomPx = maxOf(bottomPx, screenHeightPx - target.top)
+        else topPx = maxOf(topPx, target.bottom)
+    }
+
     Box(
-        modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = INSTRUCTIONS_HORIZONTAL_MARGIN),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                top = with(density) { topPx.toDp() },
+                bottom = with(density) { bottomPx.toDp() },
+            )
+            .windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = INSTRUCTIONS_HORIZONTAL_MARGIN, vertical = KlickrTheme.spacing.m),
         contentAlignment = Alignment.Center,
     ) {
         TutorialInstructionsCard(
             instructionsRes = uiState.instructionsRes,
             image = uiState.image,
+            isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
         )
     }
 }
@@ -142,7 +191,10 @@ private fun TutorialSpotlightPreview() {
         TutorialSpotlight(
             uiState = TutorialSpotlightUiState.Loaded(
                 instructionsRes = R.string.message_tutorial_color_conditions_step_3,
-                image = null,
+                image = TutorialInstructionsImageUiState(
+                    imageRes = R.drawable.tutorial_instructions_pixel_picker,
+                    descriptionRes = R.string.message_tutorial_color_conditions_step_secondary_6,
+                ),
                 isNextButtonVisible = false,
                 target = Rect(left = 40f, top = 1500f, right = 200f, bottom = 1660f),
                 isInstructionsInTopHalf = true,
