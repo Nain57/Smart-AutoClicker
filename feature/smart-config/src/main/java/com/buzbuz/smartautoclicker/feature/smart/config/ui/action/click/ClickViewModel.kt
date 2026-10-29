@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.Point
 
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
@@ -131,6 +132,21 @@ class ClickViewModel @Inject constructor(
     fun setPositionY(value: String) {
         val y = CoordinatesValue.Literal(value.toIntOrNull() ?: 0)
         updatePosition { position -> editGesturePosition.setY(position, y) }
+    }
+
+    /** @return the position of the click, null if it isn't a pair of literal coordinates. */
+    fun getLiteralPosition(): Point? =
+        (editAction.getEditedAction() as? Click)?.getLiteralPosition()
+
+    /** @return the press duration of the click, 0 if it has none. */
+    fun getPressDurationMs(): Long =
+        (editAction.getEditedAction() as? Click)?.pressDuration ?: 0
+
+    /** Set the click position to the literal coordinates of [position], replacing any condition or counter. */
+    fun setPosition(position: Point) {
+        updatePosition {
+            Position.Coordinates(x = CoordinatesValue.Literal(position.x), y = CoordinatesValue.Literal(position.y))
+        }
     }
 
     /** Set the x coordinate of the click to the value of the counter named [counterName]. */

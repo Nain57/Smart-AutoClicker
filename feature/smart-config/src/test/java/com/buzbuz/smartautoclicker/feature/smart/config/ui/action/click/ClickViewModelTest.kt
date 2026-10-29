@@ -315,6 +315,41 @@ class ClickViewModelTest {
     }
 
     @Test
+    fun `literal position is provided`() = runTest {
+        createViewModel(click())
+
+        assertEquals(Point(100, 200), viewModel.getLiteralPosition())
+    }
+
+    @Test
+    fun `no literal position on a counter coordinate`() = runTest {
+        createViewModel(
+            click(position = Position.Coordinates(x = CoordinatesValue.Literal(1), y = CoordinatesValue.Counter("y"))),
+        )
+
+        assertNull(viewModel.getLiteralPosition())
+    }
+
+    @Test
+    fun `missing press duration is at 0`() = runTest {
+        createViewModel(click(pressDuration = null))
+
+        assertEquals(0L, viewModel.getPressDurationMs())
+    }
+
+    @Test
+    fun `selected position replaces a condition with literal coordinates`() = runTest {
+        createViewModel(click(position = Position.Condition(conditionId = CONDITION_ID)))
+
+        viewModel.setPosition(Point(30, 40))
+
+        assertEquals(
+            Position.Coordinates(x = CoordinatesValue.Literal(30), y = CoordinatesValue.Literal(40)),
+            editedAction().position,
+        )
+    }
+
+    @Test
     fun `missing offset is at 0`() = runTest {
         createViewModel(click())
 

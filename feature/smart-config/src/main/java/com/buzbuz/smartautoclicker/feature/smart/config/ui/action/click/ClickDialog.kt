@@ -63,6 +63,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDest
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.R
+import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.click.position.ClickPositionSelectorDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.position.GesturePositionField
@@ -131,7 +132,15 @@ internal fun ClickScreen(
         onYChanged = viewModel::setPositionY,
         onXCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setPositionXCounter) },
         onYCounterClicked = dropUnlessResumed { pushCounterSelection(viewModel::setPositionYCounter) },
-        onSelectPositionClicked = dropUnlessResumed(block = ::showPositionSelector),
+        onSelectPositionClicked = dropUnlessResumed {
+            backStack.push(
+                ClickPositionSelectorDestination(
+                    initialPosition = viewModel.getLiteralPosition(),
+                    pressDurationMs = viewModel.getPressDurationMs(),
+                    onPositionSelected = viewModel::setPosition,
+                ),
+            )
+        },
         onConditionButtonClicked = dropUnlessResumed {
             when {
                 uiState?.position is GesturePositionUiState.OnCondition -> viewModel.removeClickOnCondition()
@@ -252,12 +261,6 @@ internal fun ClickDialog(
             }
         }
     }
-}
-
-// TODO: PositionSelectorMenu is not migrated to the Compose overlays yet. Push it with the literal position of the
-//  click and its press duration, setting the selected point as the click position with literal coordinates.
-private fun showPositionSelector() {
-    Log.w(TAG, "Position selection is not available yet")
 }
 
 /** Enough digits for the maximum gesture duration. */
