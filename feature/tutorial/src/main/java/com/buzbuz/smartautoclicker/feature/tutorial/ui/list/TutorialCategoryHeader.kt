@@ -16,32 +16,23 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.list
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategoryUiItems
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialHeaderCard
 
 /** Name, icon and long description of the displayed category, on top of its content. */
 @Composable
@@ -53,29 +44,10 @@ internal fun TutorialCategoryHeader(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xl),
     ) {
-        ContentCard(
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(HEADER_BORDER_WIDTH, colorResource(R.color.tutorial_header_card_border)),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(
-                    painter = painterResource(header.iconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(HEADER_ICON_SIZE),
-                )
-
-                Text(
-                    text = stringResource(header.categoryNameRes),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        TutorialHeaderCard(
+            titleRes = header.categoryNameRes,
+            iconRes = header.iconRes,
+        )
 
         Text(
             text = stringResource(header.descriptionRes),
@@ -104,7 +76,3 @@ private fun TutorialCategoryHeaderPreview() {
         }
     }
 }
-
-/** Same as the View based header. */
-private val HEADER_ICON_SIZE = 64.dp
-private val HEADER_BORDER_WIDTH = 2.dp

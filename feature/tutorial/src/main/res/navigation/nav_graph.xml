@@ -21,19 +21,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/fragment_game">
 
-    <!-- Not hosted anymore, kept for the arguments of the fragments until they are migrated to compose. -->
-
-    <fragment
-        android:id="@+id/fragment_slideshow"
-        android:name="com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowFragment"
-        android:label="fragment_slideshow"
-        tools:layout="@layout/fragment_tutorial_slideshow">
-
-        <argument
-            android:name="slideshowType"
-            app:argType="com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow$Type"/>
-
-    </fragment>
+    <!-- Not hosted anymore, kept until the game fragments are migrated to compose. -->
 
     <fragment
         android:id="@+id/fragment_game"

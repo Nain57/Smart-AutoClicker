@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.ui
 
-import android.util.Log
-
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,11 +34,15 @@ import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.list.TutorialListScreen
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowFullScreen
 
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class TutorialListRoute(val categoryType: TutorialCategory.Type = TutorialCategory.Type.ROOT)
+
+@Serializable
+internal data class TutorialSlideshowRoute(val slideshowType: TutorialSlideshow.Type)
 
 /**
  * Screens of the [TutorialActivity].
@@ -78,19 +80,18 @@ internal fun TutorialNavHost(onExit: () -> Unit) {
             composable<TutorialListRoute> {
                 TutorialListScreen(
                     onCategoryClicked = { categoryType -> navController.navigate(TutorialListRoute(categoryType)) },
-                    onSlideshowClicked = ::showSlideshow,
+                    onSlideshowClicked = { slideshowType ->
+                        navController.navigate(TutorialSlideshowRoute(slideshowType))
+                    },
                     onExit = onExit,
+                )
+            }
+            composable<TutorialSlideshowRoute> {
+                TutorialSlideshowFullScreen(
+                    onDismissed = { navController.popBackStack() },
                 )
             }
         }
     }
 }
 
-// TODO: TutorialSlideshowFragment is not migrated to compose yet. Add a slideshow destination displaying the
-//  TutorialSlideshowAlert for this slideshow, closed with its button or back.
-@Suppress("UNUSED_PARAMETER")
-private fun showSlideshow(type: TutorialSlideshow.Type) {
-    Log.w(TAG, "Tutorial slideshows are not available yet")
-}
-
-private const val TAG = "TutorialNavHost"

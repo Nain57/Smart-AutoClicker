@@ -19,6 +19,9 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
 internal data class TutorialSlideshowUiState(
     @field:StringRes val titleRes: Int,
@@ -32,3 +35,17 @@ internal data class TutorialSlideshowPageUiState(
     val imageHeight: Dp,
     val imageMargin: Dp,
 )
+
+internal fun TutorialSlideshow.toUiState(): TutorialSlideshowUiState =
+    TutorialSlideshowUiState(
+        titleRes = nameRes,
+        pages = slideshowItems.map { item ->
+            TutorialSlideshowPageUiState(
+                textRes = item.tutorialTextRes,
+                imageRes = item.tutorialImage,
+                imageWidth = item.tutorialImageFormat.widthDp.dp,
+                imageHeight = item.tutorialImageFormat.heightDp.dp,
+                imageMargin = item.tutorialImageFormat.marginDp.dp,
+            )
+        },
+    )

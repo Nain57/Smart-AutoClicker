@@ -16,12 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow
 
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
-import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,17 +38,3 @@ internal class TutorialSlideshowViewModel @Inject constructor(
     val uiState: StateFlow<TutorialSlideshowUiState> =
         MutableStateFlow(args.slideshow.toUiState()).asStateFlow()
 }
-
-private fun TutorialSlideshow.toUiState(): TutorialSlideshowUiState =
-    TutorialSlideshowUiState(
-        titleRes = nameRes,
-        pages = slideshowItems.map { item ->
-            TutorialSlideshowPageUiState(
-                textRes = item.tutorialTextRes,
-                imageRes = item.tutorialImage,
-                imageWidth = item.tutorialImageFormat.widthDp.dp,
-                imageHeight = item.tutorialImageFormat.heightDp.dp,
-                imageMargin = item.tutorialImageFormat.marginDp.dp,
-            )
-        },
-    )

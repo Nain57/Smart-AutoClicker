@@ -19,34 +19,23 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow
 import android.content.res.Configuration
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,72 +120,13 @@ internal fun TutorialSlideshowAlert(
 
         HorizontalDivider(modifier = Modifier.padding(bottom = if (isLandscape) 0.dp else KlickrTheme.spacing.l))
 
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            verticalAlignment = Alignment.Top,
-        ) { pageIndex ->
-            TutorialSlideshowPage(page = uiState.pages[pageIndex])
-        }
-
-        TextButton(
-            onClick = onNextClicked,
-            modifier = Modifier
-                .padding(
-                    horizontal = KlickrTheme.spacing.xxl,
-                    vertical = if (isLandscape) KlickrTheme.spacing.s else KlickrTheme.spacing.xl,
-                )
-                .then(
-                    if (isLandscape) Modifier.width(LANDSCAPE_BUTTON_WIDTH).align(Alignment.CenterHorizontally)
-                    else Modifier.fillMaxWidth()
-                ),
-        ) {
-            Text(
-                text = stringResource(
-                    if (pagerState.isLastPage()) R.string.button_text_tutorial_close
-                    else R.string.button_text_tutorial_next
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TutorialSlideshowPage(page: TutorialSlideshowPageUiState, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.l),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Card(modifier = Modifier.padding(top = PAGE_ITEMS_SPACING)) {
-            Image(
-                painter = painterResource(page.imageRes),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(page.imageMargin)
-                    .size(width = page.imageWidth, height = page.imageHeight),
-                contentScale = ContentScale.Fit,
-            )
-        }
-
-        Text(
-            text = stringResource(page.textRes),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = PAGE_ITEMS_SPACING, start = KlickrTheme.spacing.l, end = KlickrTheme.spacing.l),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
+        TutorialSlideshowPager(
+            pages = uiState.pages,
+            pagerState = pagerState,
+            onNextClicked = onNextClicked,
         )
     }
 }
-
-private fun PagerState.isLastPage(): Boolean =
-    currentPage == pageCount - 1
 
 @ComponentPreviews
 @Composable
@@ -225,8 +155,3 @@ private fun TutorialSlideshowAlertPreview() {
         )
     }
 }
-
-/** Same as the View based page margins. */
-private val PAGE_ITEMS_SPACING = 36.dp
-/** Same as the View based landscape button minimum width. */
-private val LANDSCAPE_BUTTON_WIDTH = 240.dp
