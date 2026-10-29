@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.tutorial.domain
 import android.graphics.Point
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
@@ -26,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.Tutor
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialSubjectState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialSpotlightDestination
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -49,6 +51,7 @@ class TutorialGameUseCase @Inject constructor(
     private val smartProcessingRepository: SmartProcessingRepository,
     private val overlayWindowsController: OverlayWindowsController,
     private val menuPositionDataSource: OverlayMenuPositionDataSource,
+    private val overlayBackStack: OverlayBackStack,
 ) {
 
     val subjectState: Flow<TutorialSubjectState> = tutorialRepository.tutorialSubjectController
@@ -66,13 +69,18 @@ class TutorialGameUseCase @Inject constructor(
                     && state.isCurrentStepStarted && !state.isCompleted
         }
 
-    /** The visibility requested by the last started [TutorialStep.ChangeFloatingUiVisibility]. */
+    /**
+     * The visibility requested by the last started [TutorialStep.ChangeFloatingUiVisibility]. Displayed once the steps
+     * are over: skipping them can leave it hidden.
+     */
     val isFloatingUiDisplayed: Flow<Boolean> = tutorialRepository.tutorialState
         .filterIsInstance<TutorialState.Started>()
         .mapNotNull { state ->
-            val step = state.currentStep
-            if (state.isCurrentStepStarted && step is TutorialStep.ChangeFloatingUiVisibility) step.newVisibility
-            else null
+            when (val step = state.currentStep) {
+                is TutorialStep.EndStep -> true
+                is TutorialStep.ChangeFloatingUiVisibility -> step.newVisibility.takeIf { state.isCurrentStepStarted }
+                else -> null
+            }
         }
 
     val isFloatingUiSuspended: StateFlow<Boolean> = overlayWindowsController.isSuspended
@@ -89,6 +97,12 @@ class TutorialGameUseCase @Inject constructor(
 
     fun setFloatingUiSuspended(suspended: Boolean) {
         overlayWindowsController.setSuspended(suspended)
+    }
+
+    /** Shows or hides the instructions of the current step, see [isStepOverlayDisplayed]. */
+    fun setStepOverlayDisplayed(isDisplayed: Boolean) {
+        if (isDisplayed) overlayBackStack.setFullscreen(TutorialSpotlightDestination)
+        else overlayBackStack.removeFullscreen()
     }
 
     /** Keeps the floating menu at [position], in screen coordinates, until [unlockMenuPosition]. */

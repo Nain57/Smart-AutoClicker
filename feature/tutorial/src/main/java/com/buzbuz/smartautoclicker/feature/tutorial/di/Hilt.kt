@@ -18,24 +18,15 @@ package com.buzbuz.smartautoclicker.feature.tutorial.di
 
 import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.tutorial.navigation.TutorialNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialOverlayEntries
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialOverlayViewModel
 
 import dagger.Binds
 import dagger.Module
-import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Singleton
-
-@EntryPoint
-@InstallIn(OverlayComponent::class)
-interface TutorialViewModelsEntryPoint {
-    fun tutorialOverlayViewModel(): TutorialOverlayViewModel
-}
 
 @Module
 @InstallIn(SingletonComponent::class)

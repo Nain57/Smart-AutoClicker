@@ -21,6 +21,7 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
@@ -30,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.st
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepEndCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialSpotlightDestination
 
 import io.mockk.every
 import io.mockk.just
@@ -77,6 +79,10 @@ class TutorialGameUseCaseTest {
         every { isSuspended } returns isSuspendedFlow
     }
     private val mockMenuPositionDataSource: OverlayMenuPositionDataSource = mockk()
+    private val mockOverlayBackStack: OverlayBackStack = mockk {
+        every { setFullscreen(any()) } just runs
+        every { removeFullscreen() } just runs
+    }
 
     private lateinit var useCase: TutorialGameUseCase
 
@@ -87,6 +93,7 @@ class TutorialGameUseCaseTest {
             smartProcessingRepository = mockSmartProcessingRepository,
             overlayWindowsController = mockOverlayWindowsController,
             menuPositionDataSource = mockMenuPositionDataSource,
+            overlayBackStack = mockOverlayBackStack,
         )
     }
 
@@ -157,6 +164,34 @@ class TutorialGameUseCaseTest {
         runCurrent()
 
         assertEquals(listOf(false, true), values)
+    }
+
+    @Test
+    fun `floating UI is displayed once the steps are skipped`() = runTest {
+        val values = mutableListOf<Boolean>()
+        backgroundScope.launch { useCase.isFloatingUiDisplayed.toList(values) }
+
+        tutorialStateFlow.value = started(step = visibilityStep(false), isCurrentStepStarted = true)
+        runCurrent()
+        tutorialStateFlow.value = started(step = TutorialStep.EndStep(completed = false), isCompleted = true)
+        runCurrent()
+
+        assertEquals(listOf(false, true), values)
+    }
+
+    @Test
+    fun `step overlay is displayed in the fullscreen window`() {
+        useCase.setStepOverlayDisplayed(true)
+
+        verify { mockOverlayBackStack.setFullscreen(TutorialSpotlightDestination) }
+    }
+
+    @Test
+    fun `step overlay is removed from the fullscreen window`() {
+        useCase.setStepOverlayDisplayed(false)
+
+        verify { mockOverlayBackStack.removeFullscreen() }
+        verify(exactly = 0) { mockOverlayBackStack.setFullscreen(any()) }
     }
 
     @Test

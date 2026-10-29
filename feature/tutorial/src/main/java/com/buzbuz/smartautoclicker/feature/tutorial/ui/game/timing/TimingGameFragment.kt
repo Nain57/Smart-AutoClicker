@@ -36,7 +36,6 @@ import com.buzbuz.smartautoclicker.core.ui.utils.getDynamicColorsContext
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.databinding.DialogTutorialSuccessBinding
 import com.buzbuz.smartautoclicker.feature.tutorial.databinding.FragmentTimingGameBinding
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialFullscreenOverlay
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
@@ -135,10 +134,9 @@ class TimingGameFragment : Fragment() {
             viewBinding.spaceOverlayMenu.visibility = View.VISIBLE
         }
 
-        overlayManager.apply {
-            if (show) setTopOverlay(TutorialFullscreenOverlay())
-            else removeTopOverlay()
-        }
+        // TODO: TimingGameFragment is not migrated to compose yet, its floating UI is still the View based one. Once
+        //  migrated, show and hide the TutorialSpotlightDestination with TutorialGameUseCase.setStepOverlayDisplayed.
+        if (!show) overlayManager.removeTopOverlay()
     }
 
     private fun showHideFloatingUi(show: Boolean) {

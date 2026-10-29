@@ -24,6 +24,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepositor
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipScreen
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialSpotlightDestination
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.overlay.TutorialSpotlightScreen
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowScreen
 
@@ -52,6 +54,9 @@ internal class TutorialOverlayEntries @Inject constructor(
                     destination.onDismissed()
                 },
             )
+        }
+        entry<TutorialSpotlightDestination> {
+            TutorialSpotlightScreen()
         }
     }
 }

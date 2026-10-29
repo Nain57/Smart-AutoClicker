@@ -73,6 +73,7 @@ class ClickCountGameViewModelTest {
     private val isFloatingUiDisplayedFlow = MutableSharedFlow<Boolean>(replay = 1)
     private val isFloatingUiSuspendedFlow = MutableStateFlow(false)
     private val isGameCompletedFlow = MutableStateFlow(false)
+    private val isStepOverlayDisplayedFlow = MutableStateFlow(false)
 
     private val mockController: TutorialSubjectController.QuickClickGame = mockk(relaxed = true)
     private val mockTutorialGame: TutorialGameUseCase = mockk(relaxed = true) {
@@ -81,6 +82,7 @@ class ClickCountGameViewModelTest {
         every { isFloatingUiDisplayed } returns isFloatingUiDisplayedFlow
         every { isFloatingUiSuspended } returns isFloatingUiSuspendedFlow
         every { isGameCompleted } returns isGameCompletedFlow
+        every { isStepOverlayDisplayed } returns isStepOverlayDisplayedFlow
         every { getSubjectController() } returns mockController
     }
 
@@ -285,15 +287,50 @@ class ClickCountGameViewModelTest {
     }
 
     @Test
-    fun `screen stopped stops the detection, hides the floating UI and unlocks the menu`() {
+    fun `screen stopped stops the detection, hides the tutorial UI and unlocks the menu`() {
         viewModel.onScreenStarted()
         clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
 
         viewModel.onScreenStopped()
 
         verify { mockTutorialGame.stopDetection() }
+        verify { mockTutorialGame.setStepOverlayDisplayed(false) }
         verify { mockTutorialGame.setFloatingUiSuspended(true) }
         verify { mockTutorialGame.unlockMenuPosition() }
+    }
+
+    @Test
+    fun `step overlay follows the tutorial while started`() {
+        viewModel.onScreenStarted()
+
+        isStepOverlayDisplayedFlow.value = true
+        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
+
+        isStepOverlayDisplayedFlow.value = false
+        verify(exactly = 2) { mockTutorialGame.setStepOverlayDisplayed(false) }
+    }
+
+    @Test
+    fun `step overlay is displayed again once restarted`() {
+        isStepOverlayDisplayedFlow.value = true
+        viewModel.onScreenStarted()
+        viewModel.onScreenStopped()
+        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
+
+        viewModel.onScreenStarted()
+
+        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
+    }
+
+    @Test
+    fun `step overlay is not changed by the tutorial while stopped`() {
+        viewModel.onScreenStarted()
+        viewModel.onScreenStopped()
+        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
+
+        isStepOverlayDisplayedFlow.value = true
+
+        verify(exactly = 0) { mockTutorialGame.setStepOverlayDisplayed(any()) }
     }
 
     @Test

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -59,7 +60,8 @@ internal class ClickCountGameViewModel @Inject constructor(
 
     private var isScreenStarted: Boolean = false
     private var menuPosition: Point? = null
-    private var floatingUiJob: Job? = null
+    /** Applies the floating UI visibility and the step overlay of the tutorial, while the screen is started. */
+    private var tutorialUiJob: Job? = null
 
     val shouldExit: StateFlow<Boolean> = tutorialGame.isScenarioStopped
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), false)
@@ -104,19 +106,25 @@ internal class ClickCountGameViewModel @Inject constructor(
         isScreenStarted = true
         menuPosition?.let(tutorialGame::lockMenuPosition)
 
-        // TODO: TutorialFullscreenOverlay is not migrated to compose yet. Collect
-        //  TutorialGameUseCase.isStepOverlayDisplayed here to show and hide it.
-        floatingUiJob = viewModelScope.launch {
-            isFloatingUiDisplayed.collect { isDisplayed -> tutorialGame.setFloatingUiSuspended(!isDisplayed) }
+        tutorialUiJob = viewModelScope.launch {
+            launch {
+                isFloatingUiDisplayed.collect { isDisplayed -> tutorialGame.setFloatingUiSuspended(!isDisplayed) }
+            }
+            launch {
+                tutorialGame.isStepOverlayDisplayed
+                    .distinctUntilChanged()
+                    .collect(tutorialGame::setStepOverlayDisplayed)
+            }
         }
     }
 
     fun onScreenStopped() {
         isScreenStarted = false
-        floatingUiJob?.cancel()
-        floatingUiJob = null
+        tutorialUiJob?.cancel()
+        tutorialUiJob = null
 
         tutorialGame.stopDetection()
+        tutorialGame.setStepOverlayDisplayed(false)
         tutorialGame.setFloatingUiSuspended(true)
         tutorialGame.unlockMenuPosition()
     }

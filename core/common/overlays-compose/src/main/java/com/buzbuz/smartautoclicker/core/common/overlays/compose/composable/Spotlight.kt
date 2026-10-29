@@ -44,8 +44,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.modifier.forward
  * Dims the whole screen, except a hole over [target]. The gestures starting in [target] are forwarded to the overlay
  * window below, see [forwardTouchesToWindowsBelow], the other ones are blocked.
  *
- * Only usable in the content of a FullscreenDestination. Same drawing as the View based tutorial overlay: a circle hole
- * for a square-ish target, a rounded rectangle otherwise.
+ * Only usable in the content of a FullscreenDestination. The hole is a circle for a square-ish target, a rounded
+ * rectangle otherwise.
  *
  * @param target the element to show, in screen coordinates. Null to dim the whole screen.
  * @param onTargetGestureEnd called at the end of each gesture forwarded to [target], with true if it was completed,
@@ -108,7 +108,6 @@ private fun Rect.toHolePath(): Path = Path().apply {
     }
 }
 
-/** Same values as the View based tutorial overlay of feature:tutorial. */
 private val HOLE_BORDER_COLOR = Color.White
 private val HOLE_BORDER_WIDTH = 3.dp
 private const val HOLE_CORNER_RADIUS_PX = 25f
