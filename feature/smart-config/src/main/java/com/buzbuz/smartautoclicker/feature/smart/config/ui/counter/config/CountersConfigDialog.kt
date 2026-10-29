@@ -49,6 +49,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Alert
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.creation.CounterCreationDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.CounterReferenceDestination
@@ -56,7 +58,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.reference.Cou
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.ListBottomPaddingWithFab
 
 /** The counters of the edited scenario. The scenario edition must be started before pushing it. */
-internal data object CountersConfigDestination : DialogDestination
+internal data object CountersConfigDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.COUNTERS_CONFIG
+}
 
 @Composable
 internal fun CountersConfigScreen(

@@ -30,6 +30,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.MissingCopyReference
@@ -53,7 +55,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
 internal class FixActionsCopyDestination(
     val actionsToCopy: List<Action>,
     val onFixConfirmed: (List<Action>) -> Unit,
-) : DialogDestination
+) : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.FIX_ACTIONS_COPY
+}
 
 @Composable
 internal fun FixActionsCopyScreen(

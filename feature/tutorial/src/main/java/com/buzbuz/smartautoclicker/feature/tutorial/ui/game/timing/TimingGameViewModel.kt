@@ -19,67 +19,35 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui.game.timing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialSubjectState
-import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
+import com.buzbuz.smartautoclicker.feature.tutorial.domain.TutorialGameUseCase
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TimingGameViewModel @Inject constructor(
-    private val tutorialRepository: TutorialRepository,
-    private val smartProcessingRepository: SmartProcessingRepository,
+    private val tutorialGame: TutorialGameUseCase,
 ) : ViewModel() {
 
-    private val startedState: Flow<TutorialState.Started> = tutorialRepository.tutorialState
-        .filterIsInstance<TutorialState.Started>()
-
-    private val timingGameState: Flow<TutorialSubjectState.TimingGame> = tutorialRepository.tutorialSubjectController
-        .flatMapLatest { controller -> controller?.state ?: emptyFlow() }
+    private val timingGameState: Flow<TutorialSubjectState.TimingGame> = tutorialGame.subjectState
         .filterIsInstance<TutorialSubjectState.TimingGame>()
 
-    @OptIn(FlowPreview::class)
-    val shouldStopGame: Flow<Boolean> = smartProcessingRepository.scenarioId
-        .map { id -> id == null }
-        .debounce(1.seconds)
+    val shouldStopGame: Flow<Boolean> = tutorialGame.isScenarioStopped
 
-    val shouldDisplayStepOverlay: Flow<Boolean> = startedState
-        .map { state ->
-            state.currentStep is TutorialStep.TutorialOverlay && state.isCurrentStepStarted && !state.isCompleted
-        }
+    val shouldDisplayStepOverlay: Flow<Boolean> = tutorialGame.isStepOverlayDisplayed
 
-    val shouldDisplayFloatingUi: StateFlow<Boolean> = startedState
-        .mapNotNull { state ->
-            val step = state.currentStep
-            if (state.isCurrentStepStarted && step is TutorialStep.ChangeFloatingUiVisibility) step.newVisibility
-            else null
-        }
+    val shouldDisplayFloatingUi: StateFlow<Boolean> = tutorialGame.isFloatingUiDisplayed
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), true)
 
-    val shouldDisplayCompletionDialog: Flow<Boolean> = startedState
-        .combine(timingGameState) { tutorialState, game ->
-            val endStep = tutorialState.currentStep as? TutorialStep.EndStep ?: return@combine false
-            endStep.completed && game.isWon == true
-        }
+    val shouldDisplayCompletionDialog: Flow<Boolean> = tutorialGame.isGameCompleted
 
     val uiState: StateFlow<TimingGameUiState?> = timingGameState
         .map { game -> game.toUiState() }
@@ -96,15 +64,15 @@ class TimingGameViewModel @Inject constructor(
     }
 
     fun stopDetection() {
-        smartProcessingRepository.stopDetection()
+        tutorialGame.stopDetection()
     }
 
     fun stopTutorial() {
-        tutorialRepository.stopTutorial()
+        tutorialGame.stopTutorial()
     }
 
     private fun getGameController(): TutorialSubjectController.TimingGame? =
-        tutorialRepository.tutorialSubjectController.value as? TutorialSubjectController.TimingGame
+        tutorialGame.getSubjectController() as? TutorialSubjectController.TimingGame
 
     private fun TutorialSubjectState.TimingGame.toUiState(): TimingGameUiState =
         TimingGameUiState(

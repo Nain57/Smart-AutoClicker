@@ -61,7 +61,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Activ
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
@@ -75,7 +77,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.text
  * The configuration of the edited text condition. The condition edition must be started before pushing it, and this
  * dialog ends it: the condition is either saved, deleted or discarded once closed.
  */
-internal data object TextConditionDestination : DialogDestination
+internal data object TextConditionDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.TEXT_CONDITION
+}
 
 @Composable
 internal fun TextConditionScreen(
@@ -257,7 +261,7 @@ private fun TextToDetectCard(
             label = stringResource(R.string.field_text_to_detect_label),
             modifier = Modifier
                 .padding(bottom = KlickrTheme.spacing.s)
-                .tutorialMonitored(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT),
+                .tutorialMonitored(MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT, uiState.textToDetect),
             inputTransformation = InputTransformation.maxLength(
                 integerResource(R.integer.text_condition_max_length)
             ),

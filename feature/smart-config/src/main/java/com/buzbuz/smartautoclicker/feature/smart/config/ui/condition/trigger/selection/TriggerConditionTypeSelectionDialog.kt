@@ -30,6 +30,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
@@ -43,7 +45,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
  */
 internal class TriggerConditionTypeSelectionDestination(
     val onTypeSelected: (TriggerConditionType) -> Unit,
-) : DialogDestination
+) : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.TRIGGER_CONDITION_TYPE_SELECTION
+}
 
 @Composable
 internal fun TriggerConditionTypeSelectionScreen(

@@ -54,6 +54,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -77,7 +79,9 @@ internal class EventTogglesDestination(
     val eventToggles: List<EventToggle>,
     val onConfirmClicked: (List<EventToggle>) -> Unit,
     val onDismissed: () -> Unit = {},
-) : DialogDestination
+) : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.EVENT_TOGGLES
+}
 
 @Composable
 internal fun EventTogglesScreen(

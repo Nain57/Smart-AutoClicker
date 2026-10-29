@@ -18,11 +18,12 @@ package com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.subject.QuickClickGameEngine
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.monitoredOverlayType
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,7 @@ import javax.inject.Inject
 internal class TutorialStepStartConditionMonitor @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val monitoredViewsManager: MonitoredViewsManagerImpl,
-    private val overlayManager: OverlayManager,
+    private val overlayBackStack: OverlayBackStack,
 ) {
 
     private val coroutineScopeIo: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)
@@ -56,16 +57,16 @@ internal class TutorialStepStartConditionMonitor @Inject constructor(
 
             is TutorialStepStartCondition.MonitoredOverlayDisplayed -> {
                 stepConditionMonitoringJob = coroutineScopeIo.launch {
-                    // If we already are on the overlay wanted, we want to user to go away and then go back
-                    val currentTop = overlayManager.getBackStackTop()
-                    var awaitingCurrentLeave = currentTop?.tutorialMonitoringTag() == condition.type.name
+                    val topDestination = overlayBackStack.topDestination
 
-                    overlayManager.backStackTopFlow.collect { newTop ->
-                        if (awaitingCurrentLeave && condition.type.name == newTop?.tutorialMonitoringTag())
-                            return@collect
+                    // If we already are on the overlay wanted, we want to user to go away and then go back
+                    var awaitingCurrentLeave = topDestination.value.monitoredOverlayType == condition.type
+
+                    topDestination.collect { newTop ->
+                        if (awaitingCurrentLeave && condition.type == newTop.monitoredOverlayType) return@collect
 
                         awaitingCurrentLeave = false
-                        if (condition.type.name != newTop?.tutorialMonitoringTag()) return@collect
+                        if (condition.type != newTop.monitoredOverlayType) return@collect
 
                         onConditionReached()
                         stepConditionMonitoringJob?.cancel()

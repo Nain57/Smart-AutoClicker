@@ -117,6 +117,25 @@ class OverlayBackStackImplTests {
     }
 
     @Test
+    fun `top destination follows the back stack, without the fullscreen one`() {
+        assertNull(backStack.topDestination.value)
+
+        backStack.push(MainMenu)
+        backStack.push(EventDialog)
+        backStack.setFullscreen(Tutorial)
+        assertEquals(EventDialog, backStack.topDestination.value)
+
+        backStack.replaceTop(ClickDialog)
+        assertEquals(ClickDialog, backStack.topDestination.value)
+
+        backStack.pop()
+        assertEquals(MainMenu, backStack.topDestination.value)
+
+        backStack.clear()
+        assertNull(backStack.topDestination.value)
+    }
+
+    @Test
     fun `popUpTo keeps the matching entry when not inclusive`() {
         backStack.push(MainMenu)
         backStack.push(EventDialog)

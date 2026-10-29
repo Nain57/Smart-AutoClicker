@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepEndCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
 
@@ -28,11 +28,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import javax.inject.Provider
 
 internal class TutorialStepEndConditionMonitor @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val monitoredViewsManager: MonitoredViewsManagerImpl,
-    private val overlayManager: OverlayManager,
+    // Provided: the windows controller depends on the overlay entries, some of them on the tutorial.
+    private val overlayWindowsController: Provider<OverlayWindowsController>,
 ) {
 
     private val coroutineScopeIo: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)
@@ -54,8 +56,8 @@ internal class TutorialStepEndConditionMonitor @Inject constructor(
         is TutorialStepEndCondition.OverlayStackVisibilityChanged -> {
             val expectedVisibility = condition.newVisibility
             stepConditionMonitoringJob = coroutineScopeIo.launch {
-                overlayManager.isStackHidden.collect { isStackHidden ->
-                    if (isStackHidden == expectedVisibility) return@collect
+                overlayWindowsController.get().isSuspended.collect { isSuspended ->
+                    if (isSuspended == expectedVisibility) return@collect
 
                     onConditionReached()
                     stepConditionMonitoringJob?.cancel()

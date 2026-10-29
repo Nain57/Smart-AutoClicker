@@ -33,6 +33,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.appbar.Ap
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.game.clickcount.ClickCountGameScreen
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.list.TutorialListScreen
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowFullScreen
 
@@ -43,6 +44,9 @@ internal data class TutorialListRoute(val categoryType: TutorialCategory.Type = 
 
 @Serializable
 internal data class TutorialSlideshowRoute(val slideshowType: TutorialSlideshow.Type)
+
+@Serializable
+internal data object ClickCountGameRoute
 
 /**
  * Screens of the [TutorialActivity].
@@ -83,12 +87,18 @@ internal fun TutorialNavHost(onExit: () -> Unit) {
                     onSlideshowClicked = { slideshowType ->
                         navController.navigate(TutorialSlideshowRoute(slideshowType))
                     },
+                    onClickCountGameStarted = { navController.navigate(ClickCountGameRoute) },
                     onExit = onExit,
                 )
             }
             composable<TutorialSlideshowRoute> {
                 TutorialSlideshowFullScreen(
                     onDismissed = { navController.popBackStack() },
+                )
+            }
+            composable<ClickCountGameRoute> {
+                ClickCountGameScreen(
+                    onExit = { navController.popBackStack<ClickCountGameRoute>(inclusive = true) },
                 )
             }
         }

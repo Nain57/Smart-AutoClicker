@@ -18,8 +18,9 @@ package com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine
 
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.overlays.base.Overlay
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
@@ -35,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.Tutoria
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepStartConditionMonitor
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepsOrchestrator
 import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,14 +68,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class TutorialEngineTest {
 
-    @Mock private lateinit var mockOverlayManager: OverlayManager
+    @Mock private lateinit var mockOverlayBackStack: OverlayBackStack
+    @Mock private lateinit var mockOverlayWindowsController: OverlayWindowsController
     @Mock private lateinit var mockMonitoredViewsManager: MonitoredViewsManagerImpl
     @Mock private lateinit var mockGameRules: QuickClickGameRules
-    @Mock private lateinit var mockOverlay: Overlay
     @Mock private lateinit var mockTutorialCompletionStateDataSource: TutorialCompletionStateDataSource
 
-    private val backStackTopFlow = MutableStateFlow<Overlay?>(null)
-    private val isStackHiddenFlow = MutableStateFlow(false)
+    private val topDestinationFlow = MutableStateFlow<OverlayDestination?>(null)
+    private val isSuspendedFlow = MutableStateFlow(false)
+
+    private val mainMenuDestination = object : TutorialMonitoredDestination {
+        override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.MAIN_MENU
+    }
+    private val otherDestination = object : OverlayDestination {}
 
     private lateinit var orchestrator: TutorialStepsOrchestrator
     private lateinit var stepEndConditionMonitor: TutorialStepEndConditionMonitor
@@ -90,8 +97,8 @@ class TutorialEngineTest {
     fun setUp() {
         mockCloseable = MockitoAnnotations.openMocks(this)
 
-        whenever(mockOverlayManager.backStackTopFlow).thenReturn(backStackTopFlow)
-        whenever(mockOverlayManager.isStackHidden).thenReturn(isStackHiddenFlow)
+        whenever(mockOverlayBackStack.topDestination).thenReturn(topDestinationFlow)
+        whenever(mockOverlayWindowsController.isSuspended).thenReturn(isSuspendedFlow)
         whenever(mockGameRules.onStart()).thenReturn(emptyMap())
         whenever(mockGameRules.onTimerTick(any(), any())).thenReturn(emptyMap())
         whenever(mockGameRules.onTargetHit(any(), any())).thenReturn(emptyMap())
@@ -101,12 +108,12 @@ class TutorialEngineTest {
         stepEndConditionMonitor = TutorialStepEndConditionMonitor(
             ioDispatcher = UnconfinedTestDispatcher(),
             monitoredViewsManager = mockMonitoredViewsManager,
-            overlayManager = mockOverlayManager,
+            overlayWindowsController = { mockOverlayWindowsController },
         )
         stepStartConditionMonitor = TutorialStepStartConditionMonitor(
             ioDispatcher = UnconfinedTestDispatcher(),
             monitoredViewsManager = mockMonitoredViewsManager,
-            overlayManager = mockOverlayManager,
+            overlayBackStack = mockOverlayBackStack,
         )
         engine = TutorialEngine(
             ioDispatcher = UnconfinedTestDispatcher(),
@@ -529,31 +536,30 @@ class TutorialEngineTest {
     }
 
     @Test
-    fun `NextOverlay start condition marks step as started when backStackTopFlow emits matching overlay`() {
-        whenever(mockOverlay.tutorialMonitoringTag()).thenReturn(MonitoredOverlayType.MAIN_MENU.name)
+    fun `NextOverlay start condition marks step as started when topDestination emits matching overlay`() {
         val step = makeStep(
             startCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(MonitoredOverlayType.MAIN_MENU),
             endCondition = TutorialStepEndCondition.NextButton,
         )
         engine.startTutorial(makeTutorial(step))
 
-        backStackTopFlow.value = mockOverlay
+        topDestinationFlow.value = mainMenuDestination
 
         val state = engine.tutorialState.value as TutorialState.Started
         assertTrue(state.isCurrentStepStarted)
     }
 
     @Test
-    fun `NextOverlay start condition does not fire when backStackTopFlow emits non-matching overlay`() {
-        // mockOverlay returns "" by default from tutorialMonitoringTag(), which won't match MAIN_MENU
+    fun `NextOverlay start condition does not fire when topDestination emits non-matching overlay`() {
+        // otherDestination is not monitored by the tutorials, it never matches MAIN_MENU
         val step = makeStep(
             startCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(MonitoredOverlayType.MAIN_MENU),
             endCondition = TutorialStepEndCondition.NextButton,
         )
         engine.startTutorial(makeTutorial(step))
 
-        // Emitting an overlay whose tag doesn't match MAIN_MENU must not trigger the condition
-        backStackTopFlow.value = mockOverlay
+        // Emitting a destination that is not MAIN_MENU must not trigger the condition
+        topDestinationFlow.value = otherDestination
 
         val state = engine.tutorialState.value as TutorialState.Started
         assertFalse(state.isCurrentStepStarted)
@@ -561,7 +567,6 @@ class TutorialEngineTest {
 
     @Test
     fun `NextOverlay onStepEnded cancels the monitoring job`() {
-        whenever(mockOverlay.tutorialMonitoringTag()).thenReturn(MonitoredOverlayType.MAIN_MENU.name)
         val step0 = makeStep(
             startCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(MonitoredOverlayType.MAIN_MENU),
             endCondition = TutorialStepEndCondition.NextButton,
@@ -571,11 +576,11 @@ class TutorialEngineTest {
         engine.startTutorial(makeTutorial(step0, step1))
 
         // Fire the MonitoredOverlayDisplayed condition and then advance via NextButton
-        backStackTopFlow.value = mockOverlay
+        topDestinationFlow.value = mainMenuDestination
         engine.onNextStepButtonPressed()
 
         // After advancing, emitting another overlay change must NOT advance again
-        backStackTopFlow.value = null
+        topDestinationFlow.value = null
         val state = engine.tutorialState.value as TutorialState.Started
         assertEquals(step1, state.currentStep)
     }
@@ -583,8 +588,8 @@ class TutorialEngineTest {
     // --- OverlayStackVisibilityChanged end condition ---
 
     @Test
-    fun `OverlayStackVisibilityChanged end condition does not advance step while isStackHidden matches newVisibility`() {
-        // newVisibility=false → expectedVisibility=false; isStackHiddenFlow starts at false → skip
+    fun `OverlayStackVisibilityChanged end condition does not advance step while isSuspended matches newVisibility`() {
+        // newVisibility=false → expectedVisibility=false; isSuspendedFlow starts at false → skip
         val step = TutorialStep.ChangeFloatingUiVisibility(
             stepStartCondition = TutorialStepStartCondition.Immediate,
             newVisibility = false,
@@ -596,8 +601,8 @@ class TutorialEngineTest {
     }
 
     @Test
-    fun `OverlayStackVisibilityChanged end condition advances step when isStackHidden differs from newVisibility`() {
-        // newVisibility=false → expectedVisibility=false; condition fires when isStackHidden=true
+    fun `OverlayStackVisibilityChanged end condition advances step when isSuspended differs from newVisibility`() {
+        // newVisibility=false → expectedVisibility=false; condition fires when isSuspended=true
         val step0 = TutorialStep.ChangeFloatingUiVisibility(
             stepStartCondition = TutorialStepStartCondition.Immediate,
             newVisibility = false,
@@ -605,7 +610,7 @@ class TutorialEngineTest {
         val step1 = makeStep(textResId = 1)
         engine.startTutorial(makeTutorial(step0, step1))
 
-        isStackHiddenFlow.value = true
+        isSuspendedFlow.value = true
 
         val state = engine.tutorialState.value as TutorialState.Started
         assertEquals(step1, state.currentStep)
@@ -621,10 +626,10 @@ class TutorialEngineTest {
         engine.startTutorial(makeTutorial(step0, step1))
 
         // Advance by triggering the end condition
-        isStackHiddenFlow.value = true
+        isSuspendedFlow.value = true
 
         // Further changes must NOT advance beyond step1
-        isStackHiddenFlow.value = false
+        isSuspendedFlow.value = false
         val state = engine.tutorialState.value as TutorialState.Started
         assertEquals(step1, state.currentStep)
     }

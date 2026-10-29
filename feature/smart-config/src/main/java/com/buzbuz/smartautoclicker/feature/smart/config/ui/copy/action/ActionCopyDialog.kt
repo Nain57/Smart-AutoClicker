@@ -57,6 +57,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.legacy.previewActionItem
@@ -75,7 +77,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
  */
 internal class ActionCopyDestination(
     val onActionsCopied: (List<Action>) -> Unit,
-) : DialogDestination
+) : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.ACTION_COPY
+}
 
 /** Push the [ActionCopyDestination], and open the configuration of the copied action if there is a single one. */
 internal fun OverlayBackStack.pushActionCopy(context: Context, startActionEdition: (Action) -> Unit) {

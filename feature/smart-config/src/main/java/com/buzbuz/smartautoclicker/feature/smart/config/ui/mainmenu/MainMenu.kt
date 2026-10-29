@@ -73,7 +73,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Alert
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.starters.pushRestartMediaProjection
@@ -93,7 +95,9 @@ import kotlinx.coroutines.launch
  *
  * The overlay windows are not restored after a process death, holding [onStopClicked] in the destination is safe.
  */
-internal class MainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination
+internal class MainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.MAIN_MENU
+}
 
 @Composable
 internal fun MainMenuScreen(

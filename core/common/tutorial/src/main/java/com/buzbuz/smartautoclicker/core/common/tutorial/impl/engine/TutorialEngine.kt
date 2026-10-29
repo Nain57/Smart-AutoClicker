@@ -236,9 +236,12 @@ private fun MonitoredViewsManagerImpl.setTutorialExpectedViews(tutorial: Tutoria
     setExpectedViews(
         buildSet {
             tutorial.steps.forEach { step ->
-                val startCondition = step.stepStartCondition
-                if (startCondition is TutorialStepStartCondition.MonitoredViewClicked)
-                    add(startCondition.type)
+                when (val startCondition = step.stepStartCondition) {
+                    is TutorialStepStartCondition.MonitoredViewClicked -> add(startCondition.type)
+                    is TutorialStepStartCondition.MonitoredTextInput -> add(startCondition.type)
+                    is TutorialStepStartCondition.MonitoredNumberInput -> add(startCondition.type)
+                    else -> Unit
+                }
 
                 val endCondition = step.stepEndCondition
                 if (endCondition is TutorialStepEndCondition.MonitoredViewClicked)

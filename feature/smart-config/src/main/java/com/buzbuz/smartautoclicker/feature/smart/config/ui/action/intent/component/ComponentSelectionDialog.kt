@@ -28,6 +28,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.ApplicationSelectionDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.ApplicationSelectionViewModel
@@ -42,7 +44,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.Applica
  */
 internal class ComponentSelectionDestination(
     val onComponentSelected: (ComponentName) -> Unit,
-) : DialogDestination
+) : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.COMPONENT_SELECTION
+}
 
 @Composable
 internal fun ComponentSelectionScreen(

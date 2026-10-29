@@ -39,27 +39,32 @@ import kotlin.math.roundToInt
 val LocalMonitoredViewsManager = staticCompositionLocalOf<MonitoredViewsManager?> { null }
 
 /**
- * The Compose equivalent of [MonitoredViewsManager.attach] for a View: reports the screen position of this element to
- * the tutorials, so the tutorial overlay can show it, and forward the touches to it.
+ * Reports the screen position of this element to the tutorials, so the tutorial overlay can show it, and forward the
+ * touches to it.
  *
  * While a tutorial is running, the element is brought into view once attached, if a scrolling parent hides it.
+ *
+ * @param text the current value of this element, if it is a text field: tutorial steps can wait for a specific input.
  */
-fun Modifier.tutorialMonitored(type: MonitoredViewType): Modifier =
-    this then TutorialMonitoredElement(type)
+fun Modifier.tutorialMonitored(type: MonitoredViewType, text: String? = null): Modifier =
+    this then TutorialMonitoredElement(type, text)
 
 private data class TutorialMonitoredElement(
     val type: MonitoredViewType,
+    val text: String?,
 ) : ModifierNodeElement<TutorialMonitoredNode>() {
 
-    override fun create(): TutorialMonitoredNode = TutorialMonitoredNode(type)
+    override fun create(): TutorialMonitoredNode = TutorialMonitoredNode(type, text)
 
     override fun update(node: TutorialMonitoredNode) {
         node.setType(type)
+        node.setText(text)
     }
 }
 
 private class TutorialMonitoredNode(
     private var type: MonitoredViewType,
+    private var text: String?,
 ) : Modifier.Node(), CompositionLocalConsumerModifierNode, GlobalPositionAwareModifierNode {
 
     private var manager: MonitoredViewsManager? = null
@@ -71,6 +76,13 @@ private class TutorialMonitoredNode(
         manager?.detach(type)
         type = newType
         isBroughtIntoView = false
+    }
+
+    fun setText(newText: String?) {
+        if (newText == text) return
+
+        text = newText
+        newText?.let { manager?.notifyTextChanged(type, it) }
     }
 
     override fun onAttach() {
@@ -86,6 +98,7 @@ private class TutorialMonitoredNode(
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val monitoredViewsManager = manager ?: return
         if (!monitoredViewsManager.attach(type, coordinates.screenPosition())) return
+        text?.let { monitoredViewsManager.notifyTextChanged(type, it) }
 
         if (isBroughtIntoView) return
         isBroughtIntoView = true

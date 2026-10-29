@@ -61,7 +61,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -79,7 +81,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.Cou
  * The configuration of the edited number condition. The condition edition must be started before pushing it, and this
  * dialog ends it: the condition is either saved, deleted or discarded once closed.
  */
-internal data object NumberConditionDestination : DialogDestination
+internal data object NumberConditionDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.NUMBER_CONDITION
+}
 
 @Composable
 internal fun NumberConditionScreen(
@@ -279,8 +283,10 @@ private fun ComparisonCard(
             )
             else Modifier
         },
-        staticValueModifier = Modifier
-            .tutorialMonitored(MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT),
+        staticValueModifier = Modifier.tutorialMonitored(
+            type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT,
+            text = (uiState.operand as? CounterOperandUiItem.StaticValue)?.value?.toString(),
+        ),
     )
 }
 

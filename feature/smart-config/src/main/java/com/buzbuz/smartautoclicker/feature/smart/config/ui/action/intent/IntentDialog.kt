@@ -45,6 +45,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent.activities.ActivitySelectionDestination
@@ -58,7 +60,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.p
  * The configuration of the edited intent action. The action edition must be started before pushing it, and this
  * dialog ends it: the action is either saved, deleted or discarded once closed.
  */
-internal data object IntentDestination : DialogDestination
+internal data object IntentDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.INTENT
+}
 
 enum class IntentPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
     SIMPLE(R.drawable.ic_settings, R.string.menu_item_title_simple),

@@ -47,6 +47,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selector.PixelSelectorScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**
@@ -58,7 +60,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
  */
 internal class ColorCaptureDestination(
     val onColorSelected: (position: Point, color: Int) -> Unit,
-) : MenuDestination
+) : MenuDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.COLOR_CAPTURE_MENU
+}
 
 @Composable
 internal fun ColorCaptureScreen(

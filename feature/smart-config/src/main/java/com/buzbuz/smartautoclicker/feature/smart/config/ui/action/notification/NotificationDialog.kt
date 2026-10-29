@@ -55,6 +55,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.CounterReferenceTextField
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
@@ -66,7 +68,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.Cou
  * dialog ends it: the action is either saved, deleted or discarded once closed.
  * The notification permission must be granted before pushing it.
  */
-internal data object NotificationDestination : DialogDestination
+internal data object NotificationDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.NOTIFICATION
+}
 
 @Composable
 internal fun NotificationScreen(

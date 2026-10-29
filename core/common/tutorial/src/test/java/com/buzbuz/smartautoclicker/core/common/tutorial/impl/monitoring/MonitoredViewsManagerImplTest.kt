@@ -20,9 +20,6 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-
-import io.mockk.mockk
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,7 +44,7 @@ class MonitoredViewsManagerImplTest {
 
     @Before
     fun setUp() {
-        manager = MonitoredViewsManagerImpl(UnconfinedTestDispatcher(), mockk<DisplayConfigManager>(relaxed = true))
+        manager = MonitoredViewsManagerImpl(UnconfinedTestDispatcher())
     }
 
     @Test
@@ -88,13 +85,51 @@ class MonitoredViewsManagerImplTest {
     }
 
     @Test
-    fun `position element can't be clicked, but the click is notified`() {
+    fun `click is notified once`() {
         manager.setViewMonitoringState(true)
         manager.attach(type, Rect(10, 20, 30, 40))
-        var isClickNotified = false
-        manager.monitorNextClick(type) { isClickNotified = true }
+        var clickCount = 0
+        manager.monitorNextClick(type) { clickCount++ }
 
-        assertFalse(manager.performClick(type))
-        assertTrue(isClickNotified)
+        manager.notifyClick(type)
+        manager.notifyClick(type)
+
+        assertEquals(1, clickCount)
+    }
+
+    @Test
+    fun `expected text is reached once reported`() {
+        manager.setViewMonitoringState(true)
+        manager.setExpectedViews(setOf(textType))
+        var isReached = false
+        manager.monitorText(textType, "Hello") { isReached = true }
+
+        manager.attach(textType, Rect(10, 20, 30, 40))
+        manager.notifyTextChanged(textType, "Hell")
+        assertFalse(isReached)
+
+        manager.notifyTextChanged(textType, "Hello")
+        assertTrue(isReached)
+    }
+
+    @Test
+    fun `expected number is reached whatever its format`() {
+        manager.setViewMonitoringState(true)
+        manager.setExpectedViews(setOf(textType))
+        var isReached = false
+        manager.monitorNumber(textType, 9000.0) { isReached = true }
+
+        manager.notifyTextChanged(textType, "9000.0")
+
+        assertTrue(isReached)
+    }
+
+    @Test
+    fun `text of an element that is not monitored is ignored`() {
+        manager.notifyTextChanged(textType, "Hello")
+
+        assertNull(manager.getViewPosition(textType))
     }
 }
+
+private val textType = MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT

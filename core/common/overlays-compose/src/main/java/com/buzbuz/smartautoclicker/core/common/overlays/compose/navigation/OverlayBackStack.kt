@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation
 
 import androidx.annotation.MainThread
 
+import kotlinx.coroutines.flow.StateFlow
+
 /**
  * The single back stack of the overlay UI, shared by all windows.
  *
@@ -31,6 +33,9 @@ import androidx.annotation.MainThread
  * and cleared once it is removed and its exit animation is completed.
  */
 interface OverlayBackStack {
+
+    /** The destination of the top entry, null if the back stack is empty. The fullscreen one is never part of it. */
+    val topDestination: StateFlow<OverlayDestination?>
 
     /**
      * @param displayOverCurrent true to display the dialog [destination] over the current top entry, if it is a dialog.

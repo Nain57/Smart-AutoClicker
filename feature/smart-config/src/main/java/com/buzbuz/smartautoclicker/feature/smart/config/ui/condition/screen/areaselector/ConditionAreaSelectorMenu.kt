@@ -48,6 +48,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.selec
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**
@@ -61,7 +63,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 internal class ConditionAreaSelectorDestination(
     val helpTip: Tip?,
     val onAreaSelected: (Rect) -> Unit,
-) : MenuDestination
+) : MenuDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CONDITION_AREA_SELECTOR_MENU
+}
 
 @Composable
 internal fun ConditionAreaSelectorScreen(

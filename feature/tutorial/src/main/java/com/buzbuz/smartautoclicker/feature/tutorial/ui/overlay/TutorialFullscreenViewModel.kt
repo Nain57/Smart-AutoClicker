@@ -81,7 +81,7 @@ class TutorialOverlayViewModel @Inject constructor(
 
     fun performClickOnMonitoredView() {
         val viewType = (uiState.value?.exitButton as? TutorialExitButtonUiState.MonitoredView)?.type ?: return
-        monitoredViewsManager.performClick(viewType)
+        monitoredViewsManager.notifyClick(viewType)
     }
 
     fun toNextTutorialStep() {

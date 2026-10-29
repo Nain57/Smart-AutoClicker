@@ -42,13 +42,17 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**
  * Creates a new counter in the edited scenario. The scenario edition must be started before pushing it.
  * Push it over the current dialog, as it is short and the user goes back to it right after.
  */
-internal data object CounterCreationDestination : DialogDestination
+internal data object CounterCreationDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.COUNTER_CREATION
+}
 
 @Composable
 internal fun CounterCreationScreen(

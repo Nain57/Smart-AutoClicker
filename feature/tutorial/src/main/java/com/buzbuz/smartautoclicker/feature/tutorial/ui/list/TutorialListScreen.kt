@@ -73,12 +73,14 @@ import com.buzbuz.smartautoclicker.core.ui.R as UiR
  *
  * @param onCategoryClicked navigates to the content of a sub category.
  * @param onSlideshowClicked navigates to a slideshow.
+ * @param onClickCountGameStarted navigates to the click count game, once its tutorial is started.
  * @param onExit closes the tutorials, when the device can't run them.
  */
 @Composable
 internal fun TutorialListScreen(
     onCategoryClicked: (TutorialCategory.Type) -> Unit,
     onSlideshowClicked: (TutorialSlideshow.Type) -> Unit,
+    onClickCountGameStarted: () -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TutorialListViewModel = hiltViewModel(),
@@ -98,7 +100,14 @@ internal fun TutorialListScreen(
 
         val projectionData = result.data
         if (result.resultCode == Activity.RESULT_OK && projectionData != null) {
-            startTutorialGame(tutorialType, result.resultCode, projectionData)
+            if (tutorialType == TutorialItem.Type.TIMER_REACHED_CONDITION) {
+                // TODO: TimingGameFragment is not migrated to compose yet. Start the tutorial with
+                //  TutorialListViewModel.startTutorial, then navigate to the TimingGame.
+                Log.w(TAG, "Timing game is not available yet")
+            } else {
+                viewModel.startTutorial(tutorialType, result.resultCode, projectionData)
+                onClickCountGameStarted()
+            }
         } else {
             Toast.makeText(context, UiR.string.toast_denied_screen_sharing_permission, Toast.LENGTH_SHORT).show()
         }
@@ -210,14 +219,6 @@ private fun ActivityResultLauncher<Intent>.launchScreenCapture(context: Context)
         Log.e(TAG, "Can't start projection permission screen", ex)
         false
     }
-}
-
-// TODO: ClickCountGameFragment and TimingGameFragment are not migrated to compose yet. Start the tutorial with
-//  TutorialListViewModel.startTutorial, then navigate to the TimingGame for TIMER_REACHED_CONDITION, or to the
-//  ClickCountGame for the other tutorials.
-@Suppress("UNUSED_PARAMETER")
-private fun startTutorialGame(type: TutorialItem.Type, resultCode: Int, data: Intent) {
-    Log.w(TAG, "Tutorial games are not available yet")
 }
 
 private fun TutorialCategoryUiItems.key(index: Int): String =

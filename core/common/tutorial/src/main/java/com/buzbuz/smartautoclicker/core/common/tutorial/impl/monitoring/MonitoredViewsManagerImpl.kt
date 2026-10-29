@@ -17,13 +17,11 @@
 package com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring
 
 import android.graphics.Rect
-import android.view.View
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -40,11 +38,10 @@ import kotlin.collections.set
 @Singleton
 internal class MonitoredViewsManagerImpl @Inject constructor(
     @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
-    private val displayConfigManager: DisplayConfigManager,
 ) : MonitoredViewsManager {
 
     private val coroutineScopeIo: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)
-    private val monitoredViews: MutableMap<MonitoredViewType, ViewMonitor> = mutableMapOf()
+    private val monitoredViews: MutableMap<MonitoredViewType, MonitoredElement> = mutableMapOf()
     private val monitoredClicks: MutableMap<MonitoredViewType, () -> Unit> = mutableMapOf()
 
     private var textMonitoringJob: Job? = null
@@ -57,44 +54,30 @@ internal class MonitoredViewsManagerImpl @Inject constructor(
         isViewMonitoringEnabled.update { isEnabled }
     }
 
-    override fun attach(
-        type: MonitoredViewType,
-        monitoredView: View,
-        positioningType: ViewPositioningType,
-    ) {
-        if (!isViewMonitoringEnabled.value) return
-
-        if (!monitoredViews.contains(type)) monitoredViews[type] = ViewMonitor(displayConfigManager)
-        monitoredViews[type]?.attachView(monitoredView, positioningType)
-    }
-
     override fun attach(type: MonitoredViewType, screenPosition: Rect): Boolean {
         if (!isViewMonitoringEnabled.value) return false
 
-        monitoredViews.getOrPut(type) { ViewMonitor(displayConfigManager) }.attachPosition(screenPosition)
+        monitoredViews.getOrPut(type, ::MonitoredElement).setPosition(screenPosition)
         return true
     }
 
     override fun detach(type: MonitoredViewType) {
-        monitoredViews[type]?.detachView()
+        monitoredViews[type]?.reset()
     }
 
     override fun notifyClick(type: MonitoredViewType) {
         monitoredClicks[type]?.invoke()
     }
 
+    override fun notifyTextChanged(type: MonitoredViewType, text: String) {
+        monitoredViews[type]?.setText(text)
+    }
+
     override fun getViewPosition(type: MonitoredViewType): StateFlow<Rect>? =
         monitoredViews[type]?.position
 
-    override fun performClick(type: MonitoredViewType): Boolean {
-        notifyClick(type)
-        return monitoredViews[type]?.performClick() ?: false
-    }
-
     fun setExpectedViews(types: Set<MonitoredViewType>) {
-        types.forEach { type ->
-            if (!monitoredViews.contains(type)) monitoredViews[type] = ViewMonitor(displayConfigManager)
-        }
+        types.forEach { type -> monitoredViews.getOrPut(type, ::MonitoredElement) }
     }
 
     fun clearExpectedViews() {

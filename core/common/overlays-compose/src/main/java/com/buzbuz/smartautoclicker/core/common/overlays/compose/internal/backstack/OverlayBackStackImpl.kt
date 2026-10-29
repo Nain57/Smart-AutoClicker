@@ -64,6 +64,9 @@ internal class OverlayBackStackImpl @Inject constructor(
     val top: OverlayEntry?
         get() = _entries.value.lastOrNull()
 
+    private val _topDestination: MutableStateFlow<OverlayDestination?> = MutableStateFlow(null)
+    override val topDestination: StateFlow<OverlayDestination?> = _topDestination.asStateFlow()
+
     private val _fullscreen: MutableStateFlow<OverlayEntry?> = MutableStateFlow(null)
     /** Displayed over all the [entries], see [FullscreenDestination]. */
     val fullscreen: StateFlow<OverlayEntry?> = _fullscreen.asStateFlow()
@@ -193,6 +196,7 @@ internal class OverlayBackStackImpl @Inject constructor(
 
         Log.d(TAG, "$operation: back stack=${newEntries.toLogString()}, removed=${removedEntries.toLogString()}")
         _entries.value = newEntries
+        _topDestination.value = newEntries.lastOrNull()?.destination
 
         if (previousTop != null && previousTop != newEntries.lastOrNull()) pauseIfResumed(previousTop)
 

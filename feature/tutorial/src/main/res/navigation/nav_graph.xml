@@ -19,15 +19,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/fragment_game">
+    app:startDestination="@id/fragment_timing_game">
 
-    <!-- Not hosted anymore, kept until the game fragments are migrated to compose. -->
-
-    <fragment
-        android:id="@+id/fragment_game"
-        android:name="com.buzbuz.smartautoclicker.feature.tutorial.ui.game.clickcount.ClickCountGameFragment"
-        android:label="fragment_two"
-        tools:layout="@layout/fragment_click_count_game"/>
+    <!-- Not hosted anymore, kept until the timing game fragment is migrated to compose. -->
 
     <fragment
         android:id="@+id/fragment_timing_game"

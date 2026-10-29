@@ -54,7 +54,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -64,7 +66,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.p
  * The configuration of the edited toggle event action. The action edition must be started before pushing it, and this
  * dialog ends it: the action is either saved, deleted or discarded once closed.
  */
-internal data object ToggleEventDestination : DialogDestination
+internal data object ToggleEventDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.TOGGLE_EVENT
+}
 
 @Composable
 internal fun ToggleEventScreen(

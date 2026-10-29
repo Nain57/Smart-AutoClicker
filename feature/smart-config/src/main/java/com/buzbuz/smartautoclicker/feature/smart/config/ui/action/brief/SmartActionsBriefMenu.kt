@@ -49,7 +49,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuD
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -66,7 +68,11 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.scenario.listKey
  *
  * @param initialFocusedIndex the index of the action displayed when the menu is opened.
  */
-internal class SmartActionsBriefDestination(val initialFocusedIndex: Int) : MenuDestination
+internal class SmartActionsBriefDestination(
+    val initialFocusedIndex: Int,
+) : MenuDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU
+}
 
 @Composable
 internal fun SmartActionsBriefScreen(

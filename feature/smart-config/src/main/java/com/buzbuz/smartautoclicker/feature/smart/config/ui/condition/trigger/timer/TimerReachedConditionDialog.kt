@@ -56,7 +56,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.pushCloseWithoutSavingAlert
@@ -65,7 +67,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation.p
  * The configuration of the edited timer reached condition. The condition edition must be started before pushing it,
  * and this dialog ends it: the condition is either saved, deleted or discarded once closed.
  */
-internal data object TimerReachedConditionDestination : DialogDestination
+internal data object TimerReachedConditionDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.TIMER_REACHED_CONDITION
+}
 
 @Composable
 internal fun TimerReachedConditionScreen(
@@ -173,7 +177,7 @@ internal fun TimerReachedConditionDialog(
                     label = stringResource(R.string.input_field_label_timer_duration_no_unit),
                     modifier = Modifier
                         .weight(0.5f)
-                        .tutorialMonitored(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER),
+                        .tutorialMonitored(MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER, uiState.duration),
                     isError = uiState.durationError,
                     inputTransformation = InputTransformation.digits()
                         .then(InputTransformation.maxLength(DURATION_VALUE_MAX_LENGTH)),

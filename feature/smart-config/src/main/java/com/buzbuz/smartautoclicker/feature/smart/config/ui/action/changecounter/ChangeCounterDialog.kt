@@ -53,7 +53,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -72,7 +74,9 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.counter.selection.Cou
  * The configuration of the edited change counter action. The action edition must be started before pushing it, and
  * this dialog ends it: the action is either saved, deleted or discarded once closed.
  */
-internal data object ChangeCounterDestination : DialogDestination
+internal data object ChangeCounterDestination : DialogDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CHANGE_COUNTER
+}
 
 @Composable
 internal fun ChangeCounterScreen(
