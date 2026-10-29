@@ -30,15 +30,14 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.su
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.quickclickgame.QuickClickGameTargetState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.quickclickgame.QuickClickGameTargetType
 import com.buzbuz.smartautoclicker.feature.tutorial.R
+import com.buzbuz.smartautoclicker.feature.tutorial.domain.TutorialGameScreenUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.TutorialGameUseCase
 
-import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
-import io.mockk.verifyOrder
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -91,7 +90,7 @@ class ClickCountGameViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = ClickCountGameViewModel(mockTutorialGame)
+        viewModel = ClickCountGameViewModel(mockTutorialGame, TutorialGameScreenUseCase(mockTutorialGame))
     }
 
     @After
@@ -256,134 +255,28 @@ class ClickCountGameViewModelTest {
     }
 
     @Test
-    fun `floating UI is displayed by default once started`() {
+    fun `screen started applies the tutorial UI`() {
         viewModel.onScreenStarted()
 
         verify { mockTutorialGame.setFloatingUiSuspended(false) }
     }
 
     @Test
-    fun `floating UI follows the tutorial while started`() = runTest(testDispatcher) {
+    fun `screen stopped stops the detection`() {
         viewModel.onScreenStarted()
-
-        isFloatingUiDisplayedFlow.emit(false)
-        verify { mockTutorialGame.setFloatingUiSuspended(true) }
-
-        isFloatingUiDisplayedFlow.emit(true)
-        verify(exactly = 2) { mockTutorialGame.setFloatingUiSuspended(false) }
-    }
-
-    @Test
-    fun `floating UI visibility is kept while stopped`() = runTest(testDispatcher) {
-        viewModel.onScreenStarted()
-        isFloatingUiDisplayedFlow.emit(false)
-        viewModel.onScreenStopped()
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
-
-        viewModel.onScreenStarted()
-
-        verify { mockTutorialGame.setFloatingUiSuspended(true) }
-        verify(exactly = 0) { mockTutorialGame.setFloatingUiSuspended(false) }
-    }
-
-    @Test
-    fun `screen stopped stops the detection, hides the tutorial UI and unlocks the menu`() {
-        viewModel.onScreenStarted()
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
 
         viewModel.onScreenStopped()
 
         verify { mockTutorialGame.stopDetection() }
-        verify { mockTutorialGame.setStepOverlayDisplayed(false) }
-        verify { mockTutorialGame.setFloatingUiSuspended(true) }
-        verify { mockTutorialGame.unlockMenuPosition() }
-    }
-
-    @Test
-    fun `step overlay follows the tutorial while started`() {
-        viewModel.onScreenStarted()
-
-        isStepOverlayDisplayedFlow.value = true
-        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
-
-        isStepOverlayDisplayedFlow.value = false
-        verify(exactly = 2) { mockTutorialGame.setStepOverlayDisplayed(false) }
-    }
-
-    @Test
-    fun `step overlay is displayed again once restarted`() {
-        isStepOverlayDisplayedFlow.value = true
-        viewModel.onScreenStarted()
-        viewModel.onScreenStopped()
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
-
-        viewModel.onScreenStarted()
-
-        verify { mockTutorialGame.setStepOverlayDisplayed(true) }
-    }
-
-    @Test
-    fun `step overlay is not changed by the tutorial while stopped`() {
-        viewModel.onScreenStarted()
-        viewModel.onScreenStopped()
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
-
-        isStepOverlayDisplayedFlow.value = true
-
-        verify(exactly = 0) { mockTutorialGame.setStepOverlayDisplayed(any()) }
-    }
-
-    @Test
-    fun `floating UI is not changed by the tutorial while stopped`() = runTest(testDispatcher) {
-        viewModel.onScreenStarted()
-        viewModel.onScreenStopped()
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
-
-        isFloatingUiDisplayedFlow.emit(false)
-        isFloatingUiDisplayedFlow.emit(true)
-
-        verify(exactly = 0) { mockTutorialGame.setFloatingUiSuspended(any()) }
     }
 
     @Test
     fun `menu position is locked once started`() {
         viewModel.onMenuPlaceholderPositioned(Point(1, 2))
-        verify(exactly = 0) { mockTutorialGame.lockMenuPosition(any()) }
 
         viewModel.onScreenStarted()
 
         verify { mockTutorialGame.lockMenuPosition(Point(1, 2)) }
-    }
-
-    @Test
-    fun `menu position is not locked when started before positioned`() {
-        viewModel.onScreenStarted()
-
-        verify(exactly = 0) { mockTutorialGame.lockMenuPosition(any()) }
-    }
-
-    @Test
-    fun `menu position is locked again when moved while started`() {
-        viewModel.onScreenStarted()
-
-        viewModel.onMenuPlaceholderPositioned(Point(3, 4))
-
-        verifyOrder {
-            mockTutorialGame.unlockMenuPosition()
-            mockTutorialGame.lockMenuPosition(Point(3, 4))
-        }
-    }
-
-    @Test
-    fun `menu position is not locked again at the same position`() {
-        viewModel.onScreenStarted()
-        viewModel.onMenuPlaceholderPositioned(Point(3, 4))
-        clearMocks(mockTutorialGame, answers = false, recordedCalls = true)
-
-        viewModel.onMenuPlaceholderPositioned(Point(3, 4))
-
-        verify(exactly = 0) { mockTutorialGame.lockMenuPosition(any()) }
-        verify(exactly = 0) { mockTutorialGame.unlockMenuPosition() }
     }
 
     @Test

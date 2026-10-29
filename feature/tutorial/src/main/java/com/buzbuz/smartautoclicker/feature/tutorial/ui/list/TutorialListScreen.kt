@@ -74,6 +74,7 @@ import com.buzbuz.smartautoclicker.core.ui.R as UiR
  * @param onCategoryClicked navigates to the content of a sub category.
  * @param onSlideshowClicked navigates to a slideshow.
  * @param onClickCountGameStarted navigates to the click count game, once its tutorial is started.
+ * @param onTimingGameStarted navigates to the timing game, once its tutorial is started.
  * @param onExit closes the tutorials, when the device can't run them.
  */
 @Composable
@@ -81,6 +82,7 @@ internal fun TutorialListScreen(
     onCategoryClicked: (TutorialCategory.Type) -> Unit,
     onSlideshowClicked: (TutorialSlideshow.Type) -> Unit,
     onClickCountGameStarted: () -> Unit,
+    onTimingGameStarted: () -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TutorialListViewModel = hiltViewModel(),
@@ -100,14 +102,9 @@ internal fun TutorialListScreen(
 
         val projectionData = result.data
         if (result.resultCode == Activity.RESULT_OK && projectionData != null) {
-            if (tutorialType == TutorialItem.Type.TIMER_REACHED_CONDITION) {
-                // TODO: TimingGameFragment is not migrated to compose yet. Start the tutorial with
-                //  TutorialListViewModel.startTutorial, then navigate to the TimingGame.
-                Log.w(TAG, "Timing game is not available yet")
-            } else {
-                viewModel.startTutorial(tutorialType, result.resultCode, projectionData)
-                onClickCountGameStarted()
-            }
+            viewModel.startTutorial(tutorialType, result.resultCode, projectionData)
+            if (tutorialType == TutorialItem.Type.TIMER_REACHED_CONDITION) onTimingGameStarted()
+            else onClickCountGameStarted()
         } else {
             Toast.makeText(context, UiR.string.toast_denied_screen_sharing_permission, Toast.LENGTH_SHORT).show()
         }

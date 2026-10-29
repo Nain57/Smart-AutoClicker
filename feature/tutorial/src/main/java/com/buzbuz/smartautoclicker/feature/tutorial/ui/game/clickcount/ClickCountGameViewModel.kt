@@ -26,20 +26,17 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.Tutor
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.quickclickgame.QuickClickGameTargetState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.quickclickgame.QuickClickGameTargetType
 import com.buzbuz.smartautoclicker.feature.tutorial.R
+import com.buzbuz.smartautoclicker.feature.tutorial.domain.TutorialGameScreenUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.TutorialGameUseCase
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 import javax.inject.Inject
 
@@ -47,39 +44,28 @@ import javax.inject.Inject
 @HiltViewModel
 internal class ClickCountGameViewModel @Inject constructor(
     private val tutorialGame: TutorialGameUseCase,
+    private val gameScreen: TutorialGameScreenUseCase,
 ) : ViewModel() {
 
     private val gameState: Flow<TutorialSubjectState.QuickClickGame> = tutorialGame.subjectState
         .filterIsInstance<TutorialSubjectState.QuickClickGame>()
 
-    /** Kept while the screen is stopped, to restore the floating UI when it is started again. */
-    private val isFloatingUiDisplayed: StateFlow<Boolean> = tutorialGame.isFloatingUiDisplayed
-        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
-
-    private val isCompletionDialogDismissed = MutableStateFlow(false)
-
-    private var isScreenStarted: Boolean = false
-    private var menuPosition: Point? = null
-    /** Applies the floating UI visibility and the step overlay of the tutorial, while the screen is started. */
-    private var tutorialUiJob: Job? = null
-
-    val shouldExit: StateFlow<Boolean> = tutorialGame.isScenarioStopped
+    val shouldExit: StateFlow<Boolean> = gameScreen.shouldExit
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), false)
 
     val uiState: StateFlow<ClickCountGameUiState> = combine(
         gameState,
-        tutorialGame.isGameCompleted,
-        isCompletionDialogDismissed,
-        tutorialGame.isFloatingUiSuspended,
-    ) { game, isCompleted, isDialogDismissed, isFloatingUiSuspended ->
+        gameScreen.isCompletionDialogDisplayed,
+        gameScreen.isMenuPlaceholderVisible,
+    ) { game, isCompletionDialogDisplayed, isMenuPlaceholderVisible ->
         game.toUiState(
-            isMenuPlaceholderVisible = isFloatingUiSuspended,
-            isCompletionDialogDisplayed = isCompleted && !isDialogDismissed,
+            isMenuPlaceholderVisible = isMenuPlaceholderVisible,
+            isCompletionDialogDisplayed = isCompletionDialogDisplayed,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), ClickCountGameUiState.Loading)
 
     fun startGame() {
-        isCompletionDialogDismissed.value = false
+        gameScreen.onNewGameStarted()
         getGameController()?.start()
     }
 
@@ -88,45 +74,20 @@ internal class ClickCountGameViewModel @Inject constructor(
     }
 
     fun dismissCompletionDialog() {
-        isCompletionDialogDismissed.value = true
+        gameScreen.dismissCompletionDialog()
     }
 
     /** @param position the position of the floating menu placeholder, in screen coordinates. */
     fun onMenuPlaceholderPositioned(position: Point) {
-        if (position == menuPosition) return
-        menuPosition = position
-
-        if (isScreenStarted) {
-            tutorialGame.unlockMenuPosition()
-            tutorialGame.lockMenuPosition(position)
-        }
+        gameScreen.onMenuPlaceholderPositioned(position)
     }
 
     fun onScreenStarted() {
-        isScreenStarted = true
-        menuPosition?.let(tutorialGame::lockMenuPosition)
-
-        tutorialUiJob = viewModelScope.launch {
-            launch {
-                isFloatingUiDisplayed.collect { isDisplayed -> tutorialGame.setFloatingUiSuspended(!isDisplayed) }
-            }
-            launch {
-                tutorialGame.isStepOverlayDisplayed
-                    .distinctUntilChanged()
-                    .collect(tutorialGame::setStepOverlayDisplayed)
-            }
-        }
+        gameScreen.onScreenStarted(viewModelScope)
     }
 
     fun onScreenStopped() {
-        isScreenStarted = false
-        tutorialUiJob?.cancel()
-        tutorialUiJob = null
-
-        tutorialGame.stopDetection()
-        tutorialGame.setStepOverlayDisplayed(false)
-        tutorialGame.setFloatingUiSuspended(true)
-        tutorialGame.unlockMenuPosition()
+        gameScreen.onScreenStopped()
     }
 
     override fun onCleared() {

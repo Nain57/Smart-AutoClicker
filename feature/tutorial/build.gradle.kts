@@ -20,7 +20,6 @@ plugins {
     alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
-    alias(libs.plugins.androidxNavigationSafeArgs)
     alias(libs.plugins.buzbuz.hilt)
     alias(libs.plugins.buzbuz.kotlinSerialization)
 }
@@ -35,9 +34,6 @@ dependencies {
 
     implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.room.ktx)
 
     implementation(libs.androidx.activity.compose)
