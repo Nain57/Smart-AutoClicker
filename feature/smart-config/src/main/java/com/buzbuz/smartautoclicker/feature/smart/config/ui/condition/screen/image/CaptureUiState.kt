@@ -33,11 +33,15 @@ sealed interface CaptureUiState {
     /** The menu is hidden while the screen is captured. */
     data object Capturing : CaptureUiState
 
-    /** The user is selecting the part of the [screenshot] to use as image condition. */
-    data class AreaSelection(val screenshot: Bitmap) : CaptureUiState
-
-    /** The image condition is created from the selected part of the [screenshot]. */
-    data class Saving(val screenshot: Bitmap) : CaptureUiState
+    /**
+     * The user is selecting the part of the [screenshot] to use as image condition.
+     *
+     * Saving is not a state of its own: the area selection must stay in the same place of the composition to keep the
+     * zoom and selection of the user while the condition is created.
+     *
+     * @param isSaving true while the image condition is created from the selected part of the [screenshot].
+     */
+    data class AreaSelection(val screenshot: Bitmap, val isSaving: Boolean = false) : CaptureUiState
 
     /** The image condition is created, the menu must be closed. */
     data class Created(val condition: ScreenCondition.Image) : CaptureUiState

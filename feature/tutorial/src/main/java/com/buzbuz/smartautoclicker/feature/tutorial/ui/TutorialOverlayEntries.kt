@@ -24,6 +24,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepositor
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipScreen
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowDestination
+import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowScreen
 
 import javax.inject.Inject
 
@@ -38,6 +40,14 @@ internal class TutorialOverlayEntries @Inject constructor(
             StopWithVolumeDownTipScreen(
                 onDismissed = { dontShowAgain ->
                     if (dontShowAgain) tutorialRepository.dontShowTipAgain(Tip.STOP_WITH_VOLUME_DOWN)
+                    backStack.pop()
+                    destination.onDismissed()
+                },
+            )
+        }
+        entry<TutorialSlideshowDestination> { destination ->
+            TutorialSlideshowScreen(
+                onDismissed = {
                     backStack.pop()
                     destination.onDismissed()
                 },

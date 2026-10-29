@@ -23,10 +23,6 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -64,15 +60,15 @@ fun ImageSelectorScreenOverlay(
     val imageStyle = KlickrTheme.overlay.imageSelector
     val selectorAnimation = rememberAreaSelectorAnimation(state.selector, imageStyle.area)
 
-    // The capture can't be moved while it is animated, the gestures would fight the animation
-    var isShowAnimationRunning by remember(state) { mutableStateOf(true) }
+    // Only once per state: a state restored after its destination is shown again keeps the user zoom
     LaunchedEffect(state) {
+        if (state.isShowAnimationCompleted) return@LaunchedEffect
         animate(
             initialValue = state.zoomLevel,
             targetValue = imageStyle.zoomRange.start,
             animationSpec = tween(imageStyle.showCaptureAnimationDurationMs, easing = DecelerateEasing),
         ) { zoomLevel, _ -> state.zoomTo(zoomLevel) }
-        isShowAnimationRunning = false
+        state.onShowAnimationCompleted()
     }
 
     ScreenOverlay(visible = visible) {
@@ -86,7 +82,8 @@ fun ImageSelectorScreenOverlay(
                 .onSizeChanged { size -> state.setBounds(Rect(Offset.Zero, size.toSize())) }
                 .pointerInput(state) {
                     detectTransformGestures { centroid, pan, zoom, _ ->
-                        if (isShowAnimationRunning) return@detectTransformGestures
+                        // The capture can't be moved while it is animated, the gestures would fight the animation
+                        if (!state.isShowAnimationCompleted) return@detectTransformGestures
 
                         state.zoomTo(state.zoomLevel * zoom, centroid)
                         state.moveCaptureBy(pan)

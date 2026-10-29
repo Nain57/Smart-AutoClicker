@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.areaselector
 
 import android.graphics.Rect
-import android.util.Log
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.graphics.toComposeRect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -39,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
@@ -69,6 +70,7 @@ internal fun ConditionAreaSelectorScreen(
     viewModel: ConditionAreaSelectorViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var isSelectorVisible by rememberSaveable { mutableStateOf(true) }
 
     val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it === destination } }
@@ -89,18 +91,14 @@ internal fun ConditionAreaSelectorScreen(
         },
         onCancelClicked = dropUnlessResumed(block = close),
         onToggleSelectorVisibilityClicked = { isSelectorVisible = !isSelectorVisible },
-        onHelpClicked = dropUnlessResumed { destination.helpTip?.let(::onHelpClicked) },
+        onHelpClicked = dropUnlessResumed {
+            destination.helpTip?.let { tip -> context.getTutorialNavigator().pushTip(backStack, tip) }
+        },
     )
 
     selectorState?.let { state ->
         AreaSelectorScreenOverlay(state = state, visible = isSelectorVisible)
     }
-}
-
-// TODO: The tutorial tip dialogs are not migrated to the Compose overlays yet. Show the tip with the
-//  TutorialNavigator.
-private fun onHelpClicked(tip: Tip) {
-    Log.w(TAG, "Detection area help is not available yet for $tip")
 }
 
 @Composable
@@ -147,7 +145,6 @@ internal fun ConditionAreaSelectorMenu(
     }
 }
 
-private const val TAG = "ConditionAreaSelectorMenu"
 
 @ComponentPreviews
 @Composable

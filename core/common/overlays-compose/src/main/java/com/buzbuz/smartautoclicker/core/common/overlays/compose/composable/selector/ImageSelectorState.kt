@@ -22,7 +22,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -36,13 +38,20 @@ import androidx.compose.ui.unit.toSize
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
-/** @param captureSize the size of the displayed capture, in pixels. A new state is created for each new size. */
+/**
+ * The state is saved: it is kept while its destination is below another one in the back stack, as a tip.
+ *
+ * @param captureSize the size of the displayed capture, in pixels. A new state is created for each new size.
+ */
 @Composable
 fun rememberImageSelectorState(captureSize: IntSize): ImageSelectorState {
     val style = KlickrTheme.overlay.imageSelector
     val defaultSelectionSize = with(LocalDensity.current) { style.area.defaultSize.toSize() }
 
-    return remember(captureSize, defaultSelectionSize, style.zoomRange) {
+    return rememberSaveable(
+        captureSize, defaultSelectionSize, style.zoomRange,
+        saver = ImageSelectorState.saver(captureSize.toSize(), style.zoomRange),
+    ) {
         ImageSelectorState(captureSize.toSize(), defaultSelectionSize, style.zoomRange)
     }
 }
@@ -59,27 +68,54 @@ fun rememberImageSelectorState(captureSize: IntSize): ImageSelectorState {
  * @param zoomRange the zoom levels allowed for the capture.
  */
 @Stable
-class ImageSelectorState(
+class ImageSelectorState private constructor(
     private val captureSize: Size,
-    defaultSelectionSize: Size,
+    initialSelection: Rect,
     private val zoomRange: ClosedFloatingPointRange<Float>,
+    initialZoomLevel: Float,
+    initialCaptureArea: Rect,
+    initialShowAnimationCompleted: Boolean,
+    initialSelectorShowAnimationCompleted: Boolean,
 ) {
 
-    /** The selector over the capture, in screen positions. */
-    val selector: AreaSelectorState = AreaSelectorState(
-        initialArea = Rect(
+    constructor(
+        captureSize: Size,
+        defaultSelectionSize: Size,
+        zoomRange: ClosedFloatingPointRange<Float>,
+    ) : this(
+        captureSize = captureSize,
+        initialSelection = Rect(
             offset = captureSize.center - Offset(defaultSelectionSize.width / 2, defaultSelectionSize.height / 2),
             size = defaultSelectionSize,
         ),
-        minimalSize = Size(captureSize.width * SELECTOR_MINIMUM_WIDTH_RATIO, captureSize.height * SELECTOR_MINIMUM_HEIGHT_RATIO),
+        zoomRange = zoomRange,
+        initialZoomLevel = 1f,
+        initialCaptureArea = Rect(Offset.Zero, captureSize),
+        initialShowAnimationCompleted = false,
+        initialSelectorShowAnimationCompleted = false,
     )
 
-    var zoomLevel: Float by mutableFloatStateOf(1f)
+    /** The selector over the capture, in screen positions. */
+    val selector: AreaSelectorState = AreaSelectorState(
+        initialArea = initialSelection,
+        minimalSize = Size(captureSize.width * SELECTOR_MINIMUM_WIDTH_RATIO, captureSize.height * SELECTOR_MINIMUM_HEIGHT_RATIO),
+        initialShowAnimationCompleted = initialSelectorShowAnimationCompleted,
+    )
+
+    var zoomLevel: Float by mutableFloatStateOf(initialZoomLevel)
         private set
 
     /** The area the capture is displayed in, in screen positions. Bigger than the screen when zoomed in. */
-    var captureArea: Rect by mutableStateOf(Rect(Offset.Zero, captureSize))
+    var captureArea: Rect by mutableStateOf(initialCaptureArea)
         private set
+
+    /** True once the capture has been zoomed out when first displayed, see [ImageSelectorScreenOverlay]. */
+    internal var isShowAnimationCompleted: Boolean = initialShowAnimationCompleted
+        private set
+
+    internal fun onShowAnimationCompleted() {
+        isShowAnimationCompleted = true
+    }
 
     /** True if the selection covers enough of the capture to be used. */
     val isSelectionValid: Boolean by derivedStateOf {
@@ -148,6 +184,36 @@ class ImageSelectorState(
         ).roundToIntRect().intersect(IntRect(0, 0, captureSize.width.toInt(), captureSize.height.toInt()))
 
         return selectedPixels.takeUnless { it.width <= 0 || it.height <= 0 }
+    }
+
+    internal companion object {
+
+        fun saver(captureSize: Size, zoomRange: ClosedFloatingPointRange<Float>): Saver<ImageSelectorState, Any> = listSaver(
+            save = { state ->
+                listOf(state.zoomLevel, state.isShowAnimationCompleted, state.selector.isShowAnimationCompleted) +
+                        state.captureArea.toList() + state.selector.selectedArea.toList()
+            },
+            restore = { values ->
+                ImageSelectorState(
+                    captureSize = captureSize,
+                    initialSelection = values.toRect(fromIndex = 7),
+                    zoomRange = zoomRange,
+                    initialZoomLevel = values[0] as Float,
+                    initialCaptureArea = values.toRect(fromIndex = 3),
+                    initialShowAnimationCompleted = values[1] as Boolean,
+                    initialSelectorShowAnimationCompleted = values[2] as Boolean,
+                )
+            },
+        )
+
+        private fun Rect.toList(): List<Float> = listOf(left, top, right, bottom)
+
+        private fun List<Any>.toRect(fromIndex: Int): Rect = Rect(
+            left = this[fromIndex] as Float,
+            top = this[fromIndex + 1] as Float,
+            right = this[fromIndex + 2] as Float,
+            bottom = this[fromIndex + 3] as Float,
+        )
     }
 }
 

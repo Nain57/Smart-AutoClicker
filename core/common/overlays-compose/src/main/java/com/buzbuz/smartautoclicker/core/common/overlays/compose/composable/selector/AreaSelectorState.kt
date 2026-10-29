@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -39,12 +41,16 @@ enum class AreaSelectorGesture {
 }
 
 /**
+ * The state is saved: it is kept while its destination is below another one in the back stack, as a tip.
+ *
  * @param initialArea the area selected when the selector is displayed, in screen positions.
  * @param minimalSize the minimal size of the selected area.
  */
 @Composable
 fun rememberAreaSelectorState(initialArea: Rect, minimalSize: Size): AreaSelectorState =
-    remember(initialArea, minimalSize) { AreaSelectorState(initialArea, minimalSize) }
+    rememberSaveable(initialArea, minimalSize, saver = AreaSelectorState.saver(minimalSize)) {
+        AreaSelectorState(initialArea, minimalSize)
+    }
 
 /**
  * The area selected by the user on an [AreaSelectorScreenOverlay], moved and resized by touching it.
@@ -53,7 +59,21 @@ fun rememberAreaSelectorState(initialArea: Rect, minimalSize: Size): AreaSelecto
  * @param minimalSize the minimal size of the selected area.
  */
 @Stable
-class AreaSelectorState(initialArea: Rect, private val minimalSize: Size) {
+class AreaSelectorState internal constructor(
+    initialArea: Rect,
+    private val minimalSize: Size,
+    initialShowAnimationCompleted: Boolean,
+) {
+
+    constructor(initialArea: Rect, minimalSize: Size) : this(initialArea, minimalSize, false)
+
+    /** True once the selector has been shown with all its hints, see [rememberAreaSelectorAnimation]. */
+    internal var isShowAnimationCompleted: Boolean = initialShowAnimationCompleted
+        private set
+
+    internal fun onShowAnimationCompleted() {
+        isShowAnimationCompleted = true
+    }
 
     /** The area currently selected, kept within the bounds once they are known. */
     var selectedArea: Rect by mutableStateOf(initialArea)
@@ -109,6 +129,22 @@ class AreaSelectorState(initialArea: Rect, private val minimalSize: Size) {
 
     fun endGesture() {
         currentGesture = null
+    }
+
+    internal companion object {
+
+        fun saver(minimalSize: Size): Saver<AreaSelectorState, Any> = listSaver(
+            save = { state ->
+                with(state.selectedArea) { listOf(state.isShowAnimationCompleted, left, top, right, bottom) }
+            },
+            restore = { values ->
+                AreaSelectorState(
+                    initialArea = Rect(values[1] as Float, values[2] as Float, values[3] as Float, values[4] as Float),
+                    minimalSize = minimalSize,
+                    initialShowAnimationCompleted = values[0] as Boolean,
+                )
+            },
+        )
     }
 }
 

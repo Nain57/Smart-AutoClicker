@@ -162,7 +162,25 @@ class CaptureViewModelTest {
 
         viewModel.createImageCondition(mockContext, SELECTED_AREA)
 
-        assertEquals(CaptureUiState.Saving(screenshot), viewModel.uiState.value)
+        assertEquals(CaptureUiState.AreaSelection(screenshot, isSaving = true), viewModel.uiState.value)
+        pendingCondition.complete(mockk())
+    }
+
+    @Test
+    fun `area selection can't be cancelled while the condition is saved`() = runTest(testDispatcher) {
+        val pendingCondition = CompletableDeferred<ScreenCondition.Image>()
+        coEvery { mockTakeScreenshot() } returns screenshot
+        coEvery { mockEditedItemsBuilder.createNewImageCondition(any(), any(), any()) } coAnswers {
+            pendingCondition.await()
+        }
+        viewModel.captureScreen()
+        viewModel.createImageCondition(mockContext, SELECTED_AREA)
+
+        viewModel.cancelAreaSelection()
+        viewModel.createImageCondition(mockContext, SELECTED_AREA)
+
+        assertEquals(CaptureUiState.AreaSelection(screenshot, isSaving = true), viewModel.uiState.value)
+        coVerify(exactly = 1) { mockEditedItemsBuilder.createNewImageCondition(any(), any(), any()) }
         pendingCondition.complete(mockk())
     }
 

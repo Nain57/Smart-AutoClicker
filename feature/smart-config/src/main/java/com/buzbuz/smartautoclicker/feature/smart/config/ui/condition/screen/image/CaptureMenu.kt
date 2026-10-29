@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.image
 
 import android.graphics.Bitmap
-import android.util.Log
 import android.widget.Toast
 
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -43,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
@@ -101,16 +102,10 @@ internal fun CaptureScreen(
 
         is CaptureUiState.AreaSelection -> CaptureAreaSelection(
             screenshot = state.screenshot,
-            isSaving = false,
+            isSaving = state.isSaving,
             onAreaSelected = { area -> viewModel.createImageCondition(context, area.toAndroidRect()) },
             onCancelClicked = viewModel::cancelAreaSelection,
-        )
-
-        is CaptureUiState.Saving -> CaptureAreaSelection(
-            screenshot = state.screenshot,
-            isSaving = true,
-            onAreaSelected = {},
-            onCancelClicked = {},
+            onHelpClicked = { context.getTutorialNavigator().pushTip(backStack, Tip.IMAGE_CAPTURE) },
         )
 
         is CaptureUiState.Created -> LaunchedEffect(state) {
@@ -126,10 +121,11 @@ private fun CaptureAreaSelection(
     isSaving: Boolean,
     onAreaSelected: (IntRect) -> Unit,
     onCancelClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
 ) {
     val capture = remember(screenshot) { screenshot.asImageBitmap() }
     val selectorState = rememberImageSelectorState(IntSize(capture.width, capture.height))
-    var isSelectorVisible by remember(selectorState) { mutableStateOf(true) }
+    var isSelectorVisible by rememberSaveable(selectorState) { mutableStateOf(true) }
 
     CaptureMenu(
         isScreenSelection = false,
@@ -139,16 +135,10 @@ private fun CaptureAreaSelection(
         onConfirmClicked = dropUnlessResumed { selectorState.getSelectedCaptureArea()?.let(onAreaSelected) },
         onCancelClicked = dropUnlessResumed(block = onCancelClicked),
         onToggleSelectorVisibilityClicked = { isSelectorVisible = !isSelectorVisible },
-        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
+        onHelpClicked = dropUnlessResumed(block = onHelpClicked),
     )
 
     ImageSelectorScreenOverlay(state = selectorState, capture = capture, visible = isSelectorVisible)
-}
-
-// TODO: The tutorial tip dialogs are not migrated to the Compose overlays yet. Show the Tip.IMAGE_CAPTURE one with the
-//  TutorialNavigator.
-private fun onHelpClicked() {
-    Log.w(TAG, "Image capture help is not available yet for ${Tip.IMAGE_CAPTURE}")
 }
 
 /**
@@ -205,7 +195,6 @@ internal fun CaptureMenu(
     }
 }
 
-private const val TAG = "CaptureMenu"
 
 @ComponentPreviews
 @Composable

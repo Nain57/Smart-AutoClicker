@@ -72,6 +72,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Alert
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.feature.smart.config.R
@@ -150,7 +151,7 @@ private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, vi
         viewModel.shouldRestartMediaProjection() -> backStack.pushRestartMediaProjection(context)
 
         viewModel.shouldShowStopVolumeDownTutorialDialog() ->
-            context.getTutorialNavigator().pushStopWithVolumeDownTip(backStack) {
+            context.getTutorialNavigator().pushTip(backStack, Tip.STOP_WITH_VOLUME_DOWN) {
                 viewModel.toggleDetection(context)
             }
 

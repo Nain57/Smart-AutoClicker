@@ -68,7 +68,7 @@ class CaptureViewModel @Inject constructor(
 
     /** Drop the screenshot to capture the screen again. */
     fun cancelAreaSelection() {
-        if (_uiState.value !is CaptureUiState.AreaSelection) return
+        if ((_uiState.value as? CaptureUiState.AreaSelection)?.isSaving != false) return
         _uiState.value = CaptureUiState.ScreenSelection()
     }
 
@@ -79,8 +79,9 @@ class CaptureViewModel @Inject constructor(
      * @param area the area of the screenshot to use as condition image, in screenshot pixels.
      */
     fun createImageCondition(context: Context, area: Rect) {
-        val screenshot = (_uiState.value as? CaptureUiState.AreaSelection)?.screenshot ?: return
-        _uiState.value = CaptureUiState.Saving(screenshot)
+        val areaSelection = (_uiState.value as? CaptureUiState.AreaSelection)?.takeUnless { it.isSaving } ?: return
+        val screenshot = areaSelection.screenshot
+        _uiState.value = areaSelection.copy(isSaving = true)
 
         viewModelScope.launch {
             val condition = withContext(ioDispatcher) {

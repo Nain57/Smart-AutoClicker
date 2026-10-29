@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.brief
 
 import android.graphics.Point
-import android.util.Log
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
@@ -45,6 +45,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -94,7 +95,7 @@ internal fun ScreenConditionsBriefScreen(
         },
         onCopyClicked = dropUnlessResumed { backStack.pushScreenConditionCopy(viewModel::startConditionEdition) },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
-        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
+        onHelpClicked = dropUnlessResumed { context.getTutorialNavigator().pushTip(backStack, Tip.SCREEN_CONDITION_BRIEF) },
     )
 
     val state = uiState ?: return
@@ -218,12 +219,6 @@ private fun OverlayBackStack.pushScreenConditionCopy(startConditionEdition: (Scr
     )
 }
 
-// TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.SCREEN_CONDITION_BRIEF one
-//  with the TutorialNavigator.
-private fun onHelpClicked() {
-    Log.w(TAG, "Screen conditions brief help is not available yet")
-}
-
 @Composable
 internal fun ScreenConditionsBriefMenu(
     isBriefVisible: Boolean,
@@ -271,7 +266,6 @@ internal fun ScreenConditionsBriefMenu(
     }
 }
 
-private const val TAG = "ScreenConditionsBriefMenu"
 
 @ComponentPreviews
 @Composable

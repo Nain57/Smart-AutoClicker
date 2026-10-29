@@ -91,27 +91,35 @@ fun AreaSelectorScreenOverlay(
     }
 }
 
-/** The animated values of an area selector. */
+/**
+ * The animated values of an area selector.
+ *
+ * @param isShown true to start with the selector shown and the hints hidden, skipping the show animation.
+ */
 @Stable
-internal class AreaSelectorAnimation {
-    val selectorAlpha: Animatable<Float, AnimationVector1D> = Animatable(0f)
+internal class AreaSelectorAnimation(isShown: Boolean) {
+    val selectorAlpha: Animatable<Float, AnimationVector1D> = Animatable(if (isShown) 1f else 0f)
     val hintsAlpha: Animatable<Float, AnimationVector1D> = Animatable(0f)
     var shownHints: Set<AreaSelectorGesture> by mutableStateOf(AreaSelectorGesture.entries.toSet())
 }
 
 /**
- * Shows the selector with all its hints, then only the hints of the current gesture.
+ * Shows the selector with all its hints, then only the hints of the current gesture. The show animation is played once
+ * per [state]: a state restored after its destination is shown again is displayed without it.
  *
  * The content of a ScreenOverlay is lost when the menu is hidden: call it out of it to keep the animation state.
  */
 @Composable
 internal fun rememberAreaSelectorAnimation(state: AreaSelectorState, areaStyle: AreaSelectorStyle): AreaSelectorAnimation {
-    val animation = remember(state) { AreaSelectorAnimation() }
+    val animation = remember(state) { AreaSelectorAnimation(isShown = state.isShowAnimationCompleted) }
 
     LaunchedEffect(animation) {
-        val showSpec = tween<Float>(areaStyle.showAnimationDurationMs, easing = LinearEasing)
-        launch { animation.hintsAlpha.animateTo(1f, showSpec) }
-        animation.selectorAlpha.animateTo(1f, showSpec)
+        if (!state.isShowAnimationCompleted) {
+            val showSpec = tween<Float>(areaStyle.showAnimationDurationMs, easing = LinearEasing)
+            launch { animation.hintsAlpha.animateTo(1f, showSpec) }
+            animation.selectorAlpha.animateTo(1f, showSpec)
+            state.onShowAnimationCompleted()
+        }
 
         snapshotFlow { state.currentGesture }.collectLatest { gesture ->
             if (gesture != null) {

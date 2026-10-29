@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief
 
 import android.content.Context
-import android.util.Log
 import android.view.KeyEvent
 
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gestu
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
@@ -98,7 +99,7 @@ internal fun SmartActionsBriefScreen(
             )
         },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
-        onHelpClicked = dropUnlessResumed(block = ::onHelpClicked),
+        onHelpClicked = dropUnlessResumed { context.getTutorialNavigator().pushTip(backStack, Tip.ACTIONS_BRIEF) },
     )
 
     val state = uiState ?: return
@@ -166,12 +167,6 @@ private fun OverlayBackStack.pushActionTypeSelection(
     )
 }
 
-// TODO: The tutorial slideshows are not migrated to the Compose overlays yet. Show the Tip.ACTIONS_BRIEF one with the
-//  TutorialNavigator.
-private fun onHelpClicked() {
-    Log.w(TAG, "Actions brief help is not available yet")
-}
-
 /**
  * The buttons are disabled according to the [mode]: while recording a gesture, only going back, to cancel the
  * recording, is possible. While testing an action, the screen is left to it.
@@ -232,7 +227,6 @@ internal fun SmartActionsBriefMenu(
     }
 }
 
-private const val TAG = "SmartActionsBriefMenu"
 
 @ComponentPreviews
 @Composable
