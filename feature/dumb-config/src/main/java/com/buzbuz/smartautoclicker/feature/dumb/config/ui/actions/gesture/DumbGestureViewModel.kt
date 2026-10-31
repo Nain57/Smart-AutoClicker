@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture
 
+import android.content.Context
 import android.graphics.Point
 import android.os.Build
 
@@ -23,10 +24,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFinger
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
-import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MAX_VALUE
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MIN_VALUE
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
+import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.EditDumbGestureUseCase
+import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.canSwap
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.toBoundedInt
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.toBoundedLong
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.toRepeatCountUiState
+
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,286 +50,289 @@ import kotlinx.coroutines.flow.update
 
 import javax.inject.Inject
 
+/** ViewModel for the [DumbGestureScreen]. */
+@OverlayViewModel
 class DumbGestureViewModel @Inject constructor(
-    private val dumbEditionRepository: DumbEditionRepository,
+    @param:ApplicationContext private val context: Context,
+    private val editDumbGesture: EditDumbGestureUseCase,
+    destination: OverlayDestination,
 ) : ViewModel() {
 
-    private val _editedDumbGesture: MutableStateFlow<DumbAction.DumbGesture?> = MutableStateFlow(null)
+    private val args = destination as DumbGestureDestination
 
-    /** The finger currently edited by the user. */
-    private val _selectedFinger: MutableStateFlow<Int> = MutableStateFlow(0)
-    val selectedFinger: StateFlow<Int> = _selectedFinger
+    private val editedDumbGesture: MutableStateFlow<DumbAction.DumbGesture> = MutableStateFlow(args.dumbGesture)
+    /** The index of the finger displayed. It is kept in the bounds of the gesture fingers when used. */
+    private val selectedFinger: MutableStateFlow<Int> = MutableStateFlow(0)
+    /** The motions displayed with all their fields, all others are collapsed. */
+    private val expandedMotions: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
-    /** The set of expanded motions. */
-    private val expandedIndexes: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
-
-    /** UI state of the DumbGestureDialog. */
-    val uiState: StateFlow<DumbGestureDialogUiState> =
-        combine(_editedDumbGesture, selectedFinger, expandedIndexes) { gesture, fingerIdx, expItems ->
-            DumbGestureDialogUiState(
-                canBeSaved = gesture != null && gesture.isValid(),
-                uiItems = gesture?.toUiStateItems(fingerIdx, expItems) ?: emptyList(),
-            )
-        }.stateIn(
+    val uiState: StateFlow<DumbGestureUiState> = combine(editedDumbGesture, selectedFinger, expandedMotions, ::toUiState)
+        .stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(3_000),
-            DumbGestureDialogUiState(),
+            SharingStarted.WhileSubscribed(5_000),
+            toUiState(editedDumbGesture.value, selectedFinger.value, expandedMotions.value),
         )
 
+    fun getEditedDumbGesture(): DumbAction.DumbGesture =
+        editedDumbGesture.value
+
+    /** Replace the edited gesture, with the one edited on the screen. */
     fun setEditedDumbGesture(gesture: DumbAction.DumbGesture) {
-        _editedDumbGesture.value = gesture.copy()
+        editedDumbGesture.value = gesture
     }
 
-    fun getEditedDumbGesture(): DumbAction.DumbGesture? =
-        _editedDumbGesture.value
-
-    fun updateGesture(gesture: DumbAction.DumbGesture) {
-        _editedDumbGesture.value = gesture
+    fun setName(name: String) {
+        editedDumbGesture.update { gesture -> gesture.copy(name = name) }
     }
 
-    fun setActionName(name: String) {
-        _editedDumbGesture.update { gesture -> gesture?.copy(name = name) }
-    }
-
-    fun setRepeatCount(repeatCount: Int) {
-        _editedDumbGesture.update { gesture -> gesture?.copy(repeatCount = repeatCount) }
+    /** @param value the user input. Empty is kept as 0 to display the field error. */
+    fun setRepeatCount(value: String) {
+        editedDumbGesture.update { gesture -> gesture.copy(repeatCount = value.toBoundedInt(REPEAT_COUNT_MAX_VALUE)) }
     }
 
     fun toggleInfiniteRepeat() {
-        _editedDumbGesture.update { gesture ->
-            gesture?.copy(
-                isRepeatInfinite = !gesture.isRepeatInfinite,
-                repeatCount = if (!gesture.isRepeatCountValid()) 1 else gesture.repeatCount,
-            )
-        }
+        editedDumbGesture.update { gesture -> gesture.copy(isRepeatInfinite = !gesture.isRepeatInfinite) }
     }
 
-    fun setRepeatDelay(delayMs: Long) {
-        _editedDumbGesture.update { gesture -> gesture?.copy(repeatDelayMs = delayMs) }
+    /** @param value the user input, in milliseconds. Empty is kept as 0, the minimum delay. */
+    fun setRepeatDelay(value: String) {
+        editedDumbGesture.update { gesture -> gesture.copy(repeatDelayMs = value.toBoundedLong(REPEAT_DELAY_MAX_MS)) }
     }
 
-    fun setSelectedFinger(fingerIndex: Int) {
-        _selectedFinger.value = fingerIndex
+    /** @return the index of the displayed finger, kept in the bounds of the gesture fingers. */
+    fun getSelectedFingerIndex(): Int =
+        editedDumbGesture.value.selectedFingerIndex()
+
+    fun selectFinger(fingerIndex: Int) {
+        selectedFinger.value = fingerIndex
     }
 
+    /** Add a finger to the gesture, and select it. */
     fun addFinger() {
-        val gesture = _editedDumbGesture.value ?: return
-        val fingerCount = gesture.fingers.size
-        if (fingerCount >= DumbAction.DumbGesture.GESTURE_MAXIMUM_FINGER_COUNT) return
-
-        _editedDumbGesture.value = gesture.copy(
-            fingers = gesture.fingers + dumbEditionRepository.dumbActionBuilder.createNewDumbGestureFinger()
-        )
-        setSelectedFinger(fingerCount)
+        editedDumbGesture.update { gesture ->
+            editDumbGesture.addFinger(gesture).also { newGesture ->
+                if (newGesture !== gesture) selectedFinger.value = newGesture.fingers.lastIndex
+            }
+        }
     }
 
+    /** Delete the selected finger, and select the previous one. The first finger can't be deleted. */
     fun deleteFinger() {
-        val gesture = _editedDumbGesture.value ?: return
-        if (gesture.fingers.size <= 1) return
+        editedDumbGesture.update { gesture ->
+            val fingerIndex = gesture.selectedFingerIndex()
+            if (fingerIndex == 0) return@update gesture
 
-        val fingerIdx = selectedFinger.value
-        _editedDumbGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply { removeAt(fingerIdx) }
-        )
-        setSelectedFinger(fingerIdx - 1)
+            selectedFinger.value = fingerIndex - 1
+            editDumbGesture.deleteFinger(gesture, fingerIndex)
+        }
     }
 
-    fun setFingerStartTime(newValue: String) {
-        val startTimeMs = newValue.toLongOrNull() ?: return
-        updateSelectedFinger { finger -> finger.copy(startTimeMs = startTimeMs) }
+    /** @param value the delay before the press of the selected finger. Empty is 0, and the first finger is ignored. */
+    fun setFingerStartTime(value: String) {
+        val startTimeMs = value.toBoundedLong(MAX_START_TIME_MS)
+        editedDumbGesture.update { gesture ->
+            val fingerIndex = gesture.selectedFingerIndex()
+            if (fingerIndex == 0) gesture
+            else editDumbGesture.setFingerStartTime(gesture, fingerIndex, startTimeMs)
+        }
     }
 
+    /** Add a move before the release of the selected finger, and expand it. */
     fun addMove() {
-        val newMotion = dumbEditionRepository.dumbActionBuilder.createNewDumbGestureMotionMove()
-        expandedIndexes.update { old -> old + newMotion.id }
-        updateSelectedFinger { finger ->
-            finger.copy(motions = finger.motions.toMutableList().apply { add(size - 1, newMotion) })
+        editedDumbGesture.update { gesture ->
+            val (newGesture, moveId) = editDumbGesture.addMove(gesture, gesture.selectedFingerIndex())
+            expandedMotions.update { it + moveId }
+            newGesture
         }
     }
 
+    /** Add a wait before the release of the selected finger, and expand it. Ignored before Android O. */
     fun addWait() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-
-        val newMotion = dumbEditionRepository.dumbActionBuilder.createNewDumbGestureMotionWait()
-        expandedIndexes.update { old -> old + newMotion.id }
-        updateSelectedFinger { finger ->
-            finger.copy(motions = finger.motions.toMutableList().apply { add(size - 1, newMotion) })
+        editedDumbGesture.update { gesture ->
+            val (newGesture, waitId) = editDumbGesture.addWait(gesture, gesture.selectedFingerIndex())
+                ?: return@update gesture
+            expandedMotions.update { it + waitId }
+            newGesture
         }
     }
 
-    fun moveMotionUp(item: DumbGestureDialogUiStateItem) { moveMotion(item, -1) }
+    fun toggleMotionExpanded(motionId: Identifier) {
+        expandedMotions.update { expanded ->
+            if (motionId in expanded) expanded - motionId
+            else expanded + motionId
+        }
+    }
 
-    fun moveMotionDown(item: DumbGestureDialogUiStateItem) { moveMotion(item, 1) }
+    fun moveMotionUp(motionId: Identifier) {
+        updateSelectedFinger { gesture, fingerIndex -> editDumbGesture.moveMotion(gesture, fingerIndex, motionId, -1) }
+    }
 
-    private fun moveMotion(item: DumbGestureDialogUiStateItem, offset: Int) {
-        if (item !is DumbGestureDialogUiStateItem.Collapsable) return
+    fun moveMotionDown(motionId: Identifier) {
+        updateSelectedFinger { gesture, fingerIndex -> editDumbGesture.moveMotion(gesture, fingerIndex, motionId, 1) }
+    }
 
-        updateSelectedFinger { finger ->
-            val motionIdx = finger.motions.indexOfFirst { it.id == item.id }
-            if (motionIdx == -1) return@updateSelectedFinger finger
+    fun deleteMotion(motionId: Identifier) {
+        expandedMotions.update { it - motionId }
+        updateSelectedFinger { gesture, fingerIndex -> editDumbGesture.deleteMotion(gesture, fingerIndex, motionId) }
+    }
 
-            val targetIdx = motionIdx + offset
-            if (targetIdx < 0 || targetIdx >= finger.motions.size) return@updateSelectedFinger finger
-
-            finger.copy(
-                motions = finger.motions.toMutableList().apply {
-                    val tmp = this[motionIdx]
-                    this[motionIdx] = this[targetIdx]
-                    this[targetIdx] = tmp
+    /** @param value the duration of a move or a wait in milliseconds. Empty is kept as 0 to display the field error. */
+    fun setMotionDuration(motionId: Identifier, value: String) {
+        val durationMs = value.toBoundedLong(DumbAction.DumbGesture.GESTURE_MAXIMUM_DURATION_MS)
+        updateSelectedFinger { gesture, fingerIndex ->
+            editDumbGesture.updateMotion(gesture, fingerIndex, motionId) { motion ->
+                when (motion) {
+                    is DumbGestureFingerMotion.Move -> motion.copy(durationMs = durationMs)
+                    is DumbGestureFingerMotion.Wait ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) motion.copy(durationMs = durationMs)
+                        else motion
+                    else -> motion
                 }
-            )
-        }
-    }
-
-    fun deleteMotion(item: DumbGestureDialogUiStateItem) {
-        if (item !is DumbGestureDialogUiStateItem.Collapsable) return
-
-        expandedIndexes.update { old -> old - item.id }
-        updateSelectedFinger { finger ->
-            finger.copy(motions = finger.motions.filter { motion -> motion.id != item.id })
-        }
-    }
-
-    fun expandCollapseItem(item: DumbGestureDialogUiStateItem) {
-        if (item !is DumbGestureDialogUiStateItem.Collapsable) return
-
-        expandedIndexes.update { old ->
-            if (old.contains(item.id)) old - item.id
-            else old + item.id
-        }
-    }
-
-    fun setItemXPosition(item: DumbGestureDialogUiStateItem, newXValue: String) {
-        val newX = newXValue.toIntOrNull() ?: 0
-        updateMotionPosition(item) { position -> Point(newX, position.y) }
-    }
-
-    fun setItemYPosition(item: DumbGestureDialogUiStateItem, newYValue: String) {
-        val newY = newYValue.toIntOrNull() ?: 0
-        updateMotionPosition(item) { position -> Point(position.x, newY) }
-    }
-
-    fun setItemPosition(item: DumbGestureDialogUiStateItem, newValue: Point) {
-        updateMotionPosition(item) { newValue }
-    }
-
-    fun setItemDurationMs(item: DumbGestureDialogUiStateItem, newDurationMs: String) {
-        val durationMs = newDurationMs.toLongOrNull() ?: return
-        updateMotionAtItem(item) { motion ->
-            when (motion) {
-                is DumbGestureFingerMotion.Move -> motion.copy(durationMs = durationMs)
-                is DumbGestureFingerMotion.Wait ->
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) motion.copy(durationMs = durationMs)
-                    else motion
-                else -> motion
             }
         }
     }
 
-    private fun updateMotionPosition(item: DumbGestureDialogUiStateItem, transform: (Point) -> Point) {
-        updateMotionAtItem(item) { motion ->
-            when (motion) {
-                is DumbGestureFingerMotion.Press -> motion.copy(position = transform(motion.position))
-                is DumbGestureFingerMotion.Move -> motion.copy(position = transform(motion.position))
-                else -> motion
-            }
+    fun setMotionX(motionId: Identifier, value: String) {
+        val x = value.toBoundedInt(Int.MAX_VALUE)
+        updateMotionPosition(motionId) { position -> Point(x, position.y) }
+    }
+
+    fun setMotionY(motionId: Identifier, value: String) {
+        val y = value.toBoundedInt(Int.MAX_VALUE)
+        updateMotionPosition(motionId) { position -> Point(position.x, y) }
+    }
+
+    fun setMotionPosition(motionId: Identifier, position: Point) {
+        updateMotionPosition(motionId) { position }
+    }
+
+    /** Notify the destination of the edited gesture. */
+    fun saveDumbGesture() {
+        args.onDumbGestureSaved(editedDumbGesture.value.withValidInfiniteRepeat())
+    }
+
+    fun deleteDumbGesture() {
+        args.onDumbGestureDeleted(editedDumbGesture.value)
+    }
+
+    fun discardDumbGesture() {
+        args.onDumbGestureDiscarded()
+    }
+
+    private fun updateMotionPosition(motionId: Identifier, transform: (Point) -> Point) {
+        updateSelectedFinger { gesture, fingerIndex ->
+            editDumbGesture.updateMotionPosition(gesture, fingerIndex, motionId, transform)
         }
     }
 
-    private fun updateMotionAtItem(
-        item: DumbGestureDialogUiStateItem,
-        transform: (DumbGestureFingerMotion) -> DumbGestureFingerMotion,
+    private fun updateSelectedFinger(
+        transform: (gesture: DumbAction.DumbGesture, fingerIndex: Int) -> DumbAction.DumbGesture,
     ) {
-        if (item !is DumbGestureDialogUiStateItem.Collapsable) return
-
-        updateSelectedFinger { finger ->
-            val motionIdx = finger.motions.indexOfFirst { motion -> motion.id == item.id }
-            if (motionIdx == -1) return@updateSelectedFinger finger
-
-            finger.copy(
-                motions = finger.motions.toMutableList().apply {
-                    set(motionIdx, transform(finger.motions[motionIdx]))
-                }
-            )
-        }
+        editedDumbGesture.update { gesture -> transform(gesture, gesture.selectedFingerIndex()) }
     }
 
-    private fun updateSelectedFinger(transform: (DumbGestureFinger) -> DumbGestureFinger) {
-        val gesture = _editedDumbGesture.value ?: return
-        val fingerIdx = selectedFinger.value
-        val finger = gesture.fingers.getOrNull(fingerIdx) ?: return
+    private fun DumbAction.DumbGesture.selectedFingerIndex(): Int =
+        selectedFinger.value.coerceIn(0, fingers.lastIndex.coerceAtLeast(0))
 
-        _editedDumbGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply { set(fingerIdx, transform(finger)) }
+    private fun toUiState(
+        gesture: DumbAction.DumbGesture,
+        fingerIndex: Int,
+        expandedMotions: Set<Identifier>,
+    ): DumbGestureUiState {
+        val selectedIndex = fingerIndex.coerceIn(0, gesture.fingers.lastIndex.coerceAtLeast(0))
+        val finger = gesture.fingers.getOrNull(selectedIndex)
+
+        return DumbGestureUiState(
+            canBeSaved = gesture.withValidInfiniteRepeat().isValid(),
+            name = gesture.name,
+            nameError = gesture.name.isEmpty(),
+            repeatCount = gesture.toRepeatCountUiState(),
+            repeatDelay = gesture.repeatDelayMs.toString(),
+            repeatDelayError = !gesture.isRepeatDelayValid(),
+            finger = gesture.toFingerUiState(finger, selectedIndex),
+            motions = finger?.motions?.mapIndexed { index, motion ->
+                motion.toUiState(finger, index, isExpanded = motion.id in expandedMotions)
+            } ?: emptyList(),
+            isAddWaitVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O,
         )
     }
 
-    private fun DumbAction.DumbGesture.toUiStateItems(
-        selectedFinger: Int,
-        expandedItems: Set<Identifier>,
-    ): List<DumbGestureDialogUiStateItem> {
+    private fun DumbAction.DumbGesture.toFingerUiState(
+        finger: DumbGestureFinger?,
+        selectedIndex: Int,
+    ): DumbGestureFingerUiState {
+        val durationMs = finger?.getDurationMs() ?: 0L
+        return DumbGestureFingerUiState(
+            count = fingers.size,
+            selectedIndex = selectedIndex,
+            indexesInError = fingers.indices.filterTo(mutableSetOf()) { index -> !fingers[index].isValid() },
+            startTimeMs = if (selectedIndex == 0) "0" else finger?.startTimeMs?.toString() ?: "0",
+            isStartTimeEditable = selectedIndex != 0,
+            isDeletable = selectedIndex != 0,
+            durationDescription = context.getString(
+                R.string.item_header_finger_desc,
+                durationMs,
+                DumbAction.DumbGesture.GESTURE_MAXIMUM_DURATION_MS,
+            ),
+            durationError = durationMs >= DumbAction.DumbGesture.GESTURE_MAXIMUM_DURATION_MS,
+        )
+    }
 
-        val finger = fingers.getOrNull(selectedFinger) ?: return emptyList()
-
-        return buildList {
-            add(
-                DumbGestureDialogUiStateItem.Header(
-                    actionName = name,
-                    nameError = name.isEmpty(),
-                    repeatCount = repeatCount,
-                    repeatCountError = !isRepeatCountValid(),
-                    isRepeatInfinite = isRepeatInfinite,
-                    repeatDelayMs = repeatDelayMs,
-                    repeatDelayError = !isRepeatDelayValid(),
-                    fingerIndex = selectedFinger,
-                    fingerCount = fingers.size,
-                    currentFingerStartTimeMs = finger.startTimeMs,
-                    fingerGestureDurationMs = finger.getDurationMs(),
-                    fingerErrorState = buildMap {
-                        fingers.forEachIndexed { index, finger -> put(index, !finger.isValid()) }
-                    },
-                )
+    private fun DumbGestureFingerMotion.toUiState(
+        finger: DumbGestureFinger,
+        index: Int,
+        isExpanded: Boolean,
+    ): DumbGestureMotionUiState =
+        when (this) {
+            is DumbGestureFingerMotion.Press -> DumbGestureMotionUiState.Press(
+                id = id,
+                isExpanded = isExpanded,
+                description = context.getString(
+                    R.string.item_desc_gesture_press_value,
+                    position.x.toString(),
+                    position.y.toString(),
+                ),
+                positionX = position.x.toString(),
+                positionY = position.y.toString(),
             )
 
-            finger.motions.forEachIndexed { index, motion ->
-                val isCollapsed = !expandedItems.contains(motion.id)
+            is DumbGestureFingerMotion.Move -> DumbGestureMotionUiState.Move(
+                id = id,
+                isExpanded = isExpanded,
+                description = context.getString(
+                    R.string.item_desc_gesture_move_value,
+                    position.x.toString(),
+                    position.y.toString(),
+                ),
+                isInError = !isValid(),
+                canMoveUp = finger.canSwap(index, index - 1),
+                canMoveDown = finger.canSwap(index, index + 1),
+                positionX = position.x.toString(),
+                positionY = position.y.toString(),
+                durationMs = durationMs.toString(),
+            )
 
-                when (motion) {
-                    is DumbGestureFingerMotion.Press -> add(
-                        DumbGestureDialogUiStateItem.Press(
-                            id = motion.id,
-                            isCollapsed = isCollapsed,
-                            position = motion.position,
-                        )
-                    )
+            is DumbGestureFingerMotion.Wait -> DumbGestureMotionUiState.Wait(
+                id = id,
+                isExpanded = isExpanded,
+                description = context.getString(R.string.item_desc_gesture_wait, durationMs),
+                isInError = !isValid(),
+                canMoveUp = finger.canSwap(index, index - 1),
+                canMoveDown = finger.canSwap(index, index + 1),
+                durationMs = durationMs.toString(),
+            )
 
-                    is DumbGestureFingerMotion.Move -> add(
-                        DumbGestureDialogUiStateItem.Move(
-                            id = motion.id,
-                            isCollapsed = isCollapsed,
-                            moveableUp = finger.motions.getOrNull(index - 1) !is DumbGestureFingerMotion.Press,
-                            moveableDown = finger.motions.getOrNull(index + 1) !is DumbGestureFingerMotion.Release,
-                            position = motion.position,
-                            durationMs = motion.durationMs,
-                        )
-                    )
-
-                    is DumbGestureFingerMotion.Wait -> add(
-                        DumbGestureDialogUiStateItem.Wait(
-                            id = motion.id,
-                            isCollapsed = isCollapsed,
-                            moveableUp = finger.motions.getOrNull(index - 1) !is DumbGestureFingerMotion.Press,
-                            moveableDown = finger.motions.getOrNull(index + 1) !is DumbGestureFingerMotion.Release,
-                            durationMs = motion.durationMs,
-                        )
-                    )
-
-                    is DumbGestureFingerMotion.Release -> {
-                        add(DumbGestureDialogUiStateItem.Add(selectedFinger))
-                        add(DumbGestureDialogUiStateItem.Release(selectedFinger))
-                    }
-                }
-            }
+            is DumbGestureFingerMotion.Release -> DumbGestureMotionUiState.Release(
+                id = id,
+                description = context.getString(R.string.item_desc_gesture_release),
+            )
         }
-    }
 }
+
+/** The repeat count of an infinite gesture isn't displayed in error: an invalid one is replaced by the minimum value. */
+private fun DumbAction.DumbGesture.withValidInfiniteRepeat(): DumbAction.DumbGesture =
+    if (isRepeatInfinite && !isRepeatCountValid()) copy(repeatCount = REPEAT_COUNT_MIN_VALUE)
+    else this
+
+/** A finger starting at the maximum duration would always be in error. */
+private val MAX_START_TIME_MS = DumbAction.DumbGesture.GESTURE_MAXIMUM_DURATION_MS - 1

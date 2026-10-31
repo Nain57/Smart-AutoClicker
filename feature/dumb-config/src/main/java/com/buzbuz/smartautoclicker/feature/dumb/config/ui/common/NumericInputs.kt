@@ -16,6 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.common
 
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+
+/** Restricts a text field to at most [maxLength] digits. */
+internal fun digitsWithMaxLength(maxLength: Int): InputTransformation =
+    InputTransformation.digits().then(InputTransformation.maxLength(maxLength))
+
 /** @return the user input as an Int capped at [max]. Empty or invalid input is kept as 0 to display the field error. */
 internal fun String.toBoundedInt(max: Int): Int =
     toIntOrNull()?.coerceAtMost(max) ?: 0

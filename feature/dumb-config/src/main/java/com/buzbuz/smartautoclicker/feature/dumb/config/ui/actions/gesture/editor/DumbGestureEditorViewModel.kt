@@ -23,10 +23,9 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.EditDumbGestureUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +38,7 @@ import javax.inject.Inject
 
 
 class DumbGestureEditorViewModel @Inject constructor(
-    private val dumbEditionRepository: DumbEditionRepository,
+    private val editDumbGesture: EditDumbGestureUseCase,
 ) : ViewModel() {
 
     private val targetMotionId: MutableStateFlow<Identifier?> = MutableStateFlow(null)
@@ -63,35 +62,11 @@ class DumbGestureEditorViewModel @Inject constructor(
 
     fun updateMotionPosition(fingerIndex: Int, motionId: Identifier, newX: Int, newY: Int) {
         val gesture = localGesture.value ?: return
-        val finger = gesture.fingers.getOrNull(fingerIndex) ?: return
-        val motionIdx = finger.motions.indexOfFirst { it.id == motionId }
-        if (motionIdx == -1) return
-
-        val newPosition = Point(newX, newY)
-        val updatedMotion = when (val motion = finger.motions[motionIdx]) {
-            is DumbGestureFingerMotion.Press -> motion.copy(position = newPosition)
-            is DumbGestureFingerMotion.Move -> motion.copy(position = newPosition)
-            else -> return
-        }
-
-        localGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply {
-                set(fingerIndex, finger.copy(
-                    motions = finger.motions.toMutableList().apply { set(motionIdx, updatedMotion) }
-                ))
-            }
-        )
+        localGesture.value = editDumbGesture.updateMotionPosition(gesture, fingerIndex, motionId) { Point(newX, newY) }
     }
 
     fun replaceFingerPath(fingerIndex: Int, recordedFinger: RecordedGestureFinger) {
         val gesture = localGesture.value ?: return
-        val existingFinger = gesture.fingers.getOrNull(fingerIndex) ?: return
-        val newMotions = dumbEditionRepository.dumbActionBuilder.createNewDumbGestureMotionsFrom(recordedFinger)
-
-        localGesture.value = gesture.copy(
-            fingers = gesture.fingers.toMutableList().apply {
-                set(fingerIndex, existingFinger.copy(motions = newMotions))
-            }
-        )
+        localGesture.value = editDumbGesture.setFingerMotions(gesture, fingerIndex, recordedFinger)
     }
 }

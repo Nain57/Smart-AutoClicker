@@ -20,6 +20,8 @@ import android.graphics.Point
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFinger
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 
 internal val TEST_SCENARIO_ID = Identifier(id = 1L)
@@ -65,3 +67,43 @@ internal fun testDumbPause(id: Long = 2L, name: String = "Pause"): DumbAction.Du
         name = name,
         pauseDurationMs = 1000,
     )
+
+/** A gesture with the given fingers, invalid when [name] is empty. */
+internal fun testDumbGesture(
+    vararg fingers: DumbGestureFinger,
+    id: Long = 3L,
+    name: String = "Gesture",
+): DumbAction.DumbGesture =
+    DumbAction.DumbGesture(
+        id = Identifier(id = id),
+        scenarioId = TEST_SCENARIO_ID,
+        name = name,
+        repeatCount = 1,
+        isRepeatInfinite = false,
+        repeatDelayMs = 0,
+        fingers = fingers.toList(),
+    )
+
+/** A finger with the given motions, between a press with the id [id] * 10 and a release with the id [id] * 10 + 9. */
+internal fun testDumbGestureFinger(
+    id: Long,
+    vararg motions: DumbGestureFingerMotion,
+    startTimeMs: Long = 0,
+): DumbGestureFinger =
+    DumbGestureFinger(
+        id = Identifier(id = id),
+        startTimeMs = startTimeMs,
+        motions = listOf(testDumbPress(id * 10)) + motions + testDumbRelease(id * 10 + 9),
+    )
+
+internal fun testDumbPress(id: Long, position: Point = Point(540, 1800)): DumbGestureFingerMotion.Press =
+    DumbGestureFingerMotion.Press(id = Identifier(id = id), position = position)
+
+internal fun testDumbMove(id: Long, position: Point = Point(540, 600), durationMs: Long = 300): DumbGestureFingerMotion.Move =
+    DumbGestureFingerMotion.Move(id = Identifier(id = id), position = position, durationMs = durationMs)
+
+internal fun testDumbWait(id: Long, durationMs: Long = 200): DumbGestureFingerMotion.Wait =
+    DumbGestureFingerMotion.Wait(id = Identifier(id = id), durationMs = durationMs)
+
+internal fun testDumbRelease(id: Long): DumbGestureFingerMotion.Release =
+    DumbGestureFingerMotion.Release(id = Identifier(id = id))

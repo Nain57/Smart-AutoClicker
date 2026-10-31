@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +44,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.I
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
@@ -55,6 +53,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.RepeatCountField
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.digitsWithMaxLength
 
 /**
  * The configuration of a dumb click. Exactly one of the callbacks is called once the dialog is closed.
@@ -214,9 +213,6 @@ internal fun DumbClickDialog(
 private fun showPositionSelector() {
     Log.w(TAG, "Position selection is not available yet")
 }
-
-private fun digitsWithMaxLength(maxLength: Int): InputTransformation =
-    InputTransformation.digits().then(InputTransformation.maxLength(maxLength))
 
 /** Enough digits for the maximum gesture duration. */
 private val PRESS_DURATION_MAX_LENGTH = GESTURE_DURATION_MAX_VALUE.toString().length

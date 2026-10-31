@@ -29,7 +29,6 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyDialog
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDialog
 
 internal fun OverlayManager.startDumbActionCreationUiFlow(
     context: Context,
@@ -49,7 +48,6 @@ internal fun OverlayManager.startDumbActionCreationUiFlow(
                     DumbActionTypeChoice.Copy -> onCopyDumbActionSelected(context, creator, listener)
                     DumbActionTypeChoice.Click -> onDumbClickCreationSelected(context, creator, listener)
                     DumbActionTypeChoice.Gesture -> startDumbGestureEditionUiFlow(
-                        context,
                         creator.createNewDumbGesture(),
                         listener,
                     )
@@ -74,27 +72,18 @@ internal fun OverlayManager.startDumbActionEditionUiFlow(
     when (dumbAction) {
         is DumbAction.DumbClick -> startDumbClickEditionUiFlow(dumbAction, listener)
         is DumbAction.DumbPause -> startDumbPauseEditionFlow(dumbAction, listener)
-        is DumbAction.DumbGesture -> startDumbGestureEditionUiFlow(context, dumbAction, listener)
+        is DumbAction.DumbGesture -> startDumbGestureEditionUiFlow(dumbAction, listener)
     }
 }
 
-private fun OverlayManager.startDumbGestureEditionUiFlow(
-    context: Context,
+private fun startDumbGestureEditionUiFlow(
     dumbGesture: DumbAction.DumbGesture,
     listener: DumbActionUiFlowListener,
 ) {
-    Log.d(TAG, "Starting dumb gesture edition ui flow: $dumbGesture")
-
-    navigateTo(
-        context = context,
-        newOverlay = DumbGestureDialog(
-            dumbGesture = dumbGesture,
-            onConfirmClicked = listener.onDumbActionSaved,
-            onDeleteClicked = listener.onDumbActionDeleted,
-            onDismissClicked = listener.onDumbActionCreationCancelled,
-        ),
-        hideCurrent = true,
-    )
+    // TODO: DumbGestureDialog is migrated to the Compose overlays and can't be displayed from the legacy ones. Push
+    //  DumbGestureDestination once this flow is migrated.
+    Log.w(TAG, "Dumb gesture edition is not available from the legacy overlays, can't edit $dumbGesture")
+    listener.onDumbActionCreationCancelled()
 }
 
 private fun startDumbClickEditionUiFlow(

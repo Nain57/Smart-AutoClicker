@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListPage
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
@@ -122,10 +123,10 @@ internal fun DumbScenarioScreen(
     }
 }
 
-// TODO: The dumb action type selection, as well as the DumbGestureDialog and PositionSelectorMenu of the creation flow
-//  are not migrated to the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push
-//  its configuration (DumbClickDestination for a click, DumbPauseDestination for a pause), and add it with
-//  DumbEditionRepository.addNewDumbAction.
+// TODO: The dumb action type selection, as well as the PositionSelectorMenu of the creation flow are not migrated to
+//  the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push its configuration
+//  (DumbClickDestination for a click, DumbGestureDestination for a gesture, DumbPauseDestination for a pause), and add
+//  it with DumbEditionRepository.addNewDumbAction.
 private fun showDumbActionCreation() {
     Log.w(TAG, "Dumb action creation is not available yet")
 }
@@ -161,9 +162,14 @@ private fun showDumbActionEdition(
             )
         )
 
-        // TODO: DumbGestureDialog is not migrated to the Compose overlays yet. Push it, saving with
-        //  DumbActionListViewModel.updateDumbAction and deleting with DumbActionListViewModel.deleteDumbAction.
-        is DumbAction.DumbGesture -> Log.w(TAG, "Dumb gesture edition is not available yet, can't edit $action")
+        is DumbAction.DumbGesture -> backStack.push(
+            DumbGestureDestination(
+                dumbGesture = action,
+                onDumbGestureSaved = viewModel::updateDumbAction,
+                onDumbGestureDeleted = viewModel::deleteDumbAction,
+                onDumbGestureDiscarded = {},
+            )
+        )
     }
 }
 
