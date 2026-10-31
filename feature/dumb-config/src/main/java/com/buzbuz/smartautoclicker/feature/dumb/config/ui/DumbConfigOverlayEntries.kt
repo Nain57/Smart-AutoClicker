@@ -20,6 +20,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntriesBuilder
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioScreen
 
 import javax.inject.Inject
 
@@ -31,6 +33,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
     override fun OverlayEntriesBuilder.register() {
         entry<DumbMainMenuDestination> { destination ->
             DumbMainMenuScreen(backStack = backStack, onStopClicked = destination.onStopClicked)
+        }
+        entry<DumbScenarioDestination> { destination ->
+            DumbScenarioScreen(backStack = backStack, destination = destination)
         }
     }
 }

@@ -17,39 +17,40 @@
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
-import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
+/** View model for the [DumbScenarioScreen]. */
+@OverlayViewModel
 class DumbScenarioViewModel @Inject constructor(
     dumbEditionRepository: DumbEditionRepository,
 ) : ViewModel() {
 
-    private val userModifications: StateFlow<DumbScenario?> =
-        dumbEditionRepository.editedDumbScenario
-
-    /**
-     * Tells if all content have their field correctly configured.
-     * Used to display the red badge if indicating if there is something missing.
-     */
-    val navItemsValidity: Flow<Map<Int, Boolean>> = userModifications.map { dumbScenario ->
-        buildMap {
-            put(
-                R.id.page_actions,
-                dumbScenario?.dumbActions?.let { actions -> actions.isNotEmpty() && actions.all { it.isValid() } } ?: false,
-            )
-            put(R.id.page_config, dumbScenario?.name?.isNotEmpty() ?: false)
-        }
-    }
-
-    /** Tells if the configured event is valid and can be saved. */
-    val canBeSaved: Flow<Boolean> = userModifications.map { dumbScenario ->
-        dumbScenario?.isValid() == true
-    }
+    val uiState: StateFlow<DumbScenarioDialogUiState> = dumbEditionRepository.editedDumbScenario
+        .map { scenario -> scenario.toUiState() }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            DumbScenarioDialogUiState(pagesInError = emptySet(), canBeSaved = false),
+        )
 }
+
+private fun DumbScenario?.toUiState(): DumbScenarioDialogUiState =
+    DumbScenarioDialogUiState(
+        pagesInError = buildSet {
+            if (this@toUiState == null || name.isEmpty()) add(DumbScenarioPage.CONFIG)
+            if (this@toUiState == null || dumbActions.isEmpty() || !dumbActions.all { it.isValid() })
+                add(DumbScenarioPage.ACTIONS)
+        },
+        canBeSaved = this?.isValid() == true,
+    )

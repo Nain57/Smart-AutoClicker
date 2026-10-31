@@ -61,6 +61,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuD
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
 
 /**
  * The menu displayed once a dumb scenario is started. It allows the user to play the scenario, as well as editing it.
@@ -87,7 +88,7 @@ internal fun DumbMainMenuScreen(
         onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
         onStopClicked = dropUnlessResumed { onStopClicked() },
         onShowActionsClicked = dropUnlessResumed(block = ::showScenarioBrief),
-        onConfigClicked = dropUnlessResumed(block = ::showScenarioConfig),
+        onConfigClicked = dropUnlessResumed { showScenarioConfig(backStack, viewModel) },
     )
 }
 
@@ -108,11 +109,15 @@ private fun showScenarioBrief() {
     Log.w(TAG, "Scenario brief is not available yet")
 }
 
-// TODO: DumbScenarioDialog is not migrated to the Compose overlays yet. Start the edition with
-//  DumbMainMenuModel.startScenarioEdition, then push it, saving with DumbMainMenuModel.saveScenarioChanges and
-//  discarding with DumbMainMenuModel.cancelScenarioChanges.
-private fun showScenarioConfig() {
-    Log.w(TAG, "Scenario config is not available yet")
+private fun showScenarioConfig(backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
+    viewModel.startScenarioEdition {
+        backStack.push(
+            DumbScenarioDestination(
+                onConfigSaved = viewModel::saveScenarioChanges,
+                onConfigDiscarded = viewModel::cancelScenarioChanges,
+            )
+        )
+    }
 }
 
 @OptIn(ExperimentalAnimationGraphicsApi::class)

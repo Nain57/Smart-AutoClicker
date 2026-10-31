@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.recyclerView)
 
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.androidx.lifecycle.runtime.compose)

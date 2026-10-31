@@ -25,9 +25,6 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGe
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefViewModel
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioViewModel
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config.DumbScenarioConfigContentViewModel
 
 import dagger.Binds
 import dagger.Module
@@ -40,14 +37,11 @@ import dagger.multibindings.IntoSet
 @InstallIn(OverlayComponent::class)
 interface DumbConfigViewModelsEntryPoint {
     fun dumbActionCopyModel(): DumbActionCopyModel
-    fun dumbActionListViewModel(): DumbActionListViewModel
     fun dumbClickViewModel(): DumbClickViewModel
     fun dumbGestureViewModel(): DumbGestureViewModel
     fun dumbGestureEditorViewModel(): DumbGestureEditorViewModel
     fun dumbPauseViewModel(): DumbPauseViewModel
     fun dumbScenarioBriefViewModel(): DumbScenarioBriefViewModel
-    fun dumbScenarioViewModel(): DumbScenarioViewModel
-    fun dumbScenarioConfigContentViewModel(): DumbScenarioConfigContentViewModel
 }
 
 @Module

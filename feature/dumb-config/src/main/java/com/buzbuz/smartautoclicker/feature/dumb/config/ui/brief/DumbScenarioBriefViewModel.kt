@@ -35,10 +35,9 @@ import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.PauseDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.toDumbActionDetails
+import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
 
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 
 import kotlinx.coroutines.delay
@@ -57,10 +56,10 @@ import java.util.Collections
 import javax.inject.Inject
 
 class DumbScenarioBriefViewModel @Inject constructor(
-    @ApplicationContext context: Context,
     @param:Dispatcher(Main) private val mainDispatcher: CoroutineDispatcher,
     private val dumbEditionRepository: DumbEditionRepository,
     private val dumbEngine: DumbEngine,
+    getEditedDumbActionsDetails: GetEditedDumbActionsDetailsUseCase,
 ) : ViewModel() {
 
     private val briefVisualizationState: MutableStateFlow<BriefVisualizationState> =
@@ -70,19 +69,9 @@ class DumbScenarioBriefViewModel @Inject constructor(
         .map { it.gestureCaptureStarted }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val dumbActionsBriefList: Flow<List<ItemBrief>> = dumbEditionRepository.editedDumbScenario
-        .map { scenario ->
-            scenario?.dumbActions?.map { dumbAction ->
-                ItemBrief(
-                    dumbAction.id ,
-                    dumbAction.toDumbActionDetails(
-                        context = context,
-                        withPositions = false,
-                    ),
-                )
-            }
-        }
+    val dumbActionsBriefList: Flow<List<ItemBrief>> = getEditedDumbActionsDetails(withPositions = false)
         .filterNotNull()
+        .map { actionsDetails -> actionsDetails.map { details -> ItemBrief(details.action.id, details) } }
 
     private val focusedAction: Flow<Pair<DumbAction?, Boolean>> =
         combine(briefVisualizationState, dumbEditionRepository.editedDumbScenario) { visualizationState, scenario ->

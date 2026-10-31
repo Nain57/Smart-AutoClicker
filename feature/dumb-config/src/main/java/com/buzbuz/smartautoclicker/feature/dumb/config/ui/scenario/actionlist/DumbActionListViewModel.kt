@@ -16,75 +16,40 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist
 
-import android.content.Context
-import android.graphics.Point
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.toDumbActionDetails
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
 import javax.inject.Inject
 
+/** View model for the [DumbActionListPage]. */
+@OverlayViewModel
 class DumbActionListViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    getEditedDumbActionsDetails: GetEditedDumbActionsDetailsUseCase,
     private val dumbEditionRepository: DumbEditionRepository,
 ) : ViewModel() {
 
-    private val userModifications: StateFlow<DumbScenario?> =
-        dumbEditionRepository.editedDumbScenario
+    /** Null while loading. */
+    val uiState: StateFlow<DumbActionListUiState?> = combine(
+        getEditedDumbActionsDetails(withPositions = true).filterNotNull(),
+        dumbEditionRepository.actionsToCopy.map { it.isNotEmpty() },
+    ) { actions, isCopyAvailable ->
+        DumbActionListUiState(actions = actions, isCopyVisible = isCopyAvailable)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The list of dumb actions for the scenario. */
-    val dumbActionsDetails: Flow<List<DumbActionDetails>> = userModifications
-        .map { dumbScenario ->
-            dumbScenario?.dumbActions?.map { it.toDumbActionDetails(context) } ?: emptyList()
-        }
-
-    val canCopyAction: Flow<Boolean> = dumbEditionRepository.actionsToCopy
-        .map { it.isNotEmpty() }
-
-    fun createNewDumbClick(context: Context, position: Point): DumbAction.DumbClick =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbClick(context, position)
-
-    fun createNewDumbPause(context: Context): DumbAction.DumbPause =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbPause(context)
-
-    fun createNewDumbGesture(context: Context): DumbAction.DumbGesture =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbGesture(context)
-
-    fun createDumbActionCopy(actionToCopy: DumbAction): DumbAction =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbActionFrom(actionToCopy)
-
-    fun addNewDumbAction(dumbAction: DumbAction) {
-        dumbEditionRepository.addNewDumbAction(dumbAction)
-    }
-
-    fun updateDumbAction(dumbAction: DumbAction) {
-        dumbEditionRepository.updateDumbAction(dumbAction)
-    }
-
+    /** Update the execution order of the actions of the dumb scenario. */
     fun updateDumbActionOrder(actions: List<DumbActionDetails>) {
         dumbEditionRepository.updateDumbActions(actions.map { it.action })
-    }
-
-    fun deleteDumbAction(dumbAction: DumbAction) {
-        val actionList = userModifications.value?.dumbActions ?: return
-
-        val actionIndex = actionList.indexOfFirst { it.id == dumbAction.id }
-        if (actionIndex == -1) return
-
-        userModifications.value?.copy(
-            dumbActions = actionList.toMutableList().apply {
-                removeAt(actionIndex)
-            }
-        )?.let {
-            dumbEditionRepository.updateDumbScenario(it)
-        }
     }
 }
