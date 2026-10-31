@@ -22,32 +22,21 @@ import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialSlideshowUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialActivity
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipDestination
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.createStopWithVolumeDownTutorialDialog
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowDestination
 
 import javax.inject.Inject
 
 internal class TutorialNavigatorImpl @Inject constructor(
-    private val tutorialRepository: TutorialRepository,
     private val getTutorialSlideshow: GetTutorialSlideshowUseCase,
 ) : TutorialNavigator {
 
     override fun startTutorialActivity(context: Context) {
         context.startActivity(Intent(context, TutorialActivity::class.java))
-    }
-
-    override fun showStopWithVolumeDownTipDialog(context: Context, onDismissed: (() -> Unit)?) {
-        context.createStopWithVolumeDownTutorialDialog(
-            tutorialRepository = tutorialRepository,
-            onDismissed = onDismissed,
-        ).showAsOverlay()
     }
 
     override fun pushTip(backStack: OverlayBackStack, tip: Tip, onDismissed: () -> Unit) {

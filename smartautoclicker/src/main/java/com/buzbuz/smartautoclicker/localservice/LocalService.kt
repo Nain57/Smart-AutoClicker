@@ -38,8 +38,8 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenu
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
 
@@ -62,6 +62,7 @@ class LocalService(
     private val overlayWindowsController: OverlayWindowsController,
     private val overlayBackStack: OverlayBackStack,
     private val smartMainMenuLauncher: SmartMainMenuLauncher,
+    private val dumbMainMenuLauncher: DumbMainMenuLauncher,
     private val appComponentsProvider: AppComponentsProvider,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
@@ -123,12 +124,10 @@ class LocalService(
         startJob = serviceScope.launch {
             delay(500.milliseconds)
 
+            overlayWindowsController.start(context)
             dumbEngine.init(dumbScenario)
 
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = DumbMainMenu(dumbScenario.id) { stopScenario() },
-            )
+            dumbMainMenuLauncher.showMainMenu { stopScenario() }
         }
     }
 

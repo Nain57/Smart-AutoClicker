@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,190 +16,194 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui
 
+import android.content.Context
+import android.util.Log
 import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
-import com.buzbuz.smartautoclicker.core.ui.utils.AnimatedStatesImageButtonController
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.OverlayDumbMainMenuBinding
-import com.buzbuz.smartautoclicker.feature.dumb.config.di.DumbConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefMenu
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDialog
 
-import kotlinx.coroutines.launch
+/**
+ * The menu displayed once a dumb scenario is started. It allows the user to play the scenario, as well as editing it.
+ *
+ * The overlay windows are not restored after a process death, holding [onStopClicked] in the destination is safe.
+ */
+internal class DumbMainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination
 
-class DumbMainMenu(
-    private val dumbScenarioId: Identifier,
-    private val onStopClicked: () -> Unit,
-) : OverlayMenu(theme = R.style.AppTheme) {
+@Composable
+internal fun DumbMainMenuScreen(
+    backStack: OverlayBackStack,
+    onStopClicked: () -> Unit,
+    viewModel: DumbMainMenuModel = viewModel(),
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    /** The view model for this menu. */
-    private val viewModel: DumbMainMenuModel by viewModels(
-        entryPoint = DumbConfigViewModelsEntryPoint::class.java,
-        creator = { dumbMainMenuModel() },
+    OverlayKeyEventHandler { event ->
+        event.action == KeyEvent.ACTION_DOWN && event.isStopScenarioKey() && viewModel.stopScenarioPlay()
+    }
+
+    DumbMainMenu(
+        uiState = uiState ?: DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = false),
+        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
+        onStopClicked = dropUnlessResumed { onStopClicked() },
+        onShowActionsClicked = dropUnlessResumed(block = ::showScenarioBrief),
+        onConfigClicked = dropUnlessResumed(block = ::showScenarioConfig),
     )
+}
 
-    private val tutorialNavigator: TutorialNavigator by lazy {
-        context.getTutorialNavigator()
-    }
-
-    /** View binding for the content of the overlay. */
-    private lateinit var viewBinding: OverlayDumbMainMenuBinding
-    /** Controls the animations of the play/pause button. */
-    private lateinit var playPauseButtonController: AnimatedStatesImageButtonController
-
-    /**
-     * Tells if this service has handled onKeyEvent with ACTION_DOWN for a key in order to return
-     * the correct value when ACTION_UP is received.
-     */
-    private var keyDownHandled: Boolean = false
-
-    override fun onCreate() {
-        super.onCreate()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isPlaying.collect(::updateMenuPlayingState) }
-                launch { viewModel.canPlay.collect(::updatePlayPauseButtonEnabledState) }
-            }
-        }
-    }
-
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        playPauseButtonController = AnimatedStatesImageButtonController(
-            context = context,
-            state1StaticRes = R.drawable.ic_play_arrow,
-            state2StaticRes = R.drawable.ic_pause,
-            state1to2AnimationRes = R.drawable.anim_play_pause,
-            state2to1AnimationRes = R.drawable.anim_pause_play,
-        )
-
-        viewBinding = OverlayDumbMainMenuBinding.inflate(layoutInflater).apply {
-            playPauseButtonController.attachView(btnPlay)
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        playPauseButtonController.detachView()
-        viewModel.stopEdition()
-    }
-
-    override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
-        if (!keyEvent.isStopScenarioKey()) return false
-
-        when (keyEvent.action) {
-            KeyEvent.ACTION_DOWN -> {
-                if (viewModel.stopScenarioPlay()) {
-                    keyDownHandled = true
-                    return true
-                }
-            }
-
-            KeyEvent.ACTION_UP -> {
-                if (keyDownHandled) {
-                    keyDownHandled = false
-                    return true
-                }
-            }
-        }
-
-        return false
-    }
-
-    /** Refresh the play menu item according to the scenario state. */
-    private fun updatePlayPauseButtonEnabledState(canStartDetection: Boolean) =
-        setMenuItemViewEnabled(viewBinding.btnPlay, canStartDetection)
-
-    private fun updateMenuPlayingState(isPlaying: Boolean) {
-        val currentState = viewBinding.btnPlay.tag
-        if (currentState == isPlaying) return
-
-        viewBinding.btnPlay.tag = isPlaying
-        if (isPlaying) {
-            if (currentState == null) {
-                playPauseButtonController.toState2(false)
-            } else {
-                animateLayoutChanges {
-                    setMenuItemVisibility(viewBinding.btnStop, false)
-                    setMenuItemVisibility(viewBinding.btnShowActions, false)
-                    setMenuItemVisibility(viewBinding.btnActionList, false)
-                    playPauseButtonController.toState2(true)
-                }
-            }
-        } else {
-            if (currentState == null) {
-                playPauseButtonController.toState1(false)
-            } else {
-                animateLayoutChanges {
-                    setMenuItemVisibility(viewBinding.btnStop, true)
-                    setMenuItemVisibility(viewBinding.btnShowActions, true)
-                    setMenuItemVisibility(viewBinding.btnActionList, true)
-                    playPauseButtonController.toState1(true)
-                }
-            }
-        }
-    }
-
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_play -> onPlayPauseClicked()
-            R.id.btn_stop -> onStopClicked()
-            R.id.btn_show_actions -> onShowBriefClicked()
-            R.id.btn_action_list -> onDumbScenarioConfigClicked()
-        }
-    }
-
-    private fun onPlayPauseClicked() {
-        if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
-            showStopVolumeDownTutorialDialog()
-            return
-        }
-
-        viewModel.toggleScenarioPlay()
-    }
-
-    private fun onShowBriefClicked() {
-        viewModel.startEdition(dumbScenarioId) {
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = DumbScenarioBriefMenu(
-                    onConfigSaved = viewModel::saveEditions
-                ),
-                hideCurrent = true,
-            )
-        }
-    }
-
-    private fun onDumbScenarioConfigClicked() {
-        viewModel.startEdition(dumbScenarioId) {
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = DumbScenarioDialog(
-                    onConfigSaved = viewModel::saveEditions,
-                    onConfigDiscarded = viewModel::stopEdition,
-                ),
-                hideCurrent = true,
-            )
-        }
-    }
-
-    private fun showStopVolumeDownTutorialDialog() {
-        tutorialNavigator.showStopWithVolumeDownTipDialog(context) {
+private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
+    if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
+        context.getTutorialNavigator().pushTip(backStack, Tip.STOP_WITH_VOLUME_DOWN) {
             viewModel.toggleScenarioPlay()
+        }
+        return
+    }
+
+    viewModel.toggleScenarioPlay()
+}
+
+// TODO: DumbScenarioBriefMenu is not migrated to the Compose overlays yet. Start the edition with
+//  DumbMainMenuModel.startScenarioEdition, then push it, saving with DumbMainMenuModel.saveScenarioChanges.
+private fun showScenarioBrief() {
+    Log.w(TAG, "Scenario brief is not available yet")
+}
+
+// TODO: DumbScenarioDialog is not migrated to the Compose overlays yet. Start the edition with
+//  DumbMainMenuModel.startScenarioEdition, then push it, saving with DumbMainMenuModel.saveScenarioChanges and
+//  discarding with DumbMainMenuModel.cancelScenarioChanges.
+private fun showScenarioConfig() {
+    Log.w(TAG, "Scenario config is not available yet")
+}
+
+@OptIn(ExperimentalAnimationGraphicsApi::class)
+@Composable
+internal fun DumbMainMenu(
+    uiState: DumbMainMenuUiState,
+    onPlayPauseClicked: () -> Unit,
+    onStopClicked: () -> Unit,
+    onShowActionsClicked: () -> Unit,
+    onConfigClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                painter = rememberAnimatedVectorPainter(
+                    animatedImageVector = AnimatedImageVector.animatedVectorResource(R.drawable.anim_play_pause),
+                    atEnd = uiState.isPlaying,
+                ),
+                contentDescription = stringResource(R.string.content_desc_play_pause_scenario),
+                onClick = onPlayPauseClicked,
+                enabled = uiState.isPlayButtonEnabled,
+            )
+
+            // Lookahead aware: the menu window is resized once, to the biggest size, instead of on each frame
+            AnimatedVisibility(
+                visible = !uiState.isPlaying,
+                enter = expandVertically(tween(RESIZE_DURATION_MS)) + fadeIn(tween(RESIZE_DURATION_MS)),
+                exit = shrinkVertically(tween(RESIZE_DURATION_MS)) + fadeOut(tween(RESIZE_DURATION_MS)),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    OverlayMenuButton(
+                        icon = R.drawable.ic_stop,
+                        contentDescription = stringResource(R.string.content_desc_stop_clicker),
+                        onClick = onStopClicked,
+                    )
+                    OverlayMenuButton(
+                        icon = R.drawable.ic_show_path,
+                        contentDescription = stringResource(R.string.content_desc_show_actions),
+                        onClick = onShowActionsClicked,
+                    )
+                    OverlayMenuButton(
+                        icon = R.drawable.ic_settings_filled,
+                        contentDescription = stringResource(R.string.content_desc_open_action_list),
+                        onClick = onConfigClicked,
+                    )
+                }
+            }
+
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+            )
         }
     }
 }
+
+@ComponentPreviews
+@Composable
+private fun DumbMainMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
+    }
+
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            Row {
+                DumbMainMenu(
+                    uiState = DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = true),
+                    onPlayPauseClicked = {},
+                    onStopClicked = {},
+                    onShowActionsClicked = {},
+                    onConfigClicked = {},
+                )
+
+                Spacer(Modifier.width(10.dp))
+
+                DumbMainMenu(
+                    uiState = DumbMainMenuUiState(isPlaying = true, isPlayButtonEnabled = true),
+                    onPlayPauseClicked = {},
+                    onStopClicked = {},
+                    onShowActionsClicked = {},
+                    onConfigClicked = {},
+                )
+            }
+        }
+    }
+}
+
+/** Same as the default LayoutTransition duration, used by the View based menus. */
+private const val RESIZE_DURATION_MS = 300
+
+private const val TAG = "DumbMainMenu"

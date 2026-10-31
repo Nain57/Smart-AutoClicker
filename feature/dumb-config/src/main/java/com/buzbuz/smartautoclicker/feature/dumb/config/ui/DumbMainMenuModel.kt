@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,78 +19,92 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
 import javax.inject.Inject
 
+/** View model for the [DumbMainMenu]. */
+@OverlayViewModel
 class DumbMainMenuModel @Inject constructor(
     private val dumbEditionRepository: DumbEditionRepository,
     private val dumbEngine: DumbEngine,
     tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
-    val canPlay: Flow<Boolean> =
-        combine(dumbEditionRepository.isEditionSynchronized, dumbEngine.dumbScenario) { isSync, scenario ->
-            isSync && scenario?.isValid() ?: false
-        }
-    val isPlaying: StateFlow<Boolean> =
-        dumbEngine.isRunning
+    private val dumbScenarioDbId: StateFlow<Long?> = dumbEngine.dumbScenario
+        .map { it?.id?.databaseId }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val shouldShowStopWithVolumeDownTip: StateFlow<Boolean> = tutorialRepository
+    private val shouldShowStopWithVolumeDownTip: StateFlow<Boolean> = tutorialRepository
         .shouldShowTip(Tip.STOP_WITH_VOLUME_DOWN)
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    fun startEdition(dumbScenarioId: Identifier, onStarted: () -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (dumbEditionRepository.startEdition(dumbScenarioId.databaseId)) {
-                withContext(Dispatchers.Main) {
-                    onStarted()
-                }
-            }
-        }
-    }
+    /** The state of the menu. Null until all values are known. */
+    val uiState: StateFlow<DumbMainMenuUiState?> = combine(
+        dumbEngine.isRunning,
+        dumbEditionRepository.isEditionSynchronized,
+        dumbEngine.dumbScenario,
+    ) { isPlaying, isSynchronized, scenario ->
+        DumbMainMenuUiState(
+            isPlaying = isPlaying,
+            isPlayButtonEnabled = isSynchronized && scenario?.isValid() == true,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun saveEditions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            dumbEditionRepository.apply {
-                saveEditions()
-            }
-        }
-    }
-
-    fun stopEdition() {
-        dumbEditionRepository.stopEdition()
-    }
-
+    /** Start/Stop the dumb scenario. */
     fun toggleScenarioPlay() {
-        viewModelScope.launch {
-            if (isPlaying.value) dumbEngine.stopDumbScenario()
-            else dumbEngine.startDumbScenario()
-        }
+        if (dumbEngine.isRunning.value) dumbEngine.stopDumbScenario()
+        else dumbEngine.startDumbScenario()
     }
 
+    /** Stop the dumb scenario. Returns true if it was started, false if not. */
     fun stopScenarioPlay(): Boolean {
-        if (!isPlaying.value) return false
+        if (!dumbEngine.isRunning.value) return false
 
-        viewModelScope.launch {
-            dumbEngine.stopDumbScenario()
-        }
+        dumbEngine.stopDumbScenario()
         return true
     }
 
     fun shouldShowStopVolumeDownTutorialDialog(): Boolean =
-        !isPlaying.value && shouldShowStopWithVolumeDownTip.value
+        !dumbEngine.isRunning.value && shouldShowStopWithVolumeDownTip.value
 
+    fun startScenarioEdition(onEditionStarted: () -> Unit) {
+        val scenarioDbId = dumbScenarioDbId.value ?: return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            if (dumbEditionRepository.startEdition(scenarioDbId)) {
+                withContext(Dispatchers.Main) { onEditionStarted() }
+            }
+        }
+    }
+
+    /** Save the edited scenario in the database. */
+    fun saveScenarioChanges() {
+        viewModelScope.launch(Dispatchers.IO) {
+            dumbEditionRepository.saveEditions()
+        }
+    }
+
+    /** Cancel all changes made by the user. */
+    fun cancelScenarioChanges() {
+        dumbEditionRepository.stopEdition()
+    }
+
+    override fun onCleared() {
+        // The menu is closed with the scenario, an edition still running would block the next scenario start
+        cancelScenarioChanges()
+    }
 }

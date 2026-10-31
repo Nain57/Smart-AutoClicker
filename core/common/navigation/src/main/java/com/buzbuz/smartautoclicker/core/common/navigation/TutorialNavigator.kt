@@ -26,9 +26,6 @@ interface TutorialNavigator {
 
     fun startTutorialActivity(context: Context)
 
-    /** View based version of [pushTip] for [Tip.STOP_WITH_VOLUME_DOWN], for the dumb mode menu, not migrated yet. */
-    fun showStopWithVolumeDownTipDialog(context: Context, onDismissed: (() -> Unit)? = null)
-
     /**
      * Push the dialog of a tip in the Compose overlays.
      *

@@ -26,7 +26,6 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.tutorial"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {

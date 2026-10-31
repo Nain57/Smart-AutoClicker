@@ -16,8 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.di
 
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenuModel
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbConfigOverlayEntries
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureViewModel
@@ -28,8 +29,12 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioV
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config.DumbScenarioConfigContentViewModel
 
+import dagger.Binds
+import dagger.Module
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 
 @EntryPoint
 @InstallIn(OverlayComponent::class)
@@ -39,9 +44,16 @@ interface DumbConfigViewModelsEntryPoint {
     fun dumbClickViewModel(): DumbClickViewModel
     fun dumbGestureViewModel(): DumbGestureViewModel
     fun dumbGestureEditorViewModel(): DumbGestureEditorViewModel
-    fun dumbMainMenuModel(): DumbMainMenuModel
     fun dumbPauseViewModel(): DumbPauseViewModel
     fun dumbScenarioBriefViewModel(): DumbScenarioBriefViewModel
     fun dumbScenarioViewModel(): DumbScenarioViewModel
     fun dumbScenarioConfigContentViewModel(): DumbScenarioConfigContentViewModel
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DumbConfigOverlaysModule {
+
+    @Binds @IntoSet
+    abstract fun bindsDumbConfigOverlayEntries(entries: DumbConfigOverlayEntries): OverlayEntries
 }

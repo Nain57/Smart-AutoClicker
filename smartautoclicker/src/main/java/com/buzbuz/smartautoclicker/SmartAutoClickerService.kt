@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileActionHandler
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
@@ -81,6 +82,7 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var overlayWindowsController: OverlayWindowsController
     @Inject lateinit var overlayBackStack: OverlayBackStack
     @Inject lateinit var smartMainMenuLauncher: SmartMainMenuLauncher
+    @Inject lateinit var dumbMainMenuLauncher: DumbMainMenuLauncher
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
@@ -125,6 +127,7 @@ class SmartAutoClickerService : AccessibilityService() {
                 overlayWindowsController = overlayWindowsController,
                 overlayBackStack = overlayBackStack,
                 smartMainMenuLauncher = smartMainMenuLauncher,
+                dumbMainMenuLauncher = dumbMainMenuLauncher,
                 appComponentsProvider = appComponentsProvider,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,
