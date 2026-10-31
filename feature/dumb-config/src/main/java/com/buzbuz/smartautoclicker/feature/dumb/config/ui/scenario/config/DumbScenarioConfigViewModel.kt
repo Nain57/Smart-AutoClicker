@@ -24,6 +24,9 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DUMB_SCENARIO_MAX_DURA
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MAX_VALUE
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.toBoundedInt
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.toRepeatCountUiState
 
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -70,18 +73,11 @@ class DumbScenarioConfigViewModel @Inject constructor(
     }
 }
 
-private fun String.toBoundedInt(max: Int): Int =
-    toIntOrNull()?.coerceAtMost(max) ?: 0
-
 private fun DumbScenario.toUiState(): DumbScenarioConfigUiState =
     DumbScenarioConfigUiState(
         name = name,
         isNameInError = name.isEmpty(),
-        repeat = InfiniteValueUiState(
-            value = repeatCount.toString(),
-            isInError = !isRepeatInfinite && repeatCount <= 0,
-            isInfinite = isRepeatInfinite,
-        ),
+        repeat = toRepeatCountUiState(),
         maxDuration = InfiniteValueUiState(
             value = maxDurationMin.toString(),
             isInError = !isDurationInfinite && maxDurationMin <= 0,

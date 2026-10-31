@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -41,14 +40,14 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.P
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DUMB_SCENARIO_MAX_DURATION_MINUTES
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MAX_VALUE
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueField
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.RepeatCountField
 
 /** The configuration of the dumb scenario itself: its name, its repetition and its duration. */
 @Composable
@@ -124,23 +123,6 @@ internal fun DumbScenarioConfig(
 }
 
 @Composable
-private fun RepeatCountField(
-    state: InfiniteValueUiState,
-    onValueChanged: (String) -> Unit,
-    onInfiniteClicked: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    InfiniteValueField(
-        state = state,
-        label = stringResource(R.string.input_field_label_repeat_count),
-        maxLength = REPEAT_COUNT_MAX_LENGTH,
-        onValueChanged = onValueChanged,
-        onInfiniteClicked = onInfiniteClicked,
-        modifier = modifier,
-    )
-}
-
-@Composable
 private fun MaxDurationField(
     state: InfiniteValueUiState,
     onValueChanged: (String) -> Unit,
@@ -157,29 +139,6 @@ private fun MaxDurationField(
     )
 }
 
-@Composable
-private fun InfiniteValueField(
-    state: InfiniteValueUiState,
-    label: String,
-    maxLength: Int,
-    onValueChanged: (String) -> Unit,
-    onInfiniteClicked: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TextInputWithButtonField(
-        value = state.value,
-        onValueChange = onValueChanged,
-        label = label,
-        buttonIcon = R.drawable.ic_infinite,
-        onButtonClick = onInfiniteClicked,
-        modifier = modifier,
-        buttonChecked = state.isInfinite,
-        isError = state.isInError,
-        inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(maxLength)),
-    )
-}
-
-private val REPEAT_COUNT_MAX_LENGTH = REPEAT_COUNT_MAX_VALUE.toString().length
 private val MAX_DURATION_MAX_LENGTH = DUMB_SCENARIO_MAX_DURATION_MINUTES.toString().length
 
 @ScreenPreviews

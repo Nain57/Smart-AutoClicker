@@ -16,221 +16,245 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click
 
-import android.graphics.Point
-import android.graphics.PointF
-import android.text.InputFilter
-import android.text.InputType
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.core.graphics.toPoint
-import androidx.core.graphics.toPointF
+import android.util.Log
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.actions.GESTURE_DURATION_MAX_VALUE
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconTextButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MAX_VALUE
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MIN_VALUE
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MIN_MS
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setChecked
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setNumericValue
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnCheckboxClickedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setup
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.PositionSelectorMenu
-import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.DialogConfigDumbActionClickBinding
-import com.buzbuz.smartautoclicker.feature.dumb.config.di.DumbConfigViewModelsEntryPoint
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.RepeatCountField
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of a dumb click. Exactly one of the callbacks is called once the dialog is closed.
+ *
+ * The overlay windows are not restored after a process death, holding the callbacks in the destination is safe.
+ *
+ * @param dumbClick the click to configure.
+ * @param onDumbClickSaved called with the configured click when the user saves it.
+ * @param onDumbClickDeleted called with the configured click when the user deletes it.
+ * @param onDumbClickDiscarded called when the dialog is closed without saving nor deleting.
+ */
+internal class DumbClickDestination(
+    val dumbClick: DumbAction.DumbClick,
+    val onDumbClickSaved: (DumbAction.DumbClick) -> Unit,
+    val onDumbClickDeleted: (DumbAction.DumbClick) -> Unit,
+    val onDumbClickDiscarded: () -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
+@Composable
+internal fun DumbClickScreen(
+    backStack: OverlayBackStack,
+    destination: DumbClickDestination,
+    viewModel: DumbClickViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class DumbClickDialog(
-    private val dumbClick: DumbAction.DumbClick,
-    private val onConfirmClicked: (DumbAction.DumbClick) -> Unit,
-    private val onDeleteClicked: (DumbAction.DumbClick) -> Unit,
-    private val onDismissClicked: () -> Unit,
-) : OverlayDialog(R.style.AppTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === destination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = { close(viewModel::discardDumbClick) }
 
-    /** The view model for this dialog. */
-    private val viewModel: DumbClickViewModel by viewModels(
-        entryPoint = DumbConfigViewModelsEntryPoint::class.java,
-        creator = { dumbClickViewModel() },
+    BackHandler(onBack = onDismiss)
+
+    DumbClickDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveDumbClick) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteDumbClick) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onPressDurationChanged = viewModel::setPressDuration,
+        onRepeatCountChanged = viewModel::setRepeatCount,
+        onRepeatInfiniteClicked = viewModel::toggleInfiniteRepeat,
+        onRepeatDelayChanged = viewModel::setRepeatDelay,
+        onXChanged = viewModel::setPositionX,
+        onYChanged = viewModel::setPositionY,
+        onSelectPositionClicked = dropUnlessResumed(block = ::showPositionSelector),
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigDumbActionClickBinding
+}
 
-    override fun onCreateView(): ViewGroup {
-        viewModel.setEditedDumbClick(dumbClick)
+@Composable
+internal fun DumbClickDialog(
+    uiState: DumbClickDialogUiState,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onPressDurationChanged: (String) -> Unit,
+    onRepeatCountChanged: (String) -> Unit,
+    onRepeatInfiniteClicked: () -> Unit,
+    onRepeatDelayChanged: (String) -> Unit,
+    onXChanged: (String) -> Unit,
+    onYChanged: (String) -> Unit,
+    onSelectPositionClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.item_title_dumb_click),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState.canBeSaved,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.input_field_label_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
 
-        viewBinding = DialogConfigDumbActionClickBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.item_title_dumb_click)
+            TextInputField(
+                value = uiState.pressDuration,
+                onValueChange = onPressDurationChanged,
+                label = stringResource(R.string.input_field_label_click_press_duration),
+                isError = uiState.pressDurationError,
+                inputTransformation = digitsWithMaxLength(PRESS_DURATION_MAX_LENGTH),
+            )
 
-                buttonDismiss.setDebouncedOnClickListener { onDismissButtonClicked()}
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
+            Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l)) {
+                TextInputField(
+                    value = uiState.repeatDelay,
+                    onValueChange = onRepeatDelayChanged,
+                    label = stringResource(R.string.input_field_label_repeat_delay),
+                    modifier = Modifier.weight(1f),
+                    isError = uiState.repeatDelayError,
+                    inputTransformation = digitsWithMaxLength(REPEAT_DELAY_MAX_LENGTH),
+                )
 
-            fieldName.apply {
-                setLabel(R.string.input_field_label_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
+                RepeatCountField(
+                    state = uiState.repeatCount,
+                    onValueChanged = onRepeatCountChanged,
+                    onInfiniteClicked = onRepeatInfiniteClicked,
+                    modifier = Modifier.weight(1f),
                 )
             }
-            hideSoftInputOnFocusLoss(fieldName.textField)
 
-            fieldDuration.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(1, GESTURE_DURATION_MAX_VALUE.toInt()))
-                setLabel(R.string.input_field_label_click_press_duration)
-                setOnTextChangedListener {
-                    viewModel.setPressDurationMs(if (it.isNotEmpty()) it.toString().toLong() else 0)
-                }
-            }
-            hideSoftInputOnFocusLoss(fieldDuration.textField)
+            Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l)) {
+                TextInputField(
+                    value = uiState.positionX,
+                    onValueChange = onXChanged,
+                    label = stringResource(R.string.field_title_position_x),
+                    modifier = Modifier.weight(1f),
+                    inputTransformation = digitsWithMaxLength(POSITION_MAX_LENGTH),
+                )
 
-            fieldRepeat.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(
-                    REPEAT_COUNT_MIN_VALUE,
-                    REPEAT_COUNT_MAX_VALUE
-                ))
-                setup(R.string.input_field_label_repeat_count, R.drawable.ic_infinite, disableInputWithCheckbox = true)
-                setOnTextChangedListener {
-                    viewModel.setRepeatCount(if (it.isNotEmpty()) it.toString().toInt() else 0)
-                }
-                setOnCheckboxClickedListener(viewModel::toggleInfiniteRepeat)
-            }
-            hideSoftInputOnFocusLoss(fieldRepeat.textField)
-
-            fieldRepeatDelay.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(
-                    REPEAT_DELAY_MIN_MS.toInt(),
-                    REPEAT_DELAY_MAX_MS.toInt(),
-                ))
-                setLabel(R.string.input_field_label_repeat_delay)
-                setOnTextChangedListener {
-                    viewModel.setRepeatDelay(if (it.isNotEmpty()) it.toString().toLong() else 0)
-                }
-            }
-            hideSoftInputOnFocusLoss(fieldRepeatDelay.textField)
-
-            fieldPositionX.apply {
-                setLabel(R.string.field_title_position_x)
-                setOnTextChangedListener { viewModel.setPositionX(it.toString()) }
-            }
-            hideSoftInputOnFocusLoss(fieldPositionX.textField)
-
-            fieldPositionY.apply {
-                setLabel(R.string.field_title_position_y)
-                setOnTextChangedListener { viewModel.setPositionY(it.toString()) }
-            }
-            hideSoftInputOnFocusLoss(fieldPositionY.textField)
-
-            buttonSelectPosition.setDebouncedOnClickListener { onSelectPositionClicked() }
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.uiState.collect(::updateUiState) }
-            }
-        }
-    }
-
-    private fun onSaveButtonClicked() {
-        viewModel.getEditedDumbClick()?.let { editedDumbClick ->
-            viewModel.saveLastConfig(context)
-            onConfirmClicked(editedDumbClick)
-            back()
-        }
-    }
-
-    private fun onDeleteButtonClicked() {
-        viewModel.getEditedDumbClick()?.let { editedAction ->
-            onDeleteClicked(editedAction)
-            back()
-        }
-    }
-
-    private fun onDismissButtonClicked() {
-        onDismissClicked()
-        back()
-    }
-
-    private fun updateUiState(state: DumbClickDialogUiState) {
-        viewBinding.apply {
-            layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, state.canBeSaved)
-
-            fieldName.apply {
-                setText(state.name)
-                setError(state.nameError)
+                TextInputField(
+                    value = uiState.positionY,
+                    onValueChange = onYChanged,
+                    label = stringResource(R.string.field_title_position_y),
+                    modifier = Modifier.weight(1f),
+                    inputTransformation = digitsWithMaxLength(POSITION_MAX_LENGTH),
+                )
             }
 
-            fieldDuration.apply {
-                setText(state.pressDurationMs.toString(), InputType.TYPE_CLASS_NUMBER)
-                setError(state.pressDurationError)
-            }
-
-            fieldRepeat.apply {
-                setNumericValue(state.repeatCount.toString())
-                setChecked(state.isRepeatInfinite)
-                setError(state.repeatCountError)
-            }
-
-            fieldRepeatDelay.apply {
-                setText(state.repeatDelayMs.toString(), InputType.TYPE_CLASS_NUMBER)
-                setError(state.repeatDelayError)
-            }
-
-            fieldPositionX.setText(state.position.x.toString(), InputType.TYPE_CLASS_NUMBER)
-            fieldPositionY.setText(state.position.y.toString(), InputType.TYPE_CLASS_NUMBER)
-        }
-    }
-
-    private fun onSelectPositionClicked() {
-        viewModel.getEditedDumbClick()?.let { dumbClick ->
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = PositionSelectorMenu(
-                    itemBriefDescription = ClickDescription(
-                        position = dumbClick.position.toEditionPosition(),
-                        pressDurationMs = dumbClick.pressDurationMs,
-                    ),
-                    onConfirm = { description ->
-                        viewModel.setPosition((description as? ClickDescription)?.position?.toPoint())
-                    }
-                ),
-                hideCurrent = true,
+            IconTextButton(
+                icon = R.drawable.ic_position,
+                text = stringResource(R.string.button_title_position),
+                onClick = onSelectPositionClicked,
+                modifier = Modifier.fillMaxWidth(),
+                style = IconTextButtonStyle.FilledTonal,
             )
         }
     }
+}
 
-    private fun Point.toEditionPosition(): PointF? =
-        if (x == 0 && y == 0) null
-        else toPointF()
+// TODO: PositionSelectorMenu is not migrated to the Compose overlays for the dumb clicks yet. Push it with the position
+//  of the click and its press duration, setting the selected point as the click position.
+private fun showPositionSelector() {
+    Log.w(TAG, "Position selection is not available yet")
+}
 
+private fun digitsWithMaxLength(maxLength: Int): InputTransformation =
+    InputTransformation.digits().then(InputTransformation.maxLength(maxLength))
+
+/** Enough digits for the maximum gesture duration. */
+private val PRESS_DURATION_MAX_LENGTH = GESTURE_DURATION_MAX_VALUE.toString().length
+/** Enough digits for the maximum repeat delay. */
+private val REPEAT_DELAY_MAX_LENGTH = REPEAT_DELAY_MAX_MS.toString().length
+/** Keeps the coordinates below [Int.MAX_VALUE]. */
+private val POSITION_MAX_LENGTH = Int.MAX_VALUE.toString().length - 1
+
+private const val TAG = "DumbClickDialog"
+
+@ScreenPreviews
+@Composable
+private fun DumbClickDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DumbClickDialog(
+            uiState = DumbClickDialogUiState(
+                canBeSaved = true,
+                name = "Click on play",
+                nameError = false,
+                pressDuration = "50",
+                pressDurationError = false,
+                repeatCount = InfiniteValueUiState(value = "3", isInError = false, isInfinite = false),
+                repeatDelay = "100",
+                repeatDelayError = false,
+                positionX = "540",
+                positionY = "1200",
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onPressDurationChanged = {},
+            onRepeatCountChanged = {},
+            onRepeatInfiniteClicked = {},
+            onRepeatDelayChanged = {},
+            onXChanged = {},
+            onYChanged = {},
+            onSelectPositionClicked = {},
+        )
+    }
 }

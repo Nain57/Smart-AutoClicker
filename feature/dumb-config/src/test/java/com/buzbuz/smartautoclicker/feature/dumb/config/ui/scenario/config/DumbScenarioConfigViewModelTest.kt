@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MAX_VALUE
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbScenario
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 
 import io.mockk.every
 import io.mockk.mockk

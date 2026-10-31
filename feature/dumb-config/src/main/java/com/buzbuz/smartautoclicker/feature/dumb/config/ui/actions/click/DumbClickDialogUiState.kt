@@ -16,18 +16,20 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click
 
-import android.graphics.Point
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 
+/** State of the [DumbClickDialog]. */
 data class DumbClickDialogUiState(
-    val canBeSaved: Boolean = false,
-    val name: String = "",
-    val nameError: Boolean = false,
-    val pressDurationMs: Long = 0,
-    val pressDurationError: Boolean = false,
-    val repeatCount: Int = 0,
-    val repeatCountError: Boolean = false,
-    val isRepeatInfinite: Boolean = false,
-    val repeatDelayMs: Long = 0,
-    val repeatDelayError: Boolean = false,
-    val position: Point = Point(),
+    val canBeSaved: Boolean,
+    val name: String,
+    val nameError: Boolean,
+    /** The press duration, in milliseconds. */
+    val pressDuration: String,
+    val pressDurationError: Boolean,
+    val repeatCount: InfiniteValueUiState,
+    /** The delay between two repetitions, in milliseconds. */
+    val repeatDelay: String,
+    val repeatDelayError: Boolean,
+    val positionX: String,
+    val positionY: String,
 )

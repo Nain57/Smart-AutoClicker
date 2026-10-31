@@ -46,6 +46,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListPage
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
@@ -121,9 +122,9 @@ internal fun DumbScenarioScreen(
     }
 }
 
-// TODO: The dumb action type selection, as well as the DumbClickDialog, DumbGestureDialog and PositionSelectorMenu of
-//  the creation flow are not migrated to the Compose overlays yet. Create the action with
-//  DumbEditionRepository.dumbActionBuilder, push its configuration (DumbPauseDestination for a pause), and add it with
+// TODO: The dumb action type selection, as well as the DumbGestureDialog and PositionSelectorMenu of the creation flow
+//  are not migrated to the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push
+//  its configuration (DumbClickDestination for a click, DumbPauseDestination for a pause), and add it with
 //  DumbEditionRepository.addNewDumbAction.
 private fun showDumbActionCreation() {
     Log.w(TAG, "Dumb action creation is not available yet")
@@ -142,6 +143,15 @@ private fun showDumbActionEdition(
     action: DumbAction,
 ) {
     when (action) {
+        is DumbAction.DumbClick -> backStack.push(
+            DumbClickDestination(
+                dumbClick = action,
+                onDumbClickSaved = viewModel::updateDumbAction,
+                onDumbClickDeleted = viewModel::deleteDumbAction,
+                onDumbClickDiscarded = {},
+            )
+        )
+
         is DumbAction.DumbPause -> backStack.push(
             DumbPauseDestination(
                 dumbPause = action,
@@ -151,11 +161,9 @@ private fun showDumbActionEdition(
             )
         )
 
-        // TODO: DumbClickDialog and DumbGestureDialog are not migrated to the Compose overlays yet. Push the dialog of
-        //  the action type, saving with DumbActionListViewModel.updateDumbAction and deleting with
-        //  DumbActionListViewModel.deleteDumbAction.
-        is DumbAction.DumbClick,
-        is DumbAction.DumbGesture -> Log.w(TAG, "Dumb action edition is not available yet, can't edit $action")
+        // TODO: DumbGestureDialog is not migrated to the Compose overlays yet. Push it, saving with
+        //  DumbActionListViewModel.updateDumbAction and deleting with DumbActionListViewModel.deleteDumbAction.
+        is DumbAction.DumbGesture -> Log.w(TAG, "Dumb gesture edition is not available yet, can't edit $action")
     }
 }
 

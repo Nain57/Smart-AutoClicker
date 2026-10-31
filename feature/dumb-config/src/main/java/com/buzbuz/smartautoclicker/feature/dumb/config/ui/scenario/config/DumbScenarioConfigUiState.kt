@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config
 
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
+
 /**
  * State of the [DumbScenarioConfigPage].
  *
@@ -31,17 +33,4 @@ data class DumbScenarioConfigUiState(
     val repeat: InfiniteValueUiState,
     val maxDuration: InfiniteValueUiState,
     val randomizeChecked: Boolean,
-)
-
-/**
- * State of a numeric value that can be set to infinite.
- *
- * @param value the text of the value.
- * @param isInError true if the value is not valid. An infinite value is never in error.
- * @param isInfinite true if the value is infinite, the input is then disabled.
- */
-data class InfiniteValueUiState(
-    val value: String,
-    val isInError: Boolean,
-    val isInfinite: Boolean,
 )

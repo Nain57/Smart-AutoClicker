@@ -28,7 +28,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.Posi
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDialog
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyDialog
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDialog
 
@@ -73,7 +72,7 @@ internal fun OverlayManager.startDumbActionEditionUiFlow(
     Log.d(TAG, "Starting dumb action edition ui flow")
 
     when (dumbAction) {
-        is DumbAction.DumbClick -> startDumbClickEditionUiFlow(context, dumbAction, listener)
+        is DumbAction.DumbClick -> startDumbClickEditionUiFlow(dumbAction, listener)
         is DumbAction.DumbPause -> startDumbPauseEditionFlow(dumbAction, listener)
         is DumbAction.DumbGesture -> startDumbGestureEditionUiFlow(context, dumbAction, listener)
     }
@@ -98,23 +97,14 @@ private fun OverlayManager.startDumbGestureEditionUiFlow(
     )
 }
 
-private fun OverlayManager.startDumbClickEditionUiFlow(
-    context: Context,
+private fun startDumbClickEditionUiFlow(
     dumbClick: DumbAction.DumbClick,
     listener: DumbActionUiFlowListener,
 ) {
-    Log.d(TAG, "Starting dumb click edition ui flow: $dumbClick")
-
-    navigateTo(
-        context = context,
-        newOverlay = DumbClickDialog(
-            dumbClick = dumbClick,
-            onConfirmClicked = listener.onDumbActionSaved,
-            onDeleteClicked = listener.onDumbActionDeleted,
-            onDismissClicked = listener.onDumbActionCreationCancelled,
-        ),
-        hideCurrent = true,
-    )
+    // TODO: DumbClickDialog is migrated to the Compose overlays and can't be displayed from the legacy ones. Push
+    //  DumbClickDestination once this flow is migrated.
+    Log.w(TAG, "Dumb click edition is not available from the legacy overlays, can't edit $dumbClick")
+    listener.onDumbActionCreationCancelled()
 }
 
 internal fun OverlayManager.onCopyDumbActionSelected(
@@ -154,7 +144,6 @@ private fun OverlayManager.onDumbClickCreationSelected(
             onConfirm = { description ->
                 (description as? ClickDescription)?.position?.let { position ->
                     startDumbClickEditionUiFlow(
-                        context = context,
                         dumbClick = creator.createNewDumbClick(position.toPoint()),
                         listener = listener,
                     )
