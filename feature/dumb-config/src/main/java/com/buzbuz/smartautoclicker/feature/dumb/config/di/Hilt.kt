@@ -23,7 +23,6 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClic
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorViewModel
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefViewModel
 
 import dagger.Binds
@@ -40,7 +39,6 @@ interface DumbConfigViewModelsEntryPoint {
     fun dumbClickViewModel(): DumbClickViewModel
     fun dumbGestureViewModel(): DumbGestureViewModel
     fun dumbGestureEditorViewModel(): DumbGestureEditorViewModel
-    fun dumbPauseViewModel(): DumbPauseViewModel
     fun dumbScenarioBriefViewModel(): DumbScenarioBriefViewModel
 }
 

@@ -16,135 +16,174 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause
 
-import android.text.InputFilter
-import android.text.InputType
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.DialogNavigationButton
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.setSelectedItem
-import com.buzbuz.smartautoclicker.core.ui.bindings.dropdown.timeUnitDropdownItems
-import com.buzbuz.smartautoclicker.core.ui.bindings.dialogs.setButtonEnabledState
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setError
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setLabel
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnTextChangedListener
-import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setText
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.OverlayDialog
-import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.DialogConfigDumbActionPauseBinding
-import com.buzbuz.smartautoclicker.feature.dumb.config.di.DumbConfigViewModelsEntryPoint
 
-import com.google.android.material.bottomsheet.BottomSheetDialog
+/**
+ * The configuration of a dumb pause. Exactly one of the callbacks is called once the dialog is closed.
+ *
+ * The overlay windows are not restored after a process death, holding the callbacks in the destination is safe.
+ *
+ * @param dumbPause the pause to configure.
+ * @param onDumbPauseSaved called with the configured pause when the user saves it.
+ * @param onDumbPauseDeleted called with the configured pause when the user deletes it.
+ * @param onDumbPauseDiscarded called when the dialog is closed without saving nor deleting.
+ */
+internal class DumbPauseDestination(
+    val dumbPause: DumbAction.DumbPause,
+    val onDumbPauseSaved: (DumbAction.DumbPause) -> Unit,
+    val onDumbPauseDeleted: (DumbAction.DumbPause) -> Unit,
+    val onDumbPauseDiscarded: () -> Unit,
+) : DialogDestination
 
-import kotlinx.coroutines.launch
+@Composable
+internal fun DumbPauseScreen(
+    backStack: OverlayBackStack,
+    destination: DumbPauseDestination,
+    viewModel: DumbPauseViewModel = viewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-class DumbPauseDialog(
-    private val dumbPause: DumbAction.DumbPause,
-    private val onConfirmClicked: (DumbAction.DumbPause) -> Unit,
-    private val onDeleteClicked: (DumbAction.DumbPause) -> Unit,
-    private val onDismissClicked: () -> Unit,
-) : OverlayDialog(R.style.AppTheme) {
+    val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
+        backStack.popUpTo(inclusive = true) { it === destination }
+        onClosed()
+    }
+    val onDismiss: () -> Unit = { close(viewModel::discardDumbPause) }
 
-    /** The view model for this dialog. */
-    private val viewModel: DumbPauseViewModel by viewModels(
-        entryPoint = DumbConfigViewModelsEntryPoint::class.java,
-        creator = { dumbPauseViewModel() },
+    BackHandler(onBack = onDismiss)
+
+    DumbPauseDialog(
+        uiState = uiState,
+        onSaveClicked = dropUnlessResumed { close(viewModel::saveDumbPause) },
+        onDeleteClicked = dropUnlessResumed { close(viewModel::deleteDumbPause) },
+        onDismissClicked = dropUnlessResumed(block = onDismiss),
+        onNameChanged = viewModel::setName,
+        onDurationChanged = viewModel::setDuration,
+        onTimeUnitSelected = viewModel::setTimeUnit,
     )
-    /** ViewBinding containing the views for this dialog. */
-    private lateinit var viewBinding: DialogConfigDumbActionPauseBinding
+}
 
-    override fun onCreateView(): ViewGroup {
-        viewModel.setEditedDumbPause(dumbPause)
+@Composable
+internal fun DumbPauseDialog(
+    uiState: DumbPauseUiState,
+    onSaveClicked: () -> Unit,
+    onDeleteClicked: () -> Unit,
+    onDismissClicked: () -> Unit,
+    onNameChanged: (String) -> Unit,
+    onDurationChanged: (String) -> Unit,
+    onTimeUnitSelected: (TimeUnitDropdownItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogScaffold(
+        title = stringResource(R.string.item_title_dumb_pause),
+        onDismissClick = onDismissClicked,
+        modifier = modifier,
+        actions = {
+            ActionIconButton(
+                icon = R.drawable.ic_delete,
+                contentDescription = null,
+                onClick = onDeleteClicked,
+            )
+            ActionIconButton(
+                icon = R.drawable.ic_save_filled,
+                contentDescription = null,
+                onClick = onSaveClicked,
+                style = IconButtonStyle.Filled,
+                enabled = uiState.canBeSaved,
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.input_field_label_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
 
-        viewBinding = DialogConfigDumbActionPauseBinding.inflate(LayoutInflater.from(context)).apply {
-            layoutTopBar.apply {
-                dialogTitle.setText(R.string.item_title_dumb_pause)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextInputField(
+                    value = uiState.duration,
+                    onValueChange = onDurationChanged,
+                    label = stringResource(R.string.input_field_label_pause_duration),
+                    modifier = Modifier.weight(0.6f),
+                    isError = uiState.durationError,
+                    inputTransformation = InputTransformation.digits()
+                        .then(InputTransformation.maxLength(DURATION_VALUE_MAX_LENGTH)),
+                )
 
-                buttonDismiss.setDebouncedOnClickListener { onDismissButtonClicked()}
-                buttonSave.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onSaveButtonClicked() }
-                }
-                buttonDelete.apply {
-                    visibility = View.VISIBLE
-                    setDebouncedOnClickListener { onDeleteButtonClicked() }
-                }
-            }
-
-            editNameLayout.apply {
-                setLabel(R.string.input_field_label_name)
-                setOnTextChangedListener { viewModel.setName(it.toString()) }
-                textField.filters = arrayOf<InputFilter>(
-                    InputFilter.LengthFilter(context.resources.getInteger(R.integer.name_max_length))
+                TimeUnitDropdownField(
+                    selectedUnit = uiState.unit,
+                    onUnitSelected = onTimeUnitSelected,
+                    modifier = Modifier.weight(0.4f),
                 )
             }
-            hideSoftInputOnFocusLoss(editNameLayout.textField)
-
-            editPauseDurationLayout.apply {
-                textField.filters = arrayOf(MinMaxInputFilter(min = 1))
-                setLabel(R.string.input_field_label_pause_duration)
-                setOnTextChangedListener {
-                    viewModel.setPauseDurationMs(if (it.isNotEmpty()) it.toString().toLong() else 0)
-                }
-            }
-            hideSoftInputOnFocusLoss(editPauseDurationLayout.textField)
-
-            timeUnitField.setItems(
-                label = context.getString(R.string.dropdown_label_time_unit),
-                items = timeUnitDropdownItems,
-                onItemSelected = viewModel::setTimeUnit,
-            )
-        }
-
-        return viewBinding.root
-    }
-
-    override fun onDialogCreated(dialog: BottomSheetDialog) {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isValidDumbPause.collect(::updateSaveButton) }
-                launch { viewModel.name.collect(viewBinding.editNameLayout::setText) }
-                launch { viewModel.nameError.collect(viewBinding.editNameLayout::setError)}
-                launch { viewModel.pauseDuration.collect(::updateDumbPauseDuration) }
-                launch { viewModel.pauseDurationError.collect(viewBinding.editPauseDurationLayout::setError)}
-                launch { viewModel.selectedUnitItem.collect(viewBinding.timeUnitField::setSelectedItem) }
-            }
         }
     }
+}
 
-    private fun onSaveButtonClicked() {
-        viewModel.getEditedDumbPause()?.let { editedDumbClick ->
-            viewModel.saveLastConfig(context)
-            onConfirmClicked(editedDumbClick)
-            back()
-        }
-    }
+/** Keeps the duration in milliseconds below [Long.MAX_VALUE], even in hours. */
+private const val DURATION_VALUE_MAX_LENGTH = 9
 
-    private fun onDeleteButtonClicked() {
-        viewModel.getEditedDumbPause()?.let { editedAction ->
-            onDeleteClicked(editedAction)
-            back()
-        }
-    }
-
-    private fun onDismissButtonClicked() {
-        onDismissClicked()
-        back()
-    }
-    private fun updateDumbPauseDuration(duration: String) {
-        viewBinding.editPauseDurationLayout.setText(duration, InputType.TYPE_CLASS_NUMBER)
-    }
-
-    private fun updateSaveButton(isValidCondition: Boolean) {
-        viewBinding.layoutTopBar.setButtonEnabledState(DialogNavigationButton.SAVE, isValidCondition)
+@ScreenPreviews
+@Composable
+private fun DumbPauseDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        DumbPauseDialog(
+            uiState = DumbPauseUiState(
+                canBeSaved = true,
+                name = "Wait for the page",
+                nameError = false,
+                duration = "2",
+                durationError = false,
+                unit = TimeUnitDropdownItem.Seconds,
+            ),
+            onSaveClicked = {},
+            onDeleteClicked = {},
+            onDismissClicked = {},
+            onNameChanged = {},
+            onDurationChanged = {},
+            onTimeUnitSelected = {},
+        )
     }
 }

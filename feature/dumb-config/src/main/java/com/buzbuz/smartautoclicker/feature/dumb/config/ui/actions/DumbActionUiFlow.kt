@@ -31,7 +31,6 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDialog
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyDialog
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDialog
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDialog
 
 internal fun OverlayManager.startDumbActionCreationUiFlow(
     context: Context,
@@ -56,7 +55,6 @@ internal fun OverlayManager.startDumbActionCreationUiFlow(
                         listener,
                     )
                     DumbActionTypeChoice.Pause -> startDumbPauseEditionFlow(
-                        context,
                         creator.createNewDumbPause(),
                         listener
                     )
@@ -76,7 +74,7 @@ internal fun OverlayManager.startDumbActionEditionUiFlow(
 
     when (dumbAction) {
         is DumbAction.DumbClick -> startDumbClickEditionUiFlow(context, dumbAction, listener)
-        is DumbAction.DumbPause -> startDumbPauseEditionFlow(context, dumbAction, listener)
+        is DumbAction.DumbPause -> startDumbPauseEditionFlow(dumbAction, listener)
         is DumbAction.DumbGesture -> startDumbGestureEditionUiFlow(context, dumbAction, listener)
     }
 }
@@ -168,23 +166,14 @@ private fun OverlayManager.onDumbClickCreationSelected(
     )
 }
 
-private fun OverlayManager.startDumbPauseEditionFlow(
-    context: Context,
+private fun startDumbPauseEditionFlow(
     dumbPause: DumbAction.DumbPause,
     listener: DumbActionUiFlowListener,
 ) {
-    Log.d(TAG, "Dumb pause creation selected: $dumbPause")
-
-    navigateTo(
-        context = context,
-        newOverlay = DumbPauseDialog(
-            dumbPause = dumbPause,
-            onConfirmClicked = listener.onDumbActionSaved,
-            onDeleteClicked = listener.onDumbActionDeleted,
-            onDismissClicked = listener.onDumbActionCreationCancelled,
-        ),
-        hideCurrent = true,
-    )
+    // TODO: DumbPauseDialog is migrated to the Compose overlays and can't be displayed from the legacy ones. Push
+    //  DumbPauseDestination once this flow is migrated.
+    Log.w(TAG, "Dumb pause edition is not available from the legacy overlays, can't edit $dumbPause")
+    listener.onDumbActionCreationCancelled()
 }
 
 internal class DumbActionUiFlowListener(

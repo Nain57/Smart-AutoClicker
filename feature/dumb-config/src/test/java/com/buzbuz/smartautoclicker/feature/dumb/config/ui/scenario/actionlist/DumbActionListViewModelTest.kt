@@ -114,6 +114,24 @@ class DumbActionListViewModelTest {
         verify { mockDumbEditionRepository.updateDumbActions(listOf(pause, click)) }
     }
 
+    @Test
+    fun updateDumbAction_updatesRepositoryAction() {
+        val pause = testDumbPause()
+
+        viewModel.updateDumbAction(pause)
+
+        verify { mockDumbEditionRepository.updateDumbAction(pause) }
+    }
+
+    @Test
+    fun deleteDumbAction_deletesRepositoryAction() {
+        val pause = testDumbPause()
+
+        viewModel.deleteDumbAction(pause)
+
+        verify { mockDumbEditionRepository.deleteDumbAction(pause) }
+    }
+
     private fun DumbAction.details(): DumbActionDetails =
         toDumbActionDetails(context)
 

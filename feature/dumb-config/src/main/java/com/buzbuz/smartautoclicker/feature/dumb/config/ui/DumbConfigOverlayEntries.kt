@@ -20,6 +20,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntriesBuilder
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioScreen
 
@@ -36,6 +38,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
         }
         entry<DumbScenarioDestination> { destination ->
             DumbScenarioScreen(backStack = backStack, destination = destination)
+        }
+        entry<DumbPauseDestination> { destination ->
+            DumbPauseScreen(backStack = backStack, destination = destination)
         }
     }
 }

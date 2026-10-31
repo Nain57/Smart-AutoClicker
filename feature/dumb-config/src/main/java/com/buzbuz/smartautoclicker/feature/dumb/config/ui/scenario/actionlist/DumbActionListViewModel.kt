@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
@@ -51,5 +52,13 @@ class DumbActionListViewModel @Inject constructor(
     /** Update the execution order of the actions of the dumb scenario. */
     fun updateDumbActionOrder(actions: List<DumbActionDetails>) {
         dumbEditionRepository.updateDumbActions(actions.map { it.action })
+    }
+
+    fun updateDumbAction(action: DumbAction) {
+        dumbEditionRepository.updateDumbAction(action)
+    }
+
+    fun deleteDumbAction(action: DumbAction) {
+        dumbEditionRepository.deleteDumbAction(action)
     }
 }
