@@ -20,20 +20,25 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 
 import com.buzbuz.smartautoclicker.R
-import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListFragment
-import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
+import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
+import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
+import com.buzbuz.smartautoclicker.settings.SettingsActivity
 
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -43,7 +48,7 @@ import dagger.hilt.android.AndroidEntryPoint
  * available scenarios, if any.
  */
 @AndroidEntryPoint
-class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
+class ScenarioActivity : AppCompatActivity() {
 
     /** ViewModel providing the click scenarios data to the UI. */
     private val scenarioViewModel: ScenarioViewModel by viewModels()
@@ -57,7 +62,20 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_scenario)
+
+        setContent {
+            KlickrTheme {
+                ScenarioListScreen(
+                    onStartScenario = ::startScenario,
+                    onCreateScenario = ::showScenarioCreation,
+                    onCopyScenario = ::showScenarioCopy,
+                    onBackupRequested = ::showBackup,
+                    onConditionMigrationRequired = ::showConditionMigration,
+                    onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
+                    onSettingsClicked = { startActivity(Intent(this, SettingsActivity::class.java)) },
+                )
+            }
+        }
 
         scenarioViewModel.stopScenario()
         scenarioViewModel.requestUserConsentIfNeeded(this)
@@ -75,13 +93,29 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
         scenarioViewModel.refreshPurchaseState()
     }
 
-    override fun startScenario(item: ScenarioListUiState.Item.ScenarioItem) {
+    private fun startScenario(item: ScenarioListUiState.Item.ScenarioItem) {
         requestedItem = item
 
         scenarioViewModel.startPermissionFlowIfNeeded(
             activity = this,
             onAllGranted = ::onMandatoryPermissionsGranted,
         )
+    }
+
+    private fun showScenarioCreation() {
+        // TODO: Show the scenario creation dialog once it is migrated to Compose
+    }
+
+    private fun showScenarioCopy(item: ScenarioListUiState.Item.ScenarioItem.Valid) {
+        // TODO: Show the scenario copy dialog once it is migrated to Compose
+    }
+
+    private fun showBackup(request: BackupRequest) {
+        // TODO: Show the backup dialog once it is migrated to Compose
+    }
+
+    private fun showConditionMigration() {
+        // TODO: Show the conditions migration dialog once it is migrated to Compose
     }
 
     private fun onMandatoryPermissionsGranted() {
@@ -108,19 +142,11 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
     }
 
     private fun startDumbScenario(scenario: DumbScenario) {
-        handleScenarioStartResult(scenarioViewModel.loadDumbScenario(
-            context = this,
-            scenario = scenario,
-        ))
+        handleScenarioStartResult(scenarioViewModel.loadDumbScenario(scenario))
     }
 
     private fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
-        handleScenarioStartResult(scenarioViewModel.loadSmartScenario(
-            context = this,
-            resultCode = resultCode,
-            data = data,
-            scenario = scenario,
-        ))
+        handleScenarioStartResult(scenarioViewModel.loadSmartScenario(resultCode, data, scenario))
     }
 
     private fun handleScenarioStartResult(result: Boolean) {

@@ -16,27 +16,35 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.list.model
 
-import androidx.annotation.IntRange
-
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 
 /**
- * Ui State for the [com.buzbuz.smartautoclicker.scenarios.list.ScenarioListFragment]
+ * Ui State for the [com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen].
  *
- * @param type the current ui type
- * @param menuUiState the ui state for the action bar menu
- * @param listContent the content of the scenario list
+ * @param type the current ui type.
+ * @param isSearchAvailable true if the user can search for a scenario.
+ * @param canExport true if at least one scenario is selected for the export.
+ * @param listContent the content of the scenario list.
+ * @param dialog the dialog displayed above the list, null if there is none.
+ * @param needsConditionMigration true if the legacy image conditions must be migrated.
  */
 data class ScenarioListUiState(
     val type: Type,
-    val menuUiState: Menu,
+    val isSearchAvailable: Boolean,
+    val canExport: Boolean,
     val listContent: List<Item>,
+    val dialog: Dialog?,
+    val needsConditionMigration: Boolean,
 ) {
 
-    /** Possible states for the action menu of the ScenarioListFragment. */
+    /** True when there is no scenario at all, the user can only create one. */
+    val isEmpty: Boolean
+        get() = listContent.isEmpty() && type == Type.SELECTION
+
+    /** Possible states for the ScenarioListScreen. */
     enum class Type {
         /** The user can select a scenario to be played/edited.*/
         SELECTION,
@@ -46,56 +54,12 @@ data class ScenarioListUiState(
         EXPORT,
     }
 
-    /** Ui state of the action menu. */
-    sealed class Menu(
-        val searchItemState: Item = Item(false),
-        val selectAllItemState: Item = Item(false),
-        val cancelItemState: Item = Item(false),
-        val importExportItemState: Item = Item(false),
-        val tutorialsItemState: Item = Item(false),
-        val settingsItemState: Item = Item(false),
-    ) {
-
-        /**
-         * Defines a menu item in the action bar.
-         *
-         * @param visible true if it should be visible, false if not.
-         * @param enabled true if the user can interact with it, false if not.
-         * @param iconAlpha the alpha to apply to the icon.
-         */
-        data class Item(
-            val visible: Boolean,
-            val enabled: Boolean = true,
-            @field:IntRange(from = 0, to = 255) val iconAlpha: Int = 255,
-        )
-
-        data object Search : Menu()
-
-        data class Export(private val canExport: Boolean) : Menu(
-            selectAllItemState = Item(true),
-            cancelItemState = Item(true),
-            importExportItemState = Item(
-                visible = true,
-                enabled = canExport,
-            )
-        )
-
-        data class Selection(
-            private val searchEnabled: Boolean,
-        ) : Menu(
-            searchItemState = Item(searchEnabled),
-            selectAllItemState = Item(false),
-            cancelItemState = Item(false),
-            importExportItemState = Item(
-                visible = true,
-                enabled = true,
-            ),
-            tutorialsItemState = Item(
-                visible = true,
-                enabled = true,
-            ),
-            settingsItemState = Item(true),
-        )
+    /** The dialogs displayed by the ScenarioListScreen. */
+    sealed class Dialog {
+        /** Ask the user to confirm the deletion of [item]. */
+        data class DeleteScenario(val item: Item.ScenarioItem) : Dialog()
+        /** Let the user choose between importing and exporting scenarios. */
+        data object ImportExport : Dialog()
     }
 
     sealed class Item {
@@ -165,15 +129,25 @@ data class ScenarioListUiState(
 
                     override fun getScenarioId(): Long = scenario.id.databaseId
 
+                    /** @param firstCondition the visualization of the first condition, null if there is none. */
                     data class EventItem(
                         val id: Long,
                         val eventName: String,
                         val actionsCount: Int,
                         val conditionsCount: Int,
-                        val firstCondition: ScreenCondition?,
+                        val firstCondition: ScreenConditionVisualization?,
                     )
                 }
             }
         }
     }
+}
+
+/** A request for the backup of scenarios, handled by the backup dialog. */
+sealed class BackupRequest {
+    data object Import : BackupRequest()
+    data class Export(
+        val smartScenarioIds: Collection<Long>,
+        val dumbScenarioIds: Collection<Long>,
+    ) : BackupRequest()
 }

@@ -28,10 +28,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/**
- * Loads the bitmap of an image condition, from the caller coroutine.
- * The suspending equivalent of [GetImageConditionBitmapJobUseCase], for the Compose UI.
- */
+/** Loads the bitmap of an image condition, from the caller coroutine. */
 class GetImageConditionBitmapUseCase @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val bitmapRepository: BitmapRepository,

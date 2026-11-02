@@ -16,14 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.viewmodel
 
-import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
-import android.os.Build
 
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.PermissionChecker
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -43,7 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-/** AndroidViewModel for create/delete/list click scenarios from an LifecycleOwner. */
+/** ViewModel for the ScenarioActivity, starting the scenarios selected by the user. */
 @HiltViewModel
 class ScenarioViewModel @Inject constructor(
     private val revenueRepository: IRevenueRepository,
@@ -51,6 +47,7 @@ class ScenarioViewModel @Inject constructor(
     private val requestServicePermissions: RequestServicePermissionsUseCase,
     private val settingsRepository: SettingsRepository,
     private val serviceConnection: LocalAccessibilityServiceConnection,
+    private val startScenario: StartScenarioUseCase,
 ) : ViewModel() {
 
     val userConsentState: StateFlow<UserConsentState> = revenueRepository.userConsentState
@@ -80,44 +77,16 @@ class ScenarioViewModel @Inject constructor(
         qualityRepository.startTroubleshootingUiFlowIfNeeded(activity, onCompleted)
     }
 
-    /**
-     * Start the overlay UI and instantiates the detection objects for a given scenario.
-     *
-     * This requires the media projection permission code and its data intent, they both can be retrieved using the
-     * results of the activity intent provided by
-     * [android.media.projection.MediaProjectionManager.createScreenCaptureIntent] (this Intent shows the dialog
-     * warning about screen recording privacy). Any attempt to call this method without the correct screen capture
-     * intent result will leads to a crash.
-     *
-     * @param resultCode the result code provided by the screen capture intent activity result callback
-     * [android.app.Activity.onActivityResult]
-     * @param data the data intent provided by the screen capture intent activity result callback
-     * [android.app.Activity.onActivityResult]
-     * @param scenario the identifier of the scenario of clicks to be used for detection.
-     */
-    fun loadSmartScenario(context: Context, resultCode: Int, data: Intent, scenario: Scenario): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val foregroundPermission = PermissionChecker.checkSelfPermission(context, Manifest.permission.FOREGROUND_SERVICE)
-            if (foregroundPermission != PermissionChecker.PERMISSION_GRANTED) return false
-        }
+    /** @return true if the scenario is started, false if the foreground service permission is not granted. */
+    fun loadSmartScenario(resultCode: Int, data: Intent, scenario: Scenario): Boolean =
+        startScenario.startSmartScenario(resultCode, data, scenario)
 
-        serviceConnection.getLocalService()?.startSmartScenario(resultCode, data, scenario)
-        return true
-    }
-
-    fun loadDumbScenario(context: Context, scenario: DumbScenario): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val foregroundPermission = PermissionChecker.checkSelfPermission(context, Manifest.permission.FOREGROUND_SERVICE)
-            if (foregroundPermission != PermissionChecker.PERMISSION_GRANTED) return false
-        }
-
-        serviceConnection.getLocalService()?.startDumbScenario(scenario)
-        return true
-    }
+    /** @return true if the scenario is started, false if the foreground service permission is not granted. */
+    fun loadDumbScenario(scenario: DumbScenario): Boolean =
+        startScenario.startDumbScenario(scenario)
 
     /** Stop the overlay UI and release all associated resources. */
     fun stopScenario() {
         serviceConnection.getLocalService()?.stopScenario()
     }
 }
-

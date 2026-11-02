@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
+import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.toVisualization
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,7 +38,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.minutes
 
 class FilteredScenarioListUseCase @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     dumbRepository: IDumbRepository,
     private val settingsRepository: SettingsRepository,
     private val smartRepository: IRepository,
@@ -47,7 +48,7 @@ class FilteredScenarioListUseCase @Inject constructor(
     private val allScenarios: Flow<List<ScenarioListUiState.Item.ScenarioItem>> =
         combine(dumbRepository.dumbScenarios, smartRepository.scenarios) { dumbList, smartList ->
             mutableListOf<ScenarioListUiState.Item.ScenarioItem>().apply {
-                addAll(dumbList.map { it.toItem(context) })
+                addAll(dumbList.map { it.toItem() })
                 addAll(smartList.map { it.toItem() })
             }
         }
@@ -97,7 +98,7 @@ class FilteredScenarioListUseCase @Inject constructor(
                     eventName = event.name,
                     actionsCount = event.actions.size,
                     conditionsCount = event.conditions.size,
-                    firstCondition = if (event.conditions.isNotEmpty()) event.conditions.first() else null,
+                    firstCondition = event.conditions.firstOrNull()?.toVisualization(context),
                 )
             },
             triggerEventCount = smartRepository.getTriggerEvents(id.databaseId).size,
@@ -106,7 +107,7 @@ class FilteredScenarioListUseCase @Inject constructor(
             startCount = stats?.startCount ?: 0
         )
 
-    private fun DumbScenario.toItem(context: Context): ScenarioListUiState.Item.ScenarioItem =
+    private fun DumbScenario.toItem(): ScenarioListUiState.Item.ScenarioItem =
         if (dumbActions.isEmpty()) ScenarioListUiState.Item.ScenarioItem.Empty.Dumb(
             scenario = this,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,

@@ -57,7 +57,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.S
  * @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded.
  */
 @Composable
-internal fun ScreenConditionThumbnail(
+fun ScreenConditionThumbnail(
     visualization: ScreenConditionVisualization,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     modifier: Modifier = Modifier,

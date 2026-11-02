@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kevin Buzeau
+ * Copyright (C) 2025 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,25 +16,29 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.list.model
 
-import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+
 import com.buzbuz.smartautoclicker.R
 
-internal fun Context.getTimeSinceString(timestamp: Long): String {
-    if (timestamp == 0L) return resources.getString(R.string.item_scenario_last_used_never)
+@Composable
+internal fun timeSinceText(timestamp: Long): String {
+    if (timestamp == 0L) return stringResource(R.string.item_scenario_last_used_never)
 
     val elapsed = System.currentTimeMillis() - timestamp
     return when {
         elapsed < MILLIS_PER_HOUR -> {
             val minutes = (elapsed / MILLIS_PER_MINUTE).toInt()
-            resources.getQuantityString(R.plurals.item_scenario_last_used_minutes, minutes, minutes)
+            pluralStringResource(R.plurals.item_scenario_last_used_minutes, minutes, minutes)
         }
         elapsed < MILLIS_PER_DAY -> {
             val hours = (elapsed / MILLIS_PER_HOUR).toInt()
-            resources.getQuantityString(R.plurals.item_scenario_last_used_hours, hours, hours)
+            pluralStringResource(R.plurals.item_scenario_last_used_hours, hours, hours)
         }
         else -> {
             val days = (elapsed / MILLIS_PER_DAY).toInt()
-            resources.getQuantityString(R.plurals.item_scenario_last_used_days, days, days)
+            pluralStringResource(R.plurals.item_scenario_last_used_days, days, days)
         }
     }
 }

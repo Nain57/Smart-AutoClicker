@@ -45,20 +45,21 @@ class GetScreenConditionUiItemUseCase @Inject constructor(
             shouldBeDetectedIcon = condition.getShouldBeDetectedIconRes(),
             detectionTypeIcon = (condition as? ScreenCondition.Image)?.getDetectionTypeIconRes(),
             thresholdText = context.getString(R.string.item_image_condition_desc_threshold, condition.threshold),
-            visualization = condition.toVisualization(),
+            visualization = condition.toVisualization(context),
             isInError = isInError,
         )
-
-    private fun ScreenCondition.toVisualization(): ScreenConditionVisualization =
-        when (this) {
-            is ScreenCondition.Color -> ScreenConditionVisualization.Color(color)
-            is ScreenCondition.Image -> ScreenConditionVisualization.Image(this)
-            is ScreenCondition.Text -> ScreenConditionVisualization.Text(text)
-            is ScreenCondition.Number -> ScreenConditionVisualization.Text(
-                comparisonOperation.toEffectDescription(context, operand = counterValue.toNaturalDisplayString())
-            )
-        }
 }
+
+/** @return what this condition is looking for on the screen, as displayed in its thumbnail. */
+fun ScreenCondition.toVisualization(context: Context): ScreenConditionVisualization =
+    when (this) {
+        is ScreenCondition.Color -> ScreenConditionVisualization.Color(color)
+        is ScreenCondition.Image -> ScreenConditionVisualization.Image(this)
+        is ScreenCondition.Text -> ScreenConditionVisualization.Text(text)
+        is ScreenCondition.Number -> ScreenConditionVisualization.Text(
+            comparisonOperation.toEffectDescription(context, operand = counterValue.toNaturalDisplayString())
+        )
+    }
 
 @DrawableRes
 private fun ScreenCondition.getShouldBeDetectedIconRes(): Int =
