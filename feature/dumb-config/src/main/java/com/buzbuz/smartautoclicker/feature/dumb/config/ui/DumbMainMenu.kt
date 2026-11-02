@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui
 
 import android.content.Context
-import android.util.Log
 import android.view.KeyEvent
 
 import androidx.compose.animation.AnimatedVisibility
@@ -61,6 +60,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuD
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
 
 /**
@@ -87,7 +87,7 @@ internal fun DumbMainMenuScreen(
         uiState = uiState ?: DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = false),
         onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
         onStopClicked = dropUnlessResumed { onStopClicked() },
-        onShowActionsClicked = dropUnlessResumed(block = ::showScenarioBrief),
+        onShowActionsClicked = dropUnlessResumed { showScenarioBrief(backStack, viewModel) },
         onConfigClicked = dropUnlessResumed { showScenarioConfig(backStack, viewModel) },
     )
 }
@@ -103,10 +103,10 @@ private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, vi
     viewModel.toggleScenarioPlay()
 }
 
-// TODO: DumbScenarioBriefMenu is not migrated to the Compose overlays yet. Start the edition with
-//  DumbMainMenuModel.startScenarioEdition, then push it, saving with DumbMainMenuModel.saveScenarioChanges.
-private fun showScenarioBrief() {
-    Log.w(TAG, "Scenario brief is not available yet")
+private fun showScenarioBrief(backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
+    viewModel.startScenarioEdition {
+        backStack.push(DumbScenarioBriefDestination(onConfigSaved = viewModel::saveScenarioChanges))
+    }
 }
 
 private fun showScenarioConfig(backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
@@ -210,5 +210,3 @@ private fun DumbMainMenuPreview() {
 
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300
-
-private const val TAG = "DumbMainMenu"

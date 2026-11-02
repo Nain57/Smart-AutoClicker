@@ -17,115 +17,131 @@
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief
 
 import android.content.Context
-import android.graphics.Point
-import androidx.core.graphics.toPoint
 
+import androidx.core.graphics.toPoint
 import androidx.core.graphics.toPointF
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.Main
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.PauseDescription
+import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
 
-import kotlinx.coroutines.CoroutineDispatcher
-
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-import java.util.Collections
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
+/** View model for the [DumbScenarioBriefMenu]. */
+@OverlayViewModel
 class DumbScenarioBriefViewModel @Inject constructor(
-    @param:Dispatcher(Main) private val mainDispatcher: CoroutineDispatcher,
     private val dumbEditionRepository: DumbEditionRepository,
     private val dumbEngine: DumbEngine,
     getEditedDumbActionsDetails: GetEditedDumbActionsDetailsUseCase,
 ) : ViewModel() {
 
-    private val briefVisualizationState: MutableStateFlow<BriefVisualizationState> =
-        MutableStateFlow(BriefVisualizationState(0, false))
+    private val briefState: MutableStateFlow<BriefState> = MutableStateFlow(BriefState())
 
-    val isGestureCaptureStarted: StateFlow<Boolean> = briefVisualizationState
-        .map { it.gestureCaptureStarted }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val dumbActionsBriefList: Flow<List<ItemBrief>> = getEditedDumbActionsDetails(withPositions = false)
-        .filterNotNull()
-        .map { actionsDetails -> actionsDetails.map { details -> ItemBrief(details.action.id, details) } }
-
-    private val focusedAction: Flow<Pair<DumbAction?, Boolean>> =
-        combine(briefVisualizationState, dumbEditionRepository.editedDumbScenario) { visualizationState, scenario ->
-            val focusedAction = scenario?.dumbActions?.getOrNull(visualizationState.focusedIndex)
-            focusedAction to visualizationState.isRecordedGestureDisplayed(focusedAction)
+    /** Null while loading. */
+    val uiState: StateFlow<DumbScenarioBriefUiState?> = combine(
+        getEditedDumbActionsDetails(withPositions = false).filterNotNull(),
+        briefState,
+        dumbEngine.isRunning,
+    ) { actions, state, isEngineRunning ->
+        val recordedActionIndex = actions.indexOfFirst { it.action.id == state.recordedActionId }
+        val focusedIndex = when {
+            actions.isEmpty() -> 0
+            recordedActionIndex != -1 -> recordedActionIndex
+            else -> state.focusedIndex.coerceIn(actions.indices)
         }
 
-    val dumbActionVisualization: Flow<ItemBriefDescription?> = focusedAction
-        .filter { !it.second }
-        .map { (action, _) -> action?.toBriefDescription() }
+        // The recorded gesture is kept until its action is inserted, or the previous focused action would flash
+        val isRecordedGestureDisplayed = state.isGestureCaptureStarted ||
+                (state.recordedActionId != null && recordedActionIndex == -1)
 
-    fun startGestureCaptureState() {
-        briefVisualizationState.value = briefVisualizationState.value
-            .copy(gestureCaptureStarted = true, pendingRecordedActionId = null)
-    }
-
-    /** Ends the capture, adding the recorded gesture as a new action if any was actually captured. */
-    fun endGestureCaptureState(context: Context, gesture: RecordedGesture?) {
-        val action = gesture?.toDumbAction(context)
-        briefVisualizationState.value = briefVisualizationState.value
-            .copy(gestureCaptureStarted = false, pendingRecordedActionId = action?.id)
-
-        action ?: return
-        dumbEditionRepository.addNewDumbAction(action)
-    }
-
-    fun cancelGestureCaptureState() {
-        briefVisualizationState.value = briefVisualizationState.value
-            .copy(gestureCaptureStarted = false, pendingRecordedActionId = null)
-    }
-
-    fun setFocusedDumbActionIndex(index: Int) {
-        val state = briefVisualizationState.value
-        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions
-        val isRecordedActionInserted = actions?.any { it.id == state.pendingRecordedActionId } == true
-
-        briefVisualizationState.value = state.copy(
-            focusedIndex = index,
-            pendingRecordedActionId = if (isRecordedActionInserted) null else state.pendingRecordedActionId,
+        DumbScenarioBriefUiState(
+            actions = actions,
+            focusedIndex = focusedIndex,
+            visualization =
+                if (isRecordedGestureDisplayed) state.recordedGesture?.toBriefVisualization()
+                else actions.getOrNull(focusedIndex)?.action?.toBriefVisualization(),
+            mode = when {
+                state.isActionTesting || isEngineRunning -> DumbScenarioBriefMode.ACTION_TESTING
+                state.isGestureCaptureStarted -> DumbScenarioBriefMode.GESTURE_CAPTURE
+                else -> DumbScenarioBriefMode.IDLE
+            },
         )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setFocusedIndex(index: Int) {
+        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions
+        briefState.update { state ->
+            val isRecordedActionInserted = actions?.any { it.id == state.recordedActionId } == true
+            state.copy(
+                focusedIndex = index,
+                recordedActionId = if (isRecordedActionInserted) null else state.recordedActionId,
+            )
+        }
     }
 
-    fun playAction(index: Int, onCompleted: () -> Unit) {
-        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions
-        if (actions.isNullOrEmpty() || index !in actions.indices) return
+    /** @return the action at [index], null if it doesn't exist. */
+    fun getAction(index: Int): DumbAction? =
+        dumbEditionRepository.editedDumbScenario.value?.dumbActions?.getOrNull(index)
 
+    fun updateDumbAction(action: DumbAction) {
+        dumbEditionRepository.updateDumbAction(action)
+    }
+
+    fun deleteDumbAction(action: DumbAction) {
+        dumbEditionRepository.deleteDumbAction(action)
+        briefState.update { it.copy(recordedActionId = null) }
+    }
+
+    fun deleteAction(index: Int) {
+        getAction(index)?.let(::deleteDumbAction)
+    }
+
+    /** Move the action at [from] to [to], keeping it focused. */
+    fun moveAction(from: Int, to: Int) {
+        if (from == to) return
+
+        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions?.toMutableList() ?: return
+        if (from !in actions.indices || to !in actions.indices) return
+
+        actions.add(to, actions.removeAt(from))
+        dumbEditionRepository.updateDumbActions(actions)
+        briefState.update { it.copy(focusedIndex = to, recordedActionId = null) }
+    }
+
+    /** Execute the action at [index], once the menu is hidden. Its execution can be stopped with [stopAction]. */
+    fun playAction(index: Int) {
+        val action = getAction(index) ?: return
+        if (briefState.value.isActionTesting) return
+
+        briefState.update { it.copy(isActionTesting = true) }
         viewModelScope.launch {
-            delay(500)
-            dumbEngine.tryDumbAction(actions[index]) {
-                viewModelScope.launch(mainDispatcher) { onCompleted() }
+            delay(ACTION_TRY_DELAY)
+            dumbEngine.tryDumbAction(action) {
+                briefState.update { it.copy(isActionTesting = false) }
             }
         }
     }
 
+    /** @return true if an action was executed and is now stopped, false if there was nothing to stop. */
     fun stopAction(): Boolean {
         if (!dumbEngine.isRunning.value) return false
 
@@ -133,96 +149,75 @@ class DumbScenarioBriefViewModel @Inject constructor(
         return true
     }
 
-    fun createNewDumbClick(context: Context, position: Point): DumbAction.DumbClick =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbClick(context, position)
-
-    fun createNewDumbPause(context: Context, ): DumbAction.DumbPause =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbPause(context)
-
-    fun createNewDumbGesture(context: Context): DumbAction.DumbGesture =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbGesture(context)
-
-    fun createDumbActionCopy(actionToCopy: DumbAction): DumbAction =
-        dumbEditionRepository.dumbActionBuilder.createNewDumbActionFrom(actionToCopy)
-
-    fun addNewDumbAction(dumbAction: DumbAction, index: Int) {
-        dumbEditionRepository.addNewDumbAction(
-            dumbAction = dumbAction,
-            insertionIndex = index,
-        )
+    fun startGestureCapture() {
+        briefState.update { state ->
+            if (state.isGestureCaptureStarted) state
+            else state.copy(isGestureCaptureStarted = true, recordedGesture = null, recordedActionId = null)
+        }
     }
 
-    fun updateDumbAction(dumbAction: DumbAction) {
-        dumbEditionRepository.updateDumbAction(dumbAction)
+    /** @param gesture the gesture being recorded, null if it was discarded. */
+    fun updateRecordedGesture(gesture: RecordedGesture?) {
+        briefState.update { state ->
+            if (!state.isGestureCaptureStarted) state
+            else state.copy(recordedGesture = gesture)
+        }
     }
 
-    fun swapDumbActions(i: Int, j: Int) {
-        if (i == j) return
+    /**
+     * Ends the capture, adding the recorded gesture as a new action if any was actually captured.
+     *
+     * @param context the Android Context, for the default name of the action.
+     */
+    fun endGestureCapture(context: Context, gesture: RecordedGesture?) {
+        if (!briefState.value.isGestureCaptureStarted) return
 
-        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions?.toMutableList() ?: return
-        if (actions.isEmpty() || i !in actions.indices || j !in actions.indices) return
+        val action = gesture?.toDumbAction(context)
+        briefState.update { state ->
+            state.copy(isGestureCaptureStarted = false, recordedGesture = gesture, recordedActionId = action?.id)
+        }
 
-        Collections.swap(actions, i, j)
-        dumbEditionRepository.updateDumbActions(actions)
+        action ?: return
+        dumbEditionRepository.addNewDumbAction(action)
     }
 
-    fun moveDumbAction(from: Int, to: Int) {
-        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions?.toMutableList() ?: return
-        val movedAction = actions.removeAt(from)
-        actions.add(to, movedAction)
-
-        dumbEditionRepository.updateDumbActions(actions)
-    }
-
-    fun deleteDumbAction(index: Int) {
-        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions ?: return
-        if (index !in actions.indices) return
-
-        deleteDumbAction(actions[index])
-    }
-
-    fun deleteDumbAction(action: DumbAction) {
-        dumbEditionRepository.deleteDumbAction(action)
+    fun cancelGestureCapture() {
+        briefState.update { state ->
+            state.copy(isGestureCaptureStarted = false, recordedGesture = null, recordedActionId = null)
+        }
     }
 
     private fun RecordedGesture.toDumbAction(context: Context): DumbAction =
         when (this) {
-            is RecordedGesture.Click -> createNewDumbClick(
-                context = context,
-                position = position.toPoint(),
-            )
-
-            is RecordedGesture.Gesture -> dumbEditionRepository.dumbActionBuilder
-                .createNewDumbGesture(context, fingers)
-        }
-
-    private fun DumbAction.toBriefDescription(): ItemBriefDescription =
-        when (this) {
-            is DumbAction.DumbClick -> ClickDescription(
-                position = position.toPointF(),
-                pressDurationMs = pressDurationMs,
-            )
-
-            is DumbAction.DumbGesture -> toGestureDescription()
-
-            is DumbAction.DumbPause -> PauseDescription(
-                pauseDurationMs = pauseDurationMs,
-            )
+            is RecordedGesture.Click ->
+                dumbEditionRepository.dumbActionBuilder.createNewDumbClick(context, position.toPoint())
+            is RecordedGesture.Gesture ->
+                dumbEditionRepository.dumbActionBuilder.createNewDumbGesture(context, fingers)
         }
 }
 
-private data class BriefVisualizationState(
-    val focusedIndex: Int,
-    val gestureCaptureStarted: Boolean,
-    /** Action created from the last recorded gesture, until the brief list focuses it. */
-    val pendingRecordedActionId: Identifier? = null,
-) {
+private data class BriefState(
+    val focusedIndex: Int = 0,
+    val isGestureCaptureStarted: Boolean = false,
+    /** The gesture being recorded, or the last recorded one. */
+    val recordedGesture: RecordedGesture? = null,
+    /** Action created from the last recorded gesture, until the brief focuses it. */
+    val recordedActionId: Identifier? = null,
+    /** True from the request to try an action, until its execution is over. */
+    val isActionTesting: Boolean = false,
+)
 
-    /**
-     * The brief view keeps the recorded gesture description until its action is focused, otherwise the previously
-     * focused action would flash while the list inserts and scrolls to the new one.
-     */
-    fun isRecordedGestureDisplayed(focusedAction: DumbAction?): Boolean =
-        gestureCaptureStarted ||
-                (pendingRecordedActionId != null && pendingRecordedActionId != focusedAction?.id)
-}
+private fun DumbAction.toBriefVisualization(): DumbActionBriefVisualization =
+    when (this) {
+        is DumbAction.DumbClick -> DumbActionBriefVisualization.Click(position.toPointF(), pressDurationMs)
+        is DumbAction.DumbGesture -> DumbActionBriefVisualization.Gesture(toGestureDescription())
+        is DumbAction.DumbPause -> DumbActionBriefVisualization.Pause(pauseDurationMs)
+    }
+
+private fun RecordedGesture.toBriefVisualization(): DumbActionBriefVisualization =
+    when (this) {
+        is RecordedGesture.Click -> DumbActionBriefVisualization.Click(position, durationMs)
+        is RecordedGesture.Gesture -> DumbActionBriefVisualization.Gesture(fingers.toGestureDescription())
+    }
+
+private val ACTION_TRY_DELAY = 500.milliseconds

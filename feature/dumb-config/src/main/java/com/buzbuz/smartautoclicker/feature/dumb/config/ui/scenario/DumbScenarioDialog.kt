@@ -44,11 +44,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDestination
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionEdition
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListPage
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config.DumbScenarioConfigPage
@@ -115,7 +112,13 @@ internal fun DumbScenarioScreen(
             DumbScenarioPage.ACTIONS -> {
                 val actionListViewModel: DumbActionListViewModel = viewModel()
                 DumbActionListPage(
-                    onActionClicked = { action -> showDumbActionEdition(backStack, actionListViewModel, action) },
+                    onActionClicked = { action ->
+                        backStack.pushDumbActionEdition(
+                            action = action,
+                            onSaved = actionListViewModel::updateDumbAction,
+                            onDeleted = actionListViewModel::deleteDumbAction,
+                        )
+                    },
                     viewModel = actionListViewModel,
                 )
             }
@@ -136,41 +139,6 @@ private fun showDumbActionCreation() {
 //  with DumbEditionRepository.addNewDumbAction.
 private fun showDumbActionCopy() {
     Log.w(TAG, "Dumb action copy is not available yet")
-}
-
-private fun showDumbActionEdition(
-    backStack: OverlayBackStack,
-    viewModel: DumbActionListViewModel,
-    action: DumbAction,
-) {
-    when (action) {
-        is DumbAction.DumbClick -> backStack.push(
-            DumbClickDestination(
-                dumbClick = action,
-                onDumbClickSaved = viewModel::updateDumbAction,
-                onDumbClickDeleted = viewModel::deleteDumbAction,
-                onDumbClickDiscarded = {},
-            )
-        )
-
-        is DumbAction.DumbPause -> backStack.push(
-            DumbPauseDestination(
-                dumbPause = action,
-                onDumbPauseSaved = viewModel::updateDumbAction,
-                onDumbPauseDeleted = viewModel::deleteDumbAction,
-                onDumbPauseDiscarded = {},
-            )
-        )
-
-        is DumbAction.DumbGesture -> backStack.push(
-            DumbGestureDestination(
-                dumbGesture = action,
-                onDumbGestureSaved = viewModel::updateDumbAction,
-                onDumbGestureDeleted = viewModel::deleteDumbAction,
-                onDumbGestureDiscarded = {},
-            )
-        )
-    }
 }
 
 @Composable

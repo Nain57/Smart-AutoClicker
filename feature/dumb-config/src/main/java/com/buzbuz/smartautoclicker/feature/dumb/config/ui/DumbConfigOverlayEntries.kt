@@ -26,6 +26,8 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGe
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioScreen
 
@@ -39,6 +41,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
     override fun OverlayEntriesBuilder.register() {
         entry<DumbMainMenuDestination> { destination ->
             DumbMainMenuScreen(backStack = backStack, onStopClicked = destination.onStopClicked)
+        }
+        entry<DumbScenarioBriefDestination> { destination ->
+            DumbScenarioBriefScreen(backStack = backStack, destination = destination)
         }
         entry<DumbScenarioDestination> { destination ->
             DumbScenarioScreen(backStack = backStack, destination = destination)

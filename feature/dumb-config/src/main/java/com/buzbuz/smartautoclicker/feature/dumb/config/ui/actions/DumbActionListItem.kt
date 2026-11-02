@@ -114,6 +114,10 @@ internal fun DumbActionListItem(
     }
 }
 
+/** The key of an action in a lazy layout: the keys must be saveable in a Bundle. */
+internal val Identifier.listKey: String
+    get() = "$databaseId/$tempId"
+
 @ComponentPreviews
 @Composable
 private fun DumbActionListItemPreview() {

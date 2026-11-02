@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.DumbActionListItem
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.listKey
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
 
 /** The actions of the dumb scenario, in their execution order. They can be reordered with a long press and a drag. */
@@ -123,10 +124,6 @@ private fun ReorderableDumbActionList(
         }
     }
 }
-
-/** The key of an action in a LazyColumn: the keys must be saveable in a Bundle. */
-private val Identifier.listKey: String
-    get() = "$databaseId/$tempId"
 
 /** Bottom padding of a list displayed below the floating action buttons, to keep its last item reachable. */
 private val ListBottomPaddingWithFab = 88.dp

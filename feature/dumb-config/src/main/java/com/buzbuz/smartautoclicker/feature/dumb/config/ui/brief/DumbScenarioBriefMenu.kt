@@ -16,246 +16,212 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief
 
+import android.util.Log
 import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.ViewGroup
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBriefMenu
-import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
-import com.buzbuz.smartautoclicker.core.common.overlays.dialog.implementation.MoveToDialog
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuButtonColumn
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.LocalOverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayMenuWindow
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayKeyEventHandler
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ItemBriefScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gesture.GestureRecorderScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MenuDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveToDialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
-import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.OverlayDumbScenarioBriefMenuBinding
-import com.buzbuz.smartautoclicker.feature.dumb.config.di.DumbConfigViewModelsEntryPoint
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.DumbActionCreator
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.DumbActionUiFlowListener
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.startDumbActionCreationUiFlow
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.startDumbActionEditionUiFlow
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.listKey
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionEdition
 
-import kotlinx.coroutines.launch
+/**
+ * The actions of the edited dumb scenario, displayed one at a time over the screen. New clicks and gestures can be
+ * recorded directly on the screen. The dumb scenario edition must be started before pushing it.
+ *
+ * The overlay windows are not restored after a process death, holding [onConfigSaved] in the destination is safe.
+ *
+ * @param onConfigSaved called once the menu is closed: the edition must be saved.
+ */
+internal class DumbScenarioBriefDestination(val onConfigSaved: () -> Unit) : MenuDestination
 
-class DumbScenarioBriefMenu(
-    private val onConfigSaved: () -> Unit,
-) : ItemBriefMenu(
-    theme = R.style.AppTheme,
-    noItemText = R.string.message_dumb_brief_empty_action_list,
+@Composable
+internal fun DumbScenarioBriefScreen(
+    backStack: OverlayBackStack,
+    destination: DumbScenarioBriefDestination,
+    viewModel: DumbScenarioBriefViewModel = viewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var isBriefVisible by rememberSaveable { mutableStateOf(true) }
+    val mode = uiState?.mode ?: DumbScenarioBriefMode.IDLE
 
-    /** The view model for this menu. */
-    private val viewModel: DumbScenarioBriefViewModel by viewModels(
-        entryPoint = DumbConfigViewModelsEntryPoint::class.java,
-        creator = { dumbScenarioBriefViewModel() },
+    OverlayKeyEventHandler(enabled = mode == DumbScenarioBriefMode.ACTION_TESTING) { event ->
+        event.isStopScenarioKey() && event.action == KeyEvent.ACTION_DOWN && viewModel.stopAction()
+    }
+
+    DumbScenarioBriefMenu(
+        mode = mode,
+        isBriefVisible = isBriefVisible,
+        onBackClicked = dropUnlessResumed {
+            when (mode) {
+                DumbScenarioBriefMode.GESTURE_CAPTURE -> viewModel.cancelGestureCapture()
+                DumbScenarioBriefMode.ACTION_TESTING -> viewModel.stopAction()
+                DumbScenarioBriefMode.IDLE -> {
+                    backStack.popUpTo(inclusive = true) { it === destination }
+                    destination.onConfigSaved()
+                }
+            }
+        },
+        onRecordClicked = dropUnlessResumed(block = viewModel::startGestureCapture),
+        onAddClicked = dropUnlessResumed(block = ::showDumbActionCreation),
+        onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
     )
 
-    /** The view binding for the overlay menu. */
-    private lateinit var menuViewBinding: OverlayDumbScenarioBriefMenuBinding
-
-    private lateinit var dumbActionCreator: DumbActionCreator
-    private lateinit var createCopyActionUiFlowListener: DumbActionUiFlowListener
-    private lateinit var updateActionUiFlowListener: DumbActionUiFlowListener
-
-    /**
-     * Tells if this service has handled onKeyEvent with ACTION_DOWN for a key in order to return
-     * the correct value when ACTION_UP is received.
-     */
-    private var keyDownHandled: Boolean = false
-
-    override fun onCreate() {
-        super.onCreate()
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isGestureCaptureStarted.collect(::updateRecordingState) }
-                launch { viewModel.dumbActionsBriefList.collect(::updateItemList) }
-                launch { viewModel.dumbActionVisualization.collect(::updateDumbActionVisualisation) }
+    val state = uiState ?: return
+    ItemBriefScreenOverlay(
+        itemCount = state.actions.size,
+        focusedIndex = state.focusedIndex,
+        emptyText = stringResource(R.string.message_dumb_brief_empty_action_list),
+        itemKey = { index -> state.actions[index].action.id.listKey },
+        onFocusedIndexChanged = viewModel::setFocusedIndex,
+        onMoveClicked = viewModel::moveAction,
+        onDeleteClicked = viewModel::deleteAction,
+        onPlayClicked = viewModel::playAction,
+        onIndexClicked = { index ->
+            backStack.push(MoveToDialogDestination(index, state.actions.size) { to -> viewModel.moveAction(index, to) })
+        },
+        visible = isBriefVisible && state.mode != DumbScenarioBriefMode.ACTION_TESTING,
+        isPanelEnabled = state.mode != DumbScenarioBriefMode.GESTURE_CAPTURE,
+        landscapeItemSize = DumbBriefCardLandscapeSize,
+        visualization = {
+            state.visualization?.let { visualization ->
+                DumbActionBriefCanvas(
+                    visualization = visualization,
+                    animate = state.mode != DumbScenarioBriefMode.GESTURE_CAPTURE,
+                )
             }
-        }
-    }
+        },
+        itemContent = { index ->
+            DumbActionBriefCard(
+                details = state.actions[index],
+                onClick = dropUnlessResumed {
+                    viewModel.getAction(index)?.let { action ->
+                        backStack.pushDumbActionEdition(
+                            action = action,
+                            onSaved = viewModel::updateDumbAction,
+                            onDeleted = viewModel::deleteDumbAction,
+                        )
+                    }
+                },
+            )
+        },
+    )
 
-    override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        dumbActionCreator = DumbActionCreator(
-            createNewDumbClick = { position -> viewModel.createNewDumbClick(context, position) },
-            createNewDumbPause = { viewModel.createNewDumbPause(context) },
-            createNewDumbGesture = { viewModel.createNewDumbGesture(context) },
-            createDumbActionCopy = viewModel::createDumbActionCopy,
-        )
-        createCopyActionUiFlowListener = DumbActionUiFlowListener(
-            onDumbActionSaved = { action -> viewModel.addNewDumbAction(action, getFocusedItemIndex() + 1) },
-            onDumbActionDeleted = {},
-            onDumbActionCreationCancelled = {},
-        )
-        updateActionUiFlowListener = DumbActionUiFlowListener(
-            onDumbActionSaved = viewModel::updateDumbAction,
-            onDumbActionDeleted = viewModel::deleteDumbAction,
-            onDumbActionCreationCancelled = {},
-        )
-
-        menuViewBinding = OverlayDumbScenarioBriefMenuBinding.inflate(layoutInflater)
-        return menuViewBinding.root
-    }
-
-    override fun onCreateBriefItemViewHolder(parent: ViewGroup, orientation: Int): DumbActionBriefViewHolder =
-        DumbActionBriefViewHolder(LayoutInflater.from(parent.context), orientation, parent)
-
-    override fun onScreenOverlayVisibilityChanged(isVisible: Boolean) {
-        super.onScreenOverlayVisibilityChanged(isVisible)
-        setMenuItemViewEnabled(menuViewBinding.btnRecord, isVisible)
-    }
-
-    override fun onFocusedItemChanged(index: Int) {
-        super.onFocusedItemChanged(index)
-        viewModel.setFocusedDumbActionIndex(index)
-    }
-
-    override fun onMoveItemClicked(from: Int, to: Int) {
-        viewModel.swapDumbActions(from, to)
-    }
-
-    override fun onDeleteItemClicked(index: Int) {
-        viewModel.deleteDumbAction(index)
-    }
-
-    override fun onPlayItemClicked(index: Int) {
-        updateReplayingState(true)
-        viewModel.playAction(index) {
-            updateReplayingState(false)
-        }
-    }
-
-    override fun onItemPositionCardClicked(index: Int, itemCount: Int) {
-        if (itemCount < 2) return
-        showMoveToDialog(index, itemCount)
-    }
-
-    override fun onItemBriefClicked(index: Int, item: ItemBrief) {
-        showDumbActionEditionUiFlow((item.data as DumbActionDetails).action)
-    }
-
-    override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
-        if (!keyEvent.isStopScenarioKey()) return false
-
-        when (keyEvent.action) {
-            KeyEvent.ACTION_DOWN -> {
-                if (viewModel.stopAction()) {
-                    keyDownHandled = true
-                    return true
-                }
-            }
-
-            KeyEvent.ACTION_UP -> {
-                if (keyDownHandled) {
-                    keyDownHandled = false
-                    return true
-                }
-            }
-        }
-
-        return false
-    }
-
-    override fun onMenuItemClicked(viewId: Int) {
-        when (viewId) {
-            R.id.btn_back -> onBackClicked()
-            R.id.btn_record -> onRecordClicked()
-            R.id.btn_add -> onCreateDumbActionClicked()
-        }
-    }
-
-    private fun onBackClicked() {
-        if (isGestureCaptureStarted()) {
-            viewModel.cancelGestureCaptureState()
-            stopGestureCapture()
-            return
-        }
-
-        if (viewModel.stopAction()) return
-
-        onConfigSaved()
-        back()
-    }
-
-    private fun onRecordClicked() {
-        if (isGestureCaptureStarted()) return
-
-        viewModel.startGestureCaptureState()
-        startGestureCapture { gesture, isFinished ->
-            if (!isFinished) return@startGestureCapture
-            viewModel.endGestureCaptureState(context, gesture)
-        }
-    }
-
-    override fun onGestureCaptureCancelled() {
-        viewModel.cancelGestureCaptureState()
-    }
-
-    private fun onCreateDumbActionClicked() {
-        hidePanel()
-        showDumbActionCreationUiFlow()
-    }
-
-    private fun updateDumbActionVisualisation(details: ItemBriefDescription?) {
-        briefViewBinding.viewBrief.setDescription(details, true)
-    }
-
-    private fun updateRecordingState(isRecording: Boolean) {
-        if (isRecording) {
-            setMenuItemViewEnabled(menuViewBinding.btnBack, true)
-            setMenuItemViewEnabled(menuViewBinding.btnAdd, false)
-            setMenuItemViewEnabled(menuViewBinding.btnHideOverlay, false)
-            setMenuItemViewEnabled(menuViewBinding.btnMove, true)
-            setMenuItemViewEnabled(menuViewBinding.btnRecord, false)
-        } else {
-            setMenuItemViewEnabled(menuViewBinding.btnBack, true)
-            setMenuItemViewEnabled(menuViewBinding.btnAdd, true)
-            setMenuItemViewEnabled(menuViewBinding.btnHideOverlay, true)
-            setMenuItemViewEnabled(menuViewBinding.btnMove, true)
-            setMenuItemViewEnabled(menuViewBinding.btnRecord, true)
-        }
-    }
-
-    private fun updateReplayingState(isReplaying: Boolean) {
-        setOverlayViewVisibility(!isReplaying)
-        setMenuItemViewEnabled(menuViewBinding.btnBack, true)
-        setMenuItemViewEnabled(menuViewBinding.btnAdd, !isReplaying)
-        setMenuItemViewEnabled(menuViewBinding.btnHideOverlay, !isReplaying)
-        setMenuItemViewEnabled(menuViewBinding.btnMove, !isReplaying)
-        setMenuItemViewEnabled(menuViewBinding.btnRecord, !isReplaying)
-    }
-
-    private fun showDumbActionCreationUiFlow(): Unit =
-        overlayManager.startDumbActionCreationUiFlow(
-            context = context,
-            creator = dumbActionCreator,
-            listener = createCopyActionUiFlowListener,
-        )
-
-    private fun showDumbActionEditionUiFlow(action: DumbAction): Unit =
-        overlayManager.startDumbActionEditionUiFlow(
-            context = context,
-            dumbAction = action,
-            listener = updateActionUiFlowListener,
-        )
-
-    private fun showMoveToDialog(index: Int, itemCount: Int) {
-        overlayManager.navigateTo(
-            context = context,
-            newOverlay = MoveToDialog(
-                theme = R.style.AppTheme,
-                defaultValue = index + 1,
-                itemCount = itemCount,
-                onValueSelected = { value ->
-                    if (value - 1 == index) return@MoveToDialog
-                    viewModel.moveDumbAction(index, value - 1)
-                }
-            ),
+    // Declared after the brief to be displayed over it
+    if (state.mode == DumbScenarioBriefMode.GESTURE_CAPTURE) {
+        GestureRecorderScreenOverlay(
+            onGestureChanged = viewModel::updateRecordedGesture,
+            onGestureRecorded = { gesture -> viewModel.endGestureCapture(context, gesture) },
+            onCancelled = viewModel::cancelGestureCapture,
         )
     }
 }
+
+// TODO: The dumb action type selection, the PositionSelectorMenu and the DumbActionCopyDialog of the creation flow are
+//  not migrated to the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder (or copy it
+//  with createNewDumbActionFrom), push its configuration with pushDumbActionEdition, and add it after the focused
+//  action with DumbEditionRepository.addNewDumbAction.
+private fun showDumbActionCreation() {
+    Log.w(TAG, "Dumb action creation is not available yet")
+}
+
+/**
+ * The buttons are disabled according to the [mode]: while recording a gesture, only going back, to cancel the
+ * recording, is possible. While testing an action, going back stops it.
+ */
+@Composable
+internal fun DumbScenarioBriefMenu(
+    mode: DumbScenarioBriefMode,
+    isBriefVisible: Boolean,
+    onBackClicked: () -> Unit,
+    onRecordClicked: () -> Unit,
+    onAddClicked: () -> Unit,
+    onToggleBriefVisibilityClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isIdle = mode == DumbScenarioBriefMode.IDLE
+
+    OverlayMenuSurface(modifier = modifier) {
+        OverlayMenuButtonColumn {
+            OverlayMenuButton(
+                icon = R.drawable.ic_back,
+                contentDescription = stringResource(R.string.content_desc_go_back),
+                onClick = onBackClicked,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_gesture_record,
+                contentDescription = stringResource(R.string.content_desc_record_gesture),
+                onClick = onRecordClicked,
+                enabled = isIdle && isBriefVisible,
+            )
+            OverlayMenuButton(
+                icon = R.drawable.ic_add,
+                contentDescription = stringResource(R.string.content_desc_add_action),
+                onClick = onAddClicked,
+                enabled = isIdle,
+            )
+            OverlayMenuButton(
+                icon = if (isBriefVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
+                onClick = onToggleBriefVisibilityClicked,
+                enabled = isIdle,
+            )
+            OverlayMenuMoveButton(
+                icon = R.drawable.ic_move,
+                contentDescription = stringResource(R.string.content_desc_move_menu),
+                enabled = mode != DumbScenarioBriefMode.ACTION_TESTING,
+            )
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun DumbScenarioBriefMenuPreview() {
+    val previewWindow = object : OverlayMenuWindow {
+        override fun moveBy(dx: Int, dy: Int) = Unit
+        override val isPositionLocked: Boolean = false
+    }
+
+    KlickrTheme(dynamicColor = false) {
+        CompositionLocalProvider(LocalOverlayMenuWindow provides previewWindow) {
+            DumbScenarioBriefMenu(
+                mode = DumbScenarioBriefMode.IDLE,
+                isBriefVisible = true,
+                onBackClicked = {},
+                onRecordClicked = {},
+                onAddClicked = {},
+                onToggleBriefVisibilityClicked = {},
+            )
+        }
+    }
+}
+
+private const val TAG = "DumbScenarioBriefMenu"
