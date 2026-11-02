@@ -28,6 +28,7 @@ plugins {
     alias(libs.plugins.buzbuz.obfuscation)
     alias(libs.plugins.buzbuz.buildParameters)
     alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.buzbuz.kotlinSerialization)
 }
 
 obfuscationConfig {
@@ -163,6 +164,8 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.airbnb.lottie.compose)
     implementation(libs.google.material)

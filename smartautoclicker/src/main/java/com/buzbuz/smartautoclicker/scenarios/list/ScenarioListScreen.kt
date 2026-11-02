@@ -51,9 +51,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
@@ -88,7 +88,7 @@ fun ScenarioListScreen(
     onConditionMigrationRequired: () -> Unit,
     onTutorialsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
-    viewModel: ScenarioListViewModel = viewModel(),
+    viewModel: ScenarioListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnConditionMigrationRequired by rememberUpdatedState(onConditionMigrationRequired)

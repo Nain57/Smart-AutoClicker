@@ -34,7 +34,6 @@ import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
-import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
 import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
@@ -65,9 +64,8 @@ class ScenarioActivity : AppCompatActivity() {
 
         setContent {
             KlickrTheme {
-                ScenarioListScreen(
+                ScenarioNavHost(
                     onStartScenario = ::startScenario,
-                    onCreateScenario = ::showScenarioCreation,
                     onCopyScenario = ::showScenarioCopy,
                     onBackupRequested = ::showBackup,
                     onConditionMigrationRequired = ::showConditionMigration,
@@ -100,10 +98,6 @@ class ScenarioActivity : AppCompatActivity() {
             activity = this,
             onAllGranted = ::onMandatoryPermissionsGranted,
         )
-    }
-
-    private fun showScenarioCreation() {
-        // TODO: Show the scenario creation dialog once it is migrated to Compose
     }
 
     private fun showScenarioCopy(item: ScenarioListUiState.Item.ScenarioItem.Valid) {
