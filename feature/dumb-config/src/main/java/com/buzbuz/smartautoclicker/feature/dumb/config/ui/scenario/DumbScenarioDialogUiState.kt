@@ -22,7 +22,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario
  * @param pagesInError the pages with a field not correctly configured, displayed with an error badge.
  * @param canBeSaved true if the edited dumb scenario is valid and can be saved in database.
  */
-data class DumbScenarioDialogUiState(
+internal data class DumbScenarioDialogUiState(
     val pagesInError: Set<DumbScenarioPage>,
     val canBeSaved: Boolean,
 )

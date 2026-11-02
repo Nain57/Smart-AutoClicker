@@ -32,7 +32,7 @@ import javax.inject.Inject
 
 /** View model for the [DumbScenarioScreen]. */
 @OverlayViewModel
-class DumbScenarioViewModel @Inject constructor(
+internal class DumbScenarioViewModel @Inject constructor(
     dumbEditionRepository: DumbEditionRepository,
 ) : ViewModel() {
 

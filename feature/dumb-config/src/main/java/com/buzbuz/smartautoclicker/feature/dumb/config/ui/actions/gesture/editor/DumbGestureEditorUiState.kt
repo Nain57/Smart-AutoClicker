@@ -26,7 +26,7 @@ import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDesc
  * @param isRecording true while the user is recording a new finger on the screen.
  * @param isGestureVisible false when the gesture is hidden to let the touches reach the application below.
  */
-data class DumbGestureEditorUiState(
+internal data class DumbGestureEditorUiState(
     val gesture: GestureDescription,
     val target: GestureEditorTarget,
     val isRecordAvailable: Boolean,

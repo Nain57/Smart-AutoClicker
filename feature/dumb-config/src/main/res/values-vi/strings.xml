@@ -32,7 +32,6 @@
     <string name="item_title_dumb_click">Nhấp chuột</string>
     <string name="item_title_dumb_gesture">Cử chỉ</string>
     <string name="item_title_dumb_pause">Chờ đợi</string>
-    <string name="item_title_no_dumb_actions">Không có hành động</string>
     <string name="item_title_dumb_action_copy">Sao chép</string>
     <string name="item_desc_dumb_action_copy">Sao chép Hành động hiện có từ bất kỳ Kịch bản nào</string>
     <string name="message_empty_dumb_action_list">Không có hành động nào được tạo!</string>

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.dumb.config.ui
+package com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu
 
 /**
  * State of the [DumbMainMenu].
@@ -22,7 +22,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui
  * @param isPlaying true if the dumb scenario is running, false if not.
  * @param isPlayButtonEnabled true if the play/pause button can be clicked.
  */
-data class DumbMainMenuUiState(
+internal data class DumbMainMenuUiState(
     val isPlaying: Boolean,
     val isPlayButtonEnabled: Boolean,
 )

@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 
 /** State of the [DumbClickDialog]. */
-data class DumbClickDialogUiState(
+internal data class DumbClickDialogUiState(
     val canBeSaved: Boolean,
     val name: String,
     val nameError: Boolean,

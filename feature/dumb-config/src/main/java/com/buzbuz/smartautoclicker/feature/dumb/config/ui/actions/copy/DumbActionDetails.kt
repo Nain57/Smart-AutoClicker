@@ -32,7 +32,7 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.R
  * @param detailsText the details for the action.
  * @param action the action represented by this item.
  */
-data class DumbActionDetails (
+internal data class DumbActionDetails (
     @field:DrawableRes val icon: Int,
     val name: String,
     val detailsText: String,
@@ -42,7 +42,7 @@ data class DumbActionDetails (
 )
 
 /** @return the [DumbActionDetails] corresponding to this action. */
-fun DumbAction.toDumbActionDetails(
+internal fun DumbAction.toDumbActionDetails(
     context: Context,
     withPositions: Boolean = true,
     inError: Boolean = !isValid(),

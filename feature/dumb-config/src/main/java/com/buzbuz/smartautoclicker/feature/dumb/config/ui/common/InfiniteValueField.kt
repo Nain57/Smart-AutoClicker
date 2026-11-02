@@ -36,7 +36,7 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.R
  * @param isInError true if the value is not valid. An infinite value is never in error.
  * @param isInfinite true if the value is infinite.
  */
-data class InfiniteValueUiState(
+internal data class InfiniteValueUiState(
     val value: String,
     val isInError: Boolean,
     val isInfinite: Boolean,

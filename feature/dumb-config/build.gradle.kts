@@ -25,16 +25,12 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.dumb.config"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.recyclerView)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.animation)
@@ -42,14 +38,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.google.material)
-
     implementation(project(":core:common:actions"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
-    implementation(project(":core:common:overlays"))
     implementation(project(":core:common:overlays-compose"))
     implementation(project(":core:common:tutorial"))
     implementation(project(":core:common:ui"))

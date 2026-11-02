@@ -52,7 +52,7 @@ import javax.inject.Inject
 
 /** ViewModel for the [DumbClickScreen]. */
 @OverlayViewModel
-class DumbClickViewModel @Inject constructor(
+internal class DumbClickViewModel @Inject constructor(
     @ApplicationContext context: Context,
     destination: OverlayDestination,
 ) : ViewModel() {

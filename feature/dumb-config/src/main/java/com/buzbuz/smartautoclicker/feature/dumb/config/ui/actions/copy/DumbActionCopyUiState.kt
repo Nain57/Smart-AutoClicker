@@ -19,12 +19,12 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy
 import androidx.annotation.StringRes
 
 /** @param items the actions available for copy, by sections. Without sections when there is a search. */
-data class DumbActionCopyUiState(
+internal data class DumbActionCopyUiState(
     val items: List<DumbActionCopyItem>,
 )
 
 /** Types of items in the action copy list. */
-sealed class DumbActionCopyItem {
+internal sealed class DumbActionCopyItem {
 
     /**
      * Header item, delimiting sections.

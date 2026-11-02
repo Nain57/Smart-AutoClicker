@@ -27,7 +27,7 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUi
  * @param maxDuration the maximum duration of the dumb scenario execution, in minutes.
  * @param randomizeChecked true if the anti-detection is enabled.
  */
-data class DumbScenarioConfigUiState(
+internal data class DumbScenarioConfigUiState(
     val name: String,
     val isNameInError: Boolean,
     val repeat: InfiniteValueUiState,

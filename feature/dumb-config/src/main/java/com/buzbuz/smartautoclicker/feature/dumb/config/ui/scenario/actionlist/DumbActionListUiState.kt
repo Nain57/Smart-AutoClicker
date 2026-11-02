@@ -24,7 +24,7 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActio
  * @param actions the actions of the dumb scenario, in their execution order.
  * @param isCopyVisible true if the copy button should be displayed.
  */
-data class DumbActionListUiState(
+internal data class DumbActionListUiState(
     val actions: List<DumbActionDetails>,
     val isCopyVisible: Boolean,
 )

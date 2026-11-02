@@ -15,7 +15,6 @@
     <string name="item_title_dumb_click">點擊</string>
     <string name="item_title_dumb_gesture">手勢</string>
     <string name="item_title_dumb_pause">等待</string>
-    <string name="item_title_no_dumb_actions">無動作</string>
     <string name="item_title_dumb_action_copy">複製</string>
     <string name="item_desc_dumb_action_copy">自任意情境複製既有動作</string>
     <string name="message_empty_dumb_action_list">尚未建立動作！</string>

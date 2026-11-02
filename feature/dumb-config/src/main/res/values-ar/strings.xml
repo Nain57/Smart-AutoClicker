@@ -48,7 +48,6 @@
     <string name="item_title_dumb_click">انقر</string>
     <string name="item_title_dumb_gesture">إيماءة</string>
     <string name="item_title_dumb_pause">انتظر</string>
-    <string name="item_title_no_dumb_actions">لا توجد إجراءات</string>
     <string name="item_title_dumb_action_copy">ينسخ</string>
     <string name="item_desc_dumb_action_copy">انسخ إجراءً موجودًا من أي سيناريوهات</string>
 

@@ -36,6 +36,8 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.Dumb
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioScreen
 

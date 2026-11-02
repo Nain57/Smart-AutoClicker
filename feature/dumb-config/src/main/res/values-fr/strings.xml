@@ -48,7 +48,6 @@
     <string name="item_title_dumb_click">Clic</string>
     <string name="item_title_dumb_gesture">Geste</string>
     <string name="item_title_dumb_pause">Pause</string>
-    <string name="item_title_no_dumb_actions">Aucune action</string>
     <string name="item_title_dumb_action_copy">Copie</string>
     <string name="item_desc_dumb_action_copy">Copier une Action existante depuis n\'importe quel Scenario</string>
 

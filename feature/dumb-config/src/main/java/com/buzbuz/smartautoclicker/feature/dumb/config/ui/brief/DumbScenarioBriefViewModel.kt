@@ -51,7 +51,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /** View model for the [DumbScenarioBriefMenu]. */
 @OverlayViewModel
-class DumbScenarioBriefViewModel @Inject constructor(
+internal class DumbScenarioBriefViewModel @Inject constructor(
     private val dumbEditionRepository: DumbEditionRepository,
     private val dumbEngine: DumbEngine,
     getEditedDumbActionsDetails: GetEditedDumbActionsDetailsUseCase,

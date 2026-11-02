@@ -21,6 +21,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepositor
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuModel
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuUiState
 
 import io.mockk.coEvery
 import io.mockk.coVerify

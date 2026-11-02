@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** Display details of the actions of the edited dumb scenario, in their execution order. */
-class GetEditedDumbActionsDetailsUseCase @Inject constructor(
+internal class GetEditedDumbActionsDetailsUseCase @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dumbEditionRepository: DumbEditionRepository,
 ) {

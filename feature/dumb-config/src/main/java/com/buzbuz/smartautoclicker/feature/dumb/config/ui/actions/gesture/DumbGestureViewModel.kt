@@ -52,7 +52,7 @@ import javax.inject.Inject
 
 /** ViewModel for the [DumbGestureScreen]. */
 @OverlayViewModel
-class DumbGestureViewModel @Inject constructor(
+internal class DumbGestureViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val editDumbGesture: EditDumbGestureUseCase,
     destination: OverlayDestination,

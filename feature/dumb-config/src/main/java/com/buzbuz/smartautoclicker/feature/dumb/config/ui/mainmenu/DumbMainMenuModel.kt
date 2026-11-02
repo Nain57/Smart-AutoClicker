@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.dumb.config.ui
+package com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,7 +38,7 @@ import javax.inject.Inject
 
 /** View model for the [DumbMainMenu]. */
 @OverlayViewModel
-class DumbMainMenuModel @Inject constructor(
+internal class DumbMainMenuModel @Inject constructor(
     private val dumbEditionRepository: DumbEditionRepository,
     private val dumbEngine: DumbEngine,
     tutorialRepository: TutorialRepository,

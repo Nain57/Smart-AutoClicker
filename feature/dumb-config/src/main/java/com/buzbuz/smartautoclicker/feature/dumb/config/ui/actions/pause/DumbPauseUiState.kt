@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 
 /** State of the [DumbPauseDialog]. */
-data class DumbPauseUiState(
+internal data class DumbPauseUiState(
     val canBeSaved: Boolean,
     val name: String,
     val nameError: Boolean,

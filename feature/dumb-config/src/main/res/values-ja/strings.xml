@@ -15,7 +15,6 @@
     <string name="item_title_dumb_click">タップ</string>
     <string name="item_title_dumb_gesture">ジェスチャー</string>
     <string name="item_title_dumb_pause">待機</string>
-    <string name="item_title_no_dumb_actions">操作なし</string>
     <string name="item_title_dumb_action_copy">コピー</string>
     <string name="item_desc_dumb_action_copy">任意のシナリオから既存の操作をコピーします</string>
     <string name="message_empty_dumb_action_list">操作がまだありません。</string>

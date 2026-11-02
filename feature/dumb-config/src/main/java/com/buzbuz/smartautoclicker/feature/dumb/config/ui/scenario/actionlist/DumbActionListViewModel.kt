@@ -40,7 +40,7 @@ import javax.inject.Inject
 
 /** View model for the [DumbActionListPage]. */
 @OverlayViewModel
-class DumbActionListViewModel @Inject constructor(
+internal class DumbActionListViewModel @Inject constructor(
     getEditedDumbActionsDetails: GetEditedDumbActionsDetailsUseCase,
     private val dumbEditionRepository: DumbEditionRepository,
 ) : ViewModel() {

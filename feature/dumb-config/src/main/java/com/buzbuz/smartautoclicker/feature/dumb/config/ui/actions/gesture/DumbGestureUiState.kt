@@ -20,7 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 
 /** State of the [DumbGestureDialog]. */
-data class DumbGestureUiState(
+internal data class DumbGestureUiState(
     val canBeSaved: Boolean,
     val name: String,
     val nameError: Boolean,
@@ -36,7 +36,7 @@ data class DumbGestureUiState(
 )
 
 /** The finger selected in the [DumbGestureDialog], among all fingers of the gesture. */
-data class DumbGestureFingerUiState(
+internal data class DumbGestureFingerUiState(
     val count: Int,
     val selectedIndex: Int,
     val indexesInError: Set<Int>,
@@ -52,7 +52,7 @@ data class DumbGestureFingerUiState(
 )
 
 /** A motion of the selected finger. Its fields are displayed only while it is expanded. */
-sealed interface DumbGestureMotionUiState {
+internal sealed interface DumbGestureMotionUiState {
     val id: Identifier
     val isExpanded: Boolean
     /** Summary of the motion, displayed while it is collapsed. */

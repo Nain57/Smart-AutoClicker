@@ -37,7 +37,7 @@ import javax.inject.Inject
 
 /** View model for the [DumbScenarioConfigPage]. */
 @OverlayViewModel
-class DumbScenarioConfigViewModel @Inject constructor(
+internal class DumbScenarioConfigViewModel @Inject constructor(
     private val dumbEditionRepository: DumbEditionRepository,
 ) : ViewModel() {
 

@@ -44,7 +44,7 @@ import javax.inject.Inject
  * edition is confirmed.
  */
 @OverlayViewModel
-class DumbGestureEditorViewModel @Inject constructor(
+internal class DumbGestureEditorViewModel @Inject constructor(
     destination: OverlayDestination,
     private val editDumbGesture: EditDumbGestureUseCase,
 ) : ViewModel() {

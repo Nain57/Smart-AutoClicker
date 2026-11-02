@@ -21,7 +21,7 @@ import android.graphics.PointF
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
 
-data class DumbScenarioBriefUiState(
+internal data class DumbScenarioBriefUiState(
     val actions: List<DumbActionDetails>,
     /** The index of the action displayed in the brief. 0 when there is no actions. */
     val focusedIndex: Int,
@@ -35,7 +35,7 @@ data class DumbScenarioBriefUiState(
     val isCopyAvailable: Boolean,
 )
 
-enum class DumbScenarioBriefMode {
+internal enum class DumbScenarioBriefMode {
     IDLE,
     GESTURE_CAPTURE,
     /** An action is executed: the screen must be left to it. */
@@ -43,7 +43,7 @@ enum class DumbScenarioBriefMode {
 }
 
 /** What a dumb action does on the screen. All positions are in screen coordinates. */
-sealed interface DumbActionBriefVisualization {
+internal sealed interface DumbActionBriefVisualization {
     data class Click(val position: PointF, val pressDurationMs: Long) : DumbActionBriefVisualization
     data class Gesture(val description: GestureDescription) : DumbActionBriefVisualization
     data class Pause(val durationMs: Long) : DumbActionBriefVisualization

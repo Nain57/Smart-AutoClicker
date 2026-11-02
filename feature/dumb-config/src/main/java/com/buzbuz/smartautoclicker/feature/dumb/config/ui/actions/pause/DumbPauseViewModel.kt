@@ -46,7 +46,7 @@ import javax.inject.Inject
 
 /** ViewModel for the [DumbPauseScreen]. */
 @OverlayViewModel
-class DumbPauseViewModel @Inject constructor(
+internal class DumbPauseViewModel @Inject constructor(
     @ApplicationContext context: Context,
     destination: OverlayDestination,
 ) : ViewModel() {

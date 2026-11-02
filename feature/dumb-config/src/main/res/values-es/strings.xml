@@ -48,7 +48,6 @@
     <string name="item_title_dumb_click">Hacer clic</string>
     <string name="item_title_dumb_gesture">Gesto</string>
     <string name="item_title_dumb_pause">Esperar</string>
-    <string name="item_title_no_dumb_actions">Sin acciones</string>
     <string name="item_title_dumb_action_copy">Copiar</string>
     <string name="item_desc_dumb_action_copy">Copie una acción existente de cualquier escenario</string>
 

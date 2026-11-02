@@ -42,7 +42,7 @@ import javax.inject.Inject
 
 /** ViewModel for the [DumbActionCopyScreen]. The dumb scenario edition must be started before creating it. */
 @OverlayViewModel
-class DumbActionCopyViewModel @Inject constructor(
+internal class DumbActionCopyViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val getCopyListEntries: GetCopyListEntriesUseCase,
     private val dumbEditionRepository: DumbEditionRepository,
