@@ -19,6 +19,10 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.action
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.base.copy.CopyListEntry
+import com.buzbuz.smartautoclicker.core.base.copy.CopySection
+import com.buzbuz.smartautoclicker.core.base.copy.GetCopyListEntriesUseCase
+import com.buzbuz.smartautoclicker.core.base.copy.allItems
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
@@ -28,10 +32,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetA
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.ActionsForCopy
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsActionRelatedToUnreachableItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.CopyListEntry
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.CopySection
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetCopyListEntriesUseCase
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.allItems
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

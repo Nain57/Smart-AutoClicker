@@ -115,6 +115,15 @@ class DumbActionListViewModelTest {
     }
 
     @Test
+    fun addDumbAction_addsRepositoryActionAtTheEnd() {
+        val pause = testDumbPause()
+
+        viewModel.addDumbAction(pause)
+
+        verify { mockDumbEditionRepository.addNewDumbAction(pause, null) }
+    }
+
+    @Test
     fun updateDumbAction_updatesRepositoryAction() {
         val pause = testDumbPause()
 

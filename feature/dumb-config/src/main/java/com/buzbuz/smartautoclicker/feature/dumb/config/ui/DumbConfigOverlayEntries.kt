@@ -22,6 +22,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
@@ -56,6 +58,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
         }
         entry<DumbPauseDestination> { destination ->
             DumbPauseScreen(backStack = backStack, destination = destination)
+        }
+        entry<DumbActionCopyDestination> { destination ->
+            DumbActionCopyScreen(backStack = backStack, destination = destination)
         }
     }
 }

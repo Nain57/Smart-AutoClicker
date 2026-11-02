@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.copy.event
 
+import com.buzbuz.smartautoclicker.core.base.copy.GetCopyListEntriesUseCase
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
@@ -28,7 +29,6 @@ import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.copy.Events
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiImageEvent
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.event.toUiTriggerEvent
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.copy.GetCopyListEntriesUseCase
 
 import io.mockk.every
 import io.mockk.mockk

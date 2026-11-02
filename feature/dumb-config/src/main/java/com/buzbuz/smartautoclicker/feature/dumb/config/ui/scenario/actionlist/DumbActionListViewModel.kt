@@ -54,6 +54,11 @@ class DumbActionListViewModel @Inject constructor(
         dumbEditionRepository.updateDumbActions(actions.map { it.action })
     }
 
+    /** Add [action] at the end of the dumb scenario. */
+    fun addDumbAction(action: DumbAction) {
+        dumbEditionRepository.addNewDumbAction(action)
+    }
+
     fun updateDumbAction(action: DumbAction) {
         dumbEditionRepository.updateDumbAction(action)
     }

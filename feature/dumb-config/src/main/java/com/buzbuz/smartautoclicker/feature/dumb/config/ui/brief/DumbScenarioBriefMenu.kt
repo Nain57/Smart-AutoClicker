@@ -144,10 +144,10 @@ internal fun DumbScenarioBriefScreen(
     }
 }
 
-// TODO: The dumb action type selection, the PositionSelectorMenu and the DumbActionCopyDialog of the creation flow are
-//  not migrated to the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder (or copy it
-//  with createNewDumbActionFrom), push its configuration with pushDumbActionEdition, and add it after the focused
-//  action with DumbEditionRepository.addNewDumbAction.
+// TODO: The dumb action type selection and the PositionSelectorMenu of the creation flow are not migrated to the
+//  Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push its configuration with
+//  pushDumbActionEdition (for the copy choice, use pushDumbActionCopy instead), and add it after the focused action
+//  with DumbEditionRepository.addNewDumbAction.
 private fun showDumbActionCreation() {
     Log.w(TAG, "Dumb action creation is not available yet")
 }

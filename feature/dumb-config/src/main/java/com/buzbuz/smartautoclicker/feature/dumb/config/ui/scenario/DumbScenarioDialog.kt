@@ -45,6 +45,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.pushDumbActionCopy
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionEdition
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListPage
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
@@ -99,7 +100,9 @@ internal fun DumbScenarioScreen(
                     DumbActionsFab(
                         isCopyVisible = actionListUiState?.isCopyVisible == true,
                         onCreateClicked = dropUnlessResumed(block = ::showDumbActionCreation),
-                        onCopyClicked = dropUnlessResumed(block = ::showDumbActionCopy),
+                        onCopyClicked = dropUnlessResumed {
+                            backStack.pushDumbActionCopy(onCopySaved = actionListViewModel::addDumbAction)
+                        },
                     )
                 }
 
@@ -132,13 +135,6 @@ internal fun DumbScenarioScreen(
 //  it with DumbEditionRepository.addNewDumbAction.
 private fun showDumbActionCreation() {
     Log.w(TAG, "Dumb action creation is not available yet")
-}
-
-// TODO: DumbActionCopyDialog is not migrated to the Compose overlays yet. Push it, create the copy of the selected
-//  action with DumbEditionRepository.dumbActionBuilder.createNewDumbActionFrom, then push its configuration and add it
-//  with DumbEditionRepository.addNewDumbAction.
-private fun showDumbActionCopy() {
-    Log.w(TAG, "Dumb action copy is not available yet")
 }
 
 @Composable
