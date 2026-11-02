@@ -32,6 +32,8 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.DumbScenarioDestination
@@ -71,6 +73,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
         }
         entry<DumbActionCopyDestination> { destination ->
             DumbActionCopyScreen(backStack = backStack, destination = destination)
+        }
+        entry<DumbActionTypeSelectionDestination> { destination ->
+            DumbActionTypeSelectionScreen(backStack = backStack, destination = destination)
         }
     }
 }

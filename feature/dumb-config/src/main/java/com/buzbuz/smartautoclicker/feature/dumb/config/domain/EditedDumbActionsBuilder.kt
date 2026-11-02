@@ -57,6 +57,10 @@ class EditedDumbActionsBuilder(
         dumbScenarioId = null
     }
 
+    /** Creates a new click at the center of the display. */
+    fun createNewDumbClick(context: Context): DumbAction.DumbClick =
+        createNewDumbClick(context, getDisplayCenter())
+
     fun createNewDumbClick(context: Context, position: Point): DumbAction.DumbClick =
         DumbAction.DumbClick(
             id = dumbActionsIdCreator.generateNewIdentifier(),

@@ -31,6 +31,8 @@ data class DumbScenarioBriefUiState(
      */
     val visualization: DumbActionBriefVisualization?,
     val mode: DumbScenarioBriefMode,
+    /** True if there is actions to copy, in this scenario or in the others. */
+    val isCopyAvailable: Boolean,
 )
 
 enum class DumbScenarioBriefMode {

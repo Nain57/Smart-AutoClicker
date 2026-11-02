@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist
 
+import android.content.Context
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -24,6 +26,8 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionType
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.createNewDumbAction
 
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +57,10 @@ class DumbActionListViewModel @Inject constructor(
     fun updateDumbActionOrder(actions: List<DumbActionDetails>) {
         dumbEditionRepository.updateDumbActions(actions.map { it.action })
     }
+
+    /** @param context the Android Context, for the default values of the action. */
+    fun createNewDumbAction(context: Context, type: DumbActionType): DumbAction =
+        dumbEditionRepository.dumbActionBuilder.createNewDumbAction(context, type)
 
     /** Add [action] at the end of the dumb scenario. */
     fun addDumbAction(action: DumbAction) {

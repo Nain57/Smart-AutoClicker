@@ -78,7 +78,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @param initialPosition the current position of the click, in screen positions.
  * @param pressDurationMs the press duration of the click, to animate it.
- * @param onPositionSelected called with the selected position, in screen positions, before closing the menu.
+ * @param onPositionSelected called with the selected position, in screen positions, once the menu is closed: it can
+ * navigate to the next destination.
  */
 internal class DumbClickPositionSelectorDestination(
     val initialPosition: Point,
@@ -101,8 +102,8 @@ internal fun DumbClickPositionSelectorScreen(
     DumbClickPositionSelectorMenu(
         isSelectorVisible = isSelectorVisible,
         onConfirmClicked = dropUnlessResumed {
-            destination.onPositionSelected(selectedPosition)
             close()
+            destination.onPositionSelected(selectedPosition)
         },
         onCancelClicked = dropUnlessResumed(block = close),
         onToggleSelectorVisibilityClicked = {

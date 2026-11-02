@@ -19,8 +19,12 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.pushDumbActionCopy
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionType
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionTypeSelectionDestination
 
 /** Push the configuration dialog of [action], according to its type. */
 internal fun OverlayBackStack.pushDumbActionEdition(
@@ -56,4 +60,44 @@ internal fun OverlayBackStack.pushDumbActionEdition(
             )
         )
     }
+}
+
+/**
+ * Push the type selection of a new action, then the configuration of the created action. The position of a new click
+ * is selected on the screen before its configuration.
+ *
+ * @param isCopyAvailable true to propose the copy of an existing action, false to only propose new actions.
+ * @param createAction creates the new action of the selected type, without adding it to the scenario.
+ * @param onCreationSaved called with the new action once its configuration is saved: it must be added to the scenario.
+ */
+internal fun OverlayBackStack.pushDumbActionCreation(
+    isCopyAvailable: Boolean,
+    createAction: (DumbActionType) -> DumbAction,
+    onCreationSaved: (DumbAction) -> Unit,
+) {
+    push(
+        DumbActionTypeSelectionDestination(
+            onTypeSelected = { type ->
+                when (val action = createAction(type)) {
+                    is DumbAction.DumbClick -> push(
+                        DumbClickPositionSelectorDestination(
+                            initialPosition = action.position,
+                            pressDurationMs = action.pressDurationMs,
+                            onPositionSelected = { position ->
+                                pushNewDumbActionEdition(action.copy(position = position), onCreationSaved)
+                            },
+                        )
+                    )
+
+                    else -> pushNewDumbActionEdition(action, onCreationSaved)
+                }
+            },
+            onCopySelected = { pushDumbActionCopy(onCopySaved = onCreationSaved) }.takeIf { isCopyAvailable },
+        )
+    )
+}
+
+// The new action isn't in the scenario yet, deleting it is discarding it.
+private fun OverlayBackStack.pushNewDumbActionEdition(action: DumbAction, onSaved: (DumbAction) -> Unit) {
+    pushDumbActionEdition(action = action, onSaved = onSaved, onDeleted = {})
 }

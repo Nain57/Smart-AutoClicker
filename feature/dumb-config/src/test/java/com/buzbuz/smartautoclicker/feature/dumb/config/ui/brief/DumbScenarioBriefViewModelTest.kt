@@ -39,6 +39,7 @@ import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbPause
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbScenario
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.toDumbActionDetails
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionType
 
 import io.mockk.every
 import io.mockk.mockk
@@ -77,13 +78,17 @@ class DumbScenarioBriefViewModelTest {
 
     private val editedScenario = MutableStateFlow<DumbScenario?>(null)
     private val isEngineRunning = MutableStateFlow(false)
+    private val actionsToCopy = MutableStateFlow<List<DumbAction>>(emptyList())
 
     private val mockActionsBuilder: EditedDumbActionsBuilder = mockk()
     private val mockDumbEditionRepository: DumbEditionRepository = mockk(relaxed = true) {
         every { editedDumbScenario } returns this@DumbScenarioBriefViewModelTest.editedScenario
+        every { actionsToCopy } returns this@DumbScenarioBriefViewModelTest.actionsToCopy
         every { dumbActionBuilder } returns mockActionsBuilder
         every { updateDumbActions(any()) } answers { setActions(firstArg()) }
-        every { addNewDumbAction(any(), any()) } answers { setActions(actions() + firstArg<DumbAction>()) }
+        every { addNewDumbAction(any(), any()) } answers {
+            setActions(actions().toMutableList().apply { add(secondArg<Int?>() ?: size, firstArg()) })
+        }
         every { deleteDumbAction(any()) } answers { setActions(actions() - firstArg<DumbAction>()) }
     }
     private val mockDumbEngine: DumbEngine = mockk(relaxed = true) {
@@ -126,6 +131,7 @@ class DumbScenarioBriefViewModelTest {
                 focusedIndex = 0,
                 visualization = DumbActionBriefVisualization.Click(PointF(), click.pressDurationMs),
                 mode = DumbScenarioBriefMode.IDLE,
+                isCopyAvailable = false,
             ),
             uiState(),
         )
@@ -287,6 +293,61 @@ class DumbScenarioBriefViewModelTest {
         viewModel.updateRecordedGesture(RECORDED_CLICK)
 
         assertEquals(DumbActionBriefVisualization.Pause(1000), uiState().visualization)
+    }
+
+    @Test
+    fun uiState_actionsToCopy_copyAvailable() = runUiStateTest {
+        setActions(emptyList())
+        actionsToCopy.value = listOf(testDumbClick())
+
+        assertTrue(uiState().isCopyAvailable)
+    }
+
+    @Test
+    fun createNewDumbAction_createsActionOfType() {
+        val pause = testDumbPause()
+        every { mockActionsBuilder.createNewDumbPause(context) } returns pause
+
+        assertEquals(pause, viewModel.createNewDumbAction(context, DumbActionType.PAUSE))
+    }
+
+    @Test
+    fun addNewDumbAction_insertedAfterFocusedAndFocused() = runUiStateTest {
+        val newPause = testDumbPause(id = 10L, name = "New")
+        setActions(listOf(testDumbClick(id = 1L), testDumbClick(id = 2L), testDumbClick(id = 3L)))
+        viewModel.setFocusedIndex(1)
+
+        viewModel.addNewDumbAction(newPause)
+
+        verify { mockDumbEditionRepository.addNewDumbAction(newPause, 2) }
+        assertEquals(2, uiState().focusedIndex)
+        assertEquals(DumbActionBriefVisualization.Pause(newPause.pauseDurationMs), uiState().visualization)
+    }
+
+    @Test
+    fun addNewDumbAction_noActions_addedFirst() = runUiStateTest {
+        val newPause = testDumbPause(id = 10L)
+        setActions(emptyList())
+
+        viewModel.addNewDumbAction(newPause)
+
+        verify { mockDumbEditionRepository.addNewDumbAction(newPause, 0) }
+        assertEquals(0, uiState().focusedIndex)
+    }
+
+    @Test
+    fun addNewDumbAction_afterRecordedAction_insertedAfterIt() = runUiStateTest {
+        val recordedClick = testDumbClick(id = 10L, name = "Recorded")
+        val newPause = testDumbPause(id = 11L, name = "New")
+        every { mockActionsBuilder.createNewDumbClick(context, Point(10, 20)) } returns recordedClick
+        setActions(listOf(testDumbPause(id = 1L), testDumbPause(id = 2L)))
+        viewModel.startGestureCapture()
+        viewModel.endGestureCapture(context, RECORDED_CLICK)
+
+        viewModel.addNewDumbAction(newPause)
+
+        verify { mockDumbEditionRepository.addNewDumbAction(newPause, 3) }
+        assertEquals(3, uiState().focusedIndex)
     }
 
     @Test

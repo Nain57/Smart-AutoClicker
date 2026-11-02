@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario
 
-import android.util.Log
-
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -28,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -46,6 +45,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Dialo
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.pushDumbActionCopy
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionCreation
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionEdition
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListPage
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.actionlist.DumbActionListViewModel
@@ -76,6 +76,7 @@ internal fun DumbScenarioScreen(
     viewModel: DumbScenarioViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var selectedPage by rememberSaveable { mutableStateOf(DumbScenarioPage.CONFIG) }
 
     val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
@@ -99,7 +100,13 @@ internal fun DumbScenarioScreen(
                     val actionListUiState by actionListViewModel.uiState.collectAsStateWithLifecycle()
                     DumbActionsFab(
                         isCopyVisible = actionListUiState?.isCopyVisible == true,
-                        onCreateClicked = dropUnlessResumed(block = ::showDumbActionCreation),
+                        onCreateClicked = dropUnlessResumed {
+                            backStack.pushDumbActionCreation(
+                                isCopyAvailable = false,
+                                createAction = { type -> actionListViewModel.createNewDumbAction(context, type) },
+                                onCreationSaved = actionListViewModel::addDumbAction,
+                            )
+                        },
                         onCopyClicked = dropUnlessResumed {
                             backStack.pushDumbActionCopy(onCopySaved = actionListViewModel::addDumbAction)
                         },
@@ -127,14 +134,6 @@ internal fun DumbScenarioScreen(
             }
         }
     }
-}
-
-// TODO: The dumb action type selection, as well as the PositionSelectorMenu of the creation flow are not migrated to
-//  the Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push its configuration
-//  (DumbClickDestination for a click, DumbGestureDestination for a gesture, DumbPauseDestination for a pause), and add
-//  it with DumbEditionRepository.addNewDumbAction.
-private fun showDumbActionCreation() {
-    Log.w(TAG, "Dumb action creation is not available yet")
 }
 
 @Composable
@@ -200,8 +199,6 @@ private fun DumbActionsFab(
         )
     }
 }
-
-private const val TAG = "DumbScenarioDialog"
 
 @ScreenPreviews
 @Composable

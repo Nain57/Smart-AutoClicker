@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief
 
-import android.util.Log
 import android.view.KeyEvent
 
 import androidx.compose.runtime.Composable
@@ -49,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.MoveT
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.listKey
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionCreation
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionEdition
 
 /**
@@ -90,7 +90,13 @@ internal fun DumbScenarioBriefScreen(
             }
         },
         onRecordClicked = dropUnlessResumed(block = viewModel::startGestureCapture),
-        onAddClicked = dropUnlessResumed(block = ::showDumbActionCreation),
+        onAddClicked = dropUnlessResumed {
+            backStack.pushDumbActionCreation(
+                isCopyAvailable = uiState?.isCopyAvailable == true,
+                createAction = { type -> viewModel.createNewDumbAction(context, type) },
+                onCreationSaved = viewModel::addNewDumbAction,
+            )
+        },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
     )
 
@@ -142,14 +148,6 @@ internal fun DumbScenarioBriefScreen(
             onCancelled = viewModel::cancelGestureCapture,
         )
     }
-}
-
-// TODO: The dumb action type selection and the PositionSelectorMenu of the creation flow are not migrated to the
-//  Compose overlays yet. Create the action with DumbEditionRepository.dumbActionBuilder, push its configuration with
-//  pushDumbActionEdition (for the copy choice, use pushDumbActionCopy instead), and add it after the focused action
-//  with DumbEditionRepository.addNewDumbAction.
-private fun showDumbActionCreation() {
-    Log.w(TAG, "Dumb action creation is not available yet")
 }
 
 /**
@@ -223,5 +221,3 @@ private fun DumbScenarioBriefMenuPreview() {
         }
     }
 }
-
-private const val TAG = "DumbScenarioBriefMenu"

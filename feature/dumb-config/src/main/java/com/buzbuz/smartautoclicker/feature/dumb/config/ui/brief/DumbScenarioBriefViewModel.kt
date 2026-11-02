@@ -32,6 +32,8 @@ import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescrip
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionType
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.createNewDumbAction
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,7 +64,8 @@ class DumbScenarioBriefViewModel @Inject constructor(
         getEditedDumbActionsDetails(withPositions = false).filterNotNull(),
         briefState,
         dumbEngine.isRunning,
-    ) { actions, state, isEngineRunning ->
+        dumbEditionRepository.actionsToCopy.map { it.isNotEmpty() },
+    ) { actions, state, isEngineRunning, isCopyAvailable ->
         val recordedActionIndex = actions.indexOfFirst { it.action.id == state.recordedActionId }
         val focusedIndex = when {
             actions.isEmpty() -> 0
@@ -84,6 +88,7 @@ class DumbScenarioBriefViewModel @Inject constructor(
                 state.isGestureCaptureStarted -> DumbScenarioBriefMode.GESTURE_CAPTURE
                 else -> DumbScenarioBriefMode.IDLE
             },
+            isCopyAvailable = isCopyAvailable,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -101,6 +106,19 @@ class DumbScenarioBriefViewModel @Inject constructor(
     /** @return the action at [index], null if it doesn't exist. */
     fun getAction(index: Int): DumbAction? =
         dumbEditionRepository.editedDumbScenario.value?.dumbActions?.getOrNull(index)
+
+    /** @param context the Android Context, for the default values of the action. */
+    fun createNewDumbAction(context: Context, type: DumbActionType): DumbAction =
+        dumbEditionRepository.dumbActionBuilder.createNewDumbAction(context, type)
+
+    /** Add [action] after the focused action, and focus it. */
+    fun addNewDumbAction(action: DumbAction) {
+        val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions ?: return
+        val insertionIndex = if (actions.isEmpty()) 0 else briefState.value.getFocusedIndex(actions) + 1
+
+        dumbEditionRepository.addNewDumbAction(action, insertionIndex)
+        briefState.update { it.copy(focusedIndex = insertionIndex, recordedActionId = null) }
+    }
 
     fun updateDumbAction(action: DumbAction) {
         dumbEditionRepository.updateDumbAction(action)
@@ -206,6 +224,12 @@ private data class BriefState(
     /** True from the request to try an action, until its execution is over. */
     val isActionTesting: Boolean = false,
 )
+
+/** @param actions the actions of the edited scenario, must not be empty. */
+private fun BriefState.getFocusedIndex(actions: List<DumbAction>): Int {
+    val recordedActionIndex = actions.indexOfFirst { it.id == recordedActionId }
+    return if (recordedActionIndex != -1) recordedActionIndex else focusedIndex.coerceIn(actions.indices)
+}
 
 private fun DumbAction.toBriefVisualization(): DumbActionBriefVisualization =
     when (this) {

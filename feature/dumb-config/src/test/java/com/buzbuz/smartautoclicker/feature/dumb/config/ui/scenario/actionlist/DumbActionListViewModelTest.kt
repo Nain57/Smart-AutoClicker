@@ -23,9 +23,11 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbClick
+import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbGesture
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbPause
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.toDumbActionDetails
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.selection.DumbActionType
 
 import io.mockk.every
 import io.mockk.mockk
@@ -112,6 +114,14 @@ class DumbActionListViewModelTest {
         viewModel.updateDumbActionOrder(listOf(pause.details(), click.details()))
 
         verify { mockDumbEditionRepository.updateDumbActions(listOf(pause, click)) }
+    }
+
+    @Test
+    fun createNewDumbAction_createsActionOfType() {
+        val gesture = testDumbGesture()
+        every { mockDumbEditionRepository.dumbActionBuilder.createNewDumbGesture(context) } returns gesture
+
+        assertEquals(gesture, viewModel.createNewDumbAction(context, DumbActionType.GESTURE))
     }
 
     @Test
