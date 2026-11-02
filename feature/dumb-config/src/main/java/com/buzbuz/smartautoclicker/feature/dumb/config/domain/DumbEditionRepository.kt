@@ -141,6 +141,10 @@ class DumbEditionRepository @Inject constructor(
     fun deleteDumbAction(dumbAction: DumbAction) {
         val editedScenario = _editedDumbScenario.value ?: return
         val deleteIndex = editedScenario.dumbActions.indexOfFirst { it.id == dumbAction.id }
+        if (deleteIndex == -1) {
+            Log.w(TAG, "Can't delete action, it is not in the edited scenario.")
+            return
+        }
 
         Log.d(TAG, "Delete dumb action from edited scenario $dumbAction at $deleteIndex")
         _editedDumbScenario.value = editedScenario.copy(
