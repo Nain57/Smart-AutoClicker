@@ -22,10 +22,14 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionCopyScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.DumbGestureScreen
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pause.DumbPauseScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief.DumbScenarioBriefDestination
@@ -53,8 +57,14 @@ internal class DumbConfigOverlayEntries @Inject constructor(
         entry<DumbClickDestination> { destination ->
             DumbClickScreen(backStack = backStack, destination = destination)
         }
+        entry<DumbClickPositionSelectorDestination> { destination ->
+            DumbClickPositionSelectorScreen(backStack = backStack, destination = destination)
+        }
         entry<DumbGestureDestination> { destination ->
             DumbGestureScreen(backStack = backStack, destination = destination)
+        }
+        entry<DumbGestureEditorDestination> { destination ->
+            DumbGestureEditorScreen(backStack = backStack, destination = destination)
         }
         entry<DumbPauseDestination> { destination ->
             DumbPauseScreen(backStack = backStack, destination = destination)

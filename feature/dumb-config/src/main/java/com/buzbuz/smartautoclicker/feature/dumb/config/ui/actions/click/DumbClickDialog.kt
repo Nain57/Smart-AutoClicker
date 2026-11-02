@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click
 
-import android.util.Log
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.RepeatCountField
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.digitsWithMaxLength
@@ -85,6 +84,16 @@ internal fun DumbClickScreen(
         onClosed()
     }
     val onDismiss: () -> Unit = { close(viewModel::discardDumbClick) }
+    val pushPositionSelector: () -> Unit = {
+        val click = viewModel.getEditedDumbClick()
+        backStack.push(
+            DumbClickPositionSelectorDestination(
+                initialPosition = click.position,
+                pressDurationMs = click.pressDurationMs,
+                onPositionSelected = viewModel::setPosition,
+            )
+        )
+    }
 
     BackHandler(onBack = onDismiss)
 
@@ -100,7 +109,7 @@ internal fun DumbClickScreen(
         onRepeatDelayChanged = viewModel::setRepeatDelay,
         onXChanged = viewModel::setPositionX,
         onYChanged = viewModel::setPositionY,
-        onSelectPositionClicked = dropUnlessResumed(block = ::showPositionSelector),
+        onSelectPositionClicked = dropUnlessResumed(block = pushPositionSelector),
     )
 }
 
@@ -208,20 +217,12 @@ internal fun DumbClickDialog(
     }
 }
 
-// TODO: PositionSelectorMenu is not migrated to the Compose overlays for the dumb clicks yet. Push it with the position
-//  of the click and its press duration, setting the selected point as the click position.
-private fun showPositionSelector() {
-    Log.w(TAG, "Position selection is not available yet")
-}
-
 /** Enough digits for the maximum gesture duration. */
 private val PRESS_DURATION_MAX_LENGTH = GESTURE_DURATION_MAX_VALUE.toString().length
 /** Enough digits for the maximum repeat delay. */
 private val REPEAT_DELAY_MAX_LENGTH = REPEAT_DELAY_MAX_MS.toString().length
 /** Keeps the coordinates below [Int.MAX_VALUE]. */
 private val POSITION_MAX_LENGTH = Int.MAX_VALUE.toString().length - 1
-
-private const val TAG = "DumbClickDialog"
 
 @ScreenPreviews
 @Composable

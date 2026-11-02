@@ -17,22 +17,13 @@
 package com.buzbuz.smartautoclicker.feature.dumb.config.di
 
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayComponent
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbConfigOverlayEntries
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorViewModel
 
 import dagger.Binds
 import dagger.Module
-import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-
-@EntryPoint
-@InstallIn(OverlayComponent::class)
-interface DumbConfigViewModelsEntryPoint {
-    fun dumbGestureEditorViewModel(): DumbGestureEditorViewModel
-}
 
 @Module
 @InstallIn(SingletonComponent::class)

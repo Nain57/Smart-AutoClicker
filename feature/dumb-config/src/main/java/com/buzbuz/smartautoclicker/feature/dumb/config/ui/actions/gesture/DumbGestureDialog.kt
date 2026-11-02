@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture
 
-import android.util.Log
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FingerSelector
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
@@ -62,6 +59,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.Overl
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorDestination
+import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.editor.DumbGestureEditorMode
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.InfiniteValueUiState
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.RepeatCountField
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.common.digitsWithMaxLength
@@ -93,6 +92,9 @@ internal fun DumbGestureScreen(
         onClosed()
     }
     val onDismiss: () -> Unit = { close(viewModel::discardDumbGesture) }
+    val pushGestureEditor: (mode: DumbGestureEditorMode) -> Unit = { mode ->
+        backStack.push(DumbGestureEditorDestination(viewModel.getEditedDumbGesture(), mode))
+    }
 
     BackHandler(onBack = onDismiss)
 
@@ -109,7 +111,12 @@ internal fun DumbGestureScreen(
         onAddFingerClicked = viewModel::addFinger,
         onDeleteFingerClicked = viewModel::deleteFinger,
         onRecordFingerClicked = dropUnlessResumed {
-            showFingerRecorder(viewModel.getEditedDumbGesture(), viewModel.getSelectedFingerIndex())
+            pushGestureEditor(
+                DumbGestureEditorMode.AllMotions(
+                    fingerIndex = viewModel.getSelectedFingerIndex(),
+                    onGestureEdited = viewModel::setEditedDumbGesture,
+                )
+            )
         },
         onStartTimeChanged = viewModel::setFingerStartTime,
         onAddMoveClicked = viewModel::addMove,
@@ -122,7 +129,14 @@ internal fun DumbGestureScreen(
             onDurationChanged = viewModel::setMotionDuration,
             onXChanged = viewModel::setMotionX,
             onYChanged = viewModel::setMotionY,
-            onSelectPositionClicked = { motionId -> showMotionPositionSelector(viewModel.getEditedDumbGesture(), motionId) },
+            onSelectPositionClicked = { motionId ->
+                pushGestureEditor(
+                    DumbGestureEditorMode.SingleMotion(
+                        motionId = motionId,
+                        onPositionConfirmed = { position -> viewModel.setMotionPosition(motionId, position) },
+                    )
+                )
+            },
         ),
     )
 }
@@ -318,22 +332,8 @@ private fun AddMotionCard(
     }
 }
 
-// TODO: DumbGestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it in AllMotions mode for the
-//  finger at fingerIndex, replacing the edited gesture with DumbGestureViewModel.setEditedDumbGesture.
-private fun showFingerRecorder(gesture: DumbAction.DumbGesture, fingerIndex: Int) {
-    Log.w(TAG, "Finger recording is not available yet, can't record finger $fingerIndex of $gesture")
-}
-
-// TODO: DumbGestureEditorOverlayMenu is not migrated to the Compose overlays yet. Push it in SingleMotion mode for the
-//  motion, setting the confirmed position with DumbGestureViewModel.setMotionPosition.
-private fun showMotionPositionSelector(gesture: DumbAction.DumbGesture, motionId: Identifier) {
-    Log.w(TAG, "Position selection is not available yet, can't select position of $motionId in $gesture")
-}
-
 /** Enough digits for the maximum repeat delay. */
 private val REPEAT_DELAY_MAX_LENGTH = REPEAT_DELAY_MAX_MS.toString().length
-
-private const val TAG = "DumbGestureDialog"
 
 @ScreenPreviews
 @Composable

@@ -105,6 +105,12 @@ class DumbClickViewModel @Inject constructor(
         }
     }
 
+    fun setPosition(position: Point) {
+        editedDumbClick.update { click -> click.copy(position = position) }
+    }
+
+    fun getEditedDumbClick(): DumbAction.DumbClick = editedDumbClick.value
+
     /** Notify the destination of the edited click. Its duration and repeat values are kept as default for the next ones. */
     fun saveDumbClick() {
         val click = editedDumbClick.value.withValidInfiniteRepeat()
