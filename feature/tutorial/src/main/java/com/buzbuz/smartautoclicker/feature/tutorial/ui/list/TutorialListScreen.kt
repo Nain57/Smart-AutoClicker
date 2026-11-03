@@ -17,15 +17,10 @@
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.list
 
 import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.media.projection.MediaProjectionManager
-import android.util.Log
 import android.widget.Toast
 
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -59,7 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.display.recorder.createScreenCaptureIntentCompat
+import com.buzbuz.smartautoclicker.core.display.recorder.launchScreenCapture
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategoryUiItems
@@ -125,7 +119,7 @@ internal fun TutorialListScreen(
                     if (activity == null) return@TutorialList
                     viewModel.startPermissionFlowIfNeeded(activity) {
                         requestedTutorial = item.type
-                        if (!projectionLauncher.launchScreenCapture(context)) {
+                        if (!projectionLauncher.launchScreenCapture(context, forceEntireScreen = true)) {
                             requestedTutorial = null
                             isUnsupportedDeviceDialogShown = true
                         }
@@ -203,21 +197,6 @@ private fun UnsupportedDeviceDialog(onDismissed: () -> Unit) {
     )
 }
 
-/** @return false if the projection permission screen can't be displayed. There is no way to use the app then. */
-private fun ActivityResultLauncher<Intent>.launchScreenCapture(context: Context): Boolean {
-    val projectionManager = ContextCompat.getSystemService(context, MediaProjectionManager::class.java) ?: return false
-
-    // The component name defined in com.android.internal.R.string.config_mediaProjectionPermissionDialogComponent
-    // specifying the dialog to start to request the permission is invalid on some devices (Chinese Honor6X Android 10).
-    return try {
-        launch(projectionManager.createScreenCaptureIntentCompat(forceEntireScreen = true))
-        true
-    } catch (ex: Exception) {
-        Log.e(TAG, "Can't start projection permission screen", ex)
-        false
-    }
-}
-
 private fun TutorialCategoryUiItems.key(index: Int): String =
     when (this) {
         is TutorialCategoryUiItems.Header -> "header"
@@ -226,8 +205,6 @@ private fun TutorialCategoryUiItems.key(index: Int): String =
         is TutorialCategoryUiItems.Item.Tutorial -> "tutorial_${type.name}"
         is TutorialCategoryUiItems.Item.Slideshow -> "slideshow_${type.name}"
     }
-
-private const val TAG = "TutorialListScreen"
 
 @ScreenPreviews
 @Composable

@@ -16,13 +16,14 @@
  */
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.qstile"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
@@ -30,10 +31,13 @@ dependencies {
 
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.appCompat)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.google.material)
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
