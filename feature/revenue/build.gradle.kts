@@ -15,10 +15,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import com.buzbuz.gradle.convention.extensions.playStore
-
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.buildParameters)
@@ -27,16 +26,6 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.revenue"
-
-    productFlavors {
-        playStore {
-            dimension = "version"
-
-            buildFeatures {
-                viewBinding = true
-            }
-        }
-    }
 }
 
 dependencies {
@@ -48,10 +37,12 @@ dependencies {
     implementation(project(":core:common:revenue"))
     implementation(project(":core:common:ui"))
 
-    playStoreImplementation(libs.androidx.appCompat)
     playStoreImplementation(libs.androidx.core.ktx)
-    playStoreImplementation(libs.androidx.fragment.ktx)
     playStoreImplementation(libs.androidx.lifecycle.viewmodel.ktx)
+    playStoreImplementation(libs.androidx.activity.compose)
+    playStoreImplementation(libs.androidx.lifecycle.runtime.compose)
+    playStoreImplementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    playStoreImplementation(project(":core:common:designsystem"))
 
     playStoreImplementation(libs.google.material)
 }

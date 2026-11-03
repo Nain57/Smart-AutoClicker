@@ -24,64 +24,77 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.TRIAL_SESSION_DURATION_DURATION
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.AdState
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProModeInfo
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
-import com.buzbuz.smartautoclicker.core.ui.bindings.buttons.LoadableButtonState
-import com.buzbuz.smartautoclicker.feature.revenue.R
-
+import com.buzbuz.smartautoclicker.feature.revenue.domain.GetProModePurchaseStateUseCase
+import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-internal class AdsLoadingViewModel @Inject constructor(
-    @ApplicationContext appContext: Context,
+internal class PaywallViewModel @Inject constructor(
     private val revenueRepository: IRevenueRepository,
+    getProModePurchaseState: GetProModePurchaseStateUseCase,
 ) : ViewModel() {
 
     /** Google Play may not have answered the purchases query yet, the user might be pro already. */
     private val isPurchaseStateSettled: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val isTrialRequested: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    private val paywallState: Flow<DialogState> = combine(
-        revenueRepository.purchaseState,
+    private val paywallState: Flow<PaywallUiState> = combine(
+        getProModePurchaseState(),
         revenueRepository.adsState,
-        revenueRepository.proModeInfo,
         revenueRepository.trialAvailable,
-    ) { purchaseState, adsState, info, isTrialAvailable ->
+    ) { purchaseState, adsState, isTrialAvailable ->
         when {
-            purchaseState == PurchaseState.PURCHASED -> DialogState.Purchased
-            adsState == AdState.SHOWING -> DialogState.AdShowing
-            adsState == AdState.VALIDATED -> DialogState.AdWatched
-            else -> DialogState.NotPurchased(
-                trialButtonState = getTrialButtonState(
-                    appContext,
-                    isTrialAvailable,
-                    TRIAL_SESSION_DURATION_DURATION.inWholeMinutes.toInt(),
-                ) ,
-                adButtonState = adsState.toAdButtonState(appContext),
-                purchaseButtonState = getPurchaseButtonState(appContext, purchaseState, info),
+            purchaseState == ProModePurchaseState.Purchased -> PaywallUiState.Purchased
+            adsState == AdState.SHOWING -> PaywallUiState.Loading
+            adsState == AdState.VALIDATED -> PaywallUiState.AdWatched
+            else -> PaywallUiState.NotPurchased(
+                trial = TrialButtonUiState(
+                    durationMinutes = TRIAL_SESSION_DURATION_DURATION.inWholeMinutes.toInt(),
+                    enabled = isTrialAvailable,
+                ),
+                ad = adsState.toAdButtonUiState(),
+                purchase = purchaseState,
             )
         }
-    }
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val dialogState: Flow<DialogState> = isPurchaseStateSettled.flatMapLatest { isSettled ->
-        when {
-            !isSettled -> flowOf(DialogState.WaitingForPlay)
-            revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED -> flowOf(DialogState.NotRequired)
-            else -> paywallState
+    }.transformLatest { state ->
+        emit(state)
+        if (state == PaywallUiState.AdWatched) {
+            delay(AD_WATCHED_DISPLAY_DURATION)
+            emit(PaywallUiState.Finished)
         }
     }
+
+    val uiState: StateFlow<PaywallUiState> =
+        combine(isPurchaseStateSettled, isTrialRequested, ::Pair)
+            .flatMapLatest { (isSettled, isTrialRequested) ->
+                when {
+                    isTrialRequested -> flowOf(PaywallUiState.Finished)
+                    !isSettled -> flowOf(PaywallUiState.Loading)
+                    revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED ->
+                        flowOf(PaywallUiState.Finished)
+                    else -> paywallState
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PaywallUiState.Loading)
 
     init {
         viewModelScope.launch {
@@ -104,63 +117,21 @@ internal class AdsLoadingViewModel @Inject constructor(
 
     fun requestTrial() {
         revenueRepository.requestTrial()
+        isTrialRequested.value = true
     }
 }
 
-internal sealed class DialogState {
-
-    internal data class NotPurchased(
-        val trialButtonState: LoadableButtonState,
-        val adButtonState: LoadableButtonState,
-        val purchaseButtonState: LoadableButtonState,
-    ): DialogState()
-
-    internal data object WaitingForPlay : DialogState()
-    internal data object NotRequired : DialogState()
-    internal data object Purchased : DialogState()
-    internal data object AdShowing : DialogState()
-    internal data object AdWatched : DialogState()
-}
-
-private fun AdState.toAdButtonState(context: Context): LoadableButtonState = when (this) {
+private fun AdState.toAdButtonUiState(): AdButtonUiState = when (this) {
     AdState.INITIALIZED,
-    AdState.LOADING -> LoadableButtonState.Loading(
-        text = context.getString(R.string.button_text_watch_ad_loading)
-    )
+    AdState.LOADING -> AdButtonUiState.LOADING
 
     AdState.ERROR,
-    AdState.READY -> LoadableButtonState.Loaded.Enabled(
-        text = context.getString(R.string.button_text_watch_ad)
-    )
+    AdState.READY -> AdButtonUiState.READY
 
     AdState.SHOWING,
-    AdState.VALIDATED -> LoadableButtonState.Loaded.Disabled(
-        text = context.getString(R.string.button_text_watch_ad)
-    )
+    AdState.VALIDATED -> AdButtonUiState.DISABLED
 
-    AdState.NOT_INITIALIZED -> LoadableButtonState.Loaded.Disabled(
-        text = context.getString(R.string.button_text_watch_ad_error)
-    )
+    AdState.NOT_INITIALIZED -> AdButtonUiState.ERROR
 }
 
-private fun getPurchaseButtonState(context: Context, purchaseState: PurchaseState, info: ProModeInfo?): LoadableButtonState =
-    when {
-        info?.price.isNullOrEmpty() ->
-            LoadableButtonState.Loading(context.getString(R.string.button_text_buy_pro_loading))
-
-        purchaseState == PurchaseState.PENDING ->
-            LoadableButtonState.Loaded.Disabled(context.getString(R.string.button_text_buy_pro_pending))
-
-        purchaseState == PurchaseState.CANNOT_PURCHASE ->
-            LoadableButtonState.Loaded.Disabled(context.getString(R.string.button_text_buy_pro_error))
-
-        else ->
-            LoadableButtonState.Loaded.Enabled(context.getString(R.string.button_text_buy_pro, info.price))
-    }
-
-private fun getTrialButtonState(context: Context, trialAvailable: Boolean, trialDurationMinutes: Int) =
-    if (trialAvailable) {
-        LoadableButtonState.Loaded.Enabled(context.getString(R.string.button_text_trial, trialDurationMinutes))
-    } else {
-        LoadableButtonState.Loaded.Disabled(context.getString(R.string.button_text_trial, trialDurationMinutes))
-    }
+private val AD_WATCHED_DISPLAY_DURATION = 1.seconds

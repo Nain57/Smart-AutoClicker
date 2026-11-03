@@ -21,8 +21,7 @@ import android.content.Context
 import com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.feature.revenue.ui.BillingActivity
-import com.buzbuz.smartautoclicker.feature.revenue.ui.paywall.PaywallFragment
-import com.buzbuz.smartautoclicker.feature.revenue.ui.purchase.PurchaseProModeFragment
+import com.buzbuz.smartautoclicker.feature.revenue.ui.BillingSheet
 import javax.inject.Inject
 
 internal class RevenueNavigatorImpl @Inject constructor(
@@ -38,20 +37,10 @@ internal class RevenueNavigatorImpl @Inject constructor(
     }
 
     override fun startPaywallActivity(context: Context) {
-        context.startActivity(
-            BillingActivity.getStartIntent(
-                context = context,
-                billingFragment = PaywallFragment.FRAGMENT_TAG,
-            )
-        )
+        context.startActivity(BillingActivity.getStartIntent(context, BillingSheet.PAYWALL))
     }
 
     override fun startPurchaseActivity(context: Context) {
-        context.startActivity(
-            BillingActivity.getStartIntent(
-                context = context,
-                billingFragment = PurchaseProModeFragment.FRAGMENT_TAG,
-            )
-        )
+        context.startActivity(BillingActivity.getStartIntent(context, BillingSheet.PURCHASE))
     }
 }

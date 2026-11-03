@@ -18,21 +18,22 @@ package com.buzbuz.smartautoclicker.feature.revenue.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 
-
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.transformLatest
+
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-internal class BillingActivityViewModel@Inject constructor(
+internal class BillingActivityViewModel @Inject constructor(
     private val revenueRepository: IRevenueRepository,
 ) : ViewModel() {
 
@@ -53,9 +54,10 @@ internal class BillingActivityViewModel@Inject constructor(
         revenueRepository.refreshPurchases()
     }
 
-    fun notifyPaywallFinished() {
+    // Not called on configuration changes, unlike the activity onDestroy
+    override fun onCleared() {
         revenueRepository.notifyPaywallFinished()
     }
 }
 
-private val PENDING_PURCHASE_POLLING_DURATION = 3.seconds
+internal val PENDING_PURCHASE_POLLING_DURATION = 3.seconds
