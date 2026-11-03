@@ -122,7 +122,7 @@ class BackupEngineTests {
 
         exportEngine.createBackup(zipUri, smarts, dumbs, SCREEN_SIZE, recorder.backupProgress)
 
-        assertEquals(listOf(0, 1, 2, 3), recorder.progressValues.map { it.first })
+        assertEquals(listOf(0 to 3, 1 to 3, 2 to 3, 3 to 3), recorder.progressValues)
         assertEquals(ProgressRecorder.Completed(dumbs, smarts, 0, false), recorder.completed)
         assertEquals(0, recorder.errorCount)
     }

@@ -118,7 +118,7 @@ class BackupRepositoryTests {
         ).toList()
 
         assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = false), states.last())
-        assertEquals(List(3) { Backup.Loading::class }, states.dropLast(1).map { it::class })
+        assertEquals(List(3) { Backup.Loading(it, 2) }, states.dropLast(1))
     }
 
     @Test

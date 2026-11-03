@@ -59,8 +59,9 @@ internal class BackupEngine(appDataDir: File, private val contentResolver: Conte
         dumbBackupDataSource.reset()
         smartBackupDataSource.reset()
 
+        val maxProgress = dumbScenarios.size + smartScenarios.size
         var currentProgress = 0
-        progress.onProgressChanged(currentProgress, smartScenarios.size)
+        progress.onProgressChanged(currentProgress, maxProgress)
 
         // Create the zip file containing the scenarios and their events conditions.
         withContext(Dispatchers.IO) {
@@ -72,7 +73,7 @@ internal class BackupEngine(appDataDir: File, private val contentResolver: Conte
                         dumbBackupDataSource.addScenarioToZipFile(zipStream, dumbScenario, screenSize)
 
                         currentProgress++
-                        progress.onProgressChanged(currentProgress, smartScenarios.size)
+                        progress.onProgressChanged(currentProgress, maxProgress)
                     }
 
                     smartScenarios.forEach { completeScenario ->
@@ -81,7 +82,7 @@ internal class BackupEngine(appDataDir: File, private val contentResolver: Conte
                         smartBackupDataSource.addScenarioToZipFile(zipStream, completeScenario, screenSize)
 
                         currentProgress++
-                        progress.onProgressChanged(currentProgress, smartScenarios.size)
+                        progress.onProgressChanged(currentProgress, maxProgress)
                     }
                 }
 
