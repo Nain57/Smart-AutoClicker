@@ -46,6 +46,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 
+import com.buzbuz.smartautoclicker.feature.backup.ui.BackupRoute
+import com.buzbuz.smartautoclicker.feature.backup.ui.BackupScreen
 import com.buzbuz.smartautoclicker.scenarios.copy.ScenarioCopyScreen
 import com.buzbuz.smartautoclicker.scenarios.creation.ScenarioCreationScreen
 import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
@@ -80,7 +82,6 @@ internal data class ScenarioCopyRoute(val scenarioId: Long, val isSmart: Boolean
 @Composable
 internal fun ScenarioNavHost(
     onStartScenario: (ScenarioListUiState.Item.ScenarioItem) -> Unit,
-    onBackupRequested: (BackupRequest) -> Unit,
     onTutorialsClicked: () -> Unit,
 ) {
     val navController = rememberNavController()
@@ -99,7 +100,7 @@ internal fun ScenarioNavHost(
                         )
                     )
                 },
-                onBackupRequested = onBackupRequested,
+                onBackupRequested = { request -> navController.navigate(request.toRoute()) },
                 onConditionMigrationRequired = {
                     // The list requests it again when the Activity is recreated, the dialog is already shown
                     navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
@@ -128,8 +129,23 @@ internal fun ScenarioNavHost(
                 onDismiss = { navController.popBackStack<ConditionsMigrationRoute>(inclusive = true) },
             )
         }
+        dialog<BackupRoute>(dialogProperties = BlockingAlertDialogProperties) {
+            BackupScreen(
+                onDismiss = { navController.popBackStack<BackupRoute>(inclusive = true) },
+            )
+        }
     }
 }
+
+private fun BackupRequest.toRoute(): BackupRoute =
+    when (this) {
+        BackupRequest.Import -> BackupRoute(isImport = true)
+        is BackupRequest.Export -> BackupRoute(
+            isImport = false,
+            smartScenarioIds = smartScenarioIds.toList(),
+            dumbScenarioIds = dumbScenarioIds.toList(),
+        )
+    }
 
 /**
  * Container of the dialog destinations displayed as a bottom sheet, with the same values as the overlay sheets.

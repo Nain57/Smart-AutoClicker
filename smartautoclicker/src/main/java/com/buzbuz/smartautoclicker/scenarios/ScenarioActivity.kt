@@ -34,7 +34,6 @@ import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
-import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
@@ -65,7 +64,6 @@ class ScenarioActivity : AppCompatActivity() {
             KlickrTheme {
                 ScenarioNavHost(
                     onStartScenario = ::startScenario,
-                    onBackupRequested = ::showBackup,
                     onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
                 )
             }
@@ -94,10 +92,6 @@ class ScenarioActivity : AppCompatActivity() {
             activity = this,
             onAllGranted = ::onMandatoryPermissionsGranted,
         )
-    }
-
-    private fun showBackup(request: BackupRequest) {
-        // TODO: Show the backup dialog once it is migrated to Compose
     }
 
     private fun onMandatoryPermissionsGranted() {

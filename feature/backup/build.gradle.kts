@@ -17,28 +17,29 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.buzbuz.kotlinSerialization)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.backup"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-
-    implementation(libs.google.material)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(project(":core:common:backup"))
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
-    implementation(project(":core:common:ui"))
 }
