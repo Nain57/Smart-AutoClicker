@@ -46,10 +46,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name="com.buzbuz.smartautoclicker.settings.SettingsActivity"
-            android:exported="false" />
-
         <service
             android:name="${smartAutoClickerService}"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"

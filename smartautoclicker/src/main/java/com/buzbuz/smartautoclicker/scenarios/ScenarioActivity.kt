@@ -37,7 +37,6 @@ import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
 import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
-import com.buzbuz.smartautoclicker.settings.SettingsActivity
 
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -68,7 +67,6 @@ class ScenarioActivity : AppCompatActivity() {
                     onStartScenario = ::startScenario,
                     onBackupRequested = ::showBackup,
                     onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
-                    onSettingsClicked = { startActivity(Intent(this, SettingsActivity::class.java)) },
                 )
             }
         }

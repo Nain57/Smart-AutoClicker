@@ -52,6 +52,7 @@ import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
 import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.migration.ConditionsMigrationScreen
+import com.buzbuz.smartautoclicker.settings.SettingsScreen
 
 import kotlinx.serialization.Serializable
 
@@ -63,6 +64,9 @@ internal data object ScenarioCreationRoute
 
 @Serializable
 internal data object ConditionsMigrationRoute
+
+@Serializable
+internal data object SettingsRoute
 
 /** @param defaultName the name proposed for the copy. */
 @Serializable
@@ -78,7 +82,6 @@ internal fun ScenarioNavHost(
     onStartScenario: (ScenarioListUiState.Item.ScenarioItem) -> Unit,
     onBackupRequested: (BackupRequest) -> Unit,
     onTutorialsClicked: () -> Unit,
-    onSettingsClicked: () -> Unit,
 ) {
     val navController = rememberNavController()
 
@@ -102,8 +105,11 @@ internal fun ScenarioNavHost(
                     navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
                 },
                 onTutorialsClicked = onTutorialsClicked,
-                onSettingsClicked = onSettingsClicked,
+                onSettingsClicked = { navController.navigate(SettingsRoute) },
             )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(onNavigateUp = { navController.popBackStack<SettingsRoute>(inclusive = true) })
         }
         dialog<ScenarioCreationRoute>(dialogProperties = SheetDialogProperties) {
             SheetContainer {

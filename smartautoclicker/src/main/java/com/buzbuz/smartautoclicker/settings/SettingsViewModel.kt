@@ -17,21 +17,28 @@
 package com.buzbuz.smartautoclicker.settings
 
 import android.app.Activity
-import android.content.Context
 import android.os.Build
+
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
 import com.buzbuz.smartautoclicker.core.base.workarounds.isImpactedByInputBlock
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -40,61 +47,40 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    val isScenarioFiltersUiEnabled: Flow<Boolean> =
-        settingsRepository.isFilterScenarioUiEnabledFlow
+    private val switches: Flow<List<SettingsUiState.Switch>> =
+        combine(
+            SettingsSwitch.entries
+                .filter { switch -> switch.isAvailable() }
+                .map { switch -> switch.checkedFlow().map { checked -> SettingsUiState.Switch(switch, checked) } }
+        ) { switches -> switches.toList() }
 
-    val isLegacyActionUiEnabled: Flow<Boolean> =
-        settingsRepository.isLegacyActionUiEnabledFlow
+    /** Null until the settings are loaded. */
+    val uiState: StateFlow<SettingsUiState?> =
+        combine(
+            switches,
+            revenueRepository.isPrivacySettingRequired,
+            revenueRepository.userBillingState,
+        ) { switchItems, isPrivacySettingRequired, billingState ->
+            SettingsUiState(
+                switches = switchItems,
+                showPrivacySettings = isPrivacySettingRequired,
+                showRemoveAds = billingState != UserBillingState.PURCHASED,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null,
+        )
 
-    val isLegacyNotificationUiEnabled: Flow<Boolean> =
-        settingsRepository.isLegacyNotificationUiEnabledFlow
-
-    val isEntireScreenCaptureForced: Flow<Boolean> =
-        settingsRepository.isEntireScreenCaptureForcedFlow
-
-    val isInputWorkaroundEnabled: Flow<Boolean> =
-        settingsRepository.isInputBlockWorkaroundEnabledFlow
-
-    val isShowOnLockScreenEnabled: Flow<Boolean> =
-        settingsRepository.showOnLockScreenFlow
-
-    val shouldShowEntireScreenCapture: Flow<Boolean> =
-        flowOf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM)
-
-    val shouldShowPrivacySettings: Flow<Boolean> =
-        revenueRepository.isPrivacySettingRequired
-
-    val shouldShowPurchase: Flow<Boolean> =
-        revenueRepository.userBillingState.map { billingState ->
-            billingState != UserBillingState.PURCHASED
+    fun toggle(switch: SettingsSwitch) {
+        when (switch) {
+            SettingsSwitch.SCENARIO_FILTERS_UI -> settingsRepository.toggleFilterScenarioUi()
+            SettingsSwitch.FORCE_ENTIRE_SCREEN -> settingsRepository.toggleForceEntireScreenCapture()
+            SettingsSwitch.SHOW_ON_LOCK_SCREEN -> settingsRepository.toggleShowOnLockScreenFlow()
+            SettingsSwitch.LEGACY_ACTION_UI -> settingsRepository.toggleLegacyActionUi()
+            SettingsSwitch.LEGACY_NOTIFICATION_UI -> settingsRepository.toggleLegacyNotificationUi()
+            SettingsSwitch.INPUT_BLOCK_WORKAROUND -> settingsRepository.toggleInputBlockWorkaround()
         }
-
-    val shouldShowInputBlockWorkaround: Flow<Boolean> =
-        flowOf(isImpactedByInputBlock())
-
-
-    fun toggleScenarioFiltersUi() {
-        settingsRepository.toggleFilterScenarioUi()
-    }
-
-    fun toggleLegacyActionUi() {
-        settingsRepository.toggleLegacyActionUi()
-    }
-
-    fun toggleLegacyNotificationUi() {
-        settingsRepository.toggleLegacyNotificationUi()
-    }
-
-    fun toggleForceEntireScreenCapture() {
-        settingsRepository.toggleForceEntireScreenCapture()
-    }
-
-    fun toggleShowOnLockScreen() {
-        settingsRepository.toggleShowOnLockScreenFlow()
-    }
-
-    fun toggleInputBlockWorkaround() {
-        settingsRepository.toggleInputBlockWorkaround()
     }
 
     fun showPrivacySettings(activity: Activity) {
@@ -104,4 +90,21 @@ class SettingsViewModel @Inject constructor(
     fun showTroubleshootingDialog(activity: FragmentActivity) {
         qualityRepository.startTroubleshootingUiFlow(activity)
     }
+
+    private fun SettingsSwitch.isAvailable(): Boolean =
+        when (this) {
+            SettingsSwitch.FORCE_ENTIRE_SCREEN -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+            SettingsSwitch.INPUT_BLOCK_WORKAROUND -> isImpactedByInputBlock()
+            else -> true
+        }
+
+    private fun SettingsSwitch.checkedFlow(): Flow<Boolean> =
+        when (this) {
+            SettingsSwitch.SCENARIO_FILTERS_UI -> settingsRepository.isFilterScenarioUiEnabledFlow
+            SettingsSwitch.FORCE_ENTIRE_SCREEN -> settingsRepository.isEntireScreenCaptureForcedFlow
+            SettingsSwitch.SHOW_ON_LOCK_SCREEN -> settingsRepository.showOnLockScreenFlow
+            SettingsSwitch.LEGACY_ACTION_UI -> settingsRepository.isLegacyActionUiEnabledFlow
+            SettingsSwitch.LEGACY_NOTIFICATION_UI -> settingsRepository.isLegacyNotificationUiEnabledFlow
+            SettingsSwitch.INPUT_BLOCK_WORKAROUND -> settingsRepository.isInputBlockWorkaroundEnabledFlow
+        }
 }
