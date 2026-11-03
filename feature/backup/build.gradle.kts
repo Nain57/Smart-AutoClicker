@@ -18,7 +18,6 @@
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
     alias(libs.plugins.buzbuz.flavour)
-    alias(libs.plugins.buzbuz.kotlinSerialization)
     alias(libs.plugins.buzbuz.hilt)
 }
 
@@ -35,16 +34,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
 
     implementation(libs.google.material)
 
+    implementation(project(":core:common:backup"))
     implementation(project(":core:common:base"))
-    implementation(project(":core:common:bitmaps"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:ui"))
-    implementation(project(":core:smart:database"))
-    implementation(project(":core:smart:domain"))
-    implementation(project(":core:dumb"))
 }

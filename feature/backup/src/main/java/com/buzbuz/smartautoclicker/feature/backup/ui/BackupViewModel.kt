@@ -27,10 +27,10 @@ import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.backup.domain.Backup
+import com.buzbuz.smartautoclicker.core.common.backup.domain.BackupRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.feature.backup.R
-import com.buzbuz.smartautoclicker.feature.backup.domain.Backup
-import com.buzbuz.smartautoclicker.feature.backup.domain.BackupRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 
 import kotlinx.coroutines.Dispatchers
