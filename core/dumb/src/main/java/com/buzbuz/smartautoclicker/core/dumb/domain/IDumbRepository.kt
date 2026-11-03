@@ -37,7 +37,7 @@ interface IDumbRepository {
 
     suspend fun addDumbScenarioCopy(scenario: DumbScenarioWithActions): Long?
 
-    fun addDumbScenarioCopy(scenarioId: Long, copyName: String, onCopyCompleted: () -> Unit)
+    suspend fun addDumbScenarioCopy(scenarioId: Long, copyName: String): Boolean
 
     suspend fun updateDumbScenario(scenario: DumbScenario)
 

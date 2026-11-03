@@ -46,10 +46,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 
+import com.buzbuz.smartautoclicker.scenarios.copy.ScenarioCopyScreen
 import com.buzbuz.smartautoclicker.scenarios.creation.ScenarioCreationScreen
 import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
 import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.scenarios.migration.ConditionsMigrationScreen
 
 import kotlinx.serialization.Serializable
 
@@ -59,6 +61,13 @@ internal data object ScenarioListRoute
 @Serializable
 internal data object ScenarioCreationRoute
 
+@Serializable
+internal data object ConditionsMigrationRoute
+
+/** @param defaultName the name proposed for the copy. */
+@Serializable
+internal data class ScenarioCopyRoute(val scenarioId: Long, val isSmart: Boolean, val defaultName: String)
+
 /**
  * Screens of the [ScenarioActivity].
  * The navigation to the screens that are not migrated to Compose yet, or that are outside of this graph, is
@@ -67,9 +76,7 @@ internal data object ScenarioCreationRoute
 @Composable
 internal fun ScenarioNavHost(
     onStartScenario: (ScenarioListUiState.Item.ScenarioItem) -> Unit,
-    onCopyScenario: (ScenarioListUiState.Item.ScenarioItem.Valid) -> Unit,
     onBackupRequested: (BackupRequest) -> Unit,
-    onConditionMigrationRequired: () -> Unit,
     onTutorialsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
 ) {
@@ -80,9 +87,20 @@ internal fun ScenarioNavHost(
             ScenarioListScreen(
                 onStartScenario = onStartScenario,
                 onCreateScenario = { navController.navigate(ScenarioCreationRoute) },
-                onCopyScenario = onCopyScenario,
+                onCopyScenario = { item ->
+                    navController.navigate(
+                        ScenarioCopyRoute(
+                            scenarioId = item.getScenarioId(),
+                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Valid.Smart,
+                            defaultName = item.displayName,
+                        )
+                    )
+                },
                 onBackupRequested = onBackupRequested,
-                onConditionMigrationRequired = onConditionMigrationRequired,
+                onConditionMigrationRequired = {
+                    // The list requests it again when the Activity is recreated, the dialog is already shown
+                    navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
+                },
                 onTutorialsClicked = onTutorialsClicked,
                 onSettingsClicked = onSettingsClicked,
             )
@@ -93,6 +111,16 @@ internal fun ScenarioNavHost(
                     onDismiss = { navController.popBackStack<ScenarioCreationRoute>(inclusive = true) },
                 )
             }
+        }
+        dialog<ScenarioCopyRoute>(dialogProperties = AlertDialogProperties) {
+            ScenarioCopyScreen(
+                onDismiss = { navController.popBackStack<ScenarioCopyRoute>(inclusive = true) },
+            )
+        }
+        dialog<ConditionsMigrationRoute>(dialogProperties = BlockingAlertDialogProperties) {
+            ConditionsMigrationScreen(
+                onDismiss = { navController.popBackStack<ConditionsMigrationRoute>(inclusive = true) },
+            )
         }
     }
 }
@@ -133,6 +161,12 @@ private fun SheetContainer(content: @Composable () -> Unit) {
 
 /** Full screen window, the [SheetContainer] handles the position and the insets. */
 private val SheetDialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+
+/** As the View based dialogs, touching outside of the alert doesn't dismiss it. */
+private val AlertDialogProperties = DialogProperties(dismissOnClickOutside = false)
+
+/** Alert that can only be closed with its own buttons. */
+private val BlockingAlertDialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
 
 /** Same shape as Widget.Material3.BottomSheet.Modal, wider to use more of the screen in landscape. */
 private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)

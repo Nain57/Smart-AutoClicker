@@ -66,9 +66,7 @@ class ScenarioActivity : AppCompatActivity() {
             KlickrTheme {
                 ScenarioNavHost(
                     onStartScenario = ::startScenario,
-                    onCopyScenario = ::showScenarioCopy,
                     onBackupRequested = ::showBackup,
-                    onConditionMigrationRequired = ::showConditionMigration,
                     onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
                     onSettingsClicked = { startActivity(Intent(this, SettingsActivity::class.java)) },
                 )
@@ -100,16 +98,8 @@ class ScenarioActivity : AppCompatActivity() {
         )
     }
 
-    private fun showScenarioCopy(item: ScenarioListUiState.Item.ScenarioItem.Valid) {
-        // TODO: Show the scenario copy dialog once it is migrated to Compose
-    }
-
     private fun showBackup(request: BackupRequest) {
         // TODO: Show the backup dialog once it is migrated to Compose
-    }
-
-    private fun showConditionMigration() {
-        // TODO: Show the conditions migration dialog once it is migrated to Compose
     }
 
     private fun onMandatoryPermissionsGranted() {

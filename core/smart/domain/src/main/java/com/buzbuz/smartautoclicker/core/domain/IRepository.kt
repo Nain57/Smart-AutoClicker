@@ -82,9 +82,10 @@ interface IRepository {
      *
      * @param scenarioId the identifier of scenario to copy.
      * @param copyName the name for the copy.
-     * @param onCopyCompleted called when the copy operation is completed.
+     *
+     * @return true if the copy is successful, false if the scenario to copy can't be found or the copy has failed.
      */
-    fun addScenarioCopy(scenarioId: Long, copyName: String, onCopyCompleted: (success: Boolean) -> Unit)
+    suspend fun addScenarioCopy(scenarioId: Long, copyName: String): Boolean
 
     /**
      * Update a scenario.

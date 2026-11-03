@@ -35,7 +35,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioTestsData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
@@ -79,7 +78,7 @@ class RepositoryTests {
         mockWhen(mockDatabase.conditionDao()).thenReturn(mockConditionDao)
 
         val dataSource = ScenarioDataSource(mockDatabase)
-        repository = Repository(UnconfinedTestDispatcher(), dataSource, mockBitmapManager)
+        repository = Repository(dataSource, mockBitmapManager)
         clearInvocations(mockScenarioDao, mockEventDao, mockConditionDao)
     }
 
