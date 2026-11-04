@@ -17,13 +17,15 @@
 package com.buzbuz.smartautoclicker.core.common.permissions
 
 import android.content.ComponentName
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
-import com.buzbuz.smartautoclicker.core.common.permissions.model.Permission
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionOverlay
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.PermissionsController
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.Permission
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionAccessibilityService
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionOverlay
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 
 import io.mockk.every
 import io.mockk.mockk
@@ -43,7 +45,7 @@ class RequestServicePermissionsUseCaseTest {
         every { klickrServiceComponentName } returns serviceComponentName
     }
     private val mockPermissionsController: PermissionsController = mockk()
-    private val mockActivity: AppCompatActivity = mockk()
+    private val mockActivity: ComponentActivity = mockk()
 
     private val permissions = slot<List<Permission>>()
     private val onAllGranted = slot<() -> Unit>()

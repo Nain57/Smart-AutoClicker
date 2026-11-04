@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -66,6 +67,7 @@ class ScenarioActivity : AppCompatActivity() {
                     onStartScenario = ::startScenario,
                     onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
                 )
+                PermissionDialogHost()
             }
         }
 

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.permissions.model
+package com.buzbuz.smartautoclicker.core.common.permissions.domain.model
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -23,6 +23,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+
+import androidx.activity.result.ActivityResultLauncher
 
 /**
  * There is no reliable way to get the accessibility service state due to the multiple possible states across all
@@ -42,7 +44,7 @@ data class PermissionAccessibilityService(
     override fun isGranted(context: Context): Boolean =
         isServiceRunning()
 
-    override fun onStartRequestFlow(context: Context): Boolean {
+    override fun onStartRequestFlow(context: Context, launcher: ActivityResultLauncher<String>): Boolean {
         val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY)
 

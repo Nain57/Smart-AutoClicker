@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.permissions.model
+package com.buzbuz.smartautoclicker.core.common.permissions.domain.model
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -22,7 +22,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.provider.Settings
 import com.buzbuz.smartautoclicker.core.base.data.getNotificationSettingsIntent
 
 @SuppressLint("InlinedApi")
@@ -36,8 +35,10 @@ data class PermissionPostNotification(
     override val permissionString: String
         get() = Manifest.permission.POST_NOTIFICATIONS
 
-    override val fallbackSettingsIntent: Intent
-        get() = getNotificationSettingsIntent()
+    override val fallbackSettingsIntent: Intent?
+        get() =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getNotificationSettingsIntent()
+            else null
 
     override fun isGranted(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()

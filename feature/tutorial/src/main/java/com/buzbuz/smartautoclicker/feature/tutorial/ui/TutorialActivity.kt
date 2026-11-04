@@ -19,17 +19,17 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui
 import android.os.Bundle
 import android.view.WindowManager
 
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 
 import dagger.hilt.android.AndroidEntryPoint
 
-/** AppCompat is still required by the View based permission dialogs. */
 @AndroidEntryPoint
-class TutorialActivity : AppCompatActivity() {
+class TutorialActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +39,7 @@ class TutorialActivity : AppCompatActivity() {
         setContent {
             KlickrTheme {
                 TutorialNavHost(onExit = ::finish)
+                PermissionDialogHost()
             }
         }
     }

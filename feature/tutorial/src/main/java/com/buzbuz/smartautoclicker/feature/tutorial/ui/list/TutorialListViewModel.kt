@@ -17,14 +17,14 @@
 package com.buzbuz.smartautoclicker.feature.tutorial.ui.list
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
-import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.feature.tutorial.data.mapping.toTutorialItem
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialCategoryUseCase
@@ -54,7 +54,7 @@ class TutorialListViewModel @Inject constructor(
         getTutorialCategoryUseCase(savedStateHandle.toRoute<TutorialListRoute>().categoryType)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(3_000), TutorialCategoryUiState.Loading)
 
-    fun startPermissionFlowIfNeeded(activity: AppCompatActivity, onAllGranted: () -> Unit) {
+    fun startPermissionFlowIfNeeded(activity: ComponentActivity, onAllGranted: () -> Unit) {
         requestServicePermissions(
             activity = activity,
             isServiceRunning = { accessibilityServiceConnection.isServiceStarted() },

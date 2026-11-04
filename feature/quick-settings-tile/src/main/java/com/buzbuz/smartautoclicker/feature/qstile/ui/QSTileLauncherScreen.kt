@@ -21,7 +21,7 @@ import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +51,7 @@ internal fun QSTileLauncherScreen(
     viewModel: QSTileLauncherViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current as? AppCompatActivity
+    val activity = LocalActivity.current as? ComponentActivity
     val context = LocalContext.current
     val currentOnFinished by rememberUpdatedState(onFinished)
 

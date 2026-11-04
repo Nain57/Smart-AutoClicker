@@ -20,18 +20,21 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.permissions.PermissionsController
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.PermissionsController
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class RequestNotificationPermissionActivity : AppCompatActivity() {
+class RequestNotificationPermissionActivity : ComponentActivity() {
 
     companion object {
         fun getStartIntent(context: Context): Intent =
@@ -45,6 +48,12 @@ class RequestNotificationPermissionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        setContent {
+            KlickrTheme {
+                PermissionDialogHost()
+            }
+        }
 
         permissionController.startPermissionsUiFlow(
             this,

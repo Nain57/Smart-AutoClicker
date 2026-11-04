@@ -14,13 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.permissions.model
+package com.buzbuz.smartautoclicker.core.common.permissions.domain.model
 
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.net.toUri
 import android.util.Log
 
@@ -31,7 +32,7 @@ data class PermissionOverlay(
     override fun isGranted(context: Context): Boolean =
         Settings.canDrawOverlays(context)
 
-    override fun onStartRequestFlow(context: Context): Boolean {
+    override fun onStartRequestFlow(context: Context, launcher: ActivityResultLauncher<String>): Boolean {
         val intent = Intent(
             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             "package:${context.packageName}".toUri()
@@ -41,7 +42,7 @@ data class PermissionOverlay(
         return try {
             context.startActivity(intent)
             true
-        } catch (ex: ActivityNotFoundException) {
+        } catch (_: ActivityNotFoundException) {
             Log.e(TAG, "Can't find device overlay settings menu.")
             false
         }

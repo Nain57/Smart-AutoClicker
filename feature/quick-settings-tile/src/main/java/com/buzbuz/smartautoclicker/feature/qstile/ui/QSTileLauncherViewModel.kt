@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.qstile.ui
 import android.app.Activity
 import android.content.Intent
 import android.util.Log
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
-import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
 
@@ -67,7 +67,7 @@ internal class QSTileLauncherViewModel @Inject constructor(
     )
     val uiState: StateFlow<QSTileLauncherUiState> = _uiState.asStateFlow()
 
-    fun startPermissionFlow(activity: AppCompatActivity) {
+    fun startPermissionFlow(activity: ComponentActivity) {
         requestServicePermissions(
             activity = activity,
             isServiceRunning = { qsTileRepository.isAccessibilityServiceStarted() },

@@ -14,14 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.permissions
+package com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionOverlay
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.PermissionsController
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionAccessibilityService
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionOverlay
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 
 import javax.inject.Inject
 
@@ -37,7 +38,7 @@ class RequestServicePermissionsUseCase @Inject constructor(
      * @param onMandatoryDenied called if the user denies a mandatory permission.
      */
     operator fun invoke(
-        activity: AppCompatActivity,
+        activity: ComponentActivity,
         isServiceRunning: () -> Boolean,
         onAllGranted: () -> Unit,
         onMandatoryDenied: (() -> Unit)? = null,

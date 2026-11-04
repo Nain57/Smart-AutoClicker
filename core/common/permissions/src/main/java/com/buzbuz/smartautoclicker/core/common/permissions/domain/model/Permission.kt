@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.permissions.model
+package com.buzbuz.smartautoclicker.core.common.permissions.domain.model
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -24,34 +24,37 @@ import android.util.Log
 
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.edit
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.fragment.app.Fragment
 
 sealed class Permission(internal val isOptional: Boolean) {
 
     internal fun hasBeenRequestedBefore(context: Context): Boolean =
         context.getPermissionSharedPrefs().getBoolean(javaClass.simpleName, false)
 
+    internal fun isOptionalAndRequestedBefore(context: Context): Boolean =
+        isOptional && hasBeenRequestedBefore(context)
+
     /** Tells if the [Permission] is granted. */
     fun checkIfGranted(context: Context): Boolean {
-        if (!isRequiredForAndroidSdkVersion()) return true
-        return isGranted(context)
+        return !isRequiredForAndroidSdkVersion() || isGranted(context)
     }
 
-    /** Start the request ui flow for the permission, if required. */
-    internal fun startRequestFlowIfNeeded(context: Context): Boolean {
+    /**
+     * Start the request ui flow for the permission, if required.
+     * @param launcher the launcher of the Android permission dialog, used by the [Dangerous] permissions.
+     */
+    internal fun startRequestFlowIfNeeded(context: Context, launcher: ActivityResultLauncher<String>): Boolean {
         if (!isRequiredForAndroidSdkVersion()) return true
 
-        val result = onStartRequestFlow(context)
+        val result = onStartRequestFlow(context, launcher)
 
         context.getPermissionSharedPrefs()
-            .edit { putBoolean(javaClass.simpleName, true) }
+            .edit { putBoolean(this@Permission.javaClass.simpleName, true) }
 
         return result
     }
 
     protected abstract fun isGranted(context: Context): Boolean
-    protected abstract fun onStartRequestFlow(context: Context): Boolean
+    protected abstract fun onStartRequestFlow(context: Context, launcher: ActivityResultLauncher<String>): Boolean
 
     /** The permission isn't using the standard Android system, such as overlay, accessibility service ... */
     sealed class Special(isOptional: Boolean) : Permission(isOptional)
@@ -59,32 +62,20 @@ sealed class Permission(internal val isOptional: Boolean) {
     /** The permission requires the standard Android permission dialog display. */
     sealed class Dangerous(isOptional: Boolean) : Permission(isOptional) {
 
-        /** Launcher for requesting the permission. */
-        private var permissionLauncher: ActivityResultLauncher<String>? = null
         /** The Android permission string value. */
         protected abstract val permissionString: String
 
         protected open val fallbackSettingsIntent: Intent? = null
 
-        internal fun initResultLauncher(fragment: Fragment, onResult: (isGranted: Boolean) -> Unit) {
-            permissionLauncher = fragment
-                .registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                    onResult(granted)
-                }
-        }
-
-        override fun onStartRequestFlow(context: Context): Boolean {
+        override fun onStartRequestFlow(context: Context, launcher: ActivityResultLauncher<String>): Boolean {
             if (!hasBeenRequestedBefore(context)) {
-                return permissionLauncher?.let { launcher ->
-                    try {
-                        launcher.launch(permissionString)
-                        true
-                    } catch (isEx: IllegalStateException) {
-                        Log.e("PermissionDangerous", "Can't start permission request", isEx)
-                        false
-                    }
-
-                } ?: false
+                return try {
+                    launcher.launch(permissionString)
+                    true
+                } catch (isEx: IllegalStateException) {
+                    Log.e("PermissionDangerous", "Can't start permission request", isEx)
+                    false
+                }
             }
 
             fallbackSettingsIntent?.let { intent ->
@@ -120,8 +111,7 @@ sealed class Permission(internal val isOptional: Boolean) {
     /** Tells if the [Permission] should be requested given the current Android SDK version*/
     @SuppressLint("ObsoleteSdkInt")
     private fun isRequiredForAndroidSdkVersion(): Boolean =
-        if (this is ForApiRange) Build.VERSION.SDK_INT in fromApiLvl..<toApiLvl
-        else true
+        this !is ForApiRange || Build.VERSION.SDK_INT in fromApiLvl..<toApiLvl
 }
 
 /** Get the shared preferences file for the permissions. */

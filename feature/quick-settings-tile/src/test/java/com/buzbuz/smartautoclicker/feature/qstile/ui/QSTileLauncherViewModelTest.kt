@@ -19,10 +19,10 @@ package com.buzbuz.smartautoclicker.feature.qstile.ui
 import android.app.Activity
 import android.content.Intent
 import android.os.Build
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 
-import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -124,7 +124,7 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `permission flow is started from the activity`() {
-        val activity: AppCompatActivity = mockk()
+        val activity: ComponentActivity = mockk()
 
         createViewModel().startPermissionFlow(activity)
 

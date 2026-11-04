@@ -22,7 +22,7 @@ import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,7 +82,7 @@ internal fun TutorialListScreen(
     viewModel: TutorialListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current as? AppCompatActivity
+    val activity = LocalActivity.current as? ComponentActivity
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 

@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.scenarios.viewmodel
 import android.app.Activity
 import android.content.Intent
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessi
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
-import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
@@ -65,7 +65,7 @@ class ScenarioViewModel @Inject constructor(
         revenueRepository.refreshPurchases()
     }
 
-    fun startPermissionFlowIfNeeded(activity: AppCompatActivity, onAllGranted: () -> Unit) {
+    fun startPermissionFlowIfNeeded(activity: ComponentActivity, onAllGranted: () -> Unit) {
         requestServicePermissions(
             activity = activity,
             isServiceRunning = { serviceConnection.isServiceStarted() },

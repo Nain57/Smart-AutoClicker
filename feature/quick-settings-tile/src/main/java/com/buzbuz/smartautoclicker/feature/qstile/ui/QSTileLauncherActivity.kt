@@ -19,15 +19,16 @@ package com.buzbuz.smartautoclicker.feature.qstile.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class QSTileLauncherActivity : AppCompatActivity() {
+class QSTileLauncherActivity : ComponentActivity() {
 
     companion object {
 
@@ -44,6 +45,7 @@ class QSTileLauncherActivity : AppCompatActivity() {
         setContent {
             KlickrTheme {
                 QSTileLauncherScreen(onFinished = ::finish)
+                PermissionDialogHost()
             }
         }
     }

@@ -18,11 +18,11 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui.list
 
 import android.content.Intent
 import android.os.Build
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
-import com.buzbuz.smartautoclicker.core.common.permissions.RequestServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.feature.tutorial.R
@@ -110,7 +110,7 @@ class TutorialListViewModelTest {
 
     @Test
     fun `permission flow is started from the activity`() {
-        val activity: AppCompatActivity = mockk()
+        val activity: ComponentActivity = mockk()
         val onAllGranted: () -> Unit = {}
         every { mockRequestServicePermissions(any(), any(), any(), any()) } just runs
 
