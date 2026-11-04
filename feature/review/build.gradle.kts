@@ -16,13 +16,13 @@
  */
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.review"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
@@ -30,8 +30,8 @@ dependencies {
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:review"))
 
-    playStoreImplementation(libs.androidx.appCompat)
-    playStoreImplementation(libs.androidx.fragment.ktx)
+    playStoreImplementation(libs.androidx.activity.compose)
+    playStoreImplementation(libs.androidx.lifecycle.viewmodel.ktx)
     playStoreImplementation(libs.google.play.review)
     playStoreImplementation(project(":core:common:ui"))
 }

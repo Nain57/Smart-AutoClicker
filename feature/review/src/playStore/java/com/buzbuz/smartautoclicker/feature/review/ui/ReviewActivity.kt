@@ -18,9 +18,8 @@ package com.buzbuz.smartautoclicker.feature.review.ui
 
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import com.buzbuz.smartautoclicker.feature.review.R
 
 import com.google.android.gms.tasks.Task
 import com.google.android.play.core.review.ReviewInfo
@@ -30,7 +29,7 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class ReviewActivity : AppCompatActivity() {
+class ReviewActivity : ComponentActivity() {
 
     private val viewModel: ReviewViewModel by viewModels()
 
@@ -46,7 +45,6 @@ class ReviewActivity : AppCompatActivity() {
             finish()
             return
         }
-        setContentView(R.layout.activity_review)
 
         Log.i(TAG, "Requesting ReviewInfo")
         reviewManager.requestReviewFlow()
