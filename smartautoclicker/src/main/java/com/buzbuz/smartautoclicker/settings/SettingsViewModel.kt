@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.settings
 import android.app.Activity
 import android.os.Build
 
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -87,7 +87,7 @@ class SettingsViewModel @Inject constructor(
         revenueRepository.startPrivacySettingUiFlow(activity)
     }
 
-    fun showTroubleshootingDialog(activity: FragmentActivity) {
+    fun showTroubleshootingDialog(activity: ComponentActivity) {
         qualityRepository.startTroubleshootingUiFlow(activity)
     }
 

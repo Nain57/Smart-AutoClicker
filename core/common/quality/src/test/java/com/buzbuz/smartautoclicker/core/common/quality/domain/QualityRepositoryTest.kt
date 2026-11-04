@@ -19,14 +19,23 @@ package com.buzbuz.smartautoclicker.core.common.quality.domain
 import android.content.Context
 import android.os.Build
 
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleObserver
 import androidx.test.core.app.ApplicationProvider
 
 import com.buzbuz.smartautoclicker.core.common.quality.data.INVALID_TIME
 import com.buzbuz.smartautoclicker.core.common.quality.data.QualityDataSource
 import com.buzbuz.smartautoclicker.core.common.quality.data.QualityMetrics
 
+import io.mockk.coEvery
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
+import io.mockk.slot
+import io.mockk.verify
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +47,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,12 +68,27 @@ class QualityRepositoryTest {
     private val mockQualityDataSource: QualityDataSource = mockk()
     private val qualityMetricsFlow = MutableStateFlow(METRICS_FIRST_TIME)
 
+    private val activityObserver = slot<LifecycleObserver>()
+    private val mockLifecycle: Lifecycle = mockk {
+        every { currentState } returns Lifecycle.State.RESUMED
+        every { addObserver(capture(activityObserver)) } just runs
+        every { removeObserver(any()) } just runs
+    }
+    private val mockActivity: ComponentActivity = mockk {
+        every { lifecycle } returns mockLifecycle
+    }
+
+    private var completedCount = 0
+
     private lateinit var context: Context
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         every { mockQualityDataSource.qualityMetrics() } returns qualityMetricsFlow
+        coEvery { mockQualityDataSource.edit(any()) } coAnswers {
+            qualityMetricsFlow.value = firstArg<suspend (QualityMetrics) -> QualityMetrics>()(qualityMetricsFlow.value)
+        }
     }
 
     private fun createRepository(monitor: QualityMetricsMonitor): QualityRepository =
@@ -135,6 +161,157 @@ class QualityRepositoryTest {
         runCurrent()
 
         assertEquals(Quality.ExternalIssue, repository.quality.value)
+    }
+
+    @Test
+    fun `troubleshooting flow shows the dialog`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        assertTrue(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(0, completedCount)
+    }
+
+    @Test
+    fun `closing the troubleshooting dialog hides it and completes the flow`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        repository.onTroubleshootingDialogClosed()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(1, completedCount)
+        verify(exactly = 1) { mockLifecycle.removeObserver(activityObserver.captured) }
+    }
+
+    @Test
+    fun `troubleshooting flow can be started without completion callback`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity)
+
+        repository.onTroubleshootingDialogClosed()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+    }
+
+    @Test
+    fun `closing the troubleshooting dialog twice completes the flow once`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        repository.onTroubleshootingDialogClosed()
+        repository.onTroubleshootingDialogClosed()
+
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `activity destruction cancels the troubleshooting flow`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        (activityObserver.captured as DefaultLifecycleObserver).onDestroy(mockActivity)
+        repository.onTroubleshootingDialogClosed()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(0, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting flow is ignored for an already destroyed activity`() = testScope.runTest {
+        every { mockLifecycle.currentState } returns Lifecycle.State.DESTROYED
+        val repository = createRepository(createMonitor())
+
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(0, completedCount)
+        verify(exactly = 0) { mockLifecycle.addObserver(any()) }
+    }
+
+    @Test
+    fun `troubleshooting if needed completes immediately without external issue`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_CRASHED.copy(accessibilityLossCount = 1)
+        val repository = createRepository(createMonitor())
+        runCurrent()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting if needed completes when the loss count is under the threshold`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_EXTERNAL_ISSUE
+        val repository = createRepository(createMonitor())
+        runCurrent()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting if needed shows the dialog and counts it when a threshold is reached`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_EXTERNAL_ISSUE.copy(accessibilityLossCount = 1)
+        val repository = createRepository(createMonitor())
+        runCurrent()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+
+        assertTrue(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(0, completedCount)
+        assertEquals(1, qualityMetricsFlow.value.troubleshootingDisplayCount)
+
+        repository.onTroubleshootingDialogClosed()
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting if needed skips a threshold already displayed`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_EXTERNAL_ISSUE.copy(accessibilityLossCount = 2, troubleshootingDisplayCount = 1)
+        val repository = createRepository(createMonitor())
+        runCurrent()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting if needed completes when all thresholds are displayed`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_EXTERNAL_ISSUE.copy(accessibilityLossCount = 10, troubleshootingDisplayCount = 3)
+        val repository = createRepository(createMonitor())
+        runCurrent()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(1, completedCount)
+    }
+
+    @Test
+    fun `troubleshooting if needed shows the dialog only once per session`() = testScope.runTest {
+        qualityMetricsFlow.value = METRICS_EXTERNAL_ISSUE.copy(accessibilityLossCount = 10)
+        val repository = createRepository(createMonitor())
+        runCurrent()
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+        repository.onTroubleshootingDialogClosed()
+
+        repository.startTroubleshootingUiFlowIfNeeded(mockActivity) { completedCount++ }
+        runCurrent()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(2, completedCount)
     }
 
     private companion object {

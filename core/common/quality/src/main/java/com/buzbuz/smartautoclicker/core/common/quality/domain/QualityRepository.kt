@@ -18,8 +18,11 @@ package com.buzbuz.smartautoclicker.core.common.quality.domain
 
 import android.content.Context
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.annotation.MainThread
-import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 
 import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
@@ -30,9 +33,6 @@ import com.buzbuz.smartautoclicker.core.base.dumpWithTimeout
 import com.buzbuz.smartautoclicker.core.common.quality.BuildConfig
 import com.buzbuz.smartautoclicker.core.common.quality.data.INVALID_TIME
 import com.buzbuz.smartautoclicker.core.common.quality.data.QualityMetrics
-import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialog
-import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialog.Companion.FRAGMENT_RESULT_KEY_TROUBLESHOOTING
-import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialog.Companion.FRAGMENT_TAG_TROUBLESHOOTING_DIALOG
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -74,6 +75,21 @@ class QualityRepository @Inject constructor(
     /** Tells if the troubleshooting dialog has already been displayed for this user session. */
     private var isTroubleshootingDialogDisplayed: Boolean = false
 
+    /** Tells if the troubleshooting dialog must be shown by the AccessibilityTroubleshootingDialogHost. */
+    private val _isTroubleshootingDialogVisible: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    internal val isTroubleshootingDialogVisible: StateFlow<Boolean> = _isTroubleshootingDialogVisible.asStateFlow()
+
+    private var troubleshootingCompletedCallback: (() -> Unit)? = null
+
+    /** The callback references the activity starting the flow: it can't be called once it is destroyed. */
+    private val troubleshootingActivityObserver = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) {
+            Log.i(TAG, "Activity is destroyed, cancelling troubleshooting flow")
+            clearTroubleshootingUiFlow()
+        }
+    }
+    private var troubleshootingActivityLifecycle: Lifecycle? = null
+
     /** The quality at the start of the application session. */
     private val startingQuality: Flow<Quality> = qualityMetricsMonitor.startingQualityMetrics
         .map { metrics -> metrics.toQuality() }
@@ -103,7 +119,7 @@ class QualityRepository @Inject constructor(
      * Once the user has dismissed the ui, [onCompleted] will be called. If the ui doesn't needs to be shown,
      * [onCompleted] will be called immediately.
      */
-    fun startTroubleshootingUiFlowIfNeeded(activity: FragmentActivity, onCompleted: () -> Unit) {
+    fun startTroubleshootingUiFlowIfNeeded(activity: ComponentActivity, onCompleted: () -> Unit) {
         // If the permission has not been removed, or if the dialog has already been displayed, complete.
         if (quality.value != Quality.ExternalIssue || isTroubleshootingDialogDisplayed) {
             onCompleted()
@@ -138,10 +154,30 @@ class QualityRepository @Inject constructor(
     }
 
     @MainThread
-    fun startTroubleshootingUiFlow(activity: FragmentActivity, onCompleted: (() -> Unit)? = null) {
-        activity.supportFragmentManager
-            .setFragmentResultListener(FRAGMENT_RESULT_KEY_TROUBLESHOOTING, activity) { _, _ -> onCompleted?.invoke() }
-        AccessibilityTroubleshootingDialog().show(activity.supportFragmentManager, FRAGMENT_TAG_TROUBLESHOOTING_DIALOG)
+    fun startTroubleshootingUiFlow(activity: ComponentActivity, onCompleted: (() -> Unit)? = null) {
+        clearTroubleshootingUiFlow()
+
+        // A destroyed lifecycle never notifies its observers: the flow could not be cancelled.
+        if (activity.lifecycle.currentState == Lifecycle.State.DESTROYED) return
+
+        troubleshootingCompletedCallback = onCompleted
+        troubleshootingActivityLifecycle = activity.lifecycle.also { it.addObserver(troubleshootingActivityObserver) }
+        _isTroubleshootingDialogVisible.value = true
+    }
+
+    /** The troubleshooting dialog is closed by the user. */
+    @MainThread
+    internal fun onTroubleshootingDialogClosed() {
+        val callback = troubleshootingCompletedCallback
+        clearTroubleshootingUiFlow()
+        callback?.invoke()
+    }
+
+    private fun clearTroubleshootingUiFlow() {
+        troubleshootingActivityLifecycle?.removeObserver(troubleshootingActivityObserver)
+        troubleshootingActivityLifecycle = null
+        troubleshootingCompletedCallback = null
+        _isTroubleshootingDialogVisible.value = false
     }
 
     private fun monitorQuality(

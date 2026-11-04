@@ -20,7 +20,6 @@ import android.app.Activity
 import android.content.Intent
 
 import androidx.activity.ComponentActivity
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -73,7 +72,7 @@ class ScenarioViewModel @Inject constructor(
         )
     }
 
-    fun startTroubleshootingFlowIfNeeded(activity: FragmentActivity, onCompleted: () -> Unit) {
+    fun startTroubleshootingFlowIfNeeded(activity: ComponentActivity, onCompleted: () -> Unit) {
         qualityRepository.startTroubleshootingUiFlowIfNeeded(activity, onCompleted)
     }
 

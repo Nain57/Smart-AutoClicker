@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.settings
 
 import android.app.Activity
 
-import androidx.fragment.app.FragmentActivity
+import androidx.activity.ComponentActivity
 
 import com.buzbuz.smartautoclicker.core.base.workarounds.isImpactedByInputBlock
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
@@ -209,7 +209,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `showTroubleshootingDialog starts the troubleshooting flow`() {
-        val activity: FragmentActivity = mockk()
+        val activity: ComponentActivity = mockk()
 
         viewModel.showTroubleshootingDialog(activity)
 
