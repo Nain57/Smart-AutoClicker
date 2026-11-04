@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.core.common.permissions.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,14 +27,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ActionDialogContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.AlertDialogContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.AlertDialogWindow
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.permissions.R
@@ -63,7 +65,9 @@ private fun PermissionDialogs(viewModel: PermissionDialogViewModel) {
     when (val state = uiState) {
         PermissionDialogUiState.Hidden -> Unit
 
-        is PermissionDialogUiState.Request -> Dialog(onDismissRequest = viewModel::onDenyPermissionClicked) {
+        is PermissionDialogUiState.Request -> AlertDialogWindow(
+            onDismissRequest = viewModel::onDenyPermissionClicked,
+        ) {
             PermissionRequestDialog(
                 uiState = state,
                 onRequestClicked = dropUnlessResumed {
@@ -73,7 +77,9 @@ private fun PermissionDialogs(viewModel: PermissionDialogViewModel) {
             )
         }
 
-        PermissionDialogUiState.MandatoryDenied -> Dialog(onDismissRequest = viewModel::onMandatoryDeniedAcknowledged) {
+        PermissionDialogUiState.MandatoryDenied -> AlertDialogWindow(
+            onDismissRequest = viewModel::onMandatoryDeniedAcknowledged,
+        ) {
             MandatoryDeniedDialog(onAcknowledged = dropUnlessResumed(block = viewModel::onMandatoryDeniedAcknowledged))
         }
     }
@@ -86,27 +92,15 @@ private fun PermissionRequestDialog(
     onDenyClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ActionDialogContent(
+        title = stringResource(uiState.titleRes),
+        text = stringResource(uiState.descriptionRes),
+        primaryButtonText = stringResource(R.string.button_request_permission),
+        onPrimaryButtonClicked = onRequestClicked,
+        secondaryButtonText = stringResource(R.string.button_deny),
+        onSecondaryButtonClicked = onDenyClicked,
         modifier = modifier,
-        shape = AlertDialogDefaults.shape,
-        color = AlertDialogDefaults.containerColor,
-        tonalElevation = AlertDialogDefaults.TonalElevation,
-    ) {
-        AlertDialogContent(
-            title = stringResource(uiState.titleRes),
-            text = stringResource(uiState.descriptionRes),
-            confirmButton = {
-                TextButton(onClick = onRequestClicked) {
-                    Text(text = stringResource(R.string.button_request_permission))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDenyClicked) {
-                    Text(text = stringResource(R.string.button_deny))
-                }
-            },
-        )
-    }
+    )
 }
 
 @Composable
@@ -114,36 +108,37 @@ private fun MandatoryDeniedDialog(
     onAcknowledged: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    AlertDialogContent(
+        title = stringResource(R.string.dialog_title_permission_mandatory_denied),
+        text = stringResource(R.string.message_permission_mandatory_denied),
+        confirmButton = {
+            TextButton(onClick = onAcknowledged) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
         modifier = modifier,
-        shape = AlertDialogDefaults.shape,
-        color = AlertDialogDefaults.containerColor,
-        tonalElevation = AlertDialogDefaults.TonalElevation,
-    ) {
-        AlertDialogContent(
-            title = stringResource(R.string.dialog_title_permission_mandatory_denied),
-            text = stringResource(R.string.message_permission_mandatory_denied),
-            confirmButton = {
-                TextButton(onClick = onAcknowledged) {
-                    Text(text = stringResource(android.R.string.ok))
-                }
-            },
-        )
-    }
+        contentPadding = MANDATORY_DENIED_DIALOG_PADDING,
+        buttonsTopPadding = MANDATORY_DENIED_DIALOG_BUTTONS_TOP_PADDING,
+    )
 }
+
+private val MANDATORY_DENIED_DIALOG_PADDING = PaddingValues(start = 24.dp, top = 20.dp, end = 26.dp, bottom = 14.dp)
+private val MANDATORY_DENIED_DIALOG_BUTTONS_TOP_PADDING = 14.dp
 
 @ComponentPreviews
 @Composable
 private fun PermissionRequestDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        PermissionRequestDialog(
-            uiState = PermissionDialogUiState.Request(
-                titleRes = R.string.dialog_title_permission_accessibility,
-                descriptionRes = R.string.message_permission_desc_accessibility,
-            ),
-            onRequestClicked = {},
-            onDenyClicked = {},
-        )
+        Surface {
+            PermissionRequestDialog(
+                uiState = PermissionDialogUiState.Request(
+                    titleRes = R.string.dialog_title_permission_accessibility,
+                    descriptionRes = R.string.message_permission_desc_accessibility,
+                ),
+                onRequestClicked = {},
+                onDenyClicked = {},
+            )
+        }
     }
 }
 
@@ -151,6 +146,8 @@ private fun PermissionRequestDialogPreview() {
 @Composable
 private fun MandatoryDeniedDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        MandatoryDeniedDialog(onAcknowledged = {})
+        Surface {
+            MandatoryDeniedDialog(onAcknowledged = {})
+        }
     }
 }

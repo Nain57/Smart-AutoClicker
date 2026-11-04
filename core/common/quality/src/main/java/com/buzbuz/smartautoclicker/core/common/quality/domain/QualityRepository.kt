@@ -81,11 +81,19 @@ class QualityRepository @Inject constructor(
 
     private var troubleshootingCompletedCallback: (() -> Unit)? = null
 
-    /** The callback references the activity starting the flow: it can't be called once it is destroyed. */
+    /**
+     * The callback references the activity starting the flow: it can't be called once it is destroyed.
+     * The dialog survives a configuration change, but the flow then ends without notifying its completion.
+     */
     private val troubleshootingActivityObserver = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) {
-            Log.i(TAG, "Activity is destroyed, cancelling troubleshooting flow")
-            clearTroubleshootingUiFlow()
+            if ((owner as? ComponentActivity)?.isChangingConfigurations == true) {
+                Log.i(TAG, "Activity is recreated, keeping troubleshooting flow without its callback")
+                clearTroubleshootingCallback()
+            } else {
+                Log.i(TAG, "Activity is destroyed, cancelling troubleshooting flow")
+                clearTroubleshootingUiFlow()
+            }
         }
     }
     private var troubleshootingActivityLifecycle: Lifecycle? = null
@@ -173,11 +181,21 @@ class QualityRepository @Inject constructor(
         callback?.invoke()
     }
 
+    /** Once recreated, the activity displaying the dialog isn't observed: its dialog host tells when it is gone. */
+    @MainThread
+    internal fun onTroubleshootingDialogHostCleared() {
+        if (troubleshootingActivityLifecycle == null) clearTroubleshootingUiFlow()
+    }
+
     private fun clearTroubleshootingUiFlow() {
+        clearTroubleshootingCallback()
+        _isTroubleshootingDialogVisible.value = false
+    }
+
+    private fun clearTroubleshootingCallback() {
         troubleshootingActivityLifecycle?.removeObserver(troubleshootingActivityObserver)
         troubleshootingActivityLifecycle = null
         troubleshootingCompletedCallback = null
-        _isTroubleshootingDialogVisible.value = false
     }
 
     private fun monitorQuality(

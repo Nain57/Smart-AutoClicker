@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.common.quality.ui
 
+import androidx.lifecycle.ViewModelStore
+
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 
 import io.mockk.every
@@ -43,6 +45,7 @@ class AccessibilityTroubleshootingViewModelTest {
     private val mockQualityRepository: QualityRepository = mockk {
         every { isTroubleshootingDialogVisible } returns isDialogVisible
         every { onTroubleshootingDialogClosed() } just runs
+        every { onTroubleshootingDialogHostCleared() } just runs
     }
 
     private lateinit var viewModel: AccessibilityTroubleshootingViewModel
@@ -83,5 +86,15 @@ class AccessibilityTroubleshootingViewModelTest {
         viewModel.onDialogClosed()
 
         verify(exactly = 1) { mockQualityRepository.onTroubleshootingDialogClosed() }
+    }
+
+    @Test
+    fun `clearing the view model notifies the repository`() {
+        ViewModelStore().apply {
+            put("viewModel", viewModel)
+            clear()
+        }
+
+        verify(exactly = 1) { mockQualityRepository.onTroubleshootingDialogHostCleared() }
     }
 }

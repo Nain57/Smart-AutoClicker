@@ -55,11 +55,19 @@ internal class PermissionsControllerImpl @Inject constructor(
     private var allGrantedCallback: (() -> Unit)? = null
     private var mandatoryDeniedCallback: (() -> Unit)? = null
 
-    /** The callbacks reference the activity starting the flow: they can't be called once it is destroyed. */
+    /**
+     * The callbacks reference the activity starting the flow: they can't be called once it is destroyed.
+     * The dialogs survive a configuration change, but the flow then ends without notifying its result.
+     */
     private val activityObserver = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) {
-            Log.i(TAG, "Activity is destroyed, cancelling permissions flow")
-            clear()
+            if ((owner as? ComponentActivity)?.isChangingConfigurations == true) {
+                Log.i(TAG, "Activity is recreated, keeping permissions flow without its callbacks")
+                clearCallbacks()
+            } else {
+                Log.i(TAG, "Activity is destroyed, cancelling permissions flow")
+                clear()
+            }
         }
     }
     private var activityLifecycle: Lifecycle? = null
@@ -139,12 +147,16 @@ internal class PermissionsControllerImpl @Inject constructor(
     }
 
     private fun clear() {
+        clearCallbacks()
+        _currentStep.value = null
+        permissionsRequestedLeft.clear()
+    }
+
+    private fun clearCallbacks() {
         activityLifecycle?.removeObserver(activityObserver)
         activityLifecycle = null
         allGrantedCallback = null
         mandatoryDeniedCallback = null
-        _currentStep.value = null
-        permissionsRequestedLeft.clear()
     }
 
     private fun MutableSet<Permission>.popFirst() : Permission =

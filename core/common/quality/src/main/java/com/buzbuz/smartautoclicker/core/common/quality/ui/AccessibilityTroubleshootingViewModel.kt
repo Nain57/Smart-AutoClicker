@@ -43,4 +43,8 @@ internal class AccessibilityTroubleshootingViewModel @Inject constructor(
     fun onDialogClosed() {
         qualityRepository.onTroubleshootingDialogClosed()
     }
+
+    override fun onCleared() {
+        qualityRepository.onTroubleshootingDialogHostCleared()
+    }
 }

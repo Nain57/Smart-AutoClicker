@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,8 +34,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.verticalScrollbar
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 
@@ -53,18 +56,29 @@ fun AlertDialogContent(
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(KlickrTheme.spacing.xl),
+    buttonsTopPadding: Dp = KlickrTheme.spacing.xl,
 ) {
+    val scrollState = rememberScrollState()
+
     AlertDialogContent(
         title = title,
         confirmButton = confirmButton,
         modifier = modifier,
         dismissButton = dismissButton,
+        contentPadding = contentPadding,
+        buttonsTopPadding = buttonsTopPadding,
     ) {
         Text(
             text = text,
             modifier = Modifier
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
+                .verticalScrollbar(
+                    scrollState = scrollState,
+                    color = MaterialTheme.colorScheme.outline,
+                    endMargin = SCROLLBAR_END_MARGIN,
+                )
+                .verticalScroll(scrollState),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -81,9 +95,11 @@ fun AlertDialogContent(
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(KlickrTheme.spacing.xl),
+    buttonsTopPadding: Dp = KlickrTheme.spacing.xl,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = modifier.padding(KlickrTheme.spacing.xl)) {
+    Column(modifier = modifier.padding(contentPadding)) {
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
@@ -94,7 +110,7 @@ fun AlertDialogContent(
 
         content()
 
-        Spacer(Modifier.height(KlickrTheme.spacing.xl))
+        Spacer(Modifier.height(buttonsTopPadding))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -108,6 +124,9 @@ fun AlertDialogContent(
         }
     }
 }
+
+/** Negative to keep the scrollbar in the padding of the dialog, away from the text. */
+private val SCROLLBAR_END_MARGIN: Dp = (-12).dp
 
 @ComponentPreviews
 @Composable

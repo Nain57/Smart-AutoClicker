@@ -16,22 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.core.common.quality.ui
 
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.base.extensions.safeStartWebBrowserActivity
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.AlertDialogContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ActionDialogContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.AlertDialogWindow
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.quality.R
@@ -53,7 +50,7 @@ private fun AccessibilityTroubleshootingDialogs(viewModel: AccessibilityTroubles
     when (uiState) {
         AccessibilityTroubleshootingUiState.Hidden -> Unit
 
-        AccessibilityTroubleshootingUiState.Visible -> Dialog(onDismissRequest = viewModel::onDialogClosed) {
+        AccessibilityTroubleshootingUiState.Visible -> AlertDialogWindow(onDismissRequest = viewModel::onDialogClosed) {
             AccessibilityTroubleshootingDialog(
                 onOpenWebsiteClicked = dropUnlessResumed { context.safeStartWebBrowserActivity(DONT_KILL_MY_APP_URL) },
                 onUnderstoodClicked = dropUnlessResumed(block = viewModel::onDialogClosed),
@@ -68,37 +65,28 @@ private fun AccessibilityTroubleshootingDialog(
     onUnderstoodClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ActionDialogContent(
+        title = stringResource(R.string.dialog_title_permission_issue),
+        text = stringResource(R.string.message_accessibility_issues),
+        primaryButtonText = stringResource(R.string.button_open_dont_kill_my_app),
+        onPrimaryButtonClicked = onOpenWebsiteClicked,
+        secondaryButtonText = stringResource(R.string.button_understood),
+        onSecondaryButtonClicked = onUnderstoodClicked,
+        pinnedTitle = true,
         modifier = modifier,
-        shape = AlertDialogDefaults.shape,
-        color = AlertDialogDefaults.containerColor,
-        tonalElevation = AlertDialogDefaults.TonalElevation,
-    ) {
-        AlertDialogContent(
-            title = stringResource(R.string.dialog_title_permission_issue),
-            text = stringResource(R.string.message_accessibility_issues),
-            confirmButton = {
-                TextButton(onClick = onUnderstoodClicked) {
-                    Text(text = stringResource(R.string.button_understood))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onOpenWebsiteClicked) {
-                    Text(text = stringResource(R.string.button_open_dont_kill_my_app))
-                }
-            },
-        )
-    }
+    )
 }
 
 @ComponentPreviews
 @Composable
 private fun AccessibilityTroubleshootingDialogPreview() {
     KlickrTheme(dynamicColor = false) {
-        AccessibilityTroubleshootingDialog(
-            onOpenWebsiteClicked = {},
-            onUnderstoodClicked = {},
-        )
+        Surface {
+            AccessibilityTroubleshootingDialog(
+                onOpenWebsiteClicked = {},
+                onUnderstoodClicked = {},
+            )
+        }
     }
 }
 

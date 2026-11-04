@@ -55,6 +55,7 @@ class PermissionsControllerImplTest {
     }
     private val mockActivity: ComponentActivity = mockk {
         every { lifecycle } returns mockLifecycle
+        every { isChangingConfigurations } returns false
     }
 
     private var allGrantedCount = 0
@@ -79,6 +80,11 @@ class PermissionsControllerImplTest {
 
     private fun Permission.grant() {
         every { checkIfGranted(any()) } returns true
+    }
+
+    private fun recreateActivity() {
+        every { mockActivity.isChangingConfigurations } returns true
+        (activityObserver.captured as DefaultLifecycleObserver).onDestroy(mockActivity)
     }
 
     private fun startFlow(vararg permissions: Permission) {
@@ -219,6 +225,47 @@ class PermissionsControllerImplTest {
 
         assertNull(controller.currentStep.value)
         assertEquals(0, allGrantedCount)
+        assertEquals(0, mandatoryDeniedCount)
+    }
+
+    @Test
+    fun `recreating the activity keeps the current dialog`() {
+        val permission = mockPermission()
+        startFlow(permission)
+
+        recreateActivity()
+
+        assertEquals(PermissionFlowStep.Request(permission), controller.currentStep.value)
+        verify { mockLifecycle.removeObserver(activityObserver.captured) }
+    }
+
+    @Test
+    fun `flow continues without callback once the activity is recreated`() {
+        val first = mockPermission()
+        val second = mockPermission()
+        startFlow(first, second)
+        recreateActivity()
+
+        first.grant()
+        controller.onPermissionDialogClosed()
+        assertEquals(PermissionFlowStep.Request(second), controller.currentStep.value)
+
+        second.grant()
+        controller.onPermissionDialogClosed()
+
+        assertNull(controller.currentStep.value)
+        assertEquals(0, allGrantedCount)
+    }
+
+    @Test
+    fun `mandatory denial does not notify once the activity is recreated`() {
+        startFlow(mockPermission())
+        recreateActivity()
+
+        controller.onPermissionDialogClosed()
+        controller.onMandatoryDeniedAcknowledged()
+
+        assertNull(controller.currentStep.value)
         assertEquals(0, mandatoryDeniedCount)
     }
 

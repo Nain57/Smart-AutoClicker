@@ -76,6 +76,7 @@ class QualityRepositoryTest {
     }
     private val mockActivity: ComponentActivity = mockk {
         every { lifecycle } returns mockLifecycle
+        every { isChangingConfigurations } returns false
     }
 
     private var completedCount = 0
@@ -216,6 +217,43 @@ class QualityRepositoryTest {
 
         assertFalse(repository.isTroubleshootingDialogVisible.value)
         assertEquals(0, completedCount)
+    }
+
+    @Test
+    fun `activity recreation keeps the troubleshooting dialog without completing the flow`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity) { completedCount++ }
+
+        every { mockActivity.isChangingConfigurations } returns true
+        (activityObserver.captured as DefaultLifecycleObserver).onDestroy(mockActivity)
+        assertTrue(repository.isTroubleshootingDialogVisible.value)
+
+        repository.onTroubleshootingDialogClosed()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+        assertEquals(0, completedCount)
+    }
+
+    @Test
+    fun `clearing the dialog host hides the dialog of a recreated activity`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity)
+        every { mockActivity.isChangingConfigurations } returns true
+        (activityObserver.captured as DefaultLifecycleObserver).onDestroy(mockActivity)
+
+        repository.onTroubleshootingDialogHostCleared()
+
+        assertFalse(repository.isTroubleshootingDialogVisible.value)
+    }
+
+    @Test
+    fun `clearing the dialog host is ignored while the activity of the flow is alive`() = testScope.runTest {
+        val repository = createRepository(createMonitor())
+        repository.startTroubleshootingUiFlow(mockActivity)
+
+        repository.onTroubleshootingDialogHostCleared()
+
+        assertTrue(repository.isTroubleshootingDialogVisible.value)
     }
 
     @Test
