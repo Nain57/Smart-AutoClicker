@@ -23,15 +23,19 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
-import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -55,10 +59,16 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
     /** The result launcher for the projection permission dialog. */
     private val mediaProjectionRequest: MediaProjectionRequest = MediaProjectionRequest()
 
-    private var dialog: AlertDialog? = null
+    private var isUnsupportedDeviceDialogVisible by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        setContent {
+            KlickrTheme {
+                if (isUnsupportedDeviceDialogVisible) NoMediaProjectionDialog(onDismissed = ::finishActivity)
+            }
+        }
 
         val forceEntireScreen = viewModel.isEntireScreenCaptureForced()
         logEvent("projection requested forceEntireScreen=$forceEntireScreen")
@@ -102,9 +112,6 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
     }
 
     private fun finishActivity() {
-        dialog?.dismiss()
-        dialog = null
-
         // Nothing is popped if the user already went back with the menu
         overlayBackStack.popUpTo(inclusive = true) { it is ActivityStarterDestination }
         finish()
@@ -126,7 +133,7 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
 
     private fun showUnsupportedDeviceDialog() {
         logEvent("projection unsupported")
-        createNoMediaProjectionDialog { finishActivity() }.show()
+        isUnsupportedDeviceDialogVisible = true
     }
 }
 

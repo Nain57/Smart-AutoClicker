@@ -24,6 +24,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
@@ -35,7 +38,7 @@ import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentS
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
-import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
@@ -58,6 +61,8 @@ class ScenarioActivity : AppCompatActivity() {
     /** Scenario clicked by the user. */
     private var requestedItem: ScenarioListUiState.Item.ScenarioItem? = null
 
+    private var isUnsupportedDeviceDialogVisible by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -70,6 +75,7 @@ class ScenarioActivity : AppCompatActivity() {
                 )
                 PermissionDialogHost()
                 AccessibilityTroubleshootingDialogHost()
+                if (isUnsupportedDeviceDialogVisible) NoMediaProjectionDialog(onDismissed = ::finish)
             }
         }
 
@@ -118,7 +124,7 @@ class ScenarioActivity : AppCompatActivity() {
      * Display a dialog in those cases and stop the application.
      */
     private fun showUnsupportedDeviceDialog() {
-        createNoMediaProjectionDialog { finish() }.show()
+        isUnsupportedDeviceDialogVisible = true
     }
 
     private fun startDumbScenario(scenario: DumbScenario) {

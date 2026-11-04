@@ -16,17 +16,39 @@
  */
 package com.buzbuz.smartautoclicker.core.ui.errors
 
-import android.content.Context
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+
+import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.ui.R
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+/**
+ * Tells the user that the device does not provide the screen capture permission dialog.
+ *
+ * @param onDismissed called when the user closes the dialog, with the button or not.
+ */
+@Composable
+fun NoMediaProjectionDialog(onDismissed: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismissed,
+        confirmButton = {
+            TextButton(onClick = onDismissed) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        title = { Text(text = stringResource(R.string.dialog_overlay_title_warning)) },
+        text = { Text(text = stringResource(R.string.message_error_screen_capture_permission_dialog_not_found)) },
+    )
+}
 
-
-fun Context.createNoMediaProjectionDialog(onValidated: () -> Unit): AlertDialog =
-    MaterialAlertDialogBuilder(this)
-        .setTitle(R.string.dialog_overlay_title_warning)
-        .setMessage(R.string.message_error_screen_capture_permission_dialog_not_found)
-        .setPositiveButton(android.R.string.ok, null)
-        .create()
-        .also { it.setOnDismissListener { onValidated() } }
+@ComponentPreviews
+@Composable
+private fun NoMediaProjectionDialogPreview() {
+    KlickrTheme(dynamicColor = false) {
+        NoMediaProjectionDialog(onDismissed = {})
+    }
+}

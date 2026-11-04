@@ -30,12 +30,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -61,6 +57,7 @@ import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategor
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
+import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 
 /**
  * Content of a tutorial category: its sub categories, tutorials and slideshows.
@@ -131,7 +128,7 @@ internal fun TutorialListScreen(
     )
 
     if (isUnsupportedDeviceDialogShown) {
-        UnsupportedDeviceDialog(
+        NoMediaProjectionDialog(
             onDismissed = {
                 isUnsupportedDeviceDialogShown = false
                 onExit()
@@ -181,20 +178,6 @@ internal fun TutorialList(
                 }
             }
     }
-}
-
-@Composable
-private fun UnsupportedDeviceDialog(onDismissed: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismissed,
-        confirmButton = {
-            TextButton(onClick = onDismissed) {
-                Text(text = stringResource(android.R.string.ok))
-            }
-        },
-        title = { Text(text = stringResource(UiR.string.dialog_overlay_title_warning)) },
-        text = { Text(text = stringResource(UiR.string.message_error_screen_capture_permission_dialog_not_found)) },
-    )
 }
 
 private fun TutorialCategoryUiItems.key(index: Int): String =

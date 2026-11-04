@@ -22,22 +22,17 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
-import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.display.recorder.launchScreenCapture
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
+import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 
 /**
  * Starts the scenario of the Quick Settings tile: requests the missing permissions and the screen capture, if needed.
@@ -85,28 +80,6 @@ internal fun QSTileLauncherScreen(
     }
 
     if (uiState == QSTileLauncherUiState.UnsupportedDevice) {
-        UnsupportedDeviceDialog(onDismissed = viewModel::onUnsupportedDeviceDialogDismissed)
-    }
-}
-
-@Composable
-private fun UnsupportedDeviceDialog(onDismissed: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismissed,
-        confirmButton = {
-            TextButton(onClick = onDismissed) {
-                Text(text = stringResource(android.R.string.ok))
-            }
-        },
-        title = { Text(text = stringResource(UiR.string.dialog_overlay_title_warning)) },
-        text = { Text(text = stringResource(UiR.string.message_error_screen_capture_permission_dialog_not_found)) },
-    )
-}
-
-@ComponentPreviews
-@Composable
-private fun UnsupportedDeviceDialogPreview() {
-    KlickrTheme(dynamicColor = false) {
-        UnsupportedDeviceDialog(onDismissed = {})
+        NoMediaProjectionDialog(onDismissed = viewModel::onUnsupportedDeviceDialogDismissed)
     }
 }
