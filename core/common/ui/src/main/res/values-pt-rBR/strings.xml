@@ -54,9 +54,7 @@
     <string name="message_error_screen_capture_permission_dialog_not_found">Seu dispositivo não fornece o padrão
         diálogo de permissão de captura de tela do Android. O Klick\'r não conseguirá rodar nele.</string>
 
-
     <string name="button_understood">Entendido</string>
-
 
     <!--
       - Text input fields labels and error messages.
@@ -68,7 +66,6 @@
     <string name="input_field_label_pause_duration">Duração da pausa</string>
     <string name="input_field_label_scenario_name">Nome do cenário</string>
     <string name="input_field_error_required">Obrigatório</string>
-
 
     <!--
       - Dropdown input fields texts.
@@ -86,8 +83,6 @@
 
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit_min">min</string>
-    <string name="dropdown_label_time_unit_h">h</string>
     <string name="dropdown_label_time_unit">Unidade de Tempo</string>
 
     <!--

@@ -26,7 +26,6 @@ import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
@@ -58,7 +57,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class LocalService(
     private val context: Context,
-    private val overlayManager: OverlayManager,
     private val overlayWindowsController: OverlayWindowsController,
     private val overlayBackStack: OverlayBackStack,
     private val smartMainMenuLauncher: SmartMainMenuLauncher,
@@ -107,12 +105,9 @@ class LocalService(
         val isRunning = combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
             dumbIsRunning || smartState == DetectionState.DETECTING
         }
-        val isMenuVisible = combine(overlayManager.isStackHidden, overlayWindowsController.isSuspended) { isStackHidden, isSuspended ->
-            !isStackHidden && !isSuspended
-        }
 
-        combine(isRunning, isMenuVisible) { running, menuVisible ->
-            notificationController.updateNotification(context, running, menuVisible)
+        combine(isRunning, overlayWindowsController.isSuspended) { running, isSuspended ->
+            notificationController.updateNotification(context, running, !isSuspended)
         }.launchIn(serviceScope)
     }
 
@@ -186,7 +181,6 @@ class LocalService(
             startJob = null
 
             dumbEngine.release()
-            overlayManager.closeAll(context)
             overlayBackStack.clear()
             overlayWindowsController.stop()
             smartProcessingRepository.stopScreenRecord()
@@ -202,7 +196,7 @@ class LocalService(
 
     internal fun onKeyEvent(event: KeyEvent?): Boolean {
         event ?: return false
-        return overlayWindowsController.onKeyEvent(event) || overlayManager.propagateKeyEvent(event)
+        return overlayWindowsController.onKeyEvent(event)
     }
 
     private fun play() {
@@ -253,12 +247,10 @@ class LocalService(
     }
 
     private fun hideMenu() {
-        overlayManager.hideAll()
         overlayWindowsController.setSuspended(true)
     }
 
     private fun showMenu() {
-        overlayManager.restoreVisibility()
         overlayWindowsController.setSuspended(false)
     }
 }

@@ -42,8 +42,6 @@
     <string name="dropdown_helper_text_anti_detection_disabled">Thực hiện tất cả các hành động như đã khai báo</string>
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">giây</string>
-    <string name="dropdown_label_time_unit_min">phút</string>
-    <string name="dropdown_label_time_unit_h">giờ</string>
     <string name="dropdown_label_time_unit">Đơn vị thời gian</string>
     <string name="toast_denied_screen_sharing_permission">Người dùng bị từ chối quyền chia sẻ màn hình</string>
     <string name="toast_configure_single_click">Chạm vào vị trí để nhấp vào</string>

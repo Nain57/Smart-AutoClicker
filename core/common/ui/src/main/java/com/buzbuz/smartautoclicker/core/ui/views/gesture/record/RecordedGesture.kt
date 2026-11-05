@@ -17,8 +17,6 @@
 package com.buzbuz.smartautoclicker.core.ui.views.gesture.record
 
 import android.graphics.PointF
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.ItemBriefDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.ClickDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
@@ -48,12 +46,6 @@ sealed class RecordedGestureFingerMotion {
     data class Wait(val waitDurationMs: Long) : RecordedGestureFingerMotion()
     data object Release : RecordedGestureFingerMotion()
 }
-
-fun RecordedGesture.toActionDescription(): ItemBriefDescription =
-    when (this) {
-        is RecordedGesture.Click -> ClickDescription(pressDurationMs = durationMs, position = position)
-        is RecordedGesture.Gesture -> fingers.toGestureDescription()
-    }
 
 /** Express any recorded gesture as its fingers, a click being a single finger pressed and released in place. */
 fun RecordedGesture.toRecordedFingers(): List<RecordedGestureFinger> =

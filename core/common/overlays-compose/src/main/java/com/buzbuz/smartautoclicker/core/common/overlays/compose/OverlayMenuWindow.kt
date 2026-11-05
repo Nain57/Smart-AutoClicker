@@ -23,7 +23,7 @@ interface OverlayMenuWindow {
     /** Move the window. Must be done on the window, as it wraps its content: an offset modifier would be clipped. */
     fun moveBy(dx: Int, dy: Int)
 
-    /** True while the position is locked by OverlayManager.lockMenuPosition: the window can't be moved. */
+    /** True while the position is locked by OverlayMenuPositionDataSource.lockPosition: the window can't be moved. */
     val isPositionLocked: Boolean
 }
 

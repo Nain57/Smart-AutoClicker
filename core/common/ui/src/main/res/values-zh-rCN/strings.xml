@@ -25,8 +25,6 @@
     <string name="dropdown_helper_text_anti_detection_disabled">严格按照设定值执行</string>
     <string name="dropdown_label_time_unit_ms">毫秒</string>
     <string name="dropdown_label_time_unit_s">秒</string>
-    <string name="dropdown_label_time_unit_min">分</string>
-    <string name="dropdown_label_time_unit_h">时</string>
     <string name="dropdown_label_time_unit">时间单位</string>
     <string name="toast_denied_screen_sharing_permission">用户已拒绝屏幕共享权限</string>
     <string name="toast_configure_single_click">请触摸要点击的位置</string>

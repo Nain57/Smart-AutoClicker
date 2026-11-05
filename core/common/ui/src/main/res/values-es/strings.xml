@@ -54,10 +54,7 @@
     <string name="message_error_screen_capture_permission_dialog_not_found">Tu dispositivo no provee el diálogo de
         capturar pantalla estándar de Android. Smart AutoClicker no podrá ejecutarse.</string>
 
-
     <string name="button_understood">Comprendido</string>
-
-
 
     <!--
       - Text input fields labels and error messages.
@@ -69,7 +66,6 @@
     <string name="input_field_label_pause_duration">Duración de la pausa</string>
     <string name="input_field_label_scenario_name">Nombre del escenario</string>
     <string name="input_field_error_required">Requerido</string>
-
 
     <!--
       - Dropdown input fields texts.
@@ -87,8 +83,6 @@
 
     <string name="dropdown_label_time_unit_ms">EM</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit_min">mín.</string>
-    <string name="dropdown_label_time_unit_h">h</string>
     <string name="dropdown_label_time_unit">Unidad de tiempo</string>
 
     <!--

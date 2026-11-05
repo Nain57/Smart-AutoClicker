@@ -23,15 +23,4 @@
     <dimen name="dialog_item_condition_copy_icons_height">30dp</dimen>
     <dimen name="dialog_item_condition_copy_condition_size">100dp</dimen>
 
-    <dimen name="overlay_condition_selector_width">230dp</dimen>
-    <dimen name="overlay_condition_selector_height">130dp</dimen>
-    <dimen name="overlay_condition_selector_resize_handle_size">50dp</dimen>
-    <dimen name="overlay_condition_selector_resize_hints_icon_size">30dp</dimen>
-    <dimen name="overlay_condition_selector_resize_hints_icon_margin">5dp</dimen>
-    <dimen name="overlay_condition_selector_resize_hints_pinch_icon_margin">100dp</dimen>
-    <dimen name="overlay_condition_selector_thickness">4dp</dimen>
-    <dimen name="overlay_condition_selector_corner_radius">2dp</dimen>
-
-    <dimen name="overlay_pixel_selector_thickness">1dp</dimen>
-
 </resources>

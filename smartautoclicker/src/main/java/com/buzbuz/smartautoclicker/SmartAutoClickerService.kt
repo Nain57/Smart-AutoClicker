@@ -34,7 +34,6 @@ import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessi
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMonitor
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.navigation.getReviewNavigator
@@ -78,7 +77,6 @@ import javax.inject.Inject
 class SmartAutoClickerService : AccessibilityService() {
 
     @Inject lateinit var localServiceConnection: LocalAccessibilityServiceConnection
-    @Inject lateinit var overlayManager: OverlayManager
     @Inject lateinit var overlayWindowsController: OverlayWindowsController
     @Inject lateinit var overlayBackStack: OverlayBackStack
     @Inject lateinit var smartMainMenuLauncher: SmartMainMenuLauncher
@@ -123,7 +121,6 @@ class SmartAutoClickerService : AccessibilityService() {
         localServiceConnection.onAccessibilityServiceStarted(
             LocalService(
                 context = this,
-                overlayManager = overlayManager,
                 overlayWindowsController = overlayWindowsController,
                 overlayBackStack = overlayBackStack,
                 smartMainMenuLauncher = smartMainMenuLauncher,
@@ -219,7 +216,6 @@ class SmartAutoClickerService : AccessibilityService() {
 
         displayConfigManager.dump(writer)
         bitmapManager.dump(writer)
-        overlayManager.dump(writer)
         overlayWindowsController.dump(writer)
         smartProcessingRepository.dump(writer)
         dumbEngine.dump(writer)

@@ -20,7 +20,7 @@ import android.content.Intent
 
 /**
  * Starts an Activity, and displays a menu with a back button over it until the user goes back to the previous
- * destination. The overlay equivalent of ActivityStarterOverlayMenu.
+ * destination.
  *
  * The Activity is started once per push, when the destination is first displayed. An Activity closing itself once
  * done should also pop this destination, the menu would stay displayed otherwise.

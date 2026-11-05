@@ -55,7 +55,6 @@
     <string name="message_error_screen_capture_permission_dialog_not_found">Il tuo dispositivo non fornisce la finestra
         di dialogo standard per l\'autorizzazione all\'acquisizione dello schermo Android. Klick\'r non potrà essere eseguito su di esso.</string>
 
-
     <string name="button_understood">Capito</string>
 
     <!--
@@ -86,8 +85,6 @@
 
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit_min">min</string>
-    <string name="dropdown_label_time_unit_h">h</string>
     <string name="dropdown_label_time_unit">Unità di tempo</string>
 
     <!--

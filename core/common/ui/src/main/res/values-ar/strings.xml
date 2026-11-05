@@ -53,10 +53,7 @@
     <string name="message_dont_show_again">لا تظهر هذه الرسالة مرة أخرى</string>
     <string name="message_error_screen_capture_permission_dialog_not_found">جهازك لا يوفر مربع حوار إذن التقاط الشاشة القياسي لنظام Android. لن يتمكن Klick\'r من العمل عليه.</string>
 
-
     <string name="button_understood">مفهوم</string>
-
-
 
     <!--
       - Text input fields labels and error messages.
@@ -68,7 +65,6 @@
     <string name="input_field_label_pause_duration">مدة الإيقاف المؤقت</string>
     <string name="input_field_label_scenario_name">اسم السيناريو</string>
     <string name="input_field_error_required">مطلوب</string>
-
 
     <!--
       - Dropdown input fields texts.
@@ -86,8 +82,6 @@
 
     <string name="dropdown_label_time_unit_ms">آنسة</string>
     <string name="dropdown_label_time_unit_s">ق</string>
-    <string name="dropdown_label_time_unit_min">دقيقة</string>
-    <string name="dropdown_label_time_unit_h">ح</string>
     <string name="dropdown_label_time_unit">وحدة الوقت</string>
 
     <!--

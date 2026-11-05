@@ -54,10 +54,7 @@
     <string name="message_error_screen_capture_permission_dialog_not_found">Ваш пристрій не надає стандартного
         діалогового вікна дозволу на захоплення екрана Android. Klick\'r не зможе працювати на ньому.</string>
 
-
     <string name="button_understood">Зрозуміло</string>
-
-
 
     <!--
       - Text input fields labels and error messages.
@@ -69,7 +66,6 @@
     <string name="input_field_label_pause_duration">Тривалість паузи</string>
     <string name="input_field_label_scenario_name">Назва сценарію</string>
     <string name="input_field_error_required">Обов\'язково</string>
-
 
     <!--
       - Dropdown input fields texts.
@@ -87,8 +83,6 @@
 
     <string name="dropdown_label_time_unit_ms">мс</string>
     <string name="dropdown_label_time_unit_s">с</string>
-    <string name="dropdown_label_time_unit_min">хв</string>
-    <string name="dropdown_label_time_unit_h">г</string>
     <string name="dropdown_label_time_unit">Одиниця часу</string>
 
     <!--
@@ -115,7 +109,6 @@
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Тривалість (мс)</string>
     <string name="button_title_position">Вибрати позицію</string>
-
 
     <!--
       - Content description texts.

@@ -24,20 +24,12 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.core.common.overlays"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-
-    implementation(libs.google.material)
 
     implementation(project(":core:common:base"))
-    implementation(project(":core:common:display"))
-    implementation(project(":core:common:settings"))
-    implementation(project(":core:common:ui"))
 }
