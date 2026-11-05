@@ -24,8 +24,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFinger
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion

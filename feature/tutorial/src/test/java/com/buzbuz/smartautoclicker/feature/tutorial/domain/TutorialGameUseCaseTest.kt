@@ -20,9 +20,8 @@ import android.graphics.Point
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
@@ -79,7 +78,6 @@ class TutorialGameUseCaseTest {
     private val mockOverlayWindowsController: OverlayWindowsController = mockk {
         every { isSuspended } returns isSuspendedFlow
     }
-    private val mockMenuPositionDataSource: OverlayMenuPositionDataSource = mockk()
     private val mockOverlayBackStack: OverlayBackStack = mockk {
         every { topDestination } returns MutableStateFlow(null)
         every { setFullscreen(any()) } just runs
@@ -94,7 +92,6 @@ class TutorialGameUseCaseTest {
             tutorialRepository = mockTutorialRepository,
             smartProcessingRepository = mockSmartProcessingRepository,
             overlayWindowsController = mockOverlayWindowsController,
-            menuPositionDataSource = mockMenuPositionDataSource,
             overlayBackStack = mockOverlayBackStack,
         )
     }
@@ -295,15 +292,15 @@ class TutorialGameUseCaseTest {
 
     @Test
     fun `menu position is locked and unlocked`() {
-        every { mockMenuPositionDataSource.lockPosition(any()) } just runs
-        every { mockMenuPositionDataSource.unlockPosition() } just runs
+        every { mockOverlayWindowsController.lockMenuPosition(any()) } just runs
+        every { mockOverlayWindowsController.unlockMenuPosition() } just runs
         val position = Point(10, 20)
 
         useCase.lockMenuPosition(position)
         useCase.unlockMenuPosition()
 
-        verify { mockMenuPositionDataSource.lockPosition(position) }
-        verify { mockMenuPositionDataSource.unlockPosition() }
+        verify { mockOverlayWindowsController.lockMenuPosition(position) }
+        verify { mockOverlayWindowsController.unlockMenuPosition() }
     }
 
     @Test

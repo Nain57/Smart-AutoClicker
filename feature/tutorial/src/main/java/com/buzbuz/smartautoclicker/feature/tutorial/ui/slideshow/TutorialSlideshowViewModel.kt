@@ -18,8 +18,8 @@ package com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow
 
 import androidx.lifecycle.ViewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -19,8 +19,8 @@ package com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.det
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllScreenEventStateUseCase
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllTriggerEventStateUseCase

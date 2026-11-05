@@ -25,7 +25,7 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.capture.TakeScreenshotUseCase
 

@@ -33,7 +33,7 @@ dependencies {
     implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:display"))
-    api(project(":core:common:overlays-compose"))
+    api(project(":core:common:overlays"))
 
     implementation(project(":core:smart:domain"))
 }

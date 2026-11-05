@@ -36,8 +36,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /** The visibility of each part of the live debug view. Changes are saved immediately. */

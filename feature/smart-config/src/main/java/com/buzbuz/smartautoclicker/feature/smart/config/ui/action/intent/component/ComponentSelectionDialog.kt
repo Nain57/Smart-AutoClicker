@@ -26,8 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R

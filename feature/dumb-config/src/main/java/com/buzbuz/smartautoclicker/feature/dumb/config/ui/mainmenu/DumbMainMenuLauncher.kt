@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu
 
 import androidx.annotation.MainThread
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 
 import javax.inject.Inject
 import javax.inject.Singleton

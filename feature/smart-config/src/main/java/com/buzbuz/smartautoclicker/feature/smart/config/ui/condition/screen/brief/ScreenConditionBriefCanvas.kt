@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.rememberScreenCornerRadius
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.rememberScreenCornerRadius
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 
 import kotlin.math.max

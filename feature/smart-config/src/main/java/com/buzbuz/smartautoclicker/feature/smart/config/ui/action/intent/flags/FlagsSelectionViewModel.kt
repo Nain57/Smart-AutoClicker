@@ -22,8 +22,8 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.android.intent.AndroidIntentApi
 import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastIntentFlags
 import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentFlags
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

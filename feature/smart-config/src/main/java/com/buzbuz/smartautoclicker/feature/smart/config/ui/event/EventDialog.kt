@@ -59,8 +59,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.Te
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination

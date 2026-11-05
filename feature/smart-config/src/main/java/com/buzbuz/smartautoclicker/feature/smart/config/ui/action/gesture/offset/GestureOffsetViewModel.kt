@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.toDisplayString

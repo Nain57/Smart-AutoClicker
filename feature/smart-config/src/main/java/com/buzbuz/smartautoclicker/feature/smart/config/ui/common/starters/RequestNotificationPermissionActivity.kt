@@ -24,8 +24,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.ActivityStarterDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.PermissionsController
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost

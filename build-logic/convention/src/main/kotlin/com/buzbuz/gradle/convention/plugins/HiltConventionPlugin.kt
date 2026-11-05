@@ -41,7 +41,7 @@ class HiltConventionPlugin : Plugin<Project> {
             ksp(libs.getLibrary("google.dagger.hilt.compiler"))
 
             // Generates the Hilt bindings of the @OverlayViewModel classes
-            ksp(project(":core:common:overlays-compose:overlays-ksp-processor"))
+            ksp(project(":core:common:overlays:overlays-ksp-processor"))
 
             testImplementation(libs.getLibrary("google.dagger.hilt.testing"))
             kspTest(libs.getLibrary("google.dagger.hilt.compiler"))

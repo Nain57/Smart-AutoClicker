@@ -27,8 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.findAppropriateTimeUnit
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.formatDuration
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.toDurationMs
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.data.getDumbConfigPreferences
 import com.buzbuz.smartautoclicker.feature.dumb.config.data.putPauseDurationConfig

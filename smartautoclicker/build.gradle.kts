@@ -180,7 +180,6 @@ dependencies {
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:overlays"))
-    implementation(project(":core:common:overlays-compose"))
     implementation(project(":core:common:permissions"))
     implementation(project(":core:common:quality"))
     implementation(project(":core:common:settings"))

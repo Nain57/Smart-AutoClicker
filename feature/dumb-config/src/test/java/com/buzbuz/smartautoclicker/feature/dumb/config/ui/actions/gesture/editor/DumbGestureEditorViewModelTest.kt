@@ -21,7 +21,7 @@ import android.graphics.PointF
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.gesture.GestureEditorTarget
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.gesture.GestureEditorTarget
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
 import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion

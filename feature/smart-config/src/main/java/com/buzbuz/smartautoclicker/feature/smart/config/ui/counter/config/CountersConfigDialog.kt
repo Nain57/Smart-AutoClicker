@@ -45,10 +45,10 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.i
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.DialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogButton
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R

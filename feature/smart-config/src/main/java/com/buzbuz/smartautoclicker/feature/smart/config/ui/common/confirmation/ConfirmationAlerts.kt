@@ -18,9 +18,9 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.common.confirmation
 
 import androidx.annotation.StringRes
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogButton
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDialogDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogButton
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 internal fun OverlayBackStack.pushCloseWithoutSavingAlert(onConfirmed: () -> Unit): Unit =

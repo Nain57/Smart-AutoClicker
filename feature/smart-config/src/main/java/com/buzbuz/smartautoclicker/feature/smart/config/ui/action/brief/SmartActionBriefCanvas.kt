@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ClickBriefVisualization
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.GestureBriefVisualization
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.IconBriefVisualization
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.PauseBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.ClickBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.GestureBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.IconBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.PauseBriefVisualization
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription

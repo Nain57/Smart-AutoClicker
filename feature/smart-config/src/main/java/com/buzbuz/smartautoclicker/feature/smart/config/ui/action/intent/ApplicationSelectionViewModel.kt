@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.intent.GetLauncherApplicationsInfoUseCase
 
 import kotlinx.coroutines.flow.SharingStarted

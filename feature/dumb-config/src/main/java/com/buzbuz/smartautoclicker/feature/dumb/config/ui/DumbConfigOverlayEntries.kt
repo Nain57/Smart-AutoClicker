@@ -16,10 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntriesBuilder
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntriesBuilder
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.entry
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickScreen
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorDestination

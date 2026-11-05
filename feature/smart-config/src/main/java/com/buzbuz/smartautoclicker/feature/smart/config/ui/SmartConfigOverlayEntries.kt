@@ -19,10 +19,10 @@ package com.buzbuz.smartautoclicker.feature.smart.config.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntriesBuilder
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.entry
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntriesBuilder
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.entry
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.LocalMonitoredViewsManager
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.brief.SmartActionsBriefDestination

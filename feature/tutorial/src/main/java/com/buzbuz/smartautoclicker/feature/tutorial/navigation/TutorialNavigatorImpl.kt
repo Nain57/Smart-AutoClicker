@@ -21,7 +21,7 @@ import android.content.Intent
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialSlideshowUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow

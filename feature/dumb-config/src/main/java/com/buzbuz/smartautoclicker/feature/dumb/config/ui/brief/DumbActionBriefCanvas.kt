@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.Color
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.ClickBriefVisualization
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.GestureBriefVisualization
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.brief.PauseBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.ClickBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.GestureBriefVisualization
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.PauseBriefVisualization
 
 /** The visualization of a dumb action on the screen. */
 @Composable

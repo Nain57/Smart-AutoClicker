@@ -43,7 +43,7 @@ dependencies {
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
-    implementation(project(":core:common:overlays-compose"))
+    implementation(project(":core:common:overlays"))
     implementation(project(":core:common:tutorial"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:dumb"))

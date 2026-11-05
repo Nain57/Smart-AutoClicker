@@ -51,7 +51,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.AlertDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 
 /**

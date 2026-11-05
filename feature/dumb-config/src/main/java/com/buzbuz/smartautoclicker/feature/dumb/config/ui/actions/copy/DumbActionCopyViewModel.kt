@@ -24,7 +24,7 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.base.copy.CopyListEntry
 import com.buzbuz.smartautoclicker.core.base.copy.CopySection
 import com.buzbuz.smartautoclicker.core.base.copy.GetCopyListEntriesUseCase
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository

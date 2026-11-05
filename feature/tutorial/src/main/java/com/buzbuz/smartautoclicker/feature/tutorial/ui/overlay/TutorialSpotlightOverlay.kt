@@ -56,8 +56,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.Spotlight
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.FullscreenDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.Spotlight
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.FullscreenDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 

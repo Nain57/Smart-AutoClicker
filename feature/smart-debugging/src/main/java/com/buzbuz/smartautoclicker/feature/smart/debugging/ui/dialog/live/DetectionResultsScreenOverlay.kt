@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.composable.ScreenOverlay
+import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.live.uistate.ScreenConditionResultUiState
 
 /**

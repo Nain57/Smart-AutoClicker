@@ -18,10 +18,9 @@ package com.buzbuz.smartautoclicker.feature.tutorial.domain
 
 import android.graphics.Point
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.OverlayWindowsController
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
@@ -52,7 +51,6 @@ class TutorialGameUseCase @Inject constructor(
     private val tutorialRepository: TutorialRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val overlayWindowsController: OverlayWindowsController,
-    private val menuPositionDataSource: OverlayMenuPositionDataSource,
     private val overlayBackStack: OverlayBackStack,
 ) {
 
@@ -125,11 +123,11 @@ class TutorialGameUseCase @Inject constructor(
 
     /** Keeps the floating menu at [position], in screen coordinates, until [unlockMenuPosition]. */
     fun lockMenuPosition(position: Point) {
-        menuPositionDataSource.lockPosition(position)
+        overlayWindowsController.lockMenuPosition(position)
     }
 
     fun unlockMenuPosition() {
-        menuPositionDataSource.unlockPosition()
+        overlayWindowsController.unlockMenuPosition()
     }
 
     fun stopDetection() {

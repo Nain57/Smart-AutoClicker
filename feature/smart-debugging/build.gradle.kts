@@ -40,7 +40,7 @@ dependencies {
     implementation(project(":core:common:bitmaps"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:navigation"))
-    implementation(project(":core:common:overlays-compose"))
+    implementation(project(":core:common:overlays"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:smart:debugging"))
     implementation(project(":core:smart:detection"))

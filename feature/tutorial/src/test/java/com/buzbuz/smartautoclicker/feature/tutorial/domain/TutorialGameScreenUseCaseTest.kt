@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.tutorial.domain
 import android.graphics.Point
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayDestination
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 
 import io.mockk.clearMocks
 import io.mockk.every

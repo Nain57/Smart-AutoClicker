@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.di
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayEntries
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.SmartConfigOverlayEntries
 
 import dagger.Binds

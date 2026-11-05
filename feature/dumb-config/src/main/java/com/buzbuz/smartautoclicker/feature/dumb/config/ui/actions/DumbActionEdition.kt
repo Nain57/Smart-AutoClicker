@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions
 
-import com.buzbuz.smartautoclicker.core.common.overlays.compose.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.DumbClickDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.click.position.DumbClickPositionSelectorDestination
