@@ -45,12 +45,9 @@ import androidx.test.core.app.ApplicationProvider
 
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
-import com.buzbuz.smartautoclicker.core.common.overlays.internal.alert.AlertDialogEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack.OverlayBackStackImpl
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack.OverlayEntry
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogButton
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.FullscreenDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
@@ -101,6 +98,7 @@ class OverlayWindowsIntegrationTests {
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
     private data object WarningAlert : AlertDestination
+    private class ActionAlert(val onBack: () -> Unit) : AlertDestination
     private data object Tutorial : FullscreenDestination
 
     class TestViewModel : ViewModel() {
@@ -166,7 +164,7 @@ class OverlayWindowsIntegrationTests {
             settingsRepository = mockk<SettingsRepository> {
                 every { showOnLockScreenFlow } returns MutableStateFlow(false)
             },
-            entries = setOf(TestEntries(), AlertDialogEntries(backStack)),
+            entries = setOf(TestEntries()),
         )
         controller.start(serviceContext)
     }
@@ -198,6 +196,13 @@ class OverlayWindowsIntegrationTests {
             }
             entry<ClickDialog> { TestContent(it) }
             entry<WarningAlert> { TestContent(it) }
+            entry<ActionAlert> { destination ->
+                TestContent(destination)
+                BackHandler {
+                    backStack.pop()
+                    destination.onBack()
+                }
+            }
             entry<Tutorial> { TestContent(it) }
         }
     }
@@ -487,36 +492,22 @@ class OverlayWindowsIntegrationTests {
     }
 
     @Test
-    fun `back key closes the alert dialog with the dismiss button action`() {
-        var dismissCount = 0
+    fun `back key reaches the back handler of the alert`() {
+        var backCount = 0
         backStack.push(EventDialog)
-        backStack.push(
-            AlertDialogDestination(
-                title = android.R.string.dialog_alert_title,
-                message = android.R.string.unknownName,
-                confirmButton = AlertDialogButton(android.R.string.ok),
-                dismissButton = AlertDialogButton(android.R.string.cancel) { dismissCount++ },
-            )
-        )
+        backStack.push(ActionAlert(onBack = { backCount++ }))
         advanceBy(ANIMATIONS_MS)
 
         assertTrue(keyPress(KeyEvent.KEYCODE_BACK))
 
-        assertEquals(1, dismissCount)
+        assertEquals(1, backCount)
         assertEquals(listOf<OverlayDestination>(EventDialog), backStack.entries.value.map(OverlayEntry::destination))
     }
 
     @Test
-    fun `back action of the alert dialog can navigate`() {
+    fun `back handler of the alert can navigate`() {
         backStack.push(EventDialog)
-        backStack.push(
-            AlertDialogDestination(
-                title = android.R.string.dialog_alert_title,
-                message = android.R.string.unknownName,
-                confirmButton = AlertDialogButton(android.R.string.ok),
-                onBack = { backStack.push(ClickDialog) },
-            )
-        )
+        backStack.push(ActionAlert(onBack = { backStack.push(ClickDialog) }))
         advanceBy(ANIMATIONS_MS)
 
         assertTrue(keyPress(KeyEvent.KEYCODE_BACK))

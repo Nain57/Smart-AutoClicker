@@ -58,4 +58,9 @@
     <string name="content_desc_toggle_overlay_visibility">オーバーレイの表示/非表示</string>
     <string name="content_desc_help">ヘルプ</string>
     <string name="content_desc_record_gesture">ジェスチャーを記録</string>
+
+    <string name="dialog_move_to_title">移動先</string>
+    <string name="dialog_move_to_position_label">インデックス</string>
+    <string name="overlay_instructions_gesture_record">ジェスチャを記録しています…</string>
+
 </resources>

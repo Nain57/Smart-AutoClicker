@@ -76,4 +76,8 @@
     <string name="content_desc_help">Trợ giúp</string>
     <string name="content_desc_record_gesture">Ghi lại cử chỉ</string>
 
+    <string name="dialog_move_to_title">Di chuyển đến</string>
+    <string name="dialog_move_to_position_label">Chỉ mục</string>
+    <string name="overlay_instructions_gesture_record">Đang ghi lại cử chỉ…</string>
+
 </resources>

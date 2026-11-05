@@ -43,10 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.ItemBriefScreenOverlay
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.gesture.GestureRecorderScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
@@ -54,6 +51,9 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverlay
+import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureRecorderScreenOverlay
+import com.buzbuz.smartautoclicker.core.ui.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.pushActionConfig
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.action.selection.ActionType

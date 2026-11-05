@@ -32,10 +32,10 @@ import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 import dagger.hilt.android.AndroidEntryPoint

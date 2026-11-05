@@ -127,4 +127,8 @@
     <string name="content_desc_help">Ayuda</string>
     <string name="content_desc_record_gesture">Grabar un gesto</string>
 
+    <string name="dialog_move_to_title">Convidar a</string>
+    <string name="dialog_move_to_position_label">Índice</string>
+    <string name="overlay_instructions_gesture_record">Gesto de grabación…</string>
+
 </resources>

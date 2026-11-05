@@ -25,8 +25,8 @@ import androidx.annotation.RequiresApi
 import com.buzbuz.smartautoclicker.core.base.data.getNotificationSettingsIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
 
 
 @MainThread

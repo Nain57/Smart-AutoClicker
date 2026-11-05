@@ -126,4 +126,9 @@
     <string name="content_desc_toggle_overlay_visibility">Afficher ou masquer la superposition</string>
     <string name="content_desc_help">Aide</string>
     <string name="content_desc_record_gesture">Enregistrer un geste</string>
+
+    <string name="dialog_move_to_title">Déplacer vers</string>
+    <string name="dialog_move_to_position_label">Index</string>
+    <string name="overlay_instructions_gesture_record">Enregistrement du geste…</string>
+
 </resources>

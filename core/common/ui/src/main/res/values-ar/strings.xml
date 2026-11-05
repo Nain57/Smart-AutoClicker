@@ -126,4 +126,8 @@
     <string name="content_desc_help">مساعدة</string>
     <string name="content_desc_record_gesture">تسجيل إيماءة</string>
 
+    <string name="dialog_move_to_title">انتقل الى</string>
+    <string name="dialog_move_to_position_label">فِهرِس</string>
+    <string name="overlay_instructions_gesture_record">إيماءة التسجيل…</string>
+
 </resources>

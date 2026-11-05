@@ -35,9 +35,15 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.recyclerView)
 
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+
     implementation(libs.google.material)
 
     implementation(project(":core:common:base"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
+    implementation(project(":core:common:overlays"))
 }

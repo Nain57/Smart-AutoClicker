@@ -127,4 +127,8 @@
     <string name="content_desc_help">Довідка</string>
     <string name="content_desc_record_gesture">Записати жест</string>
 
+    <string name="dialog_move_to_title">Переміститись до</string>
+    <string name="dialog_move_to_position_label">Індекс</string>
+    <string name="overlay_instructions_gesture_record">Запис жесту…</string>
+
 </resources>

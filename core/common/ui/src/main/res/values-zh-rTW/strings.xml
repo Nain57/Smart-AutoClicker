@@ -58,4 +58,9 @@
     <string name="content_desc_toggle_overlay_visibility">顯示或隱藏覆蓋層</string>
     <string name="content_desc_help">說明</string>
     <string name="content_desc_record_gesture">錄製手勢</string>
+
+    <string name="dialog_move_to_title">移動至</string>
+    <string name="dialog_move_to_position_label">索引</string>
+    <string name="overlay_instructions_gesture_record">正在記錄手勢…</string>
+
 </resources>

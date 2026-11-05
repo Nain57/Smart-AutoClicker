@@ -39,7 +39,7 @@ interface DialogDestination : OverlayDestination
  * is usually an AlertDialogContent of core:common:designsystem.
  *
  * Always displayed over the current dialog, whatever the displayOverCurrent value given to [OverlayBackStack.push].
- * For a simple message with buttons, push an [AlertDialogDestination].
+ * For a simple message with buttons, push an AlertDialogDestination of core:common:ui.
  */
 interface AlertDestination : DialogDestination
 

@@ -44,11 +44,11 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.selector.PixelSelectorScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
+import com.buzbuz.smartautoclicker.core.ui.composable.selector.PixelSelectorScreenOverlay
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**

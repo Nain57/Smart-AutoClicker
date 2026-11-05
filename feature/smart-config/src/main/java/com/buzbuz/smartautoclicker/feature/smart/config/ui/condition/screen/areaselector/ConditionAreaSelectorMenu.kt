@@ -43,13 +43,13 @@ import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.selector.AreaSelectorScreenOverlay
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.selector.rememberAreaSelectorState
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
+import com.buzbuz.smartautoclicker.core.ui.composable.selector.AreaSelectorScreenOverlay
+import com.buzbuz.smartautoclicker.core.ui.composable.selector.rememberAreaSelectorState
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**

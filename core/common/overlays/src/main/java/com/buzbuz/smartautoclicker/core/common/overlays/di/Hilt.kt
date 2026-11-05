@@ -19,35 +19,21 @@ package com.buzbuz.smartautoclicker.core.common.overlays.di
 import androidx.lifecycle.ViewModelProvider
 
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.OverlayWindowsControllerImpl
-import com.buzbuz.smartautoclicker.core.common.overlays.internal.alert.AlertDialogEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack.OverlayBackStackImpl
-import com.buzbuz.smartautoclicker.core.common.overlays.internal.moveto.MoveToDialogEntries
-import com.buzbuz.smartautoclicker.core.common.overlays.internal.starter.ActivityStarterEntries
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.viewmodel.OverlayViewModelFactory
 
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 
 import javax.inject.Qualifier
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class OverlaysComposeModule {
-
-    @Binds @IntoSet
-    internal abstract fun bindsAlertDialogEntries(entries: AlertDialogEntries): OverlayEntries
-
-    @Binds @IntoSet
-    internal abstract fun bindsMoveToDialogEntries(entries: MoveToDialogEntries): OverlayEntries
-
-    @Binds @IntoSet
-    internal abstract fun bindsActivityStarterEntries(entries: ActivityStarterEntries): OverlayEntries
 
     @Binds
     internal abstract fun bindsOverlayBackStack(backStack: OverlayBackStackImpl): OverlayBackStack

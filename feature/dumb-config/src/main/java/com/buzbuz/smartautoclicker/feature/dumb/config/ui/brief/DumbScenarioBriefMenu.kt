@@ -41,11 +41,11 @@ import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.brief.ItemBriefScreenOverlay
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.gesture.GestureRecorderScreenOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverlay
+import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureRecorderScreenOverlay
+import com.buzbuz.smartautoclicker.core.ui.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.listKey
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.pushDumbActionCreation

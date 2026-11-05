@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor
 
-import com.buzbuz.smartautoclicker.core.common.overlays.composable.gesture.GestureEditorTarget
+import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorTarget
 import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
 
 /**

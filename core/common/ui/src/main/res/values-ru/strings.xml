@@ -128,4 +128,8 @@
     <string name="content_desc_help">Справка</string>
     <string name="content_desc_record_gesture">Записать жест</string>
 
+    <string name="dialog_move_to_title">Перемещение</string>
+    <string name="dialog_move_to_position_label">Индекс</string>
+    <string name="overlay_instructions_gesture_record">Идёт запись жеста…</string>
+
 </resources>
