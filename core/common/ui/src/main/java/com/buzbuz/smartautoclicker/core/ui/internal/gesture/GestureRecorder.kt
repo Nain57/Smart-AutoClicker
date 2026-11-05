@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.ui.views.gesture.record
+package com.buzbuz.smartautoclicker.core.ui.internal.gesture
 
 import android.accessibilityservice.GestureDescription
 import android.graphics.PointF
@@ -22,9 +22,10 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.MotionEvent
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGesture
 
 
-class GestureRecorder(
+internal class GestureRecorder(
     private val displayDensity: Float,
     private val onNewCapturedGesture: (gesture: RecordedGesture?, isFinished: Boolean) -> Unit,
 ) {

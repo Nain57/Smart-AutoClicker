@@ -36,11 +36,11 @@ import com.buzbuz.smartautoclicker.core.ui.composable.brief.ClickBriefVisualizat
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.GestureBriefVisualization
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.IconBriefVisualization
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.PauseBriefVisualization
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypointCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionThumbnail
 

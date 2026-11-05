@@ -22,7 +22,7 @@ import android.os.Build
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.EditedDumbActionsBuilder
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbGesture

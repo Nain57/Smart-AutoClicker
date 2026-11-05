@@ -16,8 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action
 
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.model.toGestureDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action.ActionBriefVisualization
 
 

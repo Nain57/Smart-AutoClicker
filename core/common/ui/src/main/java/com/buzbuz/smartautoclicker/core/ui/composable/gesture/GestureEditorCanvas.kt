@@ -36,10 +36,10 @@ import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypointCondition
 
 /**
  * Draws the fingers of a gesture being edited. Must fill the screen, as the waypoint positions are screen positions.

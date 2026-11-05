@@ -21,9 +21,9 @@ import android.os.Build
 
 import androidx.compose.ui.geometry.Offset
 
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

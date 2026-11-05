@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.brief
 
 import android.graphics.PointF
 
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
 
 internal data class DumbScenarioBriefUiState(

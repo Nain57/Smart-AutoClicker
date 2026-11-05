@@ -46,12 +46,12 @@ import androidx.compose.ui.unit.round
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.GestureRecorder
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toRecordedFingers
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.internal.gesture.GestureRecorder
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.toFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.toRecordedFingers
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
 
 /** The part of a gesture edited on a [GestureEditorScreenOverlay]. */
 sealed interface GestureEditorTarget {

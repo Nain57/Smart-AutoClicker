@@ -22,10 +22,10 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbGesture
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbGestureFinger
 import com.buzbuz.smartautoclicker.feature.dumb.config.testDumbMove

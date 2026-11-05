@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.smart.config.domain.model.action
 
 import android.graphics.PointF
 import androidx.annotation.DrawableRes
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
 
 /** What an action does on the screen. All positions are in screen coordinates. */

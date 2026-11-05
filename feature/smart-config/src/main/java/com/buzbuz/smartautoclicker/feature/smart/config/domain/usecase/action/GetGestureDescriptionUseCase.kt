@@ -39,11 +39,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.ui.utils.createColorIndicatorDrawable
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypointCondition
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.toNameRes
 import dagger.hilt.android.qualifiers.ApplicationContext

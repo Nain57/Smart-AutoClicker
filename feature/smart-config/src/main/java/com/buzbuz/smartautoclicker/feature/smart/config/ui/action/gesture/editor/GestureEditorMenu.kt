@@ -41,7 +41,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorTarget
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 /**

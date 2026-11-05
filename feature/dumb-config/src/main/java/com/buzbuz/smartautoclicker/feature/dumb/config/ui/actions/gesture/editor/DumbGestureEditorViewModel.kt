@@ -27,7 +27,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestin
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorTarget
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.EditDumbGestureUseCase
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.gesture.toGestureDescription
 

@@ -43,13 +43,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
 
 import kotlinx.coroutines.delay
 
 import kotlin.math.PI
 import kotlin.math.max
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class ActionCanvasStyle(
     val primaryColor: Color,
@@ -91,11 +92,11 @@ internal suspend fun Animatable<Float, AnimationVector1D>.animateGestureProgress
     if (!isAnimated) return
 
     val durationMs = max(totalDurationMs, GESTURE_MIN_ANIMATION_DURATION_MS).toAnimationDuration()
-    delay(ANIMATION_START_DELAY_MS)
+    delay(ANIMATION_START_DELAY_MS.milliseconds)
     while (true) {
         snapTo(0f)
         animateTo(1f, tween(durationMs, easing = LinearEasing))
-        delay(GESTURE_REPEAT_DELAY_MS)
+        delay(GESTURE_REPEAT_DELAY_MS.milliseconds)
     }
 }
 

@@ -27,8 +27,8 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFinger
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbGestureFingerMotion
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.dumb.config.TEST_SCENARIO_ID
 import com.buzbuz.smartautoclicker.feature.dumb.config.data.getDumbConfigPreferences
 import com.buzbuz.smartautoclicker.feature.dumb.config.data.putClickPressDurationConfig

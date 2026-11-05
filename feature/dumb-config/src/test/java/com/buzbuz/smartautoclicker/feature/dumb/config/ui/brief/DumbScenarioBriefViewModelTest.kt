@@ -24,10 +24,10 @@ import android.os.Build
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.toGestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFingerMotion
+import com.buzbuz.smartautoclicker.core.ui.model.toGestureDescription
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.EditedDumbActionsBuilder
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.usecase.GetEditedDumbActionsDetailsUseCase

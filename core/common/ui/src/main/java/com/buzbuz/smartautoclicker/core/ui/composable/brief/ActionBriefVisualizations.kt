@@ -64,15 +64,16 @@ import com.buzbuz.smartautoclicker.core.ui.composable.gesture.getTravelerPositio
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.rememberLabelTextPaint
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.toAnimationDuration
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.toOffset
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureAnimationSegment
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureFingerPath
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypoint
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureWaypointCondition
+import com.buzbuz.smartautoclicker.core.ui.model.GestureAnimationSegment
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
+import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypointCondition
 
 import kotlinx.coroutines.delay
 
 import kotlin.math.max
+import kotlin.time.Duration.Companion.milliseconds
 
 /*
  * The visualizations of the actions on the screen, for the visualization of an ItemBriefScreenOverlay. Positions are
@@ -99,12 +100,12 @@ fun ClickBriefVisualization(
         outerRadiusRatio.snapTo(1f)
         if (!animate) return@LaunchedEffect
 
-        delay(ANIMATION_START_DELAY_MS)
+        delay(ANIMATION_START_DELAY_MS.milliseconds)
         while (true) {
             outerRadiusRatio.animateTo(CLICK_PRESSED_RADIUS_RATIO, tween(CLICK_PRESS_DURATION_MS, easing = FastOutSlowInEasing))
-            delay(pressDurationMs)
+            delay(pressDurationMs.milliseconds)
             outerRadiusRatio.animateTo(1f, tween(CLICK_PRESS_DURATION_MS, easing = FastOutSlowInEasing))
-            delay(CLICK_REPEAT_DELAY_MS)
+            delay(CLICK_REPEAT_DELAY_MS.milliseconds)
         }
     }
 
@@ -140,11 +141,11 @@ fun PauseBriefVisualization(
         if (!animate) return@LaunchedEffect
 
         val animationDurationMs = max(durationMs, PAUSE_MIN_ANIMATION_DURATION_MS).toAnimationDuration()
-        delay(ANIMATION_START_DELAY_MS)
+        delay(ANIMATION_START_DELAY_MS.milliseconds)
         while (true) {
             handRotation.snapTo(0f)
             handRotation.animateTo(360f, tween(animationDurationMs, easing = LinearEasing))
-            delay(PAUSE_REPEAT_DELAY_MS)
+            delay(PAUSE_REPEAT_DELAY_MS.milliseconds)
         }
     }
 

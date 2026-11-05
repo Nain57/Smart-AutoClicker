@@ -32,8 +32,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorTarget
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFinger
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditedItemsBuilder
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.IEditionState

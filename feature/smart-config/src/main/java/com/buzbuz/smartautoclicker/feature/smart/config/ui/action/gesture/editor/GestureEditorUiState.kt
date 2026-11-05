@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui.action.gesture.editor
 
 import com.buzbuz.smartautoclicker.core.ui.composable.gesture.GestureEditorTarget
-import com.buzbuz.smartautoclicker.core.ui.views.itembrief.renderers.GestureDescription
+import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 
 /**
  * @param gesture the edited gesture, with its positions resolved on the screen. Null while it is loading.

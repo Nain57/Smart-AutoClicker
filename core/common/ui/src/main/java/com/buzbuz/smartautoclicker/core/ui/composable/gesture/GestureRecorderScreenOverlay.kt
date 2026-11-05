@@ -64,8 +64,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.R
 import com.buzbuz.smartautoclicker.core.ui.composable.rememberScreenCornerRadius
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.GestureRecorder
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.internal.gesture.GestureRecorder
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGesture
 
 import kotlinx.coroutines.delay
 

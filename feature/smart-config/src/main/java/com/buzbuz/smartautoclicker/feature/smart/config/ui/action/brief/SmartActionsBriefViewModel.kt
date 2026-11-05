@@ -35,8 +35,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGesture
-import com.buzbuz.smartautoclicker.core.ui.views.gesture.record.RecordedGestureFingerMotion
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGesture
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFingerMotion
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.formatters.action.toBriefVisualization
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.action.GetActionBriefVisualizationUseCase

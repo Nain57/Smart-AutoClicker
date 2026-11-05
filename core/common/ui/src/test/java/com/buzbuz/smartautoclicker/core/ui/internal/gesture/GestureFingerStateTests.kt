@@ -14,10 +14,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.ui.views.gesture.record
+package com.buzbuz.smartautoclicker.core.ui.internal.gesture
 
 import android.graphics.PointF
 import android.os.Build
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFinger
+import com.buzbuz.smartautoclicker.core.ui.model.RecordedGestureFingerMotion
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
