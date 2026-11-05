@@ -135,12 +135,12 @@ internal fun DumbClickDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,

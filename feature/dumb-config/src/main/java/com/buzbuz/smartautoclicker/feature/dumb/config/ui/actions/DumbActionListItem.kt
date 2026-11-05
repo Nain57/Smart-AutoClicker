@@ -69,7 +69,7 @@ internal fun DumbActionListItem(
     ) {
         if (isReorderable) {
             Icon(
-                painter = painterResource(R.drawable.ic_reorder),
+                painter = painterResource(R.drawable.ds_ic_reorder),
                 contentDescription = stringResource(R.string.content_desc_drag_and_drop),
                 modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
             )
@@ -138,7 +138,7 @@ private fun DumbActionListItemPreview() {
             Column {
                 DumbActionListItem(
                     details = DumbActionDetails(
-                        icon = R.drawable.ic_click,
+                        icon = R.drawable.ic_action_click,
                         name = click.name,
                         detailsText = "During 50 ms at [120, 450]",
                         repeatCountText = "Repeat 10 times",
@@ -153,7 +153,7 @@ private fun DumbActionListItemPreview() {
 
                 DumbActionListItem(
                     details = DumbActionDetails(
-                        icon = R.drawable.ic_wait,
+                        icon = R.drawable.ic_action_pause,
                         name = "",
                         detailsText = "Invalid action",
                         repeatCountText = null,

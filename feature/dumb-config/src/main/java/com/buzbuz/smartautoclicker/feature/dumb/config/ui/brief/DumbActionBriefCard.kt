@@ -143,7 +143,7 @@ private fun DumbActionBriefCardPreview() {
             Box(modifier = Modifier.fillMaxWidth().height(80.dp)) {
                 DumbActionBriefCard(
                     details = DumbActionDetails(
-                        icon = R.drawable.ic_click,
+                        icon = R.drawable.ic_action_click,
                         name = click.name,
                         detailsText = "During 50 ms",
                         repeatCountText = "Repeat 10 times",
@@ -156,7 +156,7 @@ private fun DumbActionBriefCardPreview() {
             Box(modifier = Modifier.fillMaxWidth().height(80.dp)) {
                 DumbActionBriefCard(
                     details = DumbActionDetails(
-                        icon = R.drawable.ic_wait,
+                        icon = R.drawable.ic_action_pause,
                         name = "",
                         detailsText = "Invalid action",
                         repeatCountText = null,

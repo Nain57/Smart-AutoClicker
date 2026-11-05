@@ -134,7 +134,7 @@ object ImageConditionsMovingTargetTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_screen_condition_moving_target_step_9,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_cancel,
+                        imageResId = R.drawable.ds_ic_cancel,
                         imageDescResId = R.string.message_tutorial_screen_condition_moving_target_step_secondary_9,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredViewClicked(

@@ -2,9 +2,8 @@
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="960"
-    android:viewportHeight="960"
-    android:tint="?attr/colorControlNormal">
+    android:viewportHeight="960">
   <path
-      android:fillColor="@android:color/white"
+      android:fillColor="@android:color/black"
       android:pathData="M480,745.38L253.85,519.23L296,477.08L480,660.46L664,477.08L706.15,519.23L480,745.38ZM480,506.15L253.85,280L296,237.85L480,421.23L664,237.85L706.15,280L480,506.15Z"/>
 </vector>

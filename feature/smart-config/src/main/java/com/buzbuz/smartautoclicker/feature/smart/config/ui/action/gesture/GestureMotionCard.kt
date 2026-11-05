@@ -168,21 +168,21 @@ private fun GestureMotionHeader(
 
         if (motion is GestureMotionUiState.Intermediate && motion.isExpanded) {
             ActionIconButton(
-                icon = R.drawable.ic_move_up,
+                icon = R.drawable.ds_ic_move_up,
                 contentDescription = null,
                 onClick = { callbacks.onMoveUpClicked(motion.id) },
                 style = IconButtonStyle.Outlined,
                 enabled = motion.canMoveUp,
             )
             ActionIconButton(
-                icon = R.drawable.ic_move_down,
+                icon = R.drawable.ds_ic_move_down,
                 contentDescription = null,
                 onClick = { callbacks.onMoveDownClicked(motion.id) },
                 style = IconButtonStyle.Outlined,
                 enabled = motion.canMoveDown,
             )
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = { callbacks.onDeleteClicked(motion.id) },
                 style = IconButtonStyle.Outlined,
@@ -191,7 +191,7 @@ private fun GestureMotionHeader(
 
         if (isExpandable) {
             ActionIconButton(
-                icon = if (motion.isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down,
+                icon = if (motion.isExpanded) R.drawable.ds_ic_chevron_up else R.drawable.ds_ic_chevron_down,
                 contentDescription = null,
                 onClick = { callbacks.onExpandToggled(motion.id) },
             )

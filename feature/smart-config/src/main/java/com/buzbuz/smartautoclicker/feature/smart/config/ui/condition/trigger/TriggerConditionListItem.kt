@@ -80,6 +80,6 @@ internal fun previewTriggerConditionItem(id: Long, name: String, isInError: Bool
         id = Identifier(id = id),
         name = name,
         description = if (isInError) "Broadcast received: " else "10 s after event is enabled",
-        icon = if (isInError) R.drawable.ic_broadcast_received else R.drawable.ic_timer_reached,
+        icon = if (isInError) R.drawable.ic_condition_broadcast_received else R.drawable.ic_condition_timer_reached,
         isInError = isInError,
     )

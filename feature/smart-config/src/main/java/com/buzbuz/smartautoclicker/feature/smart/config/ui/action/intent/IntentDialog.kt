@@ -65,7 +65,7 @@ internal data object IntentDestination : DialogDestination, TutorialMonitoredDes
 }
 
 enum class IntentPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    SIMPLE(R.drawable.ic_settings, R.string.menu_item_title_simple),
+    SIMPLE(R.drawable.ds_ic_settings, R.string.menu_item_title_simple),
     ADVANCED(R.drawable.ic_settings_advanced, R.string.menu_item_title_advanced),
 }
 
@@ -189,13 +189,13 @@ internal fun IntentDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -206,7 +206,7 @@ internal fun IntentDialog(
             if (uiState != null && IntentPage.entries[index] == IntentPage.ADVANCED) {
                 FabColumn {
                     PrimaryFab(
-                        icon = R.drawable.ic_add,
+                        icon = R.drawable.ds_ic_add,
                         contentDescription = stringResource(R.string.content_desc_add_button),
                         onClick = onAddExtraClicked,
                     )

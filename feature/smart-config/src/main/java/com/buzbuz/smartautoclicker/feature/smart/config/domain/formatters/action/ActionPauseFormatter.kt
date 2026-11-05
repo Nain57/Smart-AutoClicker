@@ -25,7 +25,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 @DrawableRes
 internal fun getPauseIconRes(): Int =
-    R.drawable.ic_wait
+    R.drawable.ic_action_pause
 
 internal fun Pause.getDescription(context: Context, inError: Boolean): String = when {
     inError -> context.getString(R.string.item_error_action_invalid_generic)

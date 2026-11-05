@@ -156,7 +156,7 @@ private fun FlagListItem(
             overflow = TextOverflow.Ellipsis,
         )
         ActionIconButton(
-            icon = R.drawable.ic_help,
+            icon = R.drawable.ds_ic_help,
             contentDescription = stringResource(R.string.content_desc_help),
             onClick = onHelpClicked,
         )

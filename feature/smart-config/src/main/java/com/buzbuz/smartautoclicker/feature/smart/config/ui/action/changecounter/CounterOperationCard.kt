@@ -225,7 +225,7 @@ private fun CounterOperandUiItem.toOperandType(): CounterOperandType =
 private fun CounterOperandType.toIconRes(): Int =
     when (this) {
         CounterOperandType.STATIC -> R.drawable.ic_numbers
-        CounterOperandType.COUNTER -> R.drawable.ic_change_counter
+        CounterOperandType.COUNTER -> R.drawable.ic_action_change_counter
         CounterOperandType.CONDITION -> R.drawable.ic_screen_event
     }
 

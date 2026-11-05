@@ -101,7 +101,7 @@ private fun ScreenConditionBitmap(
         BitmapState.Loading -> Unit
 
         BitmapState.Error -> Icon(
-            painter = painterResource(R.drawable.ic_cancel),
+            painter = painterResource(R.drawable.ds_ic_cancel),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
         )

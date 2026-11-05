@@ -128,7 +128,7 @@ class TryEventViewModelTest {
                 eventFulfilled = true,
                 eventConditionOperator = context.getString(R.string.condition_operator_and),
                 eventDuration = "42${context.getString(R.string.dropdown_label_time_unit_ms)}",
-                actions = listOf(TryEventActionsItem(R.drawable.ic_click), TryEventActionsItem(R.drawable.ic_wait)),
+                actions = listOf(TryEventActionsItem(R.drawable.ic_action_click), TryEventActionsItem(R.drawable.ic_action_pause)),
                 detectionResults = listOf(
                     ScreenConditionResultUiState(
                         positive = true,
@@ -187,7 +187,7 @@ class TryEventViewModelTest {
 
         results.value = occurrence(event = event)
 
-        assertEquals(List(5) { TryEventActionsItem(R.drawable.ic_click) }, viewModel.uiState.value.result?.actions)
+        assertEquals(List(5) { TryEventActionsItem(R.drawable.ic_action_click) }, viewModel.uiState.value.result?.actions)
     }
 
     @Test
@@ -199,7 +199,7 @@ class TryEventViewModelTest {
         results.value = occurrence(event = event)
 
         assertEquals(
-            List(4) { TryEventActionsItem(R.drawable.ic_click) } + TryEventActionsItem(R.drawable.ic_more),
+            List(4) { TryEventActionsItem(R.drawable.ic_action_click) } + TryEventActionsItem(R.drawable.ds_ic_more),
             viewModel.uiState.value.result?.actions,
         )
     }

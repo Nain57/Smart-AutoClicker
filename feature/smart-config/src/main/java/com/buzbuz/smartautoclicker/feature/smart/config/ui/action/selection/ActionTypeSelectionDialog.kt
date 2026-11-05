@@ -182,7 +182,7 @@ private fun ActionTypeChoice(
         else dropUnlessResumed { onTypeClicked(type) }
     val choiceModifier = type?.monitoredViewType?.let(modifier::tutorialMonitored) ?: modifier
     val icon: @Composable () -> Unit = {
-        Icon(painterResource(type?.icon ?: R.drawable.ic_copy), contentDescription = null)
+        Icon(painterResource(type?.icon ?: R.drawable.ds_ic_copy), contentDescription = null)
     }
 
     if (isCard) {

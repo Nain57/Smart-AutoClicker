@@ -184,10 +184,10 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 1L),
                     name = "Reward button",
-                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
                     shouldBeDetectedText = R.string.item_image_condition_visible,
                     threshold = 4,
-                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition),
+                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image),
                     isInError = false,
                 ),
                 onClick = {},
@@ -196,7 +196,7 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 3L),
                     name = "Reward Color",
-                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
                     shouldBeDetectedText = R.string.item_image_condition_visible,
                     threshold = 4,
                     icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),
@@ -208,7 +208,7 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 2L),
                     name = "Red pixel",
-                    shouldBeDetectedIcon = R.drawable.ic_cancel,
+                    shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
                     shouldBeDetectedText = R.string.item_image_condition_not_visible,
                     threshold = 12,
                     icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),

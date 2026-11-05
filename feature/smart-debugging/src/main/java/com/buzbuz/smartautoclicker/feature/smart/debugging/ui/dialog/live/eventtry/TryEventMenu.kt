@@ -120,17 +120,17 @@ internal fun TryEventMenu(
         Row(verticalAlignment = Alignment.CenterVertically) {
             OverlayMenuButtonColumn {
                 OverlayMenuButton(
-                    icon = R.drawable.ic_back,
+                    icon = R.drawable.ds_ic_back,
                     contentDescription = stringResource(R.string.content_desc_go_back),
                     onClick = onBackClicked,
                 )
                 OverlayMenuButton(
-                    icon = if (uiState.isOverlayVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                    icon = if (uiState.isOverlayVisible) R.drawable.ds_ic_visible_on else R.drawable.ds_ic_visible_off,
                     contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
                     onClick = onToggleOverlayVisibilityClicked,
                 )
                 OverlayMenuMoveButton(
-                    icon = R.drawable.ic_move,
+                    icon = R.drawable.ds_ic_move,
                     contentDescription = stringResource(R.string.content_desc_move_menu),
                 )
             }
@@ -245,7 +245,7 @@ private fun TryEventMenuPreview() {
                         eventFulfilled = true,
                         eventConditionOperator = "AND",
                         eventDuration = "142ms",
-                        actions = listOf(TryEventActionsItem(R.drawable.ic_click), TryEventActionsItem(R.drawable.ic_wait)),
+                        actions = listOf(TryEventActionsItem(R.drawable.ic_action_click), TryEventActionsItem(R.drawable.ic_action_pause)),
                         detectionResults = listOf(
                             ScreenConditionResultUiState(positive = true, coordinates = Rect(), confidenceRate = 0.98),
                         ),

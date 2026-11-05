@@ -35,7 +35,7 @@ internal fun previewScreenConditionItem(
     ScreenConditionUiItem(
         id = Identifier(id = name.hashCode().toLong()),
         name = name,
-        shouldBeDetectedIcon = R.drawable.ic_confirm,
+        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
         detectionTypeIcon = detectionTypeIcon,
         thresholdText = "4%",
         visualization = visualization,

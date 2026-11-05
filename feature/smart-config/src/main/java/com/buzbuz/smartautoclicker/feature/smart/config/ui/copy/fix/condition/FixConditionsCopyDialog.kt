@@ -133,13 +133,13 @@ private fun FixConditionsCopyDialogPreview() {
                 items = listOf(
                     FixConditionCopyItem(
                         id = Identifier(id = 1L),
-                        icon = R.drawable.ic_image_condition,
+                        icon = R.drawable.ic_condition_image,
                         name = "Reward button",
                         missingReferences = emptyList(),
                     ),
                     FixConditionCopyItem(
                         id = Identifier(id = 2L),
-                        icon = R.drawable.ic_change_counter,
+                        icon = R.drawable.ic_action_change_counter,
                         name = "Enough victories",
                         missingReferences = listOf(MissingCopyReference.CounterReference(name = "Victories")),
                     ),

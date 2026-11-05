@@ -134,7 +134,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_9,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_cancel,
+                        imageResId = R.drawable.ds_ic_cancel,
                         imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_9,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredViewClicked(
@@ -216,7 +216,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_17,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_visible_on,
+                        imageResId = R.drawable.ds_ic_visible_on,
                         imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_17,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(

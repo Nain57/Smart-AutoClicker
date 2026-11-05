@@ -155,11 +155,11 @@ private fun EventActionCardPreview() {
 private fun EventActionCardPreviewRow() {
     Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
         EventActionCard(
-            item = EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
+            item = EventChildUiItem(icon = R.drawable.ic_action_click, name = "Click on reward", isInError = false),
             onClick = {},
         )
         EventActionCard(
-            item = EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
+            item = EventChildUiItem(icon = R.drawable.ic_action_pause, name = "Wait", isInError = true),
             onClick = {},
         )
     }

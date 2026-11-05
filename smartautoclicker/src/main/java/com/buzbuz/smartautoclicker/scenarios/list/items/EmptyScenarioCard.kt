@@ -61,7 +61,7 @@ internal fun EmptyScenarioCard(
                 modifier = Modifier.weight(1f),
             )
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = stringResource(R.string.dialog_title_delete_scenario),
                 onClick = onDeleteClick,
             )

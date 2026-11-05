@@ -62,7 +62,7 @@ class GetScreenConditionUiItemUseCaseTest {
             ScreenConditionUiItem(
                 id = CONDITION_ID,
                 name = CONDITION_NAME,
-                shouldBeDetectedIcon = R.drawable.ic_confirm,
+                shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
                 detectionTypeIcon = null,
                 thresholdText = context.getString(R.string.item_image_condition_desc_threshold, THRESHOLD),
                 visualization = ScreenConditionVisualization.Color(COLOR),
@@ -106,7 +106,7 @@ class GetScreenConditionUiItemUseCaseTest {
 
     @Test
     fun `condition that should not be detected is displayed with the cancel icon`() {
-        assertEquals(R.drawable.ic_cancel, useCase(colorCondition().copy(shouldBeDetected = false)).shouldBeDetectedIcon)
+        assertEquals(R.drawable.ds_ic_cancel, useCase(colorCondition().copy(shouldBeDetected = false)).shouldBeDetectedIcon)
     }
 
     @Test

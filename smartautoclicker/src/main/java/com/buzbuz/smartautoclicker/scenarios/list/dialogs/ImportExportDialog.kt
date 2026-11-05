@@ -107,7 +107,7 @@ private fun ImportExportDialogContent(
             )
             BackupButton(
                 text = stringResource(R.string.button_export),
-                icon = R.drawable.ic_menu_save,
+                icon = R.drawable.ds_ic_save,
                 onClick = onExportClick,
             )
         }

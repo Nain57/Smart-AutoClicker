@@ -31,7 +31,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.counter.Condit
 
 @DrawableRes
 internal fun getChangeCounterIconRes(): Int =
-    R.drawable.ic_change_counter
+    R.drawable.ic_action_change_counter
 
 internal fun ChangeCounter.getDescription(context: Context, parent: Event?, inError: Boolean): String =
     if (inError) context.getString(R.string.item_change_counter_details_error)

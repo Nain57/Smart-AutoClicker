@@ -205,7 +205,7 @@ private fun FixEventChildrenCopyDialogPreview() {
                     FixEventChildCopyItem.Condition(
                         FixConditionCopyItem(
                             id = Identifier(id = 1L),
-                            icon = R.drawable.ic_change_counter,
+                            icon = R.drawable.ic_action_change_counter,
                             name = "Enough victories",
                             missingReferences = listOf(MissingCopyReference.CounterReference(name = "Victories")),
                         ),

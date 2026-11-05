@@ -279,7 +279,7 @@ private fun MenuButtons(
                     onClick = onStopClicked,
                 )
                 OverlayMenuButton(
-                    icon = R.drawable.ic_settings_filled,
+                    icon = R.drawable.ds_ic_settings_filled,
                     contentDescription = stringResource(R.string.content_desc_open_event_list),
                     modifier = Modifier.tutorialMonitored(MonitoredViewType.MAIN_MENU_BUTTON_CONFIG),
                     onClick = onConfigClicked,
@@ -288,7 +288,7 @@ private fun MenuButtons(
         }
 
         OverlayMenuMoveButton(
-            icon = R.drawable.ic_move,
+            icon = R.drawable.ds_ic_move,
             contentDescription = stringResource(R.string.content_desc_move_menu),
         )
     }
@@ -353,8 +353,8 @@ private fun MainMenuPreview() {
                                 eventFulfilledCount = "42",
                                 eventDuration = "87ms",
                                 actions = listOf(
-                                    LiveDebuggingActionsItem(R.drawable.ic_click),
-                                    LiveDebuggingActionsItem(R.drawable.ic_wait),
+                                    LiveDebuggingActionsItem(R.drawable.ic_action_click),
+                                    LiveDebuggingActionsItem(R.drawable.ic_action_pause),
                                 ),
                             ),
                             heldEvent = "Hold the jump button - 3s",

@@ -49,7 +49,7 @@ internal fun ApplicationIcon(icon: Drawable, modifier: Modifier = Modifier) {
 private fun ApplicationIconPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            ApplicationIcon(icon = checkNotNull(ContextCompat.getDrawable(LocalContext.current, R.drawable.ic_settings)))
+            ApplicationIcon(icon = checkNotNull(ContextCompat.getDrawable(LocalContext.current, R.drawable.ds_ic_settings)))
         }
     }
 }

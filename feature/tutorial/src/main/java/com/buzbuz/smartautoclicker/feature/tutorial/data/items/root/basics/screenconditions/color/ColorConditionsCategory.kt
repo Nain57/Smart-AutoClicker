@@ -26,7 +26,7 @@ internal fun getColorConditionsCategory() =
         nameRes = R.string.tutorial_category_color_condition_name,
         shortDescriptionRes = R.string.tutorial_category_color_condition_desc_short,
         longDescriptionRes = R.string.tutorial_category_color_condition_desc_long,
-        iconRes = R.drawable.ic_color_condition,
+        iconRes = R.drawable.ic_condition_color,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Tutorial(TutorialItem.Type.COLOR_CONDITION),

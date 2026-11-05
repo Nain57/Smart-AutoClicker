@@ -198,7 +198,7 @@ class DebugConditionContentViewModelTest {
                 EventOccurrenceItem.Trigger(
                     id = 1L,
                     conditionName = "Timer",
-                    iconRes = R.drawable.ic_timer_reached,
+                    iconRes = R.drawable.ic_condition_timer_reached,
                     description = context.getString(
                         R.string.item_event_occurrence_details_trigger_desc_timer,
                         formatDuration(60_000L),
@@ -207,13 +207,13 @@ class DebugConditionContentViewModelTest {
                 EventOccurrenceItem.Trigger(
                     id = 2L,
                     conditionName = "Broadcast",
-                    iconRes = R.drawable.ic_broadcast_received,
+                    iconRes = R.drawable.ic_condition_broadcast_received,
                     description = context.getString(R.string.item_event_occurrence_details_trigger_desc_broadcast, "SCREEN_ON"),
                 ),
                 EventOccurrenceItem.Trigger(
                     id = 3L,
                     conditionName = "Counter",
-                    iconRes = R.drawable.ic_counter_reached,
+                    iconRes = R.drawable.ic_condition_counter_reached,
                     description = context.getString(
                         R.string.item_event_occurrence_details_trigger_desc_counter,
                         "Rewards",

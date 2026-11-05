@@ -27,7 +27,7 @@ internal fun getPauseActionSlideshow() =
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_pause_action_step_1_text,
-                tutorialImage = R.drawable.ic_wait,
+                tutorialImage = R.drawable.ic_action_pause,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

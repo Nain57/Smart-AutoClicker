@@ -125,7 +125,7 @@ internal fun EventTogglesDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -195,7 +195,7 @@ private fun EventToggleListItem(
                     text = item.conditionsCount,
                 )
                 EventCount(
-                    icon = R.drawable.ic_click,
+                    icon = R.drawable.ic_action_click,
                     iconDescription = stringResource(R.string.content_desc_actions_count),
                     text = item.actionsCount,
                 )

@@ -114,7 +114,7 @@ internal fun TutorialSpotlight(
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
                 ActionIconButton(
-                    icon = UiR.drawable.ic_cancel,
+                    icon = UiR.drawable.ds_ic_cancel,
                     contentDescription = stringResource(R.string.button_text_tutorial_close),
                     onClick = onSkipClicked,
                     modifier = Modifier

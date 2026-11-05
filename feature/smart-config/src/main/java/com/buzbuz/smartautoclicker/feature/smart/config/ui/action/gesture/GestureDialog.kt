@@ -223,13 +223,13 @@ internal fun GestureDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -327,7 +327,7 @@ private fun GestureFingerCard(
                     style = IconTextButtonStyle.FilledTonal,
                 )
                 ActionIconButton(
-                    icon = R.drawable.ic_delete,
+                    icon = R.drawable.ds_ic_delete,
                     contentDescription = null,
                     onClick = onDeleteFingerClicked,
                     style = IconButtonStyle.Outlined,
@@ -360,7 +360,7 @@ private fun AddMotionCard(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
             IconTextButton(
-                icon = R.drawable.ic_add,
+                icon = R.drawable.ds_ic_add,
                 text = stringResource(R.string.item_title_gesture_move),
                 onClick = onAddMoveClicked,
                 modifier = Modifier.weight(1f),
@@ -368,7 +368,7 @@ private fun AddMotionCard(
             )
             if (isAddWaitVisible) {
                 IconTextButton(
-                    icon = R.drawable.ic_add,
+                    icon = R.drawable.ds_ic_add,
                     text = stringResource(R.string.item_title_gesture_wait),
                     onClick = onAddWaitClicked,
                     modifier = Modifier.weight(1f),

@@ -160,7 +160,7 @@ internal fun DumbMainMenu(
                         onClick = onShowActionsClicked,
                     )
                     OverlayMenuButton(
-                        icon = R.drawable.ic_settings_filled,
+                        icon = R.drawable.ds_ic_settings_filled,
                         contentDescription = stringResource(R.string.content_desc_open_action_list),
                         onClick = onConfigClicked,
                     )
@@ -168,7 +168,7 @@ internal fun DumbMainMenu(
             }
 
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }

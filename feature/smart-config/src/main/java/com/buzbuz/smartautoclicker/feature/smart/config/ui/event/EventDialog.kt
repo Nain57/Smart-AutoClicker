@@ -185,13 +185,13 @@ internal fun EventDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 modifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_BUTTON_SAVE),
@@ -320,8 +320,8 @@ private fun EventDialogPreview() {
                     enabledOnStart = true,
                     conditionOperator = AND,
                     actions = listOf(
-                        EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
-                        EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
+                        EventChildUiItem(icon = R.drawable.ic_action_click, name = "Click on reward", isInError = false),
+                        EventChildUiItem(icon = R.drawable.ic_action_pause, name = "Wait", isInError = true),
                     ),
                     conditions = listOf(
                         previewScreenConditionItem(

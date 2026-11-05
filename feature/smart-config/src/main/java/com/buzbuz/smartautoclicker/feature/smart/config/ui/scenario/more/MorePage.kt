@@ -146,7 +146,7 @@ private fun CountersCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_counter_reached),
+                painter = painterResource(R.drawable.ic_condition_counter_reached),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxHeight()

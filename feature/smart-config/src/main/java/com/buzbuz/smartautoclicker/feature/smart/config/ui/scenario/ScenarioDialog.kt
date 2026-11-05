@@ -83,8 +83,8 @@ internal class ScenarioDestination(
 enum class ScenarioPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
     IMAGE_EVENTS(R.drawable.ic_screen_event, R.string.menu_item_title_image_events),
     TRIGGER_EVENTS(R.drawable.ic_trigger_event, R.string.menu_item_title_trigger_events),
-    CONFIG(R.drawable.ic_settings, R.string.generic_config),
-    MORE(R.drawable.ic_more, R.string.menu_item_title_more),
+    CONFIG(R.drawable.ds_ic_settings, R.string.generic_config),
+    MORE(R.drawable.ds_ic_more, R.string.menu_item_title_more),
 }
 
 @Composable
@@ -208,7 +208,7 @@ internal fun ScenarioDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 modifier = Modifier.tutorialMonitored(MonitoredViewType.SCENARIO_DIALOG_BUTTON_SAVE),
@@ -237,7 +237,7 @@ private fun EventsFab(
             if (isCopyVisible) {
                 {
                     SecondaryFab(
-                        icon = R.drawable.ic_copy,
+                        icon = R.drawable.ds_ic_copy,
                         contentDescription = stringResource(R.string.content_desc_copy_button),
                         onClick = onCopyClicked,
                     )
@@ -245,7 +245,7 @@ private fun EventsFab(
             } else null,
     ) {
         PrimaryFab(
-            icon = R.drawable.ic_add,
+            icon = R.drawable.ds_ic_add,
             contentDescription = stringResource(R.string.content_desc_add_button),
             onClick = onCreateClicked,
             modifier = Modifier.tutorialMonitored(MonitoredViewType.SCENARIO_DIALOG_BUTTON_CREATE_EVENT),

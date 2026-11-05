@@ -130,13 +130,13 @@ internal fun BroadcastReceivedConditionDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -170,7 +170,7 @@ internal fun BroadcastReceivedConditionDialog(
                 value = uiState.intentAction,
                 onValueChange = onIntentActionChanged,
                 label = stringResource(R.string.field_intent_broadcast_action_label),
-                buttonIcon = R.drawable.ic_search,
+                buttonIcon = R.drawable.ds_ic_search,
                 onButtonClick = onIntentActionSearchClicked,
                 isError = uiState.intentActionError,
                 inputTransformation = InputTransformation.maxLength(maxLength),

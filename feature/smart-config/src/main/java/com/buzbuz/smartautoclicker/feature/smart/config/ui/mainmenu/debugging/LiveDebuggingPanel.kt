@@ -97,7 +97,7 @@ internal fun LiveDebuggingPanel(
                 HorizontalDivider()
                 Row(modifier = Modifier.fillMaxWidth().height(LINE_HEIGHT)) {
                     DebugLine(
-                        iconRes = lastPositive?.let { R.drawable.ic_confirm },
+                        iconRes = lastPositive?.let { R.drawable.ds_ic_confirm },
                         text = lastPositive?.eventFulfilledCount.orEmpty(),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -191,8 +191,8 @@ private fun LiveDebuggingPanelPreview() {
                 eventFulfilledCount = "42",
                 eventDuration = "87ms",
                 actions = listOf(
-                    LiveDebuggingActionsItem(R.drawable.ic_click),
-                    LiveDebuggingActionsItem(R.drawable.ic_wait),
+                    LiveDebuggingActionsItem(R.drawable.ic_action_click),
+                    LiveDebuggingActionsItem(R.drawable.ic_action_pause),
                 ),
             ),
             heldEvent = "Hold the jump button - 3s",

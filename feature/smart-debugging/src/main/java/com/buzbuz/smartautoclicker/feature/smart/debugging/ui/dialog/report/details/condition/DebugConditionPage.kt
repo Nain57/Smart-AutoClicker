@@ -185,8 +185,8 @@ private fun ConditionThumbnail(
             )
 
             is ScreenCondition.Image -> ConditionBitmap(condition, bitmapProvider)
-            is ScreenCondition.Number -> ConditionIcon(R.drawable.ic_number_condition)
-            is ScreenCondition.Text -> ConditionIcon(R.drawable.ic_text_condition)
+            is ScreenCondition.Number -> ConditionIcon(R.drawable.ic_condition_number)
+            is ScreenCondition.Text -> ConditionIcon(R.drawable.ic_condition_text)
         }
     }
 }
@@ -211,7 +211,7 @@ private fun ConditionBitmap(
         BitmapState.Loading -> Unit
 
         BitmapState.Error -> Icon(
-            painter = painterResource(R.drawable.ic_cancel),
+            painter = painterResource(R.drawable.ds_ic_cancel),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
         )
@@ -298,7 +298,7 @@ private fun DebugConditionContentPreview() {
                         EventOccurrenceItem.Trigger(
                             id = 2L,
                             conditionName = "Every minute",
-                            iconRes = R.drawable.ic_timer_reached,
+                            iconRes = R.drawable.ic_condition_timer_reached,
                             description = "Timer reached: 1m",
                         ),
                     ),

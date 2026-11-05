@@ -133,7 +133,7 @@ private fun SmartActionBriefCardPreview() {
             PreviewSlot { SmartActionBriefCard(
                 item = ActionUiItem(
                     id = Identifier(id = 1L),
-                    icon = R.drawable.ic_click,
+                    icon = R.drawable.ic_action_click,
                     name = "Click on reward",
                     description = "Press during 50 ms at a position",
                     isInError = false,
@@ -143,7 +143,7 @@ private fun SmartActionBriefCardPreview() {
             PreviewSlot { SmartActionBriefCard(
                 item = ActionUiItem(
                     id = Identifier(id = 2L),
-                    icon = R.drawable.ic_wait,
+                    icon = R.drawable.ic_action_pause,
                     name = "Wait",
                     description = "Invalid action",
                     isInError = true,

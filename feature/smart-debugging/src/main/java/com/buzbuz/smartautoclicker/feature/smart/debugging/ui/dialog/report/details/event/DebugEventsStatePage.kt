@@ -143,7 +143,7 @@ private fun EventStateIcon(isEnabled: Boolean) {
 
 @DrawableRes
 private fun Boolean.toEventStateIcon(): Int =
-    if (this) R.drawable.ic_confirm else R.drawable.ic_cancel
+    if (this) R.drawable.ds_ic_confirm else R.drawable.ds_ic_cancel
 
 private fun DebugEventStateItem.key(): String =
     when (this) {

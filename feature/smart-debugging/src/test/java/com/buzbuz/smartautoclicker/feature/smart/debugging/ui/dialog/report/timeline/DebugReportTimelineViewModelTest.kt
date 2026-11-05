@@ -136,8 +136,8 @@ class DebugReportTimelineViewModelTest {
         assertEquals(context.getString(R.string.item_event_occurrence_frame_number, 42L), item.occurrenceText)
         assertEquals(
             listOf(
-                DebugReportTimelineEventActionItem(id = 0, iconRes = R.drawable.ic_click),
-                DebugReportTimelineEventActionItem(id = 1, iconRes = R.drawable.ic_wait),
+                DebugReportTimelineEventActionItem(id = 0, iconRes = R.drawable.ic_action_click),
+                DebugReportTimelineEventActionItem(id = 1, iconRes = R.drawable.ic_action_pause),
             ),
             item.actions,
         )

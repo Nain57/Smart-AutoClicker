@@ -166,13 +166,13 @@ internal fun TextConditionDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 modifier = Modifier.tutorialMonitored(MonitoredViewType.TEXT_CONDITION_DIALOG_BUTTON_SAVE),

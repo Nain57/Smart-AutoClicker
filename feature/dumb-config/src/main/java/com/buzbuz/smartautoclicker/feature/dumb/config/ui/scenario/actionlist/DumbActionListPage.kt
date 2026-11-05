@@ -150,7 +150,7 @@ private fun DumbActionListPreview() {
 
 private fun previewClickDetails(id: Long, name: String, haveError: Boolean): DumbActionDetails =
     DumbActionDetails(
-        icon = R.drawable.ic_click,
+        icon = R.drawable.ic_action_click,
         name = name,
         detailsText = if (haveError) "Invalid action" else "During 50 ms at [120, 450]",
         repeatCountText = "Repeat 1 times",

@@ -84,7 +84,7 @@ private fun AlphabetModelStateIndicator(state: AlphabetModelState, onClick: () -
     when (state) {
         AlphabetModelState.Downloadable ->
             ActionIconButton(
-                icon = R.drawable.ic_download,
+                icon = R.drawable.ds_ic_download,
                 contentDescription = null,
                 onClick = onClick,
                 style = IconButtonStyle.FilledTonal,
@@ -94,7 +94,7 @@ private fun AlphabetModelStateIndicator(state: AlphabetModelState, onClick: () -
             Text(text = "${state.progress}%", style = KlickrTheme.typography.listItemTitle)
 
         AlphabetModelState.Installed ->
-            Icon(painter = painterResource(R.drawable.ic_confirm), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.ds_ic_confirm), contentDescription = null)
 
         is AlphabetModelState.Selectable ->
             RadioButton(selected = state.selected, onClick = onClick)

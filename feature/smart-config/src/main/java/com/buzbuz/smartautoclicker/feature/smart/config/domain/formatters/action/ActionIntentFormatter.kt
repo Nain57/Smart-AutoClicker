@@ -30,7 +30,7 @@ import kotlin.reflect.KClass
 
 @DrawableRes
 internal fun getIntentIconRes(): Int =
-    R.drawable.ic_intent
+    R.drawable.ic_action_send_intent
 
 internal fun Intent.getDescription(context: Context, inError: Boolean): String {
     if (inError) {

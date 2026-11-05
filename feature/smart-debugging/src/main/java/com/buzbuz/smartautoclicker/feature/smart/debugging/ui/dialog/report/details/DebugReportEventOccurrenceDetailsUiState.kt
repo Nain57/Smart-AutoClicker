@@ -32,6 +32,6 @@ data class DebugReportEventOccurrenceUiState(
 
 enum class DebugReportEventOccurrencePage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
     CONDITIONS(R.drawable.ic_condition, R.string.menu_item_debug_event_occurrence_conditions),
-    EVENTS_STATE(R.drawable.ic_toggle_event, R.string.menu_item_debug_event_occurrence_events_state),
-    COUNTERS(R.drawable.ic_change_counter, R.string.menu_item_debug_event_occurrence_counters),
+    EVENTS_STATE(R.drawable.ic_action_toggle_event, R.string.menu_item_debug_event_occurrence_events_state),
+    COUNTERS(R.drawable.ic_action_change_counter, R.string.menu_item_debug_event_occurrence_counters),
 }

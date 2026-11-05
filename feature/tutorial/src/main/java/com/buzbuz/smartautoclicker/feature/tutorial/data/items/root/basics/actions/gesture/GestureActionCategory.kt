@@ -26,7 +26,7 @@ internal fun getGestureActionCategory() =
         nameRes = R.string.tutorial_category_gesture_action_name,
         shortDescriptionRes = R.string.tutorial_category_gesture_action_desc_short,
         longDescriptionRes = R.string.tutorial_category_gesture_action_desc_long,
-        iconRes = R.drawable.ic_gesture,
+        iconRes = R.drawable.ic_action_gesture,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.GESTURE_ACTION),

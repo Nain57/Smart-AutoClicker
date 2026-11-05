@@ -119,7 +119,7 @@ private fun Header(item: CounterUiItem, onExpandCollapseClicked: () -> Unit) {
         VerticalDivider(modifier = Modifier.padding(vertical = KlickrTheme.spacing.s))
 
         ActionIconButton(
-            icon = if (item.isExpanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down,
+            icon = if (item.isExpanded) R.drawable.ds_ic_chevron_up else R.drawable.ds_ic_chevron_down,
             contentDescription = null,
             onClick = onExpandCollapseClicked,
         )
@@ -167,7 +167,7 @@ private fun ExpandedContent(
         }
 
         IconTextButton(
-            icon = R.drawable.ic_delete,
+            icon = R.drawable.ds_ic_delete,
             text = item.deleteText,
             onClick = onDeleteClicked,
             modifier = Modifier.fillMaxWidth(),

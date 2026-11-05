@@ -39,12 +39,12 @@ internal fun ActivityStarterMenu(
     OverlayMenuSurface(modifier = modifier) {
         OverlayMenuButtonColumn {
             OverlayMenuButton(
-                icon = R.drawable.ic_back,
+                icon = R.drawable.ds_ic_back,
                 contentDescription = stringResource(R.string.content_desc_go_back),
                 onClick = onBackClicked,
             )
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }

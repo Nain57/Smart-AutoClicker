@@ -23,7 +23,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 
 @DrawableRes
-internal fun getToggleEventIconRes(): Int = R.drawable.ic_toggle_event
+internal fun getToggleEventIconRes(): Int = R.drawable.ic_action_toggle_event
 
 internal fun ToggleEvent.getDescription(context: Context, inError: Boolean): String = when {
     inError -> context.getString(R.string.item_toggle_event_details_error)

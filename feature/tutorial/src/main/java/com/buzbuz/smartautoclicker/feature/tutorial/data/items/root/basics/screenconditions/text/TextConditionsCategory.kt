@@ -27,7 +27,7 @@ internal fun getTextConditionsCategory() =
         nameRes = R.string.tutorial_category_text_condition_name,
         shortDescriptionRes = R.string.tutorial_category_text_condition_desc_short,
         longDescriptionRes = R.string.tutorial_category_text_condition_desc_long,
-        iconRes = R.drawable.ic_text_condition,
+        iconRes = R.drawable.ic_condition_text,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Tutorial(TutorialItem.Type.TEXT_CONDITION_STILL_TEXT),

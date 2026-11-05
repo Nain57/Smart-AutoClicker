@@ -84,7 +84,7 @@ internal fun CounterComparisonCard(
             SegmentedButtons(
                 items = listOf(
                     SegmentedButtonItem(icon = R.drawable.ic_numbers),
-                    SegmentedButtonItem(icon = R.drawable.ic_change_counter),
+                    SegmentedButtonItem(icon = R.drawable.ic_action_change_counter),
                 ),
                 selectedIndex = selectedIndex,
                 onSelectionChange = { index -> index?.let { onOperandTypeSelected(operandTypes[it]) } },

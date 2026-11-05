@@ -95,7 +95,7 @@ internal fun ScenarioCard(
                         .padding(horizontal = KlickrTheme.spacing.xs),
                 )
                 ActionIconButton(
-                    icon = if (expanded) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down,
+                    icon = if (expanded) R.drawable.ds_ic_chevron_up else R.drawable.ds_ic_chevron_down,
                     contentDescription = null,
                     onClick = onExpandCollapseClick,
                 )
@@ -119,13 +119,13 @@ internal fun ScenarioCard(
 
                 Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
                     ActionIconButton(
-                        icon = R.drawable.ic_copy,
+                        icon = R.drawable.ds_ic_copy,
                         contentDescription = stringResource(R.string.content_desc_copy_button),
                         onClick = onCopyClick,
                         style = IconButtonStyle.FilledTonal,
                     )
                     ActionIconButton(
-                        icon = R.drawable.ic_delete,
+                        icon = R.drawable.ds_ic_delete,
                         contentDescription = stringResource(R.string.dialog_title_delete_scenario),
                         onClick = onDeleteClick,
                         style = IconButtonStyle.FilledTonal,

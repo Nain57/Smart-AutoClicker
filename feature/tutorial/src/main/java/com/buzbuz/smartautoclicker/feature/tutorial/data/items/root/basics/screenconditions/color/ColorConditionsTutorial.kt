@@ -203,7 +203,7 @@ object ColorConditionsTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_color_conditions_step_15,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_visible_on,
+                        imageResId = R.drawable.ds_ic_visible_on,
                         imageDescResId = R.string.message_tutorial_color_conditions_step_secondary_15,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(

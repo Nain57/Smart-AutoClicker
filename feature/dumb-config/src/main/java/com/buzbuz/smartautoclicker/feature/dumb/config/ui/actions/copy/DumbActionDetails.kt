@@ -55,7 +55,7 @@ internal fun DumbAction.toDumbActionDetails(
 
 private fun DumbAction.DumbClick.toClickDetails(context: Context, withPositions: Boolean, inError: Boolean): DumbActionDetails =
     DumbActionDetails(
-        icon = R.drawable.ic_click,
+        icon = R.drawable.ic_action_click,
         name = name,
         detailsText = when {
             inError -> context.getString(R.string.item_error_action_invalid_generic)
@@ -75,7 +75,7 @@ private fun DumbAction.DumbClick.toClickDetails(context: Context, withPositions:
 
 private fun DumbAction.DumbPause.toPauseDetails(context: Context, withPositions: Boolean, inError: Boolean): DumbActionDetails =
     DumbActionDetails(
-        icon = R.drawable.ic_wait,
+        icon = R.drawable.ic_action_pause,
         name = name,
         detailsText = when {
             inError -> context.getString(R.string.item_error_action_invalid_generic)
@@ -98,7 +98,7 @@ private fun Repeatable.getRepeatDisplayText(context: Context): String =
     else context.getString(R.string.item_desc_dumb_repeat_count, repeatCount)
 private fun DumbAction.DumbGesture.toGestureDetails(context: Context, inError: Boolean): DumbActionDetails =
     DumbActionDetails(
-        icon = R.drawable.ic_gesture,
+        icon = R.drawable.ic_action_gesture,
         name = name,
         detailsText =
             if (inError) context.getString(R.string.item_error_action_invalid_generic)

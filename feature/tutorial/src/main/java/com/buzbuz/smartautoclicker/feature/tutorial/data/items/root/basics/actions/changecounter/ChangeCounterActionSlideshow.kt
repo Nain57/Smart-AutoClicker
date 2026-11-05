@@ -32,7 +32,7 @@ internal fun getChangeCounterActionSlideshow() =
             ),
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_change_counter_action_step_2_text,
-                tutorialImage = R.drawable.ic_change_counter,
+                tutorialImage = R.drawable.ic_action_change_counter,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

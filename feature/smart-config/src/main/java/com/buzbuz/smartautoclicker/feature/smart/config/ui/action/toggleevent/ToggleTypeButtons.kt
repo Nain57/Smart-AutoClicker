@@ -29,9 +29,9 @@ private val toggleTypes: List<ToggleEvent.ToggleType> = listOf(
 
 /** One segmented button per toggle type, ordered as [toggleTypes]. */
 internal val toggleTypeButtonItems: List<SegmentedButtonItem> = listOf(
-    SegmentedButtonItem(icon = R.drawable.ic_confirm),
+    SegmentedButtonItem(icon = R.drawable.ds_ic_confirm),
     SegmentedButtonItem(icon = R.drawable.ic_invert),
-    SegmentedButtonItem(icon = R.drawable.ic_cancel),
+    SegmentedButtonItem(icon = R.drawable.ds_ic_cancel),
 )
 
 /** @return the index of the segmented button of this type, null if there is none. */

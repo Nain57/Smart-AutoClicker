@@ -32,25 +32,25 @@ enum class ScreenConditionType(
     COLOR(
         title = R.string.item_color_condition_title,
         description = R.string.item_color_condition_desc,
-        icon = R.drawable.ic_color_condition,
+        icon = R.drawable.ic_condition_color,
         monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_COLOR,
     ),
     IMAGE(
         title = R.string.item_image_condition_title,
         description = R.string.item_image_condition_desc,
-        icon = R.drawable.ic_image_condition,
+        icon = R.drawable.ic_condition_image,
         monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_IMAGE,
     ),
     NUMBER(
         title = R.string.item_number_condition_title,
         description = R.string.item_number_condition_desc,
-        icon = R.drawable.ic_number_condition,
+        icon = R.drawable.ic_condition_number,
         monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_NUMBER,
     ),
     TEXT(
         title = R.string.item_text_condition_title,
         description = R.string.item_text_condition_desc,
-        icon = R.drawable.ic_text_condition,
+        icon = R.drawable.ic_condition_text,
         monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_TEXT,
     ),
 }

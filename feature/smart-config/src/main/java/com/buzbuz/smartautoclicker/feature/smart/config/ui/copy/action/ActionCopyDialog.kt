@@ -147,7 +147,7 @@ internal fun ActionCopyDialog(
                 onDismissClick = onDismissClicked,
             ) {
                 ActionIconButton(
-                    icon = R.drawable.ic_copy,
+                    icon = R.drawable.ds_ic_copy,
                     contentDescription = stringResource(R.string.content_desc_copy_button),
                     onClick = onCopyClicked,
                     style = IconButtonStyle.Filled,

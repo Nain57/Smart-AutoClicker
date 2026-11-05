@@ -27,7 +27,7 @@ internal fun getChangeEventStateActionSlideshow() =
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_toggle_event_action_step_1_text,
-                tutorialImage = R.drawable.ic_toggle_event,
+                tutorialImage = R.drawable.ic_action_toggle_event,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
             TutorialSlideshow.SlideshowItem(
@@ -37,7 +37,7 @@ internal fun getChangeEventStateActionSlideshow() =
             ),
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_toggle_event_action_step_3_text,
-                tutorialImage = R.drawable.ic_cancel,
+                tutorialImage = R.drawable.ds_ic_cancel,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

@@ -171,7 +171,7 @@ private fun TimelineOccurrenceItem(
             }
 
             if (item.hasDetails) {
-                Icon(painter = painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+                Icon(painter = painterResource(R.drawable.ds_ic_chevron_right), contentDescription = null)
             }
         }
     }
@@ -255,8 +255,8 @@ private fun previewOccurrence(
         conditionsText = conditionsText,
         actions =
             if (kind == DebugReportTimelineOccurrenceKind.EVENT) listOf(
-                DebugReportTimelineEventActionItem(0, R.drawable.ic_click),
-                DebugReportTimelineEventActionItem(1, R.drawable.ic_wait),
+                DebugReportTimelineEventActionItem(0, R.drawable.ic_action_click),
+                DebugReportTimelineEventActionItem(1, R.drawable.ic_action_pause),
             )
             else emptyList(),
         occurrence = DebugReportEventOccurrence.ScreenEvent(

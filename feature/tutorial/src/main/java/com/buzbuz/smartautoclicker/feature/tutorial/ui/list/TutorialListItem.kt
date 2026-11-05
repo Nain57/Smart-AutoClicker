@@ -102,7 +102,7 @@ private fun TutorialListItemPreview() {
                         type = TutorialCategory.Type.BASICS,
                         nameRes = R.string.tutorial_category_basics_name,
                         descriptionRes = R.string.tutorial_category_basics_desc_short,
-                        iconRes = R.drawable.ic_click,
+                        iconRes = R.drawable.ic_action_click,
                     ),
                     onClick = {},
                 )

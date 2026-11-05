@@ -28,7 +28,7 @@ internal fun getCountersCategory() =
         nameRes = R.string.tutorial_category_counters_name,
         shortDescriptionRes = R.string.tutorial_category_counters_desc_short,
         longDescriptionRes = R.string.tutorial_category_counters_desc_long,
-        iconRes = R.drawable.ic_counter_reached,
+        iconRes = R.drawable.ic_condition_counter_reached,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Tutorial(TutorialItem.Type.COUNTERS_BASICS),

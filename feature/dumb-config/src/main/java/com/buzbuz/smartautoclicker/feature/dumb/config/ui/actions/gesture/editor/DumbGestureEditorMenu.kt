@@ -134,13 +134,13 @@ internal fun DumbGestureEditorMenu(
     OverlayMenuSurface(modifier = modifier) {
         OverlayMenuButtonColumn {
             OverlayMenuButton(
-                icon = R.drawable.ic_confirm,
+                icon = R.drawable.ds_ic_confirm,
                 contentDescription = stringResource(R.string.content_desc_confirm),
                 onClick = onConfirmClicked,
                 enabled = !uiState.isRecording,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_cancel,
+                icon = R.drawable.ds_ic_cancel,
                 contentDescription = stringResource(R.string.content_desc_go_back),
                 onClick = onCancelClicked,
             )
@@ -153,13 +153,13 @@ internal fun DumbGestureEditorMenu(
                 )
             }
             OverlayMenuButton(
-                icon = if (uiState.isGestureVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                icon = if (uiState.isGestureVisible) R.drawable.ds_ic_visible_on else R.drawable.ds_ic_visible_off,
                 contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
                 onClick = onToggleGestureVisibilityClicked,
                 enabled = !uiState.isRecording,
             )
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
                 enabled = !uiState.isRecording,
             )

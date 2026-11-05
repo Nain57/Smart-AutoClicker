@@ -217,9 +217,9 @@ class ScreenConditionsBriefViewModel @Inject constructor(
             threshold = threshold,
             icon = when (this) {
                 is ScreenCondition.Color -> ScreenConditionBriefIcon.Color(color)
-                is ScreenCondition.Image -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition)
-                is ScreenCondition.Number -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_number_condition)
-                is ScreenCondition.Text -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_text_condition)
+                is ScreenCondition.Image -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image)
+                is ScreenCondition.Number -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_number)
+                is ScreenCondition.Text -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_text)
             },
             isInError = item.isInError,
         )

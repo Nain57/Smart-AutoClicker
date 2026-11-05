@@ -132,7 +132,7 @@ private fun FixEventCopyCard(
 ) {
     val validityIcon: @Composable () -> Unit = {
         Icon(
-            painter = painterResource(if (item.isValidForCopy) R.drawable.ic_confirm else R.drawable.ic_warning),
+            painter = painterResource(if (item.isValidForCopy) R.drawable.ds_ic_confirm else R.drawable.ic_warning),
             contentDescription = null,
             tint = if (item.isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )

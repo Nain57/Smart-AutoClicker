@@ -58,7 +58,7 @@ class GetTriggerConditionUiItemUseCaseTest {
                 id = CONDITION_ID,
                 name = CONDITION_NAME,
                 description = context.getString(R.string.item_timer_reached_details, formatDuration(DURATION_MS)),
-                icon = R.drawable.ic_timer_reached,
+                icon = R.drawable.ic_condition_timer_reached,
                 isInError = false,
             ),
             useCase(timerCondition()),
@@ -69,7 +69,7 @@ class GetTriggerConditionUiItemUseCaseTest {
     fun `broadcast condition is displayed with the last part of its action`() {
         val item = useCase(broadcastCondition())
 
-        assertEquals(R.drawable.ic_broadcast_received, item.icon)
+        assertEquals(R.drawable.ic_condition_broadcast_received, item.icon)
         assertEquals(context.getString(R.string.item_broadcast_received_details, "SCREEN_ON"), item.description)
     }
 
@@ -77,7 +77,7 @@ class GetTriggerConditionUiItemUseCaseTest {
     fun `counter condition is displayed with its comparison`() {
         val item = useCase(counterCondition())
 
-        assertEquals(R.drawable.ic_counter_reached, item.icon)
+        assertEquals(R.drawable.ic_condition_counter_reached, item.icon)
         assertEquals(
             context.getString(
                 R.string.item_counter_reached_details,

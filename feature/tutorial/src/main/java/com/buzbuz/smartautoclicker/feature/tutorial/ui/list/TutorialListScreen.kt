@@ -208,7 +208,7 @@ private fun TutorialListPreview() {
                             type = TutorialCategory.Type.BASICS,
                             nameRes = R.string.tutorial_category_basics_name,
                             descriptionRes = R.string.tutorial_category_basics_desc_short,
-                            iconRes = R.drawable.ic_click,
+                            iconRes = R.drawable.ic_action_click,
                         ),
                         TutorialCategoryUiItems.Item.Tutorial(
                             type = TutorialItem.Type.COLOR_CONDITION,

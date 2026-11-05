@@ -26,7 +26,7 @@ internal fun getIntentActionCategory() =
         nameRes = R.string.tutorial_category_intent_action_name,
         shortDescriptionRes = R.string.tutorial_category_intent_action_desc_short,
         longDescriptionRes = R.string.tutorial_category_intent_action_desc_long,
-        iconRes = R.drawable.ic_intent,
+        iconRes = R.drawable.ic_action_send_intent,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.INTENT_ACTION),

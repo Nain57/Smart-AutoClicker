@@ -34,17 +34,17 @@ enum class DumbActionType(
     CLICK(
         title = R.string.item_title_dumb_click,
         description = R.string.item_desc_dumb_click,
-        icon = R.drawable.ic_click,
+        icon = R.drawable.ic_action_click,
     ),
     GESTURE(
         title = R.string.item_title_dumb_gesture,
         description = R.string.item_desc_dumb_gesture,
-        icon = R.drawable.ic_gesture,
+        icon = R.drawable.ic_action_gesture,
     ),
     PAUSE(
         title = R.string.item_title_dumb_pause,
         description = R.string.item_desc_dumb_pause,
-        icon = R.drawable.ic_wait,
+        icon = R.drawable.ic_action_pause,
     ),
 }
 

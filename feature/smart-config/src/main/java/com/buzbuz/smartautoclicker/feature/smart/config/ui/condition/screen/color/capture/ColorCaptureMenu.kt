@@ -153,19 +153,19 @@ internal fun ColorCaptureMenu(
                 onClick = onConfirmClicked,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_cancel,
+                icon = R.drawable.ds_ic_cancel,
                 contentDescription = stringResource(R.string.content_desc_go_back),
                 onClick = onCancelClicked,
             )
             if (!isScreenSelection) {
                 OverlayMenuButton(
-                    icon = if (isSelectorVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                    icon = if (isSelectorVisible) R.drawable.ds_ic_visible_on else R.drawable.ds_ic_visible_off,
                     contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
                     onClick = onToggleSelectorVisibilityClicked,
                 )
             }
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }

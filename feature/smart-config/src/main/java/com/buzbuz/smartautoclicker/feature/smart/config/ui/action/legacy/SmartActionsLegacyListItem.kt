@@ -62,7 +62,7 @@ internal fun SmartActionsLegacyListItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_reorder),
+            painter = painterResource(R.drawable.ds_ic_reorder),
             contentDescription = stringResource(R.string.content_desc_drag_and_drop),
             modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
         )
@@ -121,7 +121,7 @@ private fun SmartActionsLegacyListItemPreview() {
 internal fun previewActionItem(id: Long, name: String, isInError: Boolean): ActionUiItem =
     ActionUiItem(
         id = Identifier(id = id),
-        icon = if (isInError) R.drawable.ic_click else R.drawable.ic_wait,
+        icon = if (isInError) R.drawable.ic_action_click else R.drawable.ic_action_pause,
         name = name,
         description = if (isInError) "Invalid action" else "Wait for 1.5 s",
         isInError = isInError,

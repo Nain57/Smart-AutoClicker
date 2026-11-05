@@ -180,6 +180,6 @@ private fun previewImageEvent(id: Long, name: String, haveError: Boolean): UiIma
         conditionsCountText = "1",
         actionsCountText = "2",
         enabledOnStartTextRes = R.string.item_event_desc_enabled_children,
-        enabledOnStartIconRes = R.drawable.ic_confirm,
+        enabledOnStartIconRes = R.drawable.ds_ic_confirm,
         haveError = haveError,
     )

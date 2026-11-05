@@ -28,7 +28,7 @@ internal fun getBroadcastReceivedSlideshow() =
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_broadcast_received_step_1_text,
-                tutorialImage = R.drawable.ic_broadcast_received,
+                tutorialImage = R.drawable.ic_condition_broadcast_received,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

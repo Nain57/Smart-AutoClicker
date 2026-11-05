@@ -56,7 +56,7 @@ class DumbActionDetailsTest {
 
         assertEquals(
             DumbActionDetails(
-                icon = R.drawable.ic_click,
+                icon = R.drawable.ic_action_click,
                 name = "Click",
                 detailsText = "During 1s 500ms at [12, 34]",
                 repeatCountText = "Repeat 1 times",
@@ -108,7 +108,7 @@ class DumbActionDetailsTest {
 
         assertEquals(
             DumbActionDetails(
-                icon = R.drawable.ic_wait,
+                icon = R.drawable.ic_action_pause,
                 name = "Pause",
                 detailsText = "During 1s",
                 repeatCountText = null,
@@ -142,7 +142,7 @@ class DumbActionDetailsTest {
 
         assertEquals(
             DumbActionDetails(
-                icon = R.drawable.ic_gesture,
+                icon = R.drawable.ic_action_gesture,
                 name = "Gesture",
                 detailsText = "During 450ms",
                 repeatCountText = "Repeat 1 times",

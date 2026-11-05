@@ -164,7 +164,7 @@ internal fun CaptureMenu(
     OverlayMenuSurface(modifier = modifier) {
         OverlayMenuButtonColumn {
             OverlayMenuButton(
-                icon = if (isScreenSelection) R.drawable.ic_capture else R.drawable.ic_confirm,
+                icon = if (isScreenSelection) R.drawable.ic_capture else R.drawable.ds_ic_confirm,
                 contentDescription =
                     if (isScreenSelection) stringResource(R.string.item_header_button_capture)
                     else stringResource(R.string.content_desc_confirm),
@@ -172,27 +172,27 @@ internal fun CaptureMenu(
                 onClick = onConfirmClicked,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_cancel,
+                icon = R.drawable.ds_ic_cancel,
                 contentDescription = stringResource(R.string.content_desc_go_back),
                 enabled = isEnabled,
                 onClick = onCancelClicked,
             )
             if (!isScreenSelection) {
                 OverlayMenuButton(
-                    icon = if (isSelectorVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                    icon = if (isSelectorVisible) R.drawable.ds_ic_visible_on else R.drawable.ds_ic_visible_off,
                     contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
                     enabled = isEnabled,
                     onClick = onToggleSelectorVisibilityClicked,
                 )
                 OverlayMenuButton(
-                    icon = R.drawable.ic_help,
+                    icon = R.drawable.ds_ic_help,
                     contentDescription = stringResource(R.string.content_desc_help),
                     enabled = isEnabled,
                     onClick = onHelpClicked,
                 )
             }
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }

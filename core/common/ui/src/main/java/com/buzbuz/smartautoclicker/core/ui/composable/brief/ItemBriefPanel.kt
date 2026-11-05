@@ -288,15 +288,15 @@ private fun ItemBriefControls(
 ) {
     val buttons: @Composable (Modifier) -> Unit = { indexModifier ->
         ControlButton(
-            icon = if (isLandscape) R.drawable.ic_move_up else R.drawable.ic_move_left,
+            icon = if (isLandscape) R.drawable.ds_ic_move_up else R.drawable.ds_ic_move_left,
             onClick = controls.onMovePreviousClicked,
             enabled = controls.canMovePrevious,
         )
-        ControlButton(R.drawable.ic_delete, controls.onDeleteClicked, enabled = controls.haveItems)
+        ControlButton(R.drawable.ds_ic_delete, controls.onDeleteClicked, enabled = controls.haveItems)
         ItemIndexCard(controls = controls, isLandscape = isLandscape, modifier = indexModifier)
         ControlButton(R.drawable.ic_play_arrow, controls.onPlayClicked, enabled = controls.haveItems)
         ControlButton(
-            icon = if (isLandscape) R.drawable.ic_move_down else R.drawable.ic_move_right,
+            icon = if (isLandscape) R.drawable.ds_ic_move_down else R.drawable.ds_ic_move_right,
             onClick = controls.onMoveNextClicked,
             enabled = controls.canMoveNext,
         )

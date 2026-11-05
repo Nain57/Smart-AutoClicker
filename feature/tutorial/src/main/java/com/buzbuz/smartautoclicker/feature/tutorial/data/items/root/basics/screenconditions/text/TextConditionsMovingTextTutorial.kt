@@ -109,7 +109,7 @@ object TextConditionsMovingTextTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_6,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_text_condition,
+                        imageResId = R.drawable.ic_condition_text,
                         imageDescResId = R.string.message_tutorial_text_conditions_moving_text_step_secondary_6,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(

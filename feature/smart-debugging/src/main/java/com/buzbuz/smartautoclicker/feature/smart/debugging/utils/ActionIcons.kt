@@ -33,13 +33,13 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.R
 @DrawableRes
 internal fun Action.getDebugIconRes(): Int =
     when (this) {
-        is ChangeCounter -> R.drawable.ic_change_counter
-        is Click -> R.drawable.ic_click
-        is Intent -> R.drawable.ic_intent
+        is ChangeCounter -> R.drawable.ic_action_change_counter
+        is Click -> R.drawable.ic_action_click
+        is Intent -> R.drawable.ic_action_send_intent
         is Notification -> R.drawable.ic_action_notification
-        is Pause -> R.drawable.ic_wait
+        is Pause -> R.drawable.ic_action_pause
         is SetText -> R.drawable.ic_action_set_text
-        is Gesture -> R.drawable.ic_gesture
+        is Gesture -> R.drawable.ic_action_gesture
         is SystemAction -> R.drawable.ic_action_system
-        is ToggleEvent -> R.drawable.ic_toggle_event
+        is ToggleEvent -> R.drawable.ic_action_toggle_event
     }

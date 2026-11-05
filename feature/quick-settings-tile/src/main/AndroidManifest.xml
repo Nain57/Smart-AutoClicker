@@ -23,7 +23,7 @@
             android:name=".ui.QSTileService"
             android:exported="true"
             android:label="@string/tile_label_start_scenario"
-            android:icon="@drawable/ic_click"
+            android:icon="@drawable/ic_action_click"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
 
             <intent-filter>

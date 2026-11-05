@@ -25,7 +25,7 @@ import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 @DrawableRes
 internal fun getGestureIconRes(): Int =
-    R.drawable.ic_gesture
+    R.drawable.ic_action_gesture
 
 internal fun Gesture.getDescription(context: Context, inError: Boolean): String = when {
     inError -> context.getString(R.string.item_error_action_invalid_generic)

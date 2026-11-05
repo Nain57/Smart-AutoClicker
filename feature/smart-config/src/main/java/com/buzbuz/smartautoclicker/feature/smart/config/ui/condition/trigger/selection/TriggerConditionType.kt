@@ -32,19 +32,19 @@ enum class TriggerConditionType(
     ON_BROADCAST_RECEIVED(
         title = R.string.item_broadcast_received_title,
         description = R.string.item_broadcast_received_desc,
-        icon = R.drawable.ic_broadcast_received,
+        icon = R.drawable.ic_condition_broadcast_received,
         monitoredViewType = MonitoredViewType.TRIGGER_CONDITION_TYPE_ON_BROADCAST_RECEIVED,
     ),
     ON_COUNTER_REACHED(
         title = R.string.item_counter_reached_title,
         description = R.string.item_counter_reached_desc,
-        icon = R.drawable.ic_counter_reached,
+        icon = R.drawable.ic_condition_counter_reached,
         monitoredViewType = MonitoredViewType.TRIGGER_CONDITION_TYPE_ON_COUNTER_REACHED,
     ),
     ON_TIMER_REACHED(
         title = R.string.item_timer_reached_title,
         description = R.string.item_timer_reached_desc,
-        icon = R.drawable.ic_timer_reached,
+        icon = R.drawable.ic_condition_timer_reached,
         monitoredViewType = MonitoredViewType.TRIGGER_CONDITION_TYPE_ON_TIMER_REACHED,
     ),
 }

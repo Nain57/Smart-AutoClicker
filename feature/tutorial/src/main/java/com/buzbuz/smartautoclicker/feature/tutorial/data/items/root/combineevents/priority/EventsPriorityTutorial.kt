@@ -116,7 +116,7 @@ object EventsPriorityTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_events_priority_step_7,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_reorder,
+                        imageResId = R.drawable.ds_ic_reorder,
                         imageDescResId = R.string.message_tutorial_events_priority_step_7_secondary,
                     ),
                     stepStartCondition = TutorialStepStartCondition.Immediate,

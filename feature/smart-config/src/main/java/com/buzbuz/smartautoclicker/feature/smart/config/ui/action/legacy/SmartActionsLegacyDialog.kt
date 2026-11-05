@@ -139,7 +139,7 @@ internal fun SmartActionsLegacyDialog(
                     if (uiState?.isCopyVisible == true) {
                         {
                             SecondaryFab(
-                                icon = R.drawable.ic_copy,
+                                icon = R.drawable.ds_ic_copy,
                                 contentDescription = stringResource(R.string.content_desc_copy_button),
                                 onClick = onCopyClicked,
                             )
@@ -147,7 +147,7 @@ internal fun SmartActionsLegacyDialog(
                     } else null,
             ) {
                 PrimaryFab(
-                    icon = R.drawable.ic_add,
+                    icon = R.drawable.ds_ic_add,
                     contentDescription = stringResource(R.string.content_desc_add_button),
                     onClick = onCreateClicked,
                 )

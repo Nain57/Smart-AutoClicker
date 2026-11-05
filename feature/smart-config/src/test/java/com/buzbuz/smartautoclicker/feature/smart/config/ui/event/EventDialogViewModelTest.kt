@@ -136,7 +136,7 @@ class EventDialogViewModelTest {
                     ScreenConditionUiItem(
                         id = COLOR_CONDITION_ID,
                         name = CONDITION_NAME,
-                        shouldBeDetectedIcon = R.drawable.ic_confirm,
+                        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
                         detectionTypeIcon = null,
                         thresholdText = context.getString(R.string.item_image_condition_desc_threshold, THRESHOLD),
                         visualization = ScreenConditionVisualization.Color(COLOR),

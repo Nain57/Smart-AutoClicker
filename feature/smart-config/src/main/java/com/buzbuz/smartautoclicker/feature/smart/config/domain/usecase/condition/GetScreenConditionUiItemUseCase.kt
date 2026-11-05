@@ -63,7 +63,7 @@ fun ScreenCondition.toVisualization(context: Context): ScreenConditionVisualizat
 
 @DrawableRes
 private fun ScreenCondition.getShouldBeDetectedIconRes(): Int =
-    if (shouldBeDetected) R.drawable.ic_confirm else R.drawable.ic_cancel
+    if (shouldBeDetected) R.drawable.ds_ic_confirm else R.drawable.ds_ic_cancel
 
 @DrawableRes
 private fun ScreenCondition.Image.getDetectionTypeIconRes(): Int =

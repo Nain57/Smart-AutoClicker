@@ -78,7 +78,7 @@ internal fun EventListItem(
     ) {
         if (isReorderable) {
             Icon(
-                painter = painterResource(R.drawable.ic_reorder),
+                painter = painterResource(R.drawable.ds_ic_reorder),
                 contentDescription = stringResource(R.string.content_desc_drag_and_drop),
                 modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
             )
@@ -101,7 +101,7 @@ internal fun EventListItem(
                     text = stringResource(enabledOnStartText),
                 )
                 EventCount(
-                    icon = R.drawable.ic_click,
+                    icon = R.drawable.ic_action_click,
                     iconDescription = stringResource(R.string.content_desc_actions_count),
                     text = actionsCount,
                     color = if (haveError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
@@ -157,7 +157,7 @@ private fun EventListItemPreview() {
                 EventListItem(
                     name = "Collect the daily reward",
                     enabledOnStartText = R.string.item_event_desc_enabled_children,
-                    enabledOnStartIcon = R.drawable.ic_confirm,
+                    enabledOnStartIcon = R.drawable.ds_ic_confirm,
                     actionsCount = "3",
                     conditionsCount = "1",
                     conditionIcon = R.drawable.ic_condition,
@@ -171,7 +171,7 @@ private fun EventListItemPreview() {
                 EventListItem(
                     name = "Timer trigger",
                     enabledOnStartText = R.string.item_event_desc_disabled_children,
-                    enabledOnStartIcon = R.drawable.ic_cancel,
+                    enabledOnStartIcon = R.drawable.ds_ic_cancel,
                     actionsCount = "0",
                     conditionsCount = "2",
                     conditionIcon = R.drawable.ic_trigger_condition,

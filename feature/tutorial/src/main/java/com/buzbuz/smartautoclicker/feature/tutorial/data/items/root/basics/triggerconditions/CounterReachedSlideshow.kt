@@ -28,7 +28,7 @@ internal fun getCounterReachedSlideshow() =
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_counter_reached_step_1_text,
-                tutorialImage = R.drawable.ic_counter_reached,
+                tutorialImage = R.drawable.ic_condition_counter_reached,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

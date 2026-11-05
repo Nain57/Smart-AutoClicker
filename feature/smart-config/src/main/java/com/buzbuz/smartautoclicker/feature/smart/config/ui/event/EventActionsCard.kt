@@ -71,8 +71,8 @@ private fun EventActionsCardPreview() {
             ) {
                 EventActionsCard(
                     actions = listOf(
-                        EventChildUiItem(icon = R.drawable.ic_click, name = "Click on reward", isInError = false),
-                        EventChildUiItem(icon = R.drawable.ic_wait, name = "Wait", isInError = true),
+                        EventChildUiItem(icon = R.drawable.ic_action_click, name = "Click on reward", isInError = false),
+                        EventChildUiItem(icon = R.drawable.ic_action_pause, name = "Wait", isInError = true),
                     ),
                     onActionsClicked = {},
                     onActionClicked = {},

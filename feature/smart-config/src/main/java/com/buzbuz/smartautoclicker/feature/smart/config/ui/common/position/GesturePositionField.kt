@@ -277,7 +277,7 @@ private fun SelectPositionButton(onClick: () -> Unit, modifier: Modifier = Modif
 @Composable
 private fun ConditionButton(isOnCondition: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconTextButton(
-        icon = if (isOnCondition) R.drawable.ic_cancel else R.drawable.ic_screen_event,
+        icon = if (isOnCondition) R.drawable.ds_ic_cancel else R.drawable.ic_screen_event,
         text = stringResource(
             if (isOnCondition) R.string.button_title_condition_remove
             else R.string.button_title_condition_pick
@@ -402,7 +402,7 @@ private fun PositionConditionCard(
             val iconModifier = Modifier.size(ConditionThumbnailSize)
             when {
                 position.inError -> Icon(
-                    painter = painterResource(R.drawable.ic_cancel),
+                    painter = painterResource(R.drawable.ds_ic_cancel),
                     contentDescription = null,
                     modifier = iconModifier,
                     tint = MaterialTheme.colorScheme.error,

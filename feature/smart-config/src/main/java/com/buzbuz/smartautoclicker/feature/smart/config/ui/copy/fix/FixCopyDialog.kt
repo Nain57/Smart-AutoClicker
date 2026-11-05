@@ -65,7 +65,7 @@ internal fun <T : Any> FixCopyDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -114,7 +114,7 @@ private fun FixCopyDialogPreview() {
             onSaveClicked = {},
         ) { (name, missingReferences) ->
             FixCopyItemCard(
-                icon = R.drawable.ic_change_counter,
+                icon = R.drawable.ic_action_change_counter,
                 name = name,
                 missingReferences = missingReferences,
                 itemTypeColor = colorResource(R.color.event_conditions_color),

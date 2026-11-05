@@ -243,7 +243,7 @@ class ScreenConditionsBriefViewModelTest {
                 ScreenConditionBriefItem(
                     id = Identifier(id = 1L),
                     name = "Color 1",
-                    shouldBeDetectedIcon = R.drawable.ic_cancel,
+                    shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
                     shouldBeDetectedText = R.string.item_image_condition_not_visible,
                     threshold = THRESHOLD,
                     icon = ScreenConditionBriefIcon.Color(0xFFFF0000.toInt()),
@@ -252,10 +252,10 @@ class ScreenConditionsBriefViewModelTest {
                 ScreenConditionBriefItem(
                     id = Identifier(id = 2L),
                     name = "Text 2",
-                    shouldBeDetectedIcon = R.drawable.ic_confirm,
+                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
                     shouldBeDetectedText = R.string.item_image_condition_visible,
                     threshold = THRESHOLD,
-                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_text_condition),
+                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_text),
                     isInError = false,
                 ),
             ),
@@ -269,7 +269,7 @@ class ScreenConditionsBriefViewModelTest {
         collectUiState()
 
         assertEquals(
-            ScreenConditionBriefIcon.Drawable(R.drawable.ic_image_condition),
+            ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image),
             uiState().conditions.single().icon,
         )
     }

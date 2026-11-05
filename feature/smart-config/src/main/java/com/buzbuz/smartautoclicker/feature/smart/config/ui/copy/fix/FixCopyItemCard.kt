@@ -110,7 +110,7 @@ internal fun FixCopyItemCard(
             }
 
             Icon(
-                painter = painterResource(if (isValidForCopy) R.drawable.ic_confirm else R.drawable.ic_warning),
+                painter = painterResource(if (isValidForCopy) R.drawable.ds_ic_confirm else R.drawable.ic_warning),
                 contentDescription = null,
                 tint = if (isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             )
@@ -155,9 +155,9 @@ private fun MissingReferenceItem(
 @get:DrawableRes
 private val MissingCopyReference.iconRes: Int
     get() = when (this) {
-        is MissingCopyReference.EventToggleReference -> R.drawable.ic_toggle_event
-        is MissingCopyReference.ScreenConditionReference -> R.drawable.ic_image_condition
-        is MissingCopyReference.CounterReference -> R.drawable.ic_change_counter
+        is MissingCopyReference.EventToggleReference -> R.drawable.ic_action_toggle_event
+        is MissingCopyReference.ScreenConditionReference -> R.drawable.ic_condition_image
+        is MissingCopyReference.CounterReference -> R.drawable.ic_action_change_counter
     }
 
 private val FixCardBorderWidth = 2.dp
@@ -167,7 +167,7 @@ private val FixCardBorderWidth = 2.dp
 private fun FixCopyItemCardPreview() {
     KlickrTheme(dynamicColor = false) {
         FixCopyItemCard(
-            icon = R.drawable.ic_toggle_event,
+            icon = R.drawable.ic_action_toggle_event,
             name = "Toggle the events",
             missingReferences = listOf(
                 MissingCopyReference.EventToggleReference(name = "Popup event"),

@@ -111,7 +111,7 @@ object NumberConditionsStaticValueTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_6,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_counter_reached,
+                        imageResId = R.drawable.ic_condition_counter_reached,
                         imageDescResId = R.string.message_tutorial_number_conditions_static_value_step_secondary_6,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
@@ -228,7 +228,7 @@ object NumberConditionsStaticValueTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_18,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_visible_on,
+                        imageResId = R.drawable.ds_ic_visible_on,
                         imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_17,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(

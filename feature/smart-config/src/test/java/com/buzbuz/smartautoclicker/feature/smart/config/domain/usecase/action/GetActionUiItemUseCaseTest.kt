@@ -54,7 +54,7 @@ class GetActionUiItemUseCaseTest {
         assertEquals(
             ActionUiItem(
                 id = ACTION_ID,
-                icon = R.drawable.ic_wait,
+                icon = R.drawable.ic_action_pause,
                 name = ACTION_NAME,
                 description = context.getString(R.string.item_pause_details, formatDuration(PAUSE_DURATION_MS)),
                 isInError = false,

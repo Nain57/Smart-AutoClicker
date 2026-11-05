@@ -95,7 +95,7 @@ private fun ApplicationListItem(application: AndroidApplicationInfo, onClick: ()
 @ScreenPreviews
 @Composable
 private fun ApplicationSelectionDialogPreview() {
-    val icon = checkNotNull(ContextCompat.getDrawable(LocalContext.current, R.drawable.ic_settings))
+    val icon = checkNotNull(ContextCompat.getDrawable(LocalContext.current, R.drawable.ds_ic_settings))
 
     KlickrTheme(dynamicColor = false) {
         ApplicationSelectionDialog(

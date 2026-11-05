@@ -143,7 +143,7 @@ internal fun DebugReportDialog(
 private fun FiltersFab(onClick: () -> Unit) {
     FabColumn {
         PrimaryFab(
-            icon = R.drawable.ic_filter,
+            icon = R.drawable.ds_ic_filter,
             contentDescription = stringResource(R.string.dialog_overlay_title_timeline_filters),
             onClick = onClick,
         )

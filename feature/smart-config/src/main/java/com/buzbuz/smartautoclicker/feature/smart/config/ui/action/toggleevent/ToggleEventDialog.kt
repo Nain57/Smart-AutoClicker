@@ -141,13 +141,13 @@ internal fun ToggleEventDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_delete,
+                icon = R.drawable.ds_ic_delete,
                 contentDescription = null,
                 onClick = onDeleteClicked,
                 enabled = uiState != null,
             )
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -234,9 +234,9 @@ private fun EventTogglesField(
         children =
             if (isEmpty) emptyList()
             else listOf(
-                FieldChild(icon = R.drawable.ic_confirm, text = eventToggles.enableCount.toString()),
+                FieldChild(icon = R.drawable.ds_ic_confirm, text = eventToggles.enableCount.toString()),
                 FieldChild(icon = R.drawable.ic_invert, text = eventToggles.toggleCount.toString()),
-                FieldChild(icon = R.drawable.ic_cancel, text = eventToggles.disableCount.toString()),
+                FieldChild(icon = R.drawable.ds_ic_cancel, text = eventToggles.disableCount.toString()),
             ),
         emptyDescription = stringResource(R.string.field_select_toggle_events_desc_empty),
         enabled = eventToggles.isEnabled,

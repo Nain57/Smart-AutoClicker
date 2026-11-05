@@ -27,17 +27,17 @@ internal fun getScreenConditionsTypeSlideshow() =
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_1_text,
-                tutorialImage = R.drawable.ic_color_condition,
+                tutorialImage = R.drawable.ic_condition_color,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_2_text,
-                tutorialImage = R.drawable.ic_image_condition,
+                tutorialImage = R.drawable.ic_condition_image,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_3_text,
-                tutorialImage = R.drawable.ic_text_condition,
+                tutorialImage = R.drawable.ic_condition_text,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),

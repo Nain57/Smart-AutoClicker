@@ -89,7 +89,7 @@ internal fun ScenarioListTopBar(
         when (type) {
             ScenarioListUiState.Type.EXPORT -> {
                 ActionIconButton(
-                    icon = R.drawable.ic_cancel,
+                    icon = R.drawable.ds_ic_cancel,
                     contentDescription = stringResource(R.string.menu_item_title_cancel),
                     onClick = onCancelExportClick,
                 )
@@ -125,7 +125,7 @@ internal fun ScenarioListTopBar(
                     onClick = onTutorialsClick,
                 )
                 ActionIconButton(
-                    icon = R.drawable.ic_settings_filled,
+                    icon = R.drawable.ds_ic_settings_filled,
                     contentDescription = stringResource(R.string.menu_item_title_settings),
                     onClick = onSettingsClick,
                 )

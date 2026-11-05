@@ -26,7 +26,7 @@ internal fun getClickActionCategory() =
         nameRes = R.string.tutorial_category_click_action_name,
         shortDescriptionRes = R.string.tutorial_category_click_action_desc_short,
         longDescriptionRes = R.string.tutorial_category_click_action_desc_long,
-        iconRes = R.drawable.ic_click,
+        iconRes = R.drawable.ic_action_click,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.CLICK_ACTION_TARGET),

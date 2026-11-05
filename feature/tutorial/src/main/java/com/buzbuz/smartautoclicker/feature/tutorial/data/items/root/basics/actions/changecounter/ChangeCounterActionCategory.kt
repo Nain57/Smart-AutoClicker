@@ -26,7 +26,7 @@ internal fun getChangeCounterActionCategory() =
         nameRes = R.string.tutorial_category_change_counter_action_name,
         shortDescriptionRes = R.string.tutorial_category_change_counter_action_desc_short,
         longDescriptionRes = R.string.tutorial_category_change_counter_action_desc_long,
-        iconRes = R.drawable.ic_change_counter,
+        iconRes = R.drawable.ic_action_change_counter,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.CHANGE_COUNTER_ACTION),

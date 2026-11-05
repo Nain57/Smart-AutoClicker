@@ -238,34 +238,34 @@ internal fun ScreenConditionsBriefMenu(
     OverlayMenuSurface(modifier = modifier) {
         OverlayMenuButtonColumn {
             OverlayMenuButton(
-                icon = R.drawable.ic_back,
+                icon = R.drawable.ds_ic_back,
                 contentDescription = stringResource(R.string.content_desc_go_back),
                 modifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE),
                 onClick = onBackClicked,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_add,
+                icon = R.drawable.ds_ic_add,
                 contentDescription = stringResource(R.string.content_desc_add_button),
                 modifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE),
                 onClick = onAddClicked,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_copy_small,
+                icon = R.drawable.ds_ic_copy_small,
                 contentDescription = stringResource(R.string.content_desc_copy_button),
                 onClick = onCopyClicked,
             )
             OverlayMenuButton(
-                icon = if (isBriefVisible) R.drawable.ic_visible_on else R.drawable.ic_visible_off,
+                icon = if (isBriefVisible) R.drawable.ds_ic_visible_on else R.drawable.ds_ic_visible_off,
                 contentDescription = stringResource(R.string.content_desc_toggle_overlay_visibility),
                 onClick = onToggleBriefVisibilityClicked,
             )
             OverlayMenuButton(
-                icon = R.drawable.ic_help,
+                icon = R.drawable.ds_ic_help,
                 contentDescription = stringResource(R.string.content_desc_help),
                 onClick = onHelpClicked,
             )
             OverlayMenuMoveButton(
-                icon = R.drawable.ic_move,
+                icon = R.drawable.ds_ic_move,
                 contentDescription = stringResource(R.string.content_desc_move_menu),
             )
         }

@@ -89,7 +89,7 @@ private fun List<Action>.toActionItems(): List<LiveDebuggingActionsItem> =
     else subList(0, 4)
         .map { action -> LiveDebuggingActionsItem(action.getIconRes()) }
         .toMutableList()
-        .apply { add(LiveDebuggingActionsItem(R.drawable.ic_more)) }
+        .apply { add(LiveDebuggingActionsItem(R.drawable.ds_ic_more)) }
 
 private fun DebugLiveHeldEvent.toHeldEventText(context: Context): String =
     "${event.name} - $holdDurationS${context.getString(R.string.dropdown_label_time_unit_s)}"

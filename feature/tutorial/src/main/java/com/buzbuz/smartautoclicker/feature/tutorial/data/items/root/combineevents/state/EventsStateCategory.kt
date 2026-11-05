@@ -28,7 +28,7 @@ internal fun getEventsStateCategory() =
         nameRes = R.string.tutorial_category_events_state_name,
         shortDescriptionRes = R.string.tutorial_category_events_state_desc_short,
         longDescriptionRes = R.string.tutorial_category_events_state_desc_long,
-        iconRes = R.drawable.ic_toggle_event,
+        iconRes = R.drawable.ic_action_toggle_event,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.EVENTS_STATE_BASICS),

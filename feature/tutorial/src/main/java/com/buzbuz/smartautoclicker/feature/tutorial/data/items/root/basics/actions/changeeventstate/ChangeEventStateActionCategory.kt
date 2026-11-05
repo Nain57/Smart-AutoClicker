@@ -26,7 +26,7 @@ internal fun getChangeEventStateActionCategory() =
         nameRes = R.string.tutorial_category_change_event_state_action_name,
         shortDescriptionRes = R.string.tutorial_category_change_event_state_action_desc_short,
         longDescriptionRes = R.string.tutorial_category_change_event_state_action_desc_long,
-        iconRes = R.drawable.ic_toggle_event,
+        iconRes = R.drawable.ic_action_toggle_event,
         content = listOf(
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.TOGGLE_EVENT_ACTION),

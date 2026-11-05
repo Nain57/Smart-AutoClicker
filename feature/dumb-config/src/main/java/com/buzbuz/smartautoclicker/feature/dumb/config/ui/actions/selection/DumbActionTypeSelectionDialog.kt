@@ -94,7 +94,7 @@ internal fun DumbActionTypeSelectionDialog(
             onClick =
                 if (type == null) dropUnlessResumed(block = onCopyClicked)
                 else dropUnlessResumed { onTypeClicked(type) },
-            icon = { Icon(painterResource(type?.icon ?: R.drawable.ic_copy), contentDescription = null) },
+            icon = { Icon(painterResource(type?.icon ?: R.drawable.ds_ic_copy), contentDescription = null) },
         )
     }
 }

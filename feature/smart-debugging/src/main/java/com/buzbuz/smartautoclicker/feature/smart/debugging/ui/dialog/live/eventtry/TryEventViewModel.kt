@@ -106,7 +106,7 @@ private fun List<Action>.toActionItems(): List<TryEventActionsItem> =
     if (size <= MAX_DISPLAYED_ACTIONS) map { action -> TryEventActionsItem(action.getDebugIconRes()) }
     else subList(0, MAX_DISPLAYED_ACTIONS - 1)
         .map { action -> TryEventActionsItem(action.getDebugIconRes()) }
-        .plus(TryEventActionsItem(R.drawable.ic_more))
+        .plus(TryEventActionsItem(R.drawable.ds_ic_more))
 
 @DrawableRes
 private fun Event.getDebugIcon(): Int =

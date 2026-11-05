@@ -94,7 +94,7 @@ internal fun previewCounterReferenceItem(
     elementName: String = "Click on item",
 ): CounterReferenceUiItem =
     CounterReferenceUiItem(
-        elementIconRes = R.drawable.ic_click,
+        elementIconRes = R.drawable.ic_action_click,
         elementName = elementName,
         eventIconRes = R.drawable.ic_screen_event,
         eventName = eventName,

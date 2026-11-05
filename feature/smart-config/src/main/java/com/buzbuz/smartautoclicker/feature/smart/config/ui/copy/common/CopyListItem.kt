@@ -101,7 +101,7 @@ private fun CopyListItemPreview() {
         Surface {
             Column {
                 CopyListItem(
-                    icon = R.drawable.ic_timer_reached,
+                    icon = R.drawable.ic_condition_timer_reached,
                     name = "Every 10 seconds",
                     description = "10 s after event is enabled",
                     isInError = false,
@@ -110,7 +110,7 @@ private fun CopyListItemPreview() {
                 )
                 HorizontalDivider()
                 CopyListItem(
-                    icon = R.drawable.ic_broadcast_received,
+                    icon = R.drawable.ic_condition_broadcast_received,
                     name = "Broadcast",
                     description = "Broadcast received: ",
                     isInError = true,

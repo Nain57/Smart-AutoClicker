@@ -65,8 +65,8 @@ internal class DumbScenarioDestination(
 ) : DialogDestination
 
 enum class DumbScenarioPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    CONFIG(R.drawable.ic_settings, R.string.menu_item_title_dumb_config),
-    ACTIONS(R.drawable.ic_click, R.string.menu_item_title_dumb_actions),
+    CONFIG(R.drawable.ds_ic_settings, R.string.menu_item_title_dumb_config),
+    ACTIONS(R.drawable.ic_action_click, R.string.menu_item_title_dumb_actions),
 }
 
 @Composable
@@ -162,7 +162,7 @@ internal fun DumbScenarioDialog(
         modifier = modifier,
         actions = {
             ActionIconButton(
-                icon = R.drawable.ic_save_filled,
+                icon = R.drawable.ds_ic_save_filled,
                 contentDescription = null,
                 onClick = onSaveClicked,
                 style = IconButtonStyle.Filled,
@@ -185,7 +185,7 @@ private fun DumbActionsFab(
             if (isCopyVisible) {
                 {
                     SecondaryFab(
-                        icon = R.drawable.ic_copy,
+                        icon = R.drawable.ds_ic_copy,
                         contentDescription = stringResource(R.string.content_desc_copy_button),
                         onClick = onCopyClicked,
                     )
@@ -193,7 +193,7 @@ private fun DumbActionsFab(
             } else null,
     ) {
         PrimaryFab(
-            icon = R.drawable.ic_add,
+            icon = R.drawable.ds_ic_add,
             contentDescription = stringResource(R.string.content_desc_add_button),
             onClick = onCreateClicked,
         )

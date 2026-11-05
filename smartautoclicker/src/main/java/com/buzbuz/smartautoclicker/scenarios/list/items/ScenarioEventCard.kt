@@ -78,7 +78,7 @@ internal fun ScenarioEventCard(
             val visualization = item.firstCondition
             if (visualization == null) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_cancel),
+                    painter = painterResource(R.drawable.ds_ic_cancel),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                 )

@@ -120,7 +120,7 @@ internal fun CountersConfigDialog(
             if (uiState?.isReplacing == false) {
                 FabColumn {
                     PrimaryFab(
-                        icon = R.drawable.ic_add,
+                        icon = R.drawable.ds_ic_add,
                         contentDescription = stringResource(R.string.content_desc_add_button),
                         onClick = onCreateClicked,
                     )
