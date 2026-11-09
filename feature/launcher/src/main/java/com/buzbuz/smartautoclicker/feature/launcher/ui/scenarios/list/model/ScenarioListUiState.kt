@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 
+import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
@@ -73,7 +74,7 @@ data class ScenarioListUiState(
 
         sealed class ScenarioItem(val displayName: String): Item() {
 
-            abstract val scenario: Any
+            abstract val scenario: Identifiable
             abstract val lastStartTimestamp: Long
             abstract val startCount: Long
 

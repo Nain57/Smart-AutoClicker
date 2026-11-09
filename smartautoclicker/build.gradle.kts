@@ -197,7 +197,7 @@ dependencies {
     implementation(project(":feature:revenue"))
     implementation(project(":feature:review"))
     implementation(project(":feature:overlay-config-smart"))
-    implementation(project(":feature:smart-debugging"))
+    implementation(project(":feature:overlay-debugging"))
     implementation(project(":feature:overlay-config-dumb"))
     implementation(project(":feature:tutorial"))
 }

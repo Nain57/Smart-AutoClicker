@@ -72,7 +72,7 @@ include(":feature:quick-settings-tile")
 include(":feature:revenue")
 include(":feature:review")
 include(":feature:overlay-config-smart")
-include(":feature:smart-debugging")
+include(":feature:overlay-debugging")
 include(":feature:tutorial")
 
 include(":smartautoclicker")

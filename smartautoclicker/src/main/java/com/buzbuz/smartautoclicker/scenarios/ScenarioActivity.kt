@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
+import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
@@ -39,7 +40,7 @@ import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioNavHost
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,7 +60,7 @@ class ScenarioActivity : AppCompatActivity() {
     private val mediaProjectionRequest: MediaProjectionRequest = MediaProjectionRequest()
 
     /** Scenario clicked by the user. */
-    private var requestedItem: ScenarioListUiState.Item.ScenarioItem? = null
+    private var requestedItem: Identifiable? = null
 
     private var isUnsupportedDeviceDialogVisible by mutableStateOf(false)
 
@@ -95,7 +96,7 @@ class ScenarioActivity : AppCompatActivity() {
         scenarioViewModel.refreshPurchaseState()
     }
 
-    private fun startScenario(item: ScenarioListUiState.Item.ScenarioItem) {
+    private fun startScenario(item: Identifiable) {
         requestedItem = item
 
         scenarioViewModel.startPermissionFlowIfNeeded(
@@ -106,7 +107,7 @@ class ScenarioActivity : AppCompatActivity() {
 
     private fun onMandatoryPermissionsGranted() {
         scenarioViewModel.startTroubleshootingFlowIfNeeded(this) {
-            when (val scenario = requestedItem?.scenario) {
+            when (val scenario = requestedItem) {
                 is DumbScenario -> startDumbScenario(scenario)
                 is Scenario -> mediaProjectionRequest.showMediaProjectionWarning(
                     context = this,
