@@ -38,7 +38,7 @@ import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
 

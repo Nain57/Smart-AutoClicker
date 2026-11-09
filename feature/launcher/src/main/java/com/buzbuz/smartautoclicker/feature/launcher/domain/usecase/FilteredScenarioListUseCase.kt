@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.usecase.condition.toVisualization
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.toVisualization
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 
 import dagger.hilt.android.qualifiers.ApplicationContext

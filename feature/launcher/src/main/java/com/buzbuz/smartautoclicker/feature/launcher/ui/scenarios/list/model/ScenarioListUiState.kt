@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 
 /**
  * Ui State for the [com.buzbuz.smartautoclicker.feature.launcher.scenarios.list.ScenarioListScreen].

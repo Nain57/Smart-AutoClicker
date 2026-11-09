@@ -47,7 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.NoC
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.condition.screen.item.ScreenConditionThumbnail
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.ScreenConditionThumbnail
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem
 
 import java.util.Locale

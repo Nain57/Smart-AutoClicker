@@ -50,7 +50,7 @@ import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingReposito
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.mainmenu.DumbMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileActionHandler
 import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.SmartMainMenuLauncher
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.LocalService
 
 import dagger.hilt.android.AndroidEntryPoint

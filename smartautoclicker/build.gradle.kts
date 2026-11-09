@@ -196,7 +196,7 @@ dependencies {
     implementation(project(":feature:quick-settings-tile"))
     implementation(project(":feature:revenue"))
     implementation(project(":feature:review"))
-    implementation(project(":feature:smart-config"))
+    implementation(project(":feature:overlay-config-smart"))
     implementation(project(":feature:smart-debugging"))
     implementation(project(":feature:dumb-config"))
     implementation(project(":feature:tutorial"))
