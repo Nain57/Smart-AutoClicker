@@ -65,7 +65,7 @@ include(":core:smart:detection-models")
 include(":core:smart:domain")
 include(":core:smart:processing")
 
-include(":feature:dumb-config")
+include(":feature:overlay-config-dumb")
 include(":feature:launcher")
 include(":feature:notifications")
 include(":feature:quick-settings-tile")
