@@ -46,15 +46,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 
-import com.buzbuz.smartautoclicker.feature.backup.ui.BackupRoute
-import com.buzbuz.smartautoclicker.feature.backup.ui.BackupScreen
-import com.buzbuz.smartautoclicker.scenarios.copy.ScenarioCopyScreen
-import com.buzbuz.smartautoclicker.scenarios.creation.ScenarioCreationScreen
-import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListScreen
-import com.buzbuz.smartautoclicker.scenarios.list.model.BackupRequest
-import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
-import com.buzbuz.smartautoclicker.scenarios.migration.ConditionsMigrationScreen
-import com.buzbuz.smartautoclicker.settings.SettingsScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupRoute
+import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyRoute
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.creation.ScenarioCreationScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.ScenarioListScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.ConditionsMigrationScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.SettingsScreen
 
 import kotlinx.serialization.Serializable
 
@@ -69,10 +70,6 @@ internal data object ConditionsMigrationRoute
 
 @Serializable
 internal data object SettingsRoute
-
-/** @param defaultName the name proposed for the copy. */
-@Serializable
-internal data class ScenarioCopyRoute(val scenarioId: Long, val isSmart: Boolean, val defaultName: String)
 
 /**
  * Screens of the [ScenarioActivity].

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">シナリオ</string>
+    <string name="activity_settings_title">設定</string>
+    <string name="dialog_title_add_scenario">新規シナリオ</string>
+    <string name="menu_item_title_export">エクスポート</string>
+    <string name="menu_item_title_select_all">すべて選択</string>
+    <string name="menu_item_title_cancel">キャンセル</string>
+    <string name="menu_item_title_search">検索</string>
+    <string name="menu_item_title_settings">設定</string>
+    <string name="item_scenario_filter_by_name">名前</string>
+    <string name="item_scenario_filter_by_recent">最近使用</string>
+    <string name="item_scenario_filter_by_most_used">使用数</string>
+    <string name="item_scenario_last_used_never">一度も使用されていません</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="other">%1$d 分前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="other">%1$d 時間前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="other">%1$d 日前</item>
+    </plurals>
+    <string name="item_desc_dumb_scenario">一般的な自動タップの使い方です。\n画面上にタップおよびジェスチャーを配置します。</string>
+    <string name="item_desc_dumb_scenario_max_duration">%1$s 後に停止</string>
+    <string name="item_desc_dumb_scenario_max_duration_infinite">最大時間なし</string>
+    <string name="item_desc_dumb_scenario_repeat_count">%1$d 回繰り返す</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">無限に繰り返す</string>
+    <string name="item_desc_smart_scenario">画像検出により、複雑な用途を作成できます。</string>
+    <string name="item_desc_smart_scenario_pro_mode">広告の視聴またはプロ版の購入が必要です</string>
+    <string name="item_title_dumb_scenario">シンプル</string>
+    <string name="item_title_smart_scenario">スマート</string>
+    <string name="message_empty_scenario_list">最初のシナリオを作成し、端末上の作業を自動化しましょう</string>
+    <string name="message_delete_scenario">「%1$s」を削除します。よろしいですか。</string>
+    <string name="button_text_create_scenario">シナリオを作成</string>
+    <string name="content_desc_add_scenario">新しいシナリオを作成します</string>
+    <string name="default_scenario_name">既定の名前</string>
+    <string name="message_empty_image_events_scenario_list">画像イベントはありません</string>
+    <string name="field_show_scenario_filters_ui_title">シナリオのフィルターを表示</string>
+    <string name="field_show_scenario_filters_ui_desc">シナリオ一覧画面でフィルターの表示／非表示を切り替えます。</string>
+    <string name="field_legacy_action_ui_title">従来の操作 UI</string>
+    <string name="field_legacy_action_ui_desc">操作を一覧で表示します。複雑なシナリオに適しています。</string>
+    <string name="field_legacy_notification_ui_title">従来の通知 UI</string>
+    <string name="field_legacy_notification_ui_desc">通知でアイコンではなくシステムのボタンを使用します。</string>
+    <string name="field_force_entire_screen_title">画面全体を強制</string>
+    <string name="field_force_entire_screen_desc">画面キャプチャの選択を「画面全体」に固定します。端末により動作しない場合があります。</string>
+    <string name="field_show_on_lock_screen_title">ロック画面に表示</string>
+    <string name="field_show_on_lock_screen_desc">端末がロックされている間もフローティング メニューを表示したままにします。</string>
+    <string name="field_input_block_workaround_title">タッチ画面のブロック解除</string>
+    <string name="field_input_block_workaround_desc">Android 15 を搭載した一部の Pixel 端末では、自動タップの使用によりタッチが反応しなくなることがあります。\n複数指で画面に触れると回復します。本設定は 10 秒ごとにその操作を試みます。</string>
+    <string name="field_privacy">プライバシー設定</string>
+    <string name="field_remove_ads">広告を削除</string>
+    <string name="field_troubleshooting">トラブルシューティング</string>
+    <string name="dialog_title_backup">バックアップ</string>
+    <string name="message_backup">シナリオの zip アーカイブを作成または読み込みます</string>
+    <string name="button_import">インポート</string>
+    <string name="button_export">エクスポート</string>
+    <string name="dialog_title_delete_scenario">シナリオの削除</string>
+    <string name="dialog_condition_migration_title">移行</string>
+    <string name="message_condition_migration_desc">Klick\'r の画像形式が変更されたため、シナリオの更新が必要です。移行する条件の数により、数分かかる場合があります。</string>
+    <string name="message_condition_migration_count">移行対象の画像条件：%1$d 件</string>
+    <string name="message_condition_migration_success">すべての画像条件を移行しました。</string>
+    <string name="message_condition_migration_error">一部の条件を移行できませんでした。シナリオをご確認ください。</string>
+    <string name="button_condition_migration_start">移行する</string>
+    <string name="button_condition_migration_running">移行中</string>
+    <string name="button_condition_migration_finished">OK</string>
+
+    <string name="dialog_title_create_backup">バックアップの作成</string>
+    <string name="dialog_title_import_backup">バックアップのインポート</string>
+    <string name="item_title_backup_create_select_file">出力ファイルを選択</string>
+    <string name="item_title_backup_import_select_file">バックアップ ファイルを選択</string>
+    <string name="message_backup_create_progress">バックアップを作成中：%1$d／%2$d</string>
+    <string name="message_backup_create_completed">バックアップが完了しました</string>
+    <string name="message_backup_create_error">エラーが発生し、バックアップのエクスポートは中止されました</string>
+    <string name="message_backup_import_progress">バックアップをインポート中：%1$d</string>
+    <string name="message_backup_import_verification">データの検証</string>
+    <string name="message_backup_import_completed">インポートが完了しました\nシナリオを %1$d 件インポートしました</string>
+    <string name="message_backup_import_completed_with_error">インポートが完了しました\nシナリオを %1$d 件インポート\nエラー %2$d 件</string>
+    <string name="message_backup_import_error">エラーが発生し、バックアップのインポートは中止されました</string>
+    <string name="message_backup_import_compatibility">インポートしたシナリオの一部は画面サイズの異なる端末で作成されたため、検出や操作座標に影響する場合があります。\n\n条件のスクリーンショットを取り直し、タップ／ジェスチャーの位置を更新してください。</string>
+    <string name="message_backup_error_no_zip_app">Zip ファイルの保存／読み込みを行えるアプリが見つかりません。</string>
+    <string name="content_desc_backup_state">バックアップの状態</string>
+
+</resources>

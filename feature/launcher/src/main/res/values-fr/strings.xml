@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">Scénarios</string>
+    <string name="activity_settings_title">Paramètres</string>
+    <string name="dialog_title_add_scenario">Nouveau scénario</string>
+    <string name="menu_item_title_export">Exporter</string>
+    <string name="menu_item_title_select_all">Tout sélectionner</string>
+    <string name="menu_item_title_cancel">Annuler</string>
+    <string name="menu_item_title_search">Rechercher</string>
+    <string name="menu_item_title_settings">Settings</string>
+    <string name="item_scenario_filter_by_name">Nom</string>
+    <string name="item_scenario_filter_by_recent">Récent</string>
+    <string name="item_scenario_filter_by_most_used">Utilisations</string>
+    <string name="item_scenario_last_used_never">Jamais utilisé</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="one">il y a %1$d min.</item>
+        <item quantity="many">il y a %1$d min.</item>
+        <item quantity="other">il y a %1$d min.</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="one">il y a %1$d heure</item>
+        <item quantity="many">il y a %1$d heures</item>
+        <item quantity="other">il y a %1$d heures</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string name="item_desc_dumb_scenario">L\'expérience commune des auto-clickers.\nPlacez simplement des clics et des gestes sur l\'écran.</string>
+    <string name="item_desc_dumb_scenario_max_duration">Arrêter après %1$s</string>
+    <string name="item_desc_dumb_scenario_max_duration_infinite">Pas de durée maximum</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Répéter %1$d fois</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">Répéter à l\'infini</string>
+    <string name="item_desc_smart_scenario">Utilise la détéction d\'image pour créer des scénarios complexes.</string>
+    <string name="item_desc_smart_scenario_pro_mode">Nécessite de regarder une publicité ou d\'acheter le mode pro</string>
+    <string name="item_title_dumb_scenario">Simple</string>
+    <string name="item_title_smart_scenario">Intelligente</string>
+    <string name="message_empty_scenario_list">Créez votre premier scénario et commencez à automatiser des tâches dès maintenant</string>
+    <string name="message_delete_scenario">Le scénario %1$s va être supprimé. Êtes vous sûr ?</string>
+    <string name="button_text_create_scenario">Créer un scénario</string>
+    <string name="content_desc_add_scenario">Créer un nouveau scénario</string>
+    <string name="default_scenario_name">Nom par défaut</string>
+    <string name="message_empty_image_events_scenario_list">No image events</string>
+    <string name="field_show_scenario_filters_ui_title">Afficher les filtres</string>
+    <string name="field_show_scenario_filters_ui_desc">Afficher ou cacher les filtres sur l\'écran des Scénarios.</string>
+    <string name="field_legacy_action_ui_title">Legacy Action UI</string>
+    <string name="field_legacy_action_ui_desc">Modifie l\'affichage de l\'action par une liste. Utile pour les scénarios complexes.</string>
+    <string name="field_legacy_notification_ui_title">Legacy Notification UI</string>
+    <string name="field_legacy_notification_ui_desc">Utiliser les boutons du système au lieu des boutons d\'icône dans la notification.</string>
+    <string name="field_force_entire_screen_title">Forcer tout l\'écran</string>
+    <string name="field_force_entire_screen_desc">Forcer le selecteur de la popup de capture d\'écran sur \"Tout l\'écran\". Peut ne pas fonctionner en fonction de votre appareil.</string>
+    <string name="field_show_on_lock_screen_title">Afficher sur l\'écran de verrouillage</string>
+    <string name="field_show_on_lock_screen_desc">Garder le menu flottant visible lorsque l\'appareil est verrouillé.</string>
+    <string name="field_input_block_workaround_title">Débloquer l\'écran tactile</string>
+    <string name="field_input_block_workaround_desc">Sur les appareils Pixel équipés d\'Android 15, l\'utilisation d\'un auto cliqueur peut bloquer l\'écran tactile.\nPour le débloquer, vous devez toucher l\'écran avec plusieurs doigts en même temps. Ce paramètre tente de simuler cela toutes les 10 secondes.</string>
+    <string name="field_privacy">Paramètres de confidentialité</string>
+    <string name="field_remove_ads">Supprimer les publicités</string>
+    <string name="field_troubleshooting">Dépannage</string>
+    <string name="dialog_title_backup">Sauvegarde</string>
+    <string name="message_backup">Créez ou importez une archive zip de scénarios</string>
+    <string name="button_import">Importer</string>
+    <string name="button_export">Exporter</string>
+    <string name="dialog_title_delete_scenario">Supprimer le scénario</string>
+    <string name="dialog_condition_migration_title">Migration</string>
+    <string name="message_condition_migration_desc">Le format des images Klick\'r a changé et votre scénario doit être mis à jour. Cela peut prendre quelques minutes selon le nombre de conditions à migrer.</string>
+    <string name="message_condition_migration_count">%1$d Conditions d\'image à migrer.</string>
+    <string name="message_condition_migration_success">Toutes les conditions d\'image ont été migrées.</string>
+    <string name="message_condition_migration_error">Certaines conditions n\'ont pas pu être migrées. Veuillez vérifier vos scénarios.</string>
+    <string name="button_condition_migration_start">Migrer</string>
+    <string name="button_condition_migration_running">Migration</string>
+    <string name="button_condition_migration_finished">OK</string>
+
+    <!--
+      - Titles for the dialogs displayed from the activity.
+      - Regular Android dialog title characters size.
+      -->
+    <string name="dialog_title_create_backup">Créer une sauvegarde</string>
+    <string name="dialog_title_import_backup">Importer une sauvegarde</string>
+
+    <!--
+      - Text for items in a list or vertical layout.
+      -  * Title should be short and concise.
+      -  * Desc can have more space to describe the title
+      -->
+    <string name="item_title_backup_create_select_file">Choisir l\'emplacement de sauvegarde</string>
+    <string name="item_title_backup_import_select_file">Choisir le fichier de sauvegarde</string>
+
+    <!--
+      - Messages.
+      - Views handles any length here, so no limitations.
+      -->
+    <string name="message_backup_create_progress">Sauvegarde: %1$d/%2$d</string>
+    <string name="message_backup_create_completed">Sauvegarde effectuée</string>
+    <string name="message_backup_create_error">Une erreur est survenue et la sauvegarde a été annulée</string>
+    <string name="message_backup_import_progress">Import de la sauvegarde: %1$d</string>
+    <string name="message_backup_import_verification">Vérification des données</string>
+    <string name="message_backup_import_completed">Import effectué: %1$d scénarios importés</string>
+    <string name="message_backup_import_completed_with_error">Import effectué, des erreurs ont survenues:\n%1$d scénarios importés\n%2$d erreurs</string>
+    <string name="message_backup_import_error">Une erreur est survenue et l\'import a été annulée</string>
+    <string name="message_backup_import_compatibility">Certains scénarios ont été généré par un téléphone avec un écran différent, ce qui peut causer des problèmes avec la détection et les coordonées des actions.\n\nPour régler le problème, vous devez refaire les screenshots de vos conditions et mettre à jour les coordonées de vos actions.</string>
+    <string name="message_backup_error_no_zip_app">Aucune application trouvée pour sauvegarder/charger un fichier zip.</string>
+
+    <!--
+      - Content description texts.
+      - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
+      -->
+    <string name="content_desc_backup_state">L\'état du backup</string>
+
+</resources>
