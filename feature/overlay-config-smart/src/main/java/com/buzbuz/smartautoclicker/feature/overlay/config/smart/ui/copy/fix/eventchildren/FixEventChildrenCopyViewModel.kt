@@ -144,14 +144,14 @@ class FixEventChildrenCopyViewModel @Inject constructor(
     private fun replaceAction(newAction: Action?) {
         newAction ?: return
         eventToCopy.update { old ->
-            old.copyBase(actions = old.actions.map { action -> if (action.id == newAction.id) newAction else action })
+            old.copy(actions = old.actions.map { action -> if (action.id == newAction.id) newAction else action })
         }
     }
 
     private fun replaceCondition(newCondition: Condition?) {
         newCondition ?: return
         eventToCopy.update { old ->
-            old.copyBase(
+            old.copy(
                 conditions = old.conditions.map { condition ->
                     if (condition.id == newCondition.id) newCondition else condition
                 }

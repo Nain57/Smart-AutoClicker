@@ -22,8 +22,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 import kotlinx.coroutines.flow.Flow
@@ -38,22 +36,16 @@ interface IRepository {
     /** The list of scenarios. */
     val scenarios: Flow<List<Scenario>>
     /** All image events from all scenarios.  */
-    val allScreenEvents: Flow<List<ScreenEvent>>
-    /** All trigger events from all scenarios. */
-    val allTriggerEvents: Flow<List<TriggerEvent>>
+    val allEvents: Flow<List<Event>>
     /** All conditions from all events. */
     val allConditions: Flow<List<Condition>>
     /** All actions from all events. */
     val allActions: Flow<List<Action>>
 
     /** The total number of screen events */
-    val screenEventsCount: Flow<Int>
-    /** The total number of trigger events */
-    val triggerEventsCount: Flow<Int>
+    val eventsCount: Flow<Int>
     /** The total number of screen conditions. */
-    val screenConditionsCount: Flow<Int>
-    /** The total number of trigger conditions. */
-    val triggerConditionsCount: Flow<Int>
+    val conditionsCount: Flow<Int>
     /** The total number of actions */
     val actionsCount: Flow<Int>
 
@@ -132,41 +124,17 @@ interface IRepository {
      * Get the list of events for a given scenario.
      *
      * @param scenarioId the identifier of the scenario.
-     * @return the list of image events.
+     * @return the list of events.
      */
     fun getEventsFlow(scenarioId: Long): Flow<List<Event>>
 
     /**
-     * Get the list of image events for a given scenario.
+     * Get the list of events for a given scenario.
      *
      * @param scenarioId the identifier of the scenario.
-     * @return the list of image events.
+     * @return the list of events.
      */
-    suspend fun getScreenEvents(scenarioId: Long): List<ScreenEvent>
-
-    /**
-     * Get the list of complete image events for a given scenario.
-     *
-     * @param scenarioId the identifier of the scenario to ge the events from.
-     * @return the list of image events, ordered by execution priority.
-     */
-    fun getScreenEventsFlow(scenarioId: Long): Flow<List<ScreenEvent>>
-
-    /**
-     * Get the list of trigger events for a given scenario.
-     *
-     * @param scenarioId the identifier of the scenario.
-     * @return the list of trigger events.
-     */
-    suspend fun getTriggerEvents(scenarioId: Long): List<TriggerEvent>
-
-    /**
-     * Get the list of complete trigger events for a given scenario.
-     *
-     * @param scenarioId the identifier of the scenario to ge the events from.
-     * @return the list of trigger events.
-     */
-    fun getTriggerEventsFlow(scenarioId: Long): Flow<List<TriggerEvent>>
+    suspend fun getEvents(scenarioId: Long): List<Event>
 
     /**
      * Get the list of counters for a given scenario.

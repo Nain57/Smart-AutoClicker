@@ -32,7 +32,7 @@ class GetOccurrenceEventUseCase @Inject constructor(
     suspend operator fun invoke(scenarioId: Long, occurrence: DebugReportEventOccurrence): Event? =
         when (occurrence) {
             is DebugReportEventOccurrence.ScreenEvent,
-            is DebugReportEventOccurrence.HeldEventCheck.Screen -> smartRepository.getScreenEvents(scenarioId)
+            is DebugReportEventOccurrence.HeldEventCheck.Screen -> smartRepository.getEvents(scenarioId)
             is DebugReportEventOccurrence.TriggerEvent,
             is DebugReportEventOccurrence.HeldEventCheck.Trigger -> smartRepository.getTriggerEvents(scenarioId)
         }.findWithId(occurrence.eventId)

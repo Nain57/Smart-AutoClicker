@@ -22,10 +22,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.buzbuz.smartautoclicker.core.database.CONDITION_TABLE
 
+import com.buzbuz.smartautoclicker.core.database.CONDITION_TABLE
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
-import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 
 import kotlinx.coroutines.flow.Flow
 
@@ -91,13 +90,9 @@ abstract class ConditionDao {
     @Query("SELECT name FROM $CONDITION_TABLE WHERE id=:conditionId")
     abstract suspend fun getConditionName(conditionId: Long): String?
 
-    /** @return the flow on the count of screen conditions. */
-    @Query("SELECT COUNT(*) FROM $CONDITION_TABLE WHERE type IN ('ON_IMAGE_DETECTED', 'ON_COLOR_DETECTED', 'ON_NUMBER_DETECTED', 'ON_TEXT_DETECTED')")
-    abstract fun getScreenConditionsCount(): Flow<Int>
-
-    /** @return the flow on the count of trigger conditions. */
-    @Query("SELECT COUNT(*) FROM $CONDITION_TABLE WHERE type IN ('ON_BROADCAST_RECEIVED', 'ON_COUNTER_REACHED', 'ON_TIMER_REACHED')")
-    abstract fun getTriggerConditionsCount(): Flow<Int>
+    /** @return the flow on the count of conditions from all scenarios. */
+    @Query("SELECT COUNT(*) FROM $CONDITION_TABLE")
+    abstract fun getConditionsCount(): Flow<Int>
 
     /**
      * Add conditions to the database.

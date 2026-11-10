@@ -64,7 +64,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.toEntity
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.toEntity
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -85,23 +84,14 @@ internal class ScenarioDataSource @Inject constructor(
     fun scenarios(): Flow<List<ScenarioWithEvents>> =
         database.scenarioDao().getScenariosWithEvents()
 
-    fun allTriggerEvents(): Flow<List<CompleteEventEntity>> =
-        database.eventDao().getAllTriggerEventsFlow()
+    fun allEvents(): Flow<List<CompleteEventEntity>> =
+        database.eventDao().getAllEventsFlow()
 
-    fun allImageEvents(): Flow<List<CompleteEventEntity>> =
-        database.eventDao().getAllScreenEventsFlow()
+    fun eventsCount(): Flow<Int> =
+        database.eventDao().getEventsCount()
 
-    fun screenEventsCount(): Flow<Int> =
-        database.eventDao().getScreenEventsCount()
-
-    fun triggerEventsCount(): Flow<Int> =
-        database.eventDao().getTriggerEventsCount()
-
-    fun screenConditionsCount(): Flow<Int> =
-        database.conditionDao().getScreenConditionsCount()
-
-    fun triggerConditionsCount(): Flow<Int> =
-        database.conditionDao().getTriggerConditionsCount()
+    fun conditionsCount(): Flow<Int> =
+        database.conditionDao().getConditionsCount()
 
     fun actionsCount(): Flow<Int> =
         database.actionDao().getActionsCount()
@@ -116,17 +106,11 @@ internal class ScenarioDataSource @Inject constructor(
     fun getScenarioFlow(scenarioId: Long): Flow<ScenarioWithEvents?> =
         database.scenarioDao().getScenarioFlow(scenarioId)
 
-    suspend fun getScreenEvents(scenarioId: Long): List<CompleteEventEntity> =
-        database.eventDao().getCompleteScreenEvents(scenarioId)
+    suspend fun getEvents(scenarioId: Long): List<CompleteEventEntity> =
+        database.eventDao().getCompleteEvents(scenarioId)
 
-    fun getScreenEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>> =
-        database.eventDao().getCompleteScreenEventsFlow(scenarioId)
-
-    suspend fun getTriggerEvents(scenarioId: Long): List<CompleteEventEntity> =
-        database.eventDao().getCompleteTriggerEvents(scenarioId)
-
-    fun getTriggerEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>> =
-        database.eventDao().getCompleteTriggerEventsFlow(scenarioId)
+    fun getEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>> =
+        database.eventDao().getCompleteEventsFlow(scenarioId)
 
     fun getAllConditions(): Flow<List<ConditionEntity>> =
         database.conditionDao().getAllConditions()
@@ -553,7 +537,7 @@ internal class ScenarioDataSource @Inject constructor(
             removedEntities.forEach { removedEntity ->
                 // Find the deleted domain event, get its image conditions list and map to their path
                 val removedEvent = this@getRemovedConditionsPath
-                    .find { event -> event is ScreenEvent && event.id.databaseId == removedEntity.id }
+                    .find { event -> event.id.databaseId == removedEntity.id }
                     ?.conditions?.filterIsInstance<ScreenCondition.Image>()
                     ?.map { condition -> condition.path }
                     ?: return@forEach

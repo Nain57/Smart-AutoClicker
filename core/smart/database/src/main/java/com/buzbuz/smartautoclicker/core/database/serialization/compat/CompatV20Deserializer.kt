@@ -24,17 +24,18 @@ import com.buzbuz.smartautoclicker.core.common.actions.text.appendCounterReferen
 import com.buzbuz.smartautoclicker.core.common.actions.text.findCounterReferences
 import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.NotificationMessageType
 import kotlinx.serialization.json.JsonObject
 
 
 /** Deserializer for all Json object version below 20. */
-internal open class CompatV20Deserializer : CompatV24Deserializer() {
+internal open class CompatV20Deserializer(
+    legacyEventGroupNames: LegacyEventGroupNames,
+) : CompatV24Deserializer(legacyEventGroupNames) {
 
-    override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario =
-        super.deserialize(jsonCompleteScenario)
+    override fun deserializeLegacyScenario(jsonCompleteScenario: JsonObject): LegacyCompleteScenario =
+        super.deserializeLegacyScenario(jsonCompleteScenario)
             .migrateToCounterTable()
 
     override fun deserializeCounterConditionValue(jsonCounterCondition: JsonObject): Double =
@@ -71,26 +72,26 @@ internal open class CompatV20Deserializer : CompatV24Deserializer() {
     }
 
 
-    private fun CompleteScenario.migrateToCounterTable(): CompleteScenario =
+    private fun LegacyCompleteScenario.migrateToCounterTable(): LegacyCompleteScenario =
         copy(
             counters = buildMap {
-                events.forEach { (event, actions, conditions) ->
+                events.forEach { (_, actions, conditions) ->
                     actions.forEach { actionItem ->
-                        putIfValidCounter(event.scenarioId, actionItem.action.counterName)
-                        putIfValidCounter(event.scenarioId, actionItem.action.counterOperationCounterName)
+                        putIfValidCounter(scenario.id, actionItem.action.counterName)
+                        putIfValidCounter(scenario.id, actionItem.action.counterOperationCounterName)
 
                         // We just migrated the format, so it can only contain one counter
                         val counterRefs = actionItem.action.notificationMessageText?.findCounterReferences()
                         if (!counterRefs.isNullOrEmpty()) putIfValidCounter(
-                            event.scenarioId,
+                            scenario.id,
                             counterRefs[0],
                         )
                     }
 
                     conditions.forEach { conditionItem ->
-                        putIfValidCounter(event.scenarioId, conditionItem.counterName)
-                        putIfValidCounter(event.scenarioId, conditionItem.counterOperationCounterName)
-                        putIfValidCounter(event.scenarioId, conditionItem.numberCounterOperationCounterName)
+                        putIfValidCounter(scenario.id, conditionItem.counterName)
+                        putIfValidCounter(scenario.id, conditionItem.counterOperationCounterName)
+                        putIfValidCounter(scenario.id, conditionItem.numberCounterOperationCounterName)
                     }
                 }
             }.values.toList()

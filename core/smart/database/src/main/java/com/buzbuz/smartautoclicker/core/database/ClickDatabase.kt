@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
@@ -38,6 +39,7 @@ import javax.inject.Singleton
     entities = [
         ActionEntity::class,
         EventEntity::class,
+        EventGroupEntity::class,
         ScenarioEntity::class,
         ConditionEntity::class,
         IntentExtraEntity::class,

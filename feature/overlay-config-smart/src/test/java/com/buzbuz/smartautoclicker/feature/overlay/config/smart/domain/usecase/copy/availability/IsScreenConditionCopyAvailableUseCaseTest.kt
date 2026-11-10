@@ -56,7 +56,7 @@ class IsScreenConditionCopyAvailableUseCaseTest {
     @Before
     fun setUp() {
         every { mockEditionState.editedScreenEventsState } returns editedScreenEventsStateFlow
-        every { mockSmartRepository.screenConditionsCount } returns screenConditionsCountFlow
+        every { mockSmartRepository.conditionsCount } returns screenConditionsCountFlow
         useCase = IsScreenConditionCopyAvailableUseCase(
             dispatcherIo = UnconfinedTestDispatcher(),
             editionRepository = mockEditionRepository,

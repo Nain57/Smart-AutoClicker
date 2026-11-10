@@ -16,16 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization.compat
 
+import android.content.Context
 import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.entity.NotificationMessageType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
+import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
+import com.buzbuz.smartautoclicker.core.database.utils.allEvents
 import com.buzbuz.smartautoclicker.core.database.utils.toJsonArray
 
 import kotlinx.serialization.json.JsonObject
@@ -44,6 +47,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatV20DeserializerTests {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
     private companion object {
         private const val VERSION_MINIMUM = 13
         private const val VERSION_MAXIMUM = 19
@@ -51,7 +56,7 @@ class CompatV20DeserializerTests {
         private const val EVENT_ID = 1L
     }
 
-    private val deserializer = CompatV20Deserializer()
+    private val deserializer = CompatV20Deserializer(TEST_LEGACY_EVENT_GROUP_NAMES)
 
     // ======================= JSON builder helpers =======================
 
@@ -90,7 +95,7 @@ class CompatV20DeserializerTests {
             "id" to JsonPrimitive(id),
             "scenarioId" to JsonPrimitive(SCENARIO_ID),
             "name" to JsonPrimitive("event"),
-            "type" to JsonPrimitive(EventType.IMAGE_EVENT.name),
+            "type" to JsonPrimitive("IMAGE_EVENT"),
             "conditionOperator" to JsonPrimitive(1),
             "priority" to JsonPrimitive(0),
             "enabledOnStart" to JsonPrimitive(true),
@@ -226,7 +231,7 @@ class CompatV20DeserializerTests {
     @Test
     fun deserialization_factory_availability() {
         for (i in VERSION_MINIMUM..VERSION_MAXIMUM) {
-            DeserializerFactory.create(i).let { d ->
+            DeserializerFactory.create(context, i).let { d ->
                 assertNotNull(d)
                 assertTrue(d is CompatV20Deserializer)
             }

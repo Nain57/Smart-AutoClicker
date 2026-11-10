@@ -45,7 +45,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
@@ -63,7 +62,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
-internal open class CompatDeserializer : Deserializer() {
+/**
+ * Deserializer for all JSON object version below the event groups update.
+ *
+ * Events are deserialized in a flat list, as they were serialized, and are moved into their groups once the whole
+ * scenario is deserialized. See [toCompleteScenario].
+ */
+internal open class CompatDeserializer(
+    private val legacyEventGroupNames: LegacyEventGroupNames,
+) : Deserializer() {
 
     protected companion object {
         /** Scenario detection quality lower bound on compat deserialization. */
@@ -107,7 +114,10 @@ internal open class CompatDeserializer : Deserializer() {
         private const val TAG = "DeserializerCompat"
     }
 
-    override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario {
+    final override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario =
+        deserializeLegacyScenario(jsonCompleteScenario).toCompleteScenario(legacyEventGroupNames)
+
+    protected open fun deserializeLegacyScenario(jsonCompleteScenario: JsonObject): LegacyCompleteScenario {
         val scenarioEntity = jsonCompleteScenario.getJsonObject("scenario")?.let(::deserializeScenario)
             ?: throw IllegalArgumentException("Json CompleteScenario doesn't contains a valid Scenario")
 
@@ -120,9 +130,9 @@ internal open class CompatDeserializer : Deserializer() {
             deserializeCounters(jsonCounters)
         } ?: emptyList()
 
-        return CompleteScenario(
+        return LegacyCompleteScenario(
             scenario = scenarioEntity,
-            events =  jsonCompleteEvents,
+            events = jsonCompleteEvents,
             counters = counters,
         )
     }
@@ -239,28 +249,28 @@ internal open class CompatDeserializer : Deserializer() {
 
     open fun deserializeEvent(jsonEvent: JsonObject): EventEntity? {
         val id = jsonEvent.getLong("id", true) ?: return null
-        val scenarioId = jsonEvent.getLong("scenarioId", true) ?: return null
+        jsonEvent.getLong("scenarioId", true) ?: return null
         val type = deserializeEventType(jsonEvent) ?: return null
 
         val conditionOperator = jsonEvent.getInt("conditionOperator")
             ?.coerceIn(OPERATOR_LOWER_BOUND, OPERATOR_UPPER_BOUND)
             ?: OPERATOR_DEFAULT_VALUE
 
+        // Trigger events keep detecting without cooldown, this is set when they are moved into their group
         var keepDetecting: Boolean? = null
         var cooldownMs: Long? = null
-        if (type == EventType.IMAGE_EVENT) {
+        if (type == LegacyEventType.IMAGE_EVENT) {
             keepDetecting = jsonEvent.getBoolean("keepDetecting") ?: false
             cooldownMs = jsonEvent.getLong("detectionCooldownMs") ?: 0L
         }
 
         return EventEntity(
             id = id,
-            scenarioId = scenarioId,
+            groupId = type.temporaryGroupId,
             name = jsonEvent.getString("name") ?: "",
             conditionOperator = conditionOperator,
             priority = jsonEvent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             enabledOnStart = jsonEvent.getBoolean("enabledOnStart") ?: true,
-            type = type,
             keepDetecting = keepDetecting,
             detectionCooldownMs = cooldownMs,
         )
@@ -268,8 +278,8 @@ internal open class CompatDeserializer : Deserializer() {
 
     /** @return the type of event. */
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
-    open fun deserializeEventType(jsonEvent: JsonObject): EventType? =
-        jsonEvent.getEnum<EventType>("type", shouldLogError = true)
+    open fun deserializeEventType(jsonEvent: JsonObject): LegacyEventType? =
+        jsonEvent.getEnum<LegacyEventType>("type", shouldLogError = true)
 
 
     // ======================= CONDITION

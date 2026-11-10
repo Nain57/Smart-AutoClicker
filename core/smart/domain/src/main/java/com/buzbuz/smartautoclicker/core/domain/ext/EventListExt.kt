@@ -17,29 +17,13 @@
 package com.buzbuz.smartautoclicker.core.domain.ext
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
-import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-
-// TODO: irrelevant now, should use counter object
-fun List<Event>.getAllCounterNames(): Set<String> = buildSet {
-    this@getAllCounterNames.forEach { event ->
-        event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnCounterCountReached) add(condition.counterName)
-        }
-
-        event.actions.forEach { action ->
-            if (action is ChangeCounter) add(action.counterName)
-        }
-    }
-}
 
 fun List<Event>.getAllOCRAlphabets(): Set<OCRAlphabet> =
     buildSet {
         this@getAllOCRAlphabets.forEach { event ->
-            (event as? ScreenEvent)?.conditions?.forEach { condition ->
+            event.conditions.forEach { condition ->
                 if (condition is ScreenCondition.Text) add(condition.alphabet)
                 if (condition is ScreenCondition.Number) add(OCRAlphabet.LATIN)
             }

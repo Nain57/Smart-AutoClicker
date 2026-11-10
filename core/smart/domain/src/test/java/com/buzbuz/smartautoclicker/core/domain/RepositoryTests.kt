@@ -111,7 +111,7 @@ class RepositoryTests {
 
     @Test
     fun getCompleteImageEventList() = runTest {
-        mockWhen(mockEventDao.getCompleteScreenEventsFlow(ScenarioTestsData.SCENARIO_ID)).thenReturn(
+        mockWhen(mockEventDao.getCompleteEventsFlow(ScenarioTestsData.SCENARIO_ID)).thenReturn(
             flow {
                 emit(listOf(
                     CompleteEventEntity(
@@ -132,7 +132,7 @@ class RepositoryTests {
                     conditions = mutableListOf(ConditionTestsData.getNewImageCondition(eventId = EventTestsData.EVENT_ID))
                 ),
             ),
-            repository.getScreenEventsFlow(ScenarioTestsData.SCENARIO_ID).first(),
+            repository.getEventsFlow(ScenarioTestsData.SCENARIO_ID).first(),
         )
     }
 

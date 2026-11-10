@@ -47,7 +47,7 @@ internal object FingerResolverTestData {
     private val ITEM_ID = Identifier(databaseId = 3L)
 
     fun newProcessingState(): ProcessingState = ProcessingState(
-        screenEvents = emptyList(),
+        events = emptyList(),
         triggerEvents = emptyList(),
         counters = listOf(Counter(COUNTER_NAME, COUNTER_VALUE.toDouble(), SCENARIO_ID)),
         progressListener = null,

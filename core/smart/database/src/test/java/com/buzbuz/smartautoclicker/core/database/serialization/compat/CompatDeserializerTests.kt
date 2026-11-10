@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
+import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -41,7 +42,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatDeserializerTests {
 
-    private val deserializer = object : CompatDeserializer() {}
+    private val deserializer = CompatDeserializer(TEST_LEGACY_EVENT_GROUP_NAMES)
 
     private fun createJsonImageCondition(detectionType: Int): JsonObject = JsonObject(
         mapOf(

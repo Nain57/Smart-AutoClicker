@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import kotlin.math.max
 
 interface ICooldownsState {
@@ -26,7 +25,7 @@ interface ICooldownsState {
     /**
      * Start the cooldown of the event, if it has one.
      *
-     * @param event the event to start the cooldown of. Only a [ScreenEvent] has a cooldown of its own.
+     * @param event the event to start the cooldown of. Only a [Event] has a cooldown of its own.
      * @param startTimeMs the timestamp the cooldown starts from. Can be in the past, the cooldown duration is then
      * reduced by the elapsed time.
      * @param minDurationMs the minimum duration of the cooldown, applied even if the event has no cooldown of its own.
@@ -42,7 +41,7 @@ internal class CooldownsState : ICooldownsState {
     private val activeCooldowns: MutableMap<Identifier, Long> = mutableMapOf()
 
     override fun startCooldownIfNeeded(event: Event, startTimeMs: Long, minDurationMs: Long) {
-        val durationMs = max((event as? ScreenEvent)?.cooldownMs ?: 0L, minDurationMs)
+        val durationMs = max(event.cooldownMs, minDurationMs)
         activeCooldowns[event.id] = max(1, startTimeMs + durationMs)
     }
 
@@ -52,7 +51,6 @@ internal class CooldownsState : ICooldownsState {
 
     override fun isCooldownRunning(event: Event): Boolean {
         val activeCooldownEnd = activeCooldowns[event.id] ?: return false // No cooldown found
-
         if (System.currentTimeMillis() < activeCooldownEnd) return true // Cooldown is running
 
         activeCooldowns.remove(event.id)

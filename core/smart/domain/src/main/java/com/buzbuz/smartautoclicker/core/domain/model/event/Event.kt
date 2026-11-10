@@ -24,109 +24,45 @@ import com.buzbuz.smartautoclicker.core.base.interfaces.Prioritizable
 import com.buzbuz.smartautoclicker.core.base.interfaces.areComplete
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 
-sealed class Event: Identifiable, Completable {
-
-    /** The unique identifier of the scenario for this event. */
-    abstract val scenarioId: Identifier
-    /** The name of the event. */
-    abstract val name: String
-    /** The operator to apply between the conditions in the [conditions] list. */
-    @ConditionOperator abstract val conditionOperator: Int
-    /** Tells if the event should be evaluated with the scenario, or if it should be enabled by an action. */
-    abstract val enabledOnStart: Boolean
-    /** The list of action to execute when the [conditions] have been fulfilled. */
-    abstract val actions: List<Action>
-    /** The list of conditions to fulfill to execute the [actions].  */
-    abstract val conditions: List<Condition>
-
-    @Suppress("UNCHECKED_CAST")
-    fun copyBase(
-        id: Identifier = this.id,
-        scenarioId: Identifier = this.scenarioId,
-        name: String = this.name,
-        conditionOperator: Int = this.conditionOperator,
-        enabledOnStart: Boolean = this.enabledOnStart,
-        actions: List<Action> = this.actions,
-        conditions: List<Condition> = this.conditions,
-    ): Event =
-        when (this) {
-            is ScreenEvent -> copy(id = id, scenarioId = scenarioId, name = name, conditionOperator = conditionOperator,
-                enabledOnStart = enabledOnStart, actions = actions, conditions = conditions as List<ScreenCondition.Image>)
-            is TriggerEvent -> copy(id = id, scenarioId = scenarioId, name = name, conditionOperator = conditionOperator,
-                enabledOnStart = enabledOnStart, actions = actions, conditions = conditions as List<TriggerCondition>)
-        }
-
-    @CallSuper
-    override fun isComplete(): Boolean =
-        name.isNotEmpty() && actions.isNotEmpty() && actions.areComplete() &&
-                conditions.isNotEmpty() && conditions.areComplete()
-}
 
 /**
- * Event of a scenario.
  *
- * @param priority the execution priority of the event in the scenario.
+ * @param id The unique identifier of the scenario for this event.
+ * @param name The name of the event.
+ * @param conditionOperator The operator to apply between the conditions in the [conditions] list.
+ * @param enabledOnStart Tells if the event should be evaluated with the scenario, or if it should be enabled by an action.
+ * @param actions The list of action to execute when the [conditions] have been fulfilled.
+ * @param conditions The list of conditions to fulfill to execute the [actions].
+ *
  */
-data class ScreenEvent(
+data class Event(
     override val id: Identifier,
-    override val scenarioId: Identifier,
-    override val name: String,
-    @param:ConditionOperator override val conditionOperator: Int,
-    override val actions: List<Action> = emptyList(),
-    override val conditions: List<ScreenCondition> =  emptyList(),
-    override val enabledOnStart: Boolean = true,
-    override var priority: Int,
+    val scenarioId: Identifier,
+    val name: String,
+    @ConditionOperator val conditionOperator: Int,
+    val enabledOnStart: Boolean,
+    val actions: List<Action>,
+    val conditions: List<Condition>,
     val keepDetecting: Boolean,
     val cooldownMs: Long,
-): Event(), Prioritizable {
+    override var priority: Int,
+): Identifiable, Completable, Prioritizable {
 
-    /** Tells if this event is complete and valid for save. */
+    @CallSuper
     override fun isComplete(): Boolean {
-        if (!super.isComplete()) return false
+        if (!(name.isNotEmpty() && actions.isNotEmpty() && actions.areComplete() &&
+            conditions.isNotEmpty() && conditions.areComplete())) return false
 
+        // TODO: There is more validity check to update here
         actions.forEach { action ->
             if (conditionOperator == AND && action is Click && !action.isClickOnConditionValid()) return false
         }
 
         return true
     }
-}
 
-
-data class TriggerEvent(
-    override val id: Identifier,
-    override val scenarioId: Identifier,
-    override val name: String,
-    @param:ConditionOperator override val conditionOperator: Int,
-    override val actions: List<Action> = emptyList(),
-    override val conditions: List<TriggerCondition> =  emptyList(),
-    override val enabledOnStart: Boolean = true,
-) : Event() {
-
-    override fun isComplete(): Boolean {
-        if (!super.isComplete()) return false
-
-        actions.forEach { action ->
-            if (!action.isValidForTrigger()) return false
-        }
-
-        return true
-    }
-
-    private fun Action.isValidForTrigger(): Boolean {
-        if (!isComplete()) return false
-
-        return when (this) {
-            is Click -> position is Position.Coordinates
-
-            else -> true
-        }
-    }
 }

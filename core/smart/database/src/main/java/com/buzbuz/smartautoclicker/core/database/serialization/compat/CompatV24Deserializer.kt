@@ -46,7 +46,9 @@ import kotlinx.serialization.json.JsonObject
  * release, while a click keeps its [ActionType.CLICK] type but stores its position and press duration in one finger
  * doing a press, a wait and a release.
  */
-internal open class CompatV24Deserializer : CompatDeserializer() {
+internal open class CompatV24Deserializer(
+    legacyEventGroupNames: LegacyEventGroupNames,
+) : CompatDeserializer(legacyEventGroupNames) {
 
     private companion object {
         const val LEGACY_ACTION_TYPE_SWIPE = "SWIPE"

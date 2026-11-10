@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
 /** Conditions verified upon the screen content. */
-sealed class ScreenCondition : Condition(), Prioritizable {
+sealed class ScreenCondition : Condition() {
 
     /** The accepted difference between the conditions and the screen content, in percent (0-100%). */
     abstract val threshold: Int

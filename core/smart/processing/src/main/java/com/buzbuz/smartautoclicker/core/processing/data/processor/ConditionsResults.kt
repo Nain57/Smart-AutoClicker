@@ -28,6 +28,9 @@ internal class ConditionsResults {
     var fulfilled: Boolean? = null
         private set
 
+    fun getAllConditionsResults(): List<ProcessedConditionResult> =
+        _results.values.toList()
+
     fun getScreenConditionResult(conditionId: Identifier): ProcessedConditionResult.Screen? =
         _results[conditionId]?.let { result -> result as? ProcessedConditionResult.Screen }
 
@@ -60,12 +63,6 @@ internal class ConditionsResults {
 
         return coordinate.toDouble()
     }
-
-    fun getAllTriggerConditionsResults(): List<ProcessedConditionResult.Trigger> =
-        _results.mapNotNull { it.value as? ProcessedConditionResult.Trigger }
-
-    fun getAllScreenConditionsResults(): List<ProcessedConditionResult.Screen> =
-        _results.mapNotNull { it.value as? ProcessedConditionResult.Screen }
 
     fun reset() {
         _results.clear()

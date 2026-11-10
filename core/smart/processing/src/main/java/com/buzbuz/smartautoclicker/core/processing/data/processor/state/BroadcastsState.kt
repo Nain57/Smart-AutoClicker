@@ -22,7 +22,7 @@ import android.content.IntentFilter
 
 import com.buzbuz.smartautoclicker.core.base.SafeBroadcastReceiver
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 import java.util.concurrent.ConcurrentHashMap
 
@@ -31,14 +31,14 @@ interface IBroadcastsState {
 }
 
 internal class BroadcastsState(
-    triggerEvents: List<TriggerEvent>,
+    events: List<Event>,
 ): IBroadcastsState {
 
     private val broadcastsState: ConcurrentHashMap<String, Boolean> = ConcurrentHashMap<String, Boolean>().apply {
-        triggerEvents.forEach { triggerEvent ->
-            triggerEvent.conditions.forEach { triggerCondition ->
-                if (triggerCondition is TriggerCondition.OnBroadcastReceived) {
-                    put(triggerCondition.intentAction, false)
+        events.forEach { event ->
+            event.conditions.forEach { condition ->
+                if (condition is TriggerCondition.OnBroadcastReceived) {
+                    put(condition.intentAction, false)
                 }
             }
         }

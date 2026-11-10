@@ -24,11 +24,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 
+import com.buzbuz.smartautoclicker.core.database.EVENT_GROUP_TABLE
 import com.buzbuz.smartautoclicker.core.database.EVENT_TABLE
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 
 import kotlinx.coroutines.flow.Flow
+
+private const val JOIN_GROUP = "INNER JOIN $EVENT_GROUP_TABLE ON $EVENT_TABLE.group_id = $EVENT_GROUP_TABLE.id"
+private const val ORDER_BY_GROUP_THEN_EVENT = "ORDER BY $EVENT_GROUP_TABLE.priority, $EVENT_TABLE.priority"
 
 /** Allows to access and edit the events in the database. */
 @Dao
@@ -41,81 +45,49 @@ abstract class EventDao {
      * @return the flow on the list of events id.
      */
     @Transaction
-    @Query("SELECT id FROM $EVENT_TABLE WHERE scenario_id=:scenarioId")
+    @Query("SELECT $EVENT_TABLE.id FROM $EVENT_TABLE $JOIN_GROUP WHERE $EVENT_GROUP_TABLE.scenario_id=:scenarioId")
     abstract suspend fun getEventsIds(scenarioId: Long): List<Long>
 
     /**
-     * Get the list of events for a scenario ordered by priority.
+     * Get the list of events for a scenario ordered by group priority, then by event priority.
      *
      * @param scenarioId the identifier of the scenario to get the events from.
-     * @return the flow on the list of events.
+     * @return the list of events.
      */
-    @Query("SELECT * FROM $EVENT_TABLE WHERE scenario_id=:scenarioId ORDER BY priority")
+    @Query("SELECT $EVENT_TABLE.* FROM $EVENT_TABLE $JOIN_GROUP WHERE $EVENT_GROUP_TABLE.scenario_id=:scenarioId $ORDER_BY_GROUP_THEN_EVENT")
     abstract suspend fun getEvents(scenarioId: Long): List<EventEntity>
 
     /**
-     * Get the list of image events from all scenarios.
+     * Get the list of events from all scenarios, ordered by name.
      * @return the flow on the list of events.
      */
     @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE type='IMAGE_EVENT' ORDER BY name")
-    abstract fun getAllScreenEventsFlow(): Flow<List<CompleteEventEntity>>
+    @Query("SELECT * FROM $EVENT_TABLE ORDER BY name")
+    abstract fun getAllEventsFlow(): Flow<List<CompleteEventEntity>>
 
     /**
-     * Get the list of complete events for a scenario ordered by priority.
+     * Get the list of complete events for a scenario ordered by group priority, then by event priority.
+     *
+     * @param scenarioId the identifier of the scenario to get the events from.
+     * @return the list of complete events.
+     */
+    @Transaction
+    @Query("SELECT $EVENT_TABLE.* FROM $EVENT_TABLE $JOIN_GROUP WHERE $EVENT_GROUP_TABLE.scenario_id=:scenarioId $ORDER_BY_GROUP_THEN_EVENT")
+    abstract suspend fun getCompleteEvents(scenarioId: Long): List<CompleteEventEntity>
+
+    /**
+     * Get the list of complete events for a scenario ordered by group priority, then by event priority.
      *
      * @param scenarioId the identifier of the scenario to get the events from.
      * @return the flow on the list of complete events.
      */
     @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE scenario_id=:scenarioId AND type='IMAGE_EVENT' ORDER BY priority")
-    abstract suspend fun getCompleteScreenEvents(scenarioId: Long): List<CompleteEventEntity>
+    @Query("SELECT $EVENT_TABLE.* FROM $EVENT_TABLE $JOIN_GROUP WHERE $EVENT_GROUP_TABLE.scenario_id=:scenarioId $ORDER_BY_GROUP_THEN_EVENT")
+    abstract fun getCompleteEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>>
 
-    /**
-     * Get the list of complete events for a scenario ordered by priority.
-     *
-     * @param scenarioId the identifier of the scenario to get the events from.
-     * @return the flow on the list of complete events.
-     */
-    @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE scenario_id=:scenarioId AND type='IMAGE_EVENT' ORDER BY priority")
-    abstract fun getCompleteScreenEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>>
-
-    /**
-     * Get the list of trigger events from all scenarios.
-     * @return the flow on the list of events.
-     */
-    @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE type='TRIGGER_EVENT' ORDER BY name")
-    abstract fun getAllTriggerEventsFlow(): Flow<List<CompleteEventEntity>>
-
-    /**
-     * Get the list of complete events for a scenario ordered by priority.
-     *
-     * @param scenarioId the identifier of the scenario to get the events from.
-     * @return the flow on the list of complete events.
-     */
-    @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE scenario_id=:scenarioId AND type='TRIGGER_EVENT' ORDER BY name")
-    abstract suspend fun getCompleteTriggerEvents(scenarioId: Long): List<CompleteEventEntity>
-
-    /**
-     * Get the list of complete events for a scenario ordered by priority.
-     *
-     * @param scenarioId the identifier of the scenario to get the events from.
-     * @return the flow on the list of complete events.
-     */
-    @Transaction
-    @Query("SELECT * FROM $EVENT_TABLE WHERE scenario_id=:scenarioId AND type='TRIGGER_EVENT' ORDER BY name")
-    abstract fun getCompleteTriggerEventsFlow(scenarioId: Long): Flow<List<CompleteEventEntity>>
-
-    /** @return the flow on the count of screen events. */
-    @Query("SELECT COUNT(*) FROM $EVENT_TABLE WHERE type='IMAGE_EVENT'")
-    abstract fun getScreenEventsCount(): Flow<Int>
-
-    /** @return the flow on the count of trigger events. */
-    @Query("SELECT COUNT(*) FROM $EVENT_TABLE WHERE type='TRIGGER_EVENT'")
-    abstract fun getTriggerEventsCount(): Flow<Int>
+    /** @return the flow on the count of events from all scenarios. */
+    @Query("SELECT COUNT(*) FROM $EVENT_TABLE")
+    abstract fun getEventsCount(): Flow<Int>
 
     /**
      * Get the name of an event by its identifier.

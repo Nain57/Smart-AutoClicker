@@ -52,7 +52,7 @@ class EventMapperTests {
 
         assertEquals(
             EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
-            completeEvent.toDomainScreenEvent()
+            completeEvent.toDomainEvent()
         )
     }
 
@@ -62,7 +62,7 @@ class EventMapperTests {
             event = EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
             actions = listOf(ActionTestsData.getNewPauseEntity(eventId = EventTestsData.EVENT_ID)),
             conditions = listOf(ConditionTestsData.getNewImageConditionEntity(eventId = EventTestsData.EVENT_ID)),
-        ).toDomainScreenEvent()
+        ).toDomainEvent()
 
         assertEquals(
             EventTestsData.getNewImageEvent(
@@ -93,7 +93,7 @@ class EventMapperTests {
 
         assertEquals(
             EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 1500L),
-            completeEvent.toDomainScreenEvent()
+            completeEvent.toDomainEvent()
         )
     }
 
@@ -108,7 +108,7 @@ class EventMapperTests {
 
         assertEquals(
             EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 0L),
-            completeEvent.toDomainScreenEvent()
+            completeEvent.toDomainEvent()
         )
     }
 

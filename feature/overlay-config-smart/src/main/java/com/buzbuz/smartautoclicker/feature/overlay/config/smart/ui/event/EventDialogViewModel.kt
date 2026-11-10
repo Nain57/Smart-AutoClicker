@@ -116,24 +116,24 @@ class EventDialogViewModel @Inject constructor(
         getImageConditionBitmap(condition)
 
     fun setEventName(newName: String) {
-        updateEditedEvent { oldValue -> oldValue.copyBase(name = newName) }
+        updateEditedEvent { oldValue -> oldValue.copy(name = newName) }
     }
 
     fun setConditionOperator(@ConditionOperator operator: Int) {
-        updateEditedEvent { oldValue -> oldValue.copyBase(conditionOperator = operator) }
+        updateEditedEvent { oldValue -> oldValue.copy(conditionOperator = operator) }
     }
 
     fun toggleEventState() {
-        updateEditedEvent { oldValue -> oldValue.copyBase(enabledOnStart = !oldValue.enabledOnStart) }
+        updateEditedEvent { oldValue -> oldValue.copy(enabledOnStart = !oldValue.enabledOnStart) }
     }
 
     fun toggleKeepDetectingState() {
-        updateEditedScreenEvent { oldValue -> oldValue.copy(keepDetecting = !oldValue.keepDetecting) }
+        updateEditedEvent { oldValue -> oldValue.copy(keepDetecting = !oldValue.keepDetecting) }
     }
 
     fun toggleCooldownState() {
-        updateEditedScreenEvent { oldValue ->
-            if (oldValue.cooldownMs > 0L) return@updateEditedScreenEvent oldValue.copy(cooldownMs = 0L)
+        updateEditedEvent { oldValue ->
+            if (oldValue.cooldownMs > 0L) return@updateEditedEvent oldValue.copy(cooldownMs = 0L)
 
             cooldownUnit.value = lastCooldownMs.findAppropriateTimeUnit(cooldownTimeUnits)
             oldValue.copy(cooldownMs = lastCooldownMs)
@@ -152,7 +152,7 @@ class EventDialogViewModel @Inject constructor(
             ?: return
 
         lastCooldownMs = newCooldownMs
-        updateEditedScreenEvent { oldValue -> oldValue.copy(cooldownMs = newCooldownMs) }
+        updateEditedEvent { oldValue -> oldValue.copy(cooldownMs = newCooldownMs) }
     }
 
     /** Add the edited event to the scenario, or update it if it is already in it. Ends the event edition. */
@@ -169,14 +169,6 @@ class EventDialogViewModel @Inject constructor(
     fun discardEvent() {
         editionRepository.stopEventEdition()
     }
-
-    private fun updateEditedScreenEvent(closure: (oldValue: ScreenEvent) -> ScreenEvent) {
-        updateEditedEvent { oldValue ->
-            if (oldValue is ScreenEvent) closure(oldValue)
-            else oldValue
-        }
-    }
-
     private fun updateEditedEvent(closure: (oldValue: Event) -> Event) {
         val oldValue = editionRepository.editionState.getEditedEvent() ?: return
         viewModelScope.launch {

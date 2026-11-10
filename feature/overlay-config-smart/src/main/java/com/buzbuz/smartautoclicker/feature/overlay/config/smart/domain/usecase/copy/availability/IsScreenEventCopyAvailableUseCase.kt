@@ -37,7 +37,7 @@ class IsScreenEventCopyAvailableUseCase @Inject constructor(
     private val haveEditedEvents: Flow<Boolean> = editionRepository.editionState.editedScreenEventsState
         .map { editedEventsState -> editedEventsState.value?.isNotEmpty() ?: false }
 
-    private val haveDatabaseEvents: Flow<Boolean> = smartRepository.screenEventsCount
+    private val haveDatabaseEvents: Flow<Boolean> = smartRepository.eventsCount
         .flowOn(dispatcherIo)
         .map { eventCount ->  eventCount > 0 }
 

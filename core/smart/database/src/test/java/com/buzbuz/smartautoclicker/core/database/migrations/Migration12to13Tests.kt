@@ -31,7 +31,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationTy
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.utils.V12Condition
 import com.buzbuz.smartautoclicker.core.database.utils.V12EndCondition
 import com.buzbuz.smartautoclicker.core.database.utils.V12Event
@@ -106,7 +105,7 @@ class Migration12to13Tests {
                 assertEquals(event.name, cursor.getString(cursor.getColumnIndex("name")))
                 assertEquals(event.operator, cursor.getInt(cursor.getColumnIndex("operator")))
                 assertEquals(event.enabledOnStart, cursor.getInt(cursor.getColumnIndex("enabled_on_start")) == 1)
-                assertEquals(EventType.IMAGE_EVENT.name, cursor.getString(cursor.getColumnIndex("type")))
+                assertEquals("IMAGE_EVENT", cursor.getString(cursor.getColumnIndex("type")))
             }
         }
     }
@@ -328,7 +327,7 @@ class Migration12to13Tests {
 
             assertEquals(scenario.id, cursor.getLong(cursor.getColumnIndex("scenario_id")))
             assertEquals("Stop scenario", cursor.getString(cursor.getColumnIndex("name")))
-            assertEquals(EventType.TRIGGER_EVENT.name, cursor.getString(cursor.getColumnIndex("type")))
+            assertEquals("TRIGGER_EVENT", cursor.getString(cursor.getColumnIndex("type")))
             assertEquals(scenario.endConditionOperator, cursor.getInt(cursor.getColumnIndex("operator")))
             assertEquals(-1, cursor.getInt(cursor.getColumnIndex("priority")))
             assertEquals(1, cursor.getInt(cursor.getColumnIndex("enabled_on_start")))

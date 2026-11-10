@@ -34,7 +34,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorEngine
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorState
@@ -159,15 +159,13 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     override suspend fun startDetection(context: Context, liveDebugging: Boolean, generateReport: Boolean, autoStopDuration: Duration?) {
         val id = scenarioId.value?.databaseId ?: return
         val scenario = scenarioRepository.getScenario(id) ?: return
-        val events = scenarioRepository.getScreenEvents(id)
-        val triggerEvents = scenarioRepository.getTriggerEvents(id)
+        val events = scenarioRepository.getEvents(id)
         val counters = scenarioRepository.getCounters(id)
 
         detectorEngine.startDetection(
             context = context,
             scenario = scenario,
-            screenEvents = events,
-            triggerEvents = triggerEvents,
+            events = events,
             counters = counters,
             liveDebugging = liveDebugging,
             generateReport = generateReport,
@@ -195,7 +193,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
         _scenarioId.value = null
     }
 
-    override suspend fun tryEvent(context: Context, scenario: Scenario, event: ScreenEvent) {
+    override suspend fun tryEvent(context: Context, scenario: Scenario, event: Event) {
         val counters = scenarioRepository.getCounters(scenario.id.databaseId)
         val triedElement = ImageEventTry(scenario, counters, event)
 
@@ -225,12 +223,11 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     }
 
     private fun tryElement(context: Context, elementTry: ScenarioTry) {
-        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; ImageEvents=${elementTry.screenEvents}")
+        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; ImageEvents=${elementTry.events}")
         detectorEngine.startDetection(
             context = context,
             scenario = elementTry.scenario,
-            screenEvents = elementTry.screenEvents,
-            triggerEvents = elementTry.triggerEvents,
+            events = elementTry.events,
             counters = elementTry.counters,
             liveDebugging = true,
             generateReport = false,

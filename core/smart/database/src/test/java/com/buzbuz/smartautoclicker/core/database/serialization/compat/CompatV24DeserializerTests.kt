@@ -16,15 +16,18 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization.compat
 
+import android.content.Context
 import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ClickPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
+import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
+import com.buzbuz.smartautoclicker.core.database.utils.allEvents
 import com.buzbuz.smartautoclicker.core.database.utils.toJsonArray
 
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +46,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatV24DeserializerTests {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
     private companion object {
         private const val VERSION_MINIMUM = 20
         private const val VERSION_MAXIMUM = 23
@@ -51,7 +56,7 @@ class CompatV24DeserializerTests {
         private const val CONDITION_ID = 1L
     }
 
-    private val deserializer = CompatV24Deserializer()
+    private val deserializer = CompatV24Deserializer(TEST_LEGACY_EVENT_GROUP_NAMES)
 
     // ======================= JSON builder helpers =======================
 
@@ -90,7 +95,7 @@ class CompatV24DeserializerTests {
             "id" to JsonPrimitive(id),
             "scenarioId" to JsonPrimitive(SCENARIO_ID),
             "name" to JsonPrimitive("event"),
-            "type" to JsonPrimitive(EventType.IMAGE_EVENT.name),
+            "type" to JsonPrimitive("IMAGE_EVENT"),
             "conditionOperator" to JsonPrimitive(1),
             "priority" to JsonPrimitive(0),
             "enabledOnStart" to JsonPrimitive(true),
@@ -190,7 +195,7 @@ class CompatV24DeserializerTests {
     @Test
     fun deserialization_factory_availability() {
         for (i in VERSION_MINIMUM..VERSION_MAXIMUM) {
-            DeserializerFactory.create(i).let { d ->
+            DeserializerFactory.create(context, i).let { d ->
                 assertNotNull(d)
                 assertTrue(d is CompatV24Deserializer)
             }
@@ -222,7 +227,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -248,7 +253,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -264,7 +269,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -280,7 +285,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -296,7 +301,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -312,7 +317,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     // ======================= Action entity type =======================
@@ -330,7 +335,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertEquals(ActionType.GESTURE, result.events.first().actions.first().action.type)
+        assertEquals(ActionType.GESTURE, result.allEvents().first().actions.first().action.type)
     }
 
     @Test
@@ -346,7 +351,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertEquals(ActionType.PAUSE, result.events.first().actions.first().action.type)
+        assertEquals(ActionType.PAUSE, result.allEvents().first().actions.first().action.type)
     }
 
     // ======================= Duration handling =======================
@@ -364,7 +369,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val moveMotion = result.events.first().actions.first().gestureFingers.first()
+        val moveMotion = result.allEvents().first().actions.first().gestureFingers.first()
             .motions.first { it.motionType == GestureFingerMotionType.MOVE }
         assertEquals(250L, moveMotion.durationMs)
     }
@@ -383,7 +388,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val moveMotion = result.events.first().actions.first().gestureFingers.first()
+        val moveMotion = result.allEvents().first().actions.first().gestureFingers.first()
             .motions.first { it.motionType == GestureFingerMotionType.MOVE }
         assertEquals(1L, moveMotion.durationMs)
     }
@@ -402,7 +407,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val moveMotion = result.events.first().actions.first().gestureFingers.first()
+        val moveMotion = result.allEvents().first().actions.first().gestureFingers.first()
             .motions.first { it.motionType == GestureFingerMotionType.MOVE }
         assertEquals(59_999L, moveMotion.durationMs)
     }
@@ -422,7 +427,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertEquals(1, result.events.first().actions.first().gestureFingers.size)
+        assertEquals(1, result.allEvents().first().actions.first().gestureFingers.size)
     }
 
     @Test
@@ -439,7 +444,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val finger = result.events.first().actions.first().gestureFingers.first().finger
+        val finger = result.allEvents().first().actions.first().gestureFingers.first().finger
         assertEquals(actionId, finger.actionId)
         assertEquals(0, finger.index)
         assertEquals(0L, finger.startTimeMs)
@@ -461,7 +466,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertEquals(3, result.events.first().actions.first().gestureFingers.first().motions.size)
+        assertEquals(3, result.allEvents().first().actions.first().gestureFingers.first().motions.size)
     }
 
     @Test
@@ -479,7 +484,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val pressMotion = result.events.first().actions.first().gestureFingers.first().motions[0]
+        val pressMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[0]
         assertEquals(GestureFingerMotionType.PRESS, pressMotion.motionType)
         assertEquals(0, pressMotion.index)
         assertEquals(CoordinatesType.LITERAL, pressMotion.xCoordinateType)
@@ -507,7 +512,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val moveMotion = result.events.first().actions.first().gestureFingers.first().motions[1]
+        val moveMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[1]
         assertEquals(GestureFingerMotionType.MOVE, moveMotion.motionType)
         assertEquals(1, moveMotion.index)
         assertEquals(CoordinatesType.LITERAL, moveMotion.xCoordinateType)
@@ -530,7 +535,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val releaseMotion = result.events.first().actions.first().gestureFingers.first().motions[2]
+        val releaseMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[2]
         assertEquals(GestureFingerMotionType.RELEASE, releaseMotion.motionType)
         assertEquals(2, releaseMotion.index)
         assertNull(releaseMotion.xCoordinateType)
@@ -555,7 +560,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val fingerWithMotions = result.events.first().actions.first().gestureFingers.first()
+        val fingerWithMotions = result.allEvents().first().actions.first().gestureFingers.first()
         assertTrue("finger.id should be negative", fingerWithMotions.finger.id < 0)
         fingerWithMotions.motions.forEach { motion ->
             assertTrue("motion.id should be negative", motion.id < 0)
@@ -577,7 +582,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.first().actions.first().gestureFingers.isEmpty())
+        assertTrue(result.allEvents().first().actions.first().gestureFingers.isEmpty())
     }
 
     // ======================= Multiple swipes =======================
@@ -598,7 +603,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val actions = result.events.first().actions
+        val actions = result.allEvents().first().actions
         assertEquals(2, actions.size)
         assertEquals(ActionType.GESTURE, actions[0].action.type)
         assertEquals(ActionType.GESTURE, actions[1].action.type)
@@ -620,7 +625,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val actions = result.events.first().actions
+        val actions = result.allEvents().first().actions
         assertTrue(actions[0].gestureFingers.isNotEmpty())
         assertTrue(actions[1].gestureFingers.isNotEmpty())
     }
@@ -631,7 +636,7 @@ class CompatV24DeserializerTests {
     fun deserializeLegacyClick_actionTypeIsStillClick() {
         val result = deserializer.deserializeCompleteScenario(createScenarioWithClick(createJsonClickAction()))
 
-        assertEquals(ActionType.CLICK, result.events.first().actions.first().action.type)
+        assertEquals(ActionType.CLICK, result.allEvents().first().actions.first().action.type)
     }
 
     @Test
@@ -650,14 +655,14 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(createScenarioWithClick(clickJson))
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
     fun deserializeLegacyClick_userSelected_threeMotions() {
         val result = deserializer.deserializeCompleteScenario(createScenarioWithClick(createJsonClickAction()))
 
-        val motions = result.events.first().actions.first().gestureFingers.first().motions
+        val motions = result.allEvents().first().actions.first().gestureFingers.first().motions
         assertEquals(3, motions.size)
         assertEquals(GestureFingerMotionType.PRESS, motions[0].motionType)
         assertEquals(GestureFingerMotionType.WAIT, motions[1].motionType)
@@ -671,7 +676,7 @@ class CompatV24DeserializerTests {
         val result = deserializer
             .deserializeCompleteScenario(createScenarioWithClick(createJsonClickAction(x = x, y = y)))
 
-        val pressMotion = result.events.first().actions.first().gestureFingers.first().motions[0]
+        val pressMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[0]
         assertEquals(CoordinatesType.LITERAL, pressMotion.xCoordinateType)
         assertEquals(CoordinatesType.LITERAL, pressMotion.yCoordinateType)
         assertEquals(x, pressMotion.xLiteral)
@@ -684,7 +689,7 @@ class CompatV24DeserializerTests {
         val result = deserializer
             .deserializeCompleteScenario(createScenarioWithClick(createJsonClickAction(x = null)))
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -694,7 +699,7 @@ class CompatV24DeserializerTests {
             createScenarioWithClick(createJsonClickAction(pressDuration = pressDuration))
         )
 
-        val waitMotion = result.events.first().actions.first().gestureFingers.first().motions[1]
+        val waitMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[1]
         assertEquals(pressDuration, waitMotion.durationMs)
     }
 
@@ -704,7 +709,7 @@ class CompatV24DeserializerTests {
             createScenarioWithClick(createJsonClickAction(pressDuration = null))
         )
 
-        val waitMotion = result.events.first().actions.first().gestureFingers.first().motions[1]
+        val waitMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[1]
         assertEquals(1L, waitMotion.durationMs)
     }
 
@@ -721,7 +726,7 @@ class CompatV24DeserializerTests {
             )
         )
 
-        val pressMotion = result.events.first().actions.first().gestureFingers.first().motions[0]
+        val pressMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[0]
         assertEquals(CoordinatesType.CONDITION, pressMotion.xCoordinateType)
         assertEquals(CoordinatesType.CONDITION, pressMotion.yCoordinateType)
         assertEquals(CONDITION_ID, pressMotion.conditionId)
@@ -746,7 +751,7 @@ class CompatV24DeserializerTests {
             )
         )
 
-        val pressMotion = result.events.first().actions.first().gestureFingers.first().motions[0]
+        val pressMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[0]
         assertEquals(CoordinatesType.LITERAL, pressMotion.xOffsetCoordinateType)
         assertEquals(CoordinatesType.LITERAL, pressMotion.yOffsetCoordinateType)
         assertEquals(offsetX, pressMotion.xOffsetLiteral)
@@ -766,7 +771,7 @@ class CompatV24DeserializerTests {
             )
         )
 
-        val pressMotion = result.events.first().actions.first().gestureFingers.first().motions[0]
+        val pressMotion = result.allEvents().first().actions.first().gestureFingers.first().motions[0]
         assertNull(pressMotion.xOffsetCoordinateType)
         assertNull(pressMotion.yOffsetCoordinateType)
         assertNull(pressMotion.xOffsetLiteral)
@@ -786,7 +791,7 @@ class CompatV24DeserializerTests {
             )
         )
 
-        assertTrue(result.events.flatMap { it.actions }.isEmpty())
+        assertTrue(result.allEvents().flatMap { it.actions }.isEmpty())
     }
 
     @Test
@@ -805,7 +810,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        val actions = result.events.first().actions
+        val actions = result.allEvents().first().actions
         assertEquals(2L, actions[1].gestureFingers.first().finger.actionId)
         assertEquals(GestureFingerMotionType.WAIT, actions[1].gestureFingers.first().motions[1].motionType)
     }
@@ -826,7 +831,7 @@ class CompatV24DeserializerTests {
 
         val result = deserializer.deserializeCompleteScenario(scenarioJson)
 
-        assertTrue(result.events.first().actions[1].gestureFingers.isEmpty())
+        assertTrue(result.allEvents().first().actions[1].gestureFingers.isEmpty())
     }
 
     private fun createScenarioWithClick(clickJson: JsonObject): JsonObject =

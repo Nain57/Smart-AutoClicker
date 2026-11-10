@@ -26,14 +26,12 @@ import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 
 import kotlinx.serialization.json.JsonArray
@@ -41,7 +39,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
 /** Deserializer for all Json object version below 13. */
-internal open class CompatV13Deserializer : CompatV20Deserializer() {
+internal open class CompatV13Deserializer(
+    legacyEventGroupNames: LegacyEventGroupNames,
+) : CompatV20Deserializer(legacyEventGroupNames) {
 
     private companion object {
         /** Operators lower bound on compat deserialization. */
@@ -71,14 +71,14 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
 
     private var currentTemporaryId: Long = -1
 
-    override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario {
+    override fun deserializeLegacyScenario(jsonCompleteScenario: JsonObject): LegacyCompleteScenario {
         legacyEndConditions.clear()
         legacyEndConditionOperator = 0
         toggleEventAggregation.clear()
         newEventToggles.clear()
         currentTemporaryId = -1
 
-        return super.deserialize(jsonCompleteScenario)
+        return super.deserializeLegacyScenario(jsonCompleteScenario)
             .migrateToEventToggle()
             .migrateLegacyEndConditions(jsonCompleteScenario)
     }
@@ -92,8 +92,8 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
     }
 
     /** Before version 13, all events are image events */
-    override fun deserializeEventType(jsonEvent: JsonObject): EventType =
-        EventType.IMAGE_EVENT
+    override fun deserializeEventType(jsonEvent: JsonObject): LegacyEventType =
+        LegacyEventType.IMAGE_EVENT
 
     /** Before version 13, all condition are image detected conditions */
     override fun deserializeConditionType(jsonCondition: JsonObject): ConditionType =
@@ -133,8 +133,8 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
         )
     }
 
-    private fun CompleteScenario.migrateToEventToggle(): CompleteScenario =
-        CompleteScenario(
+    private fun LegacyCompleteScenario.migrateToEventToggle(): LegacyCompleteScenario =
+        LegacyCompleteScenario(
             scenario = scenario,
             events = events.map { completeEventEntity ->
                 val eventAggregatorActionId = toggleEventAggregation[completeEventEntity.event.id]
@@ -167,7 +167,9 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
             counters = emptyList(),
         )
 
-    private fun CompleteScenario.migrateLegacyEndConditions(jsonCompleteScenario: JsonObject): CompleteScenario {
+    private fun LegacyCompleteScenario.migrateLegacyEndConditions(
+        jsonCompleteScenario: JsonObject,
+    ): LegacyCompleteScenario {
         val endConditions = jsonCompleteScenario.getJsonArray("endConditions")?.let { jsonEndConditions ->
             deserializeLegacyEndConditions(jsonEndConditions)
         }
@@ -178,9 +180,8 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
         val stopTriggerEventId = getNextId()
         val stopTriggerEvent = EventEntity(
             id = stopTriggerEventId,
-            scenarioId = scenario.id,
+            groupId = LegacyEventType.TRIGGER_EVENT.temporaryGroupId,
             name = "Stop scenario",
-            type = EventType.TRIGGER_EVENT,
             conditionOperator = legacyEndConditionOperator,
             priority = -1,
             enabledOnStart = true,
@@ -251,7 +252,7 @@ internal open class CompatV13Deserializer : CompatV20Deserializer() {
             )
         }
 
-        return CompleteScenario(
+        return LegacyCompleteScenario(
             scenario = scenario,
             events = newEventList,
             counters = emptyList(),

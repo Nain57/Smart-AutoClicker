@@ -20,15 +20,6 @@ package com.buzbuz.smartautoclicker.core.database.entity
 // Enums used in the database. Do not rename without a proper migration, as values names are used in Db.
 // /!\
 
-
-/** Type of [EventEntity]. */
-enum class EventType {
-    /** The conditions of the event are screen conditions. */
-    IMAGE_EVENT,
-    /** The conditions of the event are triggers. */
-    TRIGGER_EVENT,
-}
-
 /**
  * Type of [ActionEntity].
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers

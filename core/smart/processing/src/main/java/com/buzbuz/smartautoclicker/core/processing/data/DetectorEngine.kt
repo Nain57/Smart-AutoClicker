@@ -39,8 +39,7 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.ext.getAllOCRAlphabets
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
@@ -66,10 +65,10 @@ import kotlin.system.measureNanoTime
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Detects [ScreenEvent] conditions on a display and execute its actions.
+ * Detects [Event] conditions on a display and execute its actions.
  *
  * In order to detect, you must start recording the screen to get images to detect on, this can be done by calling
- * [startScreenRecord]. Or, you can start the detection of a list of [ScreenEvent] by using [startDetection].
+ * [startScreenRecord]. Or, you can start the detection of a list of [Event] by using [startDetection].
  * The states of the recording and the detection are available in [state].
  * Once you no longer needs to capture or detect, call [stopDetection] or [stopScreenRecord] to release all processing resources.
  */
@@ -187,8 +186,7 @@ class DetectorEngine @Inject constructor(
     internal fun startDetection(
         context: Context,
         scenario: Scenario,
-        screenEvents: List<ScreenEvent>,
-        triggerEvents: List<TriggerEvent>,
+        events: List<Event>,
         counters: List<Counter>,
         liveDebugging: Boolean,
         generateReport: Boolean,
@@ -216,7 +214,7 @@ class DetectorEngine @Inject constructor(
             detector.init()
 
             // Setup text detection models if needed
-            val requiredAlphabets = screenEvents.getAllOCRAlphabets()
+            val requiredAlphabets = events.getAllOCRAlphabets()
             if (requiredAlphabets.isNotEmpty()) {
                 if (!detector.loadOcrModels(requiredAlphabets)) {
                     _state.value = DetectorState.ERROR_OCR_MODEL_NOT_FOUND
@@ -230,11 +228,11 @@ class DetectorEngine @Inject constructor(
             // Set the display projection to the scaled size
             val scaledScreenSize = scalingManager.startScaling(
                 quality = scenario.detectionQuality.toDouble(),
-                screenEvents = screenEvents,
+                events = events,
             )
             displayRecorder.resizeDisplay(displaySize = scaledScreenSize)
             bitmapRepository.resizeCacheForDetection(
-                requiredBytes = computeDetectionBitmapsBytes(scaledScreenSize, screenEvents),
+                requiredBytes = computeDetectionBitmapsBytes(scaledScreenSize, events),
             )
 
             // Compute minimal processing duration
@@ -262,8 +260,7 @@ class DetectorEngine @Inject constructor(
                 imageDetector = detector,
                 scalingManager = scalingManager,
                 randomize = scenario.randomize,
-                screenEvents = screenEvents,
-                triggerEvents = triggerEvents,
+                events = events,
                 counters = counters,
                 bitmapSupplier = bitmapRepository::getImageConditionBitmap,
                 androidExecutor = actionExecutor,
@@ -437,8 +434,9 @@ class DetectorEngine @Inject constructor(
      * Size of the bitmaps accessed on each detection loop: all image conditions at their scaled size, and the screen
      * capture. The capture is counted twice, as a screen rotation creates a new one with swapped dimensions.
      */
-    private fun computeDetectionBitmapsBytes(scaledScreenSize: Point, screenEvents: List<ScreenEvent>): Long {
+    private fun computeDetectionBitmapsBytes(scaledScreenSize: Point, screenEvents: List<Event>): Long {
         val conditionsBytes = screenEvents
+            .asSequence()
             .flatMap { event -> event.conditions }
             .filterIsInstance<ScreenCondition.Image>()
             .mapNotNull { condition ->

@@ -47,7 +47,7 @@ class GetLastReportScenarioUseCase @Inject constructor(
 
     fun screenEvents(): Flow<List<ScreenEvent>?> =
         scenario().flatMapLatest { scenario ->
-            scenario?.id?.databaseId?.let { dbId -> smartRepository.getScreenEventsFlow(dbId) } ?: flowOf(null)
+            scenario?.id?.databaseId?.let { dbId -> smartRepository.getEventsFlow(dbId) } ?: flowOf(null)
         }
 
     fun triggerEvents(): Flow<List<TriggerEvent>?> =

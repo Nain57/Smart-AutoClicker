@@ -22,7 +22,7 @@ import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import kotlinx.coroutines.flow.Flow
@@ -99,16 +99,16 @@ interface SmartProcessingRepository : Dumpable {
     fun stopScreenRecord()
 
     /**
-     * Creates a dedicated scenario containing only the [ScreenEvent] to be tested.
+     * Creates a dedicated scenario containing only the [Event] to be tested.
      *
      * @param context the Android context.
      * @param scenario the original scenario containing the event to test
      * @param event the event to be tested.
      */
-    suspend fun tryEvent(context: Context, scenario: Scenario, event: ScreenEvent)
+    suspend fun tryEvent(context: Context, scenario: Scenario, event: Event)
 
     /**
-     * Creates a dedicated scenario containing only an [ScreenEvent] with the [ScreenCondition] to be tested.
+     * Creates a dedicated scenario containing only an [Event] with the [ScreenCondition] to be tested.
      *
      * @param context the Android context.
      * @param scenario the original scenario containing the condition to test

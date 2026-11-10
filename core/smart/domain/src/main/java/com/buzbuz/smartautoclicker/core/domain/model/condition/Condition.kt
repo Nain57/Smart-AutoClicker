@@ -21,8 +21,9 @@ import androidx.annotation.CallSuper
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.Completable
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
+import com.buzbuz.smartautoclicker.core.base.interfaces.Prioritizable
 
-sealed class Condition : Identifiable, Completable {
+sealed class Condition : Identifiable, Completable, Prioritizable {
 
     abstract val eventId: Identifier
     abstract val name: String

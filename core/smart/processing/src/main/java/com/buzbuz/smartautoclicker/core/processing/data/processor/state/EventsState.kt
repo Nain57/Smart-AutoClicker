@@ -19,18 +19,14 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+
 
 interface IEventsState {
 
     fun isEventEnabled(eventId: Identifier): Boolean
     fun areAllEventsDisabled(): Boolean
-    fun areAllScreenEventsDisabled(): Boolean
-    fun areAllTriggerEventsDisabled(): Boolean
 
-    fun getScreenEvents(): Collection<ScreenEvent>
-    fun getTriggerEvents(): Collection<TriggerEvent>
+    fun getEvents(): Collection<Event>
 
     fun enableAll()
     fun enableEvent(eventId: Identifier)
@@ -55,93 +51,35 @@ interface EventStateListener {
  * Handles the ToggleEvent actions and move the events between those maps accordingly.
  */
 internal class EventsState(
-    screenEvents: List<ScreenEvent>,
-    triggerEvents: List<TriggerEvent>,
+    events: List<Event>,
 ) : IEventsState {
 
-    /** Monitor the state of all image events. */
-    private val screenEventList: EventList<ScreenEvent> = EventList(screenEvents)
-    /** Monitor the state of all trigger events. */
-    private val triggerEventList: EventList<TriggerEvent> = EventList(triggerEvents)
-
-    override fun setEventStateListener(listener: EventStateListener) {
-        triggerEventList.eventEnabledListener = listener
-        screenEventList.eventEnabledListener = listener
-    }
-
-    override fun isEventEnabled(eventId: Identifier): Boolean =
-        triggerEventList.isEventEnabled(eventId) || screenEventList.isEventEnabled(eventId)
-
-    override fun areAllEventsDisabled(): Boolean =
-        screenEventList.areAllEventsDisabled() && triggerEventList.areAllEventsDisabled()
-
-    override fun areAllScreenEventsDisabled(): Boolean =
-        screenEventList.areAllEventsDisabled()
-
-    override fun getScreenEvents(): Collection<ScreenEvent> =
-        screenEventList.getEvents().sortedByPriority()
-
-    override fun areAllTriggerEventsDisabled(): Boolean =
-        triggerEventList.areAllEventsDisabled()
-
-    override fun getTriggerEvents(): Collection<TriggerEvent> =
-        triggerEventList.getEvents().toList()
-
-    override fun enableEvent(eventId: Identifier) {
-        screenEventList.enableEvent(eventId)
-        triggerEventList.enableEvent(eventId)
-    }
-
-    override fun disableEvent(eventId: Identifier) {
-        screenEventList.disableEvent(eventId)
-        triggerEventList.disableEvent(eventId)
-    }
-
-    override fun toggleEvent(eventId: Identifier) {
-        screenEventList.toggleEvent(eventId)
-        triggerEventList.toggleEvent(eventId)
-    }
-
-    override fun enableAll() {
-        screenEventList.enableAll()
-        triggerEventList.enableAll()
-    }
-
-    override fun disableAll() {
-        screenEventList.disableAll()
-        triggerEventList.disableAll()
-    }
-
-    override fun toggleAll() {
-        screenEventList.toggleAll()
-        triggerEventList.toggleAll()
-    }
-}
-
-private class EventList<T : Event>(events: List<T>) {
-
     /** Set of enabled events ids. */
-    private val enabledEventsMap: MutableMap<Identifier, T> = mutableMapOf()
+    private val enabledEventsMap: MutableMap<Identifier, Event> = mutableMapOf()
     /** Map of the all events. */
-    private val eventsMap: Map<Identifier, T> = buildMap {
+    private val eventsMap: Map<Identifier, Event> = buildMap {
         events.forEach { event ->
             if (event.enabledOnStart) enabledEventsMap[event.id] = event
             put(event.id, event)
         }
     }
 
-    var eventEnabledListener: EventStateListener? = null
+    private var eventEnabledListener: EventStateListener? = null
 
-    fun isEventEnabled(eventId: Identifier): Boolean =
+    override fun setEventStateListener(listener: EventStateListener) {
+        eventEnabledListener = listener
+    }
+
+    override fun isEventEnabled(eventId: Identifier): Boolean =
         enabledEventsMap.containsKey(eventId)
 
-    fun areAllEventsDisabled(): Boolean =
+    override fun areAllEventsDisabled(): Boolean =
         enabledEventsMap.isEmpty()
 
-    fun getEvents(): Collection<T> =
-        eventsMap.values
+    override fun getEvents(): Collection<Event> =
+        eventsMap.values.sortedByPriority()
 
-    fun enableEvent(eventId: Identifier) {
+    override fun enableEvent(eventId: Identifier) {
         if (enabledEventsMap.containsKey(eventId)) return
         val event = eventsMap[eventId] ?: return
 
@@ -149,7 +87,7 @@ private class EventList<T : Event>(events: List<T>) {
         eventEnabledListener?.onEventEnabled(event)
     }
 
-    fun disableEvent(eventId: Identifier) {
+    override fun disableEvent(eventId: Identifier) {
         if (!enabledEventsMap.containsKey(eventId)) return
         val event = eventsMap[eventId] ?: return
 
@@ -157,20 +95,20 @@ private class EventList<T : Event>(events: List<T>) {
         eventEnabledListener?.onEventDisabled(event)
     }
 
-    fun toggleEvent(eventId: Identifier) {
+    override fun toggleEvent(eventId: Identifier) {
         if (enabledEventsMap.containsKey(eventId)) disableEvent(eventId)
         else enableEvent(eventId)
     }
 
-    fun enableAll() {
+    override fun enableAll() {
         eventsMap.keys.forEach(::enableEvent)
     }
 
-    fun disableAll() {
+    override fun disableAll() {
         eventsMap.keys.forEach(::disableEvent)
     }
 
-    fun toggleAll() {
+    override fun toggleAll() {
         eventsMap.keys.forEach(::toggleEvent)
     }
 }

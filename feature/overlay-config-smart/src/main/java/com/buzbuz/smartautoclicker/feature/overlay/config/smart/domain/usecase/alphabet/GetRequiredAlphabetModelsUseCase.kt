@@ -33,7 +33,7 @@ class GetRequiredAlphabetModelsUseCase @Inject constructor(
 ) {
 
     operator fun invoke(scenarioId: Long): Flow<List<OCRModel.Recognition>> = smartRepository
-        .getScreenEventsFlow(scenarioId)
+        .getEventsFlow(scenarioId)
         .mapRequiredAlphabets()
         .mapModels(ocrModelsRepository.recognitionModels)
 

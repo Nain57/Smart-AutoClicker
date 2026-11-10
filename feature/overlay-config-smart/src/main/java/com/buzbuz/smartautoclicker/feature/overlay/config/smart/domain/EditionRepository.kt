@@ -97,7 +97,7 @@ class EditionRepository @Inject constructor(
 
         scenarioEditor.startEdition(
             scenario = scenario,
-            screenEvents = repository.getScreenEvents(scenarioId),
+            screenEvents = repository.getEvents(scenarioId),
             triggerEvents = repository.getTriggerEvents(scenarioId),
             counters = repository.getCounters(scenarioId),
         )

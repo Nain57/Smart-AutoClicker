@@ -32,7 +32,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 
@@ -200,11 +199,6 @@ internal class FingerResolver(
         results: ConditionsResults?,
         into: Point,
     ): Boolean {
-
-        if (event !is ScreenEvent) {
-            Log.d(TAG, "Cannot resolve position for condition $condition, condition must be a screen event")
-            return false
-        }
 
         val condId = condition.conditionId
         val result = when {

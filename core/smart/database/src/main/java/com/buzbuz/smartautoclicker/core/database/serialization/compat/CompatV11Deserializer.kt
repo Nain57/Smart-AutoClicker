@@ -25,7 +25,9 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import kotlinx.serialization.json.JsonObject
 
 /** Deserializer for all Json object version below 11. */
-internal open class CompatV11Deserializer : CompatV13Deserializer() {
+internal open class CompatV11Deserializer(
+    legacyEventGroupNames: LegacyEventGroupNames,
+) : CompatV13Deserializer(legacyEventGroupNames) {
 
     override fun deserializeScenarioDetectionQuality(jsonScenario: JsonObject): Int =
         super.deserializeScenarioDetectionQuality(jsonScenario) + 600

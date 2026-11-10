@@ -16,16 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization.compat
 
+import android.content.Context
 import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.database.R
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
+import com.buzbuz.smartautoclicker.core.database.utils.allEvents
 import com.buzbuz.smartautoclicker.core.database.utils.toJsonArray
 
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +46,8 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatV13DeserializerTests {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
 
     private companion object {
         private const val VERSION_MINIMUM = 11
@@ -161,7 +166,7 @@ class CompatV13DeserializerTests {
     @Test
     fun deserialization_factory_availability() {
         for (i in VERSION_MINIMUM..VERSION_MAXIMUM) {
-            DeserializerFactory.create(i).let { deserializer ->
+            DeserializerFactory.create(context, i).let { deserializer ->
                 assertNotNull(deserializer)
                 assertTrue(deserializer is CompatV13Deserializer)
             }
@@ -170,15 +175,15 @@ class CompatV13DeserializerTests {
 
     @Test
     fun deserialization_event_type_always_image() {
-        val eventType = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val eventType = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeEventType(JsonObject(emptyMap()))
 
-        assertEquals(EventType.IMAGE_EVENT, eventType)
+        assertEquals(LegacyEventType.IMAGE_EVENT, eventType)
     }
 
     @Test
     fun deserialization_condition_type_always_image_detected() {
-        val conditionType = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val conditionType = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeConditionType(JsonObject(emptyMap()))
 
         assertEquals(ConditionType.ON_IMAGE_DETECTED, conditionType)
@@ -203,12 +208,12 @@ class CompatV13DeserializerTests {
         )
 
         // When
-        val completeScenario = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val completeScenario = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeCompleteScenario(scenarioJson)
 
         // Then
         assertNotNull(completeScenario)
-        completeScenario.events.first().actions.let { actions ->
+        completeScenario.allEvents().first().actions.let { actions ->
 
             assertEquals(1, actions.count())
             val action = actions.first().action
@@ -248,12 +253,12 @@ class CompatV13DeserializerTests {
         )
 
         // When
-        val completeScenario = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val completeScenario = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeCompleteScenario(scenarioJson)
 
         // Then
         assertNotNull(completeScenario)
-        completeScenario.events.first().actions.let { actions ->
+        completeScenario.allEvents().first().actions.let { actions ->
 
             assertEquals(1, actions.count())
             val action = actions.first().action
@@ -309,12 +314,12 @@ class CompatV13DeserializerTests {
         )
 
         // When
-        val completeScenario = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val completeScenario = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeCompleteScenario(scenarioJson)
 
         // Then
         assertNotNull(completeScenario)
-        completeScenario.events[0].actions.let { actions ->
+        completeScenario.allEvents()[0].actions.let { actions ->
 
             assertEquals(1, actions.count())
 
@@ -335,7 +340,7 @@ class CompatV13DeserializerTests {
             }
         }
 
-        completeScenario.events[1].actions.let { actions ->
+        completeScenario.allEvents()[1].actions.let { actions ->
             val action2 = actions[0]
             assertTrue(action2.action.toggleAll == false)
             assertNull(action2.action.toggleAllType)
@@ -366,15 +371,24 @@ class CompatV13DeserializerTests {
         )
 
         // When
-        val completeScenario = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV13Deserializer)
+        val completeScenario = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV13Deserializer)
             .deserializeCompleteScenario(scenarioJson)
 
         assertNotNull(completeScenario)
-        assertEquals(2, completeScenario.events.count())
+        assertEquals(2, completeScenario.allEvents().count())
 
-        val stopEvent = completeScenario.events.find { it.event.type == EventType.TRIGGER_EVENT }
-        assertNotNull(stopEvent)
-        assertEquals(1, stopEvent!!.conditions.count())
+        // The stop event was a trigger event, it goes in the trigger group, before the screen group
+        assertEquals(2, completeScenario.eventGroups.count())
+        val (triggerGroup, screenGroup) = completeScenario.eventGroups
+        assertEquals(context.getString(R.string.migration_event_group_name_trigger), triggerGroup.group.name)
+        assertEquals(context.getString(R.string.migration_event_group_name_screen), screenGroup.group.name)
+        assertEquals(listOf(eventId), screenGroup.events.map { it.event.id })
+
+        assertEquals(1, triggerGroup.events.count())
+        val stopEvent = triggerGroup.events.first()
+        assertEquals(triggerGroup.group.id, stopEvent.event.groupId)
+        assertEquals(0, stopEvent.event.priority)
+        assertEquals(1, stopEvent.conditions.count())
         assertEquals(1, stopEvent.actions.count())
 
         val stopCondition = stopEvent.conditions.first()
@@ -387,7 +401,7 @@ class CompatV13DeserializerTests {
         assertTrue(stopAction.action.toggleAll == true)
         assertEquals(EventToggleType.DISABLE, stopAction.action.toggleAllType)
 
-        val monitoredEvent = completeScenario.events.find { it.event.id == eventId }
+        val monitoredEvent = completeScenario.allEvents().find { it.event.id == eventId }
         assertNotNull(monitoredEvent)
         val counterAction = monitoredEvent!!.actions.find { it.action.type == ActionType.CHANGE_COUNTER }
         assertNotNull(counterAction)

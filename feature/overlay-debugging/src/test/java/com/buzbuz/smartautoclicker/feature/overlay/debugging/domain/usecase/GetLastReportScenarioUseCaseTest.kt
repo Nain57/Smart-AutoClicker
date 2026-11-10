@@ -72,7 +72,7 @@ class GetLastReportScenarioUseCaseTest {
         assertNull(useCase.scenario().first())
         assertNull(useCase.screenEvents().first())
         assertNull(useCase.triggerEvents().first())
-        verify(exactly = 0) { mockSmartRepository.getScreenEventsFlow(any()) }
+        verify(exactly = 0) { mockSmartRepository.getEventsFlow(any()) }
         verify(exactly = 0) { mockSmartRepository.getTriggerEventsFlow(any()) }
     }
 
@@ -90,7 +90,7 @@ class GetLastReportScenarioUseCaseTest {
         val screenEvents = listOf(screenEvent())
         val triggerEvents = listOf(triggerEvent())
         coEvery { mockSmartRepository.getScenario(SCENARIO_ID) } returns scenario()
-        every { mockSmartRepository.getScreenEventsFlow(SCENARIO_ID) } returns flowOf(screenEvents)
+        every { mockSmartRepository.getEventsFlow(SCENARIO_ID) } returns flowOf(screenEvents)
         every { mockSmartRepository.getTriggerEventsFlow(SCENARIO_ID) } returns flowOf(triggerEvents)
         lastReportOverview.value = overview(scenarioId = SCENARIO_ID)
 

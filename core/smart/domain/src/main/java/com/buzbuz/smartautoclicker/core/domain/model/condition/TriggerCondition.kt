@@ -29,6 +29,7 @@ sealed class TriggerCondition: Condition() {
         override val id: Identifier,
         override val eventId: Identifier,
         override val name: String,
+        override var priority: Int,
         val intentAction: String,
     ) : TriggerCondition() {
 
@@ -36,13 +37,14 @@ sealed class TriggerCondition: Condition() {
             super.isComplete() && intentAction.isNotEmpty()
 
         override fun hashCodeNoIds(): Int =
-            super.hashCode() + intentAction.hashCode()
+            super.hashCode() + intentAction.hashCode() + priority.hashCode()
     }
 
     data class OnCounterCountReached(
         override val id: Identifier,
         override val eventId: Identifier,
         override val name: String,
+        override var priority: Int,
         val counterName: String,
         val comparisonOperation: ComparisonOperation,
         val counterValue: CounterOperationValue,
@@ -53,13 +55,15 @@ sealed class TriggerCondition: Condition() {
                     counterValue !is CounterOperationValue.Condition
 
         override fun hashCodeNoIds(): Int =
-            super.hashCode() + counterName.hashCode() + comparisonOperation.hashCode() + counterValue.hashCode()
+            super.hashCode() + counterName.hashCode() + comparisonOperation.hashCode() + counterValue.hashCode() +
+                priority.hashCode()
     }
 
     data class OnTimerReached(
         override val id: Identifier,
         override val eventId: Identifier,
         override val name: String,
+        override var priority: Int,
         val durationMs: Long,
         val restartWhenReached: Boolean,
     ) : TriggerCondition() {
@@ -68,6 +72,6 @@ sealed class TriggerCondition: Condition() {
             super.isComplete() && durationMs > 0
 
         override fun hashCodeNoIds(): Int =
-            super.hashCode() + durationMs.hashCode()
+            super.hashCode() + durationMs.hashCode() + priority.hashCode()
     }
 }

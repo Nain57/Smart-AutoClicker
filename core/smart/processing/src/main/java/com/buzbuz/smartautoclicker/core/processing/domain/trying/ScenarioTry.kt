@@ -24,15 +24,13 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 internal sealed class ScenarioTry {
 
     internal abstract val scenario: Scenario
-    internal abstract val screenEvents: List<ScreenEvent>
-    internal abstract val triggerEvents: List<TriggerEvent>
+    internal abstract val events: List<Event>
     internal abstract val counters: List<Counter>
 
 }
@@ -40,13 +38,12 @@ internal sealed class ScenarioTry {
 internal class ImageEventTry(
     override val scenario: Scenario,
     override val counters: List<Counter>,
-    val event: ScreenEvent,
+    val event: Event,
 ) : ScenarioTry() {
 
-    override val screenEvents: List<ScreenEvent> = listOf(getTestEvent())
-    override val triggerEvents: List<TriggerEvent> = emptyList()
+    override val events: List<Event> = listOf(getTestEvent())
 
-    private fun getTestEvent(): ScreenEvent =
+    private fun getTestEvent(): Event =
         event.copy(
             enabledOnStart = true,
             actions = event.actions.filter { action -> action.canBeTried() }
@@ -62,12 +59,11 @@ internal class ScreenConditionTry(
     val condition: ScreenCondition,
 ) : ScenarioTry() {
 
-    override val screenEvents: List<ScreenEvent> = listOf(getTestImageEvent())
-    override val triggerEvents: List<TriggerEvent> = emptyList()
+    override val events: List<Event> = listOf(getTestImageEvent())
 
-    private fun getTestImageEvent(): ScreenEvent {
+    private fun getTestImageEvent(): Event {
         val tryEventId = Identifier(databaseId = 1L)
-        return ScreenEvent(
+        return Event(
             id = tryEventId,
             scenarioId = scenario.id,
             name = "Test Event",
@@ -97,12 +93,11 @@ internal class ActionTry(
     val action: Action,
 ) : ScenarioTry() {
 
-    override val screenEvents: List<ScreenEvent> = emptyList()
-    override val triggerEvents: List<TriggerEvent> = listOf(getTestTriggerEvent())
+    override val events: List<Event> = listOf(getTestTriggerEvent())
 
-    private fun getTestTriggerEvent(): TriggerEvent {
+    private fun getTestTriggerEvent(): Event {
         val tryEventId = Identifier(databaseId = 1L)
-        return TriggerEvent(
+        return Event(
             id = tryEventId,
             scenarioId = scenario.id,
             name = "Test Event",
@@ -110,6 +105,9 @@ internal class ActionTry(
             enabledOnStart = true,
             conditions = listOf(getTestTriggerCondition(tryEventId)),
             actions = listOf(action, getStopScenarioAction(tryEventId)),
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
         )
     }
 
@@ -130,5 +128,6 @@ internal class ActionTry(
             name = "Test timer reached",
             durationMs = 500L,
             restartWhenReached = false,
+            priority = 0,
         )
 }

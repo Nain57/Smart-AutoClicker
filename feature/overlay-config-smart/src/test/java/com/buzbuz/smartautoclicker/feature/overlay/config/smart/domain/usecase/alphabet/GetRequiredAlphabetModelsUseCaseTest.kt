@@ -163,7 +163,7 @@ class GetRequiredAlphabetModelsUseCaseTest {
     // region helpers
 
     private fun mockEvents(events: List<ScreenEvent>) {
-        every { mockRepository.getScreenEventsFlow(SCENARIO_ID) } returns flowOf(events)
+        every { mockRepository.getEventsFlow(SCENARIO_ID) } returns flowOf(events)
     }
 
     private fun mockAvailableModels(models: Set<OCRModel.Recognition>) {

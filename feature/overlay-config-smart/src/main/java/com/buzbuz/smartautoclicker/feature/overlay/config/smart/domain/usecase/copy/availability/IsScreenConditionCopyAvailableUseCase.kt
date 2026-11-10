@@ -37,7 +37,7 @@ class IsScreenConditionCopyAvailableUseCase @Inject constructor(
     private val haveEditedConditions: Flow<Boolean> = editionRepository.editionState.editedScreenEventsState
         .map { editedEvents -> editedEvents.value?.find { event -> event.conditions.isNotEmpty() } != null }
 
-    private val haveDatabaseConditions: Flow<Boolean> = smartRepository.screenConditionsCount
+    private val haveDatabaseConditions: Flow<Boolean> = smartRepository.conditionsCount
         .flowOn(dispatcherIo)
         .map { actionCount ->  actionCount > 0 }
 

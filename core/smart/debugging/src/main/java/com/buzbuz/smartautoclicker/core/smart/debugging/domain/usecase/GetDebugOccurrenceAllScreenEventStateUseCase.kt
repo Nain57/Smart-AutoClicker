@@ -41,7 +41,7 @@ class GetDebugOccurrenceAllScreenEventStateUseCase @Inject constructor(
     private val events: Flow<List<ScreenEvent>?> = debuggingRepository.getLastReportOverview()
         .map { overview ->
             overview ?: return@map null
-            smartRepository.getScreenEvents(overview.scenarioId)
+            smartRepository.getEvents(overview.scenarioId)
         }
 
     private val eventOccurrences: Flow<List<DebugReportEventOccurrence>?> =

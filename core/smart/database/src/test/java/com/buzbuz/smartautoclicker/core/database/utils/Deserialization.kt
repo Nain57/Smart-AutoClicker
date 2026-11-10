@@ -16,6 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.core.database.utils
 
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.LegacyEventGroupNames
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -32,3 +36,14 @@ internal inline fun <reified T: Any> T.encodeToJsonObject(): JsonObject =
 
 internal fun List<JsonObject>.toJsonArray(): JsonArray =
     JsonArray(this)
+
+internal const val TEST_TRIGGER_GROUP_NAME = "Test triggers"
+internal const val TEST_SCREEN_GROUP_NAME = "Test screen"
+internal val TEST_LEGACY_EVENT_GROUP_NAMES = LegacyEventGroupNames(
+    trigger = TEST_TRIGGER_GROUP_NAME,
+    screen = TEST_SCREEN_GROUP_NAME,
+)
+
+/** @return all events of the scenario, in group order. */
+internal fun CompleteScenario.allEvents(): List<CompleteEventEntity> =
+    eventGroups.flatMap { completeGroup -> completeGroup.events }

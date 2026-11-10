@@ -16,7 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization.compat
 
+import android.content.Context
 import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
@@ -45,6 +47,8 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatV11DeserializerTests {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
 
     private companion object {
         private const val VERSION_MINIMUM = 8
@@ -83,7 +87,7 @@ class CompatV11DeserializerTests {
     @Test
     fun deserialization_factory_availability() {
         for (i in VERSION_MINIMUM..VERSION_MAXIMUM) {
-            DeserializerFactory.create(i).let { deserializer ->
+            DeserializerFactory.create(context, i).let { deserializer ->
                 assertNotNull(deserializer)
                 assertTrue(deserializer is CompatV11Deserializer)
             }
@@ -96,7 +100,7 @@ class CompatV11DeserializerTests {
         val scenario = ScenarioEntity(1L, "Toto", 1000)
 
         // When
-        val decodedScenario = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedScenario = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeScenario(scenario.encodeToJsonObject())
 
         // Then
@@ -112,7 +116,7 @@ class CompatV11DeserializerTests {
         val jsonClick = createJsonCompleteClick(clickOnCondition = false, x, y)
 
         // When
-        val decodedClick = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedClick = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeCompleteAction(jsonClick, emptyList(), emptyList(), 1)
 
         // Then
@@ -133,7 +137,7 @@ class CompatV11DeserializerTests {
         val jsonClick = createJsonCompleteClick(clickOnCondition = true)
         val condition = getDefaultImageCondition(true)
         // When
-        val decodedClick = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedClick = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeCompleteAction(jsonClick, emptyList(), listOf(condition), 1)
 
         // Then
@@ -152,7 +156,7 @@ class CompatV11DeserializerTests {
         // Given
         val jsonClick = createJsonCompleteClick(clickOnCondition = true)
         // When
-        val decodedClick = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedClick = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeCompleteAction(jsonClick, emptyList(), emptyList(), 1)
 
         // Then
@@ -171,7 +175,7 @@ class CompatV11DeserializerTests {
         val jsonClick = createJsonCompleteClick(clickOnCondition = true)
         val condition = getDefaultImageCondition(shouldBeDetected = false)
         // When
-        val decodedClick = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedClick = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeCompleteAction(jsonClick, emptyList(), listOf(condition), 1)
 
         // Then
@@ -190,7 +194,7 @@ class CompatV11DeserializerTests {
         val jsonClick = createJsonCompleteClick(clickOnCondition = false, x = 10, y = 20)
 
         // When
-        val decodedClick = (DeserializerFactory.create(VERSION_MAXIMUM) as CompatV11Deserializer)
+        val decodedClick = (DeserializerFactory.create(context, VERSION_MAXIMUM) as CompatV11Deserializer)
             .deserializeCompleteAction(jsonClick, emptyList(), emptyList(), 1)
 
         // Then

@@ -44,7 +44,7 @@ class GetOccurrenceEventUseCaseTest {
 
     @Before
     fun setUp() {
-        coEvery { mockSmartRepository.getScreenEvents(SCENARIO_ID) } returns listOf(screenEvent(id = 2L), screenEvent)
+        coEvery { mockSmartRepository.getEvents(SCENARIO_ID) } returns listOf(screenEvent(id = 2L), screenEvent)
         coEvery { mockSmartRepository.getTriggerEvents(SCENARIO_ID) } returns listOf(triggerEvent, triggerEvent(id = 3L))
 
         useCase = GetOccurrenceEventUseCase(mockSmartRepository)

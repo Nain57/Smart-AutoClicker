@@ -38,44 +38,44 @@ import kotlinx.serialization.Serializable
  * [CompleteEventEntity]. It also as another "one to many" relation with [ConditionEntity], also represented in
  * [CompleteEventEntity].
  *
- * It is always associated to a [ScenarioEntity] via its foreign key [EventEntity.scenarioId]. Deletion of a
- * scenario will lead to the automatic deletion of all events with the same scenarioId.
+ * It is always associated to an [EventGroupEntity] via its foreign key [EventEntity.groupId]. Deletion of a group
+ * will lead to the automatic deletion of all events with the same groupId.
  *
  * To get the complete event with its actions and conditions, you can use [CompleteEventEntity].
  *
  * @param id unique identifier for an event. Also the primary key in the table.
- * @param scenarioId identifier of this event's scenario. Reference the key [ScenarioEntity.id] in scenario_table.
+ * @param groupId identifier of this event's group. Reference the key [EventGroupEntity.id] in event_group_table.
  * @param name name of this event.
  * @param conditionOperator the operator to apply to all [ConditionEntity] related to this click. Can be any value
  *                          of [com.buzbuz.smartautoclicker.domain.ConditionOperator].
- * @param priority the order in the scenario. Lowest priority will always be checked first when detecting.
+ * @param priority the order in its group. Lowest priority will always be checked first when detecting.
  * @param enabledOnStart if true, the event will be evaluated while the scenario is playing. If false, it must be
  *                       enabled via an action TOGGLE_EVENT to be evaluated.
- * @param type the [EventType] of this event.
- * @param keepDetecting only for [EventType.IMAGE_EVENT]. If true, keep interpreting the next events in the list with
+ * @param keepDetecting If true, keep interpreting the next events in the list with
  *                      the current screen frame. If false, stops and start over the event list with the next frame.
- * @param detectionCooldownMs only for [EventType.IMAGE_EVENT]. If >= 0 or null, cooldown is disabled. If > 0, event will be
+ * @param detectionCooldownMs If >= 0 or null, cooldown is disabled. If > 0, event will be
  * ignored for the next detectionCooldownMs after being fulfilled.
  */
 @Entity(
     tableName = EVENT_TABLE,
-    indices = [Index("scenario_id")],
-    foreignKeys = [ForeignKey(
-        entity = ScenarioEntity::class,
-        parentColumns = ["id"],
-        childColumns = ["scenario_id"],
-        onDelete = ForeignKey.CASCADE
-    )]
+    indices = [Index("group_id")],
+    foreignKeys = [
+        ForeignKey(
+            entity = EventGroupEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["group_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
 )
 @Serializable
 data class EventEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
-    @ColumnInfo(name = "scenario_id") var scenarioId: Long,
+    @ColumnInfo(name = "group_id") val groupId: Long,
     @ColumnInfo(name = "name") val name: String,
     @ColumnInfo(name = "operator") val conditionOperator: Int,
     @ColumnInfo(name = "priority") var priority: Int,
     @ColumnInfo(name = "enabled_on_start", defaultValue="1") var enabledOnStart: Boolean = true,
-    @ColumnInfo(name = "type") val type: EventType,
     @ColumnInfo(name = "keep_detecting") val keepDetecting: Boolean? = null,
     @ColumnInfo(name = "detecetion_cooldown_ms") val detectionCooldownMs: Long? = null,
 ) : EntityWithId

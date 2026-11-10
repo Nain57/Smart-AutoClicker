@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 interface ITimersState {
 
@@ -29,7 +29,7 @@ interface ITimersState {
 }
 
 internal class TimersState(
-    private val triggerEvents: List<TriggerEvent>,
+    private val events: List<Event>,
 ): ITimersState {
 
     private val idToTimerEnd: MutableMap<Identifier, Long> = mutableMapOf()
@@ -37,12 +37,12 @@ internal class TimersState(
     fun onProcessingStarted() {
         val startTimeMs = System.currentTimeMillis()
 
-        triggerEvents.forEach { triggerEvent ->
-            if (!triggerEvent.enabledOnStart) return@forEach
+        events.forEach { event ->
+            if (!event.enabledOnStart) return@forEach
 
-            triggerEvent.conditions.forEach { triggerCondition ->
-                if (triggerCondition is TriggerCondition.OnTimerReached) {
-                    idToTimerEnd[triggerCondition.id] = triggerCondition.getEndTimeMs(startTimeMs)
+            event.conditions.forEach { condition ->
+                if (condition is TriggerCondition.OnTimerReached) {
+                    idToTimerEnd[condition.id] = condition.getEndTimeMs(startTimeMs)
                 }
             }
         }

@@ -16,15 +16,34 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization
 
+import android.content.Context
 import android.os.Build
 
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
-import com.buzbuz.smartautoclicker.core.database.entity.*
+import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
+import com.buzbuz.smartautoclicker.core.database.entity.ActionType
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteActionEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
+import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
+import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraType
+import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatDeserializer
 import com.buzbuz.smartautoclicker.core.database.utils.encodeToJsonObject
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -39,41 +58,63 @@ class DeserializerTests {
 
         private val DEFAULT_COMPLETE_SCENARIO = CompleteScenario(
             scenario = ScenarioEntity(1, "Scenario", 600, 0.0, false),
-            events = listOf(
-                CompleteEventEntity(
-                    event = EventEntity(1, 1, "Event", 1, 0, true, EventType.IMAGE_EVENT),
-                    conditions = listOf(
-                        ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1)
-                    ),
-                    actions = listOf(
-                        CompleteActionEntity(
-                            action = ActionEntity(1, 1, 0, "Intent", ActionType.INTENT,
-                                isAdvanced = false, isBroadcast = false, intentAction = "org.action", flags = 0,
-                                componentName = "org.action/org.action.TOTO",
+            eventGroups = listOf(
+                CompleteEventGroupEntity(
+                    group = EventGroupEntity(id = 1, scenarioId = 1, name = "Group", enabledOnStart = false, priority = 3),
+                    events = listOf(
+                        CompleteEventEntity(
+                            event = EventEntity(1, 1, "Event", 1, 0, true, keepDetecting = true, detectionCooldownMs = 0),
+                            conditions = listOf(
+                                ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1),
+                                ConditionEntity(2, 1, "Trigger", ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastAction = "org.action"),
                             ),
-                            gestureFingers = emptyList(),
-                            intentExtras = listOf(
-                                IntentExtraEntity(1, 1, IntentExtraType.BOOLEAN, "ExtraKey", "true")
-                            ),
-                            eventsToggle = listOf(
-                                EventToggleEntity(1, 1, EventToggleType.DISABLE, 1)
-                            ),
+                            actions = listOf(
+                                CompleteActionEntity(
+                                    action = ActionEntity(1, 1, 0, "Intent", ActionType.INTENT,
+                                        isAdvanced = false, isBroadcast = false, intentAction = "org.action", flags = 0,
+                                        componentName = "org.action/org.action.TOTO",
+                                    ),
+                                    gestureFingers = emptyList(),
+                                    intentExtras = listOf(
+                                        IntentExtraEntity(1, 1, IntentExtraType.BOOLEAN, "ExtraKey", "true")
+                                    ),
+                                    eventsToggle = listOf(
+                                        EventToggleEntity(1, 1, EventToggleType.DISABLE, 1)
+                                    ),
+                                )
+                            )
                         )
-                    )
-                )
+                    ),
+                ),
             ),
             counters = emptyList()
         )
     }
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
     @Test
     fun deserialization_invalidVersion_lower() {
-        assertNull(DeserializerFactory.create(7))
+        assertNull(DeserializerFactory.create(context, 7))
     }
 
     @Test
     fun deserialization_invalidVersion_higher() {
-        assertNull(DeserializerFactory.create(DATABASE_VERSION + 1))
+        assertNull(DeserializerFactory.create(context, DATABASE_VERSION + 1))
+    }
+
+    @Test
+    fun deserialization_beforeEventGroups_compatDeserializer() {
+        val deserializer = DeserializerFactory.create(context, DATABASE_VERSION - 1)
+
+        assertTrue(deserializer is CompatDeserializer)
+    }
+
+    @Test
+    fun deserialization_sameVersion_kotlinDeserializer() {
+        val deserializer = DeserializerFactory.create(context, DATABASE_VERSION)
+
+        assertTrue(deserializer is KotlinDeserializer)
     }
 
     @Test
@@ -82,7 +123,7 @@ class DeserializerTests {
         val jsonScenario = DEFAULT_COMPLETE_SCENARIO.encodeToJsonObject()
 
         // When
-        val deserializedScenario = DeserializerFactory.create(DATABASE_VERSION)
+        val deserializedScenario = DeserializerFactory.create(context, DATABASE_VERSION)
             ?.deserializeCompleteScenario(jsonScenario)
 
         // Then

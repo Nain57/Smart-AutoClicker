@@ -56,19 +56,21 @@ data class ScenarioEntity(
 /**
  * Entity embedding a scenario and its events.
  *
- * Automatically do the junction between event_table and scenario_table, and provide this representation of the one to
- * many relation between scenario and events entity.
+ * Automatically do the junction between scenario_table, event_group_table and event_table, and provide this
+ * representation of the one to many relations between scenario, event groups and events entity.
  *
  * @param scenario the scenario entity.
- * @param events the list of event entity for this scenario.
+ * @param eventGroups the list of event groups for this scenario, with their events.
+ * @param stats the usage stats of this scenario.
  */
 data class ScenarioWithEvents(
     @Embedded val scenario: ScenarioEntity,
     @Relation(
+        entity = EventGroupEntity::class,
         parentColumn = "id",
         entityColumn = "scenario_id"
     )
-    val events: List<EventEntity>,
+    val eventGroups: List<EventGroupWithEvents>,
     @Relation(
         parentColumn = "id",
         entityColumn = "scenario_id"
@@ -81,18 +83,19 @@ data class ScenarioWithEvents(
  * This object can be huge and must be used only for backup purpose.
  *
  * @param scenario the scenario entity.
- * @param events the complete event list for this scenario.
+ * @param eventGroups the complete event group list for this scenario.
+ * @param counters the counters of this scenario.
  */
 @Serializable
 data class CompleteScenario(
     @Embedded val scenario: ScenarioEntity,
 
     @Relation(
-        entity = EventEntity::class,
+        entity = EventGroupEntity::class,
         parentColumn = "id",
         entityColumn = "scenario_id"
     )
-    val events: List<CompleteEventEntity>,
+    val eventGroups: List<CompleteEventGroupEntity>,
 
     @Relation(
         entity = CountersEntity::class,

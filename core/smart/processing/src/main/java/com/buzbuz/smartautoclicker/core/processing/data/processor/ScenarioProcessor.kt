@@ -26,23 +26,20 @@ import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.ActionExecutor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
-import com.buzbuz.smartautoclicker.core.processing.domain.EventType
 import com.buzbuz.smartautoclicker.core.processing.domain.HoldReleaseReason
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 
 import kotlinx.coroutines.yield
 
 /**
- * Process a screen image and tries to detect the list of [ScreenEvent] on it.
+ * Process a screen image and tries to detect the list of [Event] on it.
  *
  * @param imageDetector the detector for images.
  * @param randomize true to randomize the actions values a bit to avoid being taken for a bot.
- * @param screenEvents the list of scenario events to be detected.
+ * @param events the list of scenario events to be detected.
  * @param bitmapSupplier provides the conditions bitmaps.
  * @param androidExecutor execute the actions requiring an interaction with Android.
  * @param currentTimeMs provides the current time in milliseconds, used to time the gestures holds.
@@ -57,8 +54,7 @@ internal class ScenarioProcessor(
     private val imageDetector: ImageDetector,
     scalingManager: ScalingManager,
     randomize: Boolean,
-    screenEvents: List<ScreenEvent>,
-    triggerEvents: List<TriggerEvent>,
+    events: List<Event>,
     counters: List<Counter>,
     androidExecutor: AndroidActionExecutor,
     unblockWorkaroundEnabled: Boolean = false,
@@ -67,8 +63,7 @@ internal class ScenarioProcessor(
     private val onStopRequested: () -> Unit,
     private val progressListener: SmartProcessingListener?,
     @get:VisibleForTesting internal val processingState: ProcessingState = ProcessingState(
-        screenEvents = screenEvents,
-        triggerEvents = triggerEvents,
+        events = events,
         counters = counters,
         progressListener = progressListener,
     ),
@@ -134,22 +129,19 @@ internal class ScenarioProcessor(
         }
         notifyHeldEventChangeIfNeeded(actionExecutor.getHeldEvent(), HoldReleaseReason.Interrupted)
 
-        // Handle all trigger events enabled during previous processing
-        if (!processingState.areAllTriggerEventsDisabled()) {
-            progressListener?.onEventsListProcessingStarted(EventType.Trigger)
-            processTriggerEvents()
-            progressListener?.onEventsProcessingCompleted(EventType.Trigger)
-        }
-
         // Reset any values that needs to be reset for each iteration
         // After the triggers to let them handle changes, before the image processing to start capturing values before
         processingState.clearIterationState()
 
         // Handle the image detection
-        if (!processingState.areAllScreenEventsDisabled()) {
-            progressListener?.onEventsListProcessingStarted(EventType.Screen)
-            processScreenEvents(screenFrame)
-            progressListener?.onEventsProcessingCompleted(EventType.Screen)
+        if (!processingState.areAllEventsDisabled()) {
+            progressListener?.onEventsListProcessingStarted()
+
+            // Set the current screen image
+            imageDetector.setScreenBitmap(screenFrame, processingTag)
+            processEvents(screenFrame)
+
+            progressListener?.onEventsProcessingCompleted()
         }
 
         // Loop is completed
@@ -158,54 +150,28 @@ internal class ScenarioProcessor(
         return
     }
 
-    private suspend fun processTriggerEvents() {
-        // First, if there is a trigger event that keep a gesture held, verify it
-        (actionExecutor.getHeldEvent() as? TriggerEvent)?.let { heldEvent ->
-            releaseHeldEventIfUnfulfilled(heldEvent)
-        }
-
-        for (triggerEvent in processingState.getTriggerEvents()) {
-            // Enabled state of the event might have changed during the loop
-            if (!processingState.isEventEnabled(triggerEvent.id)) continue
-            // No conditions ? This should not happen, skip this event
-            if (triggerEvent.conditions.isEmpty()) continue
-            // Event has a gesture currently held, skip interpretation
-            if (actionExecutor.isEventHeld(triggerEvent)) continue
-            // Event hold has just been interrupted, skip it
-            if (processingState.isCooldownRunning(triggerEvent)) continue
-
-            val results = verifyConditions(triggerEvent)
-            if (results.fulfilled  == true) {
-                executeEventActions(triggerEvent, results)
-            }
-        }
-    }
-
-    private suspend fun processScreenEvents(screenFrame: Bitmap) {
-        // Set the current screen image
-        imageDetector.setScreenBitmap(screenFrame, processingTag)
-
+    private suspend fun processEvents(screenFrame: Bitmap) {
         try {
             // First, if there is a screen event that keep a gesture held, verify it
-            (actionExecutor.getHeldEvent() as? ScreenEvent)?.let { heldEvent ->
+            actionExecutor.getHeldEvent()?.let { heldEvent ->
                 releaseHeldEventIfUnfulfilled(heldEvent)
             }
 
             // Check all events
-            for (screenEvent in processingState.getScreenEvents()) {
+            for (event in processingState.getEvents()) {
                 // No conditions ? This should not happen, skip this event
-                if (screenEvent.conditions.isEmpty()) continue
+                if (event.conditions.isEmpty()) continue
                 // Enabled state of the event might have changed during the loop
-                if (!processingState.isEventEnabled(screenEvent.id)) continue
+                if (!processingState.isEventEnabled(event.id)) continue
                 // Event has a gesture currently held, skip interpretation
-                if (actionExecutor.isEventHeld(screenEvent)) continue
+                if (actionExecutor.isEventHeld(event)) continue
                 // Event is under cooldown, skip it
-                if (processingState.isCooldownRunning(screenEvent)) continue
+                if (processingState.isCooldownRunning(event)) continue
 
-                val results = verifyConditions(screenEvent)
+                val results = verifyConditions(event)
                 if (results.fulfilled == true) {
-                    executeEventActions(screenEvent, results)
-                    if (!screenEvent.keepDetecting) break
+                    executeEventActions(event, results)
+                    if (!event.keepDetecting) break
                 }
 
                 // Stop processing if requested
@@ -226,10 +192,7 @@ internal class ScenarioProcessor(
         progressListener?.onEventProcessingCompleted(
             event = event,
             fulfilled = results.fulfilled == true,
-            results = when (event) {
-                is ScreenEvent -> results.getAllScreenConditionsResults()
-                is TriggerEvent -> results.getAllTriggerConditionsResults()
-            }
+            results = results.getAllConditionsResults()
         )
 
         return results
@@ -271,10 +234,7 @@ internal class ScenarioProcessor(
         )
         progressListener?.onEventActionsExecuted(
             event = event,
-            results = when (event) {
-                is ScreenEvent -> results.getAllScreenConditionsResults()
-                is TriggerEvent -> results.getAllTriggerConditionsResults()
-            },
+            results = results.getAllConditionsResults(),
         )
 
         // The previously held event lost its hold to this one, its cooldown started with the execution
@@ -291,7 +251,7 @@ internal class ScenarioProcessor(
             releaseHeldEvent(HoldReleaseReason.ActionsCompleted)
         }
 
-        if (event !is ScreenEvent || (heldEvent?.id != previousHeldEvent?.id && heldEvent?.id == event.id)) return
+        if (heldEvent?.id != previousHeldEvent?.id && heldEvent?.id == event.id) return
         startHeldEventCooldown(event)
     }
 
@@ -319,10 +279,7 @@ internal class ScenarioProcessor(
         progressListener?.onEventProcessingCompleted(
             event = heldEvent,
             fulfilled = results.fulfilled == true,
-            results = when (heldEvent) {
-                is ScreenEvent -> results.getAllScreenConditionsResults()
-                is TriggerEvent -> results.getAllTriggerConditionsResults()
-            },
+            results = results.getAllConditionsResults(),
             isHeld = true,
         )
 
@@ -346,7 +303,7 @@ internal class ScenarioProcessor(
 
     /** Cooldown of an event holding a finger starts once it is released. */
     private fun startHeldEventCooldown(heldEvent: Event, startTimeMs: Long = System.currentTimeMillis()) {
-        if (heldEvent is ScreenEvent) processingState.startCooldownIfNeeded(heldEvent, startTimeMs)
+        processingState.startCooldownIfNeeded(heldEvent, startTimeMs)
     }
 
     /**

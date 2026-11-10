@@ -31,15 +31,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.toDomain
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.toDomain
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.toDomainScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.toDomainTriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.toDomainEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.toDomain
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -58,11 +54,8 @@ internal class Repository @Inject internal constructor(
     override val scenarios: Flow<List<Scenario>>
         get() = dataSource.scenarios().mapList { it.toDomain() }
 
-    override val allScreenEvents: Flow<List<ScreenEvent>>
-        get() = dataSource.allImageEvents().mapList { it.toDomainScreenEvent() }
-
-    override val allTriggerEvents: Flow<List<TriggerEvent>>
-        get() = dataSource.allTriggerEvents().mapList { it.toDomainTriggerEvent() }
+    override val allEvents: Flow<List<Event>>
+        get() = dataSource.allEvents().mapList { it.toDomainEvent() }
 
     override val allConditions: Flow<List<Condition>>
         get() = dataSource.getAllConditions().mapList { it.toDomain() }
@@ -70,17 +63,11 @@ internal class Repository @Inject internal constructor(
     override val allActions: Flow<List<Action>>
         get() = dataSource.getAllActions().mapList { it.toDomain() }
 
-    override val screenEventsCount: Flow<Int>
-        get() = dataSource.screenEventsCount()
+    override val eventsCount: Flow<Int>
+        get() = dataSource.eventsCount()
 
-    override val triggerEventsCount: Flow<Int>
-        get() = dataSource.triggerEventsCount()
-
-    override val screenConditionsCount: Flow<Int>
-        get() = dataSource.screenConditionsCount()
-
-    override val triggerConditionsCount: Flow<Int>
-        get() = dataSource.triggerConditionsCount()
+    override val conditionsCount: Flow<Int>
+        get() = dataSource.conditionsCount()
 
     override val actionsCount: Flow<Int>
         get() = dataSource.actionsCount()
@@ -97,25 +84,11 @@ internal class Repository @Inject internal constructor(
     override fun getScenarioFlow(scenarioId: Long): Flow<Scenario?> =
         dataSource.getScenarioFlow(scenarioId).map { it?.toDomain() }
 
+    override suspend fun getEvents(scenarioId: Long): List<Event> =
+        dataSource.getEvents(scenarioId).map { it.toDomainEvent() }
+
     override fun getEventsFlow(scenarioId: Long): Flow<List<Event>> =
-        getScreenEventsFlow(scenarioId).combine(getTriggerEventsFlow(scenarioId)) { imgEvts, trigEvts ->
-            buildList {
-                addAll(imgEvts)
-                addAll(trigEvts)
-            }
-        }
-
-    override suspend fun getScreenEvents(scenarioId: Long): List<ScreenEvent> =
-        dataSource.getScreenEvents(scenarioId).map { it.toDomainScreenEvent() }
-
-    override fun getScreenEventsFlow(scenarioId: Long): Flow<List<ScreenEvent>> =
-        dataSource.getScreenEventsFlow(scenarioId).mapList { it.toDomainScreenEvent() }
-
-    override suspend fun getTriggerEvents(scenarioId: Long): List<TriggerEvent> =
-        dataSource.getTriggerEvents(scenarioId).map { it.toDomainTriggerEvent() }
-
-    override fun getTriggerEventsFlow(scenarioId: Long): Flow<List<TriggerEvent>> =
-        dataSource.getTriggerEventsFlow(scenarioId).mapList { it.toDomainTriggerEvent() }
+        dataSource.getEventsFlow(scenarioId).mapList { it.toDomainEvent() }
 
     override fun getCountersFlow(scenarioId: Long): Flow<List<Counter>> =
         dataSource.getCountersFlow(scenarioId).mapList { it.toDomain() }

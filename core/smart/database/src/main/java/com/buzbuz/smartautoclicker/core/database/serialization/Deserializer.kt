@@ -16,43 +16,55 @@
  */
 package com.buzbuz.smartautoclicker.core.database.serialization
 
+import android.content.Context
 import android.os.Build
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
-import com.buzbuz.smartautoclicker.core.database.entity.ActionType
+import com.buzbuz.smartautoclicker.core.database.R
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
-import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatDeserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV11Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV13Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV20Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV24Deserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.LegacyEventGroupNames
+import com.buzbuz.smartautoclicker.core.database.serialization.unsupported.filterUnsupportedFeatures
 
 import kotlinx.serialization.json.JsonObject
 
 
 object DeserializerFactory {
 
-    fun create(databaseVersion: Int): Deserializer? =
-        when {
-            databaseVersion < VERSION_MINIMUM -> {
-                Log.w(TAG, "Json object version not supported, minimum=$VERSION_MINIMUM, actual=$databaseVersion")
-                null
-            }
-
-            databaseVersion < VERSION_DETECTION_QUALITY_UPDATE -> CompatV11Deserializer()
-            databaseVersion < VERSION_ADVANCED_AUTOMATION_UPDATE -> CompatV13Deserializer()
-            databaseVersion < VERSION_COUNTER_TYPE_UPDATE -> CompatV20Deserializer()
-            databaseVersion < VERSION_GESTURE_UPDATE -> CompatV24Deserializer()
-            databaseVersion < VERSION_UP_TO_DATE -> CompatDeserializer()
-            databaseVersion == VERSION_UP_TO_DATE -> KotlinDeserializer()
-
-            else -> {
-                Log.w(TAG, "Json object version not supported, maximum=$VERSION_UP_TO_DATE, actual=$databaseVersion")
-                null
-            }
+    /**
+     * @param context the Android context, used to get the localized names of the event groups created when
+     *                deserializing a scenario from before the event groups.
+     * @param databaseVersion the database version of the scenario json object.
+     */
+    fun create(context: Context, databaseVersion: Int): Deserializer? {
+        if (databaseVersion < VERSION_MINIMUM) {
+            Log.w(TAG, "Json object version not supported, minimum=$VERSION_MINIMUM, actual=$databaseVersion")
+            return null
         }
+        if (databaseVersion > VERSION_UP_TO_DATE) {
+            Log.w(TAG, "Json object version not supported, maximum=$VERSION_UP_TO_DATE, actual=$databaseVersion")
+            return null
+        }
+        if (databaseVersion == VERSION_UP_TO_DATE) return KotlinDeserializer()
+
+        val legacyEventGroupNames = LegacyEventGroupNames(
+            trigger = context.getString(R.string.migration_event_group_name_trigger),
+            screen = context.getString(R.string.migration_event_group_name_screen),
+        )
+
+        return when {
+            databaseVersion < VERSION_DETECTION_QUALITY_UPDATE -> CompatV11Deserializer(legacyEventGroupNames)
+            databaseVersion < VERSION_ADVANCED_AUTOMATION_UPDATE -> CompatV13Deserializer(legacyEventGroupNames)
+            databaseVersion < VERSION_COUNTER_TYPE_UPDATE -> CompatV20Deserializer(legacyEventGroupNames)
+            databaseVersion < VERSION_GESTURE_UPDATE -> CompatV24Deserializer(legacyEventGroupNames)
+            else -> CompatDeserializer(legacyEventGroupNames)
+        }
+    }
 
     /** Maximum json object version supported. */
     private const val VERSION_UP_TO_DATE = DATABASE_VERSION
@@ -74,17 +86,9 @@ object DeserializerFactory {
 abstract class Deserializer {
 
     /** Deserialize a complete scenario, and remove from it everything the device can't execute. */
-    fun deserializeCompleteScenario(jsonCompleteScenario: JsonObject): CompleteScenario {
-        val completeScenario = deserialize(jsonCompleteScenario)
+    fun deserializeCompleteScenario(jsonCompleteScenario: JsonObject): CompleteScenario =
+        deserialize(jsonCompleteScenario).filterUnsupportedFeatures()
 
-        // Holding a finger still requires stroke continuation, only available from Android O.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            Log.w(TAG, "Removing all gesture finger wait motions, not supported on this Android version.")
-            return completeScenario.withoutGestureWaitMotions()
-        }
-
-        return completeScenario
-    }
 
     /** Deserialize a complete scenario from a json of the versions handled by this deserializer. */
     protected abstract fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario
@@ -94,25 +98,3 @@ abstract class Deserializer {
         const val TAG = "Deserializer"
     }
 }
-
-private fun CompleteScenario.withoutGestureWaitMotions(): CompleteScenario =
-    copy(
-        events = events.map { completeEvent ->
-            completeEvent.copy(
-                actions = completeEvent.actions.map { completeAction ->
-                    // A click wait motion is only there to hold its press duration, it is never continuing a stroke
-                    if (completeAction.action.type == ActionType.CLICK) return@map completeAction
-
-                    completeAction.copy(
-                        gestureFingers = completeAction.gestureFingers.map { fingerWithMotions ->
-                            fingerWithMotions.copy(
-                                motions = fingerWithMotions.motions.filter { motion ->
-                                    motion.motionType != GestureFingerMotionType.WAIT
-                                },
-                            )
-                        },
-                    )
-                },
-            )
-        },
-    )

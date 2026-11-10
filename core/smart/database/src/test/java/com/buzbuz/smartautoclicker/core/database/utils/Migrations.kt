@@ -308,3 +308,61 @@ fun getInsertV24ChangeCounter(
     """.trimIndent()
 
 fun getV25Actions() = "SELECT * FROM action_table ORDER BY id"
+
+
+// ----- Utils for Database V25 -----
+
+fun getInsertV25Scenario(id: Long, name: String) =
+    """
+        INSERT INTO scenario_table (id, name, detection_quality) 
+        VALUES ($id, "$name", 1200)
+    """.trimIndent()
+
+fun getInsertV25Event(
+    id: Long,
+    scenarioId: Long,
+    name: String,
+    type: String,
+    priority: Int,
+    enabledOnStart: Boolean = true,
+    keepDetecting: Boolean? = null,
+    cooldownMs: Long? = null,
+) =
+    """
+        INSERT INTO event_table (id, scenario_id, name, operator, priority, enabled_on_start, type, keep_detecting, 
+            detecetion_cooldown_ms)
+        VALUES ($id, $scenarioId, "$name", 1, $priority, ${if (enabledOnStart) 1 else 0}, "$type", 
+            ${keepDetecting?.let { if (it) 1 else 0 }.orNull()}, ${cooldownMs.orNull()})
+    """.trimIndent()
+
+fun getInsertV25Condition(id: Long, eventId: Long, name: String, type: String) =
+    """
+        INSERT INTO condition_table (id, eventId, name, type)
+        VALUES ($id, $eventId, "$name", "$type")
+    """.trimIndent()
+
+fun getInsertV25Action(id: Long, eventId: Long, name: String, type: String, priority: Int = 0) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type)
+        VALUES ($id, $eventId, $priority, "$name", "$type")
+    """.trimIndent()
+
+fun getInsertV25EventToggle(id: Long, actionId: Long, toggleType: String, toggleEventId: Long) =
+    """
+        INSERT INTO event_toggle_table (id, action_id, toggle_type, toggle_event_id)
+        VALUES ($id, $actionId, "$toggleType", $toggleEventId)
+    """.trimIndent()
+
+
+// ----- Utils for Database V26 -----
+
+fun getV26EventGroups() = "SELECT * FROM event_group_table ORDER BY scenario_id, priority"
+fun getV26EventGroupsForScenario(scenarioId: Long) =
+    "SELECT * FROM event_group_table WHERE scenario_id = $scenarioId ORDER BY priority"
+fun getV26Events() = "SELECT * FROM event_table ORDER BY id"
+fun getV26EventsForGroup(groupId: Long) = "SELECT * FROM event_table WHERE group_id = $groupId ORDER BY priority"
+fun getV26Event(eventId: Long) = "SELECT * FROM event_table WHERE id = $eventId"
+fun getV26Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV26Actions() = "SELECT * FROM action_table ORDER BY id"
+fun getV26EventToggles() = "SELECT * FROM event_toggle_table ORDER BY id"
+fun getForeignKeyViolations() = "PRAGMA foreign_key_check"

@@ -37,7 +37,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationTy
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 
 /**
  * Migration from database v12 to v13.
@@ -92,7 +91,7 @@ object Migration12to13 : Migration(12, 13) {
     }
 
     private fun SupportSQLiteDatabase.migrateEventTable() = getSQLiteTableReference(EVENT_TABLE).apply {
-        alterTableAddColumn(SQLiteColumn.Text("type", defaultValue = EventType.IMAGE_EVENT.name))
+        alterTableAddColumn(SQLiteColumn.Text("type", defaultValue = "IMAGE_EVENT"))
     }
 
     private fun SupportSQLiteDatabase.migrateConditionTable() = getSQLiteTableReference(CONDITION_TABLE).apply {
@@ -218,7 +217,7 @@ object Migration12to13 : Migration(12, 13) {
                     ContentValues().apply {
                         put("scenario_id", scenarioId)
                         put("name", "Stop scenario")
-                        put("type", EventType.TRIGGER_EVENT.name)
+                        put("type", "TRIGGER_EVENT")
                         put("operator", endConditionOperator.toString())
                         put("priority", "-1")
                         put("enabled_on_start", "1")
