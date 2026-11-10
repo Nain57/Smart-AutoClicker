@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionEntity
@@ -81,26 +82,40 @@ internal fun dumbClick(id: Long = 1L, scenarioId: Long = 1L): DumbActionWithFing
 
 internal fun smartScenario(
     id: Long = 1L,
-    events: List<Event> = listOf(event(scenarioId = id)),
+    events: List<Event> = listOf(event()),
 ): FakeSmartBackupScenario =
     FakeSmartBackupScenario(
         scenarioId = id,
         content = ScenarioContent(
             scenario = Scenario(id = Identifier(databaseId = id), name = "Smart scenario $id", detectionQuality = 600),
-            events = events,
+            eventGroups = listOf(eventGroup(scenarioId = id, events = events)),
             counters = emptyList(),
         ),
     )
 
-internal fun event(
+internal fun eventGroup(
     id: Long = 1L,
     scenarioId: Long = 1L,
+    events: List<Event> = listOf(event(groupId = id)),
+): EventGroup =
+    EventGroup(
+        id = Identifier(databaseId = id),
+        scenarioId = Identifier(databaseId = scenarioId),
+        name = "Group $id",
+        enabledOnStart = true,
+        priority = 0,
+        events = events,
+    )
+
+internal fun event(
+    id: Long = 1L,
+    groupId: Long = 1L,
     conditions: List<Condition> = listOf(imageCondition(eventId = id)),
     actions: List<Action> = listOf(pauseAction(eventId = id)),
 ): Event =
     Event(
         id = Identifier(databaseId = id),
-        scenarioId = Identifier(databaseId = scenarioId),
+        groupId = Identifier(databaseId = groupId),
         name = "Event $id",
         conditionOperator = 1,
         enabledOnStart = true,

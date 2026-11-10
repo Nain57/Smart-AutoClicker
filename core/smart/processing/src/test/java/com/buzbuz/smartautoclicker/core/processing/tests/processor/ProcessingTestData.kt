@@ -136,7 +136,7 @@ internal object ProcessingTestData {
         actions: List<Action>,
     ) = Event(
         id = eventId,
-        scenarioId = scenarioId,
+        groupId = scenarioId,
         enabledOnStart = enabledOnStart,
         keepDetecting = keepDetecting,
         conditionOperator = conditionOperator,
@@ -186,7 +186,7 @@ internal object ProcessingTestData {
         keepDetecting: Boolean = false,
     ) = Event(
         id = eventId,
-        scenarioId = scenarioId,
+        groupId = scenarioId,
         enabledOnStart = enabledOnStart,
         keepDetecting = keepDetecting,
         conditionOperator = conditionOperator,

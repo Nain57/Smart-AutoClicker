@@ -17,7 +17,8 @@
 package com.buzbuz.smartautoclicker.core.database.mapper
 
 import android.content.ComponentName
-import android.content.Intent
+import android.content.Intent as AndroidIntent
+import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
@@ -271,7 +272,7 @@ internal object ActionTestsData {
     private const val INTENT_ACTION = "com.toto.tata.ACTION_TOTO"
     private const val INTENT_COMPONENT_NAME_STRING = "com.toto.tata/com.toto.tata.Activity"
     private val INTENT_COMPONENT_NAME = ComponentName.unflattenFromString("com.toto.tata/com.toto.tata.Activity")
-    private const val INTENT_FLAGS = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+    private const val INTENT_FLAGS = AndroidIntent.FLAG_ACTIVITY_CLEAR_TASK or AndroidIntent.FLAG_ACTIVITY_NEW_TASK
 
     fun getNewIntentEntity(
         id: Long = INTENT_ID,

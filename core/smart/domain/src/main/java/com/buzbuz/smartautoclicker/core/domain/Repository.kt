@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -83,6 +84,12 @@ internal class Repository @Inject internal constructor(
     override fun getEventsFlow(scenarioId: Long): Flow<List<Event>> =
         dataSource.getEventsFlow(scenarioId)
 
+    override suspend fun getEventGroups(scenarioId: Long): List<EventGroup> =
+        dataSource.getEventGroups(scenarioId)
+
+    override fun getEventGroupsFlow(scenarioId: Long): Flow<List<EventGroup>> =
+        dataSource.getEventGroupsFlow(scenarioId)
+
     override fun getCountersFlow(scenarioId: Long): Flow<List<Counter>> =
         dataSource.getCountersFlow(scenarioId)
 
@@ -94,6 +101,9 @@ internal class Repository @Inject internal constructor(
 
     override suspend fun getEventName(eventId: Identifier): String? =
         dataSource.getEventName(eventId.databaseId)
+
+    override suspend fun getEventGroupName(groupId: Identifier): String? =
+        dataSource.getEventGroupName(groupId.databaseId)
 
     override suspend fun addScenario(scenario: Scenario): Long =
         dataSource.addScenario(scenario)
@@ -117,8 +127,8 @@ internal class Repository @Inject internal constructor(
         ) != null
     }
 
-    override suspend fun updateScenario(scenario: Scenario, events: List<Event>, counters: List<Counter>): Boolean =
-        dataSource.updateScenario(scenario, events, counters, ::clearRemovedConditionsBitmaps)
+    override suspend fun updateScenario(scenario: Scenario, eventGroups: List<EventGroup>, counters: List<Counter>): Boolean =
+        dataSource.updateScenario(scenario, eventGroups, counters, ::clearRemovedConditionsBitmaps)
 
     override suspend fun migrateLegacyImageConditions(): Boolean {
         val legacyConditions = dataSource.getLegacyImageConditions()

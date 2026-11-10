@@ -19,21 +19,25 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 
 interface IEventsState {
 
-    fun isEventEnabled(eventId: Identifier): Boolean
+    fun isEventEnabled(event: Event): Boolean
     fun areAllEventsDisabled(): Boolean
 
     fun getEvents(): Collection<Event>
 
     fun enableAll()
     fun enableEvent(eventId: Identifier)
+    fun enableGroup(groupId: Identifier)
     fun disableAll()
     fun disableEvent(eventId: Identifier)
+    fun disableGroup(groupId: Identifier)
     fun toggleAll()
     fun toggleEvent(eventId: Identifier)
+    fun toggleGroup(groupId: Identifier)
     fun setEventStateListener(listener: EventStateListener)
 }
 
@@ -51,16 +55,30 @@ interface EventStateListener {
  * Handles the ToggleEvent actions and move the events between those maps accordingly.
  */
 internal class EventsState(
-    events: List<Event>,
+    eventGroups: List<EventGroup>,
 ) : IEventsState {
 
-    /** Set of enabled events ids. */
-    private val enabledEventsMap: MutableMap<Identifier, Event> = mutableMapOf()
-    /** Map of the all events. */
+    private val enabledGroupsIds: MutableSet<Identifier> = mutableSetOf()
+    private val groupsMap: Map<Identifier, EventGroup> = buildMap {
+        eventGroups.forEach { group ->
+            if (group.enabledOnStart) enabledGroupsIds.add(group.id)
+            put(group.id, group)
+        }
+    }
+
+    private val enabledEventsIds: MutableSet<Identifier> = mutableSetOf()
     private val eventsMap: Map<Identifier, Event> = buildMap {
-        events.forEach { event ->
-            if (event.enabledOnStart) enabledEventsMap[event.id] = event
-            put(event.id, event)
+        eventGroups.forEach { group ->
+            group.events.forEach { event ->
+                if (event.enabledOnStart) enabledEventsIds.add(event.id)
+                put(event.id, event)
+            }
+        }
+    }
+
+    private val orderedEventList: Collection<Event> = buildList {
+        eventGroups.sortedByPriority().forEach { group ->
+            addAll(group.events.sortedByPriority())
         }
     }
 
@@ -70,33 +88,62 @@ internal class EventsState(
         eventEnabledListener = listener
     }
 
-    override fun isEventEnabled(eventId: Identifier): Boolean =
-        enabledEventsMap.containsKey(eventId)
+    override fun isEventEnabled(event: Event): Boolean =
+        enabledGroupsIds.contains(event.groupId) && enabledEventsIds.contains(event.id)
 
     override fun areAllEventsDisabled(): Boolean =
-        enabledEventsMap.isEmpty()
+        eventsMap.values.none(::isEventEnabled)
 
     override fun getEvents(): Collection<Event> =
-        eventsMap.values.sortedByPriority()
+        orderedEventList
+
+    override fun enableGroup(groupId: Identifier) {
+        if (enabledGroupsIds.contains(groupId)) return
+        val group = groupsMap[groupId] ?: return
+
+        enabledGroupsIds.add(groupId)
+        eventEnabledListener?.let { listener ->
+            group.events.forEach { event ->
+                if (enabledEventsIds.contains(event.id)) listener.onEventEnabled(event)
+            }
+        }
+    }
+
+    override fun disableGroup(groupId: Identifier) {
+        if (!enabledGroupsIds.contains(groupId)) return
+        val group = groupsMap[groupId] ?: return
+
+        enabledGroupsIds.remove(groupId)
+        eventEnabledListener?.let { listener ->
+            group.events.forEach { event ->
+                if (enabledEventsIds.contains(event.id)) listener.onEventDisabled(event)
+            }
+        }
+    }
+
+    override fun toggleGroup(groupId: Identifier) {
+        if (enabledGroupsIds.contains(groupId)) disableGroup(groupId)
+        else enableGroup(groupId)
+    }
 
     override fun enableEvent(eventId: Identifier) {
-        if (enabledEventsMap.containsKey(eventId)) return
+        if (enabledEventsIds.contains(eventId)) return
         val event = eventsMap[eventId] ?: return
 
-        enabledEventsMap[eventId] = event
-        eventEnabledListener?.onEventEnabled(event)
+        enabledEventsIds.add(eventId)
+        if (enabledGroupsIds.contains(event.groupId)) eventEnabledListener?.onEventEnabled(event)
     }
 
     override fun disableEvent(eventId: Identifier) {
-        if (!enabledEventsMap.containsKey(eventId)) return
+        if (!enabledEventsIds.contains(eventId)) return
         val event = eventsMap[eventId] ?: return
 
-        enabledEventsMap.remove(eventId)
-        eventEnabledListener?.onEventDisabled(event)
+        enabledEventsIds.remove(eventId)
+        if (enabledGroupsIds.contains(event.groupId)) eventEnabledListener?.onEventDisabled(event)
     }
 
     override fun toggleEvent(eventId: Identifier) {
-        if (enabledEventsMap.containsKey(eventId)) disableEvent(eventId)
+        if (enabledEventsIds.contains(eventId)) disableEvent(eventId)
         else enableEvent(eventId)
     }
 

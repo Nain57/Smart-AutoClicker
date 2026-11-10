@@ -1,0 +1,99 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+
+import com.buzbuz.smartautoclicker.core.database.EVENT_GROUP_TABLE
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
+
+import kotlinx.coroutines.flow.Flow
+
+/** Allows to access and edit the event groups in the database. */
+@Dao
+internal abstract class EventGroupDao {
+
+    /**
+     * Get the list of event groups for a scenario, ordered by priority.
+     *
+     * @param scenarioId the identifier of the scenario to get the groups from.
+     * @return the list of event groups.
+     */
+    @Query("SELECT * FROM $EVENT_GROUP_TABLE WHERE scenario_id=:scenarioId ORDER BY priority")
+    abstract suspend fun getEventGroups(scenarioId: Long): List<EventGroupEntity>
+
+    /**
+     * Get the list of complete event groups for a scenario, ordered by priority.
+     * The events of each group are not ordered.
+     *
+     * @param scenarioId the identifier of the scenario to get the groups from.
+     * @return the list of complete event groups.
+     */
+    @Transaction
+    @Query("SELECT * FROM $EVENT_GROUP_TABLE WHERE scenario_id=:scenarioId ORDER BY priority")
+    abstract suspend fun getCompleteEventGroups(scenarioId: Long): List<CompleteEventGroupEntity>
+
+    /**
+     * Get the list of complete event groups for a scenario, ordered by priority.
+     * The events of each group are not ordered.
+     *
+     * @param scenarioId the identifier of the scenario to get the groups from.
+     * @return the flow on the list of complete event groups.
+     */
+    @Transaction
+    @Query("SELECT * FROM $EVENT_GROUP_TABLE WHERE scenario_id=:scenarioId ORDER BY priority")
+    abstract fun getCompleteEventGroupsFlow(scenarioId: Long): Flow<List<CompleteEventGroupEntity>>
+
+    /**
+     * Get the name of an event group by its identifier.
+     *
+     * @param groupId the identifier of the event group.
+     * @return the name of the event group, or null if not found.
+     */
+    @Query("SELECT name FROM $EVENT_GROUP_TABLE WHERE id=:groupId")
+    abstract suspend fun getEventGroupName(groupId: Long): String?
+
+    /**
+     * Add a list of event groups to the database.
+     * @param groups the event groups to be added.
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun addEventGroups(groups: List<EventGroupEntity>): List<Long>
+
+    /**
+     * Update a list of event groups in the database.
+     * @param groups the event groups to be updated.
+     */
+    @Update
+    abstract suspend fun updateEventGroups(groups: List<EventGroupEntity>)
+
+    /**
+     * Delete a list of event groups from the database.
+     * The events of these groups will be deleted as well due to the CASCADE action on group deletion.
+     *
+     * @param groups the event groups to be deleted.
+     */
+    @Delete
+    abstract suspend fun deleteEventGroups(groups: List<EventGroupEntity>)
+}

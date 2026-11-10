@@ -527,7 +527,7 @@ class ScalingManagerTests {
         Event(
             id = Identifier(databaseId = id),
             conditions = conditions,
-            scenarioId = Identifier(databaseId = 1),    // Unused in scaling
+            groupId = Identifier(databaseId = 1),    // Unused in scaling
             name = "",                                  // Unused in scaling
             conditionOperator = 0,                      // Unused in scaling
             actions = emptyList(),                      // Unused in scaling

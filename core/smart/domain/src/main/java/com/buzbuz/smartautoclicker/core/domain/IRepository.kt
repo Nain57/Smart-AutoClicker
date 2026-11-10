@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -83,10 +84,10 @@ interface IRepository {
      * Update a scenario.
      *
      * @param scenario the scenario to update.
-     * @param events the list of event for the scenario.
+     * @param eventGroups the list of event groups for the scenario, with their events.
      * @param counters the list of counters for the scenario.
      */
-    suspend fun updateScenario(scenario: Scenario, events: List<Event>, counters: List<Counter>): Boolean
+    suspend fun updateScenario(scenario: Scenario, eventGroups: List<EventGroup>, counters: List<Counter>): Boolean
 
     /**
      * Delete a scenario.
@@ -137,6 +138,22 @@ interface IRepository {
     suspend fun getEvents(scenarioId: Long): List<Event>
 
     /**
+     * Get the list of event groups for a given scenario.
+     *
+     * @param scenarioId the identifier of the scenario.
+     * @return the list of event groups with their events, ordered by priority.
+     */
+    suspend fun getEventGroups(scenarioId: Long): List<EventGroup>
+
+    /**
+     * Get the list of event groups for a given scenario.
+     *
+     * @param scenarioId the identifier of the scenario.
+     * @return the list of event groups with their events, ordered by priority.
+     */
+    fun getEventGroupsFlow(scenarioId: Long): Flow<List<EventGroup>>
+
+    /**
      * Get the list of counters for a given scenario.
      *
      * @param scenarioId the identifier of the scenario to ge the counters from.
@@ -169,4 +186,12 @@ interface IRepository {
      * @return the name of the event, or null if not found.
      */
     suspend fun getEventName(eventId: Identifier): String?
+
+    /**
+     * Get the name of an event group by its identifier.
+     *
+     * @param groupId the identifier of the event group.
+     * @return the name of the event group, or null if not found.
+     */
+    suspend fun getEventGroupName(groupId: Identifier): String?
 }

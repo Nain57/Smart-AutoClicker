@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlp
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
+
 fun List<Event>.getAllOCRAlphabets(): Set<OCRAlphabet> =
     buildSet {
         this@getAllOCRAlphabets.forEach { event ->

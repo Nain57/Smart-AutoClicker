@@ -105,10 +105,10 @@ class SmartBackupDataSourceTests {
             events = listOf(
                 event(
                     id = 1L,
-                    scenarioId = 5L,
+                    groupId = 5L,
                     conditions = listOf(imageCondition(id = 1L), timerCondition(id = 2L), imageCondition(id = 3L)),
                 ),
-                event(id = 2L, scenarioId = 5L, conditions = listOf(timerCondition(id = 4L, eventId = 2L))),
+                event(id = 2L, groupId = 5L, conditions = listOf(timerCondition(id = 4L, eventId = 2L))),
             ),
         )
         createConditionFile(conditionFileName(1L))
@@ -172,8 +172,8 @@ class SmartBackupDataSourceTests {
         val scenario = smartScenario(
             id = 5L,
             events = listOf(
-                event(id = 1L, scenarioId = 5L),
-                event(id = 2L, scenarioId = 5L, conditions = listOf(timerCondition(id = 2L, eventId = 2L))),
+                event(id = 1L, groupId = 5L),
+                event(id = 2L, groupId = 5L, conditions = listOf(timerCondition(id = 2L, eventId = 2L))),
             ),
         )
 

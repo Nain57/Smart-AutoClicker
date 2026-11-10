@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,58 +17,65 @@
 package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 internal object EventTestsData {
 
-    const val EVENT_SCENARIO_ID = ScenarioTestsData.SCENARIO_ID
+    const val EVENT_GROUP_SCENARIO_ID = ScenarioTestsData.SCENARIO_ID
+    const val EVENT_GROUP_ID = 1337L
+    const val EVENT_GROUP_NAME = "GroupName"
+    const val EVENT_GROUP_ENABLED_ON_START = true
+
     const val EVENT_ID = 1667L
     const val EVENT_NAME = "EventName"
     const val EVENT_CONDITION_OPERATOR = AND
     const val EVENT_ENABLED_ON_START = true
 
-    fun getNewImageEventEntity(
-        id: Long = EVENT_ID,
-        name: String = EVENT_NAME,
-        @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
-        enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
-        scenarioId: Long,
+    fun getNewEventGroupEntity(
+        id: Long = EVENT_GROUP_ID,
+        scenarioId: Long = EVENT_GROUP_SCENARIO_ID,
+        name: String = EVENT_GROUP_NAME,
+        enabledOnStart: Boolean = EVENT_GROUP_ENABLED_ON_START,
         priority: Int = 0,
-        cooldownMs: Long = 0,
-    ) = EventEntity(id, scenarioId, name, conditionOperator, priority, enabledOnStart, EventType.IMAGE_EVENT, detectionCooldownMs = cooldownMs, keepDetecting = false)
+    ) = EventGroupEntity(id, scenarioId, name, enabledOnStart, priority)
 
-    fun getNewTriggerEventEntity(
+    fun getNewEventGroup(
+        id: Long = EVENT_GROUP_ID,
+        scenarioId: Long = EVENT_GROUP_SCENARIO_ID,
+        name: String = EVENT_GROUP_NAME,
+        enabledOnStart: Boolean = EVENT_GROUP_ENABLED_ON_START,
+        priority: Int = 0,
+        events: List<Event> = emptyList(),
+    ) = EventGroup(id.asIdentifier(), scenarioId.asIdentifier(), name, enabledOnStart, priority, events)
+
+    fun getNewEventEntity(
         id: Long = EVENT_ID,
+        groupId: Long = EVENT_GROUP_ID,
         name: String = EVENT_NAME,
         @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
         enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
-        scenarioId: Long,
-    ) = EventEntity(id, scenarioId, name, conditionOperator, -1, enabledOnStart, EventType.TRIGGER_EVENT)
+        priority: Int = 0,
+        keepDetecting: Boolean = false,
+        cooldownMs: Long = 0,
+    ) = EventEntity(id, groupId, name, conditionOperator, priority, enabledOnStart, keepDetecting, cooldownMs)
 
-    fun getNewImageEvent(
+    fun getNewEvent(
         id: Long = EVENT_ID,
+        groupId: Long = EVENT_GROUP_ID,
         name: String = EVENT_NAME,
         @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
         enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
         actions: List<Action> = emptyList(),
-        conditions: List<ScreenCondition.Image> = emptyList(),
-        scenarioId: Long,
+        conditions: List<Condition> = emptyList(),
         priority: Int = 0,
+        keepDetecting: Boolean = false,
         cooldownMs: Long = 0,
-    ) = ScreenEvent(id.asIdentifier(), scenarioId.asIdentifier(), name, conditionOperator, actions, conditions, enabledOnStart, priority, cooldownMs = cooldownMs, keepDetecting = false)
-
-    fun getNewTriggerEvent(
-        id: Long = EVENT_ID,
-        name: String = EVENT_NAME,
-        @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
-        enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
-        actions: List<Action> = emptyList(),
-        conditions: List<TriggerCondition> = emptyList(),
-        scenarioId: Long,
-    ) = TriggerEvent(id.asIdentifier(), scenarioId.asIdentifier(), name, conditionOperator, actions, conditions, enabledOnStart)
+    ) = Event(id.asIdentifier(), groupId.asIdentifier(), name, conditionOperator, enabledOnStart, actions, conditions,
+        keepDetecting, cooldownMs, priority)
 }

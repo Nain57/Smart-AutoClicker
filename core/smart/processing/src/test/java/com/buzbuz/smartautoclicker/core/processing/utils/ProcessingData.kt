@@ -38,7 +38,7 @@ internal object ProcessingData {
         enableOnStart: Boolean = true,
     ) = Event(
         id = Identifier(databaseId = id),
-        scenarioId = Identifier(databaseId = 1L),
+        groupId = Identifier(databaseId = 1L),
         name = "TOTO",
         conditionOperator = operator,
         priority = 0,

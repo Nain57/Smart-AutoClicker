@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -60,9 +61,17 @@ interface ScenarioDataSource {
      */
     suspend fun getScenarioContentCopy(scenarioId: Long): ScenarioContent?
 
+    /** @return the events of all groups of the scenario, ordered by group priority, then by event priority. */
     suspend fun getEvents(scenarioId: Long): List<Event>
 
+    /** @return the events of all groups of the scenario, ordered by group priority, then by event priority. */
     fun getEventsFlow(scenarioId: Long): Flow<List<Event>>
+
+    /** @return the event groups of the scenario with their events, ordered by priority. */
+    suspend fun getEventGroups(scenarioId: Long): List<EventGroup>
+
+    /** @return the event groups of the scenario with their events, ordered by priority. */
+    fun getEventGroupsFlow(scenarioId: Long): Flow<List<EventGroup>>
 
     suspend fun getCounters(scenarioId: Long): List<Counter>
 
@@ -73,6 +82,8 @@ interface ScenarioDataSource {
     suspend fun getConditionName(conditionId: Long): String?
 
     suspend fun getEventName(eventId: Long): String?
+
+    suspend fun getEventGroupName(groupId: Long): String?
 
     suspend fun addScenario(scenario: Scenario): Long
 
@@ -86,7 +97,7 @@ interface ScenarioDataSource {
 
     suspend fun updateScenario(
         scenario: Scenario,
-        events: List<Event>,
+        eventGroups: List<EventGroup>,
         counters: List<Counter>,
         onImageConditionsRemoved: suspend (List<String>) -> Unit,
     ): Boolean

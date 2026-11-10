@@ -117,7 +117,7 @@ private fun TriggerCondition.OnBroadcastReceived.toBroadcastReceivedEntity(): Co
         name = name,
         type = ConditionType.ON_BROADCAST_RECEIVED,
         broadcastAction = intentAction,
-        priority = 0,
+        priority = priority,
     )
 
 private fun TriggerCondition.OnCounterCountReached.toCounterReachedEntity(): ConditionEntity =
@@ -131,7 +131,7 @@ private fun TriggerCondition.OnCounterCountReached.toCounterReachedEntity(): Con
         counterOperationValueType = counterValue.toEntityType(),
         counterValue = (counterValue as? CounterOperationValue.Number)?.value,
         counterOperationCounterName = (counterValue as? CounterOperationValue.Counter)?.counterName,
-        priority = 0,
+        priority = priority,
     )
 
 private fun TriggerCondition.OnTimerReached.toTimerReachedEntity(): ConditionEntity =
@@ -142,7 +142,7 @@ private fun TriggerCondition.OnTimerReached.toTimerReachedEntity(): ConditionEnt
         type = ConditionType.ON_TIMER_REACHED,
         timerValueMs = durationMs,
         restartWhenReached = restartWhenReached,
-        priority = 0,
+        priority = priority,
     )
 
 
@@ -218,6 +218,7 @@ private fun ConditionEntity.toDomainBroadcastReceived(cleanIds: Boolean = false)
         id = Identifier(id = id, asTemporary = cleanIds),
         eventId = Identifier(id = eventId, asTemporary = cleanIds),
         name = name,
+        priority = priority,
         intentAction = broadcastAction!!,
     )
 
@@ -226,6 +227,7 @@ private fun ConditionEntity.toDomainCounterReached(cleanIds: Boolean = false): T
         id = Identifier(id = id, asTemporary = cleanIds),
         eventId = Identifier(id = eventId, asTemporary = cleanIds),
         name = name,
+        priority = priority,
         counterName = counterName!!,
         comparisonOperation = counterComparisonOperation!!.toDomain(),
         counterValue = getDomainCounterOperationValue(
@@ -241,6 +243,7 @@ private fun ConditionEntity.toDomainTimerReached(cleanIds: Boolean = false): Tri
         id = Identifier(id = id, asTemporary = cleanIds),
         eventId = Identifier(id = eventId, asTemporary = cleanIds),
         name = name,
+        priority = priority,
         durationMs = timerValueMs!!,
         restartWhenReached = restartWhenReached!!,
     )

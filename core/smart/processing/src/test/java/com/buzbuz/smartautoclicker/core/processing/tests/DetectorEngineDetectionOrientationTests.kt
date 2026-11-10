@@ -261,7 +261,7 @@ class DetectorEngineDetectionOrientationTests {
         engine.startDetection(
             context = mockContext,
             scenario = TEST_SCENARIO,
-            events = emptyList(),
+            eventGroups = emptyList(),
             counters = emptyList(),
             liveDebugging = false,
             generateReport = false,

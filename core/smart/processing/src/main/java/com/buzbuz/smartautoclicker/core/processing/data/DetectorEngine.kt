@@ -40,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.domain.ext.getAllOCRAlphabets
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
@@ -186,7 +187,7 @@ class DetectorEngine @Inject constructor(
     internal fun startDetection(
         context: Context,
         scenario: Scenario,
-        events: List<Event>,
+        eventGroups: List<EventGroup>,
         counters: List<Counter>,
         liveDebugging: Boolean,
         generateReport: Boolean,
@@ -213,8 +214,11 @@ class DetectorEngine @Inject constructor(
             imageDetector = detector
             detector.init()
 
+            // Flat event list
+            val allEvents = eventGroups.flatMap { it.events }
+
             // Setup text detection models if needed
-            val requiredAlphabets = events.getAllOCRAlphabets()
+            val requiredAlphabets = allEvents.getAllOCRAlphabets()
             if (requiredAlphabets.isNotEmpty()) {
                 if (!detector.loadOcrModels(requiredAlphabets)) {
                     _state.value = DetectorState.ERROR_OCR_MODEL_NOT_FOUND
@@ -228,11 +232,11 @@ class DetectorEngine @Inject constructor(
             // Set the display projection to the scaled size
             val scaledScreenSize = scalingManager.startScaling(
                 quality = scenario.detectionQuality.toDouble(),
-                events = events,
+                events = allEvents,
             )
             displayRecorder.resizeDisplay(displaySize = scaledScreenSize)
             bitmapRepository.resizeCacheForDetection(
-                requiredBytes = computeDetectionBitmapsBytes(scaledScreenSize, events),
+                requiredBytes = computeDetectionBitmapsBytes(scaledScreenSize, allEvents),
             )
 
             // Compute minimal processing duration
@@ -260,7 +264,7 @@ class DetectorEngine @Inject constructor(
                 imageDetector = detector,
                 scalingManager = scalingManager,
                 randomize = scenario.randomize,
-                events = events,
+                eventGroups = eventGroups,
                 counters = counters,
                 bitmapSupplier = bitmapRepository::getImageConditionBitmap,
                 androidExecutor = actionExecutor,

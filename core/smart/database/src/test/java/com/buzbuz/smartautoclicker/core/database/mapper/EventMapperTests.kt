@@ -20,7 +20,9 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -33,120 +35,160 @@ import org.robolectric.annotation.Config
 class EventMapperTests {
 
     @Test
-    fun imageEvent_toEntity() {
+    fun event_toEntity() {
         assertEquals(
-            EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
-            EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0).toEntity()
+            EventTestsData.getNewEventEntity(),
+            EventTestsData.getNewEvent().toEntity(),
         )
     }
 
     @Test
-    fun imageEvent_toDomain() {
+    fun event_toEntity_withGroupDbId() {
+        assertEquals(
+            EventTestsData.getNewEventEntity(groupId = 99L),
+            EventTestsData.getNewEvent().toEntity(groupDbId = 99L),
+        )
+    }
+
+    @Test
+    fun event_toEntity_withCooldownAndKeepDetecting() {
+        assertEquals(
+            EventTestsData.getNewEventEntity(cooldownMs = 1500L, keepDetecting = true),
+            EventTestsData.getNewEvent(cooldownMs = 1500L, keepDetecting = true).toEntity(),
+        )
+    }
+
+    @Test
+    fun event_toDomain() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
+            event = EventTestsData.getNewEventEntity(),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
-            completeEvent.toDomainEvent()
+            EventTestsData.getNewEvent(),
+            completeEvent.toDomainEvent(),
         )
     }
 
     @Test
-    fun imageEvent_toDomain_complete() {
-        val imageEvent = CompleteEventEntity(
-            event = EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0),
+    fun event_toDomain_complete() {
+        val event = CompleteEventEntity(
+            event = EventTestsData.getNewEventEntity(),
             actions = listOf(ActionTestsData.getNewPauseEntity(eventId = EventTestsData.EVENT_ID)),
-            conditions = listOf(ConditionTestsData.getNewImageConditionEntity(eventId = EventTestsData.EVENT_ID)),
+            conditions = listOf(
+                ConditionTestsData.getNewImageConditionEntity(eventId = EventTestsData.EVENT_ID),
+                ConditionTestsData.getNewTimerReachedConditionEntity(id = 2L, eventId = EventTestsData.EVENT_ID),
+            ),
         ).toDomainEvent()
 
         assertEquals(
-            EventTestsData.getNewImageEvent(
-                scenarioId = EventTestsData.EVENT_SCENARIO_ID,
-                priority = 0,
+            EventTestsData.getNewEvent(
                 actions = listOf(ActionTestsData.getNewPause(eventId = EventTestsData.EVENT_ID)),
-                conditions = listOf(ConditionTestsData.getNewImageCondition(eventId = EventTestsData.EVENT_ID)),
+                conditions = listOf(
+                    ConditionTestsData.getNewImageCondition(eventId = EventTestsData.EVENT_ID),
+                    ConditionTestsData.getNewTimerReachedCondition(id = 2L, eventId = EventTestsData.EVENT_ID),
+                ),
             ),
-            imageEvent,
+            event,
         )
     }
 
     @Test
-    fun imageEvent_toEntity_withCooldown() {
-        assertEquals(
-            EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 1500L),
-            EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 1500L).toEntity()
-        )
-    }
-
-    @Test
-    fun imageEvent_toDomain_withCooldown() {
+    fun event_toDomain_withCooldownAndKeepDetecting() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 1500L),
+            event = EventTestsData.getNewEventEntity(cooldownMs = 1500L, keepDetecting = true),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 1500L),
-            completeEvent.toDomainEvent()
+            EventTestsData.getNewEvent(cooldownMs = 1500L, keepDetecting = true),
+            completeEvent.toDomainEvent(),
         )
     }
 
     @Test
-    fun imageEvent_toDomain_nullCooldown_defaultsToZero() {
+    fun event_toDomain_nullCooldownAndKeepDetecting_defaultValues() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewImageEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 0L)
-                .copy(detectionCooldownMs = null),
+            event = EventTestsData.getNewEventEntity().copy(detectionCooldownMs = null, keepDetecting = null),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewImageEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID, priority = 0, cooldownMs = 0L),
-            completeEvent.toDomainEvent()
+            EventTestsData.getNewEvent(cooldownMs = 0L, keepDetecting = false),
+            completeEvent.toDomainEvent(),
         )
     }
 
     @Test
-    fun triggerEvent_toEntity() {
-        assertEquals(
-            EventTestsData.getNewTriggerEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID),
-            EventTestsData.getNewTriggerEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID).toEntity()
-        )
-    }
-
-    @Test
-    fun triggerEvent_toDomain() {
+    fun event_toDomain_cleanIds() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewTriggerEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID),
+            event = EventTestsData.getNewEventEntity(),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewTriggerEvent(scenarioId = EventTestsData.EVENT_SCENARIO_ID),
-            completeEvent.toDomainTriggerEvent()
-        )
-    }
-
-    @Test
-    fun triggerEvent_toDomain_complete() {
-        val triggerEvent = CompleteEventEntity(
-            event = EventTestsData.getNewTriggerEventEntity(scenarioId = EventTestsData.EVENT_SCENARIO_ID),
-            actions = listOf(ActionTestsData.getNewPauseEntity(eventId = EventTestsData.EVENT_ID)),
-            conditions = listOf(ConditionTestsData.getNewTimerReachedConditionEntity(eventId = EventTestsData.EVENT_ID)),
-        ).toDomainTriggerEvent()
-
-        assertEquals(
-            EventTestsData.getNewTriggerEvent(
-                scenarioId = EventTestsData.EVENT_SCENARIO_ID,
-                actions = listOf(ActionTestsData.getNewPause(eventId = EventTestsData.EVENT_ID)),
-                conditions = listOf(ConditionTestsData.getNewTimerReachedCondition(eventId = EventTestsData.EVENT_ID)),
+            EventTestsData.getNewEvent().copy(
+                id = Identifier(id = EventTestsData.EVENT_ID, asTemporary = true),
+                groupId = Identifier(id = EventTestsData.EVENT_GROUP_ID, asTemporary = true),
             ),
-            triggerEvent,
+            completeEvent.toDomainEvent(cleanIds = true),
         )
+    }
+
+    @Test
+    fun eventGroup_toEntity() {
+        assertEquals(
+            EventTestsData.getNewEventGroupEntity(priority = 3, enabledOnStart = false),
+            EventTestsData.getNewEventGroup(priority = 3, enabledOnStart = false).toEntity(),
+        )
+    }
+
+    @Test
+    fun eventGroup_toEntity_withScenarioDbId() {
+        assertEquals(
+            EventTestsData.getNewEventGroupEntity(scenarioId = 99L),
+            EventTestsData.getNewEventGroup().toEntity(scenarioDbId = 99L),
+        )
+    }
+
+    @Test
+    fun eventGroup_toDomain_eventsSortedByPriority() {
+        val completeGroup = CompleteEventGroupEntity(
+            group = EventTestsData.getNewEventGroupEntity(priority = 2),
+            events = listOf(
+                CompleteEventEntity(EventTestsData.getNewEventEntity(id = 1L, priority = 1), emptyList(), emptyList()),
+                CompleteEventEntity(EventTestsData.getNewEventEntity(id = 2L, priority = 0), emptyList(), emptyList()),
+            ),
+        )
+
+        assertEquals(
+            EventTestsData.getNewEventGroup(
+                priority = 2,
+                events = listOf(
+                    EventTestsData.getNewEvent(id = 2L, priority = 0),
+                    EventTestsData.getNewEvent(id = 1L, priority = 1),
+                ),
+            ),
+            completeGroup.toDomain(),
+        )
+    }
+
+    @Test
+    fun eventGroup_toDomain_cleanIds() {
+        val completeGroup = CompleteEventGroupEntity(
+            group = EventTestsData.getNewEventGroupEntity(),
+            events = listOf(CompleteEventEntity(EventTestsData.getNewEventEntity(), emptyList(), emptyList())),
+        )
+
+        val group = completeGroup.toDomain(cleanIds = true)
+
+        assertEquals(Identifier(id = EventTestsData.EVENT_GROUP_ID, asTemporary = true), group.id)
+        assertEquals(Identifier(id = EventTestsData.EVENT_GROUP_SCENARIO_ID, asTemporary = true), group.scenarioId)
+        assertEquals(Identifier(id = EventTestsData.EVENT_GROUP_ID, asTemporary = true), group.events.single().groupId)
     }
 }

@@ -28,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
@@ -217,7 +218,7 @@ class DetectorEngineBitmapCacheTests {
 
     private fun newEvent(id: Long, vararg conditions: ScreenCondition.Image) = Event(
         id = Identifier(databaseId = id),
-        scenarioId = TEST_SCENARIO.id,
+        groupId = TEST_SCENARIO.id,
         name = "Event $id",
         conditionOperator = AND,
         priority = 0,
@@ -250,7 +251,7 @@ class DetectorEngineBitmapCacheTests {
         engine.startDetection(
             context = mockContext,
             scenario = TEST_SCENARIO,
-            events = events,
+            eventGroups = events.toTestEventGroups(),
             counters = emptyList(),
             liveDebugging = false,
             generateReport = false,

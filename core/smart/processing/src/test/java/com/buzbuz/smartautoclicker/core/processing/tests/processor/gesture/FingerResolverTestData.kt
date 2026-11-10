@@ -46,7 +46,7 @@ internal object FingerResolverTestData {
     private val ITEM_ID = Identifier(databaseId = 3L)
 
     fun newProcessingState(): ProcessingState = ProcessingState(
-        events = emptyList(),
+        eventGroups = emptyList(),
         counters = listOf(Counter(COUNTER_NAME, COUNTER_VALUE.toDouble(), SCENARIO_ID)),
         progressListener = null,
     )
@@ -56,7 +56,7 @@ internal object FingerResolverTestData {
         conditions: List<ScreenCondition> = emptyList(),
     ): Event = Event(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
+        groupId = SCENARIO_ID,
         name = "Event",
         conditionOperator = operator,
         conditions = conditions,

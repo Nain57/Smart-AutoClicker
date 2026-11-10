@@ -43,7 +43,7 @@ internal fun ScenarioWithEvents.toDomain(asDomain: Boolean = false) = Scenario(
     computeRate = scenario.computeRate,
     randomize = scenario.randomize,
     keepScreenOn = scenario.keepScreenOn,
-    eventCount = events.size,
+    eventCount = eventGroups.sumOf { group -> group.events.size },
     stats = stats.toDomain(),
 )
 
@@ -51,7 +51,9 @@ internal fun ScenarioWithEvents.toDomain(asDomain: Boolean = false) = Scenario(
 internal fun CompleteScenario.toDomain(cleanIds: Boolean = false): ScenarioContent =
     ScenarioContent(
         scenario = scenario.toDomain(cleanIds),
-        events = events.map { completeEventEntity -> completeEventEntity.toDomain(cleanIds) },
+        eventGroups = eventGroups
+            .map { completeGroup -> completeGroup.toDomain(cleanIds) }
+            .sortedBy { group -> group.priority },
         counters = counters.map { counter -> counter.toDomain() },
     )
 

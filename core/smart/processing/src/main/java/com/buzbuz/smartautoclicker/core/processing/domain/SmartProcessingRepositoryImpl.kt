@@ -159,13 +159,13 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     override suspend fun startDetection(context: Context, liveDebugging: Boolean, generateReport: Boolean, autoStopDuration: Duration?) {
         val id = scenarioId.value?.databaseId ?: return
         val scenario = scenarioRepository.getScenario(id) ?: return
-        val events = scenarioRepository.getEvents(id)
+        val eventGroups = scenarioRepository.getEventGroups(id)
         val counters = scenarioRepository.getCounters(id)
 
         detectorEngine.startDetection(
             context = context,
             scenario = scenario,
-            events = events,
+            eventGroups = eventGroups,
             counters = counters,
             liveDebugging = liveDebugging,
             generateReport = generateReport,
@@ -223,11 +223,11 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     }
 
     private fun tryElement(context: Context, elementTry: ScenarioTry) {
-        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; ImageEvents=${elementTry.events}")
+        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; Events=${elementTry.eventGroups}")
         detectorEngine.startDetection(
             context = context,
             scenario = elementTry.scenario,
-            events = elementTry.events,
+            eventGroups = elementTry.eventGroups,
             counters = elementTry.counters,
             liveDebugging = true,
             generateReport = false,

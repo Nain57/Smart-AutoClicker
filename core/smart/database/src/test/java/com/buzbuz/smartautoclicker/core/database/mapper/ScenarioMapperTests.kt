@@ -21,7 +21,9 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupWithEvents
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioWithEvents
 
 import org.junit.Assert.assertEquals
@@ -46,13 +48,25 @@ class ScenarioMapperTests {
     fun toDomain_from_ScenarioWithEvents() {
         val scenarioWithEvents = ScenarioWithEvents(
             ScenarioTestsData.getNewScenarioEntity(),
-            listOf(EventTestsData.getNewTriggerEventEntity(scenarioId = ScenarioTestsData.SCENARIO_ID)),
+            listOf(
+                EventGroupWithEvents(
+                    group = EventTestsData.getNewEventGroupEntity(id = 1L),
+                    events = listOf(EventTestsData.getNewEventEntity(id = 1L, groupId = 1L)),
+                ),
+                EventGroupWithEvents(
+                    group = EventTestsData.getNewEventGroupEntity(id = 2L),
+                    events = listOf(
+                        EventTestsData.getNewEventEntity(id = 2L, groupId = 2L),
+                        EventTestsData.getNewEventEntity(id = 3L, groupId = 2L),
+                    ),
+                ),
+            ),
             stats = null,
         ).toDomain()
         val expectedScenario = ScenarioTestsData.getNewScenario(
             ScenarioTestsData.SCENARIO_ID,
             ScenarioTestsData.SCENARIO_NAME,
-            eventCount = 1,
+            eventCount = 3,
             stats = ScenarioTestsData.defaultStats(),
         )
 
@@ -61,19 +75,43 @@ class ScenarioMapperTests {
 
     @Test
     fun toDomain_from_CompleteScenario() {
-        val (scenario, events) = CompleteScenario(
+        val content = CompleteScenario(
             scenario = ScenarioTestsData.getNewScenarioEntity(),
-            events = listOf(
-                CompleteEventEntity(
-                    event = EventTestsData.getNewTriggerEventEntity(scenarioId = ScenarioTestsData.SCENARIO_ID),
-                    actions = emptyList(),
-                    conditions = emptyList(),
+            eventGroups = listOf(
+                CompleteEventGroupEntity(
+                    group = EventTestsData.getNewEventGroupEntity(id = 2L, priority = 1),
+                    events = listOf(
+                        CompleteEventEntity(EventTestsData.getNewEventEntity(id = 2L, groupId = 2L), emptyList(), emptyList()),
+                    ),
+                ),
+                CompleteEventGroupEntity(
+                    group = EventTestsData.getNewEventGroupEntity(id = 1L, priority = 0),
+                    events = listOf(
+                        CompleteEventEntity(EventTestsData.getNewEventEntity(id = 1L, groupId = 1L), emptyList(), emptyList()),
+                    ),
                 ),
             ),
             counters = emptyList(),
         ).toDomain()
-        val expectedScenario = ScenarioTestsData.getNewScenario(ScenarioTestsData.SCENARIO_ID, ScenarioTestsData.SCENARIO_NAME)
 
-        assertEquals(expectedScenario, scenario)
+        assertEquals(
+            ScenarioTestsData.getNewScenario(ScenarioTestsData.SCENARIO_ID, ScenarioTestsData.SCENARIO_NAME),
+            content.scenario,
+        )
+        assertEquals(
+            listOf(
+                EventTestsData.getNewEventGroup(
+                    id = 1L,
+                    priority = 0,
+                    events = listOf(EventTestsData.getNewEvent(id = 1L, groupId = 1L)),
+                ),
+                EventTestsData.getNewEventGroup(
+                    id = 2L,
+                    priority = 1,
+                    events = listOf(EventTestsData.getNewEvent(id = 2L, groupId = 2L)),
+                ),
+            ),
+            content.eventGroups,
+        )
     }
 }

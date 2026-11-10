@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.ActionExecutor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
@@ -39,7 +40,7 @@ import kotlinx.coroutines.yield
  *
  * @param imageDetector the detector for images.
  * @param randomize true to randomize the actions values a bit to avoid being taken for a bot.
- * @param events the list of scenario events to be detected.
+ * @param eventGroups the list of scenario events to be detected.
  * @param bitmapSupplier provides the conditions bitmaps.
  * @param androidExecutor execute the actions requiring an interaction with Android.
  * @param currentTimeMs provides the current time in milliseconds, used to time the gestures holds.
@@ -54,7 +55,7 @@ internal class ScenarioProcessor(
     private val imageDetector: ImageDetector,
     scalingManager: ScalingManager,
     randomize: Boolean,
-    events: List<Event>,
+    eventGroups: List<EventGroup>,
     counters: List<Counter>,
     androidExecutor: AndroidActionExecutor,
     unblockWorkaroundEnabled: Boolean = false,
@@ -63,7 +64,7 @@ internal class ScenarioProcessor(
     private val onStopRequested: () -> Unit,
     private val progressListener: SmartProcessingListener?,
     @get:VisibleForTesting internal val processingState: ProcessingState = ProcessingState(
-        events = events,
+        eventGroups = eventGroups,
         counters = counters,
         progressListener = progressListener,
     ),
@@ -118,7 +119,7 @@ internal class ScenarioProcessor(
         // Finally, release it if it was held for a duration that has elapsed.
         val heldEvent = actionExecutor.getHeldEvent()
         if (heldEvent != null) {
-            if (!processingState.isEventEnabled(heldEvent.id)) {
+            if (!processingState.isEventEnabled(heldEvent)) {
                 Log.d(TAG, "Held event ${heldEvent.name} is disabled, releasing it")
                 releaseHeldEvent(HoldReleaseReason.EventDisabled, cooldown = false)
             } else if (!actionExecutor.checkHeldFinger()) {
@@ -162,7 +163,7 @@ internal class ScenarioProcessor(
                 // No conditions ? This should not happen, skip this event
                 if (event.conditions.isEmpty()) continue
                 // Enabled state of the event might have changed during the loop
-                if (!processingState.isEventEnabled(event.id)) continue
+                if (!processingState.isEventEnabled(event)) continue
                 // Event has a gesture currently held, skip interpretation
                 if (actionExecutor.isEventHeld(event)) continue
                 // Event is under cooldown, skip it

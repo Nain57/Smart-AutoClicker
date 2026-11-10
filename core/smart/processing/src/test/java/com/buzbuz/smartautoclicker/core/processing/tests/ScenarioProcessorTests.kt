@@ -59,6 +59,7 @@ import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.Finge
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newCondition
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newEvent
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
+import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -202,7 +203,7 @@ class ScenarioProcessorTests {
             imageDetector = mockImageDetector,
             scalingManager = mockScalingManager,
             randomize = false,
-            events = triggerEvent + events,
+            eventGroups = (triggerEvent + events).toTestEventGroups(),
             counters = counters,
             bitmapSupplier = mockBitmapSupplier::getBitmap,
             androidExecutor = mockAndroidExecutor,
@@ -1369,7 +1370,7 @@ class ScenarioProcessorTests {
         val counterName = "counter"
         val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
             enabledOnStart = true,
@@ -1547,7 +1548,7 @@ class ScenarioProcessorTests {
         val counterName = "counter"
         val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
             enabledOnStart = true,
@@ -1689,7 +1690,7 @@ class ScenarioProcessorTests {
         val counterName = "counter"
         val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
             enabledOnStart = true,

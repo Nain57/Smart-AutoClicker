@@ -181,7 +181,7 @@ class RepositoryTests {
     private fun newContent(): ScenarioContent =
         ScenarioContent(
             scenario = newScenario(),
-            events = emptyList(),
+            eventGroups = emptyList(),
             counters = emptyList(),
         )
 

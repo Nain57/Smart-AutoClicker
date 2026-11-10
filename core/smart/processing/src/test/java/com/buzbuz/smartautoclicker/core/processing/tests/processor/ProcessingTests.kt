@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.processing.tests.processor
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter.OperationType
@@ -29,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
+import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertTrue
@@ -79,12 +81,17 @@ class ProcessingTests {
     /** The object under test. */
     private lateinit var scenarioProcessor: ScenarioProcessor
 
+    private fun isEventEnabled(eventId: Identifier): Boolean =
+        scenarioProcessor.processingState.let { state ->
+            state.isEventEnabled(state.getEvents().first { event -> event.id == eventId })
+        }
+
     private fun createScenarioProcessor(testScenario: TestScenario) =
         ScenarioProcessor(
             processingTag = "tests",
             scalingManager = mockScalingManager,
             randomize = testScenario.scenario.randomize,
-            events = testScenario.events,
+            eventGroups = testScenario.events.toTestEventGroups(),
             counters = testScenario.counters,
             imageDetector = mockImageDetector,
             androidExecutor = mockAndroidExecutor,
@@ -193,33 +200,33 @@ class ProcessingTests {
         // Then: Event1 actions are executed: event1 is disabled, event2 is enabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertFalse("First frame: event1 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1))
+            isEventEnabled(eventId1))
         assertTrue("First frame: event2 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2))
+            isEventEnabled(eventId2))
 
         // When: Second frame, event1 is disabled allowing event2 to be detected.
         // Then: Event2 actions are executed: event1 is enabled, event2 is disabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertTrue("Second frame: event1 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1))
+            isEventEnabled(eventId1))
         assertFalse("Second frame: event2 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2))
+            isEventEnabled(eventId2))
 
         // When: Third frame, event1 is detected.
         // Then: Event1 actions are executed: event1 is disabled, event2 is enabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertFalse("Third frame: event1 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1))
+            isEventEnabled(eventId1))
         assertTrue("Third frame: event2 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2))
+            isEventEnabled(eventId2))
 
         // When: Fourth frame, event1 is disabled allowing event2 to be detected.
         // Then: Event2 actions are executed: event1 is enabled, event2 is disabled
         scenarioProcessor.process(testsData.newMockedScreenBitmap())
         assertTrue("Fourth frame: event1 should be enabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId1))
+            isEventEnabled(eventId1))
         assertFalse("Fourth frame: event2 should be disabled",
-            scenarioProcessor.processingState.isEventEnabled(eventId2))
+            isEventEnabled(eventId2))
     }
 
     /**

@@ -37,7 +37,7 @@ class CooldownsStateTests {
 
     private fun newScreenEvent(id: Long, cooldownMs: Long = 0L) = Event(
         id = Identifier(databaseId = id),
-        scenarioId = Identifier(databaseId = 1L),
+        groupId = Identifier(databaseId = 1L),
         name = "TestEvent",
         conditionOperator = AND,
         actions = emptyList(),
@@ -140,7 +140,7 @@ class CooldownsStateTests {
     fun startCooldownIfNeeded_triggerEvent_onlyMinDurationApplied() {
         val event = Event(
             id = Identifier(databaseId = 2L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "TestTrigger",
             conditionOperator = AND,
             enabledOnStart = true,

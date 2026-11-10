@@ -21,16 +21,17 @@ import android.content.Context
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 
 internal class ProcessingState(
-    events: List<Event>,
+    eventGroups: List<EventGroup>,
     counters: List<Counter>,
     private val progressListener: SmartProcessingListener?,
-    private val eventsState: EventsState = EventsState(events),
-    private val broadcastsState: BroadcastsState = BroadcastsState(events),
+    private val eventsState: EventsState = EventsState(eventGroups),
+    private val broadcastsState: BroadcastsState = BroadcastsState(eventGroups),
     private val countersState: CountersState = CountersState(counters, progressListener),
-    private val timersState: TimersState = TimersState(events),
+    private val timersState: TimersState = TimersState(eventGroups),
     private val cooldownState: CooldownsState = CooldownsState(),
 ) : IBroadcastsState by broadcastsState, ICountersState by countersState, ITimersState by timersState,
     IEventsState by eventsState, ICooldownsState by cooldownState {

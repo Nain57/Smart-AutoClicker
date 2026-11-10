@@ -113,7 +113,7 @@ internal fun SupportSQLiteDatabase.insertV12Condition(condition: V12Condition) {
     )
 }
 
-data class V12ToggleEvent(
+internal data class V12ToggleEvent(
     var id: Long,
     var eventId: Long,
     val name: String = "toggleEvent",

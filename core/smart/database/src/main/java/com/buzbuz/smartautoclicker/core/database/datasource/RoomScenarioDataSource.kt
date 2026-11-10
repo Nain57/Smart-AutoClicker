@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.database.ClickDatabase
 import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioStatsEntity
@@ -53,12 +54,12 @@ import com.buzbuz.smartautoclicker.core.database.mapper.toGestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.mapper.toGestureMotionEntities
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -115,6 +116,12 @@ internal class RoomScenarioDataSource @Inject constructor(
     override fun getEventsFlow(scenarioId: Long): Flow<List<Event>> =
         database.eventDao().getCompleteEventsFlow(scenarioId).mapList { it.toDomainEvent() }
 
+    override suspend fun getEventGroups(scenarioId: Long): List<EventGroup> =
+        database.eventGroupDao().getCompleteEventGroups(scenarioId).map { it.toDomain() }
+
+    override fun getEventGroupsFlow(scenarioId: Long): Flow<List<EventGroup>> =
+        database.eventGroupDao().getCompleteEventGroupsFlow(scenarioId).mapList { it.toDomain() }
+
     override suspend fun getCounters(scenarioId: Long): List<Counter> =
         database.countersDao().getScenarioCounters(scenarioId).map { it.toDomain() }
 
@@ -129,6 +136,9 @@ internal class RoomScenarioDataSource @Inject constructor(
 
     override suspend fun getEventName(eventId: Long): String? =
         database.eventDao().getEventName(eventId)
+
+    override suspend fun getEventGroupName(groupId: Long): String? =
+        database.eventGroupDao().getEventGroupName(groupId)
 
     override suspend fun addScenario(scenario: Scenario): Long {
         Log.d(TAG, "Add scenario to the database: ${scenario.id}")
@@ -153,25 +163,25 @@ internal class RoomScenarioDataSource @Inject constructor(
         content: ScenarioContent,
         onImageConditionsRemoved: suspend (List<String>) -> Unit,
     ): Long? {
-        val (scenario, events, counters) = content
+        val (scenario, eventGroups, counters) = content
         Log.d(TAG, "Add scenario copy to the database: ${scenario.id}")
 
-        // Check the events correctness
-        if (!events.areComplete())
-            throw IllegalArgumentException("Can't update scenario content, one of the event is not complete")
+        // Check the event groups correctness
+        if (!eventGroups.areComplete())
+            throw IllegalArgumentException("Can't update scenario content, one of the event group is not complete")
 
         return try {
             var scenarioId: Identifier? = null
             val conditionsRemoved = mutableListOf<String>()
             database.withTransaction {
-                // First insert the scenario to get its database id, and put it in all events
+                // First insert the scenario to get its database id, and put it in all event groups
                 scenarioId = Identifier(
                     databaseId = database.scenarioDao().add(scenario.toEntity())
                 )
 
-                updateEvents(
+                updateEventGroups(
                     scenarioDbId = scenarioId.databaseId,
-                    events = events,
+                    eventGroups = eventGroups,
                     onImageConditionsRemoved = { removed -> conditionsRemoved += removed },
                 )
 
@@ -191,7 +201,7 @@ internal class RoomScenarioDataSource @Inject constructor(
 
     override suspend fun updateScenario(
         scenario: Scenario,
-        events: List<Event>,
+        eventGroups: List<EventGroup>,
         counters: List<Counter>,
         onImageConditionsRemoved: suspend (List<String>) -> Unit,
     ): Boolean {
@@ -203,9 +213,9 @@ internal class RoomScenarioDataSource @Inject constructor(
                 // Update scenario entity values
                 database.scenarioDao().update(scenario.toEntity())
                 // Update scenario content
-                updateEvents(
+                updateEventGroups(
                     scenarioDbId = scenario.id.databaseId,
-                    events = events,
+                    eventGroups = eventGroups,
                     onImageConditionsRemoved = { removed -> conditionsRemoved += removed },
                 )
                 // Update counters
@@ -218,7 +228,7 @@ internal class RoomScenarioDataSource @Inject constructor(
             onImageConditionsRemoved(conditionsRemoved)
             true
         } catch (ex: Exception) {
-            Log.e(TAG, "Error while updating scenario\n* Scenario=$scenario\n* Events=$events\n", ex)
+            Log.e(TAG, "Error while updating scenario\n* Scenario=$scenario\n* EventGroups=$eventGroups\n", ex)
             false
         }
     }
@@ -261,12 +271,63 @@ internal class RoomScenarioDataSource @Inject constructor(
         database.conditionDao().updateCondition(condition.copy(path = newPath))
     }
 
+    /**
+     * Update the event groups of a scenario, and all of their events.
+     *
+     * Groups are added and updated before the events, as the events need the database id of their group. Removed
+     * groups are deleted only once the events are updated, as their deletion cascades to the events they still
+     * contain in database: an event moved from a removed group to another one must be moved before.
+     */
+    private suspend fun updateEventGroups(
+        scenarioDbId: Long,
+        eventGroups: List<EventGroup>,
+        onImageConditionsRemoved: suspend (List<String>) -> Unit,
+    ) {
+        scenarioUpdateState.initUpdateState()
+        val updater = DatabaseListUpdater<EventGroup, EventGroupEntity>()
+
+        Log.d(TAG, "Updating event groups in the database for scenario $scenarioDbId")
+        updater.refreshUpdateValues(
+            currentEntities = database.eventGroupDao().getEventGroups(scenarioDbId),
+            newItems = eventGroups,
+            mappingClosure = { group -> group.toEntity(scenarioDbId = scenarioDbId) },
+        )
+        Log.d(TAG, "Event groups updater: $updater")
+
+        val removedGroups = mutableListOf<EventGroupEntity>()
+        database.eventGroupDao().let { eventGroupDao ->
+            updater.executeUpdate(
+                addList = eventGroupDao::addEventGroups,
+                updateList = eventGroupDao::updateEventGroups,
+                removeList = { removed -> removedGroups.addAll(removed) },
+                onSuccess = { addedMapping, _, _, _ ->
+                    addedMapping.forEach { (domainId, dbId) ->
+                        scenarioUpdateState.addEventGroupIdMapping(domainId, dbId)
+                    }
+                }
+            )
+        }
+
+        updateEvents(
+            scenarioDbId = scenarioDbId,
+            events = eventGroups.flatMap { group ->
+                group.events.map { event -> event.copy(groupId = group.id) }
+            },
+            onImageConditionsRemoved = onImageConditionsRemoved,
+        )
+
+        if (removedGroups.isNotEmpty()) database.eventGroupDao().deleteEventGroups(removedGroups)
+    }
+
+    /**
+     * Update all events of a scenario, whatever their group is.
+     * Event groups must have been inserted in the database before calling this method.
+     */
     private suspend fun updateEvents(
         scenarioDbId: Long,
         events: List<Event>,
         onImageConditionsRemoved: suspend (List<String>) -> Unit,
     ) {
-        scenarioUpdateState.initUpdateState()
         val updater = DatabaseListUpdater<Event, EventEntity>()
 
         Log.d(TAG, "Updating events in the database for scenario $scenarioDbId")
@@ -274,9 +335,7 @@ internal class RoomScenarioDataSource @Inject constructor(
             currentEntities = database.eventDao().getEvents(scenarioDbId),
             newItems = events,
             mappingClosure = { event ->
-                event.toEntity().apply {
-                    scenarioId = scenarioDbId
-                }
+                event.toEntity(groupDbId = scenarioUpdateState.getEventGroupDbId(event.groupId))
             }
         )
         Log.d(TAG, "Events updater: $updater")
@@ -285,8 +344,12 @@ internal class RoomScenarioDataSource @Inject constructor(
             updater.executeUpdate(
                 addList = eventDao::addEvents,
                 updateList = eventDao::updateEvent,
-                removeList = eventDao::deleteEvents,
-                onSuccess = { addedMapping, added, updated, removed ->
+                removeList = { removed ->
+                    // Conditions are deleted by cascade with their event, get their paths before
+                    if (removed.isNotEmpty()) onImageConditionsRemoved(getImageConditionsPaths(removed))
+                    eventDao.deleteEvents(removed)
+                },
+                onSuccess = { addedMapping, added, updated, _ ->
                     addedMapping.forEach { (domainId, dbId) ->
                         scenarioUpdateState.addEventIdMapping(domainId, dbId)
                     }
@@ -298,12 +361,15 @@ internal class RoomScenarioDataSource @Inject constructor(
                         },
                         onImageConditionsRemoved = onImageConditionsRemoved,
                     )
-
-                    if (removed.isNotEmpty()) onImageConditionsRemoved(events.getRemovedConditionsPath(removed))
                 }
             )
         }
     }
+
+    private suspend fun getImageConditionsPaths(events: List<EventEntity>): List<String> =
+        events
+            .flatMap { event -> database.conditionDao().getConditionsPaths(event.id) }
+            .distinct()
 
     private suspend fun updateEventsChildren(
         events: List<Event>,
@@ -531,20 +597,6 @@ internal class RoomScenarioDataSource @Inject constructor(
             database.countersDao().deleteCounter(counter.name, scenarioDbId)
         }
     }
-
-    private fun List<Event>.getRemovedConditionsPath(removedEntities: List<EventEntity>): List<String> =
-        buildList {
-            removedEntities.forEach { removedEntity ->
-                // Find the deleted domain event, get its image conditions list and map to their path
-                val removedEvent = this@getRemovedConditionsPath
-                    .find { event -> event.id.databaseId == removedEntity.id }
-                    ?.conditions?.filterIsInstance<ScreenCondition.Image>()
-                    ?.map { condition -> condition.path }
-                    ?: return@forEach
-
-                addAll(removedEvent)
-            }
-        }
 }
 
 /** @return the identifier of the condition this motion is positioned on, if any. */

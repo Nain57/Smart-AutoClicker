@@ -169,7 +169,7 @@ internal object ConditionTestsData {
         name: String = CONDITION_NAME,
         broadcastAction: String = CONDITION_BROADCAST_ACTION,
         eventId: Long
-    ) = TriggerCondition.OnBroadcastReceived(id.asIdentifier(), eventId.asIdentifier(), name, broadcastAction)
+    ) = TriggerCondition.OnBroadcastReceived(id.asIdentifier(), eventId.asIdentifier(), name, 0, broadcastAction)
 
     fun getNewCounterReachedConditionEntity(
         id: Long = CONDITION_ID,
@@ -190,7 +190,7 @@ internal object ConditionTestsData {
         counterOperator: ComparisonOperation = CONDITION_COUNTER_OPERATION,
         counterValue: Double = CONDITION_COUNTER_VALUE,
         eventId: Long
-    ) = TriggerCondition.OnCounterCountReached(id.asIdentifier(), eventId.asIdentifier(), name, counterName,
+    ) = TriggerCondition.OnCounterCountReached(id.asIdentifier(), eventId.asIdentifier(), name, 0, counterName,
         counterOperator, CounterOperationValue.Number(counterValue))
 
     fun getNewTimerReachedConditionEntity(
@@ -207,5 +207,5 @@ internal object ConditionTestsData {
         timerValueMs: Long = CONDITION_TIMER_MS,
         restartWhenReached: Boolean = true,
         eventId: Long
-    ) = TriggerCondition.OnTimerReached(id.asIdentifier(), eventId.asIdentifier(), name, timerValueMs, restartWhenReached)
+    ) = TriggerCondition.OnTimerReached(id.asIdentifier(), eventId.asIdentifier(), name, 0, timerValueMs, restartWhenReached)
 }

@@ -25,14 +25,24 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 internal sealed class ScenarioTry {
 
     internal abstract val scenario: Scenario
-    internal abstract val events: List<Event>
+    internal abstract val eventGroups: List<EventGroup>
     internal abstract val counters: List<Counter>
 
+    protected fun getTestEventGroup(events: List<Event>): EventGroup =
+        EventGroup(
+            id = Identifier(databaseId = 1),
+            scenarioId = scenario.id,
+            name = "",
+            enabledOnStart = true,
+            priority = 0,
+            events = events,
+        )
 }
 
 internal class ImageEventTry(
@@ -41,10 +51,11 @@ internal class ImageEventTry(
     val event: Event,
 ) : ScenarioTry() {
 
-    override val events: List<Event> = listOf(getTestEvent())
+    override val eventGroups: List<EventGroup> = listOf(getTestEventGroup(listOf(getTestEvent())))
 
     private fun getTestEvent(): Event =
         event.copy(
+            groupId = Identifier(databaseId = 1),
             enabledOnStart = true,
             actions = event.actions.filter { action -> action.canBeTried() }
         )
@@ -59,13 +70,13 @@ internal class ScreenConditionTry(
     val condition: ScreenCondition,
 ) : ScenarioTry() {
 
-    override val events: List<Event> = listOf(getTestImageEvent())
+    override val eventGroups: List<EventGroup> = listOf(getTestEventGroup(listOf(getTestImageEvent())))
 
     private fun getTestImageEvent(): Event {
         val tryEventId = Identifier(databaseId = 1L)
         return Event(
             id = tryEventId,
-            scenarioId = scenario.id,
+            groupId = Identifier(databaseId = 1L),
             name = "Test Event",
             conditionOperator = AND,
             enabledOnStart = true,
@@ -93,13 +104,13 @@ internal class ActionTry(
     val action: Action,
 ) : ScenarioTry() {
 
-    override val events: List<Event> = listOf(getTestTriggerEvent())
+    override val eventGroups: List<EventGroup> = listOf(getTestEventGroup(listOf(getTestTriggerEvent())))
 
     private fun getTestTriggerEvent(): Event {
         val tryEventId = Identifier(databaseId = 1L)
         return Event(
             id = tryEventId,
-            scenarioId = scenario.id,
+            groupId = Identifier(databaseId = 1L),
             name = "Test Event",
             conditionOperator = AND,
             enabledOnStart = true,

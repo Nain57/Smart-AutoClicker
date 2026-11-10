@@ -31,7 +31,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 
 /**
  *
- * @param id The unique identifier of the scenario for this event.
+ * @param id The unique identifier of the event.
+ * @param groupId The identifier of the [EventGroup] containing this event.
  * @param name The name of the event.
  * @param conditionOperator The operator to apply between the conditions in the [conditions] list.
  * @param enabledOnStart Tells if the event should be evaluated with the scenario, or if it should be enabled by an action.
@@ -41,7 +42,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
  */
 data class Event(
     override val id: Identifier,
-    val scenarioId: Identifier,
+    val groupId: Identifier,
     val name: String,
     @ConditionOperator val conditionOperator: Int,
     val enabledOnStart: Boolean,

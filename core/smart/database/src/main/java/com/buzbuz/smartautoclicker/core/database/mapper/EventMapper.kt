@@ -23,10 +23,14 @@ import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 
-internal fun Event.toEntity(): EventEntity =
+/**
+ * @param groupDbId the database identifier of the group containing this event. Default to the database identifier of
+ * [Event.groupId], but must be provided if the group has not been inserted in the database yet.
+ */
+internal fun Event.toEntity(groupDbId: Long = groupId.databaseId): EventEntity =
     EventEntity(
         id = id.databaseId,
-        scenarioId = scenarioId.databaseId,
+        groupId = groupDbId,
         name = name,
         conditionOperator = conditionOperator,
         priority = priority,
@@ -39,7 +43,7 @@ internal fun Event.toEntity(): EventEntity =
 internal fun CompleteEventEntity.toDomainEvent(cleanIds: Boolean = false): Event =
     Event(
         id = Identifier(id = event.id, asTemporary = cleanIds),
-        scenarioId = Identifier(id = event.scenarioId, asTemporary = cleanIds),
+        groupId = Identifier(id = event.groupId, asTemporary = cleanIds),
         name= event.name,
         conditionOperator = event.conditionOperator,
         priority = event.priority,
