@@ -25,8 +25,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 import kotlinx.coroutines.flow.Flow
@@ -37,17 +36,24 @@ interface IEditionState {
     val scenarioCompleteState: Flow<EditedElementState<EditedScenarioState>>
     val scenarioState: Flow<EditedElementState<Scenario>>
 
-    // Edited Scenario child items (ImageEvents and TriggerEvents)
-    val allEditedEventsFlow: Flow<List<Event>>
-    val editedScreenEventsState: Flow<EditedListState<ScreenEvent>>
-    val editedTriggerEventsState: Flow<EditedListState<TriggerEvent>>
+    // Edited Scenario child items (EventGroups and Counters)
+    /** All event groups of the scenario, with their events, ordered by priority. */
+    val allEditedEventGroupsFlow: Flow<List<EventGroup>>
+    /** State of the event groups list, with their events, ordered by priority. */
+    val editedEventGroupsState: Flow<EditedListState<EventGroup>>
     val allEditedCountersFlow: Flow<List<Counter>>
     val editedCountersState: Flow<EditedListState<Counter>>
 
+    // Edited Event Group
+    /** State of the edited group, with its events ordered by priority. */
+    val editedEventGroupState: Flow<EditedElementState<EventGroup>>
+
+    // Events, from all groups
+    val allEditedEventsFlow: Flow<List<Event>>
+    val editedEventsState: Flow<EditedListState<Event>>
+
     // Edited Event
     val editedEventState: Flow<EditedElementState<Event>>
-    val editedScreenEventState: Flow<EditedElementState<ScreenEvent>>
-    val editedTriggerEventState: Flow<EditedElementState<TriggerEvent>>
 
     // Edited Event child conditions
     val editedEventConditionsState: Flow<EditedListState<Condition>>
@@ -69,6 +75,8 @@ interface IEditionState {
     fun getScenario(): Scenario?
     fun getAllEditedCounters(): List<Counter>
     fun getCounter(name: String): Counter?
+    fun getAllEditedEventGroups(): List<EventGroup>
+    fun getEditedEventGroup(): EventGroup?
     fun getAllEditedEvents(): List<Event>
     fun getEditedEvent(): Event?
     fun <T : Action> getEditedEventActions(): List<T>?
@@ -83,8 +91,14 @@ interface IEditionState {
     /** Check if this event id is set for one of the edited events. */
     fun isEventIdValidInEditedScenario(eventId: Identifier): Boolean
 
+    /** Check if this group id is set for one of the edited event groups. */
+    fun isEventGroupIdValidInEditedScenario(groupId: Identifier): Boolean
+
     /** Check if the edited Event is referenced by an Action in the edited scenario. */
     fun isEditedEventReferencedByAction(): Boolean
+
+    /** Check if one of the events of the edited Event Group is referenced by an Action outside of this group. */
+    fun isEditedEventGroupReferencedByAction(): Boolean
 
     /**
      * Check if the edited Condition is referenced by an Action in the edited event that will be deleted with it.

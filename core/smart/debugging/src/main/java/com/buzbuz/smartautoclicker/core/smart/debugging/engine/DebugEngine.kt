@@ -24,10 +24,7 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.core.processing.domain.EventType
 import com.buzbuz.smartautoclicker.core.processing.domain.HoldReleaseReason
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
@@ -125,11 +122,11 @@ internal class DebugEngine @Inject constructor(
     }
 
     // Processing started on current frame
-    override fun onEventsListProcessingStarted(eventType: EventType) {
+    override fun onEventsListProcessingStarted() {
         coroutineScopeIo.launch {
             if (!shouldWriteReport) return@launch
 
-            overviewRecorder.onFrameProcessingStarted(eventType)
+            overviewRecorder.onFrameProcessingStarted()
         }
     }
 
@@ -160,21 +157,7 @@ internal class DebugEngine @Inject constructor(
             if (fulfilled) eventOccurrencesRecorder.onEventFulfilled(event)
             if (!shouldGenerateLiveEvents) return@launch
 
-            _lastEventProcessed.update {
-                @Suppress("UNCHECKED_CAST")
-                when (event) {
-                    is ScreenEvent -> getLiveScreenEventOccurrence(
-                        event = event,
-                        fulfilled = fulfilled,
-                        results = results as List<ProcessedConditionResult.Screen>,
-                    )
-                    is TriggerEvent -> getLiveTriggerEventOccurrence(
-                        event = event,
-                        fulfilled = fulfilled,
-                        results = results as List<ProcessedConditionResult.Trigger>,
-                    )
-                }
-            }
+            _lastEventProcessed.update { getLiveEventOccurrence(event, fulfilled, results) }
         }
     }
 
@@ -183,18 +166,9 @@ internal class DebugEngine @Inject constructor(
         coroutineScopeIo.launch {
             if (!shouldWriteReport) return@launch
 
-            overviewRecorder.onActionsExecuted(event)
-
-            @Suppress("UNCHECKED_CAST")
-            when (event) {
-                is ScreenEvent -> {
-                    writeImageEventToReport(event)
-                    screenConditionOccurrenceRecorder.reset()
-                }
-
-                is TriggerEvent ->
-                    writeTriggerEventToReport(event, results as List<ProcessedConditionResult.Trigger>)
-            }
+            overviewRecorder.onActionsExecuted()
+            writeEventToReport(event, results)
+            screenConditionOccurrenceRecorder.reset()
         }
     }
 
@@ -213,20 +187,8 @@ internal class DebugEngine @Inject constructor(
         coroutineScopeIo.launch {
             if (!shouldWriteReport) return@launch
 
-            @Suppress("UNCHECKED_CAST")
-            when (event) {
-                is ScreenEvent -> {
-                    writeScreenHeldEventCheckToReport(event, held, timestampMs)
-                    screenConditionOccurrenceRecorder.reset()
-                }
-
-                is TriggerEvent -> writeTriggerHeldEventCheckToReport(
-                    event = event,
-                    held = held,
-                    timestampMs = timestampMs,
-                    results = results as List<ProcessedConditionResult.Trigger>,
-                )
-            }
+            writeHeldEventCheckToReport(event, held, timestampMs, results)
+            screenConditionOccurrenceRecorder.reset()
         }
     }
 
@@ -242,11 +204,11 @@ internal class DebugEngine @Inject constructor(
     }
 
     // Processing ended on current frame
-    override fun onEventsProcessingCompleted(eventType: EventType) {
+    override fun onEventsProcessingCompleted() {
         coroutineScopeIo.launch {
             if (!shouldWriteReport) return@launch
 
-            overviewRecorder.onFrameProcessingStopped(eventType)
+            overviewRecorder.onFrameProcessingStopped()
         }
     }
 
@@ -254,7 +216,7 @@ internal class DebugEngine @Inject constructor(
         coroutineScopeIo.launch {
             if (!shouldWriteReport) return@launch
 
-            overviewRecorder.onFrameProcessingStopped(null)
+            overviewRecorder.onFrameProcessingStopped()
             screenConditionOccurrenceRecorder.reset()
             eventOccurrencesRecorder.reset()
         }
@@ -301,8 +263,7 @@ internal class DebugEngine @Inject constructor(
                         duration = overviewRecorder.sessionDurationMs.milliseconds,
                         frameCount = overviewRecorder.frameCount,
                         averageFrameProcessingDuration = overviewRecorder.averageFrameProcessingDurationMs.milliseconds,
-                        imageEventFulfilledCount = overviewRecorder.imageEventFulfilledCount,
-                        triggerEventFulfilledCount = overviewRecorder.triggerEventFulfilledCount,
+                        eventFulfilledCount = overviewRecorder.eventFulfilledCount,
                         counterNames = counterValuesRecorder.counterNames,
                     )
                 )
@@ -323,92 +284,50 @@ internal class DebugEngine @Inject constructor(
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun getLiveScreenEventOccurrence(event: Event, fulfilled: Boolean, results: List<ProcessedConditionResult.Screen>): DebugLiveEventOccurrence.Screen =
-        DebugLiveEventOccurrence.Screen(
-            event = event as ScreenEvent,
+    private fun getLiveEventOccurrence(
+        event: Event,
+        fulfilled: Boolean,
+        results: List<ProcessedConditionResult>,
+    ): DebugLiveEventOccurrence =
+        DebugLiveEventOccurrence(
+            event = event,
             fulfilled = fulfilled,
             fulfilledCount = eventOccurrencesRecorder.getEventOccurrences(event.id.databaseId),
             processingDurationMs = eventOccurrencesRecorder.getLastEventDurationMs(),
             timestamp = System.currentTimeMillis(),
-            conditionsResults = results.map { result ->
-                DebugLiveEventConditionResult.Screen(
-                    condition = result.condition,
-                    isFulfilled = result.isFulfilled,
-                    isDetected = result.haveBeenDetected,
-                    confidenceRate = result.confidenceRate,
-                    detectionArea = result.getDetectionArea(),
-                )
-            },
-        )
-
-    @Suppress("UNCHECKED_CAST")
-    private fun getLiveTriggerEventOccurrence(event: Event, fulfilled: Boolean, results: List<ProcessedConditionResult.Trigger>): DebugLiveEventOccurrence.Trigger =
-        DebugLiveEventOccurrence.Trigger(
-            event = event as TriggerEvent,
-            fulfilled = fulfilled,
-            fulfilledCount = eventOccurrencesRecorder.getEventOccurrences(event.id.databaseId),
-            processingDurationMs = eventOccurrencesRecorder.getLastEventDurationMs(),
-            timestamp = System.currentTimeMillis(),
-            conditionsResults = results.map { result ->
-                DebugLiveEventConditionResult.Trigger(
-                    condition = result.condition,
-                    isFulfilled = result.isFulfilled,
-                )
-            },
+            conditionsResults = results.map { result -> result.toLiveConditionResult() },
         )
 
     private suspend fun writeCountersInitToReport(counters: List<Counter>) {
         debugReportLocalDataSource.writeMessageToReport(counters.toCountersInitProtobuf())
     }
 
-    private suspend fun writeImageEventToReport(event: ScreenEvent) {
+    private fun List<ProcessedConditionResult>.toReportConditionResults(): List<DebugReportConditionResult> =
+        map { result -> result.toReportConditionResult(screenConditionOccurrenceRecorder) }
+
+    private suspend fun writeEventToReport(event: Event, results: List<ProcessedConditionResult>) {
         debugReportLocalDataSource.writeEventOccurrenceToReport(
-            occurrence = DebugReportEventOccurrence.ScreenEvent(
+            occurrence = DebugReportEventOccurrence.Event(
                 eventId = event.id.databaseId,
                 frameNumber = overviewRecorder.frameCount,
                 relativeTimestampMs = overviewRecorder.sessionDurationMs,
-                conditionsResults = screenConditionOccurrenceRecorder.screenConditionResults.toList(),
-                counterChanges = counterValuesRecorder.eventCounterChanges.toList(),
-                eventStateChanges = eventStateRecorder.changes.toList(),
-            )
-        )
-    }
-
-    private suspend fun writeTriggerEventToReport(event: TriggerEvent, results: List<ProcessedConditionResult.Trigger>) {
-        debugReportLocalDataSource.writeEventOccurrenceToReport(
-            occurrence = DebugReportEventOccurrence.TriggerEvent(
-                eventId = event.id.databaseId,
-                relativeTimestampMs = overviewRecorder.sessionDurationMs,
-                counterChanges = counterValuesRecorder.eventCounterChanges.toList(),
-                eventStateChanges = eventStateRecorder.changes.toList(),
                 conditionsResults = results.toReportConditionResults(),
+                counterChanges = counterValuesRecorder.eventCounterChanges.toList(),
+                eventStateChanges = eventStateRecorder.changes.toList(),
             )
         )
     }
 
-    private suspend fun writeScreenHeldEventCheckToReport(event: ScreenEvent, held: Boolean, timestampMs: Long) {
-        debugReportLocalDataSource.writeEventOccurrenceToReport(
-            occurrence = DebugReportEventOccurrence.HeldEventCheck.Screen(
-                eventId = event.id.databaseId,
-                frameNumber = overviewRecorder.frameCount,
-                relativeTimestampMs = overviewRecorder.sessionDurationMs,
-                conditionsResults = screenConditionOccurrenceRecorder.screenConditionResults.toList(),
-                releaseReason = if (held) null else DebugReportHoldReleaseReason.UNFULFILLED,
-                holdDurationMs = heldEventRecorder.getHoldDurationMs(event, timestampMs),
-            )
-        )
-    }
-
-    private suspend fun writeTriggerHeldEventCheckToReport(
-        event: TriggerEvent,
+    private suspend fun writeHeldEventCheckToReport(
+        event: Event,
         held: Boolean,
         timestampMs: Long,
-        results: List<ProcessedConditionResult.Trigger>,
+        results: List<ProcessedConditionResult>,
     ) {
         debugReportLocalDataSource.writeEventOccurrenceToReport(
-            occurrence = DebugReportEventOccurrence.HeldEventCheck.Trigger(
+            occurrence = DebugReportEventOccurrence.HeldEventCheck(
                 eventId = event.id.databaseId,
+                frameNumber = overviewRecorder.frameCount,
                 relativeTimestampMs = overviewRecorder.sessionDurationMs,
                 conditionsResults = results.toReportConditionResults(),
                 releaseReason = if (held) null else DebugReportHoldReleaseReason.UNFULFILLED,
@@ -423,29 +342,19 @@ internal class DebugEngine @Inject constructor(
         releaseReason: DebugReportHoldReleaseReason,
         timestampMs: Long,
     ) {
-        val holdDurationMs = heldEventRecorder.getHoldDurationMs(event, timestampMs)
         debugReportLocalDataSource.writeEventOccurrenceToReport(
-            occurrence = when (event) {
-                is ScreenEvent -> DebugReportEventOccurrence.HeldEventCheck.Screen(
-                    eventId = event.id.databaseId,
-                    // TODO: Remove the +1 once the ScenarioProcessor loop is rewritten. A release outside of a frame
-                    //  processing (user touch, event disabled) is detected before the next frame starts.
-                    frameNumber =
-                        if (overviewRecorder.isProcessingFrame) overviewRecorder.frameCount
-                        else overviewRecorder.frameCount + 1,
-                    relativeTimestampMs = overviewRecorder.sessionDurationMs,
-                    conditionsResults = emptyList(),
-                    releaseReason = releaseReason,
-                    holdDurationMs = holdDurationMs,
-                )
-                is TriggerEvent -> DebugReportEventOccurrence.HeldEventCheck.Trigger(
-                    eventId = event.id.databaseId,
-                    relativeTimestampMs = overviewRecorder.sessionDurationMs,
-                    conditionsResults = emptyList(),
-                    releaseReason = releaseReason,
-                    holdDurationMs = holdDurationMs,
-                )
-            }
+            occurrence = DebugReportEventOccurrence.HeldEventCheck(
+                eventId = event.id.databaseId,
+                // TODO: Remove the +1 once the ScenarioProcessor loop is rewritten. A release outside of a frame
+                //  processing (user touch, event disabled) is detected before the next frame starts.
+                frameNumber =
+                    if (overviewRecorder.isProcessingFrame) overviewRecorder.frameCount
+                    else overviewRecorder.frameCount + 1,
+                relativeTimestampMs = overviewRecorder.sessionDurationMs,
+                conditionsResults = emptyList(),
+                releaseReason = releaseReason,
+                holdDurationMs = heldEventRecorder.getHoldDurationMs(event, timestampMs),
+            )
         )
     }
 }
@@ -465,11 +374,37 @@ private fun LiveHold.toLiveHeldEventTicker(): Flow<DebugLiveHeldEvent> = flow {
     }
 }
 
-private fun List<ProcessedConditionResult.Trigger>.toReportConditionResults(): List<DebugReportConditionResult.TriggerCondition> =
-    map { result ->
-        DebugReportConditionResult.TriggerCondition(
-            conditionId = result.condition.id.databaseId,
-            isFulFilled = result.isFulfilled,
+/** The detection durations of the screen conditions are only known by the [ScreenConditionOccurrenceRecorder]. */
+private fun ProcessedConditionResult.toReportConditionResult(
+    screenConditionRecorder: ScreenConditionOccurrenceRecorder,
+): DebugReportConditionResult =
+    when (this) {
+        is ProcessedConditionResult.Screen -> DebugReportConditionResult.ScreenCondition(
+            conditionId = condition.id.databaseId,
+            isFulFilled = isFulfilled,
+            detectionDurationMs = screenConditionRecorder.getDetectionDurationMs(condition.id.databaseId),
+            confidenceRate = confidenceRate,
+        )
+
+        is ProcessedConditionResult.Trigger -> DebugReportConditionResult.TriggerCondition(
+            conditionId = condition.id.databaseId,
+            isFulFilled = isFulfilled,
+        )
+    }
+
+private fun ProcessedConditionResult.toLiveConditionResult(): DebugLiveEventConditionResult =
+    when (this) {
+        is ProcessedConditionResult.Screen -> DebugLiveEventConditionResult.Screen(
+            condition = condition,
+            isFulfilled = isFulfilled,
+            isDetected = haveBeenDetected,
+            confidenceRate = confidenceRate,
+            detectionArea = getDetectionArea(),
+        )
+
+        is ProcessedConditionResult.Trigger -> DebugLiveEventConditionResult.Trigger(
+            condition = condition,
+            isFulfilled = isFulfilled,
         )
     }
 

@@ -24,8 +24,7 @@ import kotlin.time.Duration
  * @param duration The duration of the detection session.
  * @param frameCount The number of frames processed during the session.
  * @param averageFrameProcessingDuration The average duration of a frame processing.
- * @param imageEventFulfilledCount The number of image events that have been triggered during the session.
- * @param triggerEventFulfilledCount The number of image events that have been triggered during the session.
+ * @param eventFulfilledCount The number of events that have been fulfilled during the session.
  * @param counterNames The names of all counters available in the scenario that was ran to made this report.
  */
 data class DebugReportOverview(
@@ -33,7 +32,6 @@ data class DebugReportOverview(
     val duration: Duration,
     val frameCount: Long,
     val averageFrameProcessingDuration: Duration,
-    val imageEventFulfilledCount: Int,
-    val triggerEventFulfilledCount: Int,
+    val eventFulfilledCount: Int,
     val counterNames: Set<String>,
 )

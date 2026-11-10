@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -31,13 +30,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events.EventsEditor
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events.ScreenEventsEditor
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events.TriggerEventsEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedScenarioState
@@ -47,9 +42,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,32 +55,30 @@ internal class EditionState internal constructor(
     override val scenarioCompleteState: Flow<EditedElementState<EditedScenarioState>> =
         combine(
             editor.editedScenarioState,
-            editor.editedScreenEventListState,
-            editor.editedTriggerEventListState,
+            editor.editedEventGroupListState,
+            editor.editedEventListState,
             editor.editedCountersListState,
-        ) { scenario, imageEvents, triggerEvents, counters ->
+        ) { scenario, groups, events, counters ->
 
-            if (scenario.value == null || imageEvents.value == null || triggerEvents.value == null || counters.value == null)
+            if (scenario.value == null || groups.value == null || events.value == null || counters.value == null)
                 return@combine EditedElementState(value = null, hasChanged = false, canBeSaved = false)
 
             EditedElementState(
-                value = EditedScenarioState(scenario.value, imageEvents.value, triggerEvents.value),
-                hasChanged = scenario.hasChanged || imageEvents.hasChanged || triggerEvents.hasChanged || counters.hasChanged,
-                canBeSaved = scenario.canBeSaved && imageEvents.canBeSaved && triggerEvents.canBeSaved && counters.canBeSaved
-                        && (imageEvents.value.isNotEmpty() || triggerEvents.value.isNotEmpty()),
+                value = EditedScenarioState(scenario.value, groups.value),
+                hasChanged = scenario.hasChanged || groups.hasChanged || events.hasChanged || counters.hasChanged,
+                canBeSaved = scenario.canBeSaved && groups.canBeSaved && events.canBeSaved && counters.canBeSaved
+                        && events.value.isNotEmpty(),
             )
         }
 
     override val scenarioState: Flow<EditedElementState<Scenario>> =
         editor.editedScenarioState
 
-    override val editedScreenEventsState: Flow<EditedListState<ScreenEvent>> =
-        editor.editedScreenEventListState.map { listState ->
-            listState.copy(value = listState.value?.sortedByPriority()?.toList() ?: emptyList())
-        }
+    override val allEditedEventGroupsFlow: Flow<List<EventGroup>> =
+        editor.allEditedEventGroups
 
-    override val editedTriggerEventsState: Flow<EditedListState<TriggerEvent>> =
-        editor.editedTriggerEventListState
+    override val editedEventGroupsState: Flow<EditedListState<EventGroup>> =
+        editor.editedEventGroupListState
 
     override val allEditedCountersFlow: Flow<List<Counter>> =
         editor.allEditedCounters.filterNotNull()
@@ -93,19 +86,17 @@ internal class EditionState internal constructor(
     override val editedCountersState: Flow<EditedListState<Counter>> =
         editor.editedCountersListState
 
-    override val editedScreenEventState: Flow<EditedElementState<ScreenEvent>> =
-        editor.editedScreenEventState
+    override val editedEventGroupState: Flow<EditedElementState<EventGroup>> =
+        editor.editedEventGroupState
 
-    override val editedTriggerEventState: Flow<EditedElementState<TriggerEvent>> =
-        editor.editedTriggerEventState
-
-    override val allEditedEventsFlow : Flow<List<Event>> =
+    override val allEditedEventsFlow: Flow<List<Event>> =
         editor.allEditedEvents
 
+    override val editedEventsState: Flow<EditedListState<Event>> =
+        editor.editedEventListState
+
     override val editedEventState: Flow<EditedElementState<Event>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor?.editedItemState ?: emptyFlow()
-        }
+        editor.editedEventState
 
     override val editedEventConditionsState: Flow<EditedListState<Condition>> =
         editor.currentEventEditor.flatMapLatest { eventEditor ->
@@ -113,51 +104,16 @@ internal class EditionState internal constructor(
         }
 
     override val editedEventScreenConditionsState: Flow<EditedListState<ScreenCondition>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor ?: return@flatMapLatest emptyFlow()
-            val editor = (eventEditor as EventsEditor<*, *>)
-
-            if (editor is ScreenEventsEditor)
-                editor.conditionsEditor.listState
-            else flowOf(
-                EditedListState(
-                    value = emptyList(),
-                    itemValidity = emptyList(),
-                    hasChanged = false,
-                    canBeSaved = true,
-                )
-            )
-        }
+        editedEventConditionsState.map { listState -> listState.filterIsInstance<ScreenCondition>() }
 
     override val editedScreenConditionState: Flow<EditedElementState<ScreenCondition>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor ?: return@flatMapLatest emptyFlow()
-            val editor = (eventEditor as EventsEditor<*, *>)
-
-            if (editor is ScreenEventsEditor)
-                editor.conditionsEditor.editedItemState
-            else emptyFlow()
-        }
+        editedConditionState<ScreenCondition>()
 
     override val editedEventTriggerConditionsState: Flow<EditedListState<TriggerCondition>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor ?: return@flatMapLatest emptyFlow()
-            val editor = (eventEditor as EventsEditor<*, *>)
-
-            if (editor is TriggerEventsEditor)
-                editor.conditionsEditor.listState
-            else emptyFlow()
-        }
+        editedEventConditionsState.map { listState -> listState.filterIsInstance<TriggerCondition>() }
 
     override val editedTriggerConditionState: Flow<EditedElementState<TriggerCondition>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor ?: return@flatMapLatest emptyFlow()
-            val editor = (eventEditor as EventsEditor<*, *>)
-
-            if (editor is TriggerEventsEditor)
-                editor.conditionsEditor.editedItemState
-            else emptyFlow()
-        }
+        editedConditionState<TriggerCondition>()
 
     override val editedEventActionsState: Flow<EditedListState<Action>> =
         editor.currentEventEditor.flatMapLatest { eventEditor ->
@@ -193,6 +149,12 @@ internal class EditionState internal constructor(
     override fun getCounter(name: String): Counter? =
         editor.getCounter(name)
 
+    override fun getAllEditedEventGroups(): List<EventGroup> =
+        editor.getAllEditedEventGroups()
+
+    override fun getEditedEventGroup(): EventGroup? =
+        editor.getEditedEventGroup()
+
     override fun getAllEditedEvents(): List<Event> =
         editor.getAllEditedEvents()
 
@@ -208,19 +170,13 @@ internal class EditionState internal constructor(
         editor.currentEventEditor.value?.conditionsEditor?.editedList?.value as List<T>?
 
     override fun getEditedEventScreenConditions(): List<ScreenCondition>? =
-        when (val eventEditor = editor.currentEventEditor.value) {
-            null -> null
-            is ScreenEventsEditor -> eventEditor.conditionsEditor.editedList.value
-            else -> emptyList()
-        }
+        editor.currentEventEditor.value?.conditionsEditor?.editedList?.value?.filterIsInstance<ScreenCondition>()
 
     @Suppress("UNCHECKED_CAST")
-
     override fun <T : Condition> getEditedCondition(): T? =
         editor.currentEventEditor.value?.conditionsEditor?.editedItem?.value as T?
 
     @Suppress("UNCHECKED_CAST")
-
     override fun <T : Action> getEditedAction(): T? =
         editor.currentEventEditor.value?.actionsEditor?.editedItem?.value as T?
 
@@ -236,17 +192,26 @@ internal class EditionState internal constructor(
     override fun isEventIdValidInEditedScenario(eventId: Identifier): Boolean =
         getAllEditedEvents().find { eventId == it.id } != null
 
+    override fun isEventGroupIdValidInEditedScenario(groupId: Identifier): Boolean =
+        getAllEditedEventGroups().any { groupId == it.id }
+
     override fun isEditedEventReferencedByAction(): Boolean {
         val event = getEditedEvent() ?: return false
-        val scenarioEvents = getAllEditedEvents()
+        return getAllEditedEvents().isAnyEventReferenced(
+            referencedIds = setOf(event.id),
+            ignoredIds = setOf(event.id),
+        )
+    }
 
-        return scenarioEvents.find { scenarioEvent ->
-            if (scenarioEvent.id == event.id) return@find false
+    override fun isEditedEventGroupReferencedByAction(): Boolean {
+        val group = getEditedEventGroup() ?: return false
+        val groupEventsIds = group.events.map { it.id }.toSet()
+        if (groupEventsIds.isEmpty()) return false
 
-            scenarioEvent.actions.find { action ->
-                action is ToggleEvent && !action.toggleAll && action.eventToggles.find { it.targetEventId == event.id } != null
-            } != null
-        } != null
+        return getAllEditedEvents().isAnyEventReferenced(
+            referencedIds = groupEventsIds,
+            ignoredIds = groupEventsIds,
+        )
     }
 
     override fun isEditedConditionReferencedByAction(): Boolean {
@@ -265,4 +230,36 @@ internal class EditionState internal constructor(
             }
         }
     }
+
+    private fun List<Event>.isAnyEventReferenced(referencedIds: Set<Identifier>, ignoredIds: Set<Identifier>): Boolean =
+        any { scenarioEvent ->
+            if (scenarioEvent.id in ignoredIds) return@any false
+
+            scenarioEvent.actions.any { action ->
+                action is ToggleEvent && !action.toggleAll &&
+                        action.eventToggles.any { it.targetEventId in referencedIds }
+            }
+        }
+
+    private inline fun <reified T : Condition> editedConditionState(): Flow<EditedElementState<T>> =
+        editor.currentEventEditor.flatMapLatest { eventEditor ->
+            eventEditor?.conditionsEditor?.editedItemState
+                ?.filter { state -> state.value == null || state.value is T }
+                ?.map { state -> EditedElementState(state.value as T?, state.hasChanged, state.canBeSaved) }
+                ?: emptyFlow()
+        }
+}
+
+private inline fun <reified T : Condition> EditedListState<Condition>.filterIsInstance(): EditedListState<T> {
+    val items = value ?: return EditedListState(null, emptyList(), hasChanged, canBeSaved)
+
+    val filteredItems = mutableListOf<T>()
+    val filteredValidity = mutableListOf<Boolean>()
+    items.forEachIndexed { index, condition ->
+        if (condition !is T) return@forEachIndexed
+        filteredItems.add(condition)
+        filteredValidity.add(itemValidity.getOrElse(index) { false })
+    }
+
+    return EditedListState(filteredItems, filteredValidity, hasChanged, canBeSaved)
 }

@@ -20,9 +20,8 @@ option java_multiple_files = true;
 package com.buzbuz.smartautoclicker.core.smart.debugging;
 
 import "CountersInitMessage.proto";
+import "EventMessage.proto";
 import "HeldEventCheckMessage.proto";
-import "ImageEventMessage.proto";
-import "TriggerEventMessage.proto";
 
 /** Base class for debug report messages abstraction. */
 message DebugReportMessage {
@@ -30,14 +29,14 @@ message DebugReportMessage {
     /** The time since current detection session start in milliseconds. */
     int64 relativeTimestampMs = 1;
 
+    /** Removed screen and trigger event messages, replaced by eventMessage. */
+    reserved 2, 3;
+
     /** Declares all types of possible events. */
     oneof messageType {
 
-        /** A screen frame has been processed. */
-        ImageEventMessage imageEventMessage = 2;
-
-        /** A trigger event has been triggered. */
-        TriggerEventMessage triggerEventMessage = 3;
+        /** An event has been fulfilled. */
+        EventMessage eventMessage = 6;
 
         /** Initial value for counters. */
         CountersInitMessage countersInitMessage = 4;

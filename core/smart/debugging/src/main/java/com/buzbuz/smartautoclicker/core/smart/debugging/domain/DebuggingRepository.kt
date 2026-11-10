@@ -31,7 +31,7 @@ interface DebuggingRepository {
     val isLiveDebugging: Flow<Boolean>
 
     /** The last event that has been matched, with all interpreted conditions results. */
-    val lastImageEventProcessed: Flow<DebugLiveEventOccurrence?>
+    val lastEventProcessed: Flow<DebugLiveEventOccurrence?>
 
     /** The event currently holding a pointer on the screen, updated each second of hold. Null if nothing is held. */
     val heldEvent: Flow<DebugLiveHeldEvent?>

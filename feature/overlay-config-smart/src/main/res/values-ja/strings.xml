@@ -71,10 +71,6 @@
     <string name="dialog_title_scenario_config">シナリオ</string>
     <string name="message_empty_screen_event_title">画面イベントはありません!</string>
     <string name="message_empty_screen_event_desc">画面イベントには、画面上で特定の条件が検出されたときに実行される一連のアクションが含まれます。\nシナリオを実行するには、シナリオ内に少なくとも 1 つの画面またはトリガー イベントが必要です。</string>
-    <string name="message_empty_trigger_event_list_title">トリガーイベントはありません!</string>
-    <string name="message_empty_trigger_event_list_desc">トリガー イベントには、一連のカスタム条件が満たされたときに実行される一連のアクションが含まれます。\nシナリオを実行するには、シナリオ内に少なくとも 1 つの画面またはトリガー イベントが必要です。</string>
-    <string name="menu_item_title_image_events">画面</string>
-    <string name="menu_item_title_trigger_events">トリガー</string>
     <string name="menu_item_title_more">もっと</string>
     <string name="field_scenario_keep_screen_on_title">画面をオンにしたままにする</string>
     <string name="field_scenario_keep_screen_on_enabled">検出中はデバイスの画面をオンにしてください。</string>

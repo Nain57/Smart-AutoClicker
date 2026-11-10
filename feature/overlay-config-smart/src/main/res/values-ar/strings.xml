@@ -124,11 +124,7 @@
 
     <string name="message_empty_screen_event_title">لا توجد أحداث الشاشة!</string>
     <string name="message_empty_screen_event_desc">يحتوي حدث الشاشة على مجموعة من الإجراءات التي يتم تنفيذها عند اكتشاف حالة معينة على الشاشة.\nتحتاج إلى شاشة واحدة أو حدث تشغيل واحد على الأقل في السيناريو الخاص بك لتنفيذه.</string>
-    <string name="message_empty_trigger_event_list_title">لا توجد أحداث الزناد!</string>
-    <string name="message_empty_trigger_event_list_desc">يحتوي حدث التشغيل على مجموعة من الإجراءات التي يتم تنفيذها عند استيفاء مجموعة من الشروط المخصصة.\nتحتاج إلى شاشة واحدة أو حدث تشغيل واحد على الأقل في السيناريو الخاص بك لتنفيذه.</string>
 
-    <string name="menu_item_title_image_events">شاشة</string>
-    <string name="menu_item_title_trigger_events">المشغلات</string>
     <string name="menu_item_title_more">أكثر</string>
 
     <string name="field_scenario_keep_screen_on_title">إبقاء الشاشة قيد التشغيل</string>

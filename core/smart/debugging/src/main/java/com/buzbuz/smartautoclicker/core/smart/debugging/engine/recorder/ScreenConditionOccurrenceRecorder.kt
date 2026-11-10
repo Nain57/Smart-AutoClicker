@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.engine.recorder
 
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
 import javax.inject.Inject
 
 
@@ -25,8 +24,7 @@ internal class ScreenConditionOccurrenceRecorder @Inject constructor() {
 
     private val conditionDurationRecorder: DurationRecorder = DurationRecorder()
 
-    private val _screenConditionResults: MutableList<DebugReportConditionResult.ScreenCondition> = mutableListOf()
-    val screenConditionResults: List<DebugReportConditionResult.ScreenCondition> = _screenConditionResults
+    private val detectionDurationsMs: MutableMap<Long, Long> = mutableMapOf()
 
 
     fun onEventProcessingStarted() {
@@ -38,20 +36,16 @@ internal class ScreenConditionOccurrenceRecorder @Inject constructor() {
     }
 
     fun onImageConditionProcessingCompleted(result: ProcessedConditionResult.Screen) {
-        _screenConditionResults.add(
-            DebugReportConditionResult.ScreenCondition(
-                conditionId = result.condition.id.databaseId,
-                isFulFilled = result.isFulfilled,
-                detectionDurationMs = conditionDurationRecorder.durationMs(),
-                confidenceRate = result.confidenceRate,
-            )
-        )
-
+        detectionDurationsMs[result.condition.id.databaseId] = conditionDurationRecorder.durationMs()
         conditionDurationRecorder.reset()
     }
 
+    /** @return the detection duration of the screen condition for the current event, or 0 if it wasn't recorded. */
+    fun getDetectionDurationMs(conditionId: Long): Long =
+        detectionDurationsMs[conditionId] ?: 0L
+
     fun reset() {
         conditionDurationRecorder.reset()
-        _screenConditionResults.clear()
+        detectionDurationsMs.clear()
     }
 }

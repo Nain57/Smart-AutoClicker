@@ -58,7 +58,7 @@ class GetDebugLiveDetectionResultUseCase @Inject constructor(
         minDisplayDuration: Duration = DEFAULT_RESULT_DISPLAY_DURATION,
         filterNotFulfilled: Boolean = true,
     ): Flow<DebugLiveEventOccurrence?> =
-        debuggingRepository.lastImageEventProcessed
+        debuggingRepository.lastEventProcessed
             .filter { results -> !filterNotFulfilled || (results?.fulfilled == true) }
             .transformLatest { results ->
                 if (results == null) {

@@ -19,8 +19,7 @@ option java_multiple_files = true;
 
 package com.buzbuz.smartautoclicker.core.smart.debugging;
 
-import "ImageEventMessage.proto";
-import "TriggerEventMessage.proto";
+import "ConditionResultMessage.proto";
 
 /**
  * Details about the verification of the conditions of an event holding a pointer on the screen.
@@ -31,8 +30,8 @@ message HeldEventCheckMessage {
     /** The unique identifier of the event holding the pointer. */
     int64 eventId = 1;
 
-    /** The type of the event holding the pointer. */
-    EventType eventType = 2;
+    /** Removed event type and per type condition results, replaced by conditionResults. */
+    reserved 2, 6, 7;
 
     /** Tells if the pointer is kept held, or why it has been released. */
     HoldState holdState = 3;
@@ -40,21 +39,11 @@ message HeldEventCheckMessage {
     /** The duration since the pointer is held, in milliseconds. */
     int64 holdDurationMs = 4;
 
-    /** The frame number in the current detection session. Only set for screen events. */
+    /** The frame number in the current detection session. */
     int64 frameNumber = 5;
 
-    /** The list of results for the conditions verified, if the event is a screen event. */
-    repeated ImageEventMessage.ImageConditionResult imageConditionResults = 6;
-
-    /** The list of results for the conditions verified, if the event is a trigger event. */
-    repeated TriggerEventMessage.TriggerConditionResult triggerConditionResults = 7;
-
-    /** The type of event holding the pointer. */
-    enum EventType {
-        EVENT_TYPE_UNSPECIFIED = 0;
-        EVENT_TYPE_SCREEN = 1;
-        EVENT_TYPE_TRIGGER = 2;
-    }
+    /** The list of results for the conditions verified, in verification order. */
+    repeated ConditionResultMessage conditionResults = 8;
 
     /** The state of the hold after the check. Released states tells the reason of the release. */
     enum HoldState {

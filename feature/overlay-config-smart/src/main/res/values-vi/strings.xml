@@ -100,10 +100,6 @@
     <string name="dialog_title_scenario_config">Kịch bản</string>
     <string name="message_empty_screen_event_title">Không có Sự kiện màn hình nào!</string>
     <string name="message_empty_screen_event_desc">Sự kiện màn hình chứa một tập hợp các hành động được thực thi khi một điều kiện cụ thể được phát hiện trên màn hình.\nBạn cần ít nhất một Sự kiện màn hình hoặc Sự kiện kích hoạt trong kịch bản để có thể thực thi nó.</string>
-    <string name="message_empty_trigger_event_list_title">Không có Sự kiện kích hoạt!</string>
-    <string name="message_empty_trigger_event_list_desc">Sự kiện kích hoạt chứa một tập hợp các hành động được thực thi khi một tập hợp các điều kiện tùy chỉnh được đáp ứng.\nBạn cần ít nhất một Sự kiện màn hình hoặc Sự kiện kích hoạt trong kịch bản để có thể thực thi nó.</string>
-    <string name="menu_item_title_image_events">Màn hình</string>
-    <string name="menu_item_title_trigger_events">Trình kích hoạt</string>
     <string name="menu_item_title_more">Hơn</string>
     <string name="field_scenario_keep_screen_on_title">Giữ màn hình luôn bật</string>
     <string name="field_scenario_keep_screen_on_enabled">Giữ màn hình thiết bị luôn bật trong khi phát hiện.</string>

@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +51,22 @@ fun PrimaryFab(
     }
 }
 
+/** Floating button for the main action of a screen, with a [text] describing it, such as creating a new item. */
+@Composable
+fun PrimaryExtendedFab(
+    @DrawableRes icon: Int,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        icon = { Icon(painter = painterResource(icon), contentDescription = null) },
+        text = { Text(text = text) },
+    )
+}
+
 /** Smaller floating button for an alternative to the main action, such as copying an existing item. */
 @Composable
 fun SecondaryFab(
@@ -67,17 +85,18 @@ fun SecondaryFab(
     }
 }
 
-/** Stacks a [SecondaryFab] centered above a [PrimaryFab]. */
+/** Stacks a [SecondaryFab] above a [PrimaryFab] or a [PrimaryExtendedFab], centered by default. */
 @Composable
 fun FabColumn(
     modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     secondary: (@Composable () -> Unit)? = null,
     primary: @Composable () -> Unit,
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = horizontalAlignment,
     ) {
         secondary?.invoke()
         primary()
@@ -103,6 +122,14 @@ private fun FloatingActionButtonsPreview() {
                     },
                 ) {
                     PrimaryFab(icon = R.drawable.ds_ic_add, contentDescription = "Add", onClick = {})
+                }
+                FabColumn(
+                    horizontalAlignment = Alignment.End,
+                    secondary = {
+                        SecondaryFab(icon = R.drawable.ds_ic_finger, contentDescription = "Copy", onClick = {})
+                    },
+                ) {
+                    PrimaryExtendedFab(icon = R.drawable.ds_ic_add, text = "New item", onClick = {})
                 }
             }
         }

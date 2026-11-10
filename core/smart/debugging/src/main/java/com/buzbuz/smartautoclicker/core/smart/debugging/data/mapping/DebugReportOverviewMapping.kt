@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.smart.debugging.data.mapping
 
+import com.buzbuz.smartautoclicker.core.smart.debugging.data.DEBUG_REPORT_VERSION
 import com.buzbuz.smartautoclicker.core.smart.debugging.debugReportOverview
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportOverview
 import kotlin.time.Duration.Companion.milliseconds
@@ -29,9 +30,9 @@ internal fun DebugReportOverview.toProtobuf(): ProtoDebugReportOverview =
         durationMs = this@toProtobuf.duration.inWholeMilliseconds
         frameCount = this@toProtobuf.frameCount
         averageFrameProcessingDurationMs = this@toProtobuf.averageFrameProcessingDuration.inWholeMilliseconds
-        imageEventFulfilledCount = this@toProtobuf.imageEventFulfilledCount
-        triggerEventFulfilledCount = this@toProtobuf.triggerEventFulfilledCount
+        eventFulfilledCount = this@toProtobuf.eventFulfilledCount
         countersName.addAll(this@toProtobuf.counterNames)
+        reportVersion = DEBUG_REPORT_VERSION
     }
 
 internal fun ProtoDebugReportOverview.toDomain(): DebugReportOverview =
@@ -40,7 +41,6 @@ internal fun ProtoDebugReportOverview.toDomain(): DebugReportOverview =
         duration = durationMs.milliseconds,
         frameCount = frameCount,
         averageFrameProcessingDuration = averageFrameProcessingDurationMs.milliseconds,
-        imageEventFulfilledCount = imageEventFulfilledCount,
-        triggerEventFulfilledCount = triggerEventFulfilledCount,
+        eventFulfilledCount = eventFulfilledCount,
         counterNames = countersNameList.toSet(),
     )

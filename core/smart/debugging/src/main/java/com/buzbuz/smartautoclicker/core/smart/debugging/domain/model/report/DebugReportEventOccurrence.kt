@@ -19,50 +19,44 @@ package com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report
 /** Base class for the occurrence of an event during a session with debug report enabled. */
 sealed class DebugReportEventOccurrence {
 
-    /** The unique identifier of the ImageEvent that has been detected. */
+    /** The unique identifier of the Event that has occurred. */
     abstract val eventId: Long
     /** Time since session start at which this event has occurred in milliseconds. */
     abstract val relativeTimestampMs: Long
-    /** The results for all conditions interpreted for this event occurrence.*/
+    /** The number of the frame in the current detection session. */
+    abstract val frameNumber: Long
+    /** The results for all conditions interpreted for this event occurrence, in verification order. */
     abstract val conditionsResults: List<DebugReportConditionResult>
     /** The list of value changes for the counters. Empty if none have changed. */
     abstract val counterChanges: List<DebugReportActionResult.CounterChange>
     /** The list of event state changes for this occurrence. Empty if none have changed. */
     abstract val eventStateChanges: List<DebugReportActionResult.EventStateChange>
 
-    /** A TriggerEvent has been fulfilled. */
-    data class TriggerEvent(
+    /** An Event has been fulfilled and its actions have been executed. */
+    data class Event(
         override val eventId: Long,
         override val relativeTimestampMs: Long,
-        override val conditionsResults: List<DebugReportConditionResult.TriggerCondition>,
+        override val frameNumber: Long,
+        override val conditionsResults: List<DebugReportConditionResult>,
         override val counterChanges: List<DebugReportActionResult.CounterChange>,
         override val eventStateChanges: List<DebugReportActionResult.EventStateChange>,
-    ) : DebugReportEventOccurrence()
-
-    /**
-     * An ScreenEvent has been fulfilled.
-     *
-     * @param frameNumber the number of the frame in the current detection session.
-     */
-    data class ScreenEvent(
-        override val eventId: Long,
-        override val relativeTimestampMs: Long,
-        override val conditionsResults: List<DebugReportConditionResult.ScreenCondition>,
-        override val counterChanges: List<DebugReportActionResult.CounterChange>,
-        override val eventStateChanges: List<DebugReportActionResult.EventStateChange>,
-        val frameNumber: Long,
     ) : DebugReportEventOccurrence()
 
     /**
      * The conditions of an event holding a pointer on the screen have been verified.
      * No actions are executed by this check, so there is never any counter or event state changes.
+     *
+     * @param releaseReason the reason of the release of the pointer, or null if it is kept held.
+     * @param holdDurationMs the duration since the pointer is held, in milliseconds.
      */
-    sealed class HeldEventCheck : DebugReportEventOccurrence() {
-
-        /** The reason of the release of the pointer, or null if it is kept held. */
-        abstract val releaseReason: DebugReportHoldReleaseReason?
-        /** The duration since the pointer is held, in milliseconds. */
-        abstract val holdDurationMs: Long
+    data class HeldEventCheck(
+        override val eventId: Long,
+        override val relativeTimestampMs: Long,
+        override val frameNumber: Long,
+        override val conditionsResults: List<DebugReportConditionResult>,
+        val releaseReason: DebugReportHoldReleaseReason?,
+        val holdDurationMs: Long,
+    ) : DebugReportEventOccurrence() {
 
         /** True if the conditions are still fulfilled and the pointer is kept held, false if it is released. */
         val isHeld: Boolean
@@ -72,28 +66,5 @@ sealed class DebugReportEventOccurrence {
             get() = emptyList()
         override val eventStateChanges: List<DebugReportActionResult.EventStateChange>
             get() = emptyList()
-
-        /** The held event is a TriggerEvent. */
-        data class Trigger(
-            override val eventId: Long,
-            override val relativeTimestampMs: Long,
-            override val conditionsResults: List<DebugReportConditionResult.TriggerCondition>,
-            override val releaseReason: DebugReportHoldReleaseReason?,
-            override val holdDurationMs: Long,
-        ) : HeldEventCheck()
-
-        /**
-         * The held event is a ScreenEvent.
-         *
-         * @param frameNumber the number of the frame in the current detection session.
-         */
-        data class Screen(
-            override val eventId: Long,
-            override val relativeTimestampMs: Long,
-            override val conditionsResults: List<DebugReportConditionResult.ScreenCondition>,
-            override val releaseReason: DebugReportHoldReleaseReason?,
-            override val holdDurationMs: Long,
-            val frameNumber: Long,
-        ) : HeldEventCheck()
     }
 }

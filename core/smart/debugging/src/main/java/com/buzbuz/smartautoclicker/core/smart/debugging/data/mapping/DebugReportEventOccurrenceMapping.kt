@@ -24,13 +24,11 @@ import com.buzbuz.smartautoclicker.core.smart.debugging.countersInitMessage
 import com.buzbuz.smartautoclicker.core.smart.debugging.debugReportMessage
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportCounterInitialValue
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
-import com.buzbuz.smartautoclicker.core.smart.debugging.imageEventMessage
-import com.buzbuz.smartautoclicker.core.smart.debugging.triggerEventMessage
+import com.buzbuz.smartautoclicker.core.smart.debugging.eventMessage
 
 import com.buzbuz.smartautoclicker.core.smart.debugging.CountersInitMessage as ProtoCountersInitMessage
 import com.buzbuz.smartautoclicker.core.smart.debugging.DebugReportMessage as ProtoDebugReportMessage
-import com.buzbuz.smartautoclicker.core.smart.debugging.ImageEventMessage as ProtoImageEventMessage
-import com.buzbuz.smartautoclicker.core.smart.debugging.TriggerEventMessage as ProtoTriggerEventMessage
+import com.buzbuz.smartautoclicker.core.smart.debugging.EventMessage as ProtoEventMessage
 
 
 internal fun List<Counter>.toCountersInitProtobuf(): ProtoDebugReportMessage =
@@ -52,30 +50,19 @@ internal fun DebugReportEventOccurrence.toProtobuf(): ProtoDebugReportMessage =
     debugReportMessage {
         relativeTimestampMs = this@toProtobuf.relativeTimestampMs
         when (this@toProtobuf) {
-            is DebugReportEventOccurrence.ScreenEvent -> imageEventMessage = this@toProtobuf.toImageEventProtobuf()
-            is DebugReportEventOccurrence.TriggerEvent -> triggerEventMessage = this@toProtobuf.toTriggerEventProtobuf()
+            is DebugReportEventOccurrence.Event -> eventMessage = this@toProtobuf.toEventProtobuf()
             is DebugReportEventOccurrence.HeldEventCheck -> heldEventCheckMessage = this@toProtobuf.toHeldEventCheckProtobuf()
         }
     }
 
-private fun DebugReportEventOccurrence.ScreenEvent.toImageEventProtobuf(): ProtoImageEventMessage =
-    imageEventMessage {
-        eventId = this@toImageEventProtobuf.eventId
-        frameNumber = this@toImageEventProtobuf.frameNumber
-        results.addAll(this@toImageEventProtobuf.conditionsResults.map { result -> result.toProtobuf() })
-        eventStateChanges.addAll(this@toImageEventProtobuf.eventStateChanges.map { change -> change.toProtobuf() })
+private fun DebugReportEventOccurrence.Event.toEventProtobuf(): ProtoEventMessage =
+    eventMessage {
+        eventId = this@toEventProtobuf.eventId
+        frameNumber = this@toEventProtobuf.frameNumber
+        results.addAll(this@toEventProtobuf.conditionsResults.map { result -> result.toProtobuf() })
+        eventStateChanges.addAll(this@toEventProtobuf.eventStateChanges.map { change -> change.toProtobuf() })
         counterStateChanges.addAll(
-            this@toImageEventProtobuf.counterChanges.map { counterChange -> counterChange.toProtobuf() }
-        )
-    }
-
-private fun DebugReportEventOccurrence.TriggerEvent.toTriggerEventProtobuf(): ProtoTriggerEventMessage =
-    triggerEventMessage {
-        eventId = this@toTriggerEventProtobuf.eventId
-        results.addAll(this@toTriggerEventProtobuf.conditionsResults.map { result -> result.toProtobuf() })
-        eventStateChanges.addAll(this@toTriggerEventProtobuf.eventStateChanges.map { change -> change.toProtobuf() })
-        counterStateChanges.addAll(
-            this@toTriggerEventProtobuf.counterChanges.map { counterChange -> counterChange.toProtobuf() }
+            this@toEventProtobuf.counterChanges.map { counterChange -> counterChange.toProtobuf() }
         )
     }
 
@@ -94,36 +81,26 @@ private fun ProtoCountersInitMessage.toDomain(): List<DebugReportCounterInitialV
 
 internal fun ProtoDebugReportMessage.toDomain(): DebugReportEventOccurrence? =
     when (messageTypeCase) {
-        ProtoDebugReportMessage.MessageTypeCase.IMAGEEVENTMESSAGE ->
-            imageEventMessage.toDomain(relativeTimestampMs)
-        ProtoDebugReportMessage.MessageTypeCase.TRIGGEREVENTMESSAGE ->
-            triggerEventMessage.toDomain(relativeTimestampMs)
+        ProtoDebugReportMessage.MessageTypeCase.EVENTMESSAGE ->
+            eventMessage.toDomain(relativeTimestampMs)
         ProtoDebugReportMessage.MessageTypeCase.HELDEVENTCHECKMESSAGE ->
             heldEventCheckMessage.toDomain(relativeTimestampMs)
         ProtoDebugReportMessage.MessageTypeCase.COUNTERSINITMESSAGE -> null
-        ProtoDebugReportMessage.MessageTypeCase.MESSAGETYPE_NOT_SET -> {
+        ProtoDebugReportMessage.MessageTypeCase.MESSAGETYPE_NOT_SET,
+        null -> {
             Log.e(LOG_TAG, "Can't read DebugReportEventOccurrence from protobuf")
             null
         }
     }
 
-private fun ProtoImageEventMessage.toDomain(relativeTimestamp: Long): DebugReportEventOccurrence.ScreenEvent =
-    DebugReportEventOccurrence.ScreenEvent(
+private fun ProtoEventMessage.toDomain(relativeTimestamp: Long): DebugReportEventOccurrence.Event =
+    DebugReportEventOccurrence.Event(
         eventId = eventId,
         frameNumber = frameNumber,
         relativeTimestampMs = relativeTimestamp,
         counterChanges = counterStateChangesList.map { counterResult -> counterResult.toDomain() },
         eventStateChanges = eventStateChangesList.map { stateChange -> stateChange.toDomain() },
-        conditionsResults = resultsList.map { conditionResult -> conditionResult.toDomain() },
-    )
-
-private fun ProtoTriggerEventMessage.toDomain(relativeTimestamp: Long): DebugReportEventOccurrence.TriggerEvent =
-    DebugReportEventOccurrence.TriggerEvent(
-        eventId = eventId,
-        relativeTimestampMs = relativeTimestamp,
-        counterChanges = counterStateChangesList.map { counterResult -> counterResult.toDomain() },
-        eventStateChanges = eventStateChangesList.map { stateChange -> stateChange.toDomain() },
-        conditionsResults = resultsList.map { conditionResult -> conditionResult.toDomain() },
+        conditionsResults = resultsList.mapNotNull { conditionResult -> conditionResult.toDomain() },
     )
 
 private const val LOG_TAG = "DebugReportEventOccurrenceMapping"

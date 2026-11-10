@@ -35,10 +35,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -51,19 +48,17 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.config.ScenarioConfigPage
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.imageevents.ImageEventListPage
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.imageevents.ImageEventListViewModel
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPage
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPageActions
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MorePage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MoreViewModel
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.triggerevents.TriggerEventListPage
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.triggerevents.TriggerEventListViewModel
 
 /**
  * The configuration of the edited scenario. The scenario edition must be started before pushing it.
@@ -81,8 +76,7 @@ internal class ScenarioDestination(
 }
 
 enum class ScenarioPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    IMAGE_EVENTS(R.drawable.ic_screen_event, R.string.menu_item_title_image_events),
-    TRIGGER_EVENTS(R.drawable.ic_trigger_event, R.string.menu_item_title_trigger_events),
+    EVENTS(R.drawable.ic_event_group, R.string.menu_item_title_events),
     CONFIG(R.drawable.ds_ic_settings, R.string.generic_config),
     MORE(R.drawable.ds_ic_more, R.string.menu_item_title_more),
 }
@@ -96,7 +90,7 @@ internal fun ScenarioScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var selectedPage by rememberSaveable { mutableStateOf(ScenarioPage.IMAGE_EVENTS) }
+    var selectedPage by rememberSaveable { mutableStateOf(ScenarioPage.EVENTS) }
 
     val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
         backStack.popUpTo(inclusive = true) { it === destination }
@@ -110,17 +104,25 @@ internal fun ScenarioScreen(
         viewModel.startEventEdition(event)
         backStack.push(EventDestination)
     }
-    val onEventCreationClicked: () -> Unit = {
-        if (viewModel.startNewEventEdition(selectedPage)) backStack.push(EventDestination)
-    }
-    val onEventCopyClicked: (requestTriggerEvents: Boolean) -> Unit = { requestTriggerEvents ->
-        backStack.push(
-            EventCopyDestination(requestTriggerEvents = requestTriggerEvents) { copiedEvents ->
-                // Several copies are only added to the scenario, a single one is opened for edition
-                copiedEvents.singleOrNull()?.let(onEventClicked)
-            }
-        )
-    }
+    val eventsPageActions = EventsPageActions(
+        onEventClicked = onEventClicked,
+        onNewEventClicked = { group: EventGroup ->
+            viewModel.startNewEventEdition(group)
+            backStack.push(EventDestination)
+        },
+        onEventCopyClicked = { _: EventGroup ->
+            // TODO: Push the event copy dialog, copying the selected events into the group
+        },
+        onNewGroupClicked = {
+            // TODO: Push the event group creation dialog
+        },
+        onGroupCopyClicked = {
+            // TODO: Push the event group copy dialog
+        },
+        onGroupConfigClicked = { _: EventGroup ->
+            // TODO: Push the event group configuration dialog
+        },
+    )
 
     BackHandler(onBack = onDismiss)
 
@@ -142,36 +144,9 @@ internal fun ScenarioScreen(
             close(destination.onConfigSaved)
         },
         onDismissClicked = dropUnlessResumed(block = onDismiss),
-        floatingActionButton = { page ->
-            when (page) {
-                ScenarioPage.IMAGE_EVENTS -> {
-                    val imageEventsViewModel: ImageEventListViewModel = viewModel()
-                    val imageEventsUiState by imageEventsViewModel.uiState.collectAsStateWithLifecycle()
-                    EventsFab(
-                        isCopyVisible = imageEventsUiState?.isCopyVisible == true,
-                        onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
-                        onCopyClicked = dropUnlessResumed { onEventCopyClicked(false) },
-                    )
-                }
-
-                ScenarioPage.TRIGGER_EVENTS -> {
-                    val triggerEventsViewModel: TriggerEventListViewModel = viewModel()
-                    val triggerEventsUiState by triggerEventsViewModel.uiState.collectAsStateWithLifecycle()
-                    EventsFab(
-                        isCopyVisible = triggerEventsUiState?.isCopyVisible == true,
-                        onCreateClicked = dropUnlessResumed(block = onEventCreationClicked),
-                        onCopyClicked = dropUnlessResumed { onEventCopyClicked(true) },
-                    )
-                }
-
-                ScenarioPage.CONFIG,
-                ScenarioPage.MORE -> Unit
-            }
-        },
     ) { page ->
         when (page) {
-            ScenarioPage.IMAGE_EVENTS -> ImageEventListPage(onEventClicked = onEventClicked)
-            ScenarioPage.TRIGGER_EVENTS -> TriggerEventListPage(onEventClicked = onEventClicked)
+            ScenarioPage.EVENTS -> EventsPage(actions = eventsPageActions)
             ScenarioPage.CONFIG -> ScenarioConfigPage()
             ScenarioPage.MORE -> MorePage(
                 onCountersClicked = { backStack.push(CountersConfigDestination) },
@@ -190,7 +165,6 @@ internal fun ScenarioDialog(
     onSaveClicked: () -> Unit,
     onDismissClicked: () -> Unit,
     modifier: Modifier = Modifier,
-    floatingActionButton: @Composable (ScenarioPage) -> Unit = {},
     content: @Composable (ScenarioPage) -> Unit,
 ) {
     NavigationDialogScaffold(
@@ -216,41 +190,8 @@ internal fun ScenarioDialog(
                 enabled = uiState.canBeSaved,
             )
         },
-        pageModifier = { index ->
-            if (ScenarioPage.entries[index] == ScenarioPage.TRIGGER_EVENTS)
-                Modifier.tutorialMonitored(MonitoredViewType.SCENARIO_DIALOG_TRIGGER_EVENT_TAB)
-            else Modifier
-        },
-        floatingActionButton = { index -> floatingActionButton(ScenarioPage.entries[index]) },
         content = { index -> content(ScenarioPage.entries[index]) },
     )
-}
-
-@Composable
-private fun EventsFab(
-    isCopyVisible: Boolean,
-    onCreateClicked: () -> Unit,
-    onCopyClicked: () -> Unit,
-) {
-    FabColumn(
-        secondary =
-            if (isCopyVisible) {
-                {
-                    SecondaryFab(
-                        icon = R.drawable.ds_ic_copy,
-                        contentDescription = stringResource(R.string.content_desc_copy_button),
-                        onClick = onCopyClicked,
-                    )
-                }
-            } else null,
-    ) {
-        PrimaryFab(
-            icon = R.drawable.ds_ic_add,
-            contentDescription = stringResource(R.string.content_desc_add_button),
-            onClick = onCreateClicked,
-            modifier = Modifier.tutorialMonitored(MonitoredViewType.SCENARIO_DIALOG_BUTTON_CREATE_EVENT),
-        )
-    }
 }
 
 private const val TAG = "ScenarioDialog"
@@ -261,11 +202,10 @@ private fun ScenarioDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         ScenarioDialog(
             uiState = ScenarioDialogUiState(pagesInError = setOf(ScenarioPage.CONFIG), canBeSaved = false),
-            selectedPage = ScenarioPage.IMAGE_EVENTS,
+            selectedPage = ScenarioPage.EVENTS,
             onPageSelected = {},
             onSaveClicked = {},
             onDismissClicked = {},
-            floatingActionButton = { EventsFab(isCopyVisible = true, onCreateClicked = {}, onCopyClicked = {}) },
         ) {
             Text(text = "Page content")
         }

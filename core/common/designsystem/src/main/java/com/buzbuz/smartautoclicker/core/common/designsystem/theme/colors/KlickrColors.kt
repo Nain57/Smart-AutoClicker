@@ -39,6 +39,8 @@ data class KlickrColors(
     val gestureFingerHeld: Color,
     val gestureFingers: List<FingerColors>,
     val fadeBackground: Color,
+    val warning: Color,
+    val warningContainer: Color,
 )
 
 @Immutable
@@ -72,6 +74,8 @@ internal val LightKlickrColors = KlickrColors(
     gestureFingerHeld = Color(0xFFF44336),
     gestureFingers = GestureFingers,
     fadeBackground = Color(0xBBFFFFFF),
+    warning = Color(0xFF9A6200),
+    warningContainer = Color(0xFFFFE6C2),
 )
 
 internal val DarkKlickrColors = LightKlickrColors.copy(
@@ -85,6 +89,8 @@ internal val DarkKlickrColors = LightKlickrColors.copy(
     debugTimelineRelease = Color(0xFFED666A),
     gestureAdd = Color(0xFFFFFFFF),
     fadeBackground = Color(0xBB000000),
+    warning = Color(0xFFFFC266),
+    warningContainer = Color(0xFF3A2E14),
 )
 
 internal val LocalKlickrColors = staticCompositionLocalOf { LightKlickrColors }

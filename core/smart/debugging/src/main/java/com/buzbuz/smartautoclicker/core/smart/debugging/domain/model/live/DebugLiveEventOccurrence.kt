@@ -17,34 +17,17 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live
 
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 
-/** Event occurrence during a live debugging session. */
-sealed interface DebugLiveEventOccurrence {
-    val event: Event
-    val fulfilled: Boolean
-    val fulfilledCount: Int
-    val processingDurationMs: Long
-    val timestamp: Long
-    val conditionsResults: List<DebugLiveEventConditionResult>
-
-    data class Screen(
-        override val event: ScreenEvent,
-        override val fulfilled: Boolean,
-        override val fulfilledCount: Int,
-        override val processingDurationMs: Long,
-        override val timestamp: Long,
-        override val conditionsResults: List<DebugLiveEventConditionResult.Screen>,
-    ) : DebugLiveEventOccurrence
-
-    data class Trigger(
-        override val event: TriggerEvent,
-        override val fulfilled: Boolean,
-        override val fulfilledCount: Int,
-        override val processingDurationMs: Long,
-        override val timestamp: Long,
-        override val conditionsResults: List<DebugLiveEventConditionResult.Trigger>,
-    ) : DebugLiveEventOccurrence
-}
-
+/**
+ * Event occurrence during a live debugging session.
+ *
+ * @param conditionsResults the results of the conditions verified for this occurrence, in verification order.
+ */
+data class DebugLiveEventOccurrence(
+    val event: Event,
+    val fulfilled: Boolean,
+    val fulfilledCount: Int,
+    val processingDurationMs: Long,
+    val timestamp: Long,
+    val conditionsResults: List<DebugLiveEventConditionResult>,
+)

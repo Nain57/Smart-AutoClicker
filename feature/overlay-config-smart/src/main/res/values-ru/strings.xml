@@ -122,11 +122,7 @@
 
     <string name="message_empty_screen_event_title">Экранных событий нет!</string>
     <string name="message_empty_screen_event_desc">Экранное событие содержит набор действий, выполняемых при обнаружении на экране определённого условия.\nДля выполнения сценария требуется по крайней мере одно экранное или исполняющее событие.</string>
-    <string name="message_empty_trigger_event_list_title">Исполняющих событий нет!</string>
-    <string name="message_empty_trigger_event_list_desc">Исполняющее событие содержит набор действий, выполняемых при соблюдении набора пользовательских условий.\nДля выполнения сценария требуется по крайней мере одно экранное или исполняющее событие.</string>
 
-    <string name="menu_item_title_image_events">Экран</string>
-    <string name="menu_item_title_trigger_events">Триггеры</string>
     <string name="menu_item_title_more">Ещё</string>
 
     <string name="field_scenario_keep_screen_on_title">Не отключать экран</string>

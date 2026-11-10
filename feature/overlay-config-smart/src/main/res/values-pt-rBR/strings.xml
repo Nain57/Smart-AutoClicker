@@ -120,11 +120,7 @@
 
     <string name="message_empty_screen_event_title">Sem eventos de tela !</string>
     <string name="message_empty_screen_event_desc">Um evento de tela contém um conjunto de ações executadas quando uma condição específica é detectada na tela.\nVocê precisa ter pelo menos um evento de tela ou de trigger em seu cenário para executá-lo.</string>
-    <string name="message_empty_trigger_event_list_title">Sem eventos de trigger !</string>
-    <string name="message_empty_trigger_event_list_desc">Um evento de trigger contém um conjunto de ações executadas quando um conjunto de condições personalizadas são atendidas.\nVocê precisa ter pelo menos um evento de tela ou de trigger em seu cenário para executá-lo.</string>
 
-    <string name="menu_item_title_image_events">Tela</string>
-    <string name="menu_item_title_trigger_events">Triggers</string>
     <string name="menu_item_title_more">Mais</string>
 
     <string name="field_scenario_keep_screen_on_title">Manter a tela ligada</string>

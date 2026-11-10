@@ -31,6 +31,11 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getPauseDu
 
 internal class EditionDefaultValues {
 
+    fun eventGroupName(context: Context): String =
+        context.getString(R.string.default_event_group_name)
+    fun eventGroupEnabledOnStart(): Boolean =
+        true
+
     fun eventName(context: Context): String =
         context.getString(R.string.default_event_name)
     @ConditionOperator fun eventConditionOperator(): Int =

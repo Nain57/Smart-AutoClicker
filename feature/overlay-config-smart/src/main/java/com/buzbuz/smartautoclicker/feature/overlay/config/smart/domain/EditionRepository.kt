@@ -22,14 +22,16 @@ import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
@@ -67,6 +69,9 @@ class EditionRepository @Inject constructor(
     /** Tells if the user is currently editing a scenario. */
     val isEditingScenario: Flow<Boolean> = scenarioEditor.editedScenario
         .map { it?.id != null }
+    /** Tells if the user is currently editing an event group. */
+    val isEditingEventGroup: Flow<Boolean> = scenarioEditor.editedEventGroup
+        .map { it?.id != null }
     /** Tells if the user is currently editing an event. */
     val isEditingEvent: Flow<Boolean> = scenarioEditor.currentEventEditor
         .flatMapLatest { eventsEditor -> eventsEditor?.editedItem ?: flowOf(null) }
@@ -97,8 +102,7 @@ class EditionRepository @Inject constructor(
 
         scenarioEditor.startEdition(
             scenario = scenario,
-            screenEvents = repository.getEvents(scenarioId),
-            triggerEvents = repository.getTriggerEvents(scenarioId),
+            eventGroups = repository.getEventGroups(scenarioId),
             counters = repository.getCounters(scenarioId),
         )
         return true
@@ -110,7 +114,7 @@ class EditionRepository @Inject constructor(
 
         val updateResult = repository.updateScenario(
             scenario = scenarioEditor.editedScenario.value ?: return false,
-            events = scenarioEditor.getAllEditedEvents(),
+            eventGroups = scenarioEditor.getAllEditedEventGroups(),
             counters = scenarioEditor.allEditedCounters.value ?: emptyList(),
         )
 
@@ -133,10 +137,17 @@ class EditionRepository @Inject constructor(
 
     /** Update the currently edited scenario. */
     fun updateEditedScenario(scenario: Scenario): Unit = scenarioEditor.updateEditedScenario(scenario)
-    /** Update the priority of the events in the scenario. */
-    fun updateImageEventsOrder(newEvents: List<ScreenEvent>) {
-        scenarioEditor.updateImageEventsOrder(
-            newEvents.mapIndexed { index, event -> event.copy(priority = index) }
+    /** Update the priority of the event groups in the scenario. */
+    fun updateEventGroupsOrder(newGroups: List<EventGroup>) {
+        scenarioEditor.updateEventGroupsOrder(
+            newGroups.mapIndexed { index, group -> group.copy(priority = index) }
+        )
+    }
+    /** Update the priority of the events in a group. */
+    fun updateGroupEventsOrder(groupId: Identifier, newEvents: List<Event>) {
+        scenarioEditor.updateGroupEventsOrder(
+            groupId = groupId,
+            groupEvents = newEvents.mapIndexed { index, event -> event.copy(groupId = groupId, priority = index) },
         )
     }
 
@@ -156,6 +167,20 @@ class EditionRepository @Inject constructor(
         scenarioEditor.saveCountersEditionAsReference()
     }
 
+    // --- EVENT GROUP
+
+    fun startEventGroupEdition(group: EventGroup) =
+        scenarioEditor.startEventGroupEdition(group)
+    fun updateEditedEventGroup(group: EventGroup) =
+        scenarioEditor.updateEditedEventGroup(group)
+    fun upsertEditedEventGroup() =
+        scenarioEditor.upsertEditedEventGroup()
+    fun deleteEditedEventGroup() =
+        scenarioEditor.deleteEditedEventGroup()
+    fun stopEventGroupEdition() =
+        scenarioEditor.stopEventGroupEdition()
+
+
     // --- EVENT
 
     fun startEventEdition(event: Event) =
@@ -167,9 +192,9 @@ class EditionRepository @Inject constructor(
             actions.mapIndexed { index, action -> action.copyBase(priority = index) }
         )
     }
-    fun updateScreenConditionsOrder(screenConditions: List<ScreenCondition>) {
-        scenarioEditor.updateScreenConditionsOrder(
-            screenConditions.mapIndexed { index, imgCond -> imgCond.copyCondition(priority = index) }
+    fun updateConditionsOrder(conditions: List<Condition>) {
+        scenarioEditor.updateConditionsOrder(
+            conditions.mapIndexed { index, condition -> condition.copyWithPriority(priority = index) }
         )
     }
 
@@ -226,3 +251,12 @@ class EditionRepository @Inject constructor(
 
 /** Tag for logs */
 private const val TAG = "EditionRepository"
+
+/** Priorities are normalized in place by the editors: copy first to keep the reference list untouched. */
+private fun Condition.copyWithPriority(priority: Int): Condition =
+    when (this) {
+        is ScreenCondition -> copyCondition(priority = priority)
+        is TriggerCondition.OnBroadcastReceived -> copy(priority = priority)
+        is TriggerCondition.OnCounterCountReached -> copy(priority = priority)
+        is TriggerCondition.OnTimerReached -> copy(priority = priority)
+    }

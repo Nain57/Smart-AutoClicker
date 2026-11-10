@@ -16,11 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model
 
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 data class EditedScenarioState(
     val scenario: Scenario,
-    val imageEvents: List<Event>,
-    val triggerEvents: List<Event>,
+    val eventGroups: List<EventGroup>,
 )

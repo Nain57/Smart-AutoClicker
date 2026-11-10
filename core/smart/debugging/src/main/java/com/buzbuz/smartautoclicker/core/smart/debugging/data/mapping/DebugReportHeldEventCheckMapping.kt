@@ -30,19 +30,8 @@ internal fun DebugReportEventOccurrence.HeldEventCheck.toHeldEventCheckProtobuf(
         eventId = check.eventId
         holdState = check.releaseReason.toProtoHoldState()
         holdDurationMs = check.holdDurationMs
-
-        when (check) {
-            is DebugReportEventOccurrence.HeldEventCheck.Screen -> {
-                eventType = ProtoHeldEventCheckMessage.EventType.EVENT_TYPE_SCREEN
-                frameNumber = check.frameNumber
-                imageConditionResults.addAll(check.conditionsResults.map { result -> result.toProtobuf() })
-            }
-
-            is DebugReportEventOccurrence.HeldEventCheck.Trigger -> {
-                eventType = ProtoHeldEventCheckMessage.EventType.EVENT_TYPE_TRIGGER
-                triggerConditionResults.addAll(check.conditionsResults.map { result -> result.toProtobuf() })
-            }
-        }
+        frameNumber = check.frameNumber
+        conditionResults.addAll(check.conditionsResults.map { result -> result.toProtobuf() })
     }
 
 internal fun ProtoHeldEventCheckMessage.toDomain(relativeTimestamp: Long): DebugReportEventOccurrence.HeldEventCheck? {
@@ -60,29 +49,14 @@ internal fun ProtoHeldEventCheckMessage.toDomain(relativeTimestamp: Long): Debug
         ProtoHeldEventCheckMessage.HoldState.UNRECOGNIZED -> return null
     }
 
-    return when (eventType) {
-        ProtoHeldEventCheckMessage.EventType.EVENT_TYPE_SCREEN ->
-            DebugReportEventOccurrence.HeldEventCheck.Screen(
-                eventId = eventId,
-                relativeTimestampMs = relativeTimestamp,
-                conditionsResults = imageConditionResultsList.map { result -> result.toDomain() },
-                releaseReason = releaseReason,
-                holdDurationMs = holdDurationMs,
-                frameNumber = frameNumber,
-            )
-
-        ProtoHeldEventCheckMessage.EventType.EVENT_TYPE_TRIGGER ->
-            DebugReportEventOccurrence.HeldEventCheck.Trigger(
-                eventId = eventId,
-                relativeTimestampMs = relativeTimestamp,
-                conditionsResults = triggerConditionResultsList.map { result -> result.toDomain() },
-                releaseReason = releaseReason,
-                holdDurationMs = holdDurationMs,
-            )
-
-        ProtoHeldEventCheckMessage.EventType.EVENT_TYPE_UNSPECIFIED,
-        ProtoHeldEventCheckMessage.EventType.UNRECOGNIZED -> null
-    }
+    return DebugReportEventOccurrence.HeldEventCheck(
+        eventId = eventId,
+        relativeTimestampMs = relativeTimestamp,
+        frameNumber = frameNumber,
+        conditionsResults = conditionResultsList.mapNotNull { result -> result.toDomain() },
+        releaseReason = releaseReason,
+        holdDurationMs = holdDurationMs,
+    )
 }
 
 private fun DebugReportHoldReleaseReason?.toProtoHoldState(): ProtoHeldEventCheckMessage.HoldState =

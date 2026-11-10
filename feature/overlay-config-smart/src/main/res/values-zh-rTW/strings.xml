@@ -50,8 +50,6 @@
     <string name="menu_item_title_more">更多</string>
     <string name="menu_item_title_conditions">條件</string>
     <string name="menu_item_title_actions">動作</string>
-    <string name="menu_item_title_image_events">螢幕</string>
-    <string name="menu_item_title_trigger_events">觸發器</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -141,14 +139,12 @@
     <string name="message_empty_trigger_condition_list_title">無條件！</string>
     <string name="message_empty_screen_condition_list_title">未創建條件！</string>
     <string name="message_empty_screen_event_title">無螢幕事件 ！</string>
-    <string name="message_empty_trigger_event_list_title">無觸發事件 ！</string>
 
     <!--
       - Secondary empty list messages.
       - Views handles any length here, you can use more verbosity than the regular empty text.
       -->
     <string name="message_empty_screen_event_desc">螢幕事件包含一組在螢幕上檢測到特定條件時執行的操作。\n情境中至少需要一個螢幕或觸發器事件才能執行。</string>
-    <string name="message_empty_trigger_event_list_desc">觸發器事件包含一組在滿足自訂條件時執行的操作。\n您需要在情境中至少有一個螢幕或觸發事件才能執行。</string>
     <string name="message_empty_trigger_condition_list_desc">條件是啟動一項操作的自訂標準。</string>
     <string name="message_empty_screen_condition_list_desc">螢幕條件是螢幕截圖的一部分，將在手機螢幕顯示的每個幀上進行搜索。</string>
     <string name="message_empty_action_list_desc">操作是在滿足創建的條件時觸發的與手機的交互（點擊、手勢…）。</string>

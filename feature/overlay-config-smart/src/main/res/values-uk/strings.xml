@@ -123,11 +123,7 @@
 
     <string name="message_empty_screen_event_title">Немає подій екрана!</string>
     <string name="message_empty_screen_event_desc">Подія екрана містить набір дій, що виконуються при виявленні конкретної умови на екрані.\nВам потрібна принаймні одна подія екрана або тригера у вашому сценарії для його виконання.</string>
-    <string name="message_empty_trigger_event_list_title">Немає тригерних подій!</string>
-    <string name="message_empty_trigger_event_list_desc">Тригерна подія містить набір дій, що виконуються при виконанні набору користувацьких умов.\nВам потрібна принаймні одна подія екрана або тригера у вашому сценарії для його виконання.</string>
 
-    <string name="menu_item_title_image_events">Екран</string>
-    <string name="menu_item_title_trigger_events">Тригери</string>
     <string name="menu_item_title_more">Більше</string>
 
     <string name="field_scenario_keep_screen_on_title">Тримати екран увімкненим</string>

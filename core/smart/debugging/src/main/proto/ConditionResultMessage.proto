@@ -1,0 +1,53 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+syntax = "proto3";
+option java_multiple_files = true;
+
+package com.buzbuz.smartautoclicker.core.smart.debugging;
+
+/** The result of a condition that has been checked during an event verification. */
+message ConditionResultMessage {
+
+    /** The unique identifier of the condition. */
+    int64 conditionId = 1;
+
+    /** Tells if the condition have been considered as fulfilled or not. */
+    bool isFulfilled = 2;
+
+    /** Declares the type of the condition, with its specific results. */
+    oneof conditionType {
+
+        /** The condition is a ScreenCondition. */
+        ScreenConditionResult screenConditionResult = 3;
+
+        /** The condition is a TriggerCondition. */
+        TriggerConditionResult triggerConditionResult = 4;
+    }
+
+    /** The results specific to a ScreenCondition. */
+    message ScreenConditionResult {
+
+        /** The duration of the detection for this condition in milliseconds. */
+        int64 durationMs = 1;
+
+        /** The confidence rate in percent (0-100) of the detection for this condition. */
+        double confidenceRate = 2;
+    }
+
+    /** The results specific to a TriggerCondition. */
+    message TriggerConditionResult {}
+}

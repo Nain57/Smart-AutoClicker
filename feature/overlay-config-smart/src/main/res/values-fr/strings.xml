@@ -29,6 +29,27 @@
     <string name="dialog_title_condition_selection">Choisir une condition</string>
     <string name="dialog_title_pause">Pause</string>
     <string name="dialog_title_scenario_config">Scénario</string>
+
+    <string name="menu_item_title_events">Événements</string>
+    <string name="list_header_event_groups">Groupes d\'événements · %1$d</string>
+    <string name="message_event_groups_order">Les groupes sont exécutés dans l\'ordre à chaque image générée par votre appareil. Faites glisser la poignée pour les réordonner.</string>
+    <string name="message_empty_event_groups_title">Aucun groupe d\'événements</string>
+    <string name="message_empty_event_groups_desc">Créez un groupe avec le bouton + pour commencer à ajouter des événements à ce scénario.</string>
+    <string name="message_empty_scenario_events_title">Aucun événement dans ce scénario</string>
+    <string name="message_empty_scenario_events_desc">Un scénario a besoin d\'au moins un événement pour être exécuté. Créez-en un avec le bouton +.</string>
+    <string name="message_empty_event_group_title">Ce groupe est vide</string>
+    <string name="message_empty_event_group_desc">Créez un événement avec le bouton +.</string>
+    <string name="message_no_event_group_selected">Aucun groupe sélectionné</string>
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d événement</item>
+        <item quantity="many">%1$d d\'événements</item>
+        <item quantity="other">%1$d événements</item>
+    </plurals>
+    <string name="item_event_group_desc_all_enabled">%1$s · tous activés</string>
+    <string name="item_event_group_desc_disabled">%1$s · %2$d désactivés</string>
+    <string name="button_new_event_group">Nouveau groupe</string>
+    <string name="content_desc_back_to_event_groups">Retour aux groupes d\'événements</string>
+    <string name="content_desc_event_group_config">Configuration du groupe d\'événements</string>
     <string name="dialog_title_toggle_event">État d\'évènement</string>
     <string name="dialog_title_events_toggle">Changements d\'états</string>
     <string name="dialog_title_change_counter">Changer compteur</string>
@@ -50,8 +71,6 @@
     <string name="menu_item_title_more">Plus</string>
     <string name="menu_item_title_actions">Actions</string>
     <string name="menu_item_title_conditions">Conditions</string>
-    <string name="menu_item_title_image_events">Écran</string>
-    <string name="menu_item_title_trigger_events">Déclencheurs</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -154,14 +173,12 @@
     <string name="message_empty_trigger_condition_list_title">Aucune condition !</string>
     <string name="message_empty_screen_condition_list_title">Aucune condition d\'écran !</string>
     <string name="message_empty_screen_event_title">Aucun évènement d\'écran !</string>
-    <string name="message_empty_trigger_event_list_title">Aucun événement déclencheurs !</string>
 
     <!--
       - Secondary empty list messages.
       - Views handles any length here, you can use more verbosity than the regular empty text.
       -->
     <string name="message_empty_screen_event_desc">Un événement d\'écran contient un ensemble d\'actions exécutées lorsqu\'une condition spécifique est détectée à l\'écran.\nVous avez besoin d\'au moins un événement d\'écran ou de déclenchement dans votre scénario pour l\'exécuter.</string>
-    <string name="message_empty_trigger_event_list_desc">Un événement déclencheur contient un ensemble d\'actions exécutées lorsqu\'un ensemble de conditions personnalisées sont remplies.\nVous avez besoin d\'au moins un événement d\'écran ou de déclenchement dans votre scénario pour l\'exécuter.</string>
     <string name="message_empty_trigger_condition_list_desc">Une condition est un critère personnalisé pour lancer une action.</string>
     <string name="message_empty_screen_condition_list_desc">Une condition d\'écran est une partie d\'une capture d\'écran qui va être recherchée dans chaque image affichées sur l\'écran du téléphone.</string>
     <string name="message_empty_action_list_desc">Une action est une interaction (clic, geste…) avec votre téléphone qui est exécutée lorsque les conditions que vous avez créées sont remplies.</string>

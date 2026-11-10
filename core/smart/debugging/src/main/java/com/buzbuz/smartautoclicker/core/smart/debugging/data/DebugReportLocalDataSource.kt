@@ -64,7 +64,7 @@ internal class DebugReportLocalDataSource @Inject constructor(
     private val isWritingReport: Boolean
         get() = messagesOutputStream != null
 
-    private val _isReportAvailable: MutableStateFlow<Boolean> = MutableStateFlow(overviewFile.safeExists())
+    private val _isReportAvailable: MutableStateFlow<Boolean> = MutableStateFlow(removeReportIfNotReadable())
     val isReportAvailable: StateFlow<Boolean> = _isReportAvailable
 
     /**
@@ -211,6 +211,26 @@ internal class DebugReportLocalDataSource @Inject constructor(
         }
     }
 
+    /**
+     * A report written with another format version, or never completed (the overview is written at the end of the
+     * session), can't be read. Remove it instead.
+     *
+     * @return true if a readable report is available, false if not.
+     */
+    private fun removeReportIfNotReadable(): Boolean {
+        if (!overviewFile.safeExists()) return false
+
+        val reportVersion = overviewFile.safeInputStream()?.use { inputStream ->
+            inputStream.safeParseDebugReportOverview()?.reportVersion
+        }
+        if (reportVersion == DEBUG_REPORT_VERSION) return true
+
+        Log.i(LOG_TAG, "Removing unreadable debug report, version=$reportVersion")
+        messagesFile.safeDelete()
+        overviewFile.safeDelete()
+        return false
+    }
+
     private fun OutputStream.safeWriteDelimited(message: MessageLite) {
         try {
             message.writeDelimitedTo(this)
@@ -246,6 +266,9 @@ internal class DebugReportLocalDataSource @Inject constructor(
         }
     }
 }
+
+/** The current version of the report format. Must be incremented on each incompatible change of the format. */
+internal const val DEBUG_REPORT_VERSION = 1
 
 private const val DEBUG_REPORT_MESSAGES_FILE_NAME = "DebugReportMessages.pb"
 private const val DEBUG_REPORT_OVERVIEW_FILE_NAME = "DebugReportOverview.pb"

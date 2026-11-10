@@ -25,25 +25,9 @@ package com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report
  * @param previousValue the event state before the execution of the event occurrence. Null if the value was not changed by
  * this event occurrence.
  */
-sealed class DebugEventOccurrenceEventState {
-
-    abstract val eventId: Long
-    abstract val eventName: String
-    abstract val currentValue: Boolean
-    abstract val previousValue: Boolean?
-
-    data class Screen(
-        override val eventId: Long,
-        override val eventName: String,
-        override val currentValue: Boolean,
-        override val previousValue: Boolean? = null,
-        val eventPriority: Int,
-    ) : DebugEventOccurrenceEventState()
-
-    data class Trigger(
-        override val eventId: Long,
-        override val eventName: String,
-        override val currentValue: Boolean,
-        override val previousValue: Boolean? = null
-    ) : DebugEventOccurrenceEventState()
-}
+data class DebugEventOccurrenceEventState(
+    val eventId: Long,
+    val eventName: String,
+    val currentValue: Boolean,
+    val previousValue: Boolean? = null,
+)

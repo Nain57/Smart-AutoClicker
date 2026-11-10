@@ -16,9 +16,17 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.base.interfaces.normalizePriorities
+import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
+import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ActionsEditor
@@ -26,27 +34,32 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.base.ListEd
 
 import kotlinx.coroutines.flow.StateFlow
 
-internal abstract class EventsEditor<Item : Event, ChildCondition : Condition>(
-    private val onDeleteEvent: (Item) -> Unit,
-    canBeEmpty: Boolean,
+/**
+ * Editor for all events of the edited scenario, whatever their group is.
+ *
+ * Events are kept in a single flat list, each one referencing its group with [Event.groupId]. This allows operations
+ * spanning the whole scenario (references cleanup, counter replacement, moving an event to another group) without
+ * having to edit the groups themselves. Event priorities are relative to their group.
+ */
+internal class EventsEditor(
+    private val onDeleteEvent: (Event) -> Unit,
     parentItem: StateFlow<Scenario?>,
-): ListEditor<Item, Scenario>(canBeEmpty = canBeEmpty, parentItem = parentItem) {
+): ListEditor<Event, Scenario>(canBeEmpty = true, parentItem = parentItem) {
 
-    val conditionsEditor: ListEditor<ChildCondition, Item> = ListEditor(
+    val conditionsEditor: ListEditor<Condition, Event> = ListEditor(
         onListUpdated = ::onEditedEventConditionsUpdated,
         canBeEmpty = false,
         parentItem = editedItem,
     )
 
-    val actionsEditor = ActionsEditor(
+    val actionsEditor: ActionsEditor<Event> = ActionsEditor(
         ::onEditedEventActionsUpdated,
         parentItem = editedItem
     )
 
-    @Suppress("UNCHECKED_CAST")
-    override fun startItemEdition(item: Item) {
+    override fun startItemEdition(item: Event) {
         super.startItemEdition(item)
-        conditionsEditor.startEdition(item.conditions as? List<ChildCondition> ?: listOf())
+        conditionsEditor.startEdition(item.conditions)
         actionsEditor.startEdition(item.actions)
     }
 
@@ -62,42 +75,112 @@ internal abstract class EventsEditor<Item : Event, ChildCondition : Condition>(
         super.stopItemEdition()
     }
 
+    /** Priorities are relative to the group: normalize each group independently, keeping the list order. */
+    override fun normalizeList(items: List<Event>) {
+        items.groupBy { event -> event.groupId }.values.forEach { groupEvents ->
+            groupEvents.normalizePriorities()
+        }
+    }
+
+    /** @return the events of a group in the edited list, ignoring the currently edited event if not upserted yet. */
+    fun getGroupEvents(groupId: Identifier): List<Event> =
+        editedList.value?.filter { event -> event.groupId == groupId } ?: emptyList()
+
+    /**
+     * Replace all events of a group.
+     * Events of the group missing from [groupEvents] are removed, as well as all references to them.
+     *
+     * @param groupId the group containing the events.
+     * @param groupEvents all events of the group, in their new order.
+     */
+    fun setGroupEvents(groupId: Identifier, groupEvents: List<Event>) {
+        val events = editedList.value ?: return
+
+        val newIds = groupEvents.map { it.id }.toSet()
+        val removedIds = events
+            .filter { event -> event.groupId == groupId && event.id !in newIds }
+            .map { it.id }
+            .toSet()
+
+        val newEvents = buildList {
+            addAll(events.filter { event -> event.groupId != groupId })
+            addAll(groupEvents)
+        }
+
+        updateList(
+            if (removedIds.isEmpty()) newEvents
+            else newEvents.map { event -> event.withoutEventToggles(removedIds) }
+        )
+    }
+
     fun deleteAllEventToggleReferencing(event: Event) {
         val events = editedList.value ?: return
 
         val newEvents = events.mapNotNull { scenarioEvent ->
             if (scenarioEvent.id == event.id) return@mapNotNull null // Skip same item
-
-            val newActions = scenarioEvent.actions.map { action ->
-                if (action is ToggleEvent) {
-                    action.copy(
-                        eventToggles = action.eventToggles.mapNotNull { eventToggle ->
-                            if (eventToggle.targetEventId == event.id) null else eventToggle
-                        }
-                    )
-                } else action
-            }
-
-            copyEventWithNewChildren(scenarioEvent, actions = newActions)
+            scenarioEvent.withoutEventToggles(setOf(event.id))
         }
 
         updateList(newEvents)
     }
 
+    private fun Event.withoutEventToggles(targetIds: Set<Identifier>): Event =
+        copy(
+            actions = actions.map { action ->
+                if (action is ToggleEvent) {
+                    action.copy(
+                        eventToggles = action.eventToggles.filterNot { eventToggle ->
+                            eventToggle.targetEventId in targetIds
+                        }
+                    )
+                } else action
+            }
+        )
+
     private fun onEditedEventActionsUpdated(actions: List<Action>) {
         editedItem.value?.let { event ->
-            updateEditedItem(copyEventWithNewChildren(event, actions = actions))
+            updateEditedItem(event.copy(actions = actions))
         }
     }
 
-    protected abstract fun onEditedEventConditionsUpdated(conditions: List<ChildCondition>)
+    private fun onEditedEventConditionsUpdated(conditions: List<Condition>) {
+        val editedEvent = editedItem.value ?: return
 
-    @Suppress("UNCHECKED_CAST")
-    protected abstract fun copyEventWithNewChildren(
-        event: Item,
-        conditions: List<ChildCondition> = event.conditions as? List<ChildCondition> ?: listOf(),
-        actions: List<Action> = event.actions,
-    ): Item
+        actionsEditor.editedList.value?.let { actions ->
+            val newActions = actions.toMutableList()
+            actions.forEach { action ->
+                when {
+                    // Condition used as counter operation value was deleted, delete the action
+                    action is ChangeCounter -> {
+                        val value = action.operationValue
+                        if (value is CounterOperationValue.Condition && value.conditionId != null &&
+                            conditions.none { it.id == value.conditionId }) {
+                            newActions.remove(action)
+                        }
+                    }
+
+                    // Skip all other actions but clicks
+                    action !is Click -> return@forEach
+
+                    // Nothing to do on user selected position
+                    action.position !is Position.Condition -> return@forEach
+
+                    // Condition was referenced and used by an action, delete it
+                    editedEvent.conditionOperator == AND && conditions.find { action.getClickOnConditionId() == it.id } == null ->
+                        newActions.remove(action)
+
+                    // Condition was referenced but not used by an action, delete the reference
+                    editedEvent.conditionOperator == OR && action.getClickOnConditionId() != null ->
+                        newActions[newActions.indexOf(action)] =
+                            action.copy(position = Position.Condition(conditionId = null))
+                }
+            }
+
+            actionsEditor.updateList(newActions)
+        }
+
+        editedItem.value?.let { event ->
+            updateEditedItem(event.copy(conditions = conditions))
+        }
+    }
 }
-
-

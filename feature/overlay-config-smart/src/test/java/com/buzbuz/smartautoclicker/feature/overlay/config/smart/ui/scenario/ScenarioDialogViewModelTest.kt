@@ -18,8 +18,9 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditedItemsBuilder
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
@@ -36,8 +37,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 
 import org.junit.After
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -60,8 +59,7 @@ class ScenarioDialogViewModelTest {
         every { mockEditionRepository.isEditingScenario } returns emptyFlow()
         every { mockEditionState.scenarioCompleteState } returns emptyFlow()
         every { mockEditionState.scenarioState } returns emptyFlow()
-        every { mockEditionState.editedScreenEventsState } returns emptyFlow()
-        every { mockEditionState.editedTriggerEventsState } returns emptyFlow()
+        every { mockEditionState.editedEventGroupsState } returns emptyFlow()
 
         viewModel = ScenarioDialogViewModel(mockContext, mockEditionRepository)
     }
@@ -73,7 +71,7 @@ class ScenarioDialogViewModelTest {
 
     @Test
     fun `start event edition starts the edition of the event`() {
-        val event = mockk<ScreenEvent>()
+        val event = mockk<Event>()
 
         viewModel.startEventEdition(event)
 
@@ -81,28 +79,14 @@ class ScenarioDialogViewModelTest {
     }
 
     @Test
-    fun `new event on the image events page is a screen event`() {
-        val event = mockk<ScreenEvent>()
-        every { mockEditedItemsBuilder.createNewImageEvent(mockContext) } returns event
+    fun `new event is created in the group and edited`() {
+        val groupId = Identifier(databaseId = 4L)
+        val group = mockk<EventGroup> { every { id } returns groupId }
+        val event = mockk<Event>()
+        every { mockEditedItemsBuilder.createNewEvent(mockContext, groupId) } returns event
 
-        assertTrue(viewModel.startNewEventEdition(ScenarioPage.IMAGE_EVENTS))
+        viewModel.startNewEventEdition(group)
+
         verify(exactly = 1) { mockEditionRepository.startEventEdition(event) }
-    }
-
-    @Test
-    fun `new event on the trigger events page is a trigger event`() {
-        val event = mockk<TriggerEvent>()
-        every { mockEditedItemsBuilder.createNewTriggerEvent(mockContext) } returns event
-
-        assertTrue(viewModel.startNewEventEdition(ScenarioPage.TRIGGER_EVENTS))
-        verify(exactly = 1) { mockEditionRepository.startEventEdition(event) }
-    }
-
-    @Test
-    fun `no event edition is started from the other pages`() {
-        assertFalse(viewModel.startNewEventEdition(ScenarioPage.CONFIG))
-        assertFalse(viewModel.startNewEventEdition(ScenarioPage.MORE))
-
-        verify(exactly = 0) { mockEditionRepository.startEventEdition(any()) }
     }
 }

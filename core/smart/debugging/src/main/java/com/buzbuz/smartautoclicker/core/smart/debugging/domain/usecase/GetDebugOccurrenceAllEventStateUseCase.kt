@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,47 +17,46 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
- * Get the state of all image events at the given event occurrence.
- * The output will be ordered by priority.
+ * Get the state of all events at the given event occurrence.
+ * The output will be ordered by group priority, then by event priority.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-class GetDebugOccurrenceAllScreenEventStateUseCase @Inject constructor(
+class GetDebugOccurrenceAllEventStateUseCase @Inject constructor(
     private val smartRepository: IRepository,
     debuggingRepository: DebuggingRepository,
 ) {
 
-    private val events: Flow<List<ScreenEvent>?> = debuggingRepository.getLastReportOverview()
+    private val events: Flow<List<Event>?> = debuggingRepository.getLastReportOverview()
         .map { overview ->
             overview ?: return@map null
-            smartRepository.getEvents(overview.scenarioId)
+            smartRepository.getEventGroups(overview.scenarioId)
+                .sortedBy { group -> group.priority }
+                .flatMap { group -> group.events.sortedBy { event -> event.priority } }
         }
 
     private val eventOccurrences: Flow<List<DebugReportEventOccurrence>?> =
         debuggingRepository.getLastReportEventsOccurrences()
 
-    operator fun invoke(eventOccurrence: DebugReportEventOccurrence): Flow<List<DebugEventOccurrenceEventState.Screen>> =
+    operator fun invoke(eventOccurrence: DebugReportEventOccurrence): Flow<List<DebugEventOccurrenceEventState>> =
         combine(events, eventOccurrences) { events, occurrences ->
             if (events == null || occurrences == null) return@combine emptyList()
 
-            // Initialize all events state
-            val eventsStateMap: MutableMap<Long, DebugEventOccurrenceEventState.Screen> = mutableMapOf()
+            // Initialize all events state, the map keeps the events order
+            val eventsStateMap: MutableMap<Long, DebugEventOccurrenceEventState> = linkedMapOf()
             events.forEach { event ->
-                eventsStateMap[event.id.databaseId] = DebugEventOccurrenceEventState.Screen(
+                eventsStateMap[event.id.databaseId] = DebugEventOccurrenceEventState(
                     eventId = event.id.databaseId,
                     eventName = event.name,
-                    eventPriority = event.priority,
                     currentValue = event.enabledOnStart,
                 )
             }
@@ -78,7 +77,6 @@ class GetDebugOccurrenceAllScreenEventStateUseCase @Inject constructor(
                 if (isRequestedOccurrence) break
             }
 
-            // Convert to list and ordered it by priority
-            eventsStateMap.values.sortedBy { state -> state.eventPriority }
+            eventsStateMap.values.toList()
         }
 }

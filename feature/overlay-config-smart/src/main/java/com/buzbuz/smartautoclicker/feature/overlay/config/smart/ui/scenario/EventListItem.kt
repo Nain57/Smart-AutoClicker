@@ -52,6 +52,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
  * An event of the scenario lists: its name, if it is enabled on start, and its number of actions and conditions.
  *
  * @param isReorderable true to display the drag and drop icon at the start.
+ * @param isDimmed true to de-emphasize the event name, such as for an event disabled on start.
  * @param trailingContent displayed at the end of the item, such as a checkbox.
  */
 @Composable
@@ -66,6 +67,7 @@ internal fun EventListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isReorderable: Boolean = false,
+    isDimmed: Boolean = false,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -90,6 +92,7 @@ internal fun EventListItem(
             Text(
                 text = name,
                 style = KlickrTheme.typography.listItemTitle,
+                color = if (isDimmed) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -177,6 +180,7 @@ private fun EventListItemPreview() {
                     conditionIcon = R.drawable.ic_trigger_condition,
                     haveError = true,
                     onClick = {},
+                    isDimmed = true,
                 )
             }
         }

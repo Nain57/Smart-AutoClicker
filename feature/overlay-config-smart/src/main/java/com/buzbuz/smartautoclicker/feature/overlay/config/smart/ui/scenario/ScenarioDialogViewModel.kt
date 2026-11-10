@@ -22,6 +22,7 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -52,14 +53,12 @@ class ScenarioDialogViewModel @Inject constructor(
 
     private val pagesInError: Flow<Set<ScenarioPage>> = combine(
         editionRepository.editionState.scenarioState.filterNotNull(),
-        editionRepository.editionState.editedScreenEventsState.filterNotNull(),
-        editionRepository.editionState.editedTriggerEventsState.filterNotNull(),
-    ) { scenarioState, imageEventsState, triggerEventsState ->
-        val haveEvents = !imageEventsState.value.isNullOrEmpty() || !triggerEventsState.value.isNullOrEmpty()
+        editionRepository.editionState.editedEventGroupsState.filterNotNull(),
+    ) { scenarioState, eventGroupsState ->
+        val haveEvents = eventGroupsState.value?.any { group -> group.events.isNotEmpty() } == true
 
         buildSet {
-            if (!imageEventsState.canBeSaved || !haveEvents) add(ScenarioPage.IMAGE_EVENTS)
-            if (!triggerEventsState.canBeSaved || !haveEvents) add(ScenarioPage.TRIGGER_EVENTS)
+            if (!eventGroupsState.canBeSaved || !haveEvents) add(ScenarioPage.EVENTS)
             if (!scenarioState.canBeSaved) add(ScenarioPage.CONFIG)
         }
     }
@@ -92,21 +91,10 @@ class ScenarioDialogViewModel @Inject constructor(
         editionRepository.startEventEdition(event)
     }
 
-    /**
-     * Start the edition of a new event, before displaying its configuration.
-     *
-     * @param page the events page the user is on, defining the type of the new event.
-     * @return true if the edition is started, false if [page] doesn't display events.
-     */
-    fun startNewEventEdition(page: ScenarioPage): Boolean {
-        val event = when (page) {
-            ScenarioPage.IMAGE_EVENTS -> editionRepository.editedItemsBuilder.createNewImageEvent(context)
-            ScenarioPage.TRIGGER_EVENTS -> editionRepository.editedItemsBuilder.createNewTriggerEvent(context)
-            ScenarioPage.CONFIG,
-            ScenarioPage.MORE -> return false
-        }
-
-        editionRepository.startEventEdition(event)
-        return true
+    /** Start the edition of a new event in [group], before displaying its configuration. */
+    fun startNewEventEdition(group: EventGroup) {
+        editionRepository.startEventEdition(
+            editionRepository.editedItemsBuilder.createNewEvent(context, group.id)
+        )
     }
 }

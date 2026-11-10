@@ -57,7 +57,7 @@ internal class DebuggingRepositoryImpl @Inject constructor(
             isDebuggingSession && isDebugViewEnabled
         }
 
-    override val lastImageEventProcessed: Flow<DebugLiveEventOccurrence?> =
+    override val lastEventProcessed: Flow<DebugLiveEventOccurrence?> =
         debugEngine.lastEventProcessed
 
     override val heldEvent: Flow<DebugLiveHeldEvent?> =

@@ -16,9 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.core.smart.debugging.engine.recorder
 
-import com.buzbuz.smartautoclicker.core.processing.domain.EventType
-
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -31,51 +31,42 @@ class DebugReportOverviewRecorderTests {
         recorder = DebugReportOverviewRecorder()
     }
 
-    private fun processList(eventType: EventType) {
-        recorder.onFrameProcessingStarted(eventType)
-        recorder.onFrameProcessingStopped(eventType)
+    private fun processFrame() {
+        recorder.onFrameProcessingStarted()
+        recorder.onFrameProcessingStopped()
     }
 
     @Test
-    fun `trigger and screen lists on the same frame count once`() {
-        repeat(3) {
-            processList(EventType.Trigger)
-            processList(EventType.Screen)
-        }
+    fun `each processed frame is counted`() {
+        repeat(3) { processFrame() }
 
         assertEquals(3L, recorder.frameCount)
     }
 
     @Test
-    fun `screen only frames are counted`() {
-        repeat(3) { processList(EventType.Screen) }
+    fun `frame is processing between start and stop`() {
+        recorder.onFrameProcessingStarted()
+        assertTrue(recorder.isProcessingFrame)
 
-        assertEquals(3L, recorder.frameCount)
+        recorder.onFrameProcessingStopped()
+        assertFalse(recorder.isProcessingFrame)
     }
 
     @Test
-    fun `trigger only frames are counted`() {
-        repeat(3) { processList(EventType.Trigger) }
+    fun `each executed event is counted as fulfilled`() {
+        repeat(4) { recorder.onActionsExecuted() }
 
-        assertEquals(3L, recorder.frameCount)
+        assertEquals(4, recorder.eventFulfilledCount)
     }
 
     @Test
-    fun `screen list after a cancelled trigger list is a new frame`() {
-        recorder.onFrameProcessingStarted(EventType.Trigger)
-        recorder.onFrameProcessingStopped(null)
-        processList(EventType.Screen)
+    fun `reset clears the counts`() {
+        processFrame()
+        recorder.onActionsExecuted()
 
-        assertEquals(2L, recorder.frameCount)
-    }
+        recorder.reset()
 
-    @Test
-    fun `frame number is the same during trigger and screen processing`() {
-        recorder.onFrameProcessingStarted(EventType.Trigger)
-        val triggerFrame = recorder.frameCount
-        recorder.onFrameProcessingStopped(EventType.Trigger)
-        recorder.onFrameProcessingStarted(EventType.Screen)
-
-        assertEquals(triggerFrame, recorder.frameCount)
+        assertEquals(0L, recorder.frameCount)
+        assertEquals(0, recorder.eventFulfilledCount)
     }
 }

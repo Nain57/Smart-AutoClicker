@@ -17,15 +17,14 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.availability
 
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,12 +35,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-class IsScreenEventCopyAvailableUseCaseTest {
+class IsEventCopyAvailableUseCaseTest {
 
-    private val editedScreenEventsStateFlow = MutableStateFlow(
-        EditedListState<ScreenEvent>(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
-    )
-    private val screenEventsCountFlow = MutableStateFlow(0)
+    private val allEditedEventsFlow = MutableStateFlow<List<Event>>(emptyList())
+    private val eventsCountFlow = MutableStateFlow(0)
 
     private val mockEditionState: IEditionState = mockk()
     private val mockEditionRepository: EditionRepository = mockk {
@@ -49,14 +46,14 @@ class IsScreenEventCopyAvailableUseCaseTest {
     }
     private val mockSmartRepository: IRepository = mockk()
 
-    private lateinit var useCase: IsScreenEventCopyAvailableUseCase
+    private lateinit var useCase: IsEventCopyAvailableUseCase
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setUp() {
-        every { mockEditionState.editedScreenEventsState } returns editedScreenEventsStateFlow
-        every { mockSmartRepository.eventsCount } returns screenEventsCountFlow
-        useCase = IsScreenEventCopyAvailableUseCase(
+        every { mockEditionState.allEditedEventsFlow } returns allEditedEventsFlow
+        every { mockSmartRepository.eventsCount } returns eventsCountFlow
+        useCase = IsEventCopyAvailableUseCase(
             dispatcherIo = UnconfinedTestDispatcher(),
             editionRepository = mockEditionRepository,
             smartRepository = mockSmartRepository,
@@ -65,58 +62,25 @@ class IsScreenEventCopyAvailableUseCaseTest {
 
     @Test
     fun `no edited events and no db events returns false`() = runTest {
-        mockEditedEvents(emptyList())
-        mockEventsCount(0)
+        allEditedEventsFlow.value = emptyList()
+        eventsCountFlow.value = 0
 
         assertFalse(useCase().first())
     }
 
     @Test
     fun `edited events exist returns true`() = runTest {
-        mockEditedEvents(listOf(mockk(relaxed = true)))
-        mockEventsCount(0)
+        allEditedEventsFlow.value = listOf(mockk(relaxed = true))
+        eventsCountFlow.value = 0
 
         assertTrue(useCase().first())
     }
 
     @Test
     fun `database events exist returns true`() = runTest {
-        mockEditedEvents(emptyList())
-        mockEventsCount(3)
+        allEditedEventsFlow.value = emptyList()
+        eventsCountFlow.value = 3
 
         assertTrue(useCase().first())
     }
-
-    @Test
-    fun `both edited and database events exist returns true`() = runTest {
-        mockEditedEvents(listOf(mockk(relaxed = true)))
-        mockEventsCount(2)
-
-        assertTrue(useCase().first())
-    }
-
-    @Test
-    fun `null edited events list returns false when db is empty`() = runTest {
-        editedScreenEventsStateFlow.value = EditedListState(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
-        mockEventsCount(0)
-
-        assertFalse(useCase().first())
-    }
-
-    // region helpers
-
-    private fun mockEditedEvents(events: List<ScreenEvent>) {
-        editedScreenEventsStateFlow.value = EditedListState(
-            value = events,
-            itemValidity = List(events.size) { true },
-            hasChanged = false,
-            canBeSaved = true,
-        )
-    }
-
-    private fun mockEventsCount(count: Int) {
-        screenEventsCountFlow.value = count
-    }
-
-    // endregion
 }

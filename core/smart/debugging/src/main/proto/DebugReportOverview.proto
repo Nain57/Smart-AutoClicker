@@ -34,12 +34,18 @@ message DebugReportOverview {
     /** The average duration of a frame processing in milliseconds. */
     int64 averageFrameProcessingDurationMs = 4;
 
-    /** The number of image events that have been triggered during the session. */
-    int32 imageEventFulfilledCount = 5;
+    /** The number of events that have been fulfilled during the session. */
+    int32 eventFulfilledCount = 5;
 
-    /** The number of image events that have been triggered during the session. */
-    int32 triggerEventFulfilledCount = 6;
+    /** Removed trigger event count, merged into eventFulfilledCount. */
+    reserved 6;
 
     /** The list of counter name for this scenario. */
     repeated string countersName = 7;
+
+    /**
+     * The version of the report format. Reports written with another version can't be read and are removed.
+     * Unset (0) for the reports written before the introduction of the versioning.
+     */
+    int32 reportVersion = 8;
 }

@@ -50,11 +50,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 
 class EditedItemsBuilder internal constructor(
@@ -64,6 +65,7 @@ class EditedItemsBuilder internal constructor(
 ) {
 
     private val defaultValues = EditionDefaultValues()
+    private val eventGroupsIdCreator = IdentifierCreator()
     private val eventsIdCreator = IdentifierCreator()
     private val conditionsIdCreator = IdentifierCreator()
     private val actionsIdCreator = IdentifierCreator()
@@ -84,6 +86,7 @@ class EditedItemsBuilder internal constructor(
     internal val newImageConditionsPaths: List<String> = _newImageConditionsPaths
 
     internal fun resetBuilder() {
+        eventGroupsIdCreator.resetIdCount()
         eventsIdCreator.resetIdCount()
         conditionsIdCreator.resetIdCount()
         actionsIdCreator.resetIdCount()
@@ -95,60 +98,85 @@ class EditedItemsBuilder internal constructor(
         _newImageConditionsPaths.clear()
     }
 
-    fun createNewImageEvent(context: Context): ScreenEvent =
-        ScreenEvent(
-            id = eventsIdCreator.generateNewIdentifier(),
+    fun createNewEventGroup(context: Context): EventGroup =
+        EventGroup(
+            id = eventGroupsIdCreator.generateNewIdentifier(),
             scenarioId = getEditedScenarioIdOrThrow(),
+            name = defaultValues.eventGroupName(context),
+            enabledOnStart = defaultValues.eventGroupEnabledOnStart(),
+            priority = editor.getAllEditedEventGroups().size,
+            events = emptyList(),
+        )
+
+    /**
+     * Create a copy of a group and of all of its events.
+     * Event toggles targeting an event of the copied group will target the copy of this event.
+     */
+    fun createNewEventGroupFrom(from: EventGroup, scenarioId: Identifier = getEditedScenarioIdOrThrow()): EventGroup {
+        val groupId = eventGroupsIdCreator.generateNewIdentifier()
+        val eventIdMap = mutableMapOf<Identifier, Identifier>()
+
+        val copiedEvents = from.events.map { event ->
+            createNewEventFrom(event, groupId).also { copy -> eventIdMap[event.id] = copy.id }
+        }
+
+        return from.copy(
+            id = groupId,
+            scenarioId = scenarioId,
+            name = "" + from.name,
+            priority = editor.getAllEditedEventGroups().size,
+            events = copiedEvents.map { event -> event.withEventTogglesTargets(eventIdMap) },
+        )
+    }
+
+    fun createNewEvent(context: Context, groupId: Identifier = getEditedEventGroupIdOrThrow()): Event =
+        Event(
+            id = eventsIdCreator.generateNewIdentifier(),
+            groupId = groupId,
             name = defaultValues.eventName(context),
             conditionOperator = defaultValues.eventConditionOperator(),
-            priority = getEditedImageEventsCountOrThrow(),
-            conditions = mutableListOf(),
-            actions = mutableListOf(),
+            enabledOnStart = true,
+            priority = editor.getEditedGroupEventsCount(groupId),
+            conditions = emptyList(),
+            actions = emptyList(),
             keepDetecting = false,
             cooldownMs = 0L,
         )
 
-    fun createNewTriggerEvent(context: Context): TriggerEvent =
-        TriggerEvent(
-            id = eventsIdCreator.generateNewIdentifier(),
-            scenarioId = getEditedScenarioIdOrThrow(),
-            name = defaultValues.eventName(context),
-            conditionOperator = defaultValues.eventConditionOperator(),
-            conditions = mutableListOf(),
-            actions = mutableListOf(),
+    fun createNewEventFrom(from: Event, groupId: Identifier = getEditedEventGroupIdOrThrow()): Event {
+        val eventId = eventsIdCreator.generateNewIdentifier()
+
+        return from.copy(
+            id = eventId,
+            groupId = groupId,
+            name = "" + from.name,
+            conditions = from.conditions.map { conditionOrig ->
+                val conditionCopy = createNewConditionFrom(conditionOrig, eventId)
+                eventCopyConditionIdMap[conditionOrig.id] = conditionCopy.id
+                conditionCopy
+            },
+            actions = from.actions.map { createNewActionFrom(it, eventId) }
+        ).also { eventCopyConditionIdMap.clear() }
+    }
+
+    private fun Event.withEventTogglesTargets(eventIdMap: Map<Identifier, Identifier>): Event =
+        copy(
+            actions = actions.map { action ->
+                if (action !is ToggleEvent) return@map action
+                action.copy(
+                    eventToggles = action.eventToggles.map { toggle ->
+                        val mappedId = toggle.targetEventId?.let(eventIdMap::get)
+                        if (mappedId != null) toggle.copy(targetEventId = mappedId) else toggle
+                    }
+                )
+            }
         )
 
-    fun createNewImageEventFrom(from: ScreenEvent, scenarioId: Identifier = getEditedScenarioIdOrThrow()): ScreenEvent {
-        val eventId = eventsIdCreator.generateNewIdentifier()
-
-        return from.copy(
-            id = eventId,
-            scenarioId = scenarioId,
-            name = "" + from.name,
-            conditions = from.conditions.map { conditionOrig ->
-                val conditionCopy = createNewScreenConditionFrom(conditionOrig, eventId)
-                eventCopyConditionIdMap[conditionOrig.id] = conditionCopy.id
-                conditionCopy
-            },
-            actions = from.actions.map { createNewActionFrom(it, eventId) }
-        ).also { eventCopyConditionIdMap.clear() }
-    }
-
-    fun createNewTriggerEventFrom(from: TriggerEvent, scenarioId: Identifier = getEditedScenarioIdOrThrow()): TriggerEvent {
-        val eventId = eventsIdCreator.generateNewIdentifier()
-
-        return from.copy(
-            id = eventId,
-            scenarioId = scenarioId,
-            name = "" + from.name,
-            conditions = from.conditions.map { conditionOrig ->
-                val conditionCopy = createNewTriggerConditionFrom(conditionOrig, eventId)
-                eventCopyConditionIdMap[conditionOrig.id] = conditionCopy.id
-                conditionCopy
-            },
-            actions = from.actions.map { createNewActionFrom(it, eventId) }
-        ).also { eventCopyConditionIdMap.clear() }
-    }
+    fun createNewConditionFrom(condition: Condition, eventId: Identifier = getEditedEventIdOrThrow()): Condition =
+        when (condition) {
+            is ScreenCondition -> createNewScreenConditionFrom(condition, eventId)
+            is TriggerCondition -> createNewTriggerConditionFrom(condition, eventId)
+        }
 
     fun createNewColorCondition(context: Context, @ColorInt color: Int, detectionArea: Rect): ScreenCondition.Color {
         val id = conditionsIdCreator.generateNewIdentifier()
@@ -261,6 +289,7 @@ class EditedItemsBuilder internal constructor(
             id = conditionsIdCreator.generateNewIdentifier(),
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.conditionName(context),
+            priority = 0,
             intentAction = "",
         )
 
@@ -269,6 +298,7 @@ class EditedItemsBuilder internal constructor(
             id = conditionsIdCreator.generateNewIdentifier(),
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.conditionName(context),
+            priority = 0,
             counterName = "",
             comparisonOperation = defaultValues.counterComparisonOperation(),
             counterValue = CounterOperationValue.Number(0.0)
@@ -279,6 +309,7 @@ class EditedItemsBuilder internal constructor(
             id = conditionsIdCreator.generateNewIdentifier(),
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.conditionName(context),
+            priority = 0,
             durationMs = 0,
             restartWhenReached = false,
         )
@@ -644,6 +675,10 @@ class EditedItemsBuilder internal constructor(
         editor.editedScenario.value?.id
             ?: throw IllegalStateException("Can't create items without an edited scenario")
 
+    private fun getEditedEventGroupIdOrThrow(): Identifier =
+        editor.editedEventGroup.value?.id
+            ?: throw IllegalStateException("Can't create items without an edited event group")
+
     private fun getEditedEventIdOrThrow(): Identifier =
         editor.currentEventEditor.value?.editedItem?.value?.id
             ?: throw IllegalStateException("Can't create items without an edited event")
@@ -651,8 +686,6 @@ class EditedItemsBuilder internal constructor(
     private fun getEditedActionIdOrThrow(): Identifier =
         editor.currentEventEditor.value?.actionsEditor?.editedItem?.value?.id
             ?: throw IllegalStateException("Can't create items without an edited action")
-
-    private fun getEditedImageEventsCountOrThrow(): Int = editor.getEditedImageEventsCount()
 }
 
 private const val DEFAULT_GESTURE_MOTION_DURATION_MS = 250L

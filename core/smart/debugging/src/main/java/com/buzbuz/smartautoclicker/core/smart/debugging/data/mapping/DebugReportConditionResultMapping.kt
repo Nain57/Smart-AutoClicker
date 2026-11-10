@@ -16,38 +16,55 @@
  */
 package com.buzbuz.smartautoclicker.core.smart.debugging.data.mapping
 
-import com.buzbuz.smartautoclicker.core.smart.debugging.ImageEventMessage
-import com.buzbuz.smartautoclicker.core.smart.debugging.ImageEventMessageKt.imageConditionResult
-import com.buzbuz.smartautoclicker.core.smart.debugging.TriggerEventMessage
-import com.buzbuz.smartautoclicker.core.smart.debugging.TriggerEventMessageKt.triggerConditionResult
+import android.util.Log
+
+import com.buzbuz.smartautoclicker.core.smart.debugging.ConditionResultMessageKt.screenConditionResult
+import com.buzbuz.smartautoclicker.core.smart.debugging.ConditionResultMessageKt.triggerConditionResult
+import com.buzbuz.smartautoclicker.core.smart.debugging.conditionResultMessage
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
 
+import com.buzbuz.smartautoclicker.core.smart.debugging.ConditionResultMessage as ProtoConditionResultMessage
 
-internal fun DebugReportConditionResult.ScreenCondition.toProtobuf(): ImageEventMessage.ImageConditionResult =
-    imageConditionResult {
-        conditionId = this@toProtobuf.conditionId
-        isFulfilled = this@toProtobuf.isFulFilled
-        durationMs = this@toProtobuf.detectionDurationMs
-        confidenceRate = this@toProtobuf.confidenceRate
+
+internal fun DebugReportConditionResult.toProtobuf(): ProtoConditionResultMessage =
+    conditionResultMessage {
+        val result = this@toProtobuf
+
+        conditionId = result.conditionId
+        isFulfilled = result.isFulFilled
+        when (result) {
+            is DebugReportConditionResult.ScreenCondition ->
+                screenConditionResult = screenConditionResult {
+                    durationMs = result.detectionDurationMs
+                    confidenceRate = result.confidenceRate
+                }
+
+            is DebugReportConditionResult.TriggerCondition ->
+                triggerConditionResult = triggerConditionResult {}
+        }
     }
 
-internal fun DebugReportConditionResult.TriggerCondition.toProtobuf(): TriggerEventMessage.TriggerConditionResult =
-    triggerConditionResult {
-        conditionId = this@toProtobuf.conditionId
-        isFulfilled = this@toProtobuf.isFulFilled
+internal fun ProtoConditionResultMessage.toDomain(): DebugReportConditionResult? =
+    when (conditionTypeCase) {
+        ProtoConditionResultMessage.ConditionTypeCase.SCREENCONDITIONRESULT ->
+            DebugReportConditionResult.ScreenCondition(
+                conditionId = conditionId,
+                isFulFilled = isFulfilled,
+                detectionDurationMs = screenConditionResult.durationMs,
+                confidenceRate = screenConditionResult.confidenceRate,
+            )
+
+        ProtoConditionResultMessage.ConditionTypeCase.TRIGGERCONDITIONRESULT ->
+            DebugReportConditionResult.TriggerCondition(
+                conditionId = conditionId,
+                isFulFilled = isFulfilled,
+            )
+
+        ProtoConditionResultMessage.ConditionTypeCase.CONDITIONTYPE_NOT_SET,
+        null -> {
+            Log.e(LOG_TAG, "Can't read DebugReportConditionResult from protobuf, condition type is not set")
+            null
+        }
     }
 
-
-internal fun ImageEventMessage.ImageConditionResult.toDomain(): DebugReportConditionResult.ScreenCondition =
-    DebugReportConditionResult.ScreenCondition(
-        conditionId = conditionId,
-        isFulFilled = isFulfilled,
-        detectionDurationMs = durationMs,
-        confidenceRate = confidenceRate,
-    )
-
-internal fun TriggerEventMessage.TriggerConditionResult.toDomain(): DebugReportConditionResult.TriggerCondition =
-    DebugReportConditionResult.TriggerCondition(
-        conditionId = conditionId,
-        isFulFilled = isFulfilled,
-    )
+private const val LOG_TAG = "DebugReportConditionResultMapping"

@@ -152,7 +152,7 @@ internal open class ListEditor<Item , Parent>(
      */
     fun updateList(items: List<Item>?) {
         val newList = items?.toList() ?: return
-        newList.normalizeList()
+        normalizeList(newList)
 
         _editedList.value = newList
         onListUpdated?.invoke(newList)
@@ -174,12 +174,12 @@ internal open class ListEditor<Item , Parent>(
             }
         }
 
-    private fun List<Item>.normalizeList() {
-        if (isEmpty()) return
+    protected open fun normalizeList(items: List<Item>) {
+        if (items.isEmpty()) return
 
         @Suppress("UNCHECKED_CAST")
-        if (firstOrNull() is Prioritizable) {
-            (this as List<Prioritizable>).normalizePriorities()
+        if (items.firstOrNull() is Prioritizable) {
+            (items as List<Prioritizable>).normalizePriorities()
         }
     }
 }
