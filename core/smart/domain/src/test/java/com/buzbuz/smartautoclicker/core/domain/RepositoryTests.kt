@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,152 +16,188 @@
  */
 package com.buzbuz.smartautoclicker.core.domain
 
-import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.database.ClickDatabase
-import com.buzbuz.smartautoclicker.core.database.dao.ConditionDao
-import com.buzbuz.smartautoclicker.core.database.dao.EventDao
-import com.buzbuz.smartautoclicker.core.database.dao.ScenarioDao
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
+import com.buzbuz.smartautoclicker.core.domain.data.LegacyImageCondition
 import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
-import com.buzbuz.smartautoclicker.core.domain.model.action.ActionTestsData
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionTestsData
-import com.buzbuz.smartautoclicker.core.domain.model.event.EventTestsData
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioTestsData
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mock
-import org.mockito.Mockito.*
-import org.mockito.MockitoAnnotations
-import org.mockito.Mockito.`when` as mockWhen
 
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Tests for the [Repository]. */
-@ExperimentalCoroutinesApi
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class RepositoryTests {
 
-    @Mock private lateinit var mockBitmapManager: BitmapRepository
+    private val legacyConditionsFlow = MutableStateFlow<List<LegacyImageCondition>>(emptyList())
 
-    @Mock private lateinit var mockDatabase: ClickDatabase
-    @Mock private lateinit var mockScenarioDao: ScenarioDao
-    @Mock private lateinit var mockEventDao: EventDao
-    @Mock private lateinit var mockConditionDao: ConditionDao
+    private lateinit var mockDataSource: ScenarioDataSource
+    private lateinit var mockBitmapRepository: BitmapRepository
 
     /** Object under tests. */
     private lateinit var repository: Repository
 
     @Before
     fun setUp() {
-        MockitoAnnotations.openMocks(this)
+        mockDataSource = mockk(relaxed = true)
+        mockBitmapRepository = mockk(relaxed = true)
+        every { mockDataSource.getLegacyImageConditionsFlow() } returns legacyConditionsFlow
 
-        val mockContext = mock(Context::class.java)
-        mockWhen(mockContext.filesDir).thenReturn(File(DATA_FILE_DIR))
-
-        mockWhen(mockDatabase.scenarioDao()).thenReturn(mockScenarioDao)
-        mockWhen(mockDatabase.eventDao()).thenReturn(mockEventDao)
-        mockWhen(mockDatabase.conditionDao()).thenReturn(mockConditionDao)
-
-        val dataSource = ScenarioDataSource(mockDatabase)
-        repository = Repository(dataSource, mockBitmapManager)
-        clearInvocations(mockScenarioDao, mockEventDao, mockConditionDao)
+        repository = Repository(mockDataSource, mockBitmapRepository)
     }
 
     @Test
-    fun createScenario() = runTest {
-        repository.addScenario(ScenarioTestsData.getNewScenario())
-        verify(mockScenarioDao).add(ScenarioTestsData.getNewScenarioEntity())
-        Unit
+    fun addScenario() = runTest {
+        val scenario = newScenario()
+        coEvery { mockDataSource.addScenario(scenario) } returns SCENARIO_ID
+
+        assertEquals(SCENARIO_ID, repository.addScenario(scenario))
     }
 
     @Test
-    fun deleteScenario() = runTest {
-        mockWhen(mockEventDao.getEventsIds(ScenarioTestsData.SCENARIO_ID)).thenReturn(emptyList())
-        repository.deleteScenario(Identifier(databaseId = ScenarioTestsData.SCENARIO_ID))
+    fun deleteScenario_deletesOnlyUnusedBitmaps() = runTest {
+        mockRemovedConditionsOnDelete(listOf(PATH_STILL_USED, PATH_UNUSED))
+        coEvery { mockDataSource.getImageConditionPathUsageCount(PATH_STILL_USED) } returns 1
+        coEvery { mockDataSource.getImageConditionPathUsageCount(PATH_UNUSED) } returns 0
 
-        verify(mockScenarioDao).delete(ScenarioTestsData.SCENARIO_ID)
+        repository.deleteScenario(Identifier(databaseId = SCENARIO_ID))
+
+        coVerify(exactly = 1) { mockBitmapRepository.deleteImageConditionBitmaps(listOf(PATH_UNUSED)) }
     }
 
     @Test
-    fun deleteScenario_removedConditions() = runTest {
-        mockWhen(mockEventDao.getEventsIds(ScenarioTestsData.SCENARIO_ID)).thenReturn(listOf(2L, 4L))
-        mockWhen(mockConditionDao.getConditionsPaths(2L)).thenReturn(listOf("toto", "tutu"))
-        mockWhen(mockConditionDao.getConditionsPaths(4L)).thenReturn(listOf("tutu"))
-        mockWhen(mockConditionDao.getValidPathCount("toto")).thenReturn(1)
-        mockWhen(mockConditionDao.getValidPathCount("tutu")).thenReturn(0)
-        repository.deleteScenario(Identifier(databaseId = ScenarioTestsData.SCENARIO_ID))
+    fun deleteScenario_allBitmapsStillUsed() = runTest {
+        mockRemovedConditionsOnDelete(listOf(PATH_STILL_USED))
+        coEvery { mockDataSource.getImageConditionPathUsageCount(PATH_STILL_USED) } returns 1
 
-        verify(mockBitmapManager).deleteImageConditionBitmaps(listOf("tutu"))
+        repository.deleteScenario(Identifier(databaseId = SCENARIO_ID))
+
+        coVerify(exactly = 0) { mockBitmapRepository.deleteImageConditionBitmaps(any()) }
     }
 
     @Test
-    fun getCompleteImageEventList() = runTest {
-        mockWhen(mockEventDao.getCompleteEventsFlow(ScenarioTestsData.SCENARIO_ID)).thenReturn(
-            flow {
-                emit(listOf(
-                    CompleteEventEntity(
-                        event = EventTestsData.getNewImageEventEntity(id = EventTestsData.EVENT_ID, scenarioId = EventTestsData.EVENT_SCENARIO_ID),
-                        actions = listOf(ActionTestsData.getNewPauseEntity(eventId = EventTestsData.EVENT_ID, priority = 0)),
-                        conditions = listOf(ConditionTestsData.getNewImageConditionEntity(eventId = EventTestsData.EVENT_ID))
-                    )
-                ))
-            }
+    fun addScenarioCopy_content() = runTest {
+        val content = newContent()
+        coEvery { mockDataSource.addCompleteScenario(content, any()) } returns SCENARIO_ID
+
+        assertEquals(SCENARIO_ID, repository.addScenarioCopy(content))
+    }
+
+    @Test
+    fun addScenarioCopy_byId_renamesCopy() = runTest {
+        val insertedContent = slot<ScenarioContent>()
+        coEvery { mockDataSource.getScenarioContentCopy(SCENARIO_ID) } returns newContent()
+        coEvery { mockDataSource.addCompleteScenario(capture(insertedContent), any()) } returns SCENARIO_ID + 1
+
+        assertTrue(repository.addScenarioCopy(SCENARIO_ID, COPY_NAME))
+        assertEquals(COPY_NAME, insertedContent.captured.scenario.name)
+    }
+
+    @Test
+    fun addScenarioCopy_byId_insertionError() = runTest {
+        coEvery { mockDataSource.getScenarioContentCopy(SCENARIO_ID) } returns newContent()
+        coEvery { mockDataSource.addCompleteScenario(any(), any()) } returns null
+
+        assertFalse(repository.addScenarioCopy(SCENARIO_ID, COPY_NAME))
+    }
+
+    @Test
+    fun addScenarioCopy_byId_unknownScenario() = runTest {
+        coEvery { mockDataSource.getScenarioContentCopy(SCENARIO_ID) } returns null
+
+        assertFalse(repository.addScenarioCopy(SCENARIO_ID, COPY_NAME))
+        coVerify(exactly = 0) { mockDataSource.addCompleteScenario(any(), any()) }
+    }
+
+    @Test
+    fun legacyConditionsCount() = runTest {
+        legacyConditionsFlow.value = listOf(newLegacyCondition(id = 1), newLegacyCondition(id = 2))
+
+        assertEquals(2, repository.legacyConditionsCount.first())
+    }
+
+    @Test
+    fun migrateLegacyImageConditions() = runTest {
+        val legacy = newLegacyCondition(id = 1, path = LEGACY_PATH)
+        val sameBitmap = newLegacyCondition(id = 2, path = LEGACY_PATH)
+        val alreadyMigrated = newLegacyCondition(id = 3, path = "$LEGACY_PATH.png")
+        coEvery { mockDataSource.getLegacyImageConditions() } returns listOf(legacy, sameBitmap, alreadyMigrated)
+        coEvery {
+            mockBitmapRepository.migrateImageConditionBitmap(LEGACY_PATH, legacy.width, legacy.height)
+        } returns MIGRATED_PATH
+
+        assertTrue(repository.migrateLegacyImageConditions())
+
+        coVerify(exactly = 1) { mockBitmapRepository.migrateImageConditionBitmap(any(), any(), any()) }
+        coVerify(exactly = 1) { mockDataSource.updateLegacyImageConditionPath(legacy.id, MIGRATED_PATH) }
+        coVerify(exactly = 1) { mockDataSource.updateLegacyImageConditionPath(sameBitmap.id, MIGRATED_PATH) }
+        coVerify(exactly = 0) { mockDataSource.updateLegacyImageConditionPath(alreadyMigrated.id, any()) }
+    }
+
+    @Test
+    fun migrateLegacyImageConditions_bitmapError() = runTest {
+        coEvery { mockDataSource.getLegacyImageConditions() } returns listOf(newLegacyCondition(id = 1))
+        coEvery { mockBitmapRepository.migrateImageConditionBitmap(any(), any(), any()) } returns null
+
+        assertFalse(repository.migrateLegacyImageConditions())
+        coVerify(exactly = 0) { mockDataSource.updateLegacyImageConditionPath(any(), any()) }
+    }
+
+    private fun mockRemovedConditionsOnDelete(removedPaths: List<String>) {
+        val onRemoved = slot<suspend (List<String>) -> Unit>()
+        coEvery { mockDataSource.deleteScenario(any(), capture(onRemoved)) } coAnswers {
+            onRemoved.captured(removedPaths)
+        }
+    }
+
+    private fun newScenario(): Scenario =
+        Scenario(
+            id = Identifier(databaseId = SCENARIO_ID),
+            name = "Scenario",
+            detectionQuality = 1200,
         )
 
-        assertEquals(
-            listOf(
-                EventTestsData.getNewImageEvent(
-                    id = EventTestsData.EVENT_ID,
-                    scenarioId = EventTestsData.EVENT_SCENARIO_ID,
-                    actions = mutableListOf(ActionTestsData.getNewPause(eventId = EventTestsData.EVENT_ID)),
-                    conditions = mutableListOf(ConditionTestsData.getNewImageCondition(eventId = EventTestsData.EVENT_ID))
-                ),
-            ),
-            repository.getEventsFlow(ScenarioTestsData.SCENARIO_ID).first(),
-        )
-    }
-
-    @Test
-    fun getCompleteTriggerEventList() = runTest {
-        mockWhen(mockEventDao.getCompleteTriggerEventsFlow(ScenarioTestsData.SCENARIO_ID)).thenReturn(
-            flow {
-                emit(listOf(
-                    CompleteEventEntity(
-                        event = EventTestsData.getNewTriggerEventEntity(id = EventTestsData.EVENT_ID, scenarioId = EventTestsData.EVENT_SCENARIO_ID),
-                        actions = listOf(ActionTestsData.getNewPauseEntity(eventId = EventTestsData.EVENT_ID, priority = 0)),
-                        conditions = listOf(ConditionTestsData.getNewTimerReachedConditionEntity(eventId = EventTestsData.EVENT_ID)),
-                    )
-                ))
-            }
+    private fun newContent(): ScenarioContent =
+        ScenarioContent(
+            scenario = newScenario(),
+            events = emptyList(),
+            counters = emptyList(),
         )
 
-        assertEquals(
-            listOf(
-                EventTestsData.getNewTriggerEvent(
-                    id = EventTestsData.EVENT_ID,
-                    scenarioId = EventTestsData.EVENT_SCENARIO_ID,
-                    actions = mutableListOf(ActionTestsData.getNewPause(eventId = EventTestsData.EVENT_ID)),
-                    conditions = mutableListOf(ConditionTestsData.getNewTimerReachedCondition(eventId = EventTestsData.EVENT_ID)),
-                ),
-            ),
-            repository.getTriggerEventsFlow(ScenarioTestsData.SCENARIO_ID).first(),
+    private fun newLegacyCondition(id: Long, path: String = LEGACY_PATH): LegacyImageCondition =
+        LegacyImageCondition(
+            id = id,
+            name = "Condition $id",
+            path = path,
+            width = 40,
+            height = 20,
         )
-    }
 }
 
-private const val DATA_FILE_DIR = "/toto/titi"
+private const val SCENARIO_ID = 42L
+private const val COPY_NAME = "Copy"
+private const val PATH_STILL_USED = "Condition_1.png"
+private const val PATH_UNUSED = "Condition_2.png"
+private const val LEGACY_PATH = "Condition_3"
+private const val MIGRATED_PATH = "Condition_3.png"

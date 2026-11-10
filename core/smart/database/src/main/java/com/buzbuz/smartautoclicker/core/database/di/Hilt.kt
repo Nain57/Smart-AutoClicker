@@ -20,6 +20,8 @@ import android.content.Context
 import androidx.room.Room
 
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
+import com.buzbuz.smartautoclicker.core.database.backup.RoomSmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.database.datasource.RoomScenarioDataSource
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration10to11
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration12to13
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration19to20
@@ -34,7 +36,10 @@ import com.buzbuz.smartautoclicker.core.database.migrations.Migration4to5
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration5to6
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration6to7
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration9to10
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
 
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -71,4 +76,15 @@ internal object SmartDatabaseModule {
             Migration25to26(context.applicationContext),
         ).build()
 
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SmartDataSourceModule {
+
+    @Binds
+    abstract fun bindsScenarioDataSource(dataSource: RoomScenarioDataSource): ScenarioDataSource
+
+    @Binds
+    abstract fun bindsSmartScenarioBackupCodec(codec: RoomSmartScenarioBackupCodec): SmartScenarioBackupCodec
 }

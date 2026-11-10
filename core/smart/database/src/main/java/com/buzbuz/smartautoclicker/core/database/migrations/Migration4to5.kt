@@ -37,7 +37,7 @@ import com.buzbuz.smartautoclicker.core.database.CONDITION_TABLE
  * * add the detection type to the conditions. Default must be EXACT (1), as it was the only behaviour previously.
  * * increase the threshold of existing condition by [THRESHOLD_INCREASE] in order to comply with the new algo.
  */
-object Migration4to5 : Migration(4, 5) {
+internal object Migration4to5 : Migration(4, 5) {
 
     /** Value to be added to current threshold in the database. */
     @VisibleForTesting

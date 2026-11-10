@@ -35,7 +35,7 @@ import com.buzbuz.smartautoclicker.core.database.SCENARIO_TABLE
  * * add detection quality to scenario
  * * add end condition operator to scenario
  */
-object Migration6to7 : Migration(6, 7) {
+internal object Migration6to7 : Migration(6, 7) {
 
     private val endConditionScenarioIdColumn = SQLiteColumn.ForeignKey(
         name = "scenario_id",

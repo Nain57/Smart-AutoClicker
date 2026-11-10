@@ -17,12 +17,12 @@
 package com.buzbuz.smartautoclicker.core.domain
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
 import kotlinx.coroutines.flow.Flow
 
@@ -63,11 +63,11 @@ interface IRepository {
     /**
      * Create a copy of a scenario and insert it in the database.
      *
-     * @param completeScenario the scenario to copy.
+     * @param content the scenario to copy. Its identifiers must be temporary ones.
      *
      * @return the database id of the copy, or null if the copy has encountered an error.
      */
-    suspend fun addScenarioCopy(completeScenario: CompleteScenario): Long?
+    suspend fun addScenarioCopy(content: ScenarioContent): Long?
 
     /**
      * Create a copy of a scenario and insert it in the database.

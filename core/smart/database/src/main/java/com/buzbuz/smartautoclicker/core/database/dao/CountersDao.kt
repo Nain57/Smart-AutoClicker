@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Allows to access the counters in the database. */
 @Dao
-interface CountersDao {
+internal interface CountersDao {
 
     @Query("SELECT * FROM $COUNTERS_TABLE WHERE scenarioId=:scenarioId")
     fun getScenarioCountersFlow(scenarioId: Long): Flow<List<CountersEntity>>

@@ -30,8 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
@@ -48,7 +47,6 @@ internal object FingerResolverTestData {
 
     fun newProcessingState(): ProcessingState = ProcessingState(
         events = emptyList(),
-        triggerEvents = emptyList(),
         counters = listOf(Counter(COUNTER_NAME, COUNTER_VALUE.toDouble(), SCENARIO_ID)),
         progressListener = null,
     )
@@ -56,19 +54,21 @@ internal object FingerResolverTestData {
     fun newScreenEvent(
         @ConditionOperator operator: Int = OR,
         conditions: List<ScreenCondition> = emptyList(),
-    ): ScreenEvent = ScreenEvent(
+    ): Event = Event(
         id = EVENT_ID,
         scenarioId = SCENARIO_ID,
         name = "Event",
         conditionOperator = operator,
         conditions = conditions,
+        actions = emptyList(),
+        enabledOnStart = true,
         priority = 0,
         keepDetecting = false,
         cooldownMs = 0L,
     )
 
-    fun newTriggerEvent(): TriggerEvent =
-        TriggerEvent(id = EVENT_ID, scenarioId = SCENARIO_ID, name = "Event", conditionOperator = OR)
+    fun newTriggerEvent(): Event =
+        newScreenEvent(operator = OR, conditions = emptyList())
 
     fun newCondition(id: Long): ScreenCondition.Image = ScreenCondition.Image(
         id = Identifier(databaseId = id),

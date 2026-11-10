@@ -35,8 +35,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import org.mockito.Mockito
@@ -104,18 +103,18 @@ internal object ProcessingTestData {
 
     fun newTestScenario(
         scenarioId: Identifier,
-        screenEvents: List<ScreenEvent> = emptyList(),
-        triggerEvents: List<TriggerEvent> = emptyList(),
+        screenEvents: List<Event> = emptyList(),
+        triggerEvents: List<Event> = emptyList(),
         counters: List<Counter> = emptyList(),
     ): TestScenario {
 
-        // Setup correct priorities
-        screenEvents.normalizePriorities()
+        // Setup correct priorities, trigger events first
+        (triggerEvents + screenEvents).normalizePriorities()
 
         return TestScenario(
             scenario = Scenario(
                 id = scenarioId,
-                eventCount = screenEvents.size,
+                eventCount = screenEvents.size + triggerEvents.size,
                 name = "TestScenario",   // No impact on processor
                 detectionQuality = 1000, // No impact with mocked detection
                 randomize = false,       // Always keep false, we dont want randomness in tests
@@ -135,7 +134,7 @@ internal object ProcessingTestData {
         @ConditionOperator conditionOperator: Int = AND,
         conditions: List<TestImageCondition>,
         actions: List<Action>,
-    ) = ScreenEvent(
+    ) = Event(
         id = eventId,
         scenarioId = scenarioId,
         enabledOnStart = enabledOnStart,
@@ -184,14 +183,18 @@ internal object ProcessingTestData {
         @ConditionOperator conditionOperator: Int = AND,
         conditions: List<TriggerCondition>,
         actions: List<Action>,
-    ) = TriggerEvent(
+        keepDetecting: Boolean = false,
+    ) = Event(
         id = eventId,
         scenarioId = scenarioId,
         enabledOnStart = enabledOnStart,
+        keepDetecting = keepDetecting,
         conditionOperator = conditionOperator,
         conditions = conditions,
         actions = actions,
-        name = "TestImageEvent",    // No impact on processor
+        name = "TestTriggerEvent",  // No impact on processor
+        priority = 0,               // Set correctly once added to a test scenario
+        cooldownMs = 0L,
     )
 
     fun newTestCounterTriggerCondition(
@@ -206,6 +209,7 @@ internal object ProcessingTestData {
             comparisonOperation = operator,
             counterValue = CounterOperationValue.Number(value),
             name = "TestCounterCondition", // No impact on processor
+            priority = 0,
         )
 
     fun newPauseAction(eventId: Identifier, durationMs: Long = TEST_DATA_ACTION_PAUSE_DURATION_MS_DEFAULT) =

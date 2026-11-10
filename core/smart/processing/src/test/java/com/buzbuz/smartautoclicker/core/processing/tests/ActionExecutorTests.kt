@@ -38,7 +38,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.ActionExecutor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -82,7 +82,7 @@ class ActionExecutorTests {
         private const val TEST_COUNTER_NAME = "counter"
 
         fun getNewDefaultEvent(operator: Int = OR, conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
-            ScreenEvent(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", operator, actions, conditions, true, 0, cooldownMs = 0, keepDetecting = false)
+            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", operator, true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
 
         fun getNewDefaultClickUserPos(id: Long, duration: Long = TEST_DURATION) =
             Click(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 0, duration,

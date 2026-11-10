@@ -30,7 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 
@@ -523,8 +523,8 @@ class ScalingManagerTests {
             )
     }
 
-    private fun createTestEvent(id: Long, conditions: List<ScreenCondition.Image>) : ScreenEvent =
-        ScreenEvent(
+    private fun createTestEvent(id: Long, conditions: List<ScreenCondition.Image>) : Event =
+        Event(
             id = Identifier(databaseId = id),
             conditions = conditions,
             scenarioId = Identifier(databaseId = 1),    // Unused in scaling

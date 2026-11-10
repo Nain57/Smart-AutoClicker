@@ -95,7 +95,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class GestureFingerMotionEntity(
+internal data class GestureFingerMotionEntity(
     @PrimaryKey(autoGenerate = true) override val id: Long,
     @ColumnInfo(name = "finger_id") val fingerId: Long,
     @ColumnInfo(name = "index") val index: Int,

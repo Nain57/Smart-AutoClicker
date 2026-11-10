@@ -89,7 +89,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class ActionEntity(
+internal data class ActionEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "eventId") var eventId: Long,
     @ColumnInfo(name = "priority") var priority: Int = 0,
@@ -140,7 +140,7 @@ data class ActionEntity(
  */
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class CompleteActionEntity(
+internal data class CompleteActionEntity(
     @Embedded val action: ActionEntity,
     @Relation(
         parentColumn = "id",

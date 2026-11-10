@@ -23,7 +23,7 @@ import com.buzbuz.smartautoclicker.core.database.dao.CountersDao
 import com.buzbuz.smartautoclicker.core.database.dao.EventDao
 import com.buzbuz.smartautoclicker.core.database.dao.ScenarioDao
 
-abstract class ScenarioDatabase : RoomDatabase() {
+internal abstract class ScenarioDatabase : RoomDatabase() {
 
     /** The data access object for the scenario in the database. */
     abstract fun scenarioDao(): ScenarioDao

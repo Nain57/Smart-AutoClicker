@@ -21,18 +21,17 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
+import com.buzbuz.smartautoclicker.core.common.backup.utils.event
 import com.buzbuz.smartautoclicker.core.common.backup.utils.imageCondition
-import com.buzbuz.smartautoclicker.core.common.backup.utils.imageEvent
 import com.buzbuz.smartautoclicker.core.common.backup.utils.readZipEntries
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
-import com.buzbuz.smartautoclicker.core.common.backup.utils.textCondition
 import com.buzbuz.smartautoclicker.core.common.backup.utils.timerCondition
-import com.buzbuz.smartautoclicker.core.common.backup.utils.triggerEvent
 import com.buzbuz.smartautoclicker.core.common.backup.utils.zipInMemory
 import com.buzbuz.smartautoclicker.core.common.backup.utils.zipStreamOnEntry
-import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -45,7 +44,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-import java.io.ByteArrayOutputStream
 import java.io.File
 
 /** Test the [SmartBackupDataSource] class. */
@@ -61,11 +59,13 @@ class SmartBackupDataSourceTests {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
+    private lateinit var codec: FakeSmartScenarioBackupCodec
     private lateinit var dataSource: SmartBackupDataSource
 
     @Before
     fun setUp() {
-        dataSource = SmartBackupDataSource(tempFolder.root)
+        codec = FakeSmartScenarioBackupCodec()
+        dataSource = SmartBackupDataSource(tempFolder.root, codec)
     }
 
     @Test
@@ -103,12 +103,12 @@ class SmartBackupDataSourceTests {
         val scenario = smartScenario(
             id = 5L,
             events = listOf(
-                imageEvent(
+                event(
                     id = 1L,
                     scenarioId = 5L,
-                    conditions = listOf(imageCondition(id = 1L), textCondition(id = 2L), imageCondition(id = 3L)),
+                    conditions = listOf(imageCondition(id = 1L), timerCondition(id = 2L), imageCondition(id = 3L)),
                 ),
-                triggerEvent(id = 2L, scenarioId = 5L),
+                event(id = 2L, scenarioId = 5L, conditions = listOf(timerCondition(id = 4L, eventId = 2L))),
             ),
         )
         createConditionFile(conditionFileName(1L))
@@ -124,8 +124,8 @@ class SmartBackupDataSourceTests {
         )
         assertArrayEquals(CONDITION_FILE_CONTENT, entries.getValue("5/${conditionFileName(1L)}"))
         assertEquals(
-            ScenarioBackup(DATABASE_VERSION, SCREEN_SIZE.x, SCREEN_SIZE.y, scenario),
-            ScenarioSerializer().deserialize(entries.getValue("5/5.json").inputStream()),
+            SmartScenarioBackup(codec.version, SCREEN_SIZE.x, SCREEN_SIZE.y, scenario),
+            codec.decode(entries.getValue("5/5.json").inputStream()),
         )
     }
 
@@ -171,7 +171,10 @@ class SmartBackupDataSourceTests {
         createConditionFile(conditionFileName(1L))
         val scenario = smartScenario(
             id = 5L,
-            events = listOf(imageEvent(id = 1L, scenarioId = 5L), triggerEvent(id = 2L, scenarioId = 5L)),
+            events = listOf(
+                event(id = 1L, scenarioId = 5L),
+                event(id = 2L, scenarioId = 5L, conditions = listOf(timerCondition(id = 2L, eventId = 2L))),
+            ),
         )
 
         extractAndVerify(scenario)
@@ -185,48 +188,21 @@ class SmartBackupDataSourceTests {
     fun verify_eventWithoutActions_isInvalid() {
         createConditionFile(conditionFileName(1L))
 
-        extractAndVerify(smartScenario(events = listOf(imageEvent(actions = emptyList()))))
+        extractAndVerify(smartScenario(events = listOf(event(actions = emptyList()))))
 
         assertInvalid()
     }
 
     @Test
     fun verify_eventWithoutConditions_isInvalid() {
-        extractAndVerify(smartScenario(events = listOf(imageEvent(conditions = emptyList()))))
-
-        assertInvalid()
-    }
-
-    @Test
-    fun verify_imageEventWithTriggerCondition_isInvalid() {
-        createConditionFile(conditionFileName(1L))
-
-        extractAndVerify(
-            smartScenario(events = listOf(imageEvent(conditions = listOf(imageCondition(id = 1L), timerCondition(id = 2L)))))
-        )
-
-        assertInvalid()
-    }
-
-    @Test
-    fun verify_triggerEventWithScreenCondition_isInvalid() {
-        extractAndVerify(
-            smartScenario(events = listOf(triggerEvent(conditions = listOf(timerCondition(id = 1L), textCondition(id = 2L)))))
-        )
+        extractAndVerify(smartScenario(events = listOf(event(conditions = emptyList()))))
 
         assertInvalid()
     }
 
     @Test
     fun verify_imageConditionFileMissing_isInvalid() {
-        extractAndVerify(smartScenario(events = listOf(imageEvent())))
-
-        assertInvalid()
-    }
-
-    @Test
-    fun verify_imageConditionWithoutPath_isInvalid() {
-        extractAndVerify(smartScenario(events = listOf(imageEvent(conditions = listOf(imageCondition(path = null))))))
+        extractAndVerify(smartScenario(events = listOf(event())))
 
         assertInvalid()
     }
@@ -259,7 +235,7 @@ class SmartBackupDataSourceTests {
         createConditionFile(conditionFileName(1L))
         extractAndVerify(
             smartScenario(id = 1L) to Point(1440, 3200),
-            smartScenario(id = 2L, events = listOf(imageEvent(actions = emptyList()))) to SCREEN_SIZE,
+            smartScenario(id = 2L, events = listOf(event(actions = emptyList()))) to SCREEN_SIZE,
         )
 
         dataSource.reset()
@@ -274,20 +250,16 @@ class SmartBackupDataSourceTests {
         File(tempFolder.root, fileName).writeBytes(CONDITION_FILE_CONTENT)
     }
 
-    private fun extractAndVerify(scenario: CompleteScenario, backupScreenSize: Point = SCREEN_SIZE) {
+    private fun extractAndVerify(scenario: SmartBackupScenario, backupScreenSize: Point = SCREEN_SIZE) {
         extractAndVerify(scenario to backupScreenSize)
     }
 
-    private fun extractAndVerify(vararg scenarios: Pair<CompleteScenario, Point>) {
+    private fun extractAndVerify(vararg scenarios: Pair<SmartBackupScenario, Point>) {
         scenarios.forEach { (scenario, backupScreenSize) ->
-            val entryName = "${scenario.scenario.id}/${scenario.scenario.id}.json"
-            val json = ByteArrayOutputStream().use { outputStream ->
-                ScenarioSerializer().serialize(
-                    ScenarioBackup(DATABASE_VERSION, backupScreenSize.x, backupScreenSize.y, scenario),
-                    outputStream,
-                )
-                outputStream.toByteArray()
-            }
+            val entryName = "${scenario.scenarioId}/${scenario.scenarioId}.json"
+            val json = codec.encodeToBytes(
+                SmartScenarioBackup(codec.version, backupScreenSize.x, backupScreenSize.y, scenario)
+            )
 
             assertTrue(dataSource.extractFromZip(zipStreamOnEntry(entryName, json), entryName))
         }

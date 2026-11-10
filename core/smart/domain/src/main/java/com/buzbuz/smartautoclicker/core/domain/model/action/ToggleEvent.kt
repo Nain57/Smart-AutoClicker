@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.domain.model.action
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.areComplete
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 
 /**
@@ -50,9 +49,7 @@ data class ToggleEvent(
         /** Disable the event. Has no effect if the event is already disabled. */
         DISABLE,
         /** Enable the event if it is disabled, disable it if it is enabled. */
-        TOGGLE;
-
-        fun toEntity(): EventToggleType = EventToggleType.valueOf(name)
+        TOGGLE
     }
 
     override fun isComplete(): Boolean {

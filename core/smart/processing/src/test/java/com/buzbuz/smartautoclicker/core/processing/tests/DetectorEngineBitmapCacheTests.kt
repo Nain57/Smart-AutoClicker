@@ -37,7 +37,7 @@ import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorEngine
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorState
@@ -122,7 +122,7 @@ class DetectorEngineBitmapCacheTests {
 
     @Test
     fun `cache is sized for the screen capture only when there is no image conditions`() = runTest {
-        val engine = startDetection(screenEvents = emptyList())
+        val engine = startDetection(events = emptyList())
 
         verify(exactly = 1) {
             mockBitmapRepository.resizeCacheForDetection(2 * TEST_SCALED_DISPLAY_SIZE.toBytes())
@@ -136,7 +136,7 @@ class DetectorEngineBitmapCacheTests {
         val condition1 = newImageCondition(id = 1, path = "a.png").withScaledArea(width = 50, height = 40)
         val condition2 = newImageCondition(id = 2, path = "b.png").withScaledArea(width = 100, height = 20)
         val engine = startDetection(
-            screenEvents = listOf(newEvent(id = 1, condition1), newEvent(id = 2, condition2)),
+            events = listOf(newEvent(id = 1, condition1), newEvent(id = 2, condition2)),
         )
 
         verify(exactly = 1) {
@@ -153,7 +153,7 @@ class DetectorEngineBitmapCacheTests {
         val condition1 = newImageCondition(id = 1, path = "a.png").withScaledArea(width = 50, height = 40)
         val condition2 = newImageCondition(id = 2, path = "a.png").withScaledArea(width = 50, height = 40)
         val engine = startDetection(
-            screenEvents = listOf(newEvent(id = 1, condition1, condition2)),
+            events = listOf(newEvent(id = 1, condition1, condition2)),
         )
 
         verify(exactly = 1) {
@@ -168,7 +168,7 @@ class DetectorEngineBitmapCacheTests {
     @Test
     fun `image conditions without scaling info are ignored`() = runTest {
         val condition = newImageCondition(id = 1, path = "a.png")
-        val engine = startDetection(screenEvents = listOf(newEvent(id = 1, condition)))
+        val engine = startDetection(events = listOf(newEvent(id = 1, condition)))
 
         verify(exactly = 1) {
             mockBitmapRepository.resizeCacheForDetection(2 * TEST_SCALED_DISPLAY_SIZE.toBytes())
@@ -179,7 +179,7 @@ class DetectorEngineBitmapCacheTests {
 
     @Test
     fun `cache is cleared and reset to default size when detection stops`() = runTest {
-        val engine = startDetection(screenEvents = emptyList())
+        val engine = startDetection(events = emptyList())
 
         stopDetection(engine)
 
@@ -215,7 +215,7 @@ class DetectorEngineBitmapCacheTests {
         return this
     }
 
-    private fun newEvent(id: Long, vararg conditions: ScreenCondition.Image) = ScreenEvent(
+    private fun newEvent(id: Long, vararg conditions: ScreenCondition.Image) = Event(
         id = Identifier(databaseId = id),
         scenarioId = TEST_SCENARIO.id,
         name = "Event $id",
@@ -230,7 +230,7 @@ class DetectorEngineBitmapCacheTests {
 
     private fun Point.toBytes(): Long = x * y * BYTES_PER_PIXEL
 
-    private fun TestScope.startDetection(screenEvents: List<ScreenEvent>): DetectorEngine {
+    private fun TestScope.startDetection(events: List<Event>): DetectorEngine {
         val engine = DetectorEngine(
             ioDispatcher = StandardTestDispatcher(testScheduler),
             displayConfigManager = mockDisplayConfigManager,
@@ -250,8 +250,7 @@ class DetectorEngineBitmapCacheTests {
         engine.startDetection(
             context = mockContext,
             scenario = TEST_SCENARIO,
-            screenEvents = screenEvents,
-            triggerEvents = emptyList(),
+            events = events,
             counters = emptyList(),
             liveDebugging = false,
             generateReport = false,

@@ -46,8 +46,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.GestureHold
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
@@ -195,8 +193,8 @@ class ScenarioProcessorTests {
 
     /** @return a new SceanarioProcessor with all necessary mocks. */
     private fun createNewScenarioProcessor(
-        events: List<ScreenEvent>,
-        triggerEvent: List<TriggerEvent>,
+        events: List<Event>,
+        triggerEvent: List<Event>,
         counters: List<Counter> = emptyList(),
     ) : ScenarioProcessor {
         val processor = ScenarioProcessor(
@@ -204,8 +202,7 @@ class ScenarioProcessorTests {
             imageDetector = mockImageDetector,
             scalingManager = mockScalingManager,
             randomize = false,
-            screenEvents = events,
-            triggerEvents = triggerEvent,
+            events = triggerEvent + events,
             counters = counters,
             bitmapSupplier = mockBitmapSupplier::getBitmap,
             androidExecutor = mockAndroidExecutor,
@@ -1370,11 +1367,15 @@ class ScenarioProcessorTests {
     @Test
     fun heldTriggerEvent_pointerLiftedByUser_isUnderInterruptionCooldown() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
             scenarioId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
+            enabledOnStart = true,
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1384,6 +1385,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )
@@ -1543,11 +1545,15 @@ class ScenarioProcessorTests {
     @Test
     fun heldTriggerEvent_releasedWhenConditionsUnfulfilled() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
             scenarioId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
+            enabledOnStart = true,
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1557,6 +1563,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )
@@ -1680,11 +1687,15 @@ class ScenarioProcessorTests {
     @Test
     fun heldTriggerEvent_conditionsUnfulfilled_notifiesReleasedCheck() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
             scenarioId = Identifier(databaseId = 1L),
             name = "Trigger",
             conditionOperator = AND,
+            enabledOnStart = true,
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1694,6 +1705,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )

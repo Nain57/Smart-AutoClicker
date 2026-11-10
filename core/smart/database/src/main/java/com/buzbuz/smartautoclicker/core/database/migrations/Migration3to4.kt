@@ -39,7 +39,7 @@ import com.buzbuz.smartautoclicker.core.database.SCENARIO_TABLE
  * * conditions no longer have several events/clicks
  * * creation of an action table.
  */
-object Migration3to4 : Migration(3, 4) {
+internal object Migration3to4 : Migration(3, 4) {
 
     private val scenarioIdForeignKey = SQLiteColumn.ForeignKey(
         name = "scenario_id",

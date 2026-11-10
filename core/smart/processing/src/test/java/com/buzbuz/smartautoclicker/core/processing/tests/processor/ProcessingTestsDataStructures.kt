@@ -22,9 +22,9 @@ import android.graphics.Point
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
@@ -32,10 +32,13 @@ import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditi
 
 internal data class TestScenario(
     val scenario: Scenario,
-    val screenEvents: List<ScreenEvent>,
-    val triggerEvents: List<TriggerEvent>,
+    val screenEvents: List<Event>,
+    val triggerEvents: List<Event>,
     val counters: List<Counter> = emptyList(),
-)
+) {
+    val events: List<Event>
+        get() = triggerEvents + screenEvents
+}
 
 internal data class TestImageCondition(
     val imageCondition: ScreenCondition.Image,
@@ -56,9 +59,13 @@ internal fun TestImageCondition.expectedResult(detected: Boolean) = ProcessedCon
     size = Point(0, 0),
 )
 
-internal fun TriggerEvent.expectedResult(detected: Boolean): List<ProcessedConditionResult.Trigger> =
+internal fun Event.expectedTriggerResult(detected: Boolean): List<ProcessedConditionResult> =
     ConditionsResults().apply {
         addResult(
             conditionId = id,
-            result = ProcessedConditionResult.Trigger(isFulfilled = detected, condition = conditions.first()))
-    }.getAllTriggerConditionsResults()
+            result = ProcessedConditionResult.Trigger(
+                isFulfilled = detected,
+                condition = conditions.filterIsInstance<TriggerCondition>().first(),
+            ),
+        )
+    }.getAllConditionsResults()

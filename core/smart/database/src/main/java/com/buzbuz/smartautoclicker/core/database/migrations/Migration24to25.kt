@@ -29,7 +29,7 @@ import com.buzbuz.smartautoclicker.core.database.ACTION_TABLE
  * Introduces the condition counter operation value, allowing a change counter action to use the position of a
  * condition detected in its event as operand.
  */
-object Migration24to25 : Migration(24, 25) {
+internal object Migration24to25 : Migration(24, 25) {
 
     private val actionCounterOperationConditionIdColumn =
         SQLiteColumn.Long("counter_operation_condition_id", isNotNull = false)

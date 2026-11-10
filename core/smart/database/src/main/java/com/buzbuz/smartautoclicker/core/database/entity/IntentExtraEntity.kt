@@ -50,7 +50,7 @@ import kotlinx.serialization.Serializable
     )]
 )
 @Serializable
-data class IntentExtraEntity(
+internal data class IntentExtraEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "action_id") var actionId: Long,
     @ColumnInfo(name = "type") val type: IntentExtraType,

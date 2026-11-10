@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.domain.model.action
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
 data class ChangeCounter(
@@ -40,9 +39,7 @@ data class ChangeCounter(
         /** Remove from the current counter value. */
         MINUS,
         /** Set the counter to a specific value. */
-        SET;
-
-        fun toEntity(): ChangeCounterOperationType = ChangeCounterOperationType.valueOf(name)
+        SET
     }
 
     override fun isComplete(): Boolean =

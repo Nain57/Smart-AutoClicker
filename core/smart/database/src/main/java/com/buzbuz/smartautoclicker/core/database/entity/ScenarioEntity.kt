@@ -44,7 +44,7 @@ import kotlinx.serialization.Serializable
  */
 @Entity(tableName = SCENARIO_TABLE)
 @Serializable
-data class ScenarioEntity(
+internal data class ScenarioEntity(
     @PrimaryKey(autoGenerate = true) override val id: Long,
     @ColumnInfo(name = "name") val name: String,
     @ColumnInfo(name = "detection_quality") val detectionQuality: Int,
@@ -63,7 +63,7 @@ data class ScenarioEntity(
  * @param eventGroups the list of event groups for this scenario, with their events.
  * @param stats the usage stats of this scenario.
  */
-data class ScenarioWithEvents(
+internal data class ScenarioWithEvents(
     @Embedded val scenario: ScenarioEntity,
     @Relation(
         entity = EventGroupEntity::class,
@@ -87,7 +87,7 @@ data class ScenarioWithEvents(
  * @param counters the counters of this scenario.
  */
 @Serializable
-data class CompleteScenario(
+internal data class CompleteScenario(
     @Embedded val scenario: ScenarioEntity,
 
     @Relation(

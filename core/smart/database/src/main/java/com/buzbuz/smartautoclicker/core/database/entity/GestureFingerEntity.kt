@@ -56,7 +56,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class GestureFingerEntity(
+internal data class GestureFingerEntity(
     @PrimaryKey(autoGenerate = true) override val id: Long,
     @ColumnInfo(name = "action_id") val actionId: Long,
     @ColumnInfo(name = "index") val index: Int,
@@ -66,7 +66,7 @@ data class GestureFingerEntity(
 /** A [GestureFingerEntity] with its [GestureFingerMotionEntity] */
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class GestureFingerWithMotions(
+internal data class GestureFingerWithMotions(
     @Embedded val finger: GestureFingerEntity,
     @Relation(
         parentColumn = "id",

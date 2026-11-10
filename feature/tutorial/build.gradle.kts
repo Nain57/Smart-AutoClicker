@@ -52,7 +52,6 @@ dependencies {
     implementation(project(":core:common:permissions"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
-    implementation(project(":core:smart:database"))
     implementation(project(":core:smart:domain"))
     implementation(project(":core:smart:processing"))
     implementation(project(":core:common:tutorial"))

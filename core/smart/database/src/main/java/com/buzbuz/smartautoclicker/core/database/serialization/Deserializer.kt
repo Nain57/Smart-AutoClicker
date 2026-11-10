@@ -34,7 +34,7 @@ import com.buzbuz.smartautoclicker.core.database.serialization.unsupported.filte
 import kotlinx.serialization.json.JsonObject
 
 
-object DeserializerFactory {
+internal object DeserializerFactory {
 
     /**
      * @param context the Android context, used to get the localized names of the event groups created when
@@ -83,7 +83,7 @@ object DeserializerFactory {
     private const val TAG = "ScenarioDeserializerFactory"
 }
 
-abstract class Deserializer {
+internal abstract class Deserializer {
 
     /** Deserialize a complete scenario, and remove from it everything the device can't execute. */
     fun deserializeCompleteScenario(jsonCompleteScenario: JsonObject): CompleteScenario =

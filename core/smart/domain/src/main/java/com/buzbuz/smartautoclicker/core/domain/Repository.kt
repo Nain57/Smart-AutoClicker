@@ -19,27 +19,20 @@ package com.buzbuz.smartautoclicker.core.domain
 import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_PNG
 
-import com.buzbuz.smartautoclicker.core.base.extensions.mapList
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.action.mapper.toDomain
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.toDomain
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.counter.toDomain
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.toDomainEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
-import com.buzbuz.smartautoclicker.core.domain.model.scenario.toDomain
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import kotlin.math.max
 
 /**
  * Repository for the database and bitmap manager.
@@ -52,16 +45,16 @@ internal class Repository @Inject internal constructor(
 ): IRepository {
 
     override val scenarios: Flow<List<Scenario>>
-        get() = dataSource.scenarios().mapList { it.toDomain() }
+        get() = dataSource.scenarios()
 
     override val allEvents: Flow<List<Event>>
-        get() = dataSource.allEvents().mapList { it.toDomainEvent() }
+        get() = dataSource.allEvents()
 
     override val allConditions: Flow<List<Condition>>
-        get() = dataSource.getAllConditions().mapList { it.toDomain() }
+        get() = dataSource.getAllConditions()
 
     override val allActions: Flow<List<Action>>
-        get() = dataSource.getAllActions().mapList { it.toDomain() }
+        get() = dataSource.getAllActions()
 
     override val eventsCount: Flow<Int>
         get() = dataSource.eventsCount()
@@ -79,22 +72,22 @@ internal class Repository @Inject internal constructor(
 
 
     override suspend fun getScenario(scenarioId: Long): Scenario? =
-        dataSource.getScenario(scenarioId)?.toDomain()
+        dataSource.getScenario(scenarioId)
 
     override fun getScenarioFlow(scenarioId: Long): Flow<Scenario?> =
-        dataSource.getScenarioFlow(scenarioId).map { it?.toDomain() }
+        dataSource.getScenarioFlow(scenarioId)
 
     override suspend fun getEvents(scenarioId: Long): List<Event> =
-        dataSource.getEvents(scenarioId).map { it.toDomainEvent() }
+        dataSource.getEvents(scenarioId)
 
     override fun getEventsFlow(scenarioId: Long): Flow<List<Event>> =
-        dataSource.getEventsFlow(scenarioId).mapList { it.toDomainEvent() }
+        dataSource.getEventsFlow(scenarioId)
 
     override fun getCountersFlow(scenarioId: Long): Flow<List<Counter>> =
-        dataSource.getCountersFlow(scenarioId).mapList { it.toDomain() }
+        dataSource.getCountersFlow(scenarioId)
 
     override suspend fun getCounters(scenarioId: Long): List<Counter> =
-        dataSource.getCounters(scenarioId).map { it.toDomain() }
+        dataSource.getCounters(scenarioId)
 
     override suspend fun getConditionName(conditionId: Identifier): String? =
         dataSource.getConditionName(conditionId.databaseId)
@@ -112,19 +105,14 @@ internal class Repository @Inject internal constructor(
         dataSource.markAsUsed(scenarioId.databaseId)
     }
 
-    override suspend fun addScenarioCopy(completeScenario: CompleteScenario): Long? {
-        val (scenario, events, counters) = completeScenario.toDomain(cleanIds = true)
-        return dataSource.addCompleteScenario(scenario, events, counters, ::clearRemovedConditionsBitmaps)
-    }
+    override suspend fun addScenarioCopy(content: ScenarioContent): Long? =
+        dataSource.addCompleteScenario(content, ::clearRemovedConditionsBitmaps)
 
     override suspend fun addScenarioCopy(scenarioId: Long, copyName: String): Boolean {
-        val (scenario, events, counters) = dataSource.getCompleteScenario(scenarioId)?.toDomain(cleanIds = true)
-            ?: return false
+        val content = dataSource.getScenarioContentCopy(scenarioId) ?: return false
 
         return dataSource.addCompleteScenario(
-            scenario.copy(name = copyName),
-            events,
-            counters,
+            content.copy(scenario = content.scenario.copy(name = copyName)),
             ::clearRemovedConditionsBitmaps,
         ) != null
     }
@@ -139,27 +127,27 @@ internal class Repository @Inject internal constructor(
         var success = true
         val removedPaths = mutableMapOf<String, String>()
 
-        legacyConditions.forEach { conditionEntity ->
-            val oldPath = conditionEntity.path ?: return@forEach
+        legacyConditions.forEach { condition ->
+            val oldPath = condition.path
             if (oldPath.endsWith(FILE_EXTENSION_PNG)) return@forEach
 
             val newPath =
                 if (removedPaths.containsKey(oldPath)) removedPaths[oldPath]
                 else bitmapRepository.migrateImageConditionBitmap(
                     path = oldPath,
-                    width = max(0, (conditionEntity.areaRight ?: 0) - (conditionEntity.areaLeft ?: 0)),
-                    height = max(0, (conditionEntity.areaBottom ?: 0) - (conditionEntity.areaTop ?: 0)),
+                    width = condition.width,
+                    height = condition.height,
                 )
 
             if (newPath == null) {
                 success = false
-                Log.w(TAG, "Can't migrate legacy condition ${conditionEntity.id}:${conditionEntity.name}")
+                Log.w(TAG, "Can't migrate legacy condition ${condition.id}:${condition.name}")
                 return@forEach
             }
 
             removedPaths[oldPath] = newPath
-            dataSource.updateLegacyImageCondition(
-                condition = conditionEntity,
+            dataSource.updateLegacyImageConditionPath(
+                conditionId = condition.id,
                 newPath = newPath,
             )
         }

@@ -34,3 +34,9 @@ sealed interface CoordinatesValue {
      */
     data class Counter(val counterName: String) : CoordinatesValue
 }
+
+/** @return the value of this coordinate if it is a [CoordinatesValue.Literal], null if not. */
+fun CoordinatesValue.literal(): Int? = (this as? CoordinatesValue.Literal)?.value
+
+/** @return the counter name of this coordinate if it is a [CoordinatesValue.Counter], null if not. */
+fun CoordinatesValue.counter(): String? = (this as? CoordinatesValue.Counter)?.counterName

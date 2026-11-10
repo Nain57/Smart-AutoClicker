@@ -43,9 +43,9 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = true),
         )
 
-        val scenarioState = EventsState(eventList, emptyList())
+        val scenarioState = EventsState(eventList)
 
-        Assert.assertFalse("All events should be enabled", scenarioState.areAllScreenEventsDisabled())
+        Assert.assertFalse("All events should be enabled", scenarioState.areAllEventsDisabled())
         eventList.forEach { event ->
             Assert.assertTrue("Event ${event.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(event.id))
         }
@@ -59,9 +59,9 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList())
+        val scenarioState = EventsState(eventList)
 
-        Assert.assertTrue("All events should be disabled", scenarioState.areAllScreenEventsDisabled())
+        Assert.assertTrue("All events should be disabled", scenarioState.areAllEventsDisabled())
     }
 
     @Test
@@ -73,9 +73,9 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList())
+        val scenarioState = EventsState(eventList)
 
-        Assert.assertFalse("All events should not be disabled", scenarioState.areAllScreenEventsDisabled())
+        Assert.assertFalse("All events should not be disabled", scenarioState.areAllEventsDisabled())
         Assert.assertTrue("Event ${enabledEvent.getDatabaseId()} should be enabled", scenarioState.isEventEnabled(enabledEvent.id))
         Assert.assertFalse("Event 1 should be disabled", scenarioState.isEventEnabled(Identifier(databaseId = 1L)))
         Assert.assertFalse("Event 3 should be disabled", scenarioState.isEventEnabled(Identifier(databaseId = 3L)))
@@ -90,7 +90,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             enableEvent(changingEvent.id)
         }
 
@@ -106,7 +106,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             enableEvent(changingEvent.id)
         }
 
@@ -122,7 +122,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             disableEvent(changingEvent.id)
         }
 
@@ -138,7 +138,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             disableEvent(changingEvent.id)
         }
 
@@ -154,7 +154,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             toggleEvent(changingEvent.id)
         }
 
@@ -170,7 +170,7 @@ class ScenarioStateTests {
             ProcessingData.newEvent(id = 3L, enableOnStart = false),
         )
 
-        val scenarioState = EventsState(eventList, emptyList()).apply {
+        val scenarioState = EventsState(eventList).apply {
             toggleEvent(changingEvent.id)
         }
 

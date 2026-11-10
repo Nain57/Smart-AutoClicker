@@ -45,7 +45,7 @@ import kotlin.collections.component2
  * * Notification Action behave like set text now, counter columns have been deleted.
  * * Scenario frame limit is now a REAL and renamed compute_rate (FPS to FPMinutes)
  */
-object Migration19to20 : Migration(19, 20) {
+internal object Migration19to20 : Migration(19, 20) {
 
     private val conditionIdColumn = SQLiteColumn.PrimaryKey()
     private val conditionTypeColumn = SQLiteColumn.Text("type")

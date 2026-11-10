@@ -49,7 +49,7 @@ import com.buzbuz.smartautoclicker.core.database.SCENARIO_TABLE
  * * they have no cooldown.
  * * they are ordered by name, as they were before, instead of the -1 priority they all shared.
  */
-class Migration25to26(private val context: Context) : Migration(25, 26) {
+internal class Migration25to26(private val context: Context) : Migration(25, 26) {
 
     private companion object {
         private const val LEGACY_TYPE_TRIGGER_EVENT = "TRIGGER_EVENT"

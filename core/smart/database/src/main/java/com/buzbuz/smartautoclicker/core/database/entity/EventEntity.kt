@@ -69,7 +69,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class EventEntity(
+internal data class EventEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "group_id") val groupId: Long,
     @ColumnInfo(name = "name") val name: String,
@@ -91,7 +91,7 @@ data class EventEntity(
  * @param conditions the list of conditions entity for this event.
  */
 @Serializable
-data class CompleteEventEntity(
+internal data class CompleteEventEntity(
     @Embedded val event: EventEntity,
     @Relation(
         entity = ActionEntity::class,

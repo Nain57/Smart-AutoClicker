@@ -57,7 +57,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class EventToggleEntity(
+internal data class EventToggleEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "action_id") var actionId: Long,
     @ColumnInfo(name = "toggle_type") val type: EventToggleType,

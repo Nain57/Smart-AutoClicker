@@ -38,7 +38,7 @@ import kotlin.math.min
  * To fix this crash, we need to add this limitation in the ui, in the scenario import and then ensure all gestures
  * already in database are limited to 1 minute.
  */
-object Migration9to10 : Migration(9, 10) {
+internal object Migration9to10 : Migration(9, 10) {
 
     /** The new limit for the gesture duration in milliseconds. */
     @VisibleForTesting

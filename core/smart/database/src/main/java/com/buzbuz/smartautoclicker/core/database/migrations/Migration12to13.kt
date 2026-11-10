@@ -49,7 +49,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
  * - Migrate the end condition table to its new equivalent (toggle off all events)
  * - Destroy end condition table.
  */
-object Migration12to13 : Migration(12, 13) {
+internal object Migration12to13 : Migration(12, 13) {
 
     private val scenarioEndConditionOperatorColumn = SQLiteColumn.Int("end_condition_operator")
 

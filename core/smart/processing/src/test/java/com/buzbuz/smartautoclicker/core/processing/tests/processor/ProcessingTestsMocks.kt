@@ -19,8 +19,7 @@ package com.buzbuz.smartautoclicker.core.processing.tests.processor
 import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.detection.DetectionResult
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.tests.processor.ProcessingTests.BitmapSupplier
@@ -90,7 +89,7 @@ internal fun SmartProcessingListener.verifyImageConditionProcessed(
     .onScreenConditionProcessingCompleted(condition.expectedResult(detected))
 
 internal fun SmartProcessingListener.monitorImageEventProcessing(
-    events: List<ScreenEvent>,
+    events: List<Event>,
 ): Map<Long, Boolean> {
 
     val results = mutableMapOf<Long, Boolean>()
@@ -106,19 +105,19 @@ internal fun SmartProcessingListener.monitorImageEventProcessing(
 }
 
 internal fun SmartProcessingListener.verifyTriggerEventFulfilled(
-    event: TriggerEvent,
+    event: Event,
     expectedResult: Boolean,
     processedCount: Int = 1,
 ): Unit = verify(
     mock = this,
     mode = if (expectedResult) times(processedCount) else never()
-).onEventProcessingCompleted(event, processedCount > 0, event.expectedResult(expectedResult))
+).onEventProcessingCompleted(event, processedCount > 0, event.expectedTriggerResult(expectedResult))
 
-internal fun SmartProcessingListener.verifyTriggerEventNotProcessed(event: TriggerEvent) {
-    verify(this, never()).onEventProcessingCompleted(event, true, event.expectedResult(true))
-    verify(this, never()).onEventProcessingCompleted(event, false, event.expectedResult(false))
+internal fun SmartProcessingListener.verifyTriggerEventNotProcessed(event: Event) {
+    verify(this, never()).onEventProcessingCompleted(event, true, event.expectedTriggerResult(true))
+    verify(this, never()).onEventProcessingCompleted(event, false, event.expectedTriggerResult(false))
 }
 
-internal fun SmartProcessingListener.verifyScreenEventNotProcessed(event: ScreenEvent) {
+internal fun SmartProcessingListener.verifyScreenEventNotProcessed(event: Event) {
     verify(this, never()).onEventProcessingStarted(event)
 }

@@ -16,21 +16,29 @@
  */
 package com.buzbuz.smartautoclicker.core.common.backup.utils
 
-import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
-import com.buzbuz.smartautoclicker.core.database.entity.ActionType
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteActionEntity
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
-import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
-import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
-import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
-import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
+import android.graphics.Rect
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionEntity
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionType
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionWithFingers
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioEntity
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
+
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 
 /* ------- Dumb scenarios ------- */
 
@@ -73,106 +81,120 @@ internal fun dumbClick(id: Long = 1L, scenarioId: Long = 1L): DumbActionWithFing
 
 internal fun smartScenario(
     id: Long = 1L,
-    events: List<CompleteEventEntity> = listOf(imageEvent(scenarioId = id)),
-): CompleteScenario =
-    CompleteScenario(
-        scenario = ScenarioEntity(id = id, name = "Smart scenario $id", detectionQuality = 600),
-        events = events,
-        counters = emptyList(),
+    events: List<Event> = listOf(event(scenarioId = id)),
+): FakeSmartBackupScenario =
+    FakeSmartBackupScenario(
+        scenarioId = id,
+        content = ScenarioContent(
+            scenario = Scenario(id = Identifier(databaseId = id), name = "Smart scenario $id", detectionQuality = 600),
+            events = events,
+            counters = emptyList(),
+        ),
     )
 
-internal fun imageEvent(
+internal fun event(
     id: Long = 1L,
     scenarioId: Long = 1L,
-    conditions: List<ConditionEntity> = listOf(imageCondition(eventId = id)),
-    actions: List<CompleteActionEntity> = listOf(pauseAction(eventId = id)),
-): CompleteEventEntity =
-    event(id, scenarioId, EventType.IMAGE_EVENT, conditions, actions)
-
-internal fun triggerEvent(
-    id: Long = 1L,
-    scenarioId: Long = 1L,
-    conditions: List<ConditionEntity> = listOf(timerCondition(eventId = id)),
-    actions: List<CompleteActionEntity> = listOf(pauseAction(eventId = id)),
-): CompleteEventEntity =
-    event(id, scenarioId, EventType.TRIGGER_EVENT, conditions, actions)
-
-private fun event(
-    id: Long,
-    scenarioId: Long,
-    type: EventType,
-    conditions: List<ConditionEntity>,
-    actions: List<CompleteActionEntity>,
-): CompleteEventEntity =
-    CompleteEventEntity(
-        event = EventEntity(
-            id = id,
-            scenarioId = scenarioId,
-            name = "Event $id",
-            conditionOperator = 1,
-            priority = 0,
-            type = type,
-        ),
+    conditions: List<Condition> = listOf(imageCondition(eventId = id)),
+    actions: List<Action> = listOf(pauseAction(eventId = id)),
+): Event =
+    Event(
+        id = Identifier(databaseId = id),
+        scenarioId = Identifier(databaseId = scenarioId),
+        name = "Event $id",
+        conditionOperator = 1,
+        enabledOnStart = true,
         actions = actions,
         conditions = conditions,
+        keepDetecting = false,
+        cooldownMs = 0L,
+        priority = 0,
     )
 
-internal fun imageCondition(id: Long = 1L, eventId: Long = 1L, path: String? = conditionFileName(id)): ConditionEntity =
-    ConditionEntity(
-        id = id,
-        eventId = eventId,
+internal fun imageCondition(id: Long = 1L, eventId: Long = 1L, path: String = conditionFileName(id)): ScreenCondition.Image =
+    ScreenCondition.Image(
+        id = Identifier(databaseId = id),
+        eventId = Identifier(databaseId = eventId),
         name = "Image condition $id",
-        type = ConditionType.ON_IMAGE_DETECTED,
-        priority = 0,
+        threshold = 5,
         shouldBeDetected = true,
+        priority = 0,
         path = path,
-        areaLeft = 1,
-        areaTop = 2,
-        areaRight = 3,
-        areaBottom = 4,
-        threshold = 5,
+        area = Rect(1, 2, 3, 4),
         detectionType = 1,
     )
 
-internal fun textCondition(id: Long = 1L, eventId: Long = 1L): ConditionEntity =
-    ConditionEntity(
-        id = id,
-        eventId = eventId,
-        name = "Text condition $id",
-        type = ConditionType.ON_TEXT_DETECTED,
-        priority = 0,
-        shouldBeDetected = true,
-        threshold = 5,
-        detectionType = 1,
-        textToDetect = "Hello",
-    )
-
-internal fun timerCondition(id: Long = 1L, eventId: Long = 1L): ConditionEntity =
-    ConditionEntity(
-        id = id,
-        eventId = eventId,
+internal fun timerCondition(id: Long = 1L, eventId: Long = 1L): TriggerCondition.OnTimerReached =
+    TriggerCondition.OnTimerReached(
+        id = Identifier(databaseId = id),
+        eventId = Identifier(databaseId = eventId),
         name = "Timer condition $id",
-        type = ConditionType.ON_TIMER_REACHED,
         priority = 0,
-        timerValueMs = 1_000,
+        durationMs = 1_000,
         restartWhenReached = false,
     )
 
-internal fun pauseAction(id: Long = 1L, eventId: Long = 1L): CompleteActionEntity =
-    CompleteActionEntity(
-        action = ActionEntity(
-            id = id,
-            eventId = eventId,
-            name = "Pause $id",
-            type = ActionType.PAUSE,
-            pauseDuration = 50,
-            isBroadcast = false,
-            componentName = "",
-        ),
-        gestureFingers = emptyList(),
-        intentExtras = emptyList(),
-        eventsToggle = emptyList(),
+internal fun pauseAction(id: Long = 1L, eventId: Long = 1L): Pause =
+    Pause(
+        id = Identifier(databaseId = id),
+        eventId = Identifier(databaseId = eventId),
+        name = "Pause $id",
+        priority = 0,
+        pauseDuration = 50,
     )
 
 internal fun conditionFileName(conditionId: Long): String =
     "Condition_$conditionId.png"
+
+/**
+ * Smart scenario provided by the [FakeSmartScenarioBackupCodec].
+ * As the real implementation, the image condition paths are the ones from the image conditions of the scenario.
+ */
+internal data class FakeSmartBackupScenario(
+    override val scenarioId: Long,
+    override val content: ScenarioContent,
+) : SmartBackupScenario {
+
+    override val imageConditionPaths: Set<String> =
+        content.events.flatMap { it.conditions }.filterIsInstance<ScreenCondition.Image>().map { it.path }.toSet()
+}
+
+/**
+ * Codec keeping the backups in memory.
+ * The backup format is owned and tested by the database module; this fake only allows to test the backup files
+ * handling by writing a reference to the backup in the files.
+ */
+internal class FakeSmartScenarioBackupCodec(
+    private val scenarios: List<FakeSmartBackupScenario> = emptyList(),
+) : SmartScenarioBackupCodec {
+
+    private val encodedBackups = mutableListOf<SmartScenarioBackup>()
+
+    override val version: Int = 42
+
+    override suspend fun getBackupScenario(scenarioId: Long): SmartBackupScenario? =
+        scenarios.find { it.scenarioId == scenarioId }
+
+    override fun encode(backup: SmartScenarioBackup, outputStream: OutputStream) {
+        encodedBackups.add(backup)
+        outputStream.write("$ENCODED_PREFIX${encodedBackups.lastIndex}".toByteArray())
+    }
+
+    override fun decode(inputStream: InputStream): SmartScenarioBackup? {
+        val content = inputStream.readBytes().toString(Charsets.UTF_8)
+        if (!content.startsWith(ENCODED_PREFIX)) throw IllegalArgumentException("Invalid backup: $content")
+
+        return encodedBackups.getOrNull(content.removePrefix(ENCODED_PREFIX).toInt())
+    }
+
+    /** @return the encoded content of the provided backup, as written in a backup file. */
+    fun encodeToBytes(backup: SmartScenarioBackup): ByteArray =
+        ByteArrayOutputStream().use { outputStream ->
+            encode(backup, outputStream)
+            outputStream.toByteArray()
+        }
+
+    private companion object {
+        const val ENCODED_PREFIX = "fake-smart-backup:"
+    }
+}

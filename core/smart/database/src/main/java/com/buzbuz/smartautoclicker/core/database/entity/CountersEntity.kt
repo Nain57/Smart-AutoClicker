@@ -36,7 +36,7 @@ import kotlinx.serialization.Serializable
     )]
 )
 @Serializable
-data class CountersEntity(
+internal data class CountersEntity(
     @ColumnInfo(name= "counterName") val name: String,
     @ColumnInfo(name = "scenarioId") val scenarioId: Long,
     @ColumnInfo(name = "startingValue") val startingValue: Double,

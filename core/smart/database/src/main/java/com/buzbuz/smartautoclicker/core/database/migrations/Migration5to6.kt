@@ -35,7 +35,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ActionType
  * * add clickOnCondition to the action click table.
  * * add shouldBeDetected to the condition table in order to allow condition negation.
  */
-object Migration5to6 : Migration(5, 6) {
+internal object Migration5to6 : Migration(5, 6) {
 
     private val conditionShouldBeDetectedColumn =
         SQLiteColumn.Boolean("shouldBeDetected", defaultValue = "1")

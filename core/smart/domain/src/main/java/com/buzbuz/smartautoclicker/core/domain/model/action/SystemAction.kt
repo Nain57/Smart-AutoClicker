@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.domain.model.action
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.database.entity.SystemActionType
 
 data class SystemAction(
     override val id: Identifier,
@@ -38,9 +37,7 @@ data class SystemAction(
         /** Return to home launcher. */
         HOME,
         /** Open recent apps screen. */
-        RECENT_APPS;
-
-        fun toEntity(): SystemActionType = SystemActionType.valueOf(name)
+        RECENT_APPS
     }
 
     override fun hashCodeNoIds(): Int =

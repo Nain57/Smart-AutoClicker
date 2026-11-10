@@ -40,7 +40,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ClickPositionType
  * allow to reference a condition to click on.
  * * detection algorithm have been updated, and the detection quality value must be updated as well.
  */
-object Migration10to11 : Migration(10, 11) {
+internal object Migration10to11 : Migration(10, 11) {
 
     private const val DETECTION_QUALITY_INCREASE = 600
     private const val DETECTION_QUALITY_NEW_MAX = 10000

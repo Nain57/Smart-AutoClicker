@@ -24,13 +24,12 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
-import com.buzbuz.smartautoclicker.core.database.ClickDatabase
-import com.buzbuz.smartautoclicker.core.database.dao.ScenarioDao
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbDatabase
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioDao
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
@@ -76,8 +75,7 @@ class BackupRepositoryTests {
     private val dumbScenarioDao: DumbScenarioDao = mockk()
     private val dumbDatabase: DumbDatabase = mockk()
     private val dumbRepository: IDumbRepository = mockk()
-    private val scenarioDao: ScenarioDao = mockk()
-    private val smartDatabase: ClickDatabase = mockk()
+    private val smartBackupCodec = FakeSmartScenarioBackupCodec(listOf(SMART_SCENARIO))
     private val smartRepository: IRepository = mockk()
 
     private lateinit var zipFile: File
@@ -98,14 +96,10 @@ class BackupRepositoryTests {
         coEvery { dumbScenarioDao.getDumbScenariosWithAction(any()) } returns null
         coEvery { dumbScenarioDao.getDumbScenariosWithAction(DUMB_SCENARIO.scenario.id) } returns DUMB_SCENARIO
 
-        every { smartDatabase.scenarioDao() } returns scenarioDao
-        coEvery { scenarioDao.getCompleteScenario(any()) } returns null
-        coEvery { scenarioDao.getCompleteScenario(SMART_SCENARIO.scenario.id) } returns SMART_SCENARIO
-
         coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>()) } returns 10L
-        coEvery { smartRepository.addScenarioCopy(any<CompleteScenario>()) } returns 20L
+        coEvery { smartRepository.addScenarioCopy(any<ScenarioContent>()) } returns 20L
 
-        repository = BackupRepository(context, dumbDatabase, dumbRepository, smartDatabase, smartRepository)
+        repository = BackupRepository(context, dumbDatabase, dumbRepository, smartBackupCodec, smartRepository)
     }
 
     @Test
@@ -113,7 +107,7 @@ class BackupRepositoryTests {
         val states = repository.createScenarioBackup(
             zipFileUri = zipUri,
             dumbScenarios = listOf(DUMB_SCENARIO.scenario.id),
-            smartScenarios = listOf(SMART_SCENARIO.scenario.id),
+            smartScenarios = listOf(SMART_SCENARIO.scenarioId),
             screenSize = SCREEN_SIZE,
         ).toList()
 
@@ -156,7 +150,7 @@ class BackupRepositoryTests {
         assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = false), states.last())
         assertEquals(Backup.Verification, states[states.lastIndex - 1])
         coVerify(exactly = 1) { dumbRepository.addDumbScenarioCopy(DUMB_SCENARIO) }
-        coVerify(exactly = 1) { smartRepository.addScenarioCopy(SMART_SCENARIO) }
+        coVerify(exactly = 1) { smartRepository.addScenarioCopy(SMART_SCENARIO.content) }
     }
 
     @Test
@@ -191,7 +185,7 @@ class BackupRepositoryTests {
         repository.createScenarioBackup(
             zipFileUri = zipUri,
             dumbScenarios = listOf(DUMB_SCENARIO.scenario.id),
-            smartScenarios = listOf(SMART_SCENARIO.scenario.id),
+            smartScenarios = listOf(SMART_SCENARIO.scenarioId),
             screenSize = SCREEN_SIZE,
         ).toList()
     }

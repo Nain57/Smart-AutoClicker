@@ -61,7 +61,7 @@ import kotlinx.serialization.Serializable
     )]
 )
 @Serializable
-data class ConditionEntity(
+internal data class ConditionEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name= "id") override var id: Long,
     @ColumnInfo(name = "eventId") var eventId: Long,
     @ColumnInfo(name = "name") val name: String,

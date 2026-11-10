@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.database.COUNTERS_TABLE
  * created during Migration19to20 when a v19 database had empty-string values in counter-name
  * columns instead of NULL.
  */
-object Migration21to22 : Migration(21, 22) {
+internal object Migration21to22 : Migration(21, 22) {
 
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("DELETE FROM `$COUNTERS_TABLE` WHERE length(trim(`counterName`)) = 0")

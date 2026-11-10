@@ -26,7 +26,7 @@ import com.buzbuz.smartautoclicker.core.base.migrations.getSQLiteTableReference
  * Migration from database v2 to v3.
  * Changes: clicks have now an optional amount of executions before the scenario is stopped.
  */
-object Migration2to3 : Migration(2, 3) {
+internal object Migration2to3 : Migration(2, 3) {
 
     override fun migrate(db: SupportSQLiteDatabase) {
         db.getSQLiteTableReference("click_table")

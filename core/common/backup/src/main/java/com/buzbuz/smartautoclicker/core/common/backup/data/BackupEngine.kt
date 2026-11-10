@@ -21,10 +21,11 @@ import android.graphics.Point
 import android.net.Uri
 import android.util.Log
 
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbBackupDataSource
 import com.buzbuz.smartautoclicker.core.common.backup.data.smart.SmartBackupDataSource
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,10 +36,15 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /** [BackupEngine] internal implementation. */
-internal class BackupEngine(appDataDir: File, private val contentResolver: ContentResolver) {
+internal class BackupEngine(
+    appDataDir: File,
+    private val contentResolver: ContentResolver,
+    smartBackupCodec: SmartScenarioBackupCodec,
+) {
 
     private val dumbBackupDataSource: DumbBackupDataSource = DumbBackupDataSource(appDataDir)
-    private val smartBackupDataSource: SmartBackupDataSource = SmartBackupDataSource(appDataDir)
+    private val smartBackupDataSource: SmartBackupDataSource =
+        SmartBackupDataSource(appDataDir, smartBackupCodec)
 
     /**
      * Creates a new backup file.
@@ -50,7 +56,7 @@ internal class BackupEngine(appDataDir: File, private val contentResolver: Conte
      */
     suspend fun createBackup(
         zipFileUri: Uri,
-        smartScenarios: List<CompleteScenario>,
+        smartScenarios: List<SmartBackupScenario>,
         dumbScenarios: List<DumbScenarioWithActions>,
         screenSize: Point,
         progress: BackupProgress,
@@ -77,7 +83,7 @@ internal class BackupEngine(appDataDir: File, private val contentResolver: Conte
                     }
 
                     smartScenarios.forEach { completeScenario ->
-                        Log.d(TAG, "Backup smart scenario ${completeScenario.scenario.id}")
+                        Log.d(TAG, "Backup smart scenario ${completeScenario.scenarioId}")
 
                         smartBackupDataSource.addScenarioToZipFile(zipStream, completeScenario, screenSize)
 

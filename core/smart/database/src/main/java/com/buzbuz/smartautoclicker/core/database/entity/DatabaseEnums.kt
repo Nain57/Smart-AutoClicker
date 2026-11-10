@@ -25,7 +25,7 @@ package com.buzbuz.smartautoclicker.core.database.entity
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [ActionEntity] documentation for values/type association.
  */
-enum class ActionType {
+internal enum class ActionType {
     /** A single tap on the screen. */
     CLICK,
     /** A complex gesture to execute on the screen. */
@@ -47,7 +47,7 @@ enum class ActionType {
 }
 
 
-enum class GestureFingerMotionType {
+internal enum class GestureFingerMotionType {
     MOVE,
     PRESS,
     RELEASE,
@@ -55,7 +55,7 @@ enum class GestureFingerMotionType {
 }
 
 /** How long the finger of a [GestureFingerMotionType.RELEASE] stays pressed once its gesture is over. */
-enum class GestureReleaseHoldType {
+internal enum class GestureReleaseHoldType {
     /** Until the conditions of the event are no longer fulfilled. */
     UNTIL_UNFULFILLED,
     /** Until all the actions of the event have been executed. */
@@ -67,7 +67,7 @@ enum class GestureReleaseHoldType {
     FOR_DURATION,
 }
 
-enum class CoordinatesType {
+internal enum class CoordinatesType {
     CONDITION,
     COUNTER,
     LITERAL,
@@ -78,7 +78,7 @@ enum class CoordinatesType {
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [ConditionEntity] documentation for values/type association.
  */
-enum class ConditionType {
+internal enum class ConditionType {
     /** Condition fulfilled upon broadcast reception. */
     ON_BROADCAST_RECEIVED,
     /** Condition fulfilled upon color detected. */
@@ -97,7 +97,7 @@ enum class ConditionType {
 
 
 /** Types of counter change of a [ActionType.CHANGE_COUNTER].  */
-enum class ChangeCounterOperationType {
+internal enum class ChangeCounterOperationType {
     /** Add to the current counter value. */
     ADD,
     /** Remove from the current counter value. */
@@ -112,7 +112,7 @@ enum class ChangeCounterOperationType {
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [CounterComparisonOperation] documentation for values/type association.
  */
-enum class CounterComparisonOperation {
+internal enum class CounterComparisonOperation {
     /** The counter value is strictly equals to the value. */
     EQUALS,
     /** The counter value is strictly lower than the value. */
@@ -129,7 +129,7 @@ enum class CounterComparisonOperation {
  * Type of counter value to apply to the [CounterComparisonOperation] or [ChangeCounterOperationType].
  * This allows to perform either an operation or a comparison with a numeral value or the value contained in another counter.
  */
-enum class CounterOperationValueType {
+internal enum class CounterOperationValueType {
     /** The operand is a numeral value. */
     NUMBER,
     /** The operand is a value reference by another counter. */
@@ -145,7 +145,7 @@ enum class CounterOperationValueType {
  * The coordinate of a detected screen condition to use as operand when the [CounterOperationValueType] is
  * [CounterOperationValueType.CONDITION]. All values are in pixels, relative to the screen.
  */
-enum class CounterOperationConditionPositionType {
+internal enum class CounterOperationConditionPositionType {
     /** The bottom edge of the detected condition area. */
     CONDITION_BOTTOM,
     /** The horizontal center of the detected condition area. */
@@ -162,7 +162,7 @@ enum class CounterOperationConditionPositionType {
 
 
 /** The type of manipulation to apply to an event with a [EventToggleEntity]. */
-enum class EventToggleType {
+internal enum class EventToggleType {
     /** Enable the event. Has no effect if the event is already enabled. */
     ENABLE,
     /** Disable the event. Has no effect if the event is already disabled. */
@@ -173,7 +173,7 @@ enum class EventToggleType {
 
 
 /** The list of supported types for the value of an [IntentExtraEntity]. */
-enum class IntentExtraType {
+internal enum class IntentExtraType {
     BOOLEAN,
     BYTE,
     CHAR,
@@ -185,7 +185,7 @@ enum class IntentExtraType {
 }
 
 /** The list of supported system actions. */
-enum class SystemActionType {
+internal enum class SystemActionType {
     /** Execute the Android back action. */
     BACK,
     /** Return to home launcher. */
@@ -196,7 +196,7 @@ enum class SystemActionType {
 
 
 /** Format used to parse a number detected via OCR. */
-enum class NumberFormatType {
+internal enum class NumberFormatType {
     /** Automatically detect the format from the number structure. */
     AUTO,
     /** Dot is the decimal separator, comma is the thousands separator (e.g. 1,234.56). */
@@ -207,7 +207,7 @@ enum class NumberFormatType {
 
 
 /** DELETED but kept because referenced in migrations/deserialization. */
-enum class NotificationMessageType {
+internal enum class NotificationMessageType {
     TEXT,
     COUNTER_VALUE;
 }
@@ -216,7 +216,7 @@ enum class NotificationMessageType {
  * DELETED but kept because referenced in migrations/deserialization.
  * The position of a [ActionType.CLICK] is now defined by its press [GestureFingerMotionEntity].
  */
-enum class ClickPositionType {
+internal enum class ClickPositionType {
     /** The user must manually select a position to be clicked. */
     USER_SELECTED,
     /**

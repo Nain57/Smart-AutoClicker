@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Allows to access the conditions in the database. */
 @Dao
-abstract class ConditionDao {
+internal abstract class ConditionDao {
 
     /**
      * Get all conditions from all events.

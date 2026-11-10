@@ -20,8 +20,8 @@ import android.content.Context
 import android.graphics.Point
 import android.net.Uri
 
-import com.buzbuz.smartautoclicker.core.database.ClickDatabase
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbDatabase
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.common.backup.data.BackupEngine
@@ -38,13 +38,14 @@ class BackupRepository @Inject constructor(
     @ApplicationContext context: Context,
     private val dumbDatabase: DumbDatabase,
     private val dumbRepository: IDumbRepository,
-    private val smartDatabase: ClickDatabase,
+    private val smartBackupCodec: SmartScenarioBackupCodec,
     private val smartRepository: IRepository,
 ) {
 
     private val backupEngine: BackupEngine = BackupEngine(
         appDataDir = context.filesDir,
         contentResolver = context.contentResolver,
+        smartBackupCodec = smartBackupCodec,
     )
 
     /**
@@ -70,7 +71,7 @@ class BackupRepository @Inject constructor(
                     dumbDatabase.dumbScenarioDao().getDumbScenariosWithAction(it)
                 },
                 smartScenarios = smartScenarios.mapNotNull {
-                    smartDatabase.scenarioDao().getCompleteScenario(it)
+                    smartBackupCodec.getBackupScenario(it)
                 },
                 screenSize = screenSize,
                 progress = BackupProgress(
@@ -119,9 +120,9 @@ class BackupRepository @Inject constructor(
 
                         val smartsSnapshot = smarts.toList()
                         val smartsSuccess = smartsSnapshot.toMutableList()
-                        smartsSnapshot.forEach { completeScenario ->
-                            if (smartRepository.addScenarioCopy(completeScenario) == null) {
-                                smartsSuccess.remove(completeScenario)
+                        smartsSnapshot.forEach { smartScenario ->
+                            if (smartRepository.addScenarioCopy(smartScenario.content) == null) {
+                                smartsSuccess.remove(smartScenario)
                                 totalFailures++
                             }
                         }

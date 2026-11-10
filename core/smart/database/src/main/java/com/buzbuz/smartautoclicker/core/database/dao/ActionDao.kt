@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Allows to access the actions in the database. */
 @Dao
-abstract class ActionDao {
+internal abstract class ActionDao {
 
     /**
      * Get all actions from all events.

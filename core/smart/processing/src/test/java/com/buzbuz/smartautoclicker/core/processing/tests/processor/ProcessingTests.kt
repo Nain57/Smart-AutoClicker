@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter.Operat
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.EQUALS
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
@@ -83,8 +84,7 @@ class ProcessingTests {
             processingTag = "tests",
             scalingManager = mockScalingManager,
             randomize = testScenario.scenario.randomize,
-            screenEvents = testScenario.screenEvents,
-            triggerEvents = testScenario.triggerEvents,
+            events = testScenario.events,
             counters = testScenario.counters,
             imageDetector = mockImageDetector,
             androidExecutor = mockAndroidExecutor,
@@ -300,13 +300,34 @@ class ProcessingTests {
     }
 
     /**
-     * Use case: 3 trigger events, all enabled. The first and last one are already fulfilled (=0 counters), the second
-     * one is not.
+     * Use case: 3 trigger events, all enabled, without keepDetecting. The first and last one are already fulfilled
+     * (=0 counters), the second one is not.
+     * Expected behaviour: the processing stops after the first fulfilled event.
+     */
+    @Test
+    fun `Processor stops at the first fulfilled TriggerEvent without keepDetecting`() = runTest {
+        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(keepDetecting = false)
+
+        mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
+        mockProcessingListener.verifyTriggerEventNotProcessed(testEvent2)
+        mockProcessingListener.verifyTriggerEventNotProcessed(testEvent3)
+    }
+
+    /**
+     * Use case: 3 trigger events, all enabled, with keepDetecting. The first and last one are already fulfilled
+     * (=0 counters), the second one is not.
      * Expected behaviour: all trigger events are verified, only 1 & 3 are fulfilled
      */
     @Test
-    fun `Processor checks all TriggerEvents even when one is triggered`() = runTest {
-        // Given
+    fun `Processor checks all TriggerEvents with keepDetecting`() = runTest {
+        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(keepDetecting = true)
+
+        mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
+        mockProcessingListener.verifyTriggerEventFulfilled(testEvent2, false)
+        mockProcessingListener.verifyTriggerEventFulfilled(testEvent3, true)
+    }
+
+    private suspend fun processThreeCounterTriggerEvents(keepDetecting: Boolean): List<Event> {
         val scenarioId = testsData.newScenarioId()
         val eventId1 = testsData.newEventId()
         val eventId2 = testsData.newEventId()
@@ -319,6 +340,7 @@ class ProcessingTests {
             eventId = eventId1,
             scenarioId = scenarioId,
             enabledOnStart = true,
+            keepDetecting = keepDetecting,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId1, "A", EQUALS, 0.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "A", OperationType.ADD, 0.0)),
         )
@@ -326,6 +348,7 @@ class ProcessingTests {
             eventId = eventId2,
             scenarioId = scenarioId,
             enabledOnStart = true,
+            keepDetecting = keepDetecting,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId2, "B", EQUALS, 10.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "B", OperationType.ADD, 0.0)),
         )
@@ -333,6 +356,7 @@ class ProcessingTests {
             eventId = eventId3,
             scenarioId = scenarioId,
             enabledOnStart = true,
+            keepDetecting = keepDetecting,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId3, "C", EQUALS, 0.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "C", OperationType.ADD, 0.0)),
         )
@@ -342,15 +366,12 @@ class ProcessingTests {
             counters = listOf(counterA, counterB, counterC),
         )
 
-        // When: Only verify on one frame here
+        // Only verify on one frame here
         scenarioProcessor = createScenarioProcessor(testScenario).apply {
             process(testsData.newMockedScreenBitmap())
         }
 
-        // All trigger should be interpreted, no keepDetecting value in TriggerEvents
-        mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
-        mockProcessingListener.verifyTriggerEventFulfilled(testEvent2, false)
-        mockProcessingListener.verifyTriggerEventFulfilled(testEvent3, true)
+        return listOf(testEvent1, testEvent2, testEvent3)
     }
 
     /**
@@ -658,6 +679,7 @@ class ProcessingTests {
             eventId = eventId1,
             scenarioId = scenarioId,
             enabledOnStart = true,
+            keepDetecting = true,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId1, "A", EQUALS, 0.0)),
             actions = listOf(
                 testsData.newToggleEventAction(

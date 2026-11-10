@@ -23,16 +23,15 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
-import com.buzbuz.smartautoclicker.core.common.backup.data.smart.ScenarioBackup
-import com.buzbuz.smartautoclicker.core.common.backup.data.smart.ScenarioSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.common.backup.utils.ProgressRecorder
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.readZipEntries
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.writeZip
-import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
 
 import io.mockk.every
 import io.mockk.mockk
@@ -52,7 +51,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -71,6 +69,8 @@ class BackupEngineTests {
 
     private val zipUri: Uri = Uri.parse("content://backup/backup.zip")
     private val contentResolver: ContentResolver = mockk()
+    /** Shared by both engines, as it holds the encoded smart backups. */
+    private val smartBackupCodec = FakeSmartScenarioBackupCodec()
 
     private lateinit var zipFile: File
     private lateinit var exportDir: File
@@ -90,8 +90,8 @@ class BackupEngineTests {
         every { contentResolver.openOutputStream(zipUri, "wt") } answers { zipFile.outputStream() }
         every { contentResolver.openInputStream(zipUri) } answers { zipFile.inputStream() }
 
-        exportEngine = BackupEngine(exportDir, contentResolver)
-        importEngine = BackupEngine(importDir, contentResolver)
+        exportEngine = BackupEngine(exportDir, contentResolver, smartBackupCodec)
+        importEngine = BackupEngine(importDir, contentResolver, smartBackupCodec)
 
         File(exportDir, conditionFileName(1L)).writeBytes(CONDITION_FILE_CONTENT)
     }
@@ -305,12 +305,8 @@ class BackupEngineTests {
         assertFalse(recorder.completed!!.compatWarning)
     }
 
-    private fun CompleteScenario.toJson(): ByteArray =
-        ByteArrayOutputStream().use { outputStream ->
-            ScenarioSerializer().serialize(
-                ScenarioBackup(DATABASE_VERSION, SCREEN_SIZE.x, SCREEN_SIZE.y, this),
-                outputStream,
-            )
-            outputStream.toByteArray()
-        }
+    private fun SmartBackupScenario.toJson(): ByteArray =
+        smartBackupCodec.encodeToBytes(
+            SmartScenarioBackup(smartBackupCodec.version, SCREEN_SIZE.x, SCREEN_SIZE.y, this)
+        )
 }

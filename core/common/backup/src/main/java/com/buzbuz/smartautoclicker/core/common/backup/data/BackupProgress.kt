@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.backup.data
 
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 /**
@@ -31,7 +31,7 @@ class BackupProgress(
     val onProgressChanged: suspend (current: Int?, max: Int?) -> Unit,
     val onCompleted: suspend (
         dumbScenario: List<DumbScenarioWithActions>,
-        smartScenario: List<CompleteScenario>,
+        smartScenario: List<SmartBackupScenario>,
         failureCount: Int,
         compatWarning: Boolean,
     ) -> Unit,

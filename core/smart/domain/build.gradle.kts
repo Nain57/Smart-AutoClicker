@@ -30,11 +30,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.androidx.annotation)
-    implementation(libs.androidx.room.ktx)
 
     implementation(project(":core:common:base"))
     implementation(project(":core:common:bitmaps"))
-    implementation(project(":core:smart:database"))
     implementation(project(":core:smart:detection-models"))
 
     testImplementation(libs.kotlinx.coroutines.test)

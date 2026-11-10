@@ -40,7 +40,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
  * [ActionType.CLICK] type, but its position and press duration are now stored as one finger doing a press, a wait
  * and a release.
  */
-object Migration23to24 : Migration(23, 24) {
+internal object Migration23to24 : Migration(23, 24) {
 
     private const val LEGACY_ACTION_TYPE_SWIPE = "SWIPE"
     /** Press duration used for the clicks having an invalid one, in milliseconds. */

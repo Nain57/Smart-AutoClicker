@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.backup.utils
 
 import com.buzbuz.smartautoclicker.core.common.backup.data.BackupProgress
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 import java.io.ByteArrayInputStream
@@ -90,7 +90,7 @@ internal class ProgressRecorder {
 
     data class Completed(
         val dumbScenarios: List<DumbScenarioWithActions>,
-        val smartScenarios: List<CompleteScenario>,
+        val smartScenarios: List<SmartBackupScenario>,
         val failureCount: Int,
         val compatWarning: Boolean,
     )

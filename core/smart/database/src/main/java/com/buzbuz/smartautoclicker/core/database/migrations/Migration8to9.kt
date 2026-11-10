@@ -28,4 +28,4 @@ import androidx.room.migration.AutoMigrationSpec
  * * add toggle_event_id and toggle_type to action_table.
  */
 @DeleteColumn(tableName = "event_table", columnName = "stop_after")
-class Migration8to9 : AutoMigrationSpec
+internal class Migration8to9 : AutoMigrationSpec

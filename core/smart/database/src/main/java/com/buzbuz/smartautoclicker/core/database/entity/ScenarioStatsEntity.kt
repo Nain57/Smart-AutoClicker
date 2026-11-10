@@ -45,7 +45,7 @@ import com.buzbuz.smartautoclicker.core.database.SCENARIO_USAGE_TABLE
         onDelete = ForeignKey.CASCADE
     )]
 )
-data class ScenarioStatsEntity(
+internal data class ScenarioStatsEntity(
     @PrimaryKey(autoGenerate = true) override val id: Long,
     @ColumnInfo(name = "scenario_id") val scenarioId: Long,
     @ColumnInfo(name = "last_start_timestamp_ms") val lastStartTimestampMs: Long,

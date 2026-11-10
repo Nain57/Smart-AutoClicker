@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.backup.data.base
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_JSON
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_EXTENSION
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_PREFIX
-import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 
@@ -56,12 +56,12 @@ internal const val DUMB_SCENARIO_BACKUP_MATCH_REGEX =
 
 
 /** Get the name of the backup folder containing all backup files for smart scenario. */
-internal fun CompleteScenario.backupFolderName(): String =
-    "${scenario.id}"
+internal fun SmartBackupScenario.backupFolderName(): String =
+    "$scenarioId"
 
 /** Get the name of the backup file containing the smart scenario data. */
-internal fun CompleteScenario.scenarioBackupFileName(): String =
-    "${scenario.id}$SCENARIO_BACKUP_FILE_EXTENSION"
+internal fun SmartBackupScenario.scenarioBackupFileName(): String =
+    "$scenarioId$SCENARIO_BACKUP_FILE_EXTENSION"
 
 /**
  * Regex matching a smart scenario json file from its folder in a backup archive.

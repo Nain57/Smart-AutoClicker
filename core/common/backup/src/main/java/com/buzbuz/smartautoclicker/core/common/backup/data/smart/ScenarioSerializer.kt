@@ -16,69 +16,21 @@
  */
 package com.buzbuz.smartautoclicker.core.common.backup.data.smart
 
-import android.util.Log
-
-import com.buzbuz.smartautoclicker.core.base.extensions.getInt
-import com.buzbuz.smartautoclicker.core.base.extensions.getJsonObject
-import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
-
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToStream
-import kotlinx.serialization.json.jsonObject
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
 
 import java.io.InputStream
 import java.io.OutputStream
 
-/**
- * Serializer/Deserializer for database scenarios (json).
- * It (tries to) handles the compatibility by deserializing manually if the version isn't the same.
- */
-@OptIn(ExperimentalSerializationApi::class)
-internal class ScenarioSerializer : ScenarioBackupSerializer<ScenarioBackup> {
+/** Serializer/Deserializer for smart scenarios, delegating the backup format to the [SmartScenarioBackupCodec]. */
+internal class ScenarioSerializer(
+    private val codec: SmartScenarioBackupCodec,
+) : ScenarioBackupSerializer<SmartScenarioBackup> {
 
-    private val json = Json { ignoreUnknownKeys = true }
+    override fun serialize(scenarioBackup: SmartScenarioBackup, outputStream: OutputStream) =
+        codec.encode(scenarioBackup, outputStream)
 
-    /**
-     * Serialize a scenario.
-     *
-     * @param scenarioBackup the scenario to serialize.
-     * @param outputStream the stream to serialize into.
-     */
-    override fun serialize(scenarioBackup: ScenarioBackup, outputStream: OutputStream) =
-        Json.encodeToStream(scenarioBackup, outputStream)
-
-    /**
-     * Deserialize a scenario.
-     * Depending of the detected version, either kotlin or compat serialization will be used.
-     *
-     * @param jsonStream the stream to deserialize from.
-     *
-     * @return the scenario backup deserialized from the json.
-     */
-    override fun deserialize(jsonStream: InputStream): ScenarioBackup? {
-        Log.d(TAG, "Deserializing smart scenario")
-
-        val jsonBackup = json.parseToJsonElement(jsonStream.readBytes().toString(Charsets.UTF_8)).jsonObject
-        val version = jsonBackup.getInt("version", true) ?: -1
-
-        val scenario = jsonBackup.getJsonObject("scenario", true)?.let { scenario ->
-            DeserializerFactory.create(version)?.deserializeCompleteScenario(scenario)
-        }
-        if (scenario == null) {
-            Log.w(TAG, "Can't deserialize scenario.")
-            return null
-        }
-
-        return ScenarioBackup(
-            version = version,
-            screenWidth = jsonBackup.getInt("screenWidth") ?: 0,
-            screenHeight = jsonBackup.getInt("screenHeight") ?: 0,
-            scenario = scenario,
-        )
-    }
+    override fun deserialize(jsonStream: InputStream): SmartScenarioBackup? =
+        codec.decode(jsonStream)
 }
-
-/** Tag for logs. */
-private const val TAG = "ScenarioDeserializer"

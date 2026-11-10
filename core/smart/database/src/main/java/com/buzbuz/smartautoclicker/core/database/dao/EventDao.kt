@@ -36,7 +36,7 @@ private const val ORDER_BY_GROUP_THEN_EVENT = "ORDER BY $EVENT_GROUP_TABLE.prior
 
 /** Allows to access and edit the events in the database. */
 @Dao
-abstract class EventDao {
+internal abstract class EventDao {
 
     /**
      * Get the list of event identifier for a given scenario.
