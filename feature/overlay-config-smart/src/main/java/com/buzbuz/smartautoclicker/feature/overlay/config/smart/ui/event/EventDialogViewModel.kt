@@ -26,20 +26,20 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.toDurationMs
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
+import com.buzbuz.smartautoclicker.core.domain.ext.hasScreenConditions
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +61,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class EventDialogViewModel @Inject constructor(
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
+    private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
     private val editionRepository: EditionRepository,
     private val settingsRepository: SettingsRepository,
     private val tutorialRepository: TutorialRepository,
@@ -68,12 +69,12 @@ class EventDialogViewModel @Inject constructor(
 
     /** The unit selected by the user for the cooldown. It can't be deduced from the duration, 60s and 1min are equals. */
     private val cooldownUnit: MutableStateFlow<TimeUnitDropdownItem> = MutableStateFlow(
-        (editionRepository.editionState.getEditedEvent() as? ScreenEvent)?.cooldownMs
+        editionRepository.editionState.getEditedEvent()?.cooldownMs
             .findAppropriateTimeUnit(cooldownTimeUnits)
     )
 
     /** The last cooldown set by the user, restored when the cooldown is enabled again. */
-    private var lastCooldownMs: Long = (editionRepository.editionState.getEditedEvent() as? ScreenEvent)
+    private var lastCooldownMs: Long = editionRepository.editionState.getEditedEvent()
         ?.cooldownMs?.takeIf { it > 0 }
         ?: DEFAULT_COOLDOWN_MS
 
@@ -89,11 +90,7 @@ class EventDialogViewModel @Inject constructor(
     /** Null while loading. */
     val uiState: StateFlow<EventDialogUiState?> =
         combine(editionRepository.editionState.editedEventState, cooldownUnit) { eventState, unit ->
-            when (val event = eventState.value) {
-                is ScreenEvent -> event.toUiState(eventState.canBeSaved, unit)
-                is TriggerEvent -> event.toUiState(eventState.canBeSaved)
-                null -> null
-            }
+            eventState.value?.toUiState(eventState.canBeSaved, unit)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
@@ -105,9 +102,12 @@ class EventDialogViewModel @Inject constructor(
     fun isLegacyActionUiEnabled(): Boolean =
         settingsRepository.isLegacyActionUiEnabled() && !tutorialRepository.isTutorialStarted()
 
-    fun getTryInfo(): Pair<Scenario, ScreenEvent>? {
+    /** @return the info required to try the edited event, null if it has no screen conditions to be tried. */
+    fun getTryInfo(): Pair<Scenario, Event>? {
         val scenario = editionRepository.editionState.getScenario() ?: return null
-        val event = (editionRepository.editionState.getEditedEvent() as? ScreenEvent) ?: return null
+        val event = editionRepository.editionState.getEditedEvent()
+            ?.takeIf { it.hasScreenConditions() }
+            ?: return null
 
         return scenario to event
     }
@@ -169,6 +169,7 @@ class EventDialogViewModel @Inject constructor(
     fun discardEvent() {
         editionRepository.stopEventEdition()
     }
+
     private fun updateEditedEvent(closure: (oldValue: Event) -> Event) {
         val oldValue = editionRepository.editionState.getEditedEvent() ?: return
         viewModelScope.launch {
@@ -176,49 +177,33 @@ class EventDialogViewModel @Inject constructor(
         }
     }
 
-    private fun ScreenEvent.toUiState(canBeSaved: Boolean, unit: TimeUnitDropdownItem) =
-        EventDialogUiState.Screen(
+    private fun Event.toUiState(canBeSaved: Boolean, unit: TimeUnitDropdownItem) =
+        EventDialogUiState(
             canBeSaved = canBeSaved,
             name = name,
             nameError = name.isEmpty(),
             enabledOnStart = enabledOnStart,
             conditionOperator = conditionOperator,
             actions = actions.toChildrenUiItems(),
-            conditions = conditions.map { condition -> getScreenConditionUiItem(condition) },
+            conditions = conditions.map { condition -> condition.toUiItem() },
             keepDetecting = keepDetecting,
             cooldown = CooldownUiState(
                 isEnabled = cooldownMs > 0L,
                 value = unit.formatDuration(cooldownMs),
                 unit = unit,
             ),
-            canTryEvent = isComplete(),
+            canTryEvent = isComplete() && hasScreenConditions(),
         )
 
-    private fun TriggerEvent.toUiState(canBeSaved: Boolean) =
-        EventDialogUiState.Trigger(
-            canBeSaved = canBeSaved,
-            name = name,
-            nameError = name.isEmpty(),
-            enabledOnStart = enabledOnStart,
-            conditionOperator = conditionOperator,
-            actions = actions.toChildrenUiItems(),
-            conditions = conditions.toChildrenUiItems(),
-        )
+    private fun Condition.toUiItem(): EventConditionUiItem =
+        when (this) {
+            is ScreenCondition -> EventConditionUiItem.Screen(getScreenConditionUiItem(this))
+            is TriggerCondition -> EventConditionUiItem.Trigger(getTriggerConditionUiItem(this))
+        }
 
-    @JvmName("actionsToChildrenUiItems")
     private fun List<Action>.toChildrenUiItems(): List<EventChildUiItem> =
         map { action ->
             EventChildUiItem(icon = action.getIconRes(), name = action.name ?: "", isInError = !action.isComplete())
-        }
-
-    @JvmName("conditionsToChildrenUiItems")
-    private fun List<TriggerCondition>.toChildrenUiItems(): List<EventChildUiItem> =
-        map { condition ->
-            EventChildUiItem(
-                icon = condition.getConditionIconRes(),
-                name = condition.name,
-                isInError = !condition.isComplete(),
-            )
         }
 }
 

@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
@@ -65,7 +66,6 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.brief.SmartActionsBriefDestination
@@ -74,6 +74,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.scr
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteEventWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.brief.ScreenConditionsBriefDestination
 
 /**
@@ -128,7 +129,7 @@ internal fun EventScreen(
         onConditionsClicked = dropUnlessResumed {
             backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
         },
-        onScreenConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
+        onConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
         onConditionOperatorChanged = viewModel::setConditionOperator,
         onActionsClicked = dropUnlessResumed {
             if (viewModel.isLegacyActionUiEnabled()) backStack.push(SmartActionsLegacyDestination)
@@ -161,7 +162,7 @@ internal fun EventDialog(
     onDismissClicked: () -> Unit,
     onNameChanged: (String) -> Unit,
     onConditionsClicked: () -> Unit,
-    onScreenConditionClicked: (index: Int) -> Unit,
+    onConditionClicked: (index: Int) -> Unit,
     onConditionOperatorChanged: (operator: Int) -> Unit,
     onActionsClicked: () -> Unit,
     onActionClicked: (index: Int) -> Unit,
@@ -174,11 +175,7 @@ internal fun EventDialog(
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
-        title = when (uiState) {
-            is EventDialogUiState.Screen -> stringResource(R.string.dialog_title_image_event)
-            is EventDialogUiState.Trigger -> stringResource(R.string.dialog_title_trigger_event)
-            null -> ""
-        },
+        title = stringResource(R.string.dialog_title_event),
         onDismissClick = onDismissClicked,
         modifier = modifier,
         actions = {
@@ -228,7 +225,7 @@ internal fun EventDialog(
                         uiState = uiState,
                         bitmapProvider = bitmapProvider,
                         onConditionsClicked = onConditionsClicked,
-                        onScreenConditionClicked = onScreenConditionClicked,
+                        onConditionClicked = onConditionClicked,
                         onConditionOperatorChanged = onConditionOperatorChanged,
                         modifier = Modifier.weight(1f),
                     )
@@ -244,7 +241,7 @@ internal fun EventDialog(
                     uiState = uiState,
                     bitmapProvider = bitmapProvider,
                     onConditionsClicked = onConditionsClicked,
-                    onScreenConditionClicked = onScreenConditionClicked,
+                    onConditionClicked = onConditionClicked,
                     onConditionOperatorChanged = onConditionOperatorChanged,
                 )
                 EventActionsCard(
@@ -263,9 +260,7 @@ internal fun EventDialog(
                 onCooldownUnitSelected = onCooldownUnitSelected,
             )
 
-            if (uiState is EventDialogUiState.Screen) {
-                TryEventCard(canTryEvent = uiState.canTryEvent, onTryClicked = onTryClicked)
-            }
+            TryEventCard(canTryEvent = uiState.canTryEvent, onTryClicked = onTryClicked)
         }
     }
 }
@@ -283,7 +278,7 @@ private fun TryEventCard(canTryEvent: Boolean, onTryClicked: () -> Unit) {
             Text(
                 text = stringResource(
                     R.string.item_title_try_element,
-                    stringResource(R.string.dialog_title_image_event),
+                    stringResource(R.string.dialog_title_event),
                 ),
                 modifier = Modifier.weight(1f),
                 style = KlickrTheme.typography.cardTitle,
@@ -311,30 +306,37 @@ private fun EventDialogPreview() {
         ProvideDialogSizeClass {
 
             EventDialog(
-                uiState = EventDialogUiState.Screen(
-                    canBeSaved = false,
-                    name = "Collect the daily reward",
-                    nameError = false,
-                    enabledOnStart = true,
-                    conditionOperator = AND,
+                uiState = previewEventDialogUiState(
                     actions = listOf(
                         EventChildUiItem(icon = R.drawable.ic_action_click, name = "Click on reward", isInError = false),
                         EventChildUiItem(icon = R.drawable.ic_action_pause, name = "Wait", isInError = true),
                     ),
                     conditions = listOf(
-                        previewScreenConditionItem(
-                            name = "Red pixel",
-                            visualization = ScreenConditionVisualization.Color(Color.RED),
-                            isInError = false,
+                        EventConditionUiItem.Screen(
+                            previewScreenConditionItem(
+                                name = "Red pixel",
+                                visualization = ScreenConditionVisualization.Color(Color.RED),
+                                isInError = false,
+                            ),
                         ),
-                        previewScreenConditionItem(
-                            name = "Victory",
-                            visualization = ScreenConditionVisualization.Text("Victory"),
-                            isInError = true,
+                        EventConditionUiItem.Screen(
+                            previewScreenConditionItem(
+                                name = "Victory",
+                                visualization = ScreenConditionVisualization.Text("Victory"),
+                                isInError = true,
+                            ),
+                        ),
+                        EventConditionUiItem.Trigger(
+                            TriggerConditionUiItem(
+                                id = Identifier(id = 10L),
+                                name = "Every 10s",
+                                description = "10 s",
+                                icon = R.drawable.ic_condition_timer_reached,
+                                isInError = false,
+                            ),
                         ),
                     ),
-                    keepDetecting = false,
-                    cooldown = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
+                    canBeSaved = false,
                     canTryEvent = false,
                 ),
                 bitmapProvider = { null },
@@ -343,7 +345,7 @@ private fun EventDialogPreview() {
                 onDismissClicked = {},
                 onNameChanged = {},
                 onConditionsClicked = {},
-                onScreenConditionClicked = {},
+                onConditionClicked = {},
                 onConditionOperatorChanged = {},
                 onActionsClicked = {},
                 onActionClicked = {},

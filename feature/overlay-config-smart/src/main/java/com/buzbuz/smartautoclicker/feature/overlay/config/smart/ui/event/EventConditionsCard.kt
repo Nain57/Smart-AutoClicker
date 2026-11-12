@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -30,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SegmentedButtonsField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
@@ -48,7 +47,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.scr
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.item.EventActionCard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.item.TriggerConditionCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
 
@@ -57,7 +57,7 @@ internal fun EventConditionsCard(
     uiState: EventDialogUiState,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onConditionsClicked: () -> Unit,
-    onScreenConditionClicked: (index: Int) -> Unit,
+    onConditionClicked: (index: Int) -> Unit,
     onConditionOperatorChanged: (operator: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,35 +67,30 @@ internal fun EventConditionsCard(
         modifier = modifier,
     ) {
         val conditionsModifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_FIELD_CONDITIONS)
-        when (uiState) {
-            is EventDialogUiState.Screen ->
-                if (uiState.conditions.isEmpty()) EmptyChildrenField(
-                    title = stringResource(R.string.message_empty_screen_condition_list_title),
-                    description = stringResource(R.string.message_empty_screen_condition_list_desc),
-                    onClick = onConditionsClicked,
-                    modifier = conditionsModifier,
-                )
-                else ChildrenRow(onClick = onConditionsClicked, modifier = conditionsModifier) {
-                    itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
-                        ScreenConditionCard(
-                            item = item,
-                            bitmapProvider = bitmapProvider,
-                            onClick = dropUnlessResumed { onScreenConditionClicked(index) },
-                            modifier = Modifier.size(ScreenConditionCardSize),
-                        )
-                    }
-                }
+        if (uiState.conditions.isEmpty()) EmptyChildrenField(
+            title = stringResource(R.string.message_empty_trigger_condition_list_title),
+            description = stringResource(R.string.message_empty_trigger_condition_list_desc),
+            onClick = onConditionsClicked,
+            modifier = conditionsModifier,
+        )
+        else ChildrenRow(onClick = onConditionsClicked, modifier = conditionsModifier) {
+            itemsIndexed(uiState.conditions, key = { _, condition -> condition.id.listKey }) { index, condition ->
+                val onClick = dropUnlessResumed { onConditionClicked(index) }
+                when (condition) {
+                    is EventConditionUiItem.Screen -> ScreenConditionCard(
+                        item = condition.item,
+                        bitmapProvider = bitmapProvider,
+                        onClick = onClick,
+                        modifier = Modifier.size(ScreenConditionCardSize),
+                    )
 
-            is EventDialogUiState.Trigger ->
-                if (uiState.conditions.isEmpty()) EmptyChildrenField(
-                    title = stringResource(R.string.message_empty_trigger_condition_list_title),
-                    description = stringResource(R.string.message_empty_trigger_condition_list_desc),
-                    onClick = onConditionsClicked,
-                    modifier = conditionsModifier,
-                )
-                else ChildrenRow(onClick = onConditionsClicked, modifier = conditionsModifier) {
-                    items(uiState.conditions) { item -> EventActionCard(item = item, onClick = onConditionsClicked) }
+                    is EventConditionUiItem.Trigger -> TriggerConditionCard(
+                        item = condition.item,
+                        onClick = onClick,
+                        modifier = Modifier.size(ScreenConditionCardSize),
+                    )
                 }
+            }
         }
 
         HorizontalFieldDivider()
@@ -130,6 +125,12 @@ internal fun EventConditionsCard(
 private fun Int.toConditionOperator(): Int =
     if (this == 0) AND else OR
 
+private val EventConditionUiItem.id: Identifier
+    get() = when (this) {
+        is EventConditionUiItem.Screen -> item.id
+        is EventConditionUiItem.Trigger -> item.id
+    }
+
 @ComponentPreviews
 @Composable
 private fun EventConditionsCardPreview() {
@@ -140,47 +141,36 @@ private fun EventConditionsCardPreview() {
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
             ) {
                 EventConditionsCard(
-                    uiState = EventDialogUiState.Screen(
-                        canBeSaved = true,
-                        name = "Collect the daily reward",
-                        nameError = false,
-                        enabledOnStart = true,
-                        conditionOperator = AND,
-                        actions = emptyList(),
+                    uiState = previewEventDialogUiState(
                         conditions = listOf(
-                            previewScreenConditionItem(
-                                name = "Red pixel",
-                                visualization = ScreenConditionVisualization.Color(Color.RED),
-                                isInError = false,
+                            EventConditionUiItem.Screen(
+                                previewScreenConditionItem(
+                                    name = "Red pixel",
+                                    visualization = ScreenConditionVisualization.Color(Color.RED),
+                                    isInError = false,
+                                ),
                             ),
-                            previewScreenConditionItem(
-                                name = "Victory",
-                                visualization = ScreenConditionVisualization.Text("Victory"),
-                                isInError = true,
+                            EventConditionUiItem.Trigger(
+                                TriggerConditionUiItem(
+                                    id = Identifier(id = 10L),
+                                    name = "Every 10s",
+                                    description = "10 s",
+                                    icon = R.drawable.ic_condition_timer_reached,
+                                    isInError = true,
+                                ),
                             ),
                         ),
-                        keepDetecting = false,
-                        cooldown = CooldownUiState(isEnabled = false, value = "0", unit = TimeUnitDropdownItem.Seconds),
-                        canTryEvent = true,
                     ),
                     bitmapProvider = { null },
                     onConditionsClicked = {},
-                    onScreenConditionClicked = {},
+                    onConditionClicked = {},
                     onConditionOperatorChanged = {},
                 )
                 EventConditionsCard(
-                    uiState = EventDialogUiState.Trigger(
-                        canBeSaved = false,
-                        name = "On timer",
-                        nameError = false,
-                        enabledOnStart = true,
-                        conditionOperator = OR,
-                        actions = emptyList(),
-                        conditions = emptyList(),
-                    ),
+                    uiState = previewEventDialogUiState(conditions = emptyList(), conditionOperator = OR),
                     bitmapProvider = { null },
                     onConditionsClicked = {},
-                    onScreenConditionClicked = {},
+                    onConditionClicked = {},
                     onConditionOperatorChanged = {},
                 )
             }

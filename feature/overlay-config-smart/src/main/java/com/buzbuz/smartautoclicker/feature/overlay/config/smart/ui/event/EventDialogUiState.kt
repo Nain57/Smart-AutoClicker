@@ -21,44 +21,31 @@ import androidx.annotation.DrawableRes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
 
 /** State of the [EventDialog]. */
-sealed interface EventDialogUiState {
-
+data class EventDialogUiState(
     /** True if the edited event is valid and can be saved in the scenario. */
-    val canBeSaved: Boolean
-    val name: String
-    val nameError: Boolean
-    val enabledOnStart: Boolean
-    @get:ConditionOperator val conditionOperator: Int
-    val actions: List<EventChildUiItem>
+    val canBeSaved: Boolean,
+    val name: String,
+    val nameError: Boolean,
+    val enabledOnStart: Boolean,
+    @get:ConditionOperator val conditionOperator: Int,
+    val actions: List<EventChildUiItem>,
+    val conditions: List<EventConditionUiItem>,
+    val keepDetecting: Boolean,
+    val cooldown: CooldownUiState,
+    /** True if the event is complete and has screen conditions, allowing to try it on the screen. */
+    val canTryEvent: Boolean,
+)
 
-    data class Screen(
-        override val canBeSaved: Boolean,
-        override val name: String,
-        override val nameError: Boolean,
-        override val enabledOnStart: Boolean,
-        @get:ConditionOperator override val conditionOperator: Int,
-        override val actions: List<EventChildUiItem>,
-        val conditions: List<ScreenConditionUiItem>,
-        val keepDetecting: Boolean,
-        val cooldown: CooldownUiState,
-        /** True if the event is complete and can be tried on the screen. */
-        val canTryEvent: Boolean,
-    ) : EventDialogUiState
-
-    data class Trigger(
-        override val canBeSaved: Boolean,
-        override val name: String,
-        override val nameError: Boolean,
-        override val enabledOnStart: Boolean,
-        @get:ConditionOperator override val conditionOperator: Int,
-        override val actions: List<EventChildUiItem>,
-        val conditions: List<EventChildUiItem>,
-    ) : EventDialogUiState
+/** A condition of the event, displayed as a card in the conditions list. */
+sealed interface EventConditionUiItem {
+    data class Screen(val item: ScreenConditionUiItem) : EventConditionUiItem
+    data class Trigger(val item: TriggerConditionUiItem) : EventConditionUiItem
 }
 
-/** An action or a trigger condition of the event, displayed as its icon, and its name in two panes dialogs. */
+/** An action of the event, displayed as its icon, and its name in two panes dialogs. */
 data class EventChildUiItem(
     @param:DrawableRes val icon: Int,
     val name: String,

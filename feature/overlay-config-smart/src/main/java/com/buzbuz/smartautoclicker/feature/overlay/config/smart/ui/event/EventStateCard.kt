@@ -49,7 +49,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 
@@ -68,14 +67,6 @@ internal fun EventStateCard(
         title = stringResource(R.string.menu_item_title_state),
         color = R.color.event_state_color,
     ) {
-        if (uiState !is EventDialogUiState.Screen) {
-            InitialStateField(
-                enabledOnStart = uiState.enabledOnStart,
-                onEnabledOnStartClicked = onEnabledOnStartClicked,
-            )
-            return@EventSectionCard
-        }
-
         if (isTwoPanes) {
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
@@ -248,34 +239,7 @@ private fun EventStateCardPreview() {
                     verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
                 ) {
                     EventStateCard(
-                        uiState = EventDialogUiState.Screen(
-                            canBeSaved = true,
-                            name = "Collect the daily reward",
-                            nameError = false,
-                            enabledOnStart = true,
-                            conditionOperator = AND,
-                            actions = emptyList(),
-                            conditions = emptyList(),
-                            keepDetecting = false,
-                            cooldown = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
-                            canTryEvent = true,
-                        ),
-                        onEnabledOnStartClicked = {},
-                        onKeepDetectingClicked = {},
-                        onCooldownClicked = {},
-                        onCooldownValueChanged = {},
-                        onCooldownUnitSelected = {},
-                    )
-                    EventStateCard(
-                        uiState = EventDialogUiState.Trigger(
-                            canBeSaved = true,
-                            name = "On timer",
-                            nameError = false,
-                            enabledOnStart = false,
-                            conditionOperator = AND,
-                            actions = emptyList(),
-                            conditions = emptyList(),
-                        ),
+                        uiState = previewEventDialogUiState(),
                         onEnabledOnStartClicked = {},
                         onKeepDetectingClicked = {},
                         onCooldownClicked = {},

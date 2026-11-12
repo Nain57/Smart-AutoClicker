@@ -28,11 +28,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -42,9 +41,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEd
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -120,12 +120,12 @@ class EventDialogViewModelTest {
 
     @Test
     fun `screen event is displayed with its conditions and actions`() = runTest {
-        val event = screenEvent(conditions = listOf(colorCondition()), actions = listOf(pauseAction()))
+        val event = event(conditions = listOf(colorCondition()), actions = listOf(pauseAction()))
         createViewModel(event, canBeSaved = true)
         collectUiState()
 
         assertEquals(
-            EventDialogUiState.Screen(
+            EventDialogUiState(
                 canBeSaved = true,
                 name = EVENT_NAME,
                 nameError = false,
@@ -133,14 +133,16 @@ class EventDialogViewModelTest {
                 conditionOperator = AND,
                 actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), name = "Pause", isInError = false)),
                 conditions = listOf(
-                    ScreenConditionUiItem(
-                        id = COLOR_CONDITION_ID,
-                        name = CONDITION_NAME,
-                        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
-                        detectionTypeIcon = null,
-                        thresholdText = context.getString(R.string.item_image_condition_desc_threshold, THRESHOLD),
-                        visualization = ScreenConditionVisualization.Color(COLOR),
-                        isInError = false,
+                    EventConditionUiItem.Screen(
+                        ScreenConditionUiItem(
+                            id = COLOR_CONDITION_ID,
+                            name = CONDITION_NAME,
+                            shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
+                            detectionTypeIcon = null,
+                            thresholdText = context.getString(R.string.item_image_condition_desc_threshold, THRESHOLD),
+                            visualization = ScreenConditionVisualization.Color(COLOR),
+                            isInError = false,
+                        ),
                     ),
                 ),
                 keepDetecting = false,
@@ -154,10 +156,10 @@ class EventDialogViewModelTest {
     @Test
     fun `image condition is displayed with its detection type and bitmap`() = runTest {
         val condition = imageCondition()
-        createViewModel(screenEvent(conditions = listOf(condition)))
+        createViewModel(event(conditions = listOf(condition)))
         collectUiState()
 
-        val item = screenUiState().conditions.single()
+        val item = (uiState().conditions.single() as EventConditionUiItem.Screen).item
         assertEquals(R.drawable.ic_detect_exact, item.detectionTypeIcon)
         assertEquals(ScreenConditionVisualization.Image(condition), item.visualization)
     }
@@ -165,48 +167,75 @@ class EventDialogViewModelTest {
     @Test
     fun `incomplete children are displayed in error`() = runTest {
         val incompletePause = pauseAction().copy(pauseDuration = null)
-        createViewModel(screenEvent(actions = listOf(incompletePause)))
+        createViewModel(event(actions = listOf(incompletePause)))
         collectUiState()
 
-        assertEquals(listOf(EventChildUiItem(incompletePause.getIconRes(), name = "Pause", isInError = true)), screenUiState().actions)
-        assertFalse(screenUiState().canTryEvent)
+        assertEquals(listOf(EventChildUiItem(incompletePause.getIconRes(), name = "Pause", isInError = true)), uiState().actions)
+        assertFalse(uiState().canTryEvent)
     }
 
     @Test
-    fun `trigger event is displayed with its conditions and actions`() = runTest {
+    fun `trigger conditions are displayed with their type icon`() = runTest {
         val condition = timerCondition()
-        val event = triggerEvent(conditions = listOf(condition), actions = listOf(pauseAction()))
-        createViewModel(event)
+        createViewModel(event(conditions = listOf(condition)))
         collectUiState()
 
         assertEquals(
-            EventDialogUiState.Trigger(
-                canBeSaved = false,
-                name = EVENT_NAME,
-                nameError = false,
-                enabledOnStart = true,
-                conditionOperator = OR,
-                actions = listOf(EventChildUiItem(icon = pauseAction().getIconRes(), name = "Pause", isInError = false)),
-                conditions = listOf(EventChildUiItem(icon = condition.getConditionIconRes(), name = CONDITION_NAME, isInError = false)),
+            listOf(
+                EventConditionUiItem.Trigger(
+                    TriggerConditionUiItem(
+                        id = condition.id,
+                        name = CONDITION_NAME,
+                        description = GetTriggerConditionUiItemUseCase(context)(condition).description,
+                        icon = R.drawable.ic_condition_timer_reached,
+                        isInError = false,
+                    ),
+                ),
             ),
-            viewModel.uiState.value,
+            uiState().conditions,
         )
     }
 
     @Test
+    fun `screen and trigger conditions are displayed in the event order`() = runTest {
+        createViewModel(event(conditions = listOf(timerCondition(), colorCondition())))
+        collectUiState()
+
+        val conditions = uiState().conditions
+        assertTrue(conditions[0] is EventConditionUiItem.Trigger)
+        assertTrue(conditions[1] is EventConditionUiItem.Screen)
+    }
+
+    @Test
+    fun `event can be tried when complete with a screen condition`() = runTest {
+        createViewModel(event(conditions = listOf(timerCondition(), colorCondition())))
+        collectUiState()
+
+        assertTrue(uiState().canTryEvent)
+    }
+
+    @Test
+    fun `event without screen conditions can't be tried`() = runTest {
+        createViewModel(event(conditions = listOf(timerCondition())))
+        collectUiState()
+
+        assertFalse(uiState().canTryEvent)
+    }
+
+    @Test
     fun `empty name is in error`() = runTest {
-        createViewModel(screenEvent())
+        createViewModel(event())
         collectUiState()
 
         viewModel.setEventName("")
 
-        assertEquals("", screenUiState().name)
-        assertTrue(screenUiState().nameError)
+        assertEquals("", uiState().name)
+        assertTrue(uiState().nameError)
     }
 
     @Test
     fun `set name updates the edited event`() = runTest {
-        createViewModel(screenEvent())
+        createViewModel(event())
 
         viewModel.setEventName("New name")
 
@@ -215,7 +244,7 @@ class EventDialogViewModelTest {
 
     @Test
     fun `set condition operator updates the edited event`() = runTest {
-        createViewModel(screenEvent())
+        createViewModel(event())
 
         viewModel.setConditionOperator(OR)
 
@@ -224,7 +253,7 @@ class EventDialogViewModelTest {
 
     @Test
     fun `toggle event state inverts enabled on start`() = runTest {
-        createViewModel(triggerEvent())
+        createViewModel(event())
 
         viewModel.toggleEventState()
 
@@ -232,54 +261,42 @@ class EventDialogViewModelTest {
     }
 
     @Test
-    fun `toggle keep detecting inverts it for a screen event`() = runTest {
-        createViewModel(screenEvent())
+    fun `toggle keep detecting inverts it`() = runTest {
+        createViewModel(event(conditions = listOf(timerCondition())))
 
         viewModel.toggleKeepDetectingState()
 
-        assertTrue((editedEvent() as ScreenEvent).keepDetecting)
-    }
-
-    @Test
-    fun `screen event properties are ignored for a trigger event`() = runTest {
-        val event = triggerEvent()
-        createViewModel(event)
-
-        viewModel.toggleKeepDetectingState()
-        viewModel.toggleCooldownState()
-        viewModel.setCooldownValue("5")
-
-        assertEquals(event, editedEvent())
+        assertTrue(editedEvent().keepDetecting)
     }
 
     @Test
     fun `enabling the cooldown sets the default cooldown in milliseconds`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 0L))
+        createViewModel(event(cooldownMs = 0L))
         collectUiState()
 
         viewModel.toggleCooldownState()
 
-        assertEquals(100L, (editedEvent() as ScreenEvent).cooldownMs)
+        assertEquals(100L, editedEvent().cooldownMs)
         assertEquals(
             CooldownUiState(isEnabled = true, value = "100", unit = TimeUnitDropdownItem.Milliseconds),
-            screenUiState().cooldown,
+            uiState().cooldown,
         )
     }
 
     @Test
     fun `disabling the cooldown resets it`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 5_000L))
+        createViewModel(event(cooldownMs = 5_000L))
         collectUiState()
 
         viewModel.toggleCooldownState()
 
-        assertEquals(0L, (editedEvent() as ScreenEvent).cooldownMs)
-        assertFalse(screenUiState().cooldown.isEnabled)
+        assertEquals(0L, editedEvent().cooldownMs)
+        assertFalse(uiState().cooldown.isEnabled)
     }
 
     @Test
     fun `enabling the cooldown again restores the last value and its unit`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 0L))
+        createViewModel(event(cooldownMs = 0L))
         collectUiState()
         viewModel.toggleCooldownState()
         viewModel.setCooldownTimeUnit(TimeUnitDropdownItem.Minutes)
@@ -289,72 +306,72 @@ class EventDialogViewModelTest {
         viewModel.setCooldownTimeUnit(TimeUnitDropdownItem.Seconds)
         viewModel.toggleCooldownState()
 
-        assertEquals(120_000L, (editedEvent() as ScreenEvent).cooldownMs)
+        assertEquals(120_000L, editedEvent().cooldownMs)
         assertEquals(
             CooldownUiState(isEnabled = true, value = "2", unit = TimeUnitDropdownItem.Minutes),
-            screenUiState().cooldown,
+            uiState().cooldown,
         )
     }
 
     @Test
     fun `initial cooldown unit is deduced from the cooldown`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 120_000L))
+        createViewModel(event(cooldownMs = 120_000L))
         collectUiState()
 
         assertEquals(
             CooldownUiState(isEnabled = true, value = "2", unit = TimeUnitDropdownItem.Minutes),
-            screenUiState().cooldown,
+            uiState().cooldown,
         )
     }
 
     @Test
     fun `cooldown in hours is displayed in minutes`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 7_200_000L))
+        createViewModel(event(cooldownMs = 7_200_000L))
         collectUiState()
 
         assertEquals(
             CooldownUiState(isEnabled = true, value = "120", unit = TimeUnitDropdownItem.Minutes),
-            screenUiState().cooldown,
+            uiState().cooldown,
         )
     }
 
     @Test
     fun `cooldown value is converted from the selected unit`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 100L))
+        createViewModel(event(cooldownMs = 100L))
         collectUiState()
 
         viewModel.setCooldownTimeUnit(TimeUnitDropdownItem.Seconds)
         viewModel.setCooldownValue("3")
 
-        assertEquals(3_000L, (editedEvent() as ScreenEvent).cooldownMs)
-        assertEquals("3", screenUiState().cooldown.value)
+        assertEquals(3_000L, editedEvent().cooldownMs)
+        assertEquals("3", uiState().cooldown.value)
     }
 
     @Test
     fun `invalid cooldown values are ignored`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 100L))
+        createViewModel(event(cooldownMs = 100L))
 
         viewModel.setCooldownValue("")
         viewModel.setCooldownValue("0")
         viewModel.setCooldownValue("abc")
 
-        assertEquals(100L, (editedEvent() as ScreenEvent).cooldownMs)
+        assertEquals(100L, editedEvent().cooldownMs)
     }
 
     @Test
     fun `changing the cooldown unit doesn't change the cooldown`() = runTest {
-        createViewModel(screenEvent(cooldownMs = 5_000L))
+        createViewModel(event(cooldownMs = 5_000L))
         collectUiState()
 
         viewModel.setCooldownTimeUnit(TimeUnitDropdownItem.Milliseconds)
 
-        assertEquals(5_000L, (editedEvent() as ScreenEvent).cooldownMs)
-        assertEquals("5000", screenUiState().cooldown.value)
+        assertEquals(5_000L, editedEvent().cooldownMs)
+        assertEquals("5000", uiState().cooldown.value)
     }
 
     @Test
     fun `unsaved modifications follow the edited event state`() = runTest {
-        createViewModel(screenEvent())
+        createViewModel(event())
         assertFalse(viewModel.hasUnsavedModifications())
 
         viewModel.setEventName("Modified")
@@ -364,7 +381,7 @@ class EventDialogViewModelTest {
 
     @Test
     fun `save, delete and discard end the event edition`() = runTest {
-        createViewModel(screenEvent())
+        createViewModel(event())
 
         viewModel.saveEvent()
         viewModel.deleteEvent()
@@ -378,7 +395,7 @@ class EventDialogViewModelTest {
     @Test
     fun `related actions are read from the edition state`() = runTest {
         every { mockEditionState.isEditedEventReferencedByAction() } returns true
-        createViewModel(screenEvent())
+        createViewModel(event())
 
         assertTrue(viewModel.isEventHaveRelatedActions())
     }
@@ -386,7 +403,7 @@ class EventDialogViewModelTest {
     @Test
     fun `legacy action ui is disabled while a tutorial is running`() = runTest {
         every { mockSettingsRepository.isLegacyActionUiEnabled() } returns true
-        createViewModel(screenEvent())
+        createViewModel(event())
 
         every { mockTutorialRepository.isTutorialStarted() } returns false
         assertTrue(viewModel.isLegacyActionUiEnabled())
@@ -396,15 +413,16 @@ class EventDialogViewModelTest {
     }
 
     @Test
-    fun `try info is only available for a screen event`() = runTest {
+    fun `try info is only available for an event with screen conditions`() = runTest {
         val scenario = mockk<Scenario>()
         every { mockEditionState.getScenario() } returns scenario
 
-        val event = screenEvent()
-        createViewModel(event)
-        assertEquals(scenario to event, viewModel.getTryInfo())
+        val screenEvent = event()
+        createViewModel(screenEvent)
+        assertEquals(scenario to screenEvent, viewModel.getTryInfo())
 
-        editedEventStateFlow.value = EditedElementState(triggerEvent(), hasChanged = false, canBeSaved = false)
+        editedEventStateFlow.value =
+            EditedElementState(event(conditions = listOf(timerCondition())), hasChanged = false, canBeSaved = false)
         assertNull(viewModel.getTryInfo())
     }
 
@@ -413,7 +431,7 @@ class EventDialogViewModelTest {
         val condition = imageCondition()
         val bitmap = mockk<Bitmap>()
         coEvery { mockGetImageConditionBitmap(condition) } returns bitmap
-        createViewModel(screenEvent(conditions = listOf(condition)))
+        createViewModel(event(conditions = listOf(condition)))
 
         assertSame(bitmap, viewModel.getConditionBitmap(condition))
     }
@@ -422,6 +440,7 @@ class EventDialogViewModelTest {
         editedEventStateFlow.value = EditedElementState(editedEvent, hasChanged = false, canBeSaved = canBeSaved)
         viewModel = EventDialogViewModel(
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
+            getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
             getImageConditionBitmap = mockGetImageConditionBitmap,
             editionRepository = mockEditionRepository,
             settingsRepository = mockSettingsRepository,
@@ -433,38 +452,27 @@ class EventDialogViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 
-    private fun screenUiState(): EventDialogUiState.Screen =
-        viewModel.uiState.value as EventDialogUiState.Screen
+    private fun uiState(): EventDialogUiState =
+        viewModel.uiState.value!!
 
     private fun editedEvent(): Event =
         editedEventStateFlow.value.value!!
 
-    private fun screenEvent(
-        conditions: List<ScreenCondition> = listOf(colorCondition()),
+    private fun event(
+        conditions: List<Condition> = listOf(colorCondition()),
         actions: List<Pause> = listOf(pauseAction()),
         cooldownMs: Long = 0L,
-    ) = ScreenEvent(
+    ) = Event(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
+        groupId = GROUP_ID,
         name = EVENT_NAME,
         conditionOperator = AND,
+        enabledOnStart = true,
         actions = actions,
         conditions = conditions,
-        priority = 0,
         keepDetecting = false,
         cooldownMs = cooldownMs,
-    )
-
-    private fun triggerEvent(
-        conditions: List<TriggerCondition> = listOf(timerCondition()),
-        actions: List<Pause> = listOf(pauseAction()),
-    ) = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = EVENT_NAME,
-        conditionOperator = OR,
-        actions = actions,
-        conditions = conditions,
+        priority = 0,
     )
 
     private fun colorCondition() = ScreenCondition.Color(
@@ -494,6 +502,7 @@ class EventDialogViewModelTest {
         id = Identifier(id = 4L),
         eventId = EVENT_ID,
         name = CONDITION_NAME,
+        priority = 0,
         durationMs = 1_000L,
         restartWhenReached = false,
     )
@@ -507,7 +516,7 @@ class EventDialogViewModelTest {
     )
 }
 
-private val SCENARIO_ID = Identifier(id = 1L)
+private val GROUP_ID = Identifier(id = 1L)
 private val EVENT_ID = Identifier(id = 2L)
 private val COLOR_CONDITION_ID = Identifier(id = 6L)
 private const val EVENT_NAME = "Event"

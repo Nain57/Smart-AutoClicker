@@ -204,6 +204,7 @@
 
     <!-- Dialog Event ============================================================================================== -->
 
+    <string name="dialog_title_event">Event</string>
     <string name="dialog_title_image_event">Screen Event</string>
     <string name="dialog_title_trigger_event">Trigger</string>
     <string name="dialog_title_action_type">Action type</string>
