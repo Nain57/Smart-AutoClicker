@@ -49,25 +49,23 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.event.FixEventsCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.EventListItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
 /**
- * Selects events to copy into the edited scenario. The copies are added to the scenario before closing the dialog.
+ * Selects events to copy into a group of the edited scenario. The copies are added to the group before closing the
+ * dialog.
  *
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
- * @param requestTriggerEvents true to copy trigger events, false for screen events.
+ * @param groupId the identifier of the group receiving the copies.
  * @param onEventsSelected called with the copied events, once they are added to the scenario and the dialog is closed.
  */
 internal class EventCopyDestination(
-    val requestTriggerEvents: Boolean,
+    val groupId: Identifier,
     val onEventsSelected: (List<Event>) -> Unit,
 ) : DialogDestination, TutorialMonitoredDestination {
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.EVENT_COPY
@@ -170,36 +168,21 @@ private fun EventCopyListItem(
     item: EventCopyItem.EventItem,
     onClick: () -> Unit,
 ) {
-    val checkbox: @Composable () -> Unit = {
-        // The item handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target size.
-        Checkbox(checked = item.checked, onCheckedChange = null)
-    }
-
-    when (item) {
-        is EventCopyItem.EventItem.Image -> EventListItem(
-            name = item.uiEvent.name,
-            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
-            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
-            actionsCount = item.uiEvent.actionsCountText,
-            conditionsCount = item.uiEvent.conditionsCountText,
-            conditionIcon = R.drawable.ic_condition,
-            haveError = item.uiEvent.haveError,
-            onClick = onClick,
-            trailingContent = { checkbox() },
-        )
-
-        is EventCopyItem.EventItem.Trigger -> EventListItem(
-            name = item.uiEvent.name,
-            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
-            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
-            actionsCount = item.uiEvent.actionsCountText,
-            conditionsCount = item.uiEvent.conditionsCountText,
-            conditionIcon = R.drawable.ic_trigger_condition,
-            haveError = item.uiEvent.haveError,
-            onClick = onClick,
-            trailingContent = { checkbox() },
-        )
-    }
+    EventListItem(
+        name = item.uiEvent.name,
+        enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+        enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+        actionsCount = item.uiEvent.actionsCountText,
+        conditionsCount = item.uiEvent.conditionsCountText,
+        conditionIcon = R.drawable.ic_condition,
+        haveError = item.uiEvent.haveError,
+        onClick = onClick,
+        trailingContent = {
+            // The item handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch
+            // target size.
+            Checkbox(checked = item.checked, onCheckedChange = null)
+        },
+    )
 }
 
 private val EventCopyItem.listKey: String
@@ -216,18 +199,17 @@ private fun EventCopyDialogPreview() {
             uiState = EventCopyUiState(
                 items = listOf(
                     EventCopyItem.Header(R.string.list_header_copy_event_this),
-                    EventCopyItem.EventItem.Image(
-                        uiEvent = previewScreenEvent(id = 1, name = "Collect the daily reward")
-                            .toUiImageEvent(inError = false),
+                    EventCopyItem.EventItem(
+                        uiEvent = previewEvent(id = 1, name = "Collect the daily reward").toUiEvent(inError = false),
                         checked = true,
                     ),
-                    EventCopyItem.EventItem.Image(
-                        uiEvent = previewScreenEvent(id = 2, name = "Close the ad").toUiImageEvent(inError = true),
+                    EventCopyItem.EventItem(
+                        uiEvent = previewEvent(id = 2, name = "Close the ad").toUiEvent(inError = true),
                         checked = false,
                     ),
                     EventCopyItem.Header(R.string.list_header_copy_event_all),
-                    EventCopyItem.EventItem.Trigger(
-                        uiEvent = previewTriggerEvent(id = 3, name = "Timer trigger").toUiTriggerEvent(inError = false),
+                    EventCopyItem.EventItem(
+                        uiEvent = previewEvent(id = 3, name = "Skip the intro").toUiEvent(inError = false),
                         checked = false,
                     ),
                 ),
@@ -241,21 +223,16 @@ private fun EventCopyDialogPreview() {
     }
 }
 
-private fun previewScreenEvent(id: Long, name: String): ScreenEvent =
-    ScreenEvent(
+private fun previewEvent(id: Long, name: String): Event =
+    Event(
         id = Identifier(id = id),
-        scenarioId = Identifier(id = 1L),
+        groupId = Identifier(id = 1L),
         name = name,
         conditionOperator = 1,
-        priority = id.toInt(),
+        enabledOnStart = true,
+        actions = emptyList(),
+        conditions = emptyList(),
         keepDetecting = false,
         cooldownMs = 0,
-    )
-
-private fun previewTriggerEvent(id: Long, name: String): TriggerEvent =
-    TriggerEvent(
-        id = Identifier(id = id),
-        scenarioId = Identifier(id = 1L),
-        name = name,
-        conditionOperator = 1,
+        priority = id.toInt(),
     )

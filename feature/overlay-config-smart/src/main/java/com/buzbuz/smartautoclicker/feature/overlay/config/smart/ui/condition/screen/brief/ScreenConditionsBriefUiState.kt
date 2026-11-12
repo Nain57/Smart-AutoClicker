@@ -37,16 +37,27 @@ data class ScreenConditionsBriefUiState(
     val isAutoHideEnabled: Boolean,
 )
 
-/** A screen condition, displayed as a card in the brief panel. */
+/** A condition of the edited event, displayed as a card in the brief panel. */
 data class ScreenConditionBriefItem(
     val id: Identifier,
     val name: String,
-    @param:DrawableRes val shouldBeDetectedIcon: Int,
-    @param:StringRes val shouldBeDetectedText: Int,
-    val threshold: Int,
     val icon: ScreenConditionBriefIcon,
+    val details: ScreenConditionBriefDetails,
     val isInError: Boolean,
 )
+
+/** The details of a condition, displayed below its name in the brief panel. */
+sealed interface ScreenConditionBriefDetails {
+
+    data class Screen(
+        @param:DrawableRes val shouldBeDetectedIcon: Int,
+        @param:StringRes val shouldBeDetectedText: Int,
+        val threshold: Int,
+    ) : ScreenConditionBriefDetails
+
+    /** @param description what triggers the condition, as in the trigger conditions list. */
+    data class Trigger(val description: String) : ScreenConditionBriefDetails
+}
 
 /** The icon of a screen condition in the brief panel. */
 sealed interface ScreenConditionBriefIcon {
@@ -55,7 +66,7 @@ sealed interface ScreenConditionBriefIcon {
     data class Drawable(@param:DrawableRes val icon: Int) : ScreenConditionBriefIcon
 }
 
-/** Where a screen condition is looking on the screen. All positions are in screen coordinates. */
+/** Where a condition is looking on the screen. All positions are in screen coordinates. */
 sealed interface ScreenConditionBriefVisualization {
 
     /** @param position the pixel checked by the condition. */
@@ -77,4 +88,7 @@ sealed interface ScreenConditionBriefVisualization {
         val text: String,
         val detectionArea: Rect,
     ) : ScreenConditionBriefVisualization
+
+    /** A trigger condition is not on the screen: its type [icon] is displayed in the center of the screen. */
+    data class Trigger(@param:DrawableRes val icon: Int) : ScreenConditionBriefVisualization
 }

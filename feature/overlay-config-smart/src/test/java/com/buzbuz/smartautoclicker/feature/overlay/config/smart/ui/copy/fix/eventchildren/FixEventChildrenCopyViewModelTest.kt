@@ -25,8 +25,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
@@ -95,14 +93,14 @@ class FixEventChildrenCopyViewModelTest {
 
     @Test
     fun `ui state is null until collected`() {
-        createViewModel(triggerEvent())
+        createViewModel(event())
 
         assertNull(viewModel.uiState.value)
     }
 
     @Test
     fun `conditions are displayed before actions`() = runTest {
-        val event = triggerEvent(
+        val event = event(
             conditions = listOf(timer(1L, "c1"), timer(2L, "c2")),
             actions = listOf(pause(1L, "a1"), pause(2L, "a2")),
         )
@@ -125,7 +123,7 @@ class FixEventChildrenCopyViewModelTest {
     fun `references are resolved against the resulting events`() = runTest {
         val condition = timer(1L, "c")
         val action = pause(1L, "a")
-        val event = triggerEvent(conditions = listOf(condition), actions = listOf(action))
+        val event = event(conditions = listOf(condition), actions = listOf(action))
         createViewModel(event)
         collectUiState()
 
@@ -137,7 +135,7 @@ class FixEventChildrenCopyViewModelTest {
     fun `conditions with missing references can't be copied`()= runTest {
         val condition = timer(1L, "c")
         missingReferences[condition] = listOf(COUNTER_REF)
-        createViewModel(triggerEvent(conditions = listOf(condition), actions = listOf(pause(1L, "a"))))
+        createViewModel(event(conditions = listOf(condition), actions = listOf(pause(1L, "a"))))
         collectUiState()
 
         assertFalse(uiState().items[0].isValidForCopy)
@@ -149,7 +147,7 @@ class FixEventChildrenCopyViewModelTest {
     fun `actions with missing references can't be copied`() = runTest {
         val action = pause(1L, "a")
         missingReferences[action] = listOf(COUNTER_REF)
-        createViewModel(triggerEvent(actions = listOf(action)))
+        createViewModel(event(actions = listOf(action)))
         collectUiState()
 
         assertFalse(uiState().canBeCopied)
@@ -161,7 +159,7 @@ class FixEventChildrenCopyViewModelTest {
         val fixed = pause(1L, "fixed")
         missingReferences[action] = listOf(COUNTER_REF)
         every { mockReplaceCounter(action, COUNTER_REF, "counter") } returns fixed
-        createViewModel(triggerEvent(actions = listOf(action, pause(2L, "b"))))
+        createViewModel(event(actions = listOf(action, pause(2L, "b"))))
         collectUiState()
 
         viewModel.updateActionCounter(action.id, COUNTER_REF, "counter")
@@ -174,7 +172,7 @@ class FixEventChildrenCopyViewModelTest {
     @Test
     fun `failed action counter replacement keeps the event`() = runTest {
         val action = pause(1L, "a")
-        val event = triggerEvent(actions = listOf(action))
+        val event = event(actions = listOf(action))
         every { mockReplaceCounter(action, COUNTER_REF, "counter") } returns null
         createViewModel(event)
 
@@ -185,7 +183,7 @@ class FixEventChildrenCopyViewModelTest {
 
     @Test
     fun `replacement of an unknown action is ignored`() {
-        val event = triggerEvent(actions = listOf(pause(1L, "a")))
+        val event = event(actions = listOf(pause(1L, "a")))
         createViewModel(event)
 
         viewModel.updateActionCounter(Identifier(databaseId = 42L), COUNTER_REF, "counter")
@@ -200,7 +198,7 @@ class FixEventChildrenCopyViewModelTest {
         val fixed = timer(1L, "fixed")
         missingReferences[condition] = listOf(COUNTER_REF)
         every { mockReplaceCounter(condition, COUNTER_REF, "counter") } returns fixed
-        createViewModel(triggerEvent(conditions = listOf(condition, timer(2L, "d"))))
+        createViewModel(event(conditions = listOf(condition, timer(2L, "d"))))
         collectUiState()
 
         viewModel.updateConditionCounter(condition.id, COUNTER_REF, "counter")
@@ -216,7 +214,7 @@ class FixEventChildrenCopyViewModelTest {
         val action = pause(1L, "a")
         val fixed = timer(1L, "fixed")
         every { mockReplaceCounter(condition, COUNTER_REF, "counter") } returns fixed
-        createViewModel(triggerEvent(conditions = listOf(condition), actions = listOf(action)))
+        createViewModel(event(conditions = listOf(condition), actions = listOf(action)))
 
         viewModel.updateConditionCounter(condition.id, COUNTER_REF, "counter")
 
@@ -226,7 +224,7 @@ class FixEventChildrenCopyViewModelTest {
 
     @Test
     fun `replacement of an unknown condition is ignored`() {
-        val event = triggerEvent(conditions = listOf(timer(1L, "c")))
+        val event = event(conditions = listOf(timer(1L, "c")))
         createViewModel(event)
 
         viewModel.updateConditionCounter(Identifier(databaseId = 42L), COUNTER_REF, "counter")
@@ -241,7 +239,7 @@ class FixEventChildrenCopyViewModelTest {
         val fixed = pause(1L, "fixed")
         val replacement: ScreenCondition = mockk()
         every { mockReplaceScreenCondition(action, SCREEN_CONDITION_REF, replacement) } returns fixed
-        createViewModel(triggerEvent(actions = listOf(action)))
+        createViewModel(event(actions = listOf(action)))
         collectUiState()
 
         viewModel.updateScreenCondition(action.id, SCREEN_CONDITION_REF, replacement)
@@ -253,21 +251,29 @@ class FixEventChildrenCopyViewModelTest {
     @Test
     fun `screen condition candidates are the copied event ones`() {
         val conditions: List<ScreenCondition.Image> = listOf(mockk(), mockk())
-        createViewModel(screenEvent(conditions))
+        createViewModel(event(conditions = conditions))
 
         assertEquals(conditions, viewModel.getScreenConditionReplacementCandidates())
     }
 
     @Test
-    fun `no screen condition candidates for a trigger event`() {
-        createViewModel(triggerEvent(conditions = listOf(timer(1L, "c"))))
+    fun `screen condition candidates ignore the trigger conditions of the copied event`() {
+        val screenCondition: ScreenCondition.Image = mockk()
+        createViewModel(event(conditions = listOf(timer(1L, "c"), screenCondition)))
+
+        assertEquals(listOf(screenCondition), viewModel.getScreenConditionReplacementCandidates())
+    }
+
+    @Test
+    fun `no screen condition candidates for an event without screen conditions`() {
+        createViewModel(event(conditions = listOf(timer(1L, "c"))))
 
         assertTrue(viewModel.getScreenConditionReplacementCandidates().isEmpty())
     }
 
     @Test
     fun `scenario events are the resulting ones`() {
-        createViewModel(triggerEvent())
+        createViewModel(event())
 
         assertEquals(resultingEvents, viewModel.getScenarioEvents())
     }
@@ -275,7 +281,7 @@ class FixEventChildrenCopyViewModelTest {
     @Test
     fun `event toggles edition starts the copied event and action editions`() {
         val action = toggleEvent(1L)
-        val event = triggerEvent(actions = listOf(action))
+        val event = event(actions = listOf(action))
         createViewModel(event)
 
         assertSame(action, viewModel.startEventTogglesEdition(action.id))
@@ -288,7 +294,7 @@ class FixEventChildrenCopyViewModelTest {
     @Test
     fun `event toggles edition is not started for another action type`() {
         val action = pause(1L, "a")
-        createViewModel(triggerEvent(actions = listOf(action)))
+        createViewModel(event(actions = listOf(action)))
 
         assertNull(viewModel.startEventTogglesEdition(action.id))
         verify(exactly = 0) { mockEditionRepository.startEventEdition(any()) }
@@ -297,7 +303,7 @@ class FixEventChildrenCopyViewModelTest {
 
     @Test
     fun `event toggles edition is not started for an unknown action`() {
-        createViewModel(triggerEvent(actions = listOf(toggleEvent(1L))))
+        createViewModel(event(actions = listOf(toggleEvent(1L))))
 
         assertNull(viewModel.startEventTogglesEdition(Identifier(databaseId = 42L)))
         verify(exactly = 0) { mockEditionRepository.startEventEdition(any()) }
@@ -305,7 +311,7 @@ class FixEventChildrenCopyViewModelTest {
 
     @Test
     fun `cancelling the event toggles edition stops the action and event editions`() {
-        createViewModel(triggerEvent(actions = listOf(toggleEvent(1L))))
+        createViewModel(event(actions = listOf(toggleEvent(1L))))
 
         viewModel.cancelEventTogglesEdition()
 
@@ -322,7 +328,7 @@ class FixEventChildrenCopyViewModelTest {
         val fixed = action.copy(eventToggles = toggles)
         missingReferences[action] = listOf(EVENT_TOGGLE_REF)
         every { mockReplaceEventToggle(action, EVENT_TOGGLE_REF, toggles) } returns fixed
-        createViewModel(triggerEvent(actions = listOf(action)))
+        createViewModel(event(actions = listOf(action)))
         collectUiState()
 
         viewModel.startEventTogglesEdition(action.id)
@@ -364,29 +370,21 @@ class FixEventChildrenCopyViewModelTest {
         return state!!
     }
 
-    private fun triggerEvent(
-        conditions: List<TriggerCondition> = emptyList(),
+    private fun event(
+        conditions: List<Condition> = emptyList(),
         actions: List<Action> = emptyList(),
-    ): TriggerEvent =
-        TriggerEvent(
+    ): Event =
+        Event(
             id = EVENT_ID,
-            scenarioId = SCENARIO_ID,
+            groupId = GROUP_ID,
             name = "event",
             conditionOperator = 1,
-            conditions = conditions,
+            enabledOnStart = true,
             actions = actions,
-        )
-
-    private fun screenEvent(conditions: List<ScreenCondition>): ScreenEvent =
-        ScreenEvent(
-            id = EVENT_ID,
-            scenarioId = SCENARIO_ID,
-            name = "event",
-            conditionOperator = 1,
             conditions = conditions,
-            priority = 0,
             keepDetecting = false,
             cooldownMs = 0,
+            priority = 0,
         )
 
     private fun timer(id: Long, name: String): TriggerCondition.OnTimerReached =
@@ -394,6 +392,7 @@ class FixEventChildrenCopyViewModelTest {
             id = Identifier(databaseId = id),
             eventId = EVENT_ID,
             name = name,
+            priority = 0,
             durationMs = 500L,
             restartWhenReached = false,
         )
@@ -444,7 +443,7 @@ class FixEventChildrenCopyViewModelTest {
         FixEventChildCopyItem.Condition(conditionItemOf(condition))
 }
 
-private val SCENARIO_ID = Identifier(databaseId = 1L)
+private val GROUP_ID = Identifier(databaseId = 1L)
 private val EVENT_ID = Identifier(databaseId = 10L)
 private val COUNTER_REF = MissingCopyReference.CounterReference(name = "counter")
 private val EVENT_TOGGLE_REF = MissingCopyReference.EventToggleReference(name = "event")

@@ -19,8 +19,6 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event
 import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiTriggerEvent
 
 /**
  * @param items the events available for copy, by sections. Without sections when there is a search.
@@ -42,19 +40,8 @@ sealed class EventCopyItem {
         @field:StringRes val title: Int,
     ) : EventCopyItem()
 
-    sealed class EventItem : EventCopyItem() {
-
-        abstract val uiEvent: UiEvent
-        abstract val checked: Boolean
-
-        data class Image(
-            override val uiEvent: UiImageEvent,
-            override val checked: Boolean,
-        ) : EventItem()
-
-        data class Trigger(
-            override val uiEvent: UiTriggerEvent,
-            override val checked: Boolean,
-        ) : EventItem()
-    }
+    data class EventItem(
+        val uiEvent: UiEvent,
+        val checked: Boolean,
+    ) : EventCopyItem()
 }

@@ -27,16 +27,12 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.GetScreenEventsForCopyUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.GetTriggerEventsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.EventsForCopy
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.GetEventsForCopyUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiTriggerEvent
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,8 +48,7 @@ import javax.inject.Inject
 @OverlayViewModel
 class EventCopyViewModel @Inject constructor(
     destination: OverlayDestination,
-    getScreenEventsForCopyUseCase: GetScreenEventsForCopyUseCase,
-    getTriggerEventsForCopyUseCase: GetTriggerEventsForCopyUseCase,
+    getEventsForCopyUseCase: GetEventsForCopyUseCase,
     private val getCopyListEntries: GetCopyListEntriesUseCase,
     private val isEventRelatedToUnreachableItemUseCase: IsEventRelatedToUnreachableItemUseCase,
     private val editionRepository: EditionRepository,
@@ -65,10 +60,9 @@ class EventCopyViewModel @Inject constructor(
     private val checkedForCopy: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
     /** The events available for copy, in their displayed order. */
-    private val sortedEventsToCopy: StateFlow<List<CopySection<Event>>?> =
-        (if (args.requestTriggerEvents) getTriggerEventsForCopyUseCase() else getScreenEventsForCopyUseCase())
-            .map { events -> events.toSortedSections() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val sortedEventsToCopy: StateFlow<List<CopySection<Event>>?> = getEventsForCopyUseCase()
+        .map { events -> events.toSortedSections() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val uiState: StateFlow<EventCopyUiState?> =
         combine(sortedEventsToCopy, checkedForCopy, searchQuery) { sections, checked, query ->
@@ -96,12 +90,15 @@ class EventCopyViewModel @Inject constructor(
         }
     }
 
-    /** @return a copy of each checked event, including the ones hidden by the search, in their displayed order. */
+    /**
+     * @return a copy of each checked event, including the ones hidden by the search, in their displayed order.
+     * The copies belong to the destination group.
+     */
     fun getEventsCopy(): List<Event> {
         val checked = checkedForCopy.value
         return sortedEventsToCopy.value?.allItems()
             ?.filter { event -> event.id in checked }
-            ?.map { event -> event.createCopy() }
+            ?.map { event -> editionRepository.editedItemsBuilder.createNewEventFrom(event, args.groupId) }
             ?: emptyList()
     }
 
@@ -118,28 +115,15 @@ class EventCopyViewModel @Inject constructor(
         editionRepository.stopEventEdition()
     }
 
-    private fun Event.createCopy(): Event =
-        when (this) {
-            is ScreenEvent -> editionRepository.editedItemsBuilder.createNewImageEventFrom(this)
-            is TriggerEvent -> editionRepository.editedItemsBuilder.createNewTriggerEventFrom(this)
-        }
-
-    private fun EventsForCopy<out Event>.toSortedSections(): List<CopySection<Event>> =
+    private fun EventsForCopy.toSortedSections(): List<CopySection<Event>> =
         listOf(
             CopySection(R.string.list_header_copy_event_this, thisScenario.sortedBy { it.name }),
             CopySection(R.string.list_header_copy_event_all, otherScenario.sortedBy { it.name }),
         )
 
     private fun Event.toCopyItem(checked: Set<Identifier>): EventCopyItem.EventItem =
-        when (this) {
-            is ScreenEvent -> EventCopyItem.EventItem.Image(
-                uiEvent = toUiImageEvent(inError = !isComplete()),
-                checked = id in checked,
-            )
-
-            is TriggerEvent -> EventCopyItem.EventItem.Trigger(
-                uiEvent = toUiTriggerEvent(inError = !isComplete()),
-                checked = id in checked,
-            )
-        }
+        EventCopyItem.EventItem(
+            uiEvent = toUiEvent(inError = !isComplete()),
+            checked = id in checked,
+        )
 }

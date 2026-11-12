@@ -107,7 +107,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `ui state is null while loading`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
 
         assertNull(viewModel.uiState.value)
@@ -115,7 +115,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `no conditions displays an empty list`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions()
 
@@ -124,35 +124,36 @@ class ConditionCopyViewModelTest {
     }
 
     @Test
-    fun `screen conditions are requested when not requesting trigger conditions`() = runTest {
-        val condition = screenCondition(conditionId(1L), "a")
-        createViewModel(requestTriggerConditions = false)
+    fun `ui state is null until both screen and trigger conditions are loaded`() = runTest {
+        createViewModel()
         collectUiState()
-        screenConditionsFlow.value = ConditionsForCopy(listOf(condition), emptyList(), emptyList())
+        triggerConditionsFlow.value = ConditionsForCopy(emptyList(), emptyList(), emptyList())
+
+        assertNull(viewModel.uiState.value)
+    }
+
+    @Test
+    fun `screen and trigger conditions are displayed together, sorted by name`() = runTest {
+        val condition = screenCondition(conditionId(1L), "b")
+        createViewModel()
+        collectUiState()
+        setScreenConditions(thisEvent = listOf(condition))
+        setTriggerConditions(thisEvent = listOf(timer(2L, "c"), timer(3L, "a")))
 
         assertEquals(
             listOf(
                 ConditionCopyItem.HeaderItem(R.string.list_header_copy_conditions_this),
+                triggerItem(3L, "a"),
                 ConditionCopyItem.ConditionItem.Screen(uiCondition = screenUiItemOf(condition), checked = false),
+                triggerItem(2L, "c"),
             ),
             uiState().items,
         )
-        verify(exactly = 0) { mockGetTriggerConditionsForCopyUseCase() }
-    }
-
-    @Test
-    fun `trigger conditions are requested when requesting trigger conditions`() = runTest {
-        createViewModel(requestTriggerConditions = true)
-        collectUiState()
-        setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
-
-        assertEquals(listOf(triggerItem(1L, "a")), uiState().items.drop(1))
-        verify(exactly = 0) { mockGetScreenConditionsForCopyUseCase() }
     }
 
     @Test
     fun `conditions are displayed by sections, sorted by name`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(
             thisEvent = listOf(timer(1L, "b"), timer(2L, "a")),
@@ -178,7 +179,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `sections without conditions are not displayed`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(otherScenario = listOf(timer(1L, "a")))
 
@@ -190,7 +191,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `search displays the matching conditions without sections`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(
             thisEvent = listOf(timer(1L, "Reward popup"), timer(2L, "Victory")),
@@ -204,7 +205,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `clearing the search displays the sections again`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -219,7 +220,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `toggling a condition checks it and allows the copy`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -231,7 +232,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `toggling a checked condition unchecks it`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -244,7 +245,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `copy is allowed when a checked condition is hidden by the search`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -257,7 +258,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `copy is not allowed when the checked condition is no longer available`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -270,7 +271,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `conditions copy contains a copy of the checked conditions, in the displayed order`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(
             thisEvent = listOf(timer(1L, "b"), timer(2L, "a")),
@@ -293,10 +294,9 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `screen conditions copy contains a screen condition copy`() = runTest {
-        createViewModel(requestTriggerConditions = false)
+        createViewModel()
         collectUiState()
-        screenConditionsFlow.value =
-            ConditionsForCopy(listOf(screenCondition(conditionId(1L), "a")), emptyList(), emptyList())
+        setScreenConditions(thisEvent = listOf(screenCondition(conditionId(1L), "a")))
 
         viewModel.toggleCheckedForCopy(conditionId(1L))
 
@@ -306,7 +306,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `conditions copy contains the checked conditions hidden by the search`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a"), timer(2L, "b")))
 
@@ -322,7 +322,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `conditions copy is empty when no conditions are checked`() = runTest {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         collectUiState()
         setTriggerConditions(thisEvent = listOf(timer(1L, "a")))
 
@@ -334,14 +334,14 @@ class ConditionCopyViewModelTest {
         val condition: ScreenCondition.Image = mockk()
         val bitmap: Bitmap = mockk()
         coEvery { mockGetImageConditionBitmap(condition) } returns bitmap
-        createViewModel(requestTriggerConditions = false)
+        createViewModel()
 
         assertSame(bitmap, viewModel.getConditionBitmap(condition))
     }
 
     @Test
     fun `user is warned when a copied condition is related to an unreachable item`() {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         val copies = listOf(timer(1L, "a"), timer(2L, "b"))
         every { mockIsConditionRelatedToUnreachableItemUseCase(copies[1]) } returns true
 
@@ -350,14 +350,14 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `user is not warned when no copied conditions are related to an unreachable item`() {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
 
         assertFalse(viewModel.conditionsCopyShouldWarnUser(listOf(timer(1L, "a"), timer(2L, "b"))))
     }
 
     @Test
     fun `saving the copies adds each of them to the edited event`() {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
         val copies = listOf(timer(1L, "a"), timer(2L, "b"))
 
         viewModel.saveCopyConditions(copies)
@@ -372,7 +372,7 @@ class ConditionCopyViewModelTest {
 
     @Test
     fun `saving no copies doesn't touch the edition`() {
-        createViewModel(requestTriggerConditions = true)
+        createViewModel()
 
         viewModel.saveCopyConditions(emptyList())
 
@@ -380,12 +380,8 @@ class ConditionCopyViewModelTest {
         verify(exactly = 0) { mockEditionRepository.upsertEditedCondition() }
     }
 
-    private fun createViewModel(requestTriggerConditions: Boolean) {
+    private fun createViewModel() {
         viewModel = ConditionCopyViewModel(
-            destination = ConditionCopyDestination(
-                requestTriggerConditions = requestTriggerConditions,
-                onConditionsCopied = {},
-            ),
             getScreenConditionsForCopyUseCase = mockGetScreenConditionsForCopyUseCase,
             getTriggerConditionsForCopyUseCase = mockGetTriggerConditionsForCopyUseCase,
             getCopyListEntries = GetCopyListEntriesUseCase(),
@@ -412,7 +408,17 @@ class ConditionCopyViewModelTest {
         thisScenario: List<TriggerCondition> = emptyList(),
         otherScenario: List<TriggerCondition> = emptyList(),
     ) {
+        if (screenConditionsFlow.value == null) screenConditionsFlow.value = ConditionsForCopy(emptyList(), emptyList(), emptyList())
         triggerConditionsFlow.value = ConditionsForCopy(thisEvent, thisScenario, otherScenario)
+    }
+
+    private fun setScreenConditions(
+        thisEvent: List<ScreenCondition> = emptyList(),
+        thisScenario: List<ScreenCondition> = emptyList(),
+        otherScenario: List<ScreenCondition> = emptyList(),
+    ) {
+        if (triggerConditionsFlow.value == null) triggerConditionsFlow.value = ConditionsForCopy(emptyList(), emptyList(), emptyList())
+        screenConditionsFlow.value = ConditionsForCopy(thisEvent, thisScenario, otherScenario)
     }
 
     private fun conditionId(id: Long): Identifier = Identifier(databaseId = id)

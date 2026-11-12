@@ -33,15 +33,21 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.Tutor
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.TriggerConditionType
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -61,6 +67,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     private val displayConfigManager: DisplayConfigManager,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
+    private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
     tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
@@ -72,23 +79,24 @@ class ScreenConditionsBriefViewModel @Inject constructor(
 
     /** Null while loading. */
     val uiState: StateFlow<ScreenConditionsBriefUiState?> = combine(
-        editionRepository.editionState.editedEventScreenConditionsState.onEach(::focusNewCondition),
+        editionRepository.editionState.editedEventConditionsState.onEach(::focusNewCondition),
         focusedIndex,
         tutorialRepository.tutorialState.map { it is TutorialState.Started },
     ) { conditionsState, index, isTutorialStarted ->
         val conditions = conditionsState.value.orEmpty()
         val focused = if (conditions.isEmpty()) 0 else index.coerceIn(conditions.indices)
         val items = conditions.mapIndexed { conditionIndex, condition ->
-            getScreenConditionUiItem(
-                condition = condition,
-                isInError = !conditionsState.itemValidity.getOrElse(conditionIndex) { true },
-            )
+            val isInError = !conditionsState.itemValidity.getOrElse(conditionIndex) { true }
+            when (condition) {
+                is ScreenCondition -> condition.toBriefItem(getScreenConditionUiItem(condition, isInError))
+                is TriggerCondition -> getTriggerConditionUiItem(condition, isInError).toBriefItem()
+            }
         }
 
         ScreenConditionsBriefUiState(
-            conditions = conditions.zip(items) { condition, item -> condition.toBriefItem(item) },
+            conditions = items,
             focusedIndex = focused,
-            visualization = conditions.getOrNull(focused)?.toBriefVisualization(items[focused]),
+            visualization = conditions.getOrNull(focused)?.toBriefVisualization(),
             isAutoHideEnabled = !isTutorialStarted,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -98,11 +106,11 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     }
 
     /** @return the condition at [index], null if it doesn't exist. */
-    fun getCondition(index: Int): ScreenCondition? =
-        editionRepository.editionState.getEditedEventScreenConditions()?.getOrNull(index)
+    fun getCondition(index: Int): Condition? =
+        getEditedConditions()?.getOrNull(index)
 
     /** Start the edition of [condition], one of the edited event or a newly created one, to configure it. */
-    fun startConditionEdition(condition: ScreenCondition) {
+    fun startConditionEdition(condition: Condition) {
         editionRepository.startConditionEdition(condition)
     }
 
@@ -110,11 +118,11 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     fun moveCondition(from: Int, to: Int) {
         if (from == to) return
 
-        val conditions = editionRepository.editionState.getEditedEventScreenConditions()?.toMutableList() ?: return
+        val conditions = getEditedConditions()?.toMutableList() ?: return
         if (from !in conditions.indices || to !in conditions.indices) return
 
         conditions.add(to, conditions.removeAt(from))
-        editionRepository.updateScreenConditionsOrder(conditions)
+        editionRepository.updateConditionsOrder(conditions)
         focusedIndex.value = to
     }
 
@@ -125,8 +133,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
      * @return false if it was not deleted because it is referenced by actions, true otherwise.
      */
     fun deleteCondition(index: Int, force: Boolean = false): Boolean {
-        val conditions = editionRepository.editionState.getEditedEventScreenConditions() ?: return true
-        val condition = conditions.getOrNull(index) ?: return true
+        val condition = getEditedConditions()?.getOrNull(index) ?: return true
 
         editionRepository.startConditionEdition(condition)
         if (!force && editionRepository.editionState.isEditedConditionReferencedByAction()) {
@@ -138,11 +145,9 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         return true
     }
 
-    /** Set the threshold of the condition at [index], as selected by the user while trying it. */
+    /** Set the threshold of the screen condition at [index], as selected by the user while trying it. */
     fun updateConditionThreshold(index: Int, threshold: Int) {
-        val condition = editionRepository.editionState.getEditedEventScreenConditions()
-            ?.getOrNull(index)
-            ?: return
+        val condition = getEditedConditions()?.getOrNull(index) as? ScreenCondition ?: return
         if (condition.threshold == threshold) return
 
         editionRepository.apply {
@@ -153,12 +158,13 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         }
     }
 
-    /** @return the edited scenario and the condition at [index], to try it. Null if it doesn't exist. */
+    /**
+     * @return the edited scenario and the screen condition at [index], to try it. Null if it doesn't exist, or if it is
+     * a trigger condition, as those can't be tried.
+     */
     fun getTryInfo(index: Int): Pair<Scenario, ScreenCondition>? {
         val scenario = editionRepository.editionState.getScenario() ?: return null
-        val condition = editionRepository.editionState.getEditedEventScreenConditions()
-            ?.getOrNull(index)
-            ?: return null
+        val condition = getEditedConditions()?.getOrNull(index) as? ScreenCondition ?: return null
 
         return scenario to condition
     }
@@ -195,8 +201,23 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     fun createTextCondition(context: Context): ScreenCondition.Text =
         editionRepository.editedItemsBuilder.createNewTextCondition(context)
 
+    /**
+     * Create a new trigger condition of the selected [type], with the default values from the configuration.
+     *
+     * @param context the Android Context, for the default condition name.
+     */
+    fun createTriggerCondition(context: Context, type: TriggerConditionType): TriggerCondition =
+        when (type) {
+            TriggerConditionType.ON_BROADCAST_RECEIVED ->
+                editionRepository.editedItemsBuilder.createNewOnBroadcastReceived(context)
+            TriggerConditionType.ON_COUNTER_REACHED ->
+                editionRepository.editedItemsBuilder.createNewOnCounterReached(context)
+            TriggerConditionType.ON_TIMER_REACHED ->
+                editionRepository.editedItemsBuilder.createNewOnTimerReached(context)
+        }
+
     /** Focus the conditions added since the last list, such as a copied or a newly created one. */
-    private fun focusNewCondition(state: EditedListState<ScreenCondition>) {
+    private fun focusNewCondition(state: EditedListState<Condition>) {
         val conditionIds = state.value?.map { it.id } ?: return
         val previousIds = displayedConditionIds
         displayedConditionIds = conditionIds
@@ -206,15 +227,20 @@ class ScreenConditionsBriefViewModel @Inject constructor(
         if (newConditionIndex != -1) focusedIndex.value = newConditionIndex
     }
 
+    private fun getEditedConditions(): List<Condition>? =
+        editionRepository.editionState.getEditedEventConditions()
+
     private fun ScreenCondition.toBriefItem(item: ScreenConditionUiItem): ScreenConditionBriefItem =
         ScreenConditionBriefItem(
             id = item.id,
             name = item.name,
-            shouldBeDetectedIcon = item.shouldBeDetectedIcon,
-            shouldBeDetectedText =
-                if (shouldBeDetected) R.string.item_image_condition_visible
-                else R.string.item_image_condition_not_visible,
-            threshold = threshold,
+            details = ScreenConditionBriefDetails.Screen(
+                shouldBeDetectedIcon = item.shouldBeDetectedIcon,
+                shouldBeDetectedText =
+                    if (shouldBeDetected) R.string.item_image_condition_visible
+                    else R.string.item_image_condition_not_visible,
+                threshold = threshold,
+            ),
             icon = when (this) {
                 is ScreenCondition.Color -> ScreenConditionBriefIcon.Color(color)
                 is ScreenCondition.Image -> ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image)
@@ -224,7 +250,22 @@ class ScreenConditionsBriefViewModel @Inject constructor(
             isInError = item.isInError,
         )
 
-    private fun ScreenCondition.toBriefVisualization(item: ScreenConditionUiItem): ScreenConditionBriefVisualization =
+    private fun TriggerConditionUiItem.toBriefItem(): ScreenConditionBriefItem =
+        ScreenConditionBriefItem(
+            id = id,
+            name = name,
+            icon = ScreenConditionBriefIcon.Drawable(icon),
+            details = ScreenConditionBriefDetails.Trigger(description),
+            isInError = isInError,
+        )
+
+    private fun Condition.toBriefVisualization(): ScreenConditionBriefVisualization =
+        when (this) {
+            is ScreenCondition -> toScreenBriefVisualization()
+            is TriggerCondition -> ScreenConditionBriefVisualization.Trigger(getConditionIconRes())
+        }
+
+    private fun ScreenCondition.toScreenBriefVisualization(): ScreenConditionBriefVisualization =
         when (this) {
             is ScreenCondition.Color ->
                 ScreenConditionBriefVisualization.Color(Point(detectionArea.left, detectionArea.top))
@@ -254,7 +295,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
 
             is ScreenCondition.Number -> ScreenConditionBriefVisualization.Text(
                 // The description of the comparison expected by the condition
-                text = (item.visualization as ScreenConditionVisualization.Text).text,
+                text = (getScreenConditionUiItem(this).visualization as ScreenConditionVisualization.Text).text,
                 detectionArea = detectionArea,
             )
 

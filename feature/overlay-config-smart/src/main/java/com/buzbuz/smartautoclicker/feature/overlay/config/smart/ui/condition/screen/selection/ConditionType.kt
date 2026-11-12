@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.selection
+package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -22,13 +22,55 @@ import androidx.annotation.StringRes
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
+
+interface ConditionType {
+    val title: Int
+    val description: Int
+    val icon: Int
+}
+
+/** The types of screen condition the user can create, in their display order. */
+enum class ScreenConditionType(
+    @field:StringRes override val title: Int,
+    @field:StringRes override val description: Int,
+    @field:DrawableRes override val icon: Int,
+    val monitoredViewType: MonitoredViewType,
+) : ConditionType {
+
+    COLOR(
+        title = R.string.item_color_condition_title,
+        description = R.string.item_color_condition_desc,
+        icon = R.drawable.ic_condition_color,
+        monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_COLOR,
+    ),
+    IMAGE(
+        title = R.string.item_image_condition_title,
+        description = R.string.item_image_condition_desc,
+        icon = R.drawable.ic_condition_image,
+        monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_IMAGE,
+    ),
+    NUMBER(
+        title = R.string.item_number_condition_title,
+        description = R.string.item_number_condition_desc,
+        icon = R.drawable.ic_condition_number,
+        monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_NUMBER,
+    ),
+    TEXT(
+        title = R.string.item_text_condition_title,
+        description = R.string.item_text_condition_desc,
+        icon = R.drawable.ic_condition_text,
+        monitoredViewType = MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_TEXT,
+    ),
+}
+
 /** The types of trigger condition the user can create, in their display order. */
 enum class TriggerConditionType(
-    @field:StringRes val title: Int,
-    @field:StringRes val description: Int,
-    @field:DrawableRes val icon: Int,
+    @field:StringRes override val title: Int,
+    @field:StringRes override val description: Int,
+    @field:DrawableRes override val icon: Int,
     val monitoredViewType: MonitoredViewType,
-) {
+): ConditionType {
+
     ON_BROADCAST_RECEIVED(
         title = R.string.item_broadcast_received_title,
         description = R.string.item_broadcast_received_desc,

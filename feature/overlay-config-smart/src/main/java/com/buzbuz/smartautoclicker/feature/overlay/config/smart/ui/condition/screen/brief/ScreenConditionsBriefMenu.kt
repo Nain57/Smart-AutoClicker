@@ -48,7 +48,9 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -60,8 +62,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.scr
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.image.ImageConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.number.NumberConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionType
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ConditionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.text.TextConditionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.TriggerConditionType
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.broadcast.BroadcastReceivedConditionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.counter.CounterReachedConditionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.timer.TimerReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.condition.ConditionCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
@@ -96,10 +102,11 @@ internal fun ScreenConditionsBriefScreen(
                 createColorCondition = { position, color -> viewModel.createColorCondition(context, position, color) },
                 createNumberCondition = { viewModel.createNumberCondition(context) },
                 createTextCondition = { viewModel.createTextCondition(context) },
+                createTriggerCondition = { type -> viewModel.createTriggerCondition(context, type) },
                 startConditionEdition = viewModel::startConditionEdition,
             )
         },
-        onCopyClicked = dropUnlessResumed { backStack.pushScreenConditionCopy(viewModel::startConditionEdition) },
+        onCopyClicked = dropUnlessResumed { backStack.pushConditionCopy(viewModel::startConditionEdition) },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed { context.getTutorialNavigator().pushTip(backStack, Tip.SCREEN_CONDITION_BRIEF) },
     )
@@ -142,7 +149,7 @@ internal fun ScreenConditionsBriefScreen(
                 item = state.conditions[index],
                 onClick = dropUnlessResumed {
                     viewModel.getCondition(index)?.let { condition ->
-                        backStack.pushScreenConditionConfig(condition, viewModel::startConditionEdition)
+                        backStack.pushConditionConfig(condition, viewModel::startConditionEdition)
                     }
                 },
                 modifier =
@@ -157,31 +164,36 @@ internal fun ScreenConditionsBriefScreen(
  * @param createColorCondition creates the condition for the color selected on the screen.
  * @param createNumberCondition creates a number condition with the default values.
  * @param createTextCondition creates a text condition with the default values.
+ * @param createTriggerCondition creates a trigger condition of the selected type with the default values.
  * @param startConditionEdition starts the edition of the created condition, before its configuration.
  */
 private fun OverlayBackStack.pushScreenConditionTypeSelection(
     createColorCondition: (position: Point, color: Int) -> ScreenCondition.Color,
     createNumberCondition: () -> ScreenCondition.Number,
     createTextCondition: () -> ScreenCondition.Text,
-    startConditionEdition: (ScreenCondition) -> Unit,
+    createTriggerCondition: (TriggerConditionType) -> TriggerCondition,
+    startConditionEdition: (Condition) -> Unit,
 ) {
-    val onConditionCreated: (ScreenCondition) -> Unit = { condition ->
-        pushScreenConditionConfig(condition, startConditionEdition)
+    val onConditionCreated: (Condition) -> Unit = { condition ->
+        pushConditionConfig(condition, startConditionEdition)
     }
 
     push(
-        ScreenConditionTypeSelectionDestination { type ->
-            when (type) {
-                ScreenConditionType.COLOR -> push(
-                    ColorCaptureDestination { position, color ->
-                        onConditionCreated(createColorCondition(position, color))
-                    }
-                )
-                ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = onConditionCreated))
-                ScreenConditionType.NUMBER -> onConditionCreated(createNumberCondition())
-                ScreenConditionType.TEXT -> onConditionCreated(createTextCondition())
-            }
-        }
+        ConditionTypeSelectionDestination(
+            onTypeSelected = { type ->
+                when (type) {
+                    ScreenConditionType.COLOR -> push(
+                        ColorCaptureDestination { position, color ->
+                            onConditionCreated(createColorCondition(position, color))
+                        }
+                    )
+                    ScreenConditionType.IMAGE -> push(CaptureDestination(onConditionCreated = onConditionCreated))
+                    ScreenConditionType.NUMBER -> onConditionCreated(createNumberCondition())
+                    ScreenConditionType.TEXT -> onConditionCreated(createTextCondition())
+                    is TriggerConditionType -> onConditionCreated(createTriggerCondition(type))
+                }
+            },
+        )
     )
 }
 
@@ -190,36 +202,29 @@ private fun OverlayBackStack.pushScreenConditionTypeSelection(
  *
  * @param startConditionEdition starts the edition of the condition.
  */
-private fun OverlayBackStack.pushScreenConditionConfig(
-    condition: ScreenCondition,
-    startConditionEdition: (ScreenCondition) -> Unit,
+private fun OverlayBackStack.pushConditionConfig(
+    condition: Condition,
+    startConditionEdition: (Condition) -> Unit,
 ) {
+    startConditionEdition(condition)
+
     when (condition) {
-        is ScreenCondition.Image -> {
-            startConditionEdition(condition)
-            push(ImageConditionDestination)
-        }
-        is ScreenCondition.Color -> {
-            startConditionEdition(condition)
-            push(ColorConditionDestination)
-        }
-        is ScreenCondition.Number -> {
-            startConditionEdition(condition)
-            push(NumberConditionDestination)
-        }
-        is ScreenCondition.Text -> {
-            startConditionEdition(condition)
-            push(TextConditionDestination)
-        }
+        is ScreenCondition.Image -> push(ImageConditionDestination)
+        is ScreenCondition.Color -> push(ColorConditionDestination)
+        is ScreenCondition.Number -> push(NumberConditionDestination)
+        is ScreenCondition.Text -> push(TextConditionDestination)
+        is TriggerCondition.OnBroadcastReceived -> push(BroadcastReceivedConditionDestination)
+        is TriggerCondition.OnCounterCountReached -> push(CounterReachedConditionDestination)
+        is TriggerCondition.OnTimerReached -> push(TimerReachedConditionDestination)
     }
 }
 
 /** Push the screen conditions copy, and open the configuration of the copied condition if there is a single one. */
-private fun OverlayBackStack.pushScreenConditionCopy(startConditionEdition: (ScreenCondition) -> Unit) {
+private fun OverlayBackStack.pushConditionCopy(startConditionEdition: (Condition) -> Unit) {
     push(
-        ConditionCopyDestination(requestTriggerConditions = false) { copiedConditions ->
+        ConditionCopyDestination() { copiedConditions ->
             (copiedConditions.singleOrNull() as? ScreenCondition)?.let { condition ->
-                pushScreenConditionConfig(condition, startConditionEdition)
+                pushConditionConfig(condition, startConditionEdition)
             }
         }
     )

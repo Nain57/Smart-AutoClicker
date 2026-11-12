@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.base.copy.GetCopyListEntriesUseCase
 import com.buzbuz.smartautoclicker.core.base.copy.allItems
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -45,7 +44,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -54,7 +52,6 @@ import javax.inject.Inject
 /** ViewModel for the [ConditionCopyScreen]. The event edition must be started before creating it. */
 @OverlayViewModel
 class ConditionCopyViewModel @Inject constructor(
-    destination: OverlayDestination,
     getScreenConditionsForCopyUseCase: GetScreenConditionsForCopyUseCase,
     getTriggerConditionsForCopyUseCase: GetTriggerConditionsForCopyUseCase,
     private val getCopyListEntries: GetCopyListEntriesUseCase,
@@ -65,16 +62,18 @@ class ConditionCopyViewModel @Inject constructor(
     private val editionRepository: EditionRepository,
 ) : ViewModel() {
 
-    private val args = destination as ConditionCopyDestination
-
     private val searchQuery: MutableStateFlow<String> = MutableStateFlow("")
     private val checkedForCopy: MutableStateFlow<Set<Identifier>> = MutableStateFlow(emptySet())
 
     /** The conditions available for copy, in their displayed order. */
     private val sortedConditionsToCopy: StateFlow<List<CopySection<Condition>>?> =
-        (if (args.requestTriggerConditions) getTriggerConditionsForCopyUseCase() else getScreenConditionsForCopyUseCase())
-            .map { conditions -> conditions.toSortedSections() }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        combine(getScreenConditionsForCopyUseCase(), getTriggerConditionsForCopyUseCase()) { screen, trigger ->
+            ConditionsForCopy<Condition>(
+                thisEvent = screen.thisEvent + trigger.thisEvent,
+                thisScenario = screen.thisScenario + trigger.thisScenario,
+                otherScenario = screen.otherScenario + trigger.otherScenario,
+            ).toSortedSections()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val uiState: StateFlow<ConditionCopyUiState?> =
         combine(sortedConditionsToCopy, checkedForCopy, searchQuery) { sections, checked, query ->

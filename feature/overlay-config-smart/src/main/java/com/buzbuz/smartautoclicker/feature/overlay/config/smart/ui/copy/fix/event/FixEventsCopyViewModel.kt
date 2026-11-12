@@ -22,12 +22,9 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiTriggerEvent
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -78,11 +75,10 @@ class FixEventsCopyViewModel @Inject constructor(
         val resultingEvents = toResultingEventList()
 
         val items = map { event ->
-            val isValidForCopy = event.isComplete() && !isEventRelatedToUnreachableItemUseCase(event, resultingEvents)
-            when (event) {
-                is ScreenEvent -> FixEventCopyItem.Image(event.toUiImageEvent(inError = false), isValidForCopy)
-                is TriggerEvent -> FixEventCopyItem.Trigger(event.toUiTriggerEvent(inError = false), isValidForCopy)
-            }
+            FixEventCopyItem(
+                uiEvent = event.toUiEvent(inError = false),
+                isValidForCopy = event.isComplete() && !isEventRelatedToUnreachableItemUseCase(event, resultingEvents),
+            )
         }
 
         return FixEventsCopyUiState(

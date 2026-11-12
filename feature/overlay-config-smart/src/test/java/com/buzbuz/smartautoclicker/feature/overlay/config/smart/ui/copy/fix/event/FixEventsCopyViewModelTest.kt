@@ -20,12 +20,9 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiTriggerEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -76,43 +73,31 @@ class FixEventsCopyViewModelTest {
 
     @Test
     fun `ui state is null until collected`() {
-        createViewModel(triggerEvent(1L, "a"))
+        createViewModel(event(1L, "a"))
 
         assertNull(viewModel.uiState.value)
     }
 
     @Test
     fun `events are displayed in their copy order`() = runTest {
-        createViewModel(triggerEvent(2L, "b"), triggerEvent(1L, "a"))
+        createViewModel(event(2L, "b"), event(1L, "a"))
         collectUiState()
 
         assertEquals(
-            listOf(triggerItem(triggerEvent(2L, "b"), isValid = true), triggerItem(triggerEvent(1L, "a"), isValid = true)),
+            listOf(item(event(2L, "b"), isValid = true), item(event(1L, "a"), isValid = true)),
             uiState().items,
         )
         assertTrue(uiState().canBeCopied)
     }
 
     @Test
-    fun `screen events are displayed as image items`() = runTest {
-        createViewModel(screenEvent(1L, "a"), triggerEvent(2L, "b"))
-        collectUiState()
-
-        assertEquals(
-            listOf(screenItem(screenEvent(1L, "a"), isValid = false), triggerItem(triggerEvent(2L, "b"), isValid = true)),
-            uiState().items,
-        )
-        assertFalse(uiState().canBeCopied)
-    }
-
-    @Test
     fun `incomplete events can't be copied`() = runTest {
-        val incomplete = triggerEvent(1L, "a", complete = false)
-        createViewModel(incomplete, triggerEvent(2L, "b"))
+        val incomplete = event(1L, "a", complete = false)
+        createViewModel(incomplete, event(2L, "b"))
         collectUiState()
 
         assertEquals(
-            listOf(triggerItem(incomplete, isValid = false), triggerItem(triggerEvent(2L, "b"), isValid = true)),
+            listOf(item(incomplete, isValid = false), item(event(2L, "b"), isValid = true)),
             uiState().items,
         )
         assertFalse(uiState().canBeCopied)
@@ -120,9 +105,9 @@ class FixEventsCopyViewModelTest {
 
     @Test
     fun `events related to unreachable items can't be copied`() = runTest {
-        val unreachable = triggerEvent(1L, "a")
+        val unreachable = event(1L, "a")
         unreachableEvents.add(unreachable)
-        createViewModel(unreachable, triggerEvent(2L, "b"))
+        createViewModel(unreachable, event(2L, "b"))
         collectUiState()
 
         assertFalse(uiState().items[0].isValidForCopy)
@@ -132,8 +117,8 @@ class FixEventsCopyViewModelTest {
 
     @Test
     fun `reachability is checked against the copies and the scenario events`() = runTest {
-        val copies = listOf(triggerEvent(1L, "a"), triggerEvent(2L, "b"))
-        scenarioEvents = listOf(triggerEvent(10L, "scenario"))
+        val copies = listOf(event(1L, "a"), event(2L, "b"))
+        scenarioEvents = listOf(event(10L, "scenario"))
         createViewModel(*copies.toTypedArray())
         collectUiState()
 
@@ -144,27 +129,27 @@ class FixEventsCopyViewModelTest {
 
     @Test
     fun `event update fixes the event`() = runTest {
-        val incomplete = triggerEvent(1L, "a", complete = false)
-        val fixed = triggerEvent(1L, "fixed")
-        createViewModel(incomplete, triggerEvent(2L, "b"))
+        val incomplete = event(1L, "a", complete = false)
+        val fixed = event(1L, "fixed")
+        createViewModel(incomplete, event(2L, "b"))
         collectUiState()
 
         viewModel.updateEvent(fixed)
 
         assertEquals(
-            listOf(triggerItem(fixed, isValid = true), triggerItem(triggerEvent(2L, "b"), isValid = true)),
+            listOf(item(fixed, isValid = true), item(event(2L, "b"), isValid = true)),
             uiState().items,
         )
         assertTrue(uiState().canBeCopied)
-        assertEquals(listOf(fixed, triggerEvent(2L, "b")), viewModel.getFixedEventsToCopy())
+        assertEquals(listOf(fixed, event(2L, "b")), viewModel.getFixedEventsToCopy())
     }
 
     @Test
     fun `update of an unknown event is ignored`() {
-        val event = triggerEvent(1L, "a")
+        val event = event(1L, "a")
         createViewModel(event)
 
-        viewModel.updateEvent(triggerEvent(42L, "unknown"))
+        viewModel.updateEvent(event(42L, "unknown"))
 
         assertEquals(listOf(event), viewModel.getFixedEventsToCopy())
     }
@@ -187,38 +172,31 @@ class FixEventsCopyViewModelTest {
         return state!!
     }
 
-    /** A complete trigger event, or one without actions. */
-    private fun triggerEvent(id: Long, name: String, complete: Boolean = true): TriggerEvent {
+    /** A complete event, or one without actions. */
+    private fun event(id: Long, name: String, complete: Boolean = true): Event {
         val eventId = Identifier(databaseId = id)
-        return TriggerEvent(
+        return Event(
             id = eventId,
-            scenarioId = SCENARIO_ID,
+            groupId = GROUP_ID,
             name = name,
             conditionOperator = 1,
+            enabledOnStart = true,
             actions = if (complete) listOf(pause(eventId)) else emptyList(),
             conditions = listOf(
                 TriggerCondition.OnTimerReached(
                     id = Identifier(databaseId = id * 100),
                     eventId = eventId,
                     name = "timer",
+                    priority = 0,
                     durationMs = 500L,
                     restartWhenReached = false,
                 ),
             ),
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
         )
     }
-
-    /** A screen event without conditions, so always incomplete. */
-    private fun screenEvent(id: Long, name: String): ScreenEvent =
-        ScreenEvent(
-            id = Identifier(databaseId = id),
-            scenarioId = SCENARIO_ID,
-            name = name,
-            conditionOperator = 1,
-            priority = 0,
-            keepDetecting = false,
-            cooldownMs = 0,
-        )
 
     private fun pause(eventId: Identifier): Pause =
         Pause(
@@ -229,11 +207,8 @@ class FixEventsCopyViewModelTest {
             pauseDuration = 100L,
         )
 
-    private fun triggerItem(event: TriggerEvent, isValid: Boolean): FixEventCopyItem.Trigger =
-        FixEventCopyItem.Trigger(uiEvent = event.toUiTriggerEvent(inError = false), isValidForCopy = isValid)
-
-    private fun screenItem(event: ScreenEvent, isValid: Boolean): FixEventCopyItem.Image =
-        FixEventCopyItem.Image(uiEvent = event.toUiImageEvent(inError = false), isValidForCopy = isValid)
+    private fun item(event: Event, isValid: Boolean): FixEventCopyItem =
+        FixEventCopyItem(uiEvent = event.toUiEvent(inError = false), isValidForCopy = isValid)
 }
 
-private val SCENARIO_ID = Identifier(databaseId = 1L)
+private val GROUP_ID = Identifier(databaseId = 1L)

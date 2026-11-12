@@ -17,8 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.event
 
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.UiTriggerEvent
 
 data class FixEventsCopyUiState(
     val items: List<FixEventCopyItem>,
@@ -29,18 +27,7 @@ data class FixEventsCopyUiState(
  * An event being copied.
  * @param isValidForCopy false when the event is incomplete, or references items that can't be reached after the copy.
  */
-sealed class FixEventCopyItem {
-
-    abstract val uiEvent: UiEvent
-    abstract val isValidForCopy: Boolean
-
-    data class Image(
-        override val uiEvent: UiImageEvent,
-        override val isValidForCopy: Boolean,
-    ) : FixEventCopyItem()
-
-    data class Trigger(
-        override val uiEvent: UiTriggerEvent,
-        override val isValidForCopy: Boolean,
-    ) : FixEventCopyItem()
-}
+data class FixEventCopyItem(
+    val uiEvent: UiEvent,
+    val isValidForCopy: Boolean,
+)

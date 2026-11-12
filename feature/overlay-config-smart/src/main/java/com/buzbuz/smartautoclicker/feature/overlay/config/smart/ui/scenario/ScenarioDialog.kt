@@ -51,6 +51,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.config.ScenarioConfigPage
@@ -110,8 +111,13 @@ internal fun ScenarioScreen(
             viewModel.startNewEventEdition(group)
             backStack.push(EventDestination)
         },
-        onEventCopyClicked = { _: EventGroup ->
-            // TODO: Push the event copy dialog, copying the selected events into the group
+        onEventCopyClicked = { group: EventGroup ->
+            backStack.push(
+                EventCopyDestination(groupId = group.id) { copiedEvents ->
+                    // Several copies are only added to the group, a single one is opened for edition
+                    copiedEvents.singleOrNull()?.let(onEventClicked)
+                }
+            )
         },
         onNewGroupClicked = {
             // TODO: Push the event group creation dialog

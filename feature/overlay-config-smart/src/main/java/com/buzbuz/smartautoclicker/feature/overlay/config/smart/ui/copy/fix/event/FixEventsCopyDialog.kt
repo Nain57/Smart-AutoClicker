@@ -37,11 +37,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiImageEvent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiTriggerEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.FixCopyDialog
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.eventchildren.FixEventChildrenCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.EventListItem
@@ -130,40 +127,24 @@ private fun FixEventCopyCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val validityIcon: @Composable () -> Unit = {
-        Icon(
-            painter = painterResource(if (item.isValidForCopy) R.drawable.ds_ic_confirm else R.drawable.ic_warning),
-            contentDescription = null,
-            tint = if (item.isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-        )
-    }
-
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
-        when (item) {
-            is FixEventCopyItem.Image -> EventListItem(
-                name = item.uiEvent.name,
-                enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
-                enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
-                actionsCount = item.uiEvent.actionsCountText,
-                conditionsCount = item.uiEvent.conditionsCountText,
-                conditionIcon = R.drawable.ic_condition,
-                haveError = item.uiEvent.haveError,
-                onClick = onClick,
-                trailingContent = { validityIcon() },
-            )
-
-            is FixEventCopyItem.Trigger -> EventListItem(
-                name = item.uiEvent.name,
-                enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
-                enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
-                actionsCount = item.uiEvent.actionsCountText,
-                conditionsCount = item.uiEvent.conditionsCountText,
-                conditionIcon = R.drawable.ic_trigger_condition,
-                haveError = item.uiEvent.haveError,
-                onClick = onClick,
-                trailingContent = { validityIcon() },
-            )
-        }
+        EventListItem(
+            name = item.uiEvent.name,
+            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
+            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
+            actionsCount = item.uiEvent.actionsCountText,
+            conditionsCount = item.uiEvent.conditionsCountText,
+            conditionIcon = R.drawable.ic_condition,
+            haveError = item.uiEvent.haveError,
+            onClick = onClick,
+            trailingContent = {
+                Icon(
+                    painter = painterResource(if (item.isValidForCopy) R.drawable.ds_ic_confirm else R.drawable.ic_warning),
+                    contentDescription = null,
+                    tint = if (item.isValidForCopy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+            },
+        )
     }
 }
 
@@ -174,25 +155,12 @@ private fun FixEventsCopyDialogPreview() {
         FixEventsCopyDialog(
             uiState = FixEventsCopyUiState(
                 items = listOf(
-                    FixEventCopyItem.Image(
-                        uiEvent = ScreenEvent(
-                            id = Identifier(id = 1L),
-                            scenarioId = Identifier(id = 1L),
-                            name = "Collect the daily reward",
-                            conditionOperator = 1,
-                            priority = 0,
-                            keepDetecting = false,
-                            cooldownMs = 0,
-                        ).toUiImageEvent(inError = false),
+                    FixEventCopyItem(
+                        uiEvent = previewEvent(id = 1L, name = "Collect the daily reward").toUiEvent(inError = false),
                         isValidForCopy = true,
                     ),
-                    FixEventCopyItem.Trigger(
-                        uiEvent = TriggerEvent(
-                            id = Identifier(id = 2L),
-                            scenarioId = Identifier(id = 1L),
-                            name = "Timer trigger",
-                            conditionOperator = 1,
-                        ).toUiTriggerEvent(inError = false),
+                    FixEventCopyItem(
+                        uiEvent = previewEvent(id = 2L, name = "Skip the intro").toUiEvent(inError = false),
                         isValidForCopy = false,
                     ),
                 ),
@@ -204,3 +172,17 @@ private fun FixEventsCopyDialogPreview() {
         )
     }
 }
+
+private fun previewEvent(id: Long, name: String): Event =
+    Event(
+        id = Identifier(id = id),
+        groupId = Identifier(id = 1L),
+        name = name,
+        conditionOperator = 1,
+        enabledOnStart = true,
+        actions = emptyList(),
+        conditions = emptyList(),
+        keepDetecting = false,
+        cooldownMs = 0,
+        priority = id.toInt(),
+    )

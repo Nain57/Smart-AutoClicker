@@ -28,7 +28,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
@@ -76,7 +75,7 @@ class FixEventChildrenCopyViewModel @Inject constructor(
         args.resultingEventList
 
     fun getScreenConditionReplacementCandidates(): List<ScreenCondition> =
-        (eventToCopy.value as? ScreenEvent)?.conditions ?: emptyList()
+        eventToCopy.value.conditions.filterIsInstance<ScreenCondition>()
 
     /**
      * The copied event is not the edited one and no event edition is running while copying events, so both the event

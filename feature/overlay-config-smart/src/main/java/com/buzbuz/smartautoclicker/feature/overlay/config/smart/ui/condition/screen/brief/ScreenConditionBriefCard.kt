@@ -87,12 +87,9 @@ internal fun ScreenConditionBriefCard(
                         verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
                     ) {
                         ConditionName(name = item.name, maxLines = titleMaxLines)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
-                        ) {
-                            ConditionThresholdWithIcon(threshold = item.threshold)
-                            ConditionShouldBeDetected(item = item)
+                        when (val details = item.details) {
+                            is ScreenConditionBriefDetails.Screen -> ScreenConditionDetails(details = details)
+                            is ScreenConditionBriefDetails.Trigger -> TriggerConditionDetails(details = details)
                         }
                     }
                 }
@@ -117,16 +114,29 @@ private fun ConditionName(name: String, maxLines: Int) {
 }
 
 @Composable
-private fun ConditionThresholdWithIcon(threshold: Int) {
-    IconWithText(
-        icon = R.drawable.ic_threshold,
-        text = stringResource(R.string.item_image_condition_desc_threshold, threshold),
-    )
+private fun ScreenConditionDetails(details: ScreenConditionBriefDetails.Screen) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+    ) {
+        IconWithText(
+            icon = R.drawable.ic_threshold,
+            text = stringResource(R.string.item_image_condition_desc_threshold, details.threshold),
+        )
+        IconWithText(icon = details.shouldBeDetectedIcon, text = stringResource(details.shouldBeDetectedText))
+    }
 }
 
 @Composable
-private fun ConditionShouldBeDetected(item: ScreenConditionBriefItem) {
-    IconWithText(icon = item.shouldBeDetectedIcon, text = stringResource(item.shouldBeDetectedText))
+private fun TriggerConditionDetails(details: ScreenConditionBriefDetails.Trigger) {
+    Text(
+        text = details.description,
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium,
+        fontStyle = FontStyle.Italic,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -184,9 +194,11 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 1L),
                     name = "Reward button",
-                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
-                    shouldBeDetectedText = R.string.item_image_condition_visible,
-                    threshold = 4,
+                    details = ScreenConditionBriefDetails.Screen(
+                        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
+                        shouldBeDetectedText = R.string.item_image_condition_visible,
+                        threshold = 4,
+                    ),
                     icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image),
                     isInError = false,
                 ),
@@ -196,10 +208,22 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 3L),
                     name = "Reward Color",
-                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
-                    shouldBeDetectedText = R.string.item_image_condition_visible,
-                    threshold = 4,
+                    details = ScreenConditionBriefDetails.Screen(
+                        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
+                        shouldBeDetectedText = R.string.item_image_condition_visible,
+                        threshold = 4,
+                    ),
                     icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),
+                    isInError = false,
+                ),
+                onClick = {},
+            ) }
+            PreviewSlot { ScreenConditionBriefCard(
+                item = ScreenConditionBriefItem(
+                    id = Identifier(id = 4L),
+                    name = "Every 10 seconds",
+                    details = ScreenConditionBriefDetails.Trigger("10 s after event is enabled"),
+                    icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_timer_reached),
                     isInError = false,
                 ),
                 onClick = {},
@@ -208,9 +232,11 @@ private fun ScreenConditionBriefCardPreview() {
                 item = ScreenConditionBriefItem(
                     id = Identifier(id = 2L),
                     name = "Red pixel",
-                    shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
-                    shouldBeDetectedText = R.string.item_image_condition_not_visible,
-                    threshold = 12,
+                    details = ScreenConditionBriefDetails.Screen(
+                        shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
+                        shouldBeDetectedText = R.string.item_image_condition_not_visible,
+                        threshold = 12,
+                    ),
                     icon = ScreenConditionBriefIcon.Color(0xFFC83228.toInt()),
                     isInError = true,
                 ),

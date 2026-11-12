@@ -18,17 +18,17 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -39,13 +39,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-class GetTriggerEventsForCopyUseCaseTest {
+class GetEventsForCopyUseCaseTest {
 
-    private val scenarioStateFlow = MutableStateFlow(EditedElementState<Scenario>(value = null, hasChanged = false, canBeSaved = false))
-    private val editedTriggerEventsStateFlow = MutableStateFlow(
-        EditedListState<TriggerEvent>(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
-    )
-    private val allTriggerEventsFlow = MutableStateFlow<List<TriggerEvent>>(emptyList())
+    private val scenarioStateFlow =
+        MutableStateFlow(EditedElementState<Scenario>(value = null, hasChanged = false, canBeSaved = false))
+    private val allEditedEventsFlow = MutableStateFlow<List<Event>>(emptyList())
+    private val allDbEventsFlow = MutableStateFlow<List<Event>>(emptyList())
+    private val scenarioDbGroupsFlow = MutableStateFlow<List<EventGroup>>(emptyList())
 
     private val mockEditionState: IEditionState = mockk()
     private val mockEditionRepository: EditionRepository = mockk {
@@ -53,15 +53,16 @@ class GetTriggerEventsForCopyUseCaseTest {
     }
     private val mockSmartRepository: IRepository = mockk()
 
-    private lateinit var useCase: GetTriggerEventsForCopyUseCase
+    private lateinit var useCase: GetEventsForCopyUseCase
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setUp() {
         every { mockEditionState.scenarioState } returns scenarioStateFlow
-        every { mockEditionState.editedTriggerEventsState } returns editedTriggerEventsStateFlow
-        every { mockSmartRepository.allTriggerEvents } returns allTriggerEventsFlow
-        useCase = GetTriggerEventsForCopyUseCase(
+        every { mockEditionState.allEditedEventsFlow } returns allEditedEventsFlow
+        every { mockSmartRepository.allEvents } returns allDbEventsFlow
+        every { mockSmartRepository.getEventGroupsFlow(SCENARIO_ID.databaseId) } returns scenarioDbGroupsFlow
+        useCase = GetEventsForCopyUseCase(
             dispatcherIo = UnconfinedTestDispatcher(),
             editionRepository = mockEditionRepository,
             smartRepository = mockSmartRepository,
@@ -71,8 +72,6 @@ class GetTriggerEventsForCopyUseCaseTest {
     @Test
     fun `all empty returns empty buckets`() = runTest {
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(emptyList())
-        mockAllDbEvents(emptyList())
 
         val result = useCase().first()
 
@@ -81,11 +80,10 @@ class GetTriggerEventsForCopyUseCaseTest {
     }
 
     @Test
-    fun `complete edited trigger events appear in thisScenario`() = runTest {
-        val event = triggerEvent(scenarioId = SCENARIO_ID, complete = true)
+    fun `complete edited events appear in thisScenario`() = runTest {
+        val event = event(groupId = SCENARIO_GROUP_ID, complete = true)
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(listOf(event))
-        mockAllDbEvents(emptyList())
+        allEditedEventsFlow.value = listOf(event)
 
         val result = useCase().first()
 
@@ -94,11 +92,9 @@ class GetTriggerEventsForCopyUseCaseTest {
     }
 
     @Test
-    fun `incomplete edited trigger events are excluded`() = runTest {
-        val event = triggerEvent(scenarioId = SCENARIO_ID, complete = false)
+    fun `incomplete edited events are excluded from thisScenario`() = runTest {
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(listOf(event))
-        mockAllDbEvents(emptyList())
+        allEditedEventsFlow.value = listOf(event(groupId = SCENARIO_GROUP_ID, complete = false))
 
         val result = useCase().first()
 
@@ -106,23 +102,23 @@ class GetTriggerEventsForCopyUseCaseTest {
     }
 
     @Test
-    fun `complete db trigger events from other scenario appear in otherScenario`() = runTest {
-        val event = triggerEvent(scenarioId = OTHER_SCENARIO_ID, complete = true)
+    fun `complete db events from other scenario appear in otherScenario`() = runTest {
+        val event = event(groupId = OTHER_SCENARIO_GROUP_ID, complete = true)
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(emptyList())
-        mockAllDbEvents(listOf(event))
+        mockScenarioDbGroups(SCENARIO_GROUP_ID)
+        allDbEventsFlow.value = listOf(event)
 
         val result = useCase().first()
 
+        assertTrue(result.thisScenario.isEmpty())
         assertEquals(listOf(event), result.otherScenario)
     }
 
     @Test
-    fun `complete db trigger events from same scenario are excluded`() = runTest {
-        val event = triggerEvent(scenarioId = SCENARIO_ID, complete = true)
+    fun `complete db events from a group of the edited scenario are excluded from otherScenario`() = runTest {
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(emptyList())
-        mockAllDbEvents(listOf(event))
+        mockScenarioDbGroups(SCENARIO_GROUP_ID)
+        allDbEventsFlow.value = listOf(event(groupId = SCENARIO_GROUP_ID, complete = true))
 
         val result = useCase().first()
 
@@ -130,15 +126,36 @@ class GetTriggerEventsForCopyUseCaseTest {
     }
 
     @Test
-    fun `incomplete db trigger events are excluded`() = runTest {
-        val event = triggerEvent(scenarioId = OTHER_SCENARIO_ID, complete = false)
+    fun `db events are matched with the scenario groups by database id`() = runTest {
         mockScenarioId(SCENARIO_ID)
-        mockEditedEvents(emptyList())
-        mockAllDbEvents(listOf(event))
+        mockScenarioDbGroups(SCENARIO_GROUP_ID)
+        val groupIdWithTempId = Identifier(databaseId = SCENARIO_GROUP_ID.databaseId, tempId = 42L)
+        allDbEventsFlow.value = listOf(event(groupId = groupIdWithTempId, complete = true))
 
         val result = useCase().first()
 
         assertTrue(result.otherScenario.isEmpty())
+    }
+
+    @Test
+    fun `incomplete db events are excluded from otherScenario`() = runTest {
+        mockScenarioId(SCENARIO_ID)
+        mockScenarioDbGroups(SCENARIO_GROUP_ID)
+        allDbEventsFlow.value = listOf(event(groupId = OTHER_SCENARIO_GROUP_ID, complete = false))
+
+        val result = useCase().first()
+
+        assertTrue(result.otherScenario.isEmpty())
+    }
+
+    @Test
+    fun `all complete db events are in otherScenario when no scenario is edited`() = runTest {
+        val event = event(groupId = SCENARIO_GROUP_ID, complete = true)
+        allDbEventsFlow.value = listOf(event)
+
+        val result = useCase().first()
+
+        assertEquals(listOf(event), result.otherScenario)
     }
 
     // region helpers
@@ -148,22 +165,15 @@ class GetTriggerEventsForCopyUseCaseTest {
         scenarioStateFlow.value = EditedElementState(value = scenario, hasChanged = false, canBeSaved = true)
     }
 
-    private fun mockEditedEvents(events: List<TriggerEvent>) {
-        editedTriggerEventsStateFlow.value = EditedListState(
-            value = events,
-            itemValidity = List(events.size) { true },
-            hasChanged = false,
-            canBeSaved = true,
-        )
+    private fun mockScenarioDbGroups(vararg groupIds: Identifier) {
+        scenarioDbGroupsFlow.value = groupIds.map { groupId ->
+            mockk<EventGroup>(relaxed = true) { every { id } returns groupId }
+        }
     }
 
-    private fun mockAllDbEvents(events: List<TriggerEvent>) {
-        allTriggerEventsFlow.value = events
-    }
-
-    private fun triggerEvent(scenarioId: Identifier, complete: Boolean): TriggerEvent =
+    private fun event(groupId: Identifier, complete: Boolean): Event =
         mockk(relaxed = true) {
-            every { this@mockk.scenarioId } returns scenarioId
+            every { this@mockk.groupId } returns groupId
             every { isComplete() } returns complete
         }
 
@@ -171,6 +181,7 @@ class GetTriggerEventsForCopyUseCaseTest {
 
     private companion object {
         val SCENARIO_ID = Identifier(databaseId = 1L)
-        val OTHER_SCENARIO_ID = Identifier(databaseId = 2L)
+        val SCENARIO_GROUP_ID = Identifier(databaseId = 10L)
+        val OTHER_SCENARIO_GROUP_ID = Identifier(databaseId = 20L)
     }
 }

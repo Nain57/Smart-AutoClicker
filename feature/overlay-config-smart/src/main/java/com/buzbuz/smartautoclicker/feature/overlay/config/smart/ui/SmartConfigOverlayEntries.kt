@@ -83,18 +83,14 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.scr
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.number.NumberConditionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionSelectionScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionTypeSelectionDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionTypeSelectionScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ConditionTypeSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.text.TextConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.text.TextConditionScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.TriggerConditionListDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.TriggerConditionListScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.broadcast.BroadcastReceivedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.broadcast.BroadcastReceivedConditionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.counter.CounterReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.counter.CounterReachedConditionScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.selection.TriggerConditionTypeSelectionDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.selection.TriggerConditionTypeSelectionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.timer.TimerReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.timer.TimerReachedConditionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.action.ActionCopyDestination
@@ -342,9 +338,9 @@ internal class SmartConfigOverlayEntries @Inject constructor(
                 ScreenConditionSelectionScreen(backStack = backStack, destination = destination)
             }
         }
-        entry<ScreenConditionTypeSelectionDestination> { destination ->
+        entry<ConditionTypeSelectionDestination> { destination ->
             SmartConfigEntry {
-                ScreenConditionTypeSelectionScreen(backStack = backStack, destination = destination)
+                ConditionTypeSelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ImageConditionDestination> {
@@ -365,16 +361,6 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<TextConditionDestination> {
             SmartConfigEntry {
                 TextConditionScreen(backStack = backStack)
-            }
-        }
-        entry<TriggerConditionListDestination> {
-            SmartConfigEntry {
-                TriggerConditionListScreen(backStack = backStack)
-            }
-        }
-        entry<TriggerConditionTypeSelectionDestination> { destination ->
-            SmartConfigEntry {
-                TriggerConditionTypeSelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<TimerReachedConditionDestination> {

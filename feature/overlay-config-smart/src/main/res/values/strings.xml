@@ -516,6 +516,8 @@
 
     <string name="list_header_image_events">Screen Events</string>
     <string name="list_header_trigger_events">Trigger Events</string>
+    <string name="list_header_screen_condition_types">On screen</string>
+    <string name="list_header_trigger_condition_types">Triggers</string>
 
     <string name="field_change_all_title">Change all</string>
     <string name="field_change_all_desc_manual">Define the events to change manually</string>

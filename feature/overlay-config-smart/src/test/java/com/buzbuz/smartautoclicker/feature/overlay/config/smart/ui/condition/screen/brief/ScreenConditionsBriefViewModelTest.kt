@@ -30,7 +30,9 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -40,6 +42,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.Edi
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 
 import io.mockk.coEvery
@@ -94,9 +97,9 @@ class ScreenConditionsBriefViewModelTest {
         context = RuntimeEnvironment.getApplication()
 
         every { mockEditionRepository.editionState } returns mockEditionState
-        every { mockEditionState.editedEventScreenConditionsState } returns conditionsStateFlow
-        every { mockEditionState.getEditedEventScreenConditions() } answers { conditionsStateFlow.value.value }
-        every { mockEditionRepository.updateScreenConditionsOrder(any()) } answers {
+        every { mockEditionState.editedEventConditionsState } returns conditionsStateFlow
+        every { mockEditionState.getEditedEventConditions<Condition>() } answers { conditionsStateFlow.value.value }
+        every { mockEditionRepository.updateConditionsOrder(any()) } answers {
             conditionsStateFlow.value = conditionsState(firstArg())
         }
         every { mockTutorialRepository.tutorialState } returns tutorialStateFlow
@@ -243,18 +246,22 @@ class ScreenConditionsBriefViewModelTest {
                 ScreenConditionBriefItem(
                     id = Identifier(id = 1L),
                     name = "Color 1",
-                    shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
-                    shouldBeDetectedText = R.string.item_image_condition_not_visible,
-                    threshold = THRESHOLD,
+                    details = ScreenConditionBriefDetails.Screen(
+                        shouldBeDetectedIcon = R.drawable.ds_ic_cancel,
+                        shouldBeDetectedText = R.string.item_image_condition_not_visible,
+                        threshold = THRESHOLD,
+                    ),
                     icon = ScreenConditionBriefIcon.Color(0xFFFF0000.toInt()),
                     isInError = false,
                 ),
                 ScreenConditionBriefItem(
                     id = Identifier(id = 2L),
                     name = "Text 2",
-                    shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
-                    shouldBeDetectedText = R.string.item_image_condition_visible,
-                    threshold = THRESHOLD,
+                    details = ScreenConditionBriefDetails.Screen(
+                        shouldBeDetectedIcon = R.drawable.ds_ic_confirm,
+                        shouldBeDetectedText = R.string.item_image_condition_visible,
+                        threshold = THRESHOLD,
+                    ),
                     icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_text),
                     isInError = false,
                 ),
@@ -272,6 +279,64 @@ class ScreenConditionsBriefViewModelTest {
             ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_image),
             uiState().conditions.single().icon,
         )
+    }
+
+    @Test
+    fun `trigger condition is displayed with its type icon and description`() = runTest {
+        val condition = timerCondition(id = 5)
+        createViewModel(listOf(condition))
+        collectUiState()
+
+        val expected = GetTriggerConditionUiItemUseCase(context)(condition)
+        assertEquals(
+            ScreenConditionBriefItem(
+                id = Identifier(id = 5L),
+                name = "Timer 5",
+                icon = ScreenConditionBriefIcon.Drawable(R.drawable.ic_condition_timer_reached),
+                details = ScreenConditionBriefDetails.Trigger(expected.description),
+                isInError = false,
+            ),
+            uiState().conditions.single(),
+        )
+    }
+
+    @Test
+    fun `trigger condition is visualized with its type icon`() = runTest {
+        createViewModel(listOf(colorCondition(id = 1), timerCondition(id = 2)), initialFocusedIndex = 1)
+        collectUiState()
+
+        assertEquals(
+            ScreenConditionBriefVisualization.Trigger(R.drawable.ic_condition_timer_reached),
+            uiState().visualization,
+        )
+    }
+
+    @Test
+    fun `trigger condition can't be tried`() = runTest {
+        every { mockEditionState.getScenario() } returns mockk()
+        createViewModel(listOf(timerCondition(id = 1)))
+
+        assertNull(viewModel.getTryInfo(0))
+    }
+
+    @Test
+    fun `trigger condition threshold is not updated`() = runTest {
+        createViewModel(listOf(timerCondition(id = 1)))
+
+        viewModel.updateConditionThreshold(0, threshold = 20)
+
+        verify(exactly = 0) { mockEditionRepository.startConditionEdition(any()) }
+    }
+
+    @Test
+    fun `screen and trigger conditions are moved together`() = runTest {
+        val conditions = listOf(colorCondition(id = 1), timerCondition(id = 2))
+        createViewModel(conditions)
+        collectUiState()
+
+        viewModel.moveCondition(from = 1, to = 0)
+
+        verify { mockEditionRepository.updateConditionsOrder(listOf(conditions[1], conditions[0])) }
     }
 
     @Test
@@ -306,7 +371,7 @@ class ScreenConditionsBriefViewModelTest {
 
         viewModel.moveCondition(from = 0, to = 2)
 
-        verify { mockEditionRepository.updateScreenConditionsOrder(listOf(conditions[1], conditions[2], conditions[0])) }
+        verify { mockEditionRepository.updateConditionsOrder(listOf(conditions[1], conditions[2], conditions[0])) }
         assertEquals(2, uiState().focusedIndex)
     }
 
@@ -318,7 +383,7 @@ class ScreenConditionsBriefViewModelTest {
         viewModel.moveCondition(from = 1, to = 2)
         viewModel.moveCondition(from = -1, to = 0)
 
-        verify(exactly = 0) { mockEditionRepository.updateScreenConditionsOrder(any()) }
+        verify(exactly = 0) { mockEditionRepository.updateConditionsOrder(any()) }
     }
 
     @Test
@@ -450,7 +515,7 @@ class ScreenConditionsBriefViewModelTest {
         assertSame(condition, viewModel.createTextCondition(context))
     }
 
-    private fun createViewModel(conditions: List<ScreenCondition>, initialFocusedIndex: Int = 0) {
+    private fun createViewModel(conditions: List<Condition>, initialFocusedIndex: Int = 0) {
         conditionsStateFlow.value = conditionsState(conditions)
         viewModel = ScreenConditionsBriefViewModel(
             destination = ScreenConditionsBriefDestination(initialFocusedIndex),
@@ -458,6 +523,7 @@ class ScreenConditionsBriefViewModelTest {
             displayConfigManager = mockDisplayConfigManager,
             getImageConditionBitmap = mockGetImageConditionBitmap,
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
+            getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
             tutorialRepository = mockTutorialRepository,
         )
     }
@@ -470,7 +536,7 @@ class ScreenConditionsBriefViewModelTest {
         checkNotNull(viewModel.uiState.value)
 
     private fun conditionsState(
-        conditions: List<ScreenCondition>,
+        conditions: List<Condition>,
         itemValidity: List<Boolean> = conditions.map { true },
     ) = EditedListState(value = conditions, itemValidity = itemValidity, hasChanged = false, canBeSaved = true)
 
@@ -508,6 +574,15 @@ class ScreenConditionsBriefViewModelTest {
         text = TEXT,
         detectionArea = TEXT_AREA,
         alphabet = OCRAlphabet.LATIN,
+    )
+
+    private fun timerCondition(id: Long) = TriggerCondition.OnTimerReached(
+        id = Identifier(id = id),
+        eventId = EVENT_ID,
+        name = "Timer $id",
+        priority = 0,
+        durationMs = 10_000L,
+        restartWhenReached = false,
     )
 
     private fun numberCondition(id: Long) = ScreenCondition.Number(

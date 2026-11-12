@@ -75,7 +75,6 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confir
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteEventWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.brief.ScreenConditionsBriefDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.trigger.TriggerConditionListDestination
 
 /**
  * The configuration of the edited event. The event edition must be started before pushing it, and this dialog ends
@@ -127,8 +126,7 @@ internal fun EventScreen(
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setEventName,
         onConditionsClicked = dropUnlessResumed {
-            if (uiState is EventDialogUiState.Trigger) backStack.push(TriggerConditionListDestination)
-            else backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
+            backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
         },
         onScreenConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
         onConditionOperatorChanged = viewModel::setConditionOperator,

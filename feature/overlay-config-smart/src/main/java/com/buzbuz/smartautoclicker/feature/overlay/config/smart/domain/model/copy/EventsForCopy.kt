@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.co
 
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
-data class EventsForCopy<T: Event>(
-    val thisScenario: List<T>,
-    val otherScenario: List<T>
+data class EventsForCopy(
+    val thisScenario: List<Event>,
+    val otherScenario: List<Event>,
 )
