@@ -28,8 +28,7 @@ sealed interface DebugReportOverviewUiState {
         val totalDuration: OverviewEntry,
         val frameCount: OverviewEntry,
         val averageFrameProcessingDuration: OverviewEntry,
-        val imageEventFulfilledCount: OverviewEntry,
-        val triggerEventFulfilledCount: OverviewEntry,
+        val eventFulfilledCount: OverviewEntry,
     ) : DebugReportOverviewUiState
 }
 

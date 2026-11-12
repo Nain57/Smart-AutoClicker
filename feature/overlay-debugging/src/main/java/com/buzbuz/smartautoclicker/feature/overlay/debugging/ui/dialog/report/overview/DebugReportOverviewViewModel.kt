@@ -68,13 +68,9 @@ class DebugReportOverviewViewModel @Inject constructor(
                 titleRes = R.string.item_title_report_avg_image_processing_duration,
                 value = averageFrameProcessingDuration.toString(),
             ),
-            imageEventFulfilledCount = OverviewEntry(
-                titleRes = R.string.item_title_report_image_event_fulfilled,
-                value = imageEventFulfilledCount.toString(),
-            ),
-            triggerEventFulfilledCount = OverviewEntry(
-                titleRes = R.string.item_title_report_trigger_event_fulfilled,
-                value = triggerEventFulfilledCount.toString(),
+            eventFulfilledCount = OverviewEntry(
+                titleRes = R.string.item_title_report_event_fulfilled,
+                value = eventFulfilledCount.toString(),
             ),
         )
     }

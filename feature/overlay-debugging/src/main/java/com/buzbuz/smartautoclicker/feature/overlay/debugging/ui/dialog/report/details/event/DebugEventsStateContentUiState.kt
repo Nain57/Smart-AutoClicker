@@ -16,9 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.event
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-
 sealed class DebugEventsStateContentUiState {
 
     data object Loading : DebugEventsStateContentUiState()
@@ -30,18 +27,9 @@ sealed class DebugEventsStateContentUiState {
     ) : DebugEventsStateContentUiState()
 }
 
-sealed class DebugEventStateItem {
-
-    data class Header(
-        @field:StringRes val title: Int,
-        @field:DrawableRes val icon: Int,
-    ) : DebugEventStateItem()
-
-    /** @param key unique in the list, screen and trigger events can have the same id. */
-    data class EventState(
-        val key: String,
-        val eventName: String,
-        val isEnabled: Boolean,
-        val haveChanged: Boolean,
-    ) : DebugEventStateItem()
-}
+data class DebugEventStateItem(
+    val eventId: Long,
+    val eventName: String,
+    val isEnabled: Boolean,
+    val haveChanged: Boolean,
+)

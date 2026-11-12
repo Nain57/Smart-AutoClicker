@@ -27,14 +27,12 @@
     <string name="item_title_report_total_duration">Durée totale</string>
     <string name="item_title_report_frame_processed">Images analysées</string>
     <string name="item_title_report_avg_image_processing_duration">Temps moyen d\'analyse</string>
-    <string name="item_title_report_image_event_fulfilled">Screen Events déclenchés</string>
-    <string name="item_title_report_trigger_event_fulfilled">Trigger Events déclenchés</string>
+    <string name="item_title_report_event_fulfilled">Évènements déclenchés</string>
 
     <!-- Debug Report Timeline Tab -->
     <string name="title_event_occurrence_empty">Aucun évènement</string>
     <string name="desc_event_occurrence_empty">Aucun évènement n\'a été executé durant la dernière session</string>
     <string name="item_event_occurrence_frame_number">Écran #%1$d</string>
-    <string name="item_event_occurrence_trigger">Déclencheur</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Remplie: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Non remplie: %1$s</string>
     <string name="item_event_occurrence_several_condition_processed">%1$d conditions traitées</string>
@@ -55,13 +53,10 @@
 
     <string name="dialog_overlay_title_timeline_filters">Filtres</string>
 
-    <string name="field_debug_filter_image_events_title">Évènements d\'image</string>
-    <string name="field_debug_filter_image_events_show_desc_on">Afficher les occurrences des événements d\'image dans la chronologie</string>
-    <string name="field_debug_filter_image_events_show_desc_off">Masquer toutes les occurrences d\'événements d\'image dans la chronologie</string>
+    <string name="field_debug_filter_events_title">Évènements</string>
+    <string name="field_debug_filter_events_show_desc_on">Afficher les occurrences des évènements dans la chronologie</string>
+    <string name="field_debug_filter_events_show_desc_off">Masquer toutes les occurrences d\'évènements dans la chronologie</string>
 
-    <string name="field_debug_filter_trigger_events_title">Évènements de déclencheurs</string>
-    <string name="field_debug_filter_trigger_events_show_desc_on">Afficher les occurrences des événements de déclencheurs dans la chronologie</string>
-    <string name="field_debug_filter_trigger_events_show_desc_off">Masquer toutes les occurrences d\'événements de déclencheur dans la chronologie</string>
     <string name="field_debug_filter_hold_checks_title">Afficher les vérifications de maintien</string>
     <string name="field_debug_filter_hold_checks_show_desc_on">Afficher dans la chronologie les vérifications qui maintiennent un geste</string>
     <string name="field_debug_filter_hold_checks_show_desc_off">Masquer dans la chronologie les vérifications qui maintiennent un geste</string>
@@ -94,8 +89,6 @@
     <string name="desc_event_occurrence_counters_empty">Aucun compteur n\'est défini pour ce scénario</string>
 
     <!-- Debug Report Event Occurrence events state Tab -->
-    <string name="item_event_state_header_image">Évenement d\'écran</string>
-    <string name="item_event_state_header_trigger">Évenement déclencheur</string>
 
 
     <!-- Overlay texts ============================================================================================ -->

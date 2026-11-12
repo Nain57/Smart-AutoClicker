@@ -24,18 +24,19 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 
 import io.mockk.coEvery
@@ -81,14 +82,14 @@ class DebugConditionContentViewModelTest {
 
     @Test
     fun `loading before the event is read`() {
-        createViewModel(screenOccurrence(emptyList()), event = null)
+        createViewModel(testEventOccurrence(eventId = EVENT_ID), event = null)
 
         assertEquals(DebugConditionContentUiState.Loading, viewModel.uiState.value)
     }
 
     @Test
     fun `loading when the event doesn't exist anymore`() = runTest {
-        createViewModel(screenOccurrence(emptyList()), event = null)
+        createViewModel(testEventOccurrence(eventId = EVENT_ID), event = null)
         collectUiState()
 
         assertEquals(DebugConditionContentUiState.Loading, viewModel.uiState.value)
@@ -96,7 +97,7 @@ class DebugConditionContentViewModelTest {
 
     @Test
     fun `operator header first`() = runTest {
-        createViewModel(screenOccurrence(emptyList()), event = screenEvent(operator = OR))
+        createViewModel(testEventOccurrence(eventId = EVENT_ID), event = event(operator = OR))
         collectUiState()
 
         assertEquals(
@@ -109,13 +110,14 @@ class DebugConditionContentViewModelTest {
     fun `screen conditions results sorted by condition priority`() = runTest {
         val first = colorCondition(id = 1L, priority = 1, threshold = 5, shouldBeDetected = true)
         val second = colorCondition(id = 2L, priority = 0, threshold = 10, shouldBeDetected = false)
-        val occurrence = screenOccurrence(
-            listOf(
+        val occurrence = testEventOccurrence(
+            eventId = EVENT_ID,
+            conditionsResults = listOf(
                 DebugReportConditionResult.ScreenCondition(1L, isFulFilled = true, detectionDurationMs = 42L, confidenceRate = 0.98),
                 DebugReportConditionResult.ScreenCondition(2L, isFulFilled = false, detectionDurationMs = 0L, confidenceRate = 0.5),
             )
         )
-        createViewModel(occurrence, event = screenEvent(conditions = listOf(first, second)))
+        createViewModel(occurrence, event = event(conditions = listOf(first, second)))
         collectUiState()
 
         assertEquals(
@@ -148,12 +150,13 @@ class DebugConditionContentViewModelTest {
 
     @Test
     fun `conditions without results are not displayed`() = runTest {
-        val occurrence = screenOccurrence(
-            listOf(DebugReportConditionResult.ScreenCondition(1L, isFulFilled = true, detectionDurationMs = 1L, confidenceRate = 1.0))
+        val occurrence = testEventOccurrence(
+            eventId = EVENT_ID,
+            conditionsResults = listOf(DebugReportConditionResult.ScreenCondition(1L, isFulFilled = true, detectionDurationMs = 1L, confidenceRate = 1.0))
         )
         createViewModel(
             occurrence,
-            event = screenEvent(conditions = listOf(colorCondition(id = 1L), colorCondition(id = 2L))),
+            event = event(conditions = listOf(colorCondition(id = 1L), colorCondition(id = 2L))),
         )
         collectUiState()
 
@@ -168,12 +171,14 @@ class DebugConditionContentViewModelTest {
             name = "Timer",
             durationMs = 60_000L,
             restartWhenReached = false,
+            priority = 0,
         )
         val broadcast = TriggerCondition.OnBroadcastReceived(
             id = Identifier(id = 2L),
             eventId = Identifier(id = EVENT_ID),
             name = "Broadcast",
             intentAction = "android.intent.action.SCREEN_ON",
+            priority = 1,
         )
         val counter = TriggerCondition.OnCounterCountReached(
             id = Identifier(id = 3L),
@@ -182,15 +187,13 @@ class DebugConditionContentViewModelTest {
             counterName = "Rewards",
             comparisonOperation = ComparisonOperation.GREATER_OR_EQUALS,
             counterValue = CounterOperationValue.Number(5.0),
+            priority = 2,
         )
-        val occurrence = DebugReportEventOccurrence.TriggerEvent(
+        val occurrence = testEventOccurrence(
             eventId = EVENT_ID,
-            relativeTimestampMs = 0L,
             conditionsResults = listOf(1L, 2L, 3L).map { id -> DebugReportConditionResult.TriggerCondition(id, true) },
-            counterChanges = emptyList(),
-            eventStateChanges = emptyList(),
         )
-        createViewModel(occurrence, event = triggerEvent(conditions = listOf(timer, broadcast, counter)))
+        createViewModel(occurrence, event = event(conditions = listOf(timer, broadcast, counter)))
         collectUiState()
 
         assertEquals(
@@ -226,6 +229,39 @@ class DebugConditionContentViewModelTest {
         )
     }
 
+    @Test
+    fun `screen and trigger conditions results mixed in condition priority order`() = runTest {
+        val timer = TriggerCondition.OnTimerReached(
+            id = Identifier(id = 1L),
+            eventId = Identifier(id = EVENT_ID),
+            name = "Timer",
+            durationMs = 1_000L,
+            restartWhenReached = false,
+            priority = 1,
+        )
+        val color = colorCondition(id = 2L, priority = 0)
+        val occurrence = testEventOccurrence(
+            eventId = EVENT_ID,
+            conditionsResults = listOf(
+                DebugReportConditionResult.TriggerCondition(1L, isFulFilled = true),
+                DebugReportConditionResult.ScreenCondition(2L, isFulFilled = true, detectionDurationMs = 1L, confidenceRate = 1.0),
+            ),
+        )
+        createViewModel(occurrence, event = event(conditions = listOf(timer, color)))
+        collectUiState()
+
+        assertEquals(
+            listOf(2L to EventOccurrenceItem.Screen::class, 1L to EventOccurrenceItem.Trigger::class),
+            availableItems().drop(1).map { item ->
+                when (item) {
+                    is EventOccurrenceItem.Screen -> item.id to item::class
+                    is EventOccurrenceItem.Trigger -> item.id to item::class
+                    is EventOccurrenceItem.Header -> error("Unexpected header")
+                }
+            },
+        )
+    }
+
     private fun createViewModel(occurrence: DebugReportEventOccurrence, event: Event?) {
         coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns event
 
@@ -245,34 +281,8 @@ class DebugConditionContentViewModelTest {
     private fun availableItems(): List<EventOccurrenceItem> =
         (viewModel.uiState.value as DebugConditionContentUiState.Available).items
 
-    private fun screenOccurrence(results: List<DebugReportConditionResult.ScreenCondition>) =
-        DebugReportEventOccurrence.ScreenEvent(
-            eventId = EVENT_ID,
-            relativeTimestampMs = 0L,
-            conditionsResults = results,
-            counterChanges = emptyList(),
-            eventStateChanges = emptyList(),
-            frameNumber = 1L,
-        )
-
-    private fun screenEvent(operator: Int = AND, conditions: List<ScreenCondition> = emptyList()) = ScreenEvent(
-        id = Identifier(id = EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Screen event",
-        conditionOperator = operator,
-        conditions = conditions,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
-
-    private fun triggerEvent(conditions: List<TriggerCondition>) = TriggerEvent(
-        id = Identifier(id = EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Trigger event",
-        conditionOperator = AND,
-        conditions = conditions,
-    )
+    private fun event(operator: Int = AND, conditions: List<Condition> = emptyList()) =
+        testEvent(id = EVENT_ID, conditionOperator = operator, conditions = conditions)
 
     private fun colorCondition(
         id: Long,

@@ -27,14 +27,12 @@
     <string name="item_title_report_total_duration">Duración total</string>
     <string name="item_title_report_frame_processed">Marcos procesados</string>
     <string name="item_title_report_avg_image_processing_duration">Duración de procesamiento media</string>
-    <string name="item_title_report_image_event_fulfilled">Screen Events cumplidos</string>
-    <string name="item_title_report_trigger_event_fulfilled">Trigger Events cumplidos</string>
+    <string name="item_title_report_event_fulfilled">Eventos cumplidos</string>
 
     <!-- Debug Report Timeline Tab -->
     <string name="title_event_occurrence_empty">Sin eventos</string>
     <string name="desc_event_occurrence_empty">No se ejecutó ningún evento durante la última sesión del escenario.</string>
     <string name="item_event_occurrence_frame_number">Marco #%1$d</string>
-    <string name="item_event_occurrence_trigger">Desencadenar</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Cumplido: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">No cumplido: %1$s</string>
     <string name="item_event_occurrence_several_condition_processed">%1$d condiciones procesadas</string>
@@ -55,13 +53,10 @@
 
     <string name="dialog_overlay_title_timeline_filters">Filtros de línea de tiempo</string>
 
-    <string name="field_debug_filter_image_events_title">Eventos de imagen</string>
-    <string name="field_debug_filter_image_events_show_desc_on">Mostrar ocurrencias de eventos de imagen en la línea de tiempo</string>
-    <string name="field_debug_filter_image_events_show_desc_off">Ocultar todas las apariciones de eventos de imagen en la línea de tiempo</string>
+    <string name="field_debug_filter_events_title">Eventos</string>
+    <string name="field_debug_filter_events_show_desc_on">Mostrar ocurrencias de eventos en la línea de tiempo</string>
+    <string name="field_debug_filter_events_show_desc_off">Ocultar todas las apariciones de eventos en la línea de tiempo</string>
 
-    <string name="field_debug_filter_trigger_events_title">Eventos desencadenantes</string>
-    <string name="field_debug_filter_trigger_events_show_desc_on">Mostrar ocurrencias de eventos desencadenantes en la línea de tiempo</string>
-    <string name="field_debug_filter_trigger_events_show_desc_off">Ocultar todas las ocurrencias de eventos desencadenantes en la línea de tiempo</string>
     <string name="field_debug_filter_hold_checks_title">Mostrar comprobaciones de gestos mantenidos</string>
     <string name="field_debug_filter_hold_checks_show_desc_on">Mostrar en la línea de tiempo las comprobaciones que mantienen un gesto pulsado</string>
     <string name="field_debug_filter_hold_checks_show_desc_off">Ocultar en la línea de tiempo las comprobaciones que mantienen un gesto pulsado</string>
@@ -94,8 +89,6 @@
     <string name="desc_event_occurrence_counters_empty">No se definieron contadores para este escenario.</string>
 
     <!-- Debug Report Event Occurrence events state Tab -->
-    <string name="item_event_state_header_image">Eventos de imagen</string>
-    <string name="item_event_state_header_trigger">Eventos desencadenantes</string>
 
 
     <!-- Overlay texts ============================================================================================ -->

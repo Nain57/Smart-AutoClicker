@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.eventtry
 
 import android.content.Context
-import androidx.annotation.DrawableRes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,8 +27,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
@@ -90,7 +87,7 @@ class TryEventViewModel @Inject constructor(
 
 private fun DebugLiveEventOccurrence.toUiState(context: Context): EventResultUiState =
     EventResultUiState(
-        eventIcon = event.getDebugIcon(),
+        eventIcon = R.drawable.ic_condition,
         eventFulfilled = fulfilled,
         eventName = event.name,
         eventConditionOperator = event.getConditionOperatorText(context),
@@ -107,13 +104,6 @@ private fun List<Action>.toActionItems(): List<TryEventActionsItem> =
     else subList(0, MAX_DISPLAYED_ACTIONS - 1)
         .map { action -> TryEventActionsItem(action.getDebugIconRes()) }
         .plus(TryEventActionsItem(R.drawable.ds_ic_more))
-
-@DrawableRes
-private fun Event.getDebugIcon(): Int =
-    when (this) {
-        is ScreenEvent -> R.drawable.ic_condition
-        is TriggerEvent -> R.drawable.ic_trigger_event
-    }
 
 private fun Event.getConditionOperatorText(context: Context): String =
     when (conditionOperator) {

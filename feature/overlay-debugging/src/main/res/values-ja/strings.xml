@@ -6,12 +6,10 @@
     <string name="item_title_report_total_duration">合計時間</string>
     <string name="item_title_report_frame_processed">処理したフレーム数</string>
     <string name="item_title_report_avg_image_processing_duration">平均処理時間</string>
-    <string name="item_title_report_image_event_fulfilled">成立したスクリーンイベント</string>
-    <string name="item_title_report_trigger_event_fulfilled">成立したトリガーイベント</string>
+    <string name="item_title_report_event_fulfilled">成立したイベント</string>
     <string name="title_event_occurrence_empty">イベントなし</string>
     <string name="desc_event_occurrence_empty">直前のシナリオ セッションではイベントは実行されませんでした。</string>
     <string name="item_event_occurrence_frame_number">フレーム #%1$d</string>
-    <string name="item_event_occurrence_trigger">トリガー</string>
     <string name="item_event_occurrence_one_condition_fulfilled">成立：%1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">不成立：%1$s</string>
     <string name="item_event_occurrence_several_condition_processed">条件を %1$d 件処理</string>
@@ -38,18 +36,13 @@
     <string name="item_event_occurrence_details_trigger_desc_counter">カウンター到達：%1$s %2$s %3$s</string>
     <string name="title_event_occurrence_counters_empty">カウンターなし</string>
     <string name="desc_event_occurrence_counters_empty">このシナリオにはカウンターが定義されていません。</string>
-    <string name="item_event_state_header_image">画像イベント</string>
-    <string name="item_event_state_header_trigger">トリガー イベント</string>
     <string name="overlay_title_results">結果</string>
     <string name="overlay_title_threshold">しきい値</string>
 
     <string name="dialog_overlay_title_timeline_filters">タイムラインのフィルター</string>
-    <string name="field_debug_filter_image_events_title">画像イベント</string>
-    <string name="field_debug_filter_image_events_show_desc_on">タイムラインに画像イベントの発生を表示する</string>
-    <string name="field_debug_filter_image_events_show_desc_off">タイムラインの画像イベントの発生をすべて非表示にする</string>
-    <string name="field_debug_filter_trigger_events_title">トリガー イベント</string>
-    <string name="field_debug_filter_trigger_events_show_desc_on">タイムラインにトリガー イベントの発生を表示する</string>
-    <string name="field_debug_filter_trigger_events_show_desc_off">タイムラインのトリガー イベントの発生をすべて非表示にする</string>
+    <string name="field_debug_filter_events_title">イベント</string>
+    <string name="field_debug_filter_events_show_desc_on">タイムラインにイベントの発生を表示する</string>
+    <string name="field_debug_filter_events_show_desc_off">タイムラインのイベントの発生をすべて非表示にする</string>
     <string name="field_debug_filter_hold_checks_title">ジェスチャーの押し続け確認を表示</string>
     <string name="field_debug_filter_hold_checks_show_desc_on">ジェスチャーを押し続けている間の確認をタイムラインに表示する</string>
     <string name="field_debug_filter_hold_checks_show_desc_off">ジェスチャーを押し続けている間の確認をタイムラインに表示しない</string>

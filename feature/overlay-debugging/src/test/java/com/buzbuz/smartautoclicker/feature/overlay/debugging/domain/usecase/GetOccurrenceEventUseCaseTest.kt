@@ -16,12 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportHoldReleaseReason
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testHeldEventCheck
 
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -37,94 +36,33 @@ class GetOccurrenceEventUseCaseTest {
 
     private val mockSmartRepository: IRepository = mockk()
 
-    private val screenEvent = screenEvent(id = 1L)
-    private val triggerEvent = triggerEvent(id = 1L)
+    private val event = testEvent(id = 1L)
 
     private lateinit var useCase: GetOccurrenceEventUseCase
 
     @Before
     fun setUp() {
-        coEvery { mockSmartRepository.getEvents(SCENARIO_ID) } returns listOf(screenEvent(id = 2L), screenEvent)
-        coEvery { mockSmartRepository.getTriggerEvents(SCENARIO_ID) } returns listOf(triggerEvent, triggerEvent(id = 3L))
+        coEvery { mockSmartRepository.getEvents(SCENARIO_ID) } returns listOf(testEvent(id = 2L), event, testEvent(id = 3L))
 
         useCase = GetOccurrenceEventUseCase(mockSmartRepository)
     }
 
     @Test
-    fun `screen event of a screen occurrence`() = runTest {
-        assertEquals(screenEvent, useCase(SCENARIO_ID, screenOccurrence(eventId = 1L)))
+    fun `event of an occurrence`() = runTest {
+        assertEquals(event, useCase(SCENARIO_ID, testEventOccurrence(eventId = 1L)))
     }
 
     @Test
-    fun `screen event of a held screen event check`() = runTest {
-        val occurrence = DebugReportEventOccurrence.HeldEventCheck.Screen(
-            eventId = 1L,
-            relativeTimestampMs = 0L,
-            conditionsResults = emptyList(),
-            releaseReason = DebugReportHoldReleaseReason.UNFULFILLED,
-            holdDurationMs = 100L,
-            frameNumber = 1L,
-        )
+    fun `event of a held event check`() = runTest {
+        val occurrence = testHeldEventCheck(eventId = 1L, releaseReason = DebugReportHoldReleaseReason.UNFULFILLED)
 
-        assertEquals(screenEvent, useCase(SCENARIO_ID, occurrence))
-    }
-
-    @Test
-    fun `trigger event of a trigger occurrence`() = runTest {
-        val occurrence = DebugReportEventOccurrence.TriggerEvent(
-            eventId = 1L,
-            relativeTimestampMs = 0L,
-            conditionsResults = emptyList(),
-            counterChanges = emptyList(),
-            eventStateChanges = emptyList(),
-        )
-
-        assertEquals(triggerEvent, useCase(SCENARIO_ID, occurrence))
-    }
-
-    @Test
-    fun `trigger event of a held trigger event check`() = runTest {
-        val occurrence = DebugReportEventOccurrence.HeldEventCheck.Trigger(
-            eventId = 1L,
-            relativeTimestampMs = 0L,
-            conditionsResults = emptyList(),
-            releaseReason = null,
-            holdDurationMs = 100L,
-        )
-
-        assertEquals(triggerEvent, useCase(SCENARIO_ID, occurrence))
+        assertEquals(event, useCase(SCENARIO_ID, occurrence))
     }
 
     @Test
     fun `null when the event doesn't exist anymore`() = runTest {
-        assertNull(useCase(SCENARIO_ID, screenOccurrence(eventId = 42L)))
+        assertNull(useCase(SCENARIO_ID, testEventOccurrence(eventId = 42L)))
     }
-
-    private fun screenOccurrence(eventId: Long) = DebugReportEventOccurrence.ScreenEvent(
-        eventId = eventId,
-        relativeTimestampMs = 0L,
-        conditionsResults = emptyList(),
-        counterChanges = emptyList(),
-        eventStateChanges = emptyList(),
-        frameNumber = 1L,
-    )
-
-    private fun screenEvent(id: Long) = ScreenEvent(
-        id = Identifier(id = id),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Screen $id",
-        conditionOperator = 1,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
-
-    private fun triggerEvent(id: Long) = TriggerEvent(
-        id = Identifier(id = id),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Trigger $id",
-        conditionOperator = 1,
-    )
 }
 
 private const val SCENARIO_ID = 10L

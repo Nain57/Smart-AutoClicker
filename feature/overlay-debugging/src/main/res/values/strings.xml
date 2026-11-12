@@ -27,14 +27,12 @@
     <string name="item_title_report_total_duration">Total duration</string>
     <string name="item_title_report_frame_processed">Frames processed</string>
     <string name="item_title_report_avg_image_processing_duration">Average processing duration</string>
-    <string name="item_title_report_image_event_fulfilled">Screen Events fulfilled</string>
-    <string name="item_title_report_trigger_event_fulfilled">Trigger Events fulfilled</string>
+    <string name="item_title_report_event_fulfilled">Events fulfilled</string>
 
     <!-- Debug Report Timeline Tab -->
     <string name="title_event_occurrence_empty">No events</string>
     <string name="desc_event_occurrence_empty">No events were executed during the last scenario session.</string>
     <string name="item_event_occurrence_frame_number">Frame #%1$d</string>
-    <string name="item_event_occurrence_trigger">Trigger</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Fulfilled: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Unfulfilled: %1$s</string>
     <string name="item_event_occurrence_several_condition_processed">%1$d conditions processed</string>
@@ -55,13 +53,10 @@
 
     <string name="dialog_overlay_title_timeline_filters">Timeline filters</string>
 
-    <string name="field_debug_filter_image_events_title">Image Events</string>
-    <string name="field_debug_filter_image_events_show_desc_on">Show Image Events occurrences in the timeline</string>
-    <string name="field_debug_filter_image_events_show_desc_off">Hide all Image Events occurrences in the timeline</string>
+    <string name="field_debug_filter_events_title">Events</string>
+    <string name="field_debug_filter_events_show_desc_on">Show Events occurrences in the timeline</string>
+    <string name="field_debug_filter_events_show_desc_off">Hide all Events occurrences in the timeline</string>
 
-    <string name="field_debug_filter_trigger_events_title">Trigger Events</string>
-    <string name="field_debug_filter_trigger_events_show_desc_on">Show Trigger Events occurrences in timeline</string>
-    <string name="field_debug_filter_trigger_events_show_desc_off">Hide all Trigger Events occurrences in timeline</string>
 
     <string name="field_debug_filter_hold_checks_title">Show gesture hold verification</string>
     <string name="field_debug_filter_hold_checks_show_desc_on">Show the verifications keeping a gesture held in the timeline</string>
@@ -95,8 +90,6 @@
     <string name="desc_event_occurrence_counters_empty">No counters were defined for this scenario.</string>
 
     <!-- Debug Report Event Occurrence events state Tab -->
-    <string name="item_event_state_header_image">Image events</string>
-    <string name="item_event_state_header_trigger">Trigger events</string>
 
 
     <!-- Overlay texts ============================================================================================ -->

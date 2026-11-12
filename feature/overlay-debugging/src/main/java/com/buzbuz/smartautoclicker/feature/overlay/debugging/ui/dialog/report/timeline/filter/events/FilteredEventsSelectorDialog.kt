@@ -93,7 +93,7 @@ internal fun FilteredEventsSelectorDialog(
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
-        title = uiState?.let { stringResource(it.title) } ?: "",
+        title = stringResource(R.string.field_debug_filter_events_title),
         onDismissClick = onDismissClicked,
         modifier = modifier,
         actions = {
@@ -136,7 +136,6 @@ private fun FilteredEventsSelectorDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         FilteredEventsSelectorDialog(
             uiState = FilteredEventsSelectorUiState(
-                title = R.string.field_debug_filter_image_events_title,
                 items = listOf(
                     FilteredEventsSelectorItem(eventId = 1L, eventName = "Collect the daily reward", eventState = true),
                     FilteredEventsSelectorItem(eventId = 2L, eventName = "Close the popup", eventState = false),

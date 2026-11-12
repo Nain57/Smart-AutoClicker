@@ -22,7 +22,6 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetLastReportScenarioUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFilter
 
@@ -49,10 +48,7 @@ class FilteredEventsSelectorViewModel @Inject constructor(
     private val filteredIds: MutableStateFlow<Set<Long>> = MutableStateFlow(args.eventsFilter.filteredIds)
 
     /** The events of the scenario referenced by the last debug report. Null if not found or no reports. */
-    private val allEvents: Flow<List<Event>?> = when (args.eventsFilter) {
-        is DebugReportTimelineFilter.Events.Image -> getLastReportScenario.screenEvents()
-        is DebugReportTimelineFilter.Events.Trigger -> getLastReportScenario.triggerEvents()
-    }
+    private val allEvents: Flow<List<Event>?> = getLastReportScenario.events()
 
     /** Null while the events are loading. */
     val uiState: StateFlow<FilteredEventsSelectorUiState?> = combine(allEvents, filteredIds, ::toUiState)
@@ -63,14 +59,10 @@ class FilteredEventsSelectorViewModel @Inject constructor(
     }
 
     fun getFilter(): DebugReportTimelineFilter.Events =
-        args.eventsFilter.copyFilter(filteredIds = filteredIds.value)
+        args.eventsFilter.copy(filteredIds = filteredIds.value)
 
     private fun toUiState(events: List<Event>?, ids: Set<Long>): FilteredEventsSelectorUiState =
         FilteredEventsSelectorUiState(
-            title = when (args.eventsFilter) {
-                is DebugReportTimelineFilter.Events.Image -> R.string.field_debug_filter_image_events_title
-                is DebugReportTimelineFilter.Events.Trigger -> R.string.field_debug_filter_trigger_events_title
-            },
             items = events?.map { event ->
                 FilteredEventsSelectorItem(
                     eventId = event.id.databaseId,

@@ -25,8 +25,8 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
@@ -58,11 +58,11 @@ class DebugReportTimelineViewModel @Inject constructor(
     getLastReportScenario: GetLastReportScenarioUseCase,
 ) : ViewModel() {
 
-    /** The image events of the scenario referenced by the last debug report. Null if not found or no reports. */
-    private val screenEvents: Flow<List<ScreenEvent>?> = getLastReportScenario.screenEvents()
+    /** The scenario referenced by the last debug report. Null if not found or no reports. */
+    private val scenario: Flow<Scenario?> = getLastReportScenario.scenario()
 
-    /** The trigger events of the scenario referenced by the last debug report. Null if not found or no reports. */
-    private val triggerEvents: Flow<List<TriggerEvent>?> = getLastReportScenario.triggerEvents()
+    /** The events of the scenario referenced by the last debug report. Null if not found or no reports. */
+    private val events: Flow<List<Event>?> = getLastReportScenario.events()
 
     /** List of filters applied to the timeline. empty by default. */
     private val filters: MutableStateFlow<List<DebugReportTimelineFilter>> = MutableStateFlow(emptyList())
@@ -73,8 +73,8 @@ class DebugReportTimelineViewModel @Inject constructor(
 
 
     val uiState: StateFlow<DebugReportTimelineUiState> =
-        combine(eventsOccurrences, screenEvents, triggerEvents, filters) { occurrences, screenEvts, trigEvts, userFilters ->
-            occurrences.toUiState(context, screenEvts, trigEvts, userFilters)
+        combine(eventsOccurrences, scenario, events, filters) { occurrences, scenario, events, userFilters ->
+            occurrences.toUiState(context, scenario, events, userFilters)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -93,13 +93,13 @@ class DebugReportTimelineViewModel @Inject constructor(
 
     private fun List<DebugReportEventOccurrence>?.toUiState(
         context: Context,
-        screenEvents: List<ScreenEvent>?,
-        trigEvents: List<TriggerEvent>?,
+        scenario: Scenario?,
+        events: List<Event>?,
         filters: List<DebugReportTimelineFilter>,
     ): DebugReportTimelineUiState {
-        if (this == null || screenEvents == null || trigEvents == null) return DebugReportTimelineUiState.NotAvailable
+        if (this == null || scenario == null || events == null) return DebugReportTimelineUiState.NotAvailable
 
-        val items = toUiStateItems(context, screenEvents, trigEvents, filters)
+        val items = toUiStateItems(context, scenario.id.databaseId, events, filters)
 
         return if (isEmpty()) DebugReportTimelineUiState.Empty
         else DebugReportTimelineUiState.Available(
@@ -110,24 +110,19 @@ class DebugReportTimelineViewModel @Inject constructor(
 
     private fun List<DebugReportEventOccurrence>.toUiStateItems(
         context: Context,
-        screenEvents: List<ScreenEvent>,
-        trigEvents: List<TriggerEvent>,
+        scenarioId: Long,
+        events: List<Event>,
         filters: List<DebugReportTimelineFilter>,
     ): List<DebugReportTimelineEventOccurrenceItem> =
         mapIndexedNotNull { index, occurrence ->
             if (filters.shouldFilter(occurrence))
                 return@mapIndexedNotNull null
 
-            val event = when (occurrence) {
-                is DebugReportEventOccurrence.ScreenEvent -> screenEvents.findWithId(occurrence.eventId)
-                is DebugReportEventOccurrence.TriggerEvent -> trigEvents.findWithId(occurrence.eventId)
-                is DebugReportEventOccurrence.HeldEventCheck.Screen -> screenEvents.findWithId(occurrence.eventId)
-                is DebugReportEventOccurrence.HeldEventCheck.Trigger -> trigEvents.findWithId(occurrence.eventId)
-            } ?: return@mapIndexedNotNull null
+            val event = events.findWithId(occurrence.eventId) ?: return@mapIndexedNotNull null
 
             DebugReportTimelineEventOccurrenceItem(
                 id = index,
-                scenarioId = event.scenarioId.databaseId,
+                scenarioId = scenarioId,
                 eventName = event.name,
                 eventNameIconRes = occurrence.getEventNameIconRes(),
                 kind = occurrence.getKind(),
@@ -150,16 +145,8 @@ class DebugReportTimelineViewModel @Inject constructor(
             )
         }
 
-    private fun <T : DebugReportEventOccurrence> T.getOccurrenceText(context: Context) : String {
-        val occurrenceText = when (this) {
-            is DebugReportEventOccurrence.ScreenEvent ->
-                context.getString(R.string.item_event_occurrence_frame_number, frameNumber)
-            is DebugReportEventOccurrence.HeldEventCheck.Screen ->
-                context.getString(R.string.item_event_occurrence_frame_number, frameNumber)
-            is DebugReportEventOccurrence.TriggerEvent,
-            is DebugReportEventOccurrence.HeldEventCheck.Trigger ->
-                context.getString(R.string.item_event_occurrence_trigger)
-        }
+    private fun DebugReportEventOccurrence.getOccurrenceText(context: Context) : String {
+        val occurrenceText = context.getString(R.string.item_event_occurrence_frame_number, frameNumber)
 
         if (this !is DebugReportEventOccurrence.HeldEventCheck) return occurrenceText
 
@@ -173,8 +160,7 @@ class DebugReportTimelineViewModel @Inject constructor(
     @DrawableRes
     private fun DebugReportEventOccurrence.getEventNameIconRes(): Int =
         when (this) {
-            is DebugReportEventOccurrence.ScreenEvent -> R.drawable.ic_screen_event
-            is DebugReportEventOccurrence.TriggerEvent -> R.drawable.ic_trigger_event
+            is DebugReportEventOccurrence.Event -> R.drawable.ic_screen_event
             is DebugReportEventOccurrence.HeldEventCheck -> R.drawable.ic_hold_touch
         }
 

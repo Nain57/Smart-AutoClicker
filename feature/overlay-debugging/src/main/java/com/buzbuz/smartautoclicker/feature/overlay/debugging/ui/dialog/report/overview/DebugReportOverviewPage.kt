@@ -96,8 +96,7 @@ private fun DebugReportOverviewUiState.Available.entries(): List<OverviewEntry> 
         totalDuration,
         frameCount,
         averageFrameProcessingDuration,
-        imageEventFulfilledCount,
-        triggerEventFulfilledCount,
+        eventFulfilledCount,
     )
 
 @ScreenPreviews
@@ -112,9 +111,7 @@ private fun DebugReportOverviewPreview() {
                     frameCount = OverviewEntry(R.string.item_title_report_frame_processed, "1254"),
                     averageFrameProcessingDuration =
                         OverviewEntry(R.string.item_title_report_avg_image_processing_duration, "42ms"),
-                    imageEventFulfilledCount = OverviewEntry(R.string.item_title_report_image_event_fulfilled, "12"),
-                    triggerEventFulfilledCount =
-                        OverviewEntry(R.string.item_title_report_trigger_event_fulfilled, "3"),
+                    eventFulfilledCount = OverviewEntry(R.string.item_title_report_event_fulfilled, "15"),
                 ),
             )
         }

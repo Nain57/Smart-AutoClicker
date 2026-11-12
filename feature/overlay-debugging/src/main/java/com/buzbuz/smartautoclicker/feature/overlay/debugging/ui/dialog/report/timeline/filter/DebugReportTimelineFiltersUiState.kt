@@ -23,8 +23,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.t
  */
 data class DebugReportTimelineFiltersUiState(
     val time: DebugReportTimeFilterUiState,
-    val imageEvents: DebugReportEventsFilterUiState,
-    val triggerEvents: DebugReportEventsFilterUiState,
+    val events: DebugReportEventsFilterUiState,
     val hold: DebugReportHoldFilterUiState?,
 )
 
@@ -43,7 +42,7 @@ data class DebugReportTimeFilterUiState(
 )
 
 /**
- * Ui state for an events filter, Image or Trigger.
+ * Ui state for the events filter.
  *
  * @param isShown true if the occurrences of these events are shown in the timeline. The selection of the filtered
  * events is only enabled in that case.

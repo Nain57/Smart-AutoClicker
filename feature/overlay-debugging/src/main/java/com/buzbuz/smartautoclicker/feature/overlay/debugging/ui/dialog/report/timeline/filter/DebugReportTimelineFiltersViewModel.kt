@@ -56,12 +56,8 @@ class DebugReportTimelineFiltersViewModel @Inject constructor(
         filters.update { it.copy(time = DebugReportTimelineFilter.Time(lowerBoundMs = lower, upperBoundMs = upper)) }
     }
 
-    fun setShowImageEvents(show: Boolean) {
-        filters.update { it.copy(image = it.image.copy(filterAll = !show)) }
-    }
-
-    fun setShowTriggerEvents(show: Boolean) {
-        filters.update { it.copy(trigger = it.trigger.copy(filterAll = !show)) }
+    fun setShowEvents(show: Boolean) {
+        filters.update { it.copy(events = it.events.copy(filterAll = !show)) }
     }
 
     fun setShowHoldChecks(show: Boolean) {
@@ -73,24 +69,14 @@ class DebugReportTimelineFiltersViewModel @Inject constructor(
     }
 
     fun setEventsFilter(filter: DebugReportTimelineFilter.Events) {
-        filters.update { current ->
-            when (filter) {
-                is DebugReportTimelineFilter.Events.Image ->
-                    current.copy(image = current.image.copy(filteredIds = filter.filteredIds))
-                is DebugReportTimelineFilter.Events.Trigger ->
-                    current.copy(trigger = current.trigger.copy(filteredIds = filter.filteredIds))
-            }
-        }
+        filters.update { current -> current.copy(events = current.events.copy(filteredIds = filter.filteredIds)) }
     }
 
-    fun getImageEventsFilter(): DebugReportTimelineFilter.Events.Image =
-        filters.value.image
-
-    fun getTriggerEventsFilter(): DebugReportTimelineFilter.Events.Trigger =
-        filters.value.trigger
+    fun getEventsFilter(): DebugReportTimelineFilter.Events =
+        filters.value.events
 
     fun getFilters(): List<DebugReportTimelineFilter> =
-        filters.value.let { listOf(it.time, it.image, it.trigger, it.hold) }
+        filters.value.let { listOf(it.time, it.events, it.hold) }
 
     private fun List<DebugReportTimelineFilter>.toFilters(): Filters {
         val time = filterIsInstance<DebugReportTimelineFilter.Time>().firstOrNull()
@@ -99,10 +85,8 @@ class DebugReportTimelineFiltersViewModel @Inject constructor(
 
         return Filters(
             time = DebugReportTimelineFilter.Time(lowerBoundMs = lower, upperBoundMs = upper),
-            image = filterIsInstance<DebugReportTimelineFilter.Events.Image>().firstOrNull()
-                ?: DebugReportTimelineFilter.Events.Image(),
-            trigger = filterIsInstance<DebugReportTimelineFilter.Events.Trigger>().firstOrNull()
-                ?: DebugReportTimelineFilter.Events.Trigger(),
+            events = filterIsInstance<DebugReportTimelineFilter.Events>().firstOrNull()
+                ?: DebugReportTimelineFilter.Events(),
             hold = filterIsInstance<DebugReportTimelineFilter.Hold>().firstOrNull()
                 ?: DebugReportTimelineFilter.Hold(),
         )
@@ -118,8 +102,7 @@ class DebugReportTimelineFiltersViewModel @Inject constructor(
                 upperValueText = filters.time.upperBoundMs.formatDebugTimelineTimestamp(),
                 isRangeSelectable = args.reportDurationMs > 0,
             ),
-            imageEvents = filters.image.toUiState(),
-            triggerEvents = filters.trigger.toUiState(),
+            events = filters.events.toUiState(),
             hold =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) DebugReportHoldFilterUiState(
                     showHoldChecks = filters.hold.showHoldChecks,
@@ -136,8 +119,7 @@ class DebugReportTimelineFiltersViewModel @Inject constructor(
 
     private data class Filters(
         val time: DebugReportTimelineFilter.Time,
-        val image: DebugReportTimelineFilter.Events.Image,
-        val trigger: DebugReportTimelineFilter.Events.Trigger,
+        val events: DebugReportTimelineFilter.Events,
         val hold: DebugReportTimelineFilter.Hold,
     )
 }

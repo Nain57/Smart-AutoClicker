@@ -59,8 +59,7 @@ class DebugReportTimelineFiltersViewModelTest {
         assertEquals(
             listOf(
                 DebugReportTimelineFilter.Time(lowerBoundMs = 0, upperBoundMs = REPORT_DURATION_MS),
-                DebugReportTimelineFilter.Events.Image(),
-                DebugReportTimelineFilter.Events.Trigger(),
+                DebugReportTimelineFilter.Events(),
                 DebugReportTimelineFilter.Hold(),
             ),
             viewModel.getFilters(),
@@ -81,8 +80,7 @@ class DebugReportTimelineFiltersViewModelTest {
                     upperValueText = "00:00:10.000",
                     isRangeSelectable = true,
                 ),
-                imageEvents = DebugReportEventsFilterUiState(isShown = true, filteredCount = 0),
-                triggerEvents = DebugReportEventsFilterUiState(isShown = true, filteredCount = 0),
+                events = DebugReportEventsFilterUiState(isShown = true, filteredCount = 0),
                 hold = DebugReportHoldFilterUiState(showHoldChecks = true, showReleases = true),
             ),
             viewModel.uiState.value,
@@ -93,8 +91,7 @@ class DebugReportTimelineFiltersViewModelTest {
     fun `current filters are restored`() {
         val currentFilters = listOf(
             DebugReportTimelineFilter.Time(lowerBoundMs = 1_000, upperBoundMs = 5_000),
-            DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L, 2L)),
-            DebugReportTimelineFilter.Events.Trigger(filterAll = true, filteredIds = setOf(3L)),
+            DebugReportTimelineFilter.Events(filteredIds = setOf(1L, 2L)),
             DebugReportTimelineFilter.Hold(showHoldChecks = false, showReleases = true),
         )
         createViewModel(currentFilters = currentFilters)
@@ -104,8 +101,7 @@ class DebugReportTimelineFiltersViewModelTest {
         val uiState = viewModel.uiState.value
         assertEquals(1_000L, uiState.time.lowerValueMs)
         assertEquals(5_000L, uiState.time.upperValueMs)
-        assertEquals(DebugReportEventsFilterUiState(isShown = true, filteredCount = 2), uiState.imageEvents)
-        assertEquals(DebugReportEventsFilterUiState(isShown = false, filteredCount = 0), uiState.triggerEvents)
+        assertEquals(DebugReportEventsFilterUiState(isShown = true, filteredCount = 2), uiState.events)
         assertEquals(DebugReportHoldFilterUiState(showHoldChecks = false, showReleases = true), uiState.hold)
     }
 
@@ -171,69 +167,49 @@ class DebugReportTimelineFiltersViewModelTest {
     }
 
     @Test
-    fun `hiding image events hides the filtered count`() = runTest {
-        createViewModel(currentFilters = listOf(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L))))
+    fun `hiding events hides the filtered count`() = runTest {
+        createViewModel(currentFilters = listOf(DebugReportTimelineFilter.Events(filteredIds = setOf(1L))))
         collectUiState()
 
-        viewModel.setShowImageEvents(false)
+        viewModel.setShowEvents(false)
 
         assertEquals(
-            DebugReportTimelineFilter.Events.Image(filterAll = true, filteredIds = setOf(1L)),
-            viewModel.getImageEventsFilter(),
+            DebugReportTimelineFilter.Events(filterAll = true, filteredIds = setOf(1L)),
+            viewModel.getEventsFilter(),
         )
         assertEquals(
             DebugReportEventsFilterUiState(isShown = false, filteredCount = 0),
-            viewModel.uiState.value.imageEvents,
+            viewModel.uiState.value.events,
         )
 
-        viewModel.setShowImageEvents(true)
+        viewModel.setShowEvents(true)
 
         assertEquals(
             DebugReportEventsFilterUiState(isShown = true, filteredCount = 1),
-            viewModel.uiState.value.imageEvents,
+            viewModel.uiState.value.events,
         )
     }
 
     @Test
-    fun `trigger events are hidden`() = runTest {
+    fun `events filter is set`() = runTest {
         createViewModel()
         collectUiState()
 
-        viewModel.setShowTriggerEvents(false)
+        viewModel.setEventsFilter(DebugReportTimelineFilter.Events(filteredIds = setOf(1L, 2L)))
 
-        assertEquals(DebugReportTimelineFilter.Events.Trigger(filterAll = true), viewModel.getTriggerEventsFilter())
-        assertEquals(
-            DebugReportEventsFilterUiState(isShown = false, filteredCount = 0),
-            viewModel.uiState.value.triggerEvents,
-        )
-    }
-
-    @Test
-    fun `events filters are set on the matching events type`() = runTest {
-        createViewModel()
-        collectUiState()
-
-        viewModel.setEventsFilter(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L, 2L)))
-        viewModel.setEventsFilter(DebugReportTimelineFilter.Events.Trigger(filteredIds = setOf(3L)))
-
-        assertEquals(
-            DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L, 2L)),
-            viewModel.getImageEventsFilter(),
-        )
-        assertEquals(DebugReportTimelineFilter.Events.Trigger(filteredIds = setOf(3L)), viewModel.getTriggerEventsFilter())
-        assertEquals(2, viewModel.uiState.value.imageEvents.filteredCount)
-        assertEquals(1, viewModel.uiState.value.triggerEvents.filteredCount)
+        assertEquals(DebugReportTimelineFilter.Events(filteredIds = setOf(1L, 2L)), viewModel.getEventsFilter())
+        assertEquals(2, viewModel.uiState.value.events.filteredCount)
     }
 
     @Test
     fun `events filter doesn't change the shown state`() {
-        createViewModel(currentFilters = listOf(DebugReportTimelineFilter.Events.Image(filterAll = true)))
+        createViewModel(currentFilters = listOf(DebugReportTimelineFilter.Events(filterAll = true)))
 
-        viewModel.setEventsFilter(DebugReportTimelineFilter.Events.Image(filteredIds = setOf(1L)))
+        viewModel.setEventsFilter(DebugReportTimelineFilter.Events(filteredIds = setOf(1L)))
 
         assertEquals(
-            DebugReportTimelineFilter.Events.Image(filterAll = true, filteredIds = setOf(1L)),
-            viewModel.getImageEventsFilter(),
+            DebugReportTimelineFilter.Events(filterAll = true, filteredIds = setOf(1L)),
+            viewModel.getEventsFilter(),
         )
     }
 

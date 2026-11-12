@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 import android.content.Context
 
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
@@ -93,7 +93,7 @@ class TryElementUseCaseTest {
 
     @Test
     fun `try event waits for the overlays to hide`() = runTest {
-        val event: ScreenEvent = mockk()
+        val event: Event = mockk()
         launch { useCase.tryEvent(mockContext, mockScenario, event) }
 
         advanceTimeBy(499.milliseconds)

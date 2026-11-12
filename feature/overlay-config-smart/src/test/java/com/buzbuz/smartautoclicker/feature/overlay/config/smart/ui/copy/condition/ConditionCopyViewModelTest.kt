@@ -432,6 +432,7 @@ class ConditionCopyViewModelTest {
             name = name,
             durationMs = 1_000L,
             restartWhenReached = false,
+            priority = 0,
         )
 
     /** A mocked screen condition: the real ones are holding an android Rect, unavailable in local tests. */

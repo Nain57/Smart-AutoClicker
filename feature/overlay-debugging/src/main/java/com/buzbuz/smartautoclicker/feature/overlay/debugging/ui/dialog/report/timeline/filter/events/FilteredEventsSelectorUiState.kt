@@ -16,16 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.timeline.filter.events
 
-import androidx.annotation.StringRes
-
 /**
  * Ui state of the [FilteredEventsSelectorDialog].
  *
- * @param title the type of events selected, Image or Trigger.
  * @param items the events of the scenario of the last debug report, empty if there is none.
  */
 data class FilteredEventsSelectorUiState(
-    @param:StringRes val title: Int,
     val items: List<FilteredEventsSelectorItem>,
 )
 

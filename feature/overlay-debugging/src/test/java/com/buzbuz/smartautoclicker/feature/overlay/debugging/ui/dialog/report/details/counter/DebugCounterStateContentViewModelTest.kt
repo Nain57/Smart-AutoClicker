@@ -19,12 +19,11 @@ package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.d
 import android.content.Context
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceCounterState
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllCounterStateUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 
 import io.mockk.coEvery
@@ -56,14 +55,7 @@ class DebugCounterStateContentViewModelTest {
     private val mockGetOccurrenceEvent: GetOccurrenceEventUseCase = mockk()
     private val mockGetAllCounterState: GetDebugOccurrenceAllCounterStateUseCase = mockk()
 
-    private val occurrence = DebugReportEventOccurrence.ScreenEvent(
-        eventId = EVENT_ID,
-        relativeTimestampMs = 0L,
-        conditionsResults = emptyList(),
-        counterChanges = emptyList(),
-        eventStateChanges = emptyList(),
-        frameNumber = 1L,
-    )
+    private val occurrence = testEventOccurrence(eventId = EVENT_ID)
     private val countersState = MutableStateFlow<List<DebugEventOccurrenceCounterState>>(emptyList())
 
     private lateinit var context: Context
@@ -74,7 +66,7 @@ class DebugCounterStateContentViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         context = RuntimeEnvironment.getApplication()
 
-        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns screenEvent()
+        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns testEvent(id = EVENT_ID)
         every { mockGetAllCounterState(occurrence) } returns countersState
 
         viewModel = DebugCounterStateContentViewModel(
@@ -145,16 +137,6 @@ class DebugCounterStateContentViewModelTest {
     private fun TestScope.collectUiState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
-
-    private fun screenEvent() = ScreenEvent(
-        id = Identifier(id = EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Screen event",
-        conditionOperator = 1,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
 }
 
 private const val SCENARIO_ID = 10L

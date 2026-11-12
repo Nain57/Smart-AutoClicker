@@ -16,11 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportHoldReleaseReason
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testHeldEventCheck
 
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -56,7 +57,7 @@ class DebugReportEventOccurrenceDetailsViewModelTest {
 
     @Test
     fun `empty title while the event is loading`() {
-        createViewModel(screenOccurrence())
+        createViewModel(testEventOccurrence(eventId = EVENT_ID))
 
         assertEquals(
             DebugReportEventOccurrenceUiState(dialogTitle = "", pages = DebugReportEventOccurrencePage.entries),
@@ -66,8 +67,8 @@ class DebugReportEventOccurrenceDetailsViewModelTest {
 
     @Test
     fun `event name as title with all pages for an event occurrence`() = runTest {
-        val occurrence = screenOccurrence()
-        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns screenEvent(name = "Collect reward")
+        val occurrence = testEventOccurrence(eventId = EVENT_ID)
+        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns testEvent(id = EVENT_ID, name = "Collect reward")
         createViewModel(occurrence)
         collectUiState()
 
@@ -86,15 +87,8 @@ class DebugReportEventOccurrenceDetailsViewModelTest {
 
     @Test
     fun `only the conditions page for a held event check`() = runTest {
-        val occurrence = DebugReportEventOccurrence.HeldEventCheck.Screen(
-            eventId = EVENT_ID,
-            relativeTimestampMs = 0L,
-            conditionsResults = emptyList(),
-            releaseReason = DebugReportHoldReleaseReason.UNFULFILLED,
-            holdDurationMs = 100L,
-            frameNumber = 1L,
-        )
-        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns screenEvent(name = "Hold jump")
+        val occurrence = testHeldEventCheck(eventId = EVENT_ID, releaseReason = DebugReportHoldReleaseReason.UNFULFILLED)
+        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns testEvent(id = EVENT_ID, name = "Hold jump")
         createViewModel(occurrence)
         collectUiState()
 
@@ -109,7 +103,7 @@ class DebugReportEventOccurrenceDetailsViewModelTest {
 
     @Test
     fun `empty title when the event doesn't exist anymore`() = runTest {
-        val occurrence = screenOccurrence()
+        val occurrence = testEventOccurrence(eventId = EVENT_ID)
         coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns null
         createViewModel(occurrence)
         collectUiState()
@@ -127,25 +121,6 @@ class DebugReportEventOccurrenceDetailsViewModelTest {
     private fun TestScope.collectUiState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
-
-    private fun screenOccurrence() = DebugReportEventOccurrence.ScreenEvent(
-        eventId = EVENT_ID,
-        relativeTimestampMs = 0L,
-        conditionsResults = emptyList(),
-        counterChanges = emptyList(),
-        eventStateChanges = emptyList(),
-        frameNumber = 1L,
-    )
-
-    private fun screenEvent(name: String) = ScreenEvent(
-        id = Identifier(id = EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = name,
-        conditionOperator = 1,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
 }
 
 private const val SCENARIO_ID = 10L

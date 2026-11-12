@@ -21,7 +21,7 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
@@ -220,8 +220,8 @@ class TryImageConditionViewModelTest {
         mockk { every { this@mockk.threshold } returns threshold }
 
     private fun occurrence(result: DebugLiveEventConditionResult.Screen?): DebugLiveEventOccurrence =
-        DebugLiveEventOccurrence.Screen(
-            event = mockk<ScreenEvent>(),
+        DebugLiveEventOccurrence(
+            event = mockk<Event>(),
             fulfilled = result?.isFulfilled ?: false,
             fulfilledCount = 1,
             processingDurationMs = 42,

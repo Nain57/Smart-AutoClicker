@@ -16,14 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.event
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllScreenEventStateUseCase
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllTriggerEventStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
+import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllEventStateUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 
 import io.mockk.coEvery
@@ -47,19 +44,10 @@ import org.junit.Test
 class DebugEventsStateContentViewModelTest {
 
     private val mockGetOccurrenceEvent: GetOccurrenceEventUseCase = mockk()
-    private val mockGetAllImgEvtState: GetDebugOccurrenceAllScreenEventStateUseCase = mockk()
-    private val mockGetAllTrigEvtState: GetDebugOccurrenceAllTriggerEventStateUseCase = mockk()
+    private val mockGetAllEventState: GetDebugOccurrenceAllEventStateUseCase = mockk()
 
-    private val occurrence = DebugReportEventOccurrence.ScreenEvent(
-        eventId = EVENT_ID,
-        relativeTimestampMs = 0L,
-        conditionsResults = emptyList(),
-        counterChanges = emptyList(),
-        eventStateChanges = emptyList(),
-        frameNumber = 1L,
-    )
-    private val screenEventsState = MutableStateFlow<List<DebugEventOccurrenceEventState.Screen>>(emptyList())
-    private val triggerEventsState = MutableStateFlow<List<DebugEventOccurrenceEventState.Trigger>>(emptyList())
+    private val occurrence = testEventOccurrence(eventId = EVENT_ID)
+    private val eventsState = MutableStateFlow<List<DebugEventOccurrenceEventState>>(emptyList())
 
     private lateinit var viewModel: DebugEventsStateContentViewModel
 
@@ -67,15 +55,13 @@ class DebugEventsStateContentViewModelTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns screenEvent()
-        every { mockGetAllImgEvtState(occurrence) } returns screenEventsState
-        every { mockGetAllTrigEvtState(occurrence) } returns triggerEventsState
+        coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns testEvent(id = EVENT_ID)
+        every { mockGetAllEventState(occurrence) } returns eventsState
 
         viewModel = DebugEventsStateContentViewModel(
             destination = DebugReportEventOccurrenceDetailsDestination(scenarioId = SCENARIO_ID, occurrence = occurrence),
             getOccurrenceEvent = mockGetOccurrenceEvent,
-            getAllImgEvtState = mockGetAllImgEvtState,
-            getAllTrigEvtState = mockGetAllTrigEvtState,
+            getAllEventState = mockGetAllEventState,
         )
     }
 
@@ -92,7 +78,7 @@ class DebugEventsStateContentViewModelTest {
     @Test
     fun `loading when the event doesn't exist anymore`() = runTest {
         coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns null
-        screenEventsState.value = listOf(screenState(id = 1L, current = true))
+        eventsState.value = listOf(eventState(id = 1L, current = true))
         collectUiState()
 
         assertEquals(DebugEventsStateContentUiState.Loading, viewModel.uiState.value)
@@ -106,40 +92,20 @@ class DebugEventsStateContentViewModelTest {
     }
 
     @Test
-    fun `only screen events section without trigger events`() = runTest {
-        screenEventsState.value = listOf(
-            screenState(id = 1L, current = true),
-            screenState(id = 2L, current = false, previous = true),
+    fun `all events states in a single list, keeping the use case order`() = runTest {
+        eventsState.value = listOf(
+            eventState(id = 2L, current = true),
+            eventState(id = 1L, current = false, previous = true),
+            eventState(id = 3L, current = true, previous = false),
         )
         collectUiState()
 
         assertEquals(
             DebugEventsStateContentUiState.Available(
                 listOf(
-                    imageHeader(),
-                    DebugEventStateItem.EventState(key = "image_1", eventName = "Screen 1", isEnabled = true, haveChanged = false),
-                    DebugEventStateItem.EventState(key = "image_2", eventName = "Screen 2", isEnabled = false, haveChanged = true),
-                ),
-            ),
-            viewModel.uiState.value,
-        )
-    }
-
-    @Test
-    fun `screen and trigger events sections with unique keys`() = runTest {
-        screenEventsState.value = listOf(screenState(id = 1L, current = true))
-        triggerEventsState.value = listOf(
-            DebugEventOccurrenceEventState.Trigger(eventId = 1L, eventName = "Trigger 1", currentValue = true, previousValue = false),
-        )
-        collectUiState()
-
-        assertEquals(
-            DebugEventsStateContentUiState.Available(
-                listOf(
-                    imageHeader(),
-                    DebugEventStateItem.EventState(key = "image_1", eventName = "Screen 1", isEnabled = true, haveChanged = false),
-                    DebugEventStateItem.Header(title = R.string.item_event_state_header_trigger, icon = R.drawable.ic_trigger_event),
-                    DebugEventStateItem.EventState(key = "trigger_1", eventName = "Trigger 1", isEnabled = true, haveChanged = true),
+                    DebugEventStateItem(eventId = 2L, eventName = "Event 2", isEnabled = true, haveChanged = false),
+                    DebugEventStateItem(eventId = 1L, eventName = "Event 1", isEnabled = false, haveChanged = true),
+                    DebugEventStateItem(eventId = 3L, eventName = "Event 3", isEnabled = true, haveChanged = true),
                 ),
             ),
             viewModel.uiState.value,
@@ -150,27 +116,13 @@ class DebugEventsStateContentViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 
-    private fun imageHeader() =
-        DebugEventStateItem.Header(title = R.string.item_event_state_header_image, icon = R.drawable.ic_condition)
-
-    private fun screenState(id: Long, current: Boolean, previous: Boolean? = null) =
-        DebugEventOccurrenceEventState.Screen(
+    private fun eventState(id: Long, current: Boolean, previous: Boolean? = null) =
+        DebugEventOccurrenceEventState(
             eventId = id,
-            eventName = "Screen $id",
+            eventName = "Event $id",
             currentValue = current,
             previousValue = previous,
-            eventPriority = 0,
         )
-
-    private fun screenEvent() = ScreenEvent(
-        id = Identifier(id = EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Screen event",
-        conditionOperator = 1,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
 }
 
 private const val SCENARIO_ID = 10L

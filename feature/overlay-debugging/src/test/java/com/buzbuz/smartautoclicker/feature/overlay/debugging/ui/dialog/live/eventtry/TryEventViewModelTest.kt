@@ -26,7 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
@@ -225,7 +225,7 @@ class TryEventViewModelTest {
         verify(exactly = 1) { mockTryElement.stop() }
     }
 
-    private fun createViewModel(event: ScreenEvent = screenEvent()) {
+    private fun createViewModel(event: Event = screenEvent()) {
         viewModel = TryEventViewModel(context, TryEventDestination(mockScenario, event), mockTryElement)
     }
 
@@ -233,7 +233,7 @@ class TryEventViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 
-    private fun screenEvent(actions: List<Action> = emptyList()): ScreenEvent =
+    private fun screenEvent(actions: List<Action> = emptyList()): Event =
         mockk {
             every { name } returns EVENT_NAME
             every { conditionOperator } returns AND
@@ -241,11 +241,11 @@ class TryEventViewModelTest {
         }
 
     private fun occurrence(
-        event: ScreenEvent = screenEvent(),
+        event: Event = screenEvent(),
         fulfilled: Boolean = false,
         conditionsResults: List<DebugLiveEventConditionResult.Screen> = emptyList(),
     ): DebugLiveEventOccurrence =
-        DebugLiveEventOccurrence.Screen(
+        DebugLiveEventOccurrence(
             event = event,
             fulfilled = fulfilled,
             fulfilledCount = 1,

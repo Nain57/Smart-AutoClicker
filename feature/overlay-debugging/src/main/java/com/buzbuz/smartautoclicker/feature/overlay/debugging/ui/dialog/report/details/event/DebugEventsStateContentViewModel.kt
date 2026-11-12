@@ -22,17 +22,15 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllScreenEventStateUseCase
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllTriggerEventStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
+import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllEventStateUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 import javax.inject.Inject
@@ -42,8 +40,7 @@ import javax.inject.Inject
 class DebugEventsStateContentViewModel @Inject constructor(
     destination: OverlayDestination,
     getOccurrenceEvent: GetOccurrenceEventUseCase,
-    getAllImgEvtState: GetDebugOccurrenceAllScreenEventStateUseCase,
-    getAllTrigEvtState: GetDebugOccurrenceAllTriggerEventStateUseCase,
+    getAllEventState: GetDebugOccurrenceAllEventStateUseCase,
 ) : ViewModel() {
 
     private val args = destination as DebugReportEventOccurrenceDetailsDestination
@@ -51,60 +48,23 @@ class DebugEventsStateContentViewModel @Inject constructor(
     val uiState: StateFlow<DebugEventsStateContentUiState> =
         flow {
             getOccurrenceEvent(args.scenarioId, args.occurrence) ?: return@flow
-            emitAll(
-                combine(getAllImgEvtState(args.occurrence), getAllTrigEvtState(args.occurrence)) { imgStates, trigStates ->
-                    toUiState(imgStates.toUiItems(IMAGE_EVENT_KEY_PREFIX), trigStates.toUiItems(TRIGGER_EVENT_KEY_PREFIX))
-                }
-            )
+            emitAll(getAllEventState(args.occurrence).map { states -> states.toUiState() })
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = DebugEventsStateContentUiState.Loading,
         )
 
-    private fun List<DebugEventOccurrenceEventState>.toUiItems(keyPrefix: String): List<DebugEventStateItem.EventState> =
-        map { state ->
-            DebugEventStateItem.EventState(
-                key = "$keyPrefix${state.eventId}",
-                eventName = state.eventName,
-                isEnabled = state.currentValue,
-                haveChanged = state.previousValue != null,
-            )
-        }
-
-    private fun toUiState(
-        imgItems: List<DebugEventStateItem>,
-        trigItems: List<DebugEventStateItem>,
-    ): DebugEventsStateContentUiState {
-        if (imgItems.isEmpty() && trigItems.isEmpty()) return DebugEventsStateContentUiState.Empty
-
-        return DebugEventsStateContentUiState.Available(
-            eventsState = buildList {
-                if (imgItems.isNotEmpty()) {
-                    add(getImageEventsHeader())
-                    addAll(imgItems)
-                }
-
-                if (trigItems.isNotEmpty()) {
-                    add(getTriggerEventsHeader())
-                    addAll(trigItems)
-                }
+    private fun List<DebugEventOccurrenceEventState>.toUiState(): DebugEventsStateContentUiState =
+        if (isEmpty()) DebugEventsStateContentUiState.Empty
+        else DebugEventsStateContentUiState.Available(
+            eventsState = map { state ->
+                DebugEventStateItem(
+                    eventId = state.eventId,
+                    eventName = state.eventName,
+                    isEnabled = state.currentValue,
+                    haveChanged = state.previousValue != null,
+                )
             },
         )
-    }
-
-    private fun getImageEventsHeader(): DebugEventStateItem.Header =
-        DebugEventStateItem.Header(
-            title = R.string.item_event_state_header_image,
-            icon = R.drawable.ic_condition,
-        )
-
-    private fun getTriggerEventsHeader(): DebugEventStateItem.Header =
-        DebugEventStateItem.Header(
-            title = R.string.item_event_state_header_trigger,
-            icon = R.drawable.ic_trigger_event,
-        )
 }
-
-private const val IMAGE_EVENT_KEY_PREFIX = "image_"
-private const val TRIGGER_EVENT_KEY_PREFIX = "trigger_"

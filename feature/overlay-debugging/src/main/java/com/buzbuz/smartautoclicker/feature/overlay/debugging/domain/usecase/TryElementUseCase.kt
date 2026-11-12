@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 import android.content.Context
 
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
@@ -55,7 +55,7 @@ class TryElementUseCase @Inject constructor(
         getDebugLiveDetectionResult(minDisplayDuration = minDisplayDuration, filterNotFulfilled = false)
             .combine(isTrying) { result, trying -> if (trying) result else null }
 
-    suspend fun tryEvent(context: Context, scenario: Scenario, event: ScreenEvent) {
+    suspend fun tryEvent(context: Context, scenario: Scenario, event: Event) {
         delay(TRY_START_DELAY)
         smartProcessingRepository.tryEvent(context, scenario, event)
     }

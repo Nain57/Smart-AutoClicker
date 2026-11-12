@@ -23,17 +23,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.findWithId
 
 import javax.inject.Inject
 
-/** The event of a debug report occurrence, read in the screen or trigger events of its scenario. */
+/** The event of a debug report occurrence, read in the events of its scenario. */
 class GetOccurrenceEventUseCase @Inject constructor(
     private val smartRepository: IRepository,
 ) {
 
     /** @return the event of the occurrence, or null if it doesn't exist anymore. */
     suspend operator fun invoke(scenarioId: Long, occurrence: DebugReportEventOccurrence): Event? =
-        when (occurrence) {
-            is DebugReportEventOccurrence.ScreenEvent,
-            is DebugReportEventOccurrence.HeldEventCheck.Screen -> smartRepository.getEvents(scenarioId)
-            is DebugReportEventOccurrence.TriggerEvent,
-            is DebugReportEventOccurrence.HeldEventCheck.Trigger -> smartRepository.getTriggerEvents(scenarioId)
-        }.findWithId(occurrence.eventId)
+        smartRepository.getEvents(scenarioId).findWithId(occurrence.eventId)
 }

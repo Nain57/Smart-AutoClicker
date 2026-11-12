@@ -6,12 +6,10 @@
     <string name="item_title_report_total_duration">總時長</string>
     <string name="item_title_report_frame_processed">已處理影格數</string>
     <string name="item_title_report_avg_image_processing_duration">平均處理耗時</string>
-    <string name="item_title_report_image_event_fulfilled">已滿足的螢幕事件</string>
-    <string name="item_title_report_trigger_event_fulfilled">已滿足的觸發事件</string>
+    <string name="item_title_report_event_fulfilled">已滿足的事件</string>
     <string name="title_event_occurrence_empty">無事件</string>
     <string name="desc_event_occurrence_empty">上次情境工作階段期間未執行任何事件。</string>
     <string name="item_event_occurrence_frame_number">影格 #%1$d</string>
-    <string name="item_event_occurrence_trigger">觸發</string>
     <string name="item_event_occurrence_one_condition_fulfilled">已滿足：%1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">未滿足：%1$s</string>
     <string name="item_event_occurrence_several_condition_processed">已處理 %1$d 個條件</string>
@@ -38,18 +36,13 @@
     <string name="item_event_occurrence_details_trigger_desc_counter">計數器已到：%1$s %2$s %3$s</string>
     <string name="title_event_occurrence_counters_empty">無計數器</string>
     <string name="desc_event_occurrence_counters_empty">本情境未定義計數器。</string>
-    <string name="item_event_state_header_image">影像事件</string>
-    <string name="item_event_state_header_trigger">觸發事件</string>
     <string name="overlay_title_results">結果</string>
     <string name="overlay_title_threshold">閾值</string>
 
     <string name="dialog_overlay_title_timeline_filters">時間軸篩選</string>
-    <string name="field_debug_filter_image_events_title">影像事件</string>
-    <string name="field_debug_filter_image_events_show_desc_on">在時間軸中顯示影像事件發生記錄</string>
-    <string name="field_debug_filter_image_events_show_desc_off">在時間軸中隱藏所有影像事件發生記錄</string>
-    <string name="field_debug_filter_trigger_events_title">觸發事件</string>
-    <string name="field_debug_filter_trigger_events_show_desc_on">在時間軸中顯示觸發事件發生記錄</string>
-    <string name="field_debug_filter_trigger_events_show_desc_off">在時間軸中隱藏所有觸發事件發生記錄</string>
+    <string name="field_debug_filter_events_title">事件</string>
+    <string name="field_debug_filter_events_show_desc_on">在時間軸中顯示事件發生記錄</string>
+    <string name="field_debug_filter_events_show_desc_off">在時間軸中隱藏所有事件發生記錄</string>
     <string name="field_debug_filter_hold_checks_title">顯示手勢按住檢查</string>
     <string name="field_debug_filter_hold_checks_show_desc_on">在時間軸中顯示保持手勢按住的檢查</string>
     <string name="field_debug_filter_hold_checks_show_desc_off">在時間軸中隱藏保持手勢按住的檢查</string>

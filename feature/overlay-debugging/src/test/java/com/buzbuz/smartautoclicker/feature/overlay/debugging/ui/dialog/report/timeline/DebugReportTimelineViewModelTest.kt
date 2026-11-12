@@ -20,23 +20,24 @@ import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportHoldReleaseReason
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetLastReportScenarioUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testHeldEventCheck
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFilter
 
 import io.mockk.every
 import io.mockk.mockk
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -56,7 +57,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class DebugReportTimelineViewModelTest {
@@ -65,8 +65,8 @@ class DebugReportTimelineViewModelTest {
     private val mockGetLastReportScenario: GetLastReportScenarioUseCase = mockk()
 
     private val occurrences = MutableStateFlow<List<DebugReportEventOccurrence>?>(null)
-    private val screenEvents = MutableStateFlow<List<ScreenEvent>?>(null)
-    private val triggerEvents = MutableStateFlow<List<TriggerEvent>?>(null)
+    private val scenario = MutableStateFlow<Scenario?>(null)
+    private val events = MutableStateFlow<List<Event>?>(null)
 
     private lateinit var context: Context
     private lateinit var viewModel: DebugReportTimelineViewModel
@@ -77,8 +77,8 @@ class DebugReportTimelineViewModelTest {
         context = RuntimeEnvironment.getApplication()
 
         every { mockDebuggingRepository.getLastReportEventsOccurrences() } returns occurrences
-        every { mockGetLastReportScenario.screenEvents() } returns screenEvents
-        every { mockGetLastReportScenario.triggerEvents() } returns triggerEvents
+        every { mockGetLastReportScenario.scenario() } returns scenario
+        every { mockGetLastReportScenario.events() } returns events
 
         viewModel = DebugReportTimelineViewModel(context, mockDebuggingRepository, mockGetLastReportScenario)
     }
@@ -102,7 +102,7 @@ class DebugReportTimelineViewModelTest {
 
     @Test
     fun `not available when the report scenario doesn't exist anymore`() = runTest {
-        occurrences.value = listOf(screenOccurrence())
+        occurrences.value = listOf(occurrence())
         collectUiState()
 
         assertEquals(DebugReportTimelineUiState.NotAvailable, viewModel.uiState.value)
@@ -117,10 +117,12 @@ class DebugReportTimelineViewModelTest {
     }
 
     @Test
-    fun `screen event occurrence`() = runTest {
+    fun `event occurrence`() = runTest {
         setReport(
-            occurrences = listOf(screenOccurrence(timestampMs = 1_500, frameNumber = 42)),
-            screenEvents = listOf(screenEvent(actions = listOf(mockk<Click>(), mockk<Pause>()))),
+            occurrences = listOf(occurrence(timestampMs = 1_500, frameNumber = 42)),
+            events = listOf(
+                testEvent(id = EVENT_ID, name = EVENT_NAME, actions = listOf(mockk<Click>(), mockk<Pause>())),
+            ),
         )
         collectUiState()
 
@@ -128,7 +130,7 @@ class DebugReportTimelineViewModelTest {
         assertEquals(1_500L, state.durationMs)
 
         val item = state.eventsOccurrences.single()
-        assertEquals(SCREEN_EVENT_NAME, item.eventName)
+        assertEquals(EVENT_NAME, item.eventName)
         assertEquals(SCENARIO_ID, item.scenarioId)
         assertEquals(R.drawable.ic_screen_event, item.eventNameIconRes)
         assertEquals(DebugReportTimelineOccurrenceKind.EVENT, item.kind)
@@ -144,20 +146,6 @@ class DebugReportTimelineViewModelTest {
     }
 
     @Test
-    fun `trigger event occurrence`() = runTest {
-        setReport(
-            occurrences = listOf(triggerOccurrence()),
-            triggerEvents = listOf(triggerEvent()),
-        )
-        collectUiState()
-
-        val item = (viewModel.uiState.value as DebugReportTimelineUiState.Available).eventsOccurrences.single()
-        assertEquals(TRIGGER_EVENT_NAME, item.eventName)
-        assertEquals(R.drawable.ic_trigger_event, item.eventNameIconRes)
-        assertEquals(context.getString(R.string.item_event_occurrence_trigger), item.occurrenceText)
-    }
-
-    @Test
     fun `held event checks`() = runTest {
         setReport(
             occurrences = listOf(
@@ -165,7 +153,7 @@ class DebugReportTimelineViewModelTest {
                 heldCheck(releaseReason = DebugReportHoldReleaseReason.UNFULFILLED),
                 heldCheck(releaseReason = DebugReportHoldReleaseReason.ACTIONS_COMPLETED),
             ),
-            screenEvents = listOf(screenEvent(actions = listOf(mockk<Click>()))),
+            events = listOf(testEvent(id = EVENT_ID, actions = listOf(mockk<Click>()))),
         )
         collectUiState()
 
@@ -187,8 +175,8 @@ class DebugReportTimelineViewModelTest {
     @Test
     fun `occurrences of deleted events are not displayed`() = runTest {
         setReport(
-            occurrences = listOf(screenOccurrence(eventId = 99L), screenOccurrence()),
-            screenEvents = listOf(screenEvent()),
+            occurrences = listOf(occurrence(eventId = 99L), occurrence()),
+            events = listOf(testEvent(id = EVENT_ID)),
         )
         collectUiState()
 
@@ -199,18 +187,17 @@ class DebugReportTimelineViewModelTest {
     @Test
     fun `filters are applied`() = runTest {
         setReport(
-            occurrences = listOf(screenOccurrence(), triggerOccurrence()),
-            screenEvents = listOf(screenEvent()),
-            triggerEvents = listOf(triggerEvent()),
+            occurrences = listOf(occurrence(eventId = EVENT_ID), occurrence(eventId = OTHER_EVENT_ID)),
+            events = listOf(testEvent(id = EVENT_ID, name = EVENT_NAME), testEvent(id = OTHER_EVENT_ID, name = "Other")),
         )
         collectUiState()
 
-        val filters = listOf(DebugReportTimelineFilter.Events.Image(filterAll = true))
+        val filters = listOf(DebugReportTimelineFilter.Events(filteredIds = setOf(OTHER_EVENT_ID)))
         viewModel.setFilters(filters)
 
         assertEquals(filters, viewModel.getFilters())
         val items = (viewModel.uiState.value as DebugReportTimelineUiState.Available).eventsOccurrences
-        assertEquals(listOf(TRIGGER_EVENT_NAME), items.map { it.eventName })
+        assertEquals(listOf(EVENT_NAME), items.map { it.eventName })
     }
 
     @Test
@@ -223,8 +210,8 @@ class DebugReportTimelineViewModelTest {
     @Test
     fun `report duration is the timestamp of the last occurrence`() = runTest {
         setReport(
-            occurrences = listOf(screenOccurrence(timestampMs = 100), screenOccurrence(timestampMs = 2_500)),
-            screenEvents = listOf(screenEvent()),
+            occurrences = listOf(occurrence(timestampMs = 100), occurrence(timestampMs = 2_500)),
+            events = listOf(testEvent(id = EVENT_ID)),
         )
         collectUiState()
 
@@ -235,64 +222,20 @@ class DebugReportTimelineViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 
-    private fun setReport(
-        occurrences: List<DebugReportEventOccurrence>,
-        screenEvents: List<ScreenEvent> = emptyList(),
-        triggerEvents: List<TriggerEvent> = emptyList(),
-    ) {
+    private fun setReport(occurrences: List<DebugReportEventOccurrence>, events: List<Event> = emptyList()) {
         this.occurrences.value = occurrences
-        this.screenEvents.value = screenEvents
-        this.triggerEvents.value = triggerEvents
+        this.scenario.value = Scenario(id = Identifier(id = SCENARIO_ID), name = "Scenario", detectionQuality = 600)
+        this.events.value = events
     }
 
-    private fun screenEvent(actions: List<Action> = emptyList()) = ScreenEvent(
-        id = Identifier(id = SCREEN_EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = SCREEN_EVENT_NAME,
-        conditionOperator = 1,
-        actions = actions,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
+    private fun occurrence(eventId: Long = EVENT_ID, timestampMs: Long = 0, frameNumber: Long = 1) =
+        testEventOccurrence(eventId = eventId, relativeTimestampMs = timestampMs, frameNumber = frameNumber)
 
-    private fun triggerEvent() = TriggerEvent(
-        id = Identifier(id = TRIGGER_EVENT_ID),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = TRIGGER_EVENT_NAME,
-        conditionOperator = 1,
-    )
-
-    private fun screenOccurrence(eventId: Long = SCREEN_EVENT_ID, timestampMs: Long = 0, frameNumber: Long = 1) =
-        DebugReportEventOccurrence.ScreenEvent(
-            eventId = eventId,
-            relativeTimestampMs = timestampMs,
-            conditionsResults = emptyList(),
-            counterChanges = emptyList(),
-            eventStateChanges = emptyList(),
-            frameNumber = frameNumber,
-        )
-
-    private fun triggerOccurrence() = DebugReportEventOccurrence.TriggerEvent(
-        eventId = TRIGGER_EVENT_ID,
-        relativeTimestampMs = 0,
-        conditionsResults = emptyList(),
-        counterChanges = emptyList(),
-        eventStateChanges = emptyList(),
-    )
-
-    private fun heldCheck(releaseReason: DebugReportHoldReleaseReason?) = DebugReportEventOccurrence.HeldEventCheck.Screen(
-        eventId = SCREEN_EVENT_ID,
-        relativeTimestampMs = 0,
-        conditionsResults = emptyList(),
-        releaseReason = releaseReason,
-        holdDurationMs = 1_000,
-        frameNumber = 1,
-    )
+    private fun heldCheck(releaseReason: DebugReportHoldReleaseReason?) =
+        testHeldEventCheck(eventId = EVENT_ID, releaseReason = releaseReason, holdDurationMs = 1_000)
 }
 
 private const val SCENARIO_ID = 1L
-private const val SCREEN_EVENT_ID = 10L
-private const val SCREEN_EVENT_NAME = "Screen event"
-private const val TRIGGER_EVENT_ID = 20L
-private const val TRIGGER_EVENT_NAME = "Trigger event"
+private const val EVENT_ID = 10L
+private const val EVENT_NAME = "Event"
+private const val OTHER_EVENT_ID = 20L

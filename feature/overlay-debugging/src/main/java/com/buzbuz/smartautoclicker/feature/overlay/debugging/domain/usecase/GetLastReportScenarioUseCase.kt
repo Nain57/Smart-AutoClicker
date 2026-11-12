@@ -17,8 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 
@@ -45,13 +44,8 @@ class GetLastReportScenarioUseCase @Inject constructor(
             overview?.scenarioId?.let { id -> smartRepository.getScenario(id) }
         }
 
-    fun screenEvents(): Flow<List<ScreenEvent>?> =
+    fun events(): Flow<List<Event>?> =
         scenario().flatMapLatest { scenario ->
             scenario?.id?.databaseId?.let { dbId -> smartRepository.getEventsFlow(dbId) } ?: flowOf(null)
-        }
-
-    fun triggerEvents(): Flow<List<TriggerEvent>?> =
-        scenario().flatMapLatest { scenario ->
-            scenario?.id?.databaseId?.let { dbId -> smartRepository.getTriggerEventsFlow(dbId) } ?: flowOf(null)
         }
 }

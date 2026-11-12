@@ -34,32 +34,14 @@ sealed interface DebugReportTimelineFilter {
             occurrence.relativeTimestampMs !in lowerBoundMs..upperBoundMs
     }
 
-    sealed interface Events : DebugReportTimelineFilter {
-
-        /** If true, filter all ImageEvents/TriggerEvents occurrences. */
-        val filterAll: Boolean
-        /** Only used if [filterAll] is false. Specify the ids of the Events to filters.*/
-        val filteredIds: Set<Long>
-
-        fun copyFilter(filteredIds: Set<Long>): Events =
-            when (this) {
-                is Image -> copy(filteredIds = filteredIds)
-                is Trigger -> copy(filteredIds = filteredIds)
-            }
-
-        /** Filter on ImageEvents. */
-        data class Image(override val filterAll: Boolean = false, override val filteredIds: Set<Long> = emptySet()) : Events {
-            override fun shouldFilter(occurrence: DebugReportEventOccurrence): Boolean =
-                occurrence is DebugReportEventOccurrence.ScreenEvent &&
-                        (filterAll || filteredIds.contains(occurrence.eventId))
-        }
-
-        /** Filter on TriggerEvents. */
-        data class Trigger(override val filterAll: Boolean = false, override val filteredIds: Set<Long> = emptySet()) : Events {
-            override fun shouldFilter(occurrence: DebugReportEventOccurrence): Boolean =
-                occurrence is DebugReportEventOccurrence.TriggerEvent &&
-                        (filterAll || filteredIds.contains(occurrence.eventId))
-        }
+    /**
+     * Filter on the Events occurrences.
+     * @param filterAll if true, filter all Events occurrences.
+     * @param filteredIds only used if [filterAll] is false. Specify the ids of the Events to filters.
+     */
+    data class Events(val filterAll: Boolean = false, val filteredIds: Set<Long> = emptySet()) : DebugReportTimelineFilter {
+        override fun shouldFilter(occurrence: DebugReportEventOccurrence): Boolean =
+            occurrence is DebugReportEventOccurrence.Event && (filterAll || filteredIds.contains(occurrence.eventId))
     }
 
     /**

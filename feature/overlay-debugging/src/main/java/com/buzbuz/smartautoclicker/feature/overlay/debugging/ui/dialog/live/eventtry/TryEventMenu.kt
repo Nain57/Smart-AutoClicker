@@ -60,7 +60,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEve
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.DetectionResultsScreenOverlay
@@ -75,7 +75,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uist
  */
 internal class TryEventDestination(
     val scenario: Scenario,
-    val event: ScreenEvent,
+    val event: Event,
 ) : MenuDestination
 
 @Composable

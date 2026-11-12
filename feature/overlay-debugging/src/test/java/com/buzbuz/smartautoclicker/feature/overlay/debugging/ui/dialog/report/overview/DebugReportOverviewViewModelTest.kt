@@ -105,8 +105,7 @@ class DebugReportOverviewViewModelTest {
                     R.string.item_title_report_avg_image_processing_duration,
                     40.milliseconds.toString(),
                 ),
-                imageEventFulfilledCount = OverviewEntry(R.string.item_title_report_image_event_fulfilled, "7"),
-                triggerEventFulfilledCount = OverviewEntry(R.string.item_title_report_trigger_event_fulfilled, "3"),
+                eventFulfilledCount = OverviewEntry(R.string.item_title_report_event_fulfilled, "10"),
             ),
             viewModel.uiState.value,
         )
@@ -133,8 +132,7 @@ class DebugReportOverviewViewModelTest {
         duration = 12.seconds,
         frameCount = 150,
         averageFrameProcessingDuration = 40.milliseconds,
-        imageEventFulfilledCount = 7,
-        triggerEventFulfilledCount = 3,
+        eventFulfilledCount = 10,
         counterNames = emptySet(),
     )
 }

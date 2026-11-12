@@ -17,14 +17,10 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging
 
 import android.content.Context
-import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
+
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveHeldEvent
@@ -77,7 +73,7 @@ class LiveDebuggingViewModel @Inject constructor(
 
 private fun DebugLiveEventOccurrence.toLastPositiveDebugInfo(context: Context): LiveDebuggingUiState =
     LiveDebuggingUiState(
-        eventIcon = event.getDebugIcon(),
+        eventIcon = R.drawable.ic_condition,
         eventName = event.name,
         eventFulfilledCount = fulfilledCount.toString(),
         eventDuration = context.getDurationText(processingDurationMs),
@@ -93,13 +89,6 @@ private fun List<Action>.toActionItems(): List<LiveDebuggingActionsItem> =
 
 private fun DebugLiveHeldEvent.toHeldEventText(context: Context): String =
     "${event.name} - $holdDurationS${context.getString(R.string.dropdown_label_time_unit_s)}"
-
-@DrawableRes
-private fun Event.getDebugIcon(): Int =
-    when (this) {
-        is ScreenEvent -> R.drawable.ic_condition
-        is TriggerEvent -> R.drawable.ic_trigger_event
-    }
 
 private fun Context.getDurationText(durationMs: Long): String =
     "$durationMs${getString(R.string.dropdown_label_time_unit_ms)}"

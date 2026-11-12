@@ -21,7 +21,8 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlp
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModel
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -37,7 +38,7 @@ class GetRequiredAlphabetModelsUseCase @Inject constructor(
         .mapRequiredAlphabets()
         .mapModels(ocrModelsRepository.recognitionModels)
 
-    private fun Flow<List<ScreenEvent>>.mapRequiredAlphabets(): Flow<Set<OCRAlphabet>> =
+    private fun Flow<List<Event>>.mapRequiredAlphabets(): Flow<Set<OCRAlphabet>> =
         map { events ->
             buildSet {
                 events.forEach { event ->

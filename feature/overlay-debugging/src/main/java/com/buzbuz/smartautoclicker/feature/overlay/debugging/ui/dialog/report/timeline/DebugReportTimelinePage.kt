@@ -259,7 +259,7 @@ private fun previewOccurrence(
                 DebugReportTimelineEventActionItem(1, R.drawable.ic_action_pause),
             )
             else emptyList(),
-        occurrence = DebugReportEventOccurrence.ScreenEvent(
+        occurrence = DebugReportEventOccurrence.Event(
             eventId = 1L,
             relativeTimestampMs = id * 1000L,
             frameNumber = 120L + id,

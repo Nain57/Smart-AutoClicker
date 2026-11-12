@@ -18,11 +18,10 @@ package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportOverview
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -61,8 +60,7 @@ class GetLastReportScenarioUseCaseTest {
     @Test
     fun `no scenario without report`() = runTest {
         assertNull(useCase.scenario().first())
-        assertNull(useCase.screenEvents().first())
-        assertNull(useCase.triggerEvents().first())
+        assertNull(useCase.events().first())
     }
 
     @Test
@@ -70,10 +68,8 @@ class GetLastReportScenarioUseCaseTest {
         lastReportOverview.value = overview(scenarioId = SCENARIO_ID)
 
         assertNull(useCase.scenario().first())
-        assertNull(useCase.screenEvents().first())
-        assertNull(useCase.triggerEvents().first())
+        assertNull(useCase.events().first())
         verify(exactly = 0) { mockSmartRepository.getEventsFlow(any()) }
-        verify(exactly = 0) { mockSmartRepository.getTriggerEventsFlow(any()) }
     }
 
     @Test
@@ -87,15 +83,12 @@ class GetLastReportScenarioUseCaseTest {
 
     @Test
     fun `events of the report scenario`() = runTest {
-        val screenEvents = listOf(screenEvent())
-        val triggerEvents = listOf(triggerEvent())
+        val events = listOf(testEvent(id = 1L), testEvent(id = 2L))
         coEvery { mockSmartRepository.getScenario(SCENARIO_ID) } returns scenario()
-        every { mockSmartRepository.getEventsFlow(SCENARIO_ID) } returns flowOf(screenEvents)
-        every { mockSmartRepository.getTriggerEventsFlow(SCENARIO_ID) } returns flowOf(triggerEvents)
+        every { mockSmartRepository.getEventsFlow(SCENARIO_ID) } returns flowOf(events)
         lastReportOverview.value = overview(scenarioId = SCENARIO_ID)
 
-        assertEquals(screenEvents, useCase.screenEvents().first())
-        assertEquals(triggerEvents, useCase.triggerEvents().first())
+        assertEquals(events, useCase.events().first())
     }
 
     private fun overview(scenarioId: Long) = DebugReportOverview(
@@ -103,29 +96,12 @@ class GetLastReportScenarioUseCaseTest {
         duration = 10.seconds,
         frameCount = 100,
         averageFrameProcessingDuration = 1.seconds,
-        imageEventFulfilledCount = 2,
-        triggerEventFulfilledCount = 1,
+        eventFulfilledCount = 3,
         counterNames = emptySet(),
     )
 
     private fun scenario() = Scenario(id = Identifier(id = SCENARIO_ID), name = "Scenario", detectionQuality = 600)
 
-    private fun screenEvent() = ScreenEvent(
-        id = Identifier(id = 1L),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Screen event",
-        conditionOperator = 1,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
-
-    private fun triggerEvent() = TriggerEvent(
-        id = Identifier(id = 2L),
-        scenarioId = Identifier(id = SCENARIO_ID),
-        name = "Trigger event",
-        conditionOperator = 1,
-    )
 }
 
 private const val SCENARIO_ID = 42L

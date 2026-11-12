@@ -40,8 +40,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.LOWER_OR_EQUALS
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportConditionResult
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
@@ -100,50 +98,43 @@ class DebugConditionContentViewModel @Inject constructor(
             conditionOperatorValueText = conditionOperator.getOperatorDisplayName(),
         )
 
-    @Suppress("UNCHECKED_CAST")
+    /** Conditions are displayed in the event order, only the ones with a result are kept. */
     private fun List<DebugReportConditionResult>.toItems(event: Event): List<EventOccurrenceItem> =
-        when (event) {
-            is ScreenEvent -> (this@toItems as? List<DebugReportConditionResult.ScreenCondition>)?.toImageItems(event)
-            is TriggerEvent -> (this@toItems as? List<DebugReportConditionResult.TriggerCondition>)?.toTriggerItems(event)
-        } ?: emptyList()
-
-    private fun List<DebugReportConditionResult.ScreenCondition>.toImageItems(
-        event: ScreenEvent,
-    ): List<EventOccurrenceItem> =
         event.conditions
             .sortedBy { condition -> condition.priority }
             .mapNotNull { condition ->
-                this@toImageItems.find { result -> condition.id.databaseId == result.conditionId }?.let { result ->
-                    EventOccurrenceItem.Screen(
-                        id = result.conditionId,
-                        condition = condition,
-                        conditionName = condition.name,
-                        durationText = result.detectionDurationMs.formatDebugDuration(),
-                        shouldDetectedValue = condition.shouldBeDetected,
-                        isFulfilledValue = result.isFulFilled,
-                        confidenceValid = result.confidenceRate.toDisplayConfidence() >= condition.threshold.toMinimumConfidence(),
-                        confidenceText = context.getString(
-                            R.string.item_event_occurrence_details_image_confidence,
-                            result.confidenceRate.toDisplayConfidence(), condition.threshold.toMinimumConfidence(),
-                        ),
-                    )
+                val result = find { result -> condition.id.databaseId == result.conditionId } ?: return@mapNotNull null
+                when {
+                    condition is ScreenCondition && result is DebugReportConditionResult.ScreenCondition ->
+                        condition.toItem(result)
+                    condition is TriggerCondition && result is DebugReportConditionResult.TriggerCondition ->
+                        condition.toItem(result)
+                    else -> null
                 }
             }
 
-    private fun List<DebugReportConditionResult.TriggerCondition>.toTriggerItems(
-        event: TriggerEvent,
-    ): List<EventOccurrenceItem> =
-        event.conditions
-            .mapNotNull { condition ->
-                this@toTriggerItems.find { result -> condition.id.databaseId == result.conditionId }?.let { result ->
-                    EventOccurrenceItem.Trigger(
-                        id = result.conditionId,
-                        conditionName = condition.name,
-                        iconRes = condition.getIcon(),
-                        description = condition.getDescription(),
-                    )
-                }
-            }
+    private fun ScreenCondition.toItem(result: DebugReportConditionResult.ScreenCondition): EventOccurrenceItem =
+        EventOccurrenceItem.Screen(
+            id = result.conditionId,
+            condition = this,
+            conditionName = name,
+            durationText = result.detectionDurationMs.formatDebugDuration(),
+            shouldDetectedValue = shouldBeDetected,
+            isFulfilledValue = result.isFulFilled,
+            confidenceValid = result.confidenceRate.toDisplayConfidence() >= threshold.toMinimumConfidence(),
+            confidenceText = context.getString(
+                R.string.item_event_occurrence_details_image_confidence,
+                result.confidenceRate.toDisplayConfidence(), threshold.toMinimumConfidence(),
+            ),
+        )
+
+    private fun TriggerCondition.toItem(result: DebugReportConditionResult.TriggerCondition): EventOccurrenceItem =
+        EventOccurrenceItem.Trigger(
+            id = result.conditionId,
+            conditionName = name,
+            iconRes = getIcon(),
+            description = getDescription(),
+        )
 
     private fun TriggerCondition.getDescription(): String =
         when (this) {

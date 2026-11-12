@@ -96,12 +96,8 @@ internal fun DebugReportTimelineFiltersScreen(
         },
         onDismissClicked = dropUnlessResumed(block = close),
         onTimeRangeChanged = viewModel::setTimeRange,
-        onShowImageEventsChanged = viewModel::setShowImageEvents,
-        onSelectImageEventsClicked = dropUnlessResumed { onEventsSelectorClicked(viewModel.getImageEventsFilter()) },
-        onShowTriggerEventsChanged = viewModel::setShowTriggerEvents,
-        onSelectTriggerEventsClicked = dropUnlessResumed {
-            onEventsSelectorClicked(viewModel.getTriggerEventsFilter())
-        },
+        onShowEventsChanged = viewModel::setShowEvents,
+        onSelectEventsClicked = dropUnlessResumed { onEventsSelectorClicked(viewModel.getEventsFilter()) },
         onShowHoldChecksChanged = viewModel::setShowHoldChecks,
         onShowReleasesChanged = viewModel::setShowReleases,
     )
@@ -113,10 +109,8 @@ internal fun DebugReportTimelineFiltersDialog(
     onSaveClicked: () -> Unit,
     onDismissClicked: () -> Unit,
     onTimeRangeChanged: (lowerValueMs: Long, upperValueMs: Long) -> Unit,
-    onShowImageEventsChanged: (Boolean) -> Unit,
-    onSelectImageEventsClicked: () -> Unit,
-    onShowTriggerEventsChanged: (Boolean) -> Unit,
-    onSelectTriggerEventsClicked: () -> Unit,
+    onShowEventsChanged: (Boolean) -> Unit,
+    onSelectEventsClicked: () -> Unit,
     onShowHoldChecksChanged: (Boolean) -> Unit,
     onShowReleasesChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -148,21 +142,9 @@ internal fun DebugReportTimelineFiltersDialog(
 
             ContentCard(modifier = Modifier.fillMaxWidth()) {
                 EventsFilterFields(
-                    uiState = uiState.imageEvents,
-                    title = stringResource(R.string.field_debug_filter_image_events_title),
-                    showDescriptionOn = stringResource(R.string.field_debug_filter_image_events_show_desc_on),
-                    showDescriptionOff = stringResource(R.string.field_debug_filter_image_events_show_desc_off),
-                    onShowChanged = onShowImageEventsChanged,
-                    onSelectClicked = onSelectImageEventsClicked,
-                )
-                HorizontalFieldDivider()
-                EventsFilterFields(
-                    uiState = uiState.triggerEvents,
-                    title = stringResource(R.string.field_debug_filter_trigger_events_title),
-                    showDescriptionOn = stringResource(R.string.field_debug_filter_trigger_events_show_desc_on),
-                    showDescriptionOff = stringResource(R.string.field_debug_filter_trigger_events_show_desc_off),
-                    onShowChanged = onShowTriggerEventsChanged,
-                    onSelectClicked = onSelectTriggerEventsClicked,
+                    uiState = uiState.events,
+                    onShowChanged = onShowEventsChanged,
+                    onSelectClicked = onSelectEventsClicked,
                 )
             }
 
@@ -225,17 +207,18 @@ private fun TimeFilterCard(
 @Composable
 private fun EventsFilterFields(
     uiState: DebugReportEventsFilterUiState,
-    title: String,
-    showDescriptionOn: String,
-    showDescriptionOff: String,
     onShowChanged: (Boolean) -> Unit,
     onSelectClicked: () -> Unit,
 ) {
     SwitchField(
-        title = title,
+        title = stringResource(R.string.field_debug_filter_events_title),
         checked = uiState.isShown,
         onCheckedChange = onShowChanged,
-        description = showDescription(isShown = uiState.isShown, on = showDescriptionOn, off = showDescriptionOff),
+        description = showDescription(
+            isShown = uiState.isShown,
+            on = stringResource(R.string.field_debug_filter_events_show_desc_on),
+            off = stringResource(R.string.field_debug_filter_events_show_desc_off),
+        ),
     )
     HorizontalFieldDivider()
     SelectorField(
@@ -266,17 +249,14 @@ private fun DebugReportTimelineFiltersDialogPreview() {
                     upperValueText = "00:01:30.000",
                     isRangeSelectable = true,
                 ),
-                imageEvents = DebugReportEventsFilterUiState(isShown = true, filteredCount = 2),
-                triggerEvents = DebugReportEventsFilterUiState(isShown = false, filteredCount = 0),
+                events = DebugReportEventsFilterUiState(isShown = true, filteredCount = 2),
                 hold = DebugReportHoldFilterUiState(showHoldChecks = true, showReleases = false),
             ),
             onSaveClicked = {},
             onDismissClicked = {},
             onTimeRangeChanged = { _, _ -> },
-            onShowImageEventsChanged = {},
-            onSelectImageEventsClicked = {},
-            onShowTriggerEventsChanged = {},
-            onSelectTriggerEventsClicked = {},
+            onShowEventsChanged = {},
+            onSelectEventsClicked = {},
             onShowHoldChecksChanged = {},
             onShowReleasesChanged = {},
         )
