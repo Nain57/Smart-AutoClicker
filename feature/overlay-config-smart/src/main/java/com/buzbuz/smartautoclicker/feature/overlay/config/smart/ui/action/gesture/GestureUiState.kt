@@ -72,7 +72,6 @@ sealed interface GestureMotionUiState {
         override val isInError: Boolean,
         val position: GesturePositionUiState,
         /** False when the parent event has no screen condition to press on, forcing a press on a position. */
-        val isConditionSelectionVisible: Boolean,
         val offsetDescription: String,
     ) : GestureMotionUiState
 
@@ -84,7 +83,6 @@ sealed interface GestureMotionUiState {
         override val canMoveUp: Boolean,
         override val canMoveDown: Boolean,
         val position: GesturePositionUiState,
-        val isConditionSelectionVisible: Boolean,
         val offsetDescription: String,
         val durationMs: String,
         val durationError: Boolean,

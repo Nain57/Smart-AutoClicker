@@ -16,19 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils
 
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-
-internal fun Action.isValidInEvent(event: ScreenEvent?): Boolean {
-    event ?: return false
-
-    return if (event.conditionOperator == AND && isClickOnCondition()) {
-        (this as Click).getClickOnConditionId() != null && isComplete()
-    } else isComplete()
-}
 
 internal fun Action.isClickOnCondition(): Boolean =
     this is Click && this.position is Position.Condition

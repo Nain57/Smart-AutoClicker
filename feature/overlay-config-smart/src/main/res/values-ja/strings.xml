@@ -204,8 +204,6 @@
     <string name="dropdown_counter_operation_label">演算</string>
     <string name="dialog_title_toggle_event">イベント状態</string>
     <string name="dialog_title_events_toggle">イベントの切り替え</string>
-    <string name="list_header_image_events">画面イベント</string>
-    <string name="list_header_trigger_events">トリガーイベント</string>
     <string name="field_change_all_title">すべて変更する</string>
     <string name="field_change_all_desc_manual">変更するイベントを手動で定義する</string>
     <string name="field_change_all_desc_enable_all">このシナリオですべてのイベントを有効にする</string>

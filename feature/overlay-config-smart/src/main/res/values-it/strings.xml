@@ -195,8 +195,6 @@
     <string name="list_header_copy_event_all">Eventi da tutti gli scenari</string>
     <string name="list_header_copy_conditions_this">Condizioni da questo evento</string>
     <string name="list_header_copy_conditions_all">Condizioni da tutti gli eventi</string>
-    <string name="list_header_image_events">Eventi sullo schermo</string>
-    <string name="list_header_trigger_events">Eventi scatenanti</string>
 
     <!--
       - SearchView hint

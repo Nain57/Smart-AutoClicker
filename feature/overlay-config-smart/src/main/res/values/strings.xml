@@ -515,8 +515,6 @@
     <string name="dialog_title_toggle_event">Event state</string>
     <string name="dialog_title_events_toggle">Events toggles</string>
 
-    <string name="list_header_image_events">Screen Events</string>
-    <string name="list_header_trigger_events">Trigger Events</string>
     <string name="list_header_screen_condition_types">On screen</string>
     <string name="list_header_trigger_condition_types">Triggers</string>
 

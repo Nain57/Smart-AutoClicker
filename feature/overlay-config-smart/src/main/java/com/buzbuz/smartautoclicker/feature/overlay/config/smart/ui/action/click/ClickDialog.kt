@@ -235,7 +235,6 @@ internal fun ClickDialog(
             ContentCard(modifier = Modifier.fillMaxWidth()) {
                 GesturePositionField(
                     position = uiState.position,
-                    isConditionSelectionVisible = uiState.isConditionSelectionVisible,
                     bitmapProvider = bitmapProvider,
                     onXChanged = onXChanged,
                     onYChanged = onYChanged,
@@ -250,14 +249,12 @@ internal fun ClickDialog(
                         Modifier.tutorialMonitored(MonitoredViewType.CLICK_DIALOG_BUTTON_CONDITION),
                 )
 
-                if (uiState.isOffsetVisible) {
-                    HorizontalFieldDivider()
-                    SelectorField(
-                        title = stringResource(R.string.field_click_offset_title),
-                        onClick = onOffsetClicked,
-                        description = FieldDescription.Single(uiState.offsetDescription),
-                    )
-                }
+                HorizontalFieldDivider()
+                SelectorField(
+                    title = stringResource(R.string.field_click_offset_title),
+                    onClick = onOffsetClicked,
+                    description = FieldDescription.Single(uiState.offsetDescription),
+                )
             }
         }
     }
@@ -281,8 +278,6 @@ private fun ClickDialogPreview() {
                     pressDuration = "50",
                     pressDurationError = false,
                     position = GesturePositionUiState.Coordinates(x = "540", y = "{offset}"),
-                    isConditionSelectionVisible = true,
-                    isOffsetVisible = true,
                     offsetDescription = "X=0 Y=0",
                 ),
                 bitmapProvider = { null },

@@ -293,8 +293,6 @@
     <string name="field_change_counter_effect_desc_operation">%1$s = %1$s %2$s %3$s</string>
     <string name="dialog_title_toggle_event">Trạng thái Sự kiện</string>
     <string name="dialog_title_events_toggle">Chuyển đổi Sự kiện</string>
-    <string name="list_header_image_events">Sự kiện màn hình</string>
-    <string name="list_header_trigger_events">Sự kiện kích hoạt</string>
     <string name="field_change_all_title">Thay đổi tất cả</string>
     <string name="field_change_all_desc_manual">Xác định các Sự kiện để thay đổi theo cách thủ công</string>
     <string name="field_change_all_desc_enable_all">Kích hoạt tất cả các Sự kiện trong kịch bản này</string>

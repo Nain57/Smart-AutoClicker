@@ -67,14 +67,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.counte
  * The operation applied to a counter with the operand, a static value, the value of another counter or the position
  * of a condition.
  *
- * @param isConditionOperandAvailable true to allow the selection of a condition as operand.
  * @param bitmapProvider loads the bitmap of an image condition operand, null if it can't be loaded.
  */
 @Composable
 internal fun CounterOperationCard(
     operator: CounterOperationDropdownItem,
     operand: CounterOperandUiItem,
-    isConditionOperandAvailable: Boolean,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onOperatorSelected: (CounterOperationDropdownItem) -> Unit,
     onOperandTypeSelected: (CounterOperandType) -> Unit,
@@ -97,7 +95,7 @@ internal fun CounterOperationCard(
                 label = stringResource(R.string.dropdown_comparison_operator_label),
             )
 
-            val operandTypes = if (isConditionOperandAvailable) allOperandTypes else valueOperandTypes
+            val operandTypes = allOperandTypes
             val selectedIndex = operandTypes.indexOf(operand.toOperandType()).takeIf { it != -1 }
             SegmentedButtons(
                 items = operandTypes.map { type -> SegmentedButtonItem(icon = type.toIconRes()) },
@@ -255,7 +253,6 @@ private fun CounterOperationCardPreview() {
                         ),
                         hasAvailableConditions = true,
                     ),
-                    isConditionOperandAvailable = true,
                     bitmapProvider = { null },
                     onOperatorSelected = {},
                     onOperandTypeSelected = {},

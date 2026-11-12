@@ -32,10 +32,13 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -53,16 +56,16 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
-class ScreenEventsEditorTest {
+class EventsEditorTest {
 
     private val scenarioFlow = MutableStateFlow<Scenario?>(scenario())
-    private val deletedEvents = mutableListOf<ScreenEvent>()
+    private val deletedEvents = mutableListOf<Event>()
 
-    private lateinit var editor: ScreenEventsEditor
+    private lateinit var editor: EventsEditor
 
     @Before
     fun setUp() {
-        editor = ScreenEventsEditor(
+        editor = EventsEditor(
             onDeleteEvent = { deletedEvents.add(it) },
             parentItem = scenarioFlow,
         )
@@ -112,6 +115,55 @@ class ScreenEventsEditorTest {
         editor.updateList(listOf(event(1, priority = 5), event(2, priority = 2)))
 
         assertEquals(listOf(0, 1), editor.editedList.value?.map { it.priority })
+    }
+
+    @Test
+    fun `updateList normalizes event priorities per group`() {
+        editor.startEdition(emptyList())
+
+        editor.updateList(listOf(
+            event(1, priority = 5),
+            event(2, priority = 3, groupId = OTHER_GROUP_ID),
+            event(3, priority = 2),
+            event(4, priority = 7, groupId = OTHER_GROUP_ID),
+        ))
+
+        assertEquals(listOf(0, 0, 1, 1), editor.editedList.value?.map { it.priority })
+    }
+
+    // --- Groups ---
+
+    @Test
+    fun `getGroupEvents returns only the events of the group`() {
+        val event1 = event(1)
+        val event2 = event(2, groupId = OTHER_GROUP_ID)
+        editor.startEdition(listOf(event1, event2))
+
+        assertEquals(listOf(event2), editor.getGroupEvents(OTHER_GROUP_ID))
+    }
+
+    @Test
+    fun `setGroupEvents replaces the group events and keeps the other groups`() {
+        val event1 = event(1)
+        val event2 = event(2, groupId = OTHER_GROUP_ID)
+        val event3 = event(3)
+        editor.startEdition(listOf(event1, event2))
+
+        editor.setGroupEvents(GROUP_ID, listOf(event3))
+
+        assertEquals(listOf(event2, event3), editor.editedList.value)
+    }
+
+    @Test
+    fun `setGroupEvents removes the toggles targeting the removed events`() {
+        val removed = event(1)
+        val other = event(2, groupId = OTHER_GROUP_ID, actions = listOf(toggleEvent(1, listOf(removed.id))))
+        editor.startEdition(listOf(removed, other))
+
+        editor.setGroupEvents(GROUP_ID, emptyList())
+
+        val toggle = editor.editedList.value?.single()?.actions?.single() as ToggleEvent
+        assertTrue(toggle.eventToggles.isEmpty())
     }
 
     // --- Delete ---
@@ -170,6 +222,33 @@ class ScreenEventsEditorTest {
         editor.conditionsEditor.upsertEditedItem()
 
         assertEquals(event.copy(conditions = listOf(condition)), editor.editedItem.value)
+    }
+
+    @Test
+    fun `screen and trigger conditions can be mixed in the edited event`() {
+        val screenCondition = condition(1)
+        val triggerCondition = triggerCondition(2)
+        val event = event(1, conditions = listOf(screenCondition))
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(triggerCondition)
+        editor.conditionsEditor.upsertEditedItem()
+
+        assertEquals(listOf(screenCondition, triggerCondition), editor.editedItem.value?.conditions)
+    }
+
+    @Test
+    fun `delete in conditions editor updates edited event conditions`() {
+        val condition = triggerCondition(1)
+        val event = event(1, conditions = listOf(condition))
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(condition)
+        editor.conditionsEditor.deleteEditedItem()
+
+        assertEquals(event.copy(conditions = emptyList()), editor.editedItem.value)
     }
 
     @Test
@@ -348,6 +427,17 @@ class ScreenEventsEditorTest {
     }
 
     @Test
+    fun `deleteAllEventToggleReferencing keeps other events untouched`() {
+        val event1 = event(1)
+        val event2 = event(2, actions = listOf(pause(2)))
+        editor.startEdition(listOf(event1, event2))
+
+        editor.deleteAllEventToggleReferencing(event1)
+
+        assertEquals(listOf(event2), editor.editedList.value)
+    }
+
+    @Test
     fun `deleteAllEventToggleReferencing does nothing when edition is not started`() {
         editor.deleteAllEventToggleReferencing(event(1))
 
@@ -357,19 +447,17 @@ class ScreenEventsEditorTest {
     private fun event(
         id: Long,
         conditionOperator: Int = AND,
-        conditions: List<ScreenCondition> = emptyList(),
+        conditions: List<Condition> = emptyList(),
         actions: List<Action> = emptyList(),
         priority: Int = 0,
-    ) = ScreenEvent(
+        groupId: Identifier = GROUP_ID,
+    ) = testEvent(
         id = Identifier(databaseId = id),
-        scenarioId = SCENARIO_ID,
-        name = "event",
+        groupId = groupId,
         conditionOperator = conditionOperator,
         conditions = conditions,
         actions = actions,
         priority = priority,
-        keepDetecting = false,
-        cooldownMs = 0L,
     )
 
     private fun condition(id: Long) = ScreenCondition.Color(
@@ -381,6 +469,15 @@ class ScreenEventsEditorTest {
         priority = 0,
         color = 0xFF0000,
         detectionArea = Rect(0, 0, 10, 10),
+    )
+
+    private fun triggerCondition(id: Long) = TriggerCondition.OnTimerReached(
+        id = Identifier(databaseId = id),
+        eventId = EVENT_ID,
+        name = "trigger condition",
+        priority = 0,
+        durationMs = 1000L,
+        restartWhenReached = false,
     )
 
     private fun click(id: Long, position: Position) = Click(
@@ -444,5 +541,7 @@ class ScreenEventsEditorTest {
     private companion object {
         val SCENARIO_ID = Identifier(databaseId = 100L)
         val EVENT_ID = Identifier(databaseId = 10L)
+        val GROUP_ID = Identifier(databaseId = 20L)
+        val OTHER_GROUP_ID = Identifier(databaseId = 21L)
     }
 }

@@ -32,8 +32,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue.Condition.PositionType
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -48,6 +46,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.c
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.counter.CounterOperationDropdownItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.counter.CounterOperandType
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.counter.CounterOperandUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -152,7 +151,6 @@ class ChangeCounterViewModelTest {
                 counter = COUNTER,
                 operator = CounterOperationDropdownItem(ChangeCounter.OperationType.ADD),
                 operand = CounterOperandUiItem.StaticValue(10.0),
-                isConditionOperandAvailable = true,
                 effectDescription = context.getString(
                     R.string.field_change_counter_effect_desc_operation,
                     COUNTER.counterName,
@@ -190,15 +188,6 @@ class ChangeCounterViewModelTest {
         collectUiState()
 
         assertNull(uiState().counter)
-    }
-
-    @Test
-    fun `condition operand is not available for a trigger event`() = runTest {
-        editedEventStateFlow.value = EditedElementState(triggerEvent(), hasChanged = false, canBeSaved = true)
-        createViewModel(changeCounter())
-        collectUiState()
-
-        assertFalse(uiState().isConditionOperandAvailable)
     }
 
     @Test
@@ -490,9 +479,8 @@ class ChangeCounterViewModelTest {
         detectionType = EXACT,
     )
 
-    private fun screenEvent() = ScreenEvent(
+    private fun screenEvent() = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "Event",
         conditionOperator = AND,
         priority = 0,
@@ -500,12 +488,6 @@ class ChangeCounterViewModelTest {
         cooldownMs = 0,
     )
 
-    private fun triggerEvent() = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = "Event",
-        conditionOperator = AND,
-    )
 }
 
 private val SCENARIO_ID = Identifier(id = 5L)

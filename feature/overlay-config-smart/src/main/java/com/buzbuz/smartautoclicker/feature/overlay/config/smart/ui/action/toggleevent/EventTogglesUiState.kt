@@ -17,20 +17,13 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.toggleevent
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 
-/** State of the [EventTogglesDialog]. Sections without events are not displayed. */
+/** State of the [EventTogglesDialog]. */
 data class EventTogglesUiState(
-    val sections: List<EventTogglesSection>,
-)
-
-/** The events of one type, screen or trigger. */
-data class EventTogglesSection(
-    @param:StringRes val title: Int,
-    val items: List<EventToggleUiItem>,
+    val events: List<EventToggleUiItem>,
 )
 
 /** @param toggleType the change of the event state, null if it is not changed. */

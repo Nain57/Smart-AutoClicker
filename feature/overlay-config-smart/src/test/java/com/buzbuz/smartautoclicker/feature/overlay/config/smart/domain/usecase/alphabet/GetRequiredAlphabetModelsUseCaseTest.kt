@@ -22,7 +22,7 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRMod
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModelState
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 import io.mockk.every
 import io.mockk.mockk
@@ -162,7 +162,7 @@ class GetRequiredAlphabetModelsUseCaseTest {
 
     // region helpers
 
-    private fun mockEvents(events: List<ScreenEvent>) {
+    private fun mockEvents(events: List<Event>) {
         every { mockRepository.getEventsFlow(SCENARIO_ID) } returns flowOf(events)
     }
 
@@ -170,7 +170,7 @@ class GetRequiredAlphabetModelsUseCaseTest {
         every { mockOcrModelsRepository.recognitionModels } returns flowOf(models)
     }
 
-    private fun screenEvent(conditions: List<ScreenCondition> = emptyList()): ScreenEvent =
+    private fun screenEvent(conditions: List<ScreenCondition> = emptyList()): Event =
         mockk(relaxed = true) { every { this@mockk.conditions } returns conditions }
 
     private fun textCondition(alphabet: OCRAlphabet): ScreenCondition.Text =

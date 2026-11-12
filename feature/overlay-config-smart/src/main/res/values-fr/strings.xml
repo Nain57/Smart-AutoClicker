@@ -216,8 +216,6 @@
     <string name="list_header_copy_event_all">Évènements de tous les scenarios</string>
     <string name="list_header_copy_conditions_this">Condition de cet évènement</string>
     <string name="list_header_copy_conditions_all">Conditions de tous les évènements</string>
-    <string name="list_header_image_events">Évènements d\'écran</string>
-    <string name="list_header_trigger_events">Évènements déclencheurs</string>
 
     <!--
       - SearchView hint

@@ -111,6 +111,7 @@ class IsEventRelatedToUnreachableItemUseCaseTest {
         TriggerCondition.OnCounterCountReached(
             id = CONDITION_ID,
             eventId = EVENT_ID,
+            priority = 0,
             name = "reachable",
             counterName = REACHABLE_COUNTER_NAME,
             comparisonOperation = com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.GREATER,
@@ -121,6 +122,7 @@ class IsEventRelatedToUnreachableItemUseCaseTest {
         TriggerCondition.OnCounterCountReached(
             id = CONDITION_ID,
             eventId = EVENT_ID,
+            priority = 0,
             name = "unreachable",
             counterName = COUNTER_NAME,
             comparisonOperation = com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.GREATER,

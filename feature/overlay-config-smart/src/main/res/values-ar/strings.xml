@@ -347,8 +347,6 @@
     <string name="dialog_title_toggle_event">حالة الحدث</string>
     <string name="dialog_title_events_toggle">تبديل الأحداث</string>
 
-    <string name="list_header_image_events">أحداث الشاشة</string>
-    <string name="list_header_trigger_events">أحداث الزناد</string>
 
     <string name="field_change_all_title">تغيير الكل</string>
     <string name="field_change_all_desc_manual">تحديد الأحداث لتغييرها يدويا</string>

@@ -345,8 +345,6 @@
     <string name="dialog_title_toggle_event">Состояние события</string>
     <string name="dialog_title_events_toggle">Переключение событий</string>
 
-    <string name="list_header_image_events">Экранные события</string>
-    <string name="list_header_trigger_events">События-триггеры</string>
 
     <string name="field_change_all_title">Изменить все</string>
     <string name="field_change_all_desc_manual">Определить события для изменения вручную</string>

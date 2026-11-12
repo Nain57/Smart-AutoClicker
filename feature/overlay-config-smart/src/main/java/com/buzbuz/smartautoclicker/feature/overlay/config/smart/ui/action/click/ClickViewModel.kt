@@ -33,7 +33,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
@@ -213,7 +212,6 @@ class ClickViewModel @Inject constructor(
     private fun EditedElementState<Action>.toUiState(event: Event, eventConditions: List<ScreenCondition>): ClickUiState? {
         val click = value as? Click ?: return null
         val pressDurationMs = click.pressDuration ?: -1
-        val isScreenEvent = event is ScreenEvent
 
         return ClickUiState(
             canBeSaved = canBeSaved,
@@ -222,8 +220,6 @@ class ClickViewModel @Inject constructor(
             pressDuration = click.pressDuration?.toString() ?: "",
             pressDurationError = pressDurationMs <= 0,
             position = getGesturePositionUiState(click.position, event.conditionOperator, eventConditions),
-            isConditionSelectionVisible = isScreenEvent,
-            isOffsetVisible = isScreenEvent,
             offsetDescription = getOffsetDescription(click.offset),
         )
     }

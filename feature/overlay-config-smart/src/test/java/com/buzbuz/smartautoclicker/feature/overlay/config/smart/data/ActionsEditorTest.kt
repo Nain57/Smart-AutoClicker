@@ -28,9 +28,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
+
+import io.mockk.mockk
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -373,25 +376,21 @@ class ActionsEditorTest {
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
 
-    private fun triggerEvent() = TriggerEvent(
+    private fun triggerEvent() = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "trigger event",
         conditionOperator = AND,
+        conditions = listOf(mockk<TriggerCondition>(relaxed = true)),
     )
 
-    private fun screenEvent(conditionOperator: Int) = ScreenEvent(
+    private fun screenEvent(conditionOperator: Int) = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "screen event",
         conditionOperator = conditionOperator,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0L,
+        conditions = listOf(mockk<ScreenCondition>(relaxed = true)),
     )
 
     private companion object {
-        val SCENARIO_ID = Identifier(databaseId = 100L)
         val EVENT_ID = Identifier(databaseId = 10L)
         val ACTION_ID = Identifier(databaseId = 1L)
         val CONDITION_ID = Identifier(databaseId = 50L)

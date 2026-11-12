@@ -28,7 +28,5 @@ data class ClickUiState(
     val pressDurationError: Boolean,
     val position: GesturePositionUiState,
     /** False when the parent event has no screen condition to click on, forcing the click on a position. */
-    val isConditionSelectionVisible: Boolean,
-    val isOffsetVisible: Boolean,
     val offsetDescription: String,
 )

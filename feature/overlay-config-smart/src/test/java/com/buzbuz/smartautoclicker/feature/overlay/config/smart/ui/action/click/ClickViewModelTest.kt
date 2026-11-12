@@ -34,8 +34,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -51,6 +49,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.a
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.GetOffsetDescriptionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getClickPressDurationConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -167,8 +166,6 @@ class ClickViewModelTest {
                 pressDuration = "50",
                 pressDurationError = false,
                 position = GesturePositionUiState.Coordinates(x = "100", y = "200"),
-                isConditionSelectionVisible = true,
-                isOffsetVisible = true,
                 offsetDescription = context.getString(R.string.field_click_offset_desc_none),
             ),
             viewModel.uiState.value,
@@ -193,16 +190,6 @@ class ClickViewModelTest {
 
         assertEquals("0", uiState().pressDuration)
         assertTrue(uiState().pressDurationError)
-    }
-
-    @Test
-    fun `condition selection and offset are hidden on a trigger event`() = runTest {
-        editedEventStateFlow.value = EditedElementState(triggerEvent(), hasChanged = false, canBeSaved = true)
-        createViewModel(click())
-        collectUiState()
-
-        assertFalse(uiState().isConditionSelectionVisible)
-        assertFalse(uiState().isOffsetVisible)
     }
 
     @Test
@@ -525,9 +512,8 @@ class ClickViewModelTest {
         detectionType = EXACT,
     )
 
-    private fun screenEvent() = ScreenEvent(
+    private fun screenEvent() = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "Event",
         conditionOperator = AND,
         priority = 0,
@@ -535,15 +521,8 @@ class ClickViewModelTest {
         cooldownMs = 0,
     )
 
-    private fun triggerEvent() = TriggerEvent(
-        id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
-        name = "Event",
-        conditionOperator = AND,
-    )
 }
 
-private val SCENARIO_ID = Identifier(id = 5L)
 private val EVENT_ID = Identifier(id = 2L)
 private val CONDITION_ID = Identifier(id = 7L)
 private const val ACTION_NAME = "Action"

@@ -36,7 +36,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -370,7 +369,6 @@ class GestureViewModel @Inject constructor(
         val gesture = value as? Gesture ?: return null
         val selectedIndex = fingerIndex.coerceIn(0, gesture.fingers.lastIndex.coerceAtLeast(0))
         val finger = gesture.fingers.getOrNull(selectedIndex) ?: return null
-        val isScreenEvent = event is ScreenEvent
         val canHold = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && selectedIndex == 0
 
         return GestureUiState(
@@ -383,7 +381,6 @@ class GestureViewModel @Inject constructor(
                     finger = finger,
                     index = index,
                     isExpanded = motion.id in expandedMotions,
-                    isScreenEvent = isScreenEvent,
                     canHold = canHold,
                     conditionOperator = event.conditionOperator,
                     eventConditions = eventConditions,
@@ -415,7 +412,6 @@ class GestureViewModel @Inject constructor(
         finger: GestureFinger,
         index: Int,
         isExpanded: Boolean,
-        isScreenEvent: Boolean,
         canHold: Boolean,
         conditionOperator: Int,
         eventConditions: List<ScreenCondition>,
@@ -429,7 +425,6 @@ class GestureViewModel @Inject constructor(
                     description = position.toPressDescription(),
                     isInError = position.isInError(),
                     position = position,
-                    isConditionSelectionVisible = isScreenEvent,
                     offsetDescription = getOffsetDescription(offset),
                 )
             }
@@ -445,7 +440,6 @@ class GestureViewModel @Inject constructor(
                     canMoveUp = finger.canSwap(index, index - 1),
                     canMoveDown = finger.canSwap(index, index + 1),
                     position = position,
-                    isConditionSelectionVisible = isScreenEvent,
                     offsetDescription = getOffsetDescription(offset),
                     durationMs = durationMs.toString(),
                     durationError = durationError,

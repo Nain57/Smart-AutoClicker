@@ -86,7 +86,6 @@ import kotlin.math.roundToInt
  * The position of a click or of a gesture motion: either a pair of coordinates, each one being a number or a counter,
  * or a screen condition of the parent event.
  *
- * @param isConditionSelectionVisible false to only allow coordinates, when the parent event has no screen conditions.
  * @param bitmapProvider loads the bitmap of an image condition, null if it can't be loaded.
  * @param onConditionButtonClicked called to pick a condition, or to remove it if the position is already on one.
  * @param onConditionClicked called to pick another condition, only when it is selectable.
@@ -94,7 +93,6 @@ import kotlin.math.roundToInt
 @Composable
 internal fun GesturePositionField(
     position: GesturePositionUiState,
-    isConditionSelectionVisible: Boolean,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onXChanged: (String) -> Unit,
     onYChanged: (String) -> Unit,
@@ -143,18 +141,16 @@ internal fun GesturePositionField(
                         .heightIn(min = OutlinedTextFieldDefaults.MinHeight),
                 )
 
-                if (isConditionSelectionVisible) {
-                    ConditionButton(
-                        isOnCondition = isOnCondition,
-                        onClick = onConditionButtonClicked,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(top = KlickrTheme.spacing.s)
-                            .then(conditionButtonModifier)
-                            .fillMaxWidth()
-                            .heightIn(min = OutlinedTextFieldDefaults.MinHeight),
-                    )
-                }
+                ConditionButton(
+                    isOnCondition = isOnCondition,
+                    onClick = onConditionButtonClicked,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = KlickrTheme.spacing.s)
+                        .then(conditionButtonModifier)
+                        .fillMaxWidth()
+                        .heightIn(min = OutlinedTextFieldDefaults.MinHeight),
+                )
             }
         }
     } else {
@@ -185,16 +181,14 @@ internal fun GesturePositionField(
                         .fillMaxSize(),
                 )
 
-                if (isConditionSelectionVisible) {
-                    ConditionButton(
-                        isOnCondition = isOnCondition,
-                        onClick = onConditionButtonClicked,
-                        modifier = conditionButtonModifier
-                            .weight(1f, fill = false)
-                            .widthIn(max = PositionButtonMaxWidth)
-                            .fillMaxSize(),
-                    )
-                }
+                ConditionButton(
+                    isOnCondition = isOnCondition,
+                    onClick = onConditionButtonClicked,
+                    modifier = conditionButtonModifier
+                        .weight(1f, fill = false)
+                        .widthIn(max = PositionButtonMaxWidth)
+                        .fillMaxSize(),
+                )
             }
         }
     }
@@ -479,7 +473,6 @@ private fun GesturePositionFieldPreviewList() {
         if (index != 0) HorizontalDivider()
         GesturePositionField(
             position = position,
-            isConditionSelectionVisible = true,
             bitmapProvider = { null },
             onXChanged = {},
             onYChanged = {},

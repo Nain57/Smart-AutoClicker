@@ -344,8 +344,6 @@
     <string name="dialog_title_toggle_event">Estado del evento</string>
     <string name="dialog_title_events_toggle">Eventos alterna</string>
 
-    <string name="list_header_image_events">Eventos de pantalla</string>
-    <string name="list_header_trigger_events">Eventos desencadenantes</string>
 
     <string name="field_change_all_title">cambiar todo</string>
     <string name="field_change_all_desc_manual">Definir los eventos a cambiar manualmente</string>

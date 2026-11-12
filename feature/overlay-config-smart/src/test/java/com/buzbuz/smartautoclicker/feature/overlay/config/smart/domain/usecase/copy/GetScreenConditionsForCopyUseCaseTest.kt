@@ -20,11 +20,10 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
 import io.mockk.every
@@ -43,11 +42,8 @@ import org.junit.Test
 
 class GetScreenConditionsForCopyUseCaseTest {
 
-    private val allEditedEventsFlow = MutableStateFlow<List<ScreenEvent>>(emptyList())
+    private val allEditedEventsFlow = MutableStateFlow<List<Event>>(emptyList())
     private val editedEventStateFlow = MutableStateFlow(EditedElementState<Event>(value = null, hasChanged = false, canBeSaved = false))
-    private val editedScreenEventsStateFlow = MutableStateFlow(
-        EditedListState<ScreenEvent>(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
-    )
     private val allConditionsFlow = MutableStateFlow<List<Condition>>(emptyList())
 
     private val mockEditionState: IEditionState = mockk()
@@ -63,7 +59,6 @@ class GetScreenConditionsForCopyUseCaseTest {
     fun setUp() {
         every { mockEditionState.allEditedEventsFlow } returns allEditedEventsFlow
         every { mockEditionState.editedEventState } returns editedEventStateFlow
-        every { mockEditionState.editedScreenEventsState } returns editedScreenEventsStateFlow
         every { mockSmartRepository.allConditions } returns allConditionsFlow
         useCase = GetScreenConditionsForCopyUseCase(
             dispatcherIo = UnconfinedTestDispatcher(),
@@ -172,9 +167,27 @@ class GetScreenConditionsForCopyUseCaseTest {
         assertTrue(result.otherScenario.isEmpty())
     }
 
+    @Test
+    fun `trigger conditions of the edited scenario events are excluded`() = runTest {
+        val eventCondition = completeTriggerCondition(eventId = EVENT_ID)
+        val scenarioCondition = completeTriggerCondition(eventId = OTHER_EVENT_ID)
+        mockEditedEventState(eventId = EVENT_ID, conditions = listOf(eventCondition))
+        mockAllEditedEvents(listOf(EVENT_ID, OTHER_EVENT_ID))
+        mockEditedScreenEvents(listOf(
+            screenEventWithConditions(EVENT_ID, listOf(eventCondition)),
+            screenEventWithConditions(OTHER_EVENT_ID, listOf(scenarioCondition)),
+        ))
+        mockAllDbConditions(emptyList())
+
+        val result = useCase().first()
+
+        assertTrue(result.thisEvent.isEmpty())
+        assertTrue(result.thisScenario.isEmpty())
+    }
+
     // region helpers
 
-    private fun mockEditedEventState(eventId: Identifier, conditions: List<ScreenCondition>) {
+    private fun mockEditedEventState(eventId: Identifier, conditions: List<Condition>) {
         editedEventStateFlow.value = EditedElementState(
             value = screenEventWithConditions(eventId, conditions),
             hasChanged = false,
@@ -184,24 +197,21 @@ class GetScreenConditionsForCopyUseCaseTest {
 
     private fun mockAllEditedEvents(eventIds: List<Identifier>) {
         allEditedEventsFlow.value = eventIds.map { id ->
-            mockk<ScreenEvent>(relaxed = true) { every { this@mockk.id } returns id }
+            mockk<Event>(relaxed = true) { every { this@mockk.id } returns id }
         }
     }
 
-    private fun mockEditedScreenEvents(events: List<ScreenEvent>) {
-        editedScreenEventsStateFlow.value = EditedListState(
-            value = events,
-            itemValidity = List(events.size) { true },
-            hasChanged = false,
-            canBeSaved = true,
-        )
+    /** Replace the events of the edited scenario having the same identifier. */
+    private fun mockEditedScreenEvents(events: List<Event>) {
+        allEditedEventsFlow.value = allEditedEventsFlow.value
+            .filter { event -> events.none { it.id == event.id } } + events
     }
 
     private fun mockAllDbConditions(conditions: List<ScreenCondition>) {
         allConditionsFlow.value = conditions
     }
 
-    private fun screenEventWithConditions(eventId: Identifier, conditions: List<ScreenCondition>): ScreenEvent =
+    private fun screenEventWithConditions(eventId: Identifier, conditions: List<Condition>): Event =
         mockk(relaxed = true) {
             every { id } returns eventId
             every { this@mockk.conditions } returns conditions
@@ -211,6 +221,12 @@ class GetScreenConditionsForCopyUseCaseTest {
         mockk(relaxed = true) {
             every { this@mockk.eventId } returns eventId
             every { isComplete() } returns complete
+        }
+
+    private fun completeTriggerCondition(eventId: Identifier): TriggerCondition =
+        mockk(relaxed = true) {
+            every { this@mockk.eventId } returns eventId
+            every { isComplete() } returns true
         }
 
     // endregion

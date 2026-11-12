@@ -23,8 +23,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.counter.CounterReference
@@ -76,10 +74,7 @@ private fun CounterReference.toUiItem(
     getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
 ): CounterReferenceUiItem {
     val eventName = event.name
-    val eventIcon = when (event) {
-        is ScreenEvent -> R.drawable.ic_screen_event
-        is TriggerEvent -> R.drawable.ic_trigger_event
-    }
+    val eventIcon = R.drawable.ic_condition
 
     return when (this) {
         is CounterReference.ActionElement -> {

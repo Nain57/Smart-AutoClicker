@@ -308,6 +308,7 @@ class CounterReachedConditionViewModelTest {
     ) = TriggerCondition.OnCounterCountReached(
         id = Identifier(id = 1L),
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         counterName = counterName,
         comparisonOperation = ComparisonOperation.GREATER,
@@ -317,6 +318,7 @@ class CounterReachedConditionViewModelTest {
     private fun timerCondition() = TriggerCondition.OnTimerReached(
         id = Identifier(id = 3L),
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         durationMs = 1_000,
         restartWhenReached = false,

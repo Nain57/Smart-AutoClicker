@@ -415,6 +415,7 @@ class GetCounterReadReferencesUseCaseTest {
     ): TriggerCondition.OnCounterCountReached = TriggerCondition.OnCounterCountReached(
         id = Identifier(databaseId = 1L),
         eventId = Identifier(databaseId = 1L),
+        priority = 0,
         name = "Counter reached",
         counterName = counterName,
         comparisonOperation = ComparisonOperation.EQUALS,

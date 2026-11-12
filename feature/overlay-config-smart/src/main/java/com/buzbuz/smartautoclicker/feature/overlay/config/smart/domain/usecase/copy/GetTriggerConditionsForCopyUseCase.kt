@@ -21,7 +21,6 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ConditionsForCopy
 
@@ -31,7 +30,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import kotlin.collections.plus
 
 
 class GetTriggerConditionsForCopyUseCase @Inject constructor(
@@ -47,16 +45,10 @@ class GetTriggerConditionsForCopyUseCase @Inject constructor(
         .map { eventState -> eventState.value?.id }
 
     private val editedEventConditions: Flow<List<TriggerCondition>> = editionRepository.editionState.editedEventState
-        .map { eventState ->
-            val event = eventState.value as? TriggerEvent ?: return@map emptyList()
-            event.conditions
-        }
+        .map { eventState -> eventState.value?.conditions?.filterIsInstance<TriggerCondition>() ?: emptyList() }
 
-    private val editedScenarioConditions: Flow<List<TriggerCondition>> = editionRepository.editionState.editedTriggerEventsState
-        .map { eventsState ->
-            eventsState.value?.fold(initial = emptyList(), operation = { acc, event -> acc + event.conditions })
-                ?: emptyList()
-        }
+    private val editedScenarioConditions: Flow<List<TriggerCondition>> = editionRepository.editionState.allEditedEventsFlow
+        .map { events -> events.flatMap { event -> event.conditions.filterIsInstance<TriggerCondition>() } }
 
     private val allConditions: Flow<List<TriggerCondition>> = smartRepository.allConditions
         .map { conditions -> conditions.filterIsInstance<TriggerCondition>() }

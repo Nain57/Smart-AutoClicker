@@ -18,9 +18,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
 import io.mockk.every
@@ -39,9 +38,7 @@ import org.junit.Test
 
 class IsScreenConditionCopyAvailableUseCaseTest {
 
-    private val editedScreenEventsStateFlow = MutableStateFlow(
-        EditedListState<ScreenEvent>(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
-    )
+    private val allEditedEventsFlow = MutableStateFlow<List<Event>>(emptyList())
     private val screenConditionsCountFlow = MutableStateFlow(0)
 
     private val mockEditionState: IEditionState = mockk()
@@ -55,7 +52,7 @@ class IsScreenConditionCopyAvailableUseCaseTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setUp() {
-        every { mockEditionState.editedScreenEventsState } returns editedScreenEventsStateFlow
+        every { mockEditionState.allEditedEventsFlow } returns allEditedEventsFlow
         every { mockSmartRepository.conditionsCount } returns screenConditionsCountFlow
         useCase = IsScreenConditionCopyAvailableUseCase(
             dispatcherIo = UnconfinedTestDispatcher(),
@@ -98,8 +95,8 @@ class IsScreenConditionCopyAvailableUseCaseTest {
     }
 
     @Test
-    fun `null edited events list returns false when db is empty`() = runTest {
-        editedScreenEventsStateFlow.value = EditedListState(value = null, itemValidity = emptyList(), hasChanged = false, canBeSaved = false)
+    fun `no edited events returns false when db is empty`() = runTest {
+        mockEditedEvents(emptyList())
         mockConditionsCount(0)
 
         assertFalse(useCase().first())
@@ -107,20 +104,15 @@ class IsScreenConditionCopyAvailableUseCaseTest {
 
     // region helpers
 
-    private fun mockEditedEvents(events: List<ScreenEvent>) {
-        editedScreenEventsStateFlow.value = EditedListState(
-            value = events,
-            itemValidity = List(events.size) { true },
-            hasChanged = false,
-            canBeSaved = true,
-        )
+    private fun mockEditedEvents(events: List<Event>) {
+        allEditedEventsFlow.value = events
     }
 
     private fun mockConditionsCount(count: Int) {
         screenConditionsCountFlow.value = count
     }
 
-    private fun screenEventWithConditions(conditions: List<ScreenCondition>): ScreenEvent =
+    private fun screenEventWithConditions(conditions: List<ScreenCondition>): Event =
         mockk(relaxed = true) { every { this@mockk.conditions } returns conditions }
 
     // endregion

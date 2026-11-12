@@ -35,8 +35,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.mockk
 
@@ -71,7 +72,7 @@ class EditedItemsBuilderTest {
         val click = click(position = Position.Condition(CONDITION_ID))
         val event = screenEvent(conditions = listOf(condition), actions = listOf(click))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         assertNotEquals(CONDITION_ID, copiedConditionId)
@@ -83,7 +84,7 @@ class EditedItemsBuilderTest {
         val click = click(position = Position.Condition(OTHER_CONDITION_ID))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(click))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         assertEquals(Position.Condition(OTHER_CONDITION_ID), (copy.actions[0] as Click).position)
     }
@@ -93,7 +94,7 @@ class EditedItemsBuilderTest {
         val click = click(position = literalPosition())
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(click))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         assertEquals(literalPosition(), (copy.actions[0] as Click).position)
     }
@@ -107,7 +108,7 @@ class EditedItemsBuilderTest {
         val changeCounter = changeCounter(conditionValue(CONDITION_ID))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(changeCounter))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         assertNotEquals(CONDITION_ID, copiedConditionId)
@@ -119,7 +120,7 @@ class EditedItemsBuilderTest {
         val changeCounter = changeCounter(conditionValue(OTHER_CONDITION_ID))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(changeCounter))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         assertEquals(conditionValue(OTHER_CONDITION_ID), (copy.actions[0] as ChangeCounter).operationValue)
     }
@@ -133,7 +134,7 @@ class EditedItemsBuilderTest {
         val gesture = gesture(finger(pressMotion(Position.Condition(CONDITION_ID)), releaseMotion()))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         val copiedPress = (copy.actions[0] as Gesture).fingers[0].motions[0] as GestureFingerMotion.Press
@@ -149,7 +150,7 @@ class EditedItemsBuilderTest {
         ))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         val copiedMove = (copy.actions[0] as Gesture).fingers[0].motions[1] as GestureFingerMotion.Move
@@ -165,7 +166,7 @@ class EditedItemsBuilderTest {
         )
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         (copy.actions[0] as Gesture).fingers.forEach { finger ->
@@ -178,7 +179,7 @@ class EditedItemsBuilderTest {
         val gesture = gesture(finger(pressMotion(Position.Condition(OTHER_CONDITION_ID)), releaseMotion()))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedPress = (copy.actions[0] as Gesture).fingers[0].motions[0] as GestureFingerMotion.Press
         assertEquals(Position.Condition(OTHER_CONDITION_ID), copiedPress.position)
@@ -196,7 +197,7 @@ class EditedItemsBuilderTest {
         ))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedFinger = (copy.actions[0] as Gesture).fingers[0]
         assertEquals(literalPosition(), (copiedFinger.motions[0] as GestureFingerMotion.Press).position)
@@ -210,7 +211,7 @@ class EditedItemsBuilderTest {
         val gesture = gesture(finger(pressMotion(literalPosition()), releaseMotion()))
         val event = screenEvent(conditions = emptyList(), actions = listOf(gesture))
 
-        val copy = builder.createNewImageEventFrom(event, scenarioId = SCENARIO_ID)
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedGesture = copy.actions[0] as Gesture
         assertNotEquals(gesture.id, copiedGesture.id)
@@ -223,9 +224,8 @@ class EditedItemsBuilderTest {
 
     // endregion
 
-    private fun screenEvent(conditions: List<ScreenCondition>, actions: List<Action>) = ScreenEvent(
+    private fun screenEvent(conditions: List<ScreenCondition>, actions: List<Action>) = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "event",
         conditionOperator = AND,
         conditions = conditions,
@@ -306,7 +306,7 @@ class EditedItemsBuilderTest {
     )
 
     private companion object {
-        val SCENARIO_ID = Identifier(databaseId = 1L)
+        val GROUP_ID = Identifier(databaseId = 1L)
         val EVENT_ID = Identifier(databaseId = 10L)
         val CONDITION_ID = Identifier(databaseId = 100L)
         val OTHER_CONDITION_ID = Identifier(databaseId = 101L)

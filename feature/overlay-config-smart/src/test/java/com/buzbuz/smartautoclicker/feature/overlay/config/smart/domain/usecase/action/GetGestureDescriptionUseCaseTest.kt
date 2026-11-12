@@ -33,10 +33,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -166,9 +167,8 @@ class GetGestureDescriptionUseCaseTest {
         detectionArea = area,
     )
 
-    private fun screenEvent(conditionOperator: Int) = ScreenEvent(
+    private fun screenEvent(conditionOperator: Int) = testEvent(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
         name = "Event",
         conditionOperator = conditionOperator,
         priority = 0,

@@ -25,8 +25,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestin
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 
@@ -93,27 +91,8 @@ class EventTogglesViewModel @Inject constructor(
             }
         }
 
-    private fun toUiState(toggleTypes: Map<Identifier, ToggleEvent.ToggleType?>): EventTogglesUiState {
-        val screenSection = EventTogglesSection(
-            title = R.string.list_header_image_events,
-            items = args.scenarioEvents
-                .filterIsInstance<ScreenEvent>()
-                .sortedBy { it.priority }
-                .map { it.toUiItem(toggleTypes[it.id]) },
-        )
-        val triggerSection = EventTogglesSection(
-            title = R.string.list_header_trigger_events,
-            items = args.scenarioEvents
-                .filterIsInstance<TriggerEvent>()
-                .map { it.toUiItem(toggleTypes[it.id]) },
-        )
-
-        val sections =
-            if (editionRepository.editionState.getEditedEvent() is TriggerEvent) listOf(triggerSection, screenSection)
-            else listOf(screenSection, triggerSection)
-
-        return EventTogglesUiState(sections = sections.filter { it.items.isNotEmpty() })
-    }
+    private fun toUiState(toggleTypes: Map<Identifier, ToggleEvent.ToggleType?>): EventTogglesUiState =
+        EventTogglesUiState(events = args.scenarioEvents.map { it.toUiItem(toggleTypes[it.id]) })
 }
 
 private fun Event.toUiItem(toggleType: ToggleEvent.ToggleType?): EventToggleUiItem =
@@ -122,9 +101,6 @@ private fun Event.toUiItem(toggleType: ToggleEvent.ToggleType?): EventToggleUiIt
         name = name,
         actionsCount = actions.size.toString(),
         conditionsCount = conditions.size.toString(),
-        conditionIcon = when (this) {
-            is ScreenEvent -> R.drawable.ic_condition
-            is TriggerEvent -> R.drawable.ic_trigger_condition
-        },
+        conditionIcon = R.drawable.ic_condition,
         toggleType = toggleType,
     )

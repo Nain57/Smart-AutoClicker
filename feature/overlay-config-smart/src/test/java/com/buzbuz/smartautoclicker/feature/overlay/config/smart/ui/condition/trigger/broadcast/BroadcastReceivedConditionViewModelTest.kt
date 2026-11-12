@@ -207,6 +207,7 @@ class BroadcastReceivedConditionViewModelTest {
     private fun broadcastCondition() = TriggerCondition.OnBroadcastReceived(
         id = Identifier(id = 1L),
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         intentAction = INTENT_ACTION,
     )
@@ -214,6 +215,7 @@ class BroadcastReceivedConditionViewModelTest {
     private fun timerCondition() = TriggerCondition.OnTimerReached(
         id = Identifier(id = 3L),
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         durationMs = 1_000,
         restartWhenReached = false,

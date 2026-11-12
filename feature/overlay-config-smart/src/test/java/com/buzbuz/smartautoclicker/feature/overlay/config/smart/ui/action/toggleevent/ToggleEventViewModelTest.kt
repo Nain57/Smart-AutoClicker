@@ -22,11 +22,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -309,9 +309,8 @@ class ToggleEventViewModelTest {
         type = SystemAction.Type.BACK,
     )
 
-    private fun triggerEvent() = TriggerEvent(
+    private fun triggerEvent() = testEvent(
         id = Identifier(id = 5L),
-        scenarioId = Identifier(id = 6L),
         name = "Trigger",
         conditionOperator = AND,
     )

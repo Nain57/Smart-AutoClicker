@@ -39,7 +39,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
@@ -133,7 +132,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `gesture with conditionId found in event is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -156,7 +155,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `gesture with conditionId in eventsToCopy event is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -266,7 +265,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `change counter with condition value found in its own edited event is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -280,7 +279,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `change counter with condition value found in a different edited event is related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val otherEvent = mockk<ScreenEvent>(relaxed = true) {
+        val otherEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -375,7 +374,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with reachable counter offset is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -395,7 +394,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with unreachable counter offset is related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -415,7 +414,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with conditionId found in its own edited event is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -428,7 +427,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with conditionId found in a different edited event is related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val otherEvent = mockk<ScreenEvent>(relaxed = true) {
+        val otherEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -449,7 +448,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with conditionId in its own eventsToCopy event is not related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -463,7 +462,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     fun `click on detected condition with conditionId in a different eventsToCopy event is related to unreachable item`() {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }

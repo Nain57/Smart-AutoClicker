@@ -26,7 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.counter.GetReferencedCountersUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.counter.CounterReference
@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.cou
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.GetActionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -105,7 +106,7 @@ class CounterReferenceViewModelTest {
                 CounterReferenceUiItem(
                     elementIconRes = item.icon,
                     elementName = item.name,
-                    eventIconRes = R.drawable.ic_trigger_event,
+                    eventIconRes = R.drawable.ic_condition,
                     eventName = EVENT_NAME,
                     referenceDesc = item.description,
                 ),
@@ -127,7 +128,7 @@ class CounterReferenceViewModelTest {
                 CounterReferenceUiItem(
                     elementIconRes = item.icon,
                     elementName = item.name,
-                    eventIconRes = R.drawable.ic_trigger_event,
+                    eventIconRes = R.drawable.ic_condition,
                     eventName = EVENT_NAME,
                     referenceDesc = item.description,
                 ),
@@ -196,9 +197,8 @@ class CounterReferenceViewModelTest {
         return state!!
     }
 
-    private val event: TriggerEvent = TriggerEvent(
+    private val event: Event = testEvent(
         id = Identifier(databaseId = 1L),
-        scenarioId = SCENARIO_ID,
         name = EVENT_NAME,
         conditionOperator = AND,
     )
@@ -228,6 +228,7 @@ class CounterReferenceViewModelTest {
         TriggerCondition.OnCounterCountReached(
             id = Identifier(databaseId = 2L),
             eventId = event.id,
+            priority = 0,
             name = "Reached $counterName",
             counterName = counterName,
             comparisonOperation = ComparisonOperation.EQUALS,

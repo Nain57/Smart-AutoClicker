@@ -116,7 +116,6 @@ internal fun GestureMotionCard(
                 is GestureMotionUiState.Press -> PositionFields(
                     motionId = motion.id,
                     position = motion.position,
-                    isConditionSelectionVisible = motion.isConditionSelectionVisible,
                     offsetDescription = motion.offsetDescription,
                     bitmapProvider = bitmapProvider,
                     callbacks = callbacks,
@@ -125,7 +124,6 @@ internal fun GestureMotionCard(
                 is GestureMotionUiState.Move -> PositionFields(
                     motionId = motion.id,
                     position = motion.position,
-                    isConditionSelectionVisible = motion.isConditionSelectionVisible,
                     offsetDescription = motion.offsetDescription,
                     bitmapProvider = bitmapProvider,
                     callbacks = callbacks,
@@ -203,7 +201,6 @@ private fun GestureMotionHeader(
 private fun PositionFields(
     motionId: Identifier,
     position: GesturePositionUiState,
-    isConditionSelectionVisible: Boolean,
     offsetDescription: String,
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     callbacks: GestureMotionCallbacks,
@@ -213,7 +210,6 @@ private fun PositionFields(
 
     GesturePositionField(
         position = position,
-        isConditionSelectionVisible = isConditionSelectionVisible,
         bitmapProvider = bitmapProvider,
         onXChanged = { callbacks.onXChanged(motionId, it) },
         onYChanged = { callbacks.onYChanged(motionId, it) },

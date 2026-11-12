@@ -166,6 +166,7 @@ class FixConditionsCopyViewModelTest {
         TriggerCondition.OnTimerReached(
             id = Identifier(databaseId = id),
             eventId = EVENT_ID,
+            priority = 0,
             name = name,
             durationMs = 500L,
             restartWhenReached = false,

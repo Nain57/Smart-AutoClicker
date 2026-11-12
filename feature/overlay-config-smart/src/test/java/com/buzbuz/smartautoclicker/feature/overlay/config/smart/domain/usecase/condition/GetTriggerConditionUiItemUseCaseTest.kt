@@ -104,6 +104,7 @@ class GetTriggerConditionUiItemUseCaseTest {
     private fun timerCondition() = TriggerCondition.OnTimerReached(
         id = CONDITION_ID,
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         durationMs = DURATION_MS,
         restartWhenReached = false,
@@ -112,6 +113,7 @@ class GetTriggerConditionUiItemUseCaseTest {
     private fun broadcastCondition() = TriggerCondition.OnBroadcastReceived(
         id = CONDITION_ID,
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         intentAction = "android.intent.action.SCREEN_ON",
     )
@@ -119,6 +121,7 @@ class GetTriggerConditionUiItemUseCaseTest {
     private fun counterCondition() = TriggerCondition.OnCounterCountReached(
         id = CONDITION_ID,
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         counterName = COUNTER_NAME,
         comparisonOperation = ComparisonOperation.EQUALS,

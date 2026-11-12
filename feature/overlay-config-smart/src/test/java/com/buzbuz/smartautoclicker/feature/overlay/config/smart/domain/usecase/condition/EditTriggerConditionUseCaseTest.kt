@@ -168,6 +168,7 @@ class EditTriggerConditionUseCaseTest {
     private fun timerCondition() = TriggerCondition.OnTimerReached(
         id = Identifier(id = 1L),
         eventId = EVENT_ID,
+        priority = 0,
         name = "Timer",
         durationMs = 1_000,
         restartWhenReached = false,
@@ -178,12 +179,14 @@ class EditTriggerConditionUseCaseTest {
         TriggerCondition.OnBroadcastReceived(
             id = Identifier(id = 3L),
             eventId = EVENT_ID,
+            priority = 0,
             name = "Broadcast",
             intentAction = "android.intent.action.SCREEN_ON",
         ),
         TriggerCondition.OnCounterCountReached(
             id = Identifier(id = 4L),
             eventId = EVENT_ID,
+            priority = 0,
             name = "Counter",
             counterName = "Score",
             comparisonOperation = ComparisonOperation.EQUALS,

@@ -43,6 +43,7 @@ class GetFixConditionCopyItemUseCaseTest {
     private val condition = TriggerCondition.OnTimerReached(
         id = Identifier(databaseId = 1L),
         eventId = Identifier(databaseId = 10L),
+        priority = 0,
         name = "timer",
         durationMs = 500L,
         restartWhenReached = false,

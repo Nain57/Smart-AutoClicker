@@ -40,7 +40,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ItemWithMissingReferences
@@ -130,7 +129,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `gesture with conditionId found in event has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -175,11 +174,11 @@ class GetActionMissingReferencesUseCaseTest {
             every { id } returns conditionId
             every { name } returns CONDITION_NAME
         }
-        val otherEvent = mockk<ScreenEvent>(relaxed = true) {
+        val otherEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
-        val targetEvent = mockk<ScreenEvent>(relaxed = true) {
+        val targetEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns emptyList()
         }
@@ -198,7 +197,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `gesture with conditionId in its own eventsToCopy event has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -362,7 +361,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `change counter with condition value found in event has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -492,7 +491,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `click on detected condition with reachable counter offset has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -510,7 +509,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `click on detected condition with missing counter offset has one counter reference`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -556,7 +555,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `click on detected condition with conditionId found in its own edited event has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val event = mockk<ScreenEvent>(relaxed = true) {
+        val event = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -577,7 +576,7 @@ class GetActionMissingReferencesUseCaseTest {
             every { id } returns conditionId
             every { name } returns CONDITION_NAME
         }
-        val otherEvent = mockk<ScreenEvent>(relaxed = true) {
+        val otherEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -600,7 +599,7 @@ class GetActionMissingReferencesUseCaseTest {
     fun `click on detected condition with conditionId in its own eventsToCopy event has no missing references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         val condition = mockk<ScreenCondition>(relaxed = true) { every { id } returns conditionId }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -621,7 +620,7 @@ class GetActionMissingReferencesUseCaseTest {
             every { id } returns conditionId
             every { name } returns CONDITION_NAME
         }
-        val copyEvent = mockk<ScreenEvent>(relaxed = true) {
+        val copyEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
@@ -665,11 +664,11 @@ class GetActionMissingReferencesUseCaseTest {
             every { id } returns conditionId
             every { name } returns CONDITION_NAME
         }
-        val otherEvent = mockk<ScreenEvent>(relaxed = true) {
+        val otherEvent = mockk<Event>(relaxed = true) {
             every { id } returns OTHER_EVENT_ID
             every { conditions } returns listOf(condition)
         }
-        val targetEvent = mockk<ScreenEvent>(relaxed = true) {
+        val targetEvent = mockk<Event>(relaxed = true) {
             every { id } returns EVENT_ID
             every { conditions } returns emptyList()
         }

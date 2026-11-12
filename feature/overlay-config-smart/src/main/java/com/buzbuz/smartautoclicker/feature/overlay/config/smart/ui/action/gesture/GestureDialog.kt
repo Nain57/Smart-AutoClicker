@@ -485,7 +485,6 @@ internal fun previewPressUiState(isExpanded: Boolean) = GestureMotionUiState.Pre
     description = "Press at [540, 1800]",
     isInError = false,
     position = GesturePositionUiState.Coordinates(x = "540", y = "1800"),
-    isConditionSelectionVisible = true,
     offsetDescription = "None",
 )
 
@@ -497,7 +496,6 @@ internal fun previewMoveUiState(isExpanded: Boolean) = GestureMotionUiState.Move
     canMoveUp = false,
     canMoveDown = false,
     position = GesturePositionUiState.Coordinates(x = "540", y = "{top}"),
-    isConditionSelectionVisible = true,
     offsetDescription = "X=0 Y=0",
     durationMs = "300",
     durationError = false,

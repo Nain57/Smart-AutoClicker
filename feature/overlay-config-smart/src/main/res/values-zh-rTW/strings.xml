@@ -183,8 +183,6 @@
     <string name="list_header_copy_conditions_all">所有事件的條件</string>
     <string name="list_header_copy_event_this">本情境的事件</string>
     <string name="list_header_copy_event_all">所有情境的事件</string>
-    <string name="list_header_image_events">螢幕事件</string>
-    <string name="list_header_trigger_events">觸發事件</string>
 
 
     <!--

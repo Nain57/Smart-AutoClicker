@@ -209,7 +209,6 @@ internal fun ChangeCounterDialog(
             CounterOperationCard(
                 operator = uiState.operator,
                 operand = uiState.operand,
-                isConditionOperandAvailable = uiState.isConditionOperandAvailable,
                 bitmapProvider = bitmapProvider,
                 onOperatorSelected = onOperatorSelected,
                 onOperandTypeSelected = onOperandTypeSelected,
@@ -247,7 +246,6 @@ private fun ChangeCounterDialogPreview() {
                 counter = Counter(counterName = "Score", defaultValue = 0.0, scenarioId = Identifier(id = 1L)),
                 operator = CounterOperationDropdownItem(ChangeCounter.OperationType.ADD),
                 operand = CounterOperandUiItem.StaticValue(10.0),
-                isConditionOperandAvailable = true,
                 effectDescription = "Score = Score + 10",
             ),
             bitmapProvider = { null },

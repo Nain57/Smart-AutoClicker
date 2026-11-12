@@ -49,7 +49,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.I
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -138,25 +137,19 @@ internal fun EventTogglesDialog(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            uiState.sections.isEmpty() -> EmptyListContent(
+            uiState.events.isEmpty() -> EmptyListContent(
                 title = stringResource(R.string.message_empty_screen_event_title),
                 description = stringResource(R.string.message_empty_screen_event_desc),
             )
 
             else -> LazyColumn {
-                uiState.sections.forEach { section ->
-                    item(key = section.title) {
-                        ListHeader(title = stringResource(section.title), modifier = Modifier.animateItem())
-                    }
-
-                    itemsIndexed(section.items, key = { _, item -> item.eventId.listKey }) { index, item ->
-                        Column(modifier = Modifier.animateItem()) {
-                            if (index > 0) HorizontalDivider()
-                            EventToggleListItem(
-                                item = item,
-                                onToggleTypeChanged = { type -> onToggleTypeChanged(item.eventId, type) },
-                            )
-                        }
+                itemsIndexed(uiState.events, key = { _, item -> item.eventId.listKey }) { index, item ->
+                    Column(modifier = Modifier.animateItem()) {
+                        if (index > 0) HorizontalDivider()
+                        EventToggleListItem(
+                            item = item,
+                            onToggleTypeChanged = { type -> onToggleTypeChanged(item.eventId, type) },
+                        )
                     }
                 }
             }
@@ -236,40 +229,30 @@ private fun EventTogglesDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         EventTogglesDialog(
             uiState = EventTogglesUiState(
-                sections = listOf(
-                    EventTogglesSection(
-                        title = R.string.list_header_image_events,
-                        items = listOf(
-                            EventToggleUiItem(
-                                eventId = Identifier(id = 1L),
-                                name = "Collect the daily reward",
-                                actionsCount = "3",
-                                conditionsCount = "1",
-                                conditionIcon = R.drawable.ic_condition,
-                                toggleType = ToggleEvent.ToggleType.ENABLE,
-                            ),
-                            EventToggleUiItem(
-                                eventId = Identifier(id = 2L),
-                                name = "Close the popup",
-                                actionsCount = "1",
-                                conditionsCount = "2",
-                                conditionIcon = R.drawable.ic_condition,
-                                toggleType = null,
-                            ),
-                        ),
+                events = listOf(
+                    EventToggleUiItem(
+                        eventId = Identifier(id = 1L),
+                        name = "Collect the daily reward",
+                        actionsCount = "3",
+                        conditionsCount = "1",
+                        conditionIcon = R.drawable.ic_condition,
+                        toggleType = ToggleEvent.ToggleType.ENABLE,
                     ),
-                    EventTogglesSection(
-                        title = R.string.list_header_trigger_events,
-                        items = listOf(
-                            EventToggleUiItem(
-                                eventId = Identifier(id = 3L),
-                                name = "Timer trigger",
-                                actionsCount = "2",
-                                conditionsCount = "1",
-                                conditionIcon = R.drawable.ic_trigger_condition,
-                                toggleType = ToggleEvent.ToggleType.DISABLE,
-                            ),
-                        ),
+                    EventToggleUiItem(
+                        eventId = Identifier(id = 2L),
+                        name = "Close the popup",
+                        actionsCount = "1",
+                        conditionsCount = "2",
+                        conditionIcon = R.drawable.ic_condition,
+                        toggleType = null,
+                    ),
+                    EventToggleUiItem(
+                        eventId = Identifier(id = 3L),
+                        name = "Timer trigger",
+                        actionsCount = "2",
+                        conditionsCount = "1",
+                        conditionIcon = R.drawable.ic_condition,
+                        toggleType = ToggleEvent.ToggleType.DISABLE,
                     ),
                 ),
             ),

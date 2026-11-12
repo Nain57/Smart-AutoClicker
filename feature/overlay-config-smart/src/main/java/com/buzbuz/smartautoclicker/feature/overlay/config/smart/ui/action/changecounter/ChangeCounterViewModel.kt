@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.action.toDisplayValue
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -76,10 +75,9 @@ class ChangeCounterViewModel @Inject constructor(
     /** Null while loading. */
     val uiState: StateFlow<ChangeCounterUiState?> = combine(
         editAction.editedActionState,
-        editionRepository.editionState.editedEventState.map { it.value is ScreenEvent },
         detectedConditions,
-    ) { actionState, isScreenEvent, conditions ->
-        actionState.toUiState(isScreenEvent, conditions)
+    ) { actionState, conditions ->
+        actionState.toUiState(conditions)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun hasUnsavedModifications(): Boolean =
@@ -161,7 +159,6 @@ class ChangeCounterViewModel @Inject constructor(
     }
 
     private fun EditedElementState<Action>.toUiState(
-        isScreenEvent: Boolean,
         detectedConditions: List<ScreenCondition>,
     ): ChangeCounterUiState? {
         val changeCounter = value as? ChangeCounter ?: return null
@@ -174,7 +171,6 @@ class ChangeCounterViewModel @Inject constructor(
             counter = editionRepository.editionState.getCounter(changeCounter.counterName),
             operator = CounterOperationDropdownItem(changeCounter.operation),
             operand = operand,
-            isConditionOperandAvailable = isScreenEvent,
             effectDescription = changeCounter.operation.toEffectDescription(
                 context = context,
                 counterName = changeCounter.counterName,

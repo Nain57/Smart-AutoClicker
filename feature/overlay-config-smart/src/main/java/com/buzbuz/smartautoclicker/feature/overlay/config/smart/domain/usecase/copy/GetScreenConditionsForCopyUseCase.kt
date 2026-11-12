@@ -21,7 +21,6 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ConditionsForCopy
 
@@ -46,16 +45,10 @@ class GetScreenConditionsForCopyUseCase @Inject constructor(
         .map { eventState -> eventState.value?.id }
 
     private val editedEventConditions: Flow<List<ScreenCondition>> = editionRepository.editionState.editedEventState
-        .map { eventState ->
-            val event = eventState.value as? ScreenEvent ?: return@map emptyList()
-            event.conditions
-        }
+        .map { eventState -> eventState.value?.conditions?.filterIsInstance<ScreenCondition>() ?: emptyList() }
 
-    private val editedScenarioConditions: Flow<List<ScreenCondition>> = editionRepository.editionState.editedScreenEventsState
-        .map { eventsState ->
-            eventsState.value?.fold(initial = emptyList(), operation = { acc, event -> acc + event.conditions })
-                ?: emptyList()
-        }
+    private val editedScenarioConditions: Flow<List<ScreenCondition>> = editionRepository.editionState.allEditedEventsFlow
+        .map { events -> events.flatMap { event -> event.conditions.filterIsInstance<ScreenCondition>() } }
 
     private val allConditions: Flow<List<ScreenCondition>> = smartRepository.allConditions
         .map { conditions -> conditions.filterIsInstance<ScreenCondition>() }

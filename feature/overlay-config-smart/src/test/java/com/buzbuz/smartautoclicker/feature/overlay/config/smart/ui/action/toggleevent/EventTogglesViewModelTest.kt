@@ -21,16 +21,14 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events.EventsEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditedItemsBuilder
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -68,7 +66,7 @@ class EventTogglesViewModelTest {
 
         // The builder generates the identifiers of the new toggles, it can't be mocked.
         val editedAction: Action = mockk { every { id } returns ACTION_ID }
-        val eventsEditor: EventsEditor<Event, Condition> = mockk(relaxed = true) {
+        val eventsEditor: EventsEditor = mockk(relaxed = true) {
             every { actionsEditor.editedItem } returns MutableStateFlow(editedAction)
         }
         every { mockScenarioEditor.currentEventEditor } returns MutableStateFlow(eventsEditor)
@@ -79,7 +77,6 @@ class EventTogglesViewModelTest {
             bitmapRepository = mockk(relaxed = true),
             editor = mockScenarioEditor,
         )
-        every { mockEditionState.getEditedEvent() } returns null
     }
 
     @After
@@ -88,46 +85,25 @@ class EventTogglesViewModelTest {
     }
 
     @Test
-    fun `screen events are sorted by priority, before the trigger events`() = runTest {
-        createViewModel(
-            events = listOf(triggerEvent(1L), screenEvent(2L, priority = 1), screenEvent(3L, priority = 0)),
-        )
+    fun `events are displayed in the scenario order`() = runTest {
+        createViewModel(events = listOf(event(3L), event(1L), event(2L)))
         collectUiState()
 
-        assertEquals(listOf(R.string.list_header_image_events, R.string.list_header_trigger_events), sectionTitles())
-        assertEquals(listOf(eventId(3L), eventId(2L)), uiState().sections[0].items.map { it.eventId })
-        assertEquals(listOf(eventId(1L)), uiState().sections[1].items.map { it.eventId })
+        assertEquals(listOf(eventId(3L), eventId(1L), eventId(2L)), uiState().events.map { it.eventId })
     }
 
     @Test
-    fun `trigger events are displayed first when editing a trigger event`() = runTest {
-        every { mockEditionState.getEditedEvent() } returns triggerEvent(1L)
-        createViewModel(events = listOf(screenEvent(2L), triggerEvent(1L)))
-        collectUiState()
-
-        assertEquals(listOf(R.string.list_header_trigger_events, R.string.list_header_image_events), sectionTitles())
-    }
-
-    @Test
-    fun `sections without events are not displayed`() = runTest {
-        createViewModel(events = listOf(screenEvent(1L)))
-        collectUiState()
-
-        assertEquals(listOf(R.string.list_header_image_events), sectionTitles())
-    }
-
-    @Test
-    fun `no sections without events`() = runTest {
+    fun `no events`() = runTest {
         createViewModel(events = emptyList())
         collectUiState()
 
-        assertTrue(uiState().sections.isEmpty())
+        assertTrue(uiState().events.isEmpty())
     }
 
     @Test
     fun `event item is displayed with its current toggle`() = runTest {
         createViewModel(
-            events = listOf(screenEvent(1L, conditionsCount = 2, actionsCount = 3), triggerEvent(2L)),
+            events = listOf(event(1L, conditionsCount = 2, actionsCount = 3), event(2L)),
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.TOGGLE)),
         )
         collectUiState()
@@ -141,27 +117,26 @@ class EventTogglesViewModelTest {
                 conditionIcon = R.drawable.ic_condition,
                 toggleType = ToggleEvent.ToggleType.TOGGLE,
             ),
-            uiState().sections[0].items.single(),
+            uiState().events[0],
         )
-        assertNull(uiState().sections[1].items.single().toggleType)
-        assertEquals(R.drawable.ic_trigger_condition, uiState().sections[1].items.single().conditionIcon)
+        assertNull(uiState().events[1].toggleType)
     }
 
     @Test
     fun `toggle type is changed`() = runTest {
-        createViewModel(events = listOf(screenEvent(1L)))
+        createViewModel(events = listOf(event(1L)))
         collectUiState()
 
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.DISABLE)
-        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().sections[0].items.single().toggleType)
+        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().events.single().toggleType)
 
         viewModel.setEventToggleType(eventId(1L), null)
-        assertNull(uiState().sections[0].items.single().toggleType)
+        assertNull(uiState().events.single().toggleType)
     }
 
     @Test
     fun `toggle type of an unknown event is ignored`() = runTest {
-        createViewModel(events = listOf(screenEvent(1L)))
+        createViewModel(events = listOf(event(1L)))
 
         viewModel.setEventToggleType(eventId(42L), ToggleEvent.ToggleType.ENABLE)
 
@@ -171,7 +146,7 @@ class EventTogglesViewModelTest {
     @Test
     fun `existing toggles keep their identifier`() = runTest {
         val existingToggle = eventToggle(1L, ToggleEvent.ToggleType.ENABLE)
-        createViewModel(events = listOf(screenEvent(1L)), toggles = listOf(existingToggle))
+        createViewModel(events = listOf(event(1L)), toggles = listOf(existingToggle))
 
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.DISABLE)
 
@@ -183,7 +158,7 @@ class EventTogglesViewModelTest {
 
     @Test
     fun `new toggles are created for the edited action`() = runTest {
-        createViewModel(events = listOf(screenEvent(1L)))
+        createViewModel(events = listOf(event(1L)))
 
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.TOGGLE)
 
@@ -197,7 +172,7 @@ class EventTogglesViewModelTest {
     @Test
     fun `events without toggle type are not in the toggles`() = runTest {
         createViewModel(
-            events = listOf(screenEvent(1L), screenEvent(2L)),
+            events = listOf(event(1L), event(2L)),
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE), eventToggle(2L, ToggleEvent.ToggleType.ENABLE)),
         )
 
@@ -209,7 +184,7 @@ class EventTogglesViewModelTest {
     @Test
     fun `toggles of events that are not in the scenario anymore are dropped`() = runTest {
         createViewModel(
-            events = listOf(screenEvent(1L)),
+            events = listOf(event(1L)),
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE), eventToggle(2L, ToggleEvent.ToggleType.ENABLE)),
         )
 
@@ -234,9 +209,6 @@ class EventTogglesViewModelTest {
     private fun uiState(): EventTogglesUiState =
         checkNotNull(viewModel.uiState.value)
 
-    private fun sectionTitles(): List<Int> =
-        uiState().sections.map { it.title }
-
     private fun eventId(id: Long) = Identifier(id = id)
 
     private fun eventToggle(targetEventId: Long, type: ToggleEvent.ToggleType) = EventToggle(
@@ -246,26 +218,14 @@ class EventTogglesViewModelTest {
         toggleType = type,
     )
 
-    private fun screenEvent(id: Long, priority: Int = 0, conditionsCount: Int = 0, actionsCount: Int = 0) =
-        ScreenEvent(
+    private fun event(id: Long, conditionsCount: Int = 0, actionsCount: Int = 0) =
+        testEvent(
             id = eventId(id),
-            scenarioId = SCENARIO_ID,
             name = "Event $id",
             conditionOperator = AND,
-            priority = priority,
-            keepDetecting = false,
-            cooldownMs = 0L,
             conditions = List(conditionsCount) { mockk(relaxed = true) },
             actions = List(actionsCount) { mockk(relaxed = true) },
         )
-
-    private fun triggerEvent(id: Long) = TriggerEvent(
-        id = eventId(id),
-        scenarioId = SCENARIO_ID,
-        name = "Event $id",
-        conditionOperator = AND,
-    )
 }
 
 private val ACTION_ID = Identifier(id = 1000L)
-private val SCENARIO_ID = Identifier(id = 2000L)

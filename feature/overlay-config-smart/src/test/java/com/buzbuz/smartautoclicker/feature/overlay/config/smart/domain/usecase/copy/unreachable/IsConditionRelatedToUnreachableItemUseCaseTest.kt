@@ -76,6 +76,7 @@ class IsConditionRelatedToUnreachableItemUseCaseTest {
         val condition = TriggerCondition.OnBroadcastReceived(
             id = CONDITION_ID,
             eventId = EVENT_ID,
+            priority = 0,
             name = "broadcast",
             intentAction = "com.test.ACTION",
         )
@@ -87,6 +88,7 @@ class IsConditionRelatedToUnreachableItemUseCaseTest {
         val condition = TriggerCondition.OnTimerReached(
             id = CONDITION_ID,
             eventId = EVENT_ID,
+            priority = 0,
             name = "timer",
             durationMs = 1000L,
             restartWhenReached = false,
@@ -178,6 +180,7 @@ class IsConditionRelatedToUnreachableItemUseCaseTest {
     ) = TriggerCondition.OnCounterCountReached(
         id = CONDITION_ID,
         eventId = EVENT_ID,
+        priority = 0,
         name = "counter condition",
         counterName = counterName,
         comparisonOperation = ComparisonOperation.GREATER,

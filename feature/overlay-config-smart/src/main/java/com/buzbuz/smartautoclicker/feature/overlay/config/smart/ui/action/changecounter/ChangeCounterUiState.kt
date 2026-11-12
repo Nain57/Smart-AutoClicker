@@ -31,6 +31,5 @@ data class ChangeCounterUiState(
     /** The value applied to the counter: a static one, the value of another counter or the position of a condition. */
     val operand: CounterOperandUiItem,
     /** True when the parent event is a screen event, false for trigger events. */
-    val isConditionOperandAvailable: Boolean,
     val effectDescription: String,
 )

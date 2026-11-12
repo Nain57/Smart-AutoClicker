@@ -26,9 +26,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -155,9 +156,8 @@ class EditGesturePositionUseCaseTest {
         )
     }
 
-    private fun screenEvent(operator: Int) = ScreenEvent(
+    private fun screenEvent(operator: Int) = testEvent(
         id = Identifier(id = 2L),
-        scenarioId = Identifier(id = 5L),
         name = "Event",
         conditionOperator = operator,
         priority = 0,

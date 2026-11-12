@@ -238,6 +238,7 @@ class TimerReachedConditionViewModelTest {
         TriggerCondition.OnTimerReached(
             id = Identifier(id = 1L),
             eventId = EVENT_ID,
+            priority = 0,
             name = CONDITION_NAME,
             durationMs = durationMs,
             restartWhenReached = restartWhenReached,
@@ -246,6 +247,7 @@ class TimerReachedConditionViewModelTest {
     private fun broadcastCondition() = TriggerCondition.OnBroadcastReceived(
         id = Identifier(id = 3L),
         eventId = EVENT_ID,
+        priority = 0,
         name = CONDITION_NAME,
         intentAction = "android.intent.action.SCREEN_ON",
     )

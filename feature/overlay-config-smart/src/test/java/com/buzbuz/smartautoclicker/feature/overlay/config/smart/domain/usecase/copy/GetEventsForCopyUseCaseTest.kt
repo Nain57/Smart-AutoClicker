@@ -126,18 +126,6 @@ class GetEventsForCopyUseCaseTest {
     }
 
     @Test
-    fun `db events are matched with the scenario groups by database id`() = runTest {
-        mockScenarioId(SCENARIO_ID)
-        mockScenarioDbGroups(SCENARIO_GROUP_ID)
-        val groupIdWithTempId = Identifier(databaseId = SCENARIO_GROUP_ID.databaseId, tempId = 42L)
-        allDbEventsFlow.value = listOf(event(groupId = groupIdWithTempId, complete = true))
-
-        val result = useCase().first()
-
-        assertTrue(result.otherScenario.isEmpty())
-    }
-
-    @Test
     fun `incomplete db events are excluded from otherScenario`() = runTest {
         mockScenarioId(SCENARIO_ID)
         mockScenarioDbGroups(SCENARIO_GROUP_ID)
