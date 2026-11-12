@@ -67,7 +67,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.counte
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.counter.ConditionPositionTypeDropdownItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.counter.CounterOperationDropdownItem
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selection.CounterSelectionDestination
 
 /**

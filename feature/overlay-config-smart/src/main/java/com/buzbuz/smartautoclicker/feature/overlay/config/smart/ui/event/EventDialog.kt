@@ -70,12 +70,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.legacy.SmartActionsLegacyDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.previewScreenConditionItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteEventWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.brief.ScreenConditionsBriefDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.brief.ScreenConditionsBriefDestination
 
 /**
  * The configuration of the edited event. The event edition must be started before pushing it, and this dialog ends

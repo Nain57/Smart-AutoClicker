@@ -74,7 +74,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gestur
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gesture.offset.GestureOffsetDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.position.GesturePositionUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.selection.ScreenConditionSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.selection.ScreenConditionSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selection.CounterSelectionDestination
 
 /**

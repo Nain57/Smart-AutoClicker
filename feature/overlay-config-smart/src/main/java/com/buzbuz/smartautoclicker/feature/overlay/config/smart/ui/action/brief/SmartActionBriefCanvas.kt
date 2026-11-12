@@ -42,7 +42,7 @@ import com.buzbuz.smartautoclicker.core.ui.model.GestureFingerPath
 import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypoint
 import com.buzbuz.smartautoclicker.core.ui.model.GestureWaypointCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.action.ActionBriefVisualization
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.ScreenConditionThumbnail
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionThumbnail
 
 @Composable
 internal fun SmartActionBriefCanvas(

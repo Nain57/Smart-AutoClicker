@@ -79,8 +79,8 @@ import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogButton
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushRestartMediaProjection
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.text.alphabet.AlphabetActivity
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.text.alphabet.AlphabetSheet
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetActivity
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetSheet
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging.LiveDebuggingActionsItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging.LiveDebuggingDisplayConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging.LiveDebuggingPanel
