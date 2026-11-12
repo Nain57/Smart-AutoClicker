@@ -66,7 +66,7 @@ internal fun EventGroupFooter(
             if (onBackClick != null) {
                 IconButton(onClick = onBackClick) {
                     Icon(
-                        painter = painterResource(R.drawable.ds_ic_chevron_left),
+                        painter = painterResource(R.drawable.ds_ic_back),
                         contentDescription = stringResource(R.string.content_desc_back_to_event_groups),
                     )
                 }

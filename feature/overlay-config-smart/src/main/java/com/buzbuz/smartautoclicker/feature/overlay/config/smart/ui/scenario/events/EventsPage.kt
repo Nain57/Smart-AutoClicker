@@ -16,8 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events
 
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -54,6 +56,9 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.F
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryExtendedFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ReorderableItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.rememberReorderableLazyListState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -82,8 +87,8 @@ internal data class EventsPageActions(
 /**
  * The event groups of the scenario, and the events of the selected one.
  *
- * In portrait, the groups list is displayed first, and the events of a group replace it once it is clicked. In
- * landscape, both are displayed side by side, and the first group is selected by default.
+ * In a compact dialog, the groups list is displayed first, and the events of a group slide in to replace it once it is
+ * clicked. In a wide dialog, both are displayed side by side, and the first group is selected by default.
  *
  * The floating action buttons are part of the page, as they depend on the displayed pane.
  */
@@ -93,7 +98,7 @@ internal fun EventsPage(
     viewModel: EventsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val isTwoPanes = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isTwoPanes = LocalDialogSizeClass.current.isTwoPanes
 
     LaunchedEffect(isTwoPanes, uiState) {
         val state = uiState ?: return@LaunchedEffect
@@ -150,9 +155,9 @@ internal fun EventsContent(
             modifier = paneModifier,
         )
     }
-    val eventsPane: @Composable (Modifier) -> Unit = { paneModifier ->
+    val eventsPane: @Composable (UiEventGroup?, Modifier) -> Unit = { group, paneModifier ->
         GroupEventsPane(
-            group = uiState.selectedGroup,
+            group = group,
             scenarioHasEvents = uiState.scenarioHasEvents,
             isTwoPanes = isTwoPanes,
             isCopyVisible = uiState.isCopyVisible,
@@ -163,15 +168,32 @@ internal fun EventsContent(
         )
     }
 
-    when {
-        isTwoPanes -> Row(modifier = modifier.fillMaxSize()) {
+    if (isTwoPanes) {
+        Row(modifier = modifier.fillMaxSize()) {
             groupsPane(Modifier.weight(GROUPS_PANE_WEIGHT))
             VerticalDivider()
-            eventsPane(Modifier.weight(1f - GROUPS_PANE_WEIGHT))
+            eventsPane(uiState.selectedGroup, Modifier.weight(1f - GROUPS_PANE_WEIGHT))
         }
+        return
+    }
 
-        uiState.selectedGroup != null -> eventsPane(modifier.fillMaxSize())
-        else -> groupsPane(modifier.fillMaxSize())
+    // Keyed on the presence of a group only: updates of the displayed group must not replay the slide. The exiting
+    // events pane keeps the group it was displaying, as the selection is already null when going back.
+    AnimatedContent(
+        targetState = uiState.selectedGroup,
+        modifier = modifier.fillMaxSize(),
+        contentKey = { group -> group != null },
+        transitionSpec = {
+            if (targetState != null) {
+                slideInHorizontally { width -> width } togetherWith slideOutHorizontally { width -> -width }
+            } else {
+                slideInHorizontally { width -> -width } togetherWith slideOutHorizontally { width -> width }
+            }
+        },
+        label = "EventsPaneTransition",
+    ) { group ->
+        if (group != null) eventsPane(group, Modifier.fillMaxSize())
+        else groupsPane(Modifier.fillMaxSize())
     }
 }
 
@@ -487,26 +509,28 @@ private fun EventsContentPreview() {
 
     KlickrTheme(dynamicColor = false) {
         Surface {
-            EventsContent(
-                uiState = EventsUiState(
-                    groups = groups,
-                    selectedGroup = groups[1],
-                    scenarioHasEvents = true,
-                    isCopyVisible = true,
-                ),
-                isTwoPanes = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE,
-                actions = EventsPageActions(
-                    onEventClicked = {},
-                    onNewEventClicked = {},
-                    onEventCopyClicked = {},
-                    onNewGroupClicked = {},
-                    onGroupCopyClicked = {},
-                    onGroupConfigClicked = {},
-                ),
-                onGroupSelected = {},
-                onGroupsReordered = {},
-                onEventsReordered = { _, _ -> },
-            )
+            ProvideDialogSizeClass {
+                EventsContent(
+                    uiState = EventsUiState(
+                        groups = groups,
+                        selectedGroup = groups[1],
+                        scenarioHasEvents = true,
+                        isCopyVisible = true,
+                    ),
+                    isTwoPanes = LocalDialogSizeClass.current.isTwoPanes,
+                    actions = EventsPageActions(
+                        onEventClicked = {},
+                        onNewEventClicked = {},
+                        onEventCopyClicked = {},
+                        onNewGroupClicked = {},
+                        onGroupCopyClicked = {},
+                        onGroupConfigClicked = {},
+                    ),
+                    onGroupSelected = {},
+                    onGroupsReordered = {},
+                    onEventsReordered = { _, _ -> },
+                )
+            }
         }
     }
 }

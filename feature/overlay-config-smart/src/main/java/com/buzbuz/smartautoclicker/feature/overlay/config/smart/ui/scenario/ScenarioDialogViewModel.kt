@@ -86,6 +86,18 @@ class ScenarioDialogViewModel @Inject constructor(
     fun hasUnsavedModifications(): Boolean =
         editedScenarioHasChanged.value
 
+    /** Start the edition of a new event group, before displaying its configuration. */
+    fun startNewEventGroupEdition() {
+        editionRepository.startEventGroupEdition(
+            editionRepository.editedItemsBuilder.createNewEventGroup(context)
+        )
+    }
+
+    /** Start the edition of an event group of the scenario, before displaying its configuration. */
+    fun startEventGroupEdition(group: EventGroup) {
+        editionRepository.startEventGroupEdition(group)
+    }
+
     /** Start the edition of an event of the scenario, before displaying its configuration. */
     fun startEventEdition(event: Event) {
         editionRepository.startEventEdition(event)

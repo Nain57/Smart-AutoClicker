@@ -205,6 +205,10 @@
     <!-- Dialog Event ============================================================================================== -->
 
     <string name="dialog_title_event">Event</string>
+    <string name="dialog_title_event_group">Event group</string>
+    <string name="field_event_group_state_title">Enabled on start</string>
+    <string name="field_event_group_state_desc_enabled">The events of this group will be interpreted when the scenario starts</string>
+    <string name="field_event_group_state_desc_disabled">The events of this group will not be interpreted when the scenario starts</string>
     <string name="dialog_title_image_event">Screen Event</string>
     <string name="dialog_title_trigger_event">Trigger</string>
     <string name="dialog_title_action_type">Action type</string>
@@ -624,6 +628,7 @@
 
     <string name="warning_dialog_message_toggle_action_from_another_scenario">This event have one or more toggle event actions referencing an event from another scenario.\nYou will have to update their target events before saving your scenario.</string>
     <string name="warning_dialog_message_event_delete_associated_action">This event have one or more actions referencing it. Deleting this event will delete the associated actions as well.\nAre you sure ?</string>
+    <string name="warning_dialog_message_event_group_delete_associated_action">One or more actions of other groups are referencing the events of this group. Deleting this group will delete the associated actions as well.\nAre you sure ?</string>
     <string name="warning_dialog_message_condition_delete_associated_action">This condition have one or more actions referencing it. Deleting this condition will delete the associated actions as well.\nAre you sure ?</string>
     <string name="warning_dialog_message_close_without_saving">You have unsaved modifications, do you want to discard them?</string>
     <string name="warning_dialog_message_delete">You are about to delete this item, are you sure ?</string>

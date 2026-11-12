@@ -117,6 +117,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selec
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selection.CounterSelectionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.MainMenuDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ScenarioDestination
@@ -171,6 +173,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<EventDestination> {
             SmartConfigEntry {
                 EventScreen(backStack = backStack)
+            }
+        }
+        entry<EventGroupDestination> {
+            SmartConfigEntry {
+                EventGroupScreen(backStack = backStack)
             }
         }
         entry<EventCopyDestination> { destination ->

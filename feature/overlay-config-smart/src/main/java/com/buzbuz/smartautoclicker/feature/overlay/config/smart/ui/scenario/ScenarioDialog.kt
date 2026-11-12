@@ -54,6 +54,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confir
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.config.ScenarioConfigPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPageActions
@@ -120,13 +121,15 @@ internal fun ScenarioScreen(
             )
         },
         onNewGroupClicked = {
-            // TODO: Push the event group creation dialog
+            viewModel.startNewEventGroupEdition()
+            backStack.push(EventGroupDestination)
         },
         onGroupCopyClicked = {
             // TODO: Push the event group copy dialog
         },
-        onGroupConfigClicked = { _: EventGroup ->
-            // TODO: Push the event group configuration dialog
+        onGroupConfigClicked = { group: EventGroup ->
+            viewModel.startEventGroupEdition(group)
+            backStack.push(EventGroupDestination)
         },
     )
 
