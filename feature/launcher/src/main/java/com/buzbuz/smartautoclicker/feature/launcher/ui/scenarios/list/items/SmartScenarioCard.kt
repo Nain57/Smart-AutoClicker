@@ -83,8 +83,8 @@ internal fun SmartScenarioCard(
                 modifier = Modifier.width(ScenarioStatFirstColumnWidth),
             )
             ScenarioStat(
-                icon = R.drawable.ic_trigger_event,
-                text = String.format(Locale.getDefault(), "%d", item.triggerEventCount),
+                icon = R.drawable.ic_screen_event,
+                text = String.format(Locale.getDefault(), "%d", item.eventCount),
             )
         }
 

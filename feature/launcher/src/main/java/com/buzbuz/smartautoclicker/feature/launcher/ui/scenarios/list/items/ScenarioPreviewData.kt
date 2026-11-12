@@ -18,12 +18,14 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items
 
 import android.graphics.Color
 
+import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
 
 /** Sample items for the previews of the scenario list. */
 
@@ -94,23 +96,32 @@ internal fun previewSmartScenarioItem(
         lastStartTimestamp = 0,
         startCount = 4444,
         eventsItems = listOf(
-            previewEventItem(id = 1, name = "Click on reward", ScreenConditionVisualization.Text("Reward")),
-            previewEventItem(id = 2, name = "Wait for red", ScreenConditionVisualization.Color(Color.RED)),
-            previewEventItem(id = 3, name = "No conditions", null),
+            previewEventItem(
+                id = 1,
+                name = "Click on reward",
+                EventVisualization.Screen(ScreenConditionVisualization.Text("Reward")),
+            ),
+            previewEventItem(
+                id = 2,
+                name = "Wait for red",
+                EventVisualization.Screen(ScreenConditionVisualization.Color(Color.RED)),
+            ),
+            previewEventItem(id = 3, name = "On timer", EventVisualization.Trigger(R.drawable.ic_trigger_event)),
+            previewEventItem(id = 4, name = "No conditions", null),
         ),
-        triggerEventCount = 3,
+        eventCount = 4,
         detectionQuality = 1865,
     )
 
 internal fun previewEventItem(
     id: Long,
     name: String,
-    visualization: ScreenConditionVisualization?,
+    visualization: EventVisualization?,
 ): ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem =
     ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem(
         id = id,
         eventName = name,
         actionsCount = 4,
         conditionsCount = if (visualization == null) 0 else 2,
-        firstCondition = visualization,
+        visualization = visualization,
     )

@@ -25,7 +25,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 
 @DrawableRes
-internal fun Condition.getConditionIconRes(): Int =
+fun Condition.getConditionIconRes(): Int =
     when (this) {
         is ScreenCondition.Color -> R.drawable.ic_condition_color
         is ScreenCondition.Image -> R.drawable.ic_condition_image

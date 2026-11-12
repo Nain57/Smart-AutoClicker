@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 
+import androidx.annotation.DrawableRes
+
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -124,20 +126,28 @@ data class ScenarioListUiState(
                     override val lastStartTimestamp: Long,
                     override val startCount: Long,
                     val eventsItems: List<EventItem>,
-                    val triggerEventCount: Int,
+                    val eventCount: Int,
                     val detectionQuality: Int,
                 ) : Valid(displayName = scenario.name) {
 
                     override fun getScenarioId(): Long = scenario.id.databaseId
 
-                    /** @param firstCondition the visualization of the first condition, null if there is none. */
+                    /** @param visualization the visualization of the event, null if it has no conditions. */
                     data class EventItem(
                         val id: Long,
                         val eventName: String,
                         val actionsCount: Int,
                         val conditionsCount: Int,
-                        val firstCondition: ScreenConditionVisualization?,
+                        val visualization: EventVisualization?,
                     )
+
+                    /** How an event is represented in its card. */
+                    sealed interface EventVisualization {
+                        /** The event has at least one screen condition: the first one is displayed. */
+                        data class Screen(val condition: ScreenConditionVisualization) : EventVisualization
+                        /** The event only has trigger conditions: the type icon of the first one is displayed. */
+                        data class Trigger(@param:DrawableRes val icon: Int) : EventVisualization
+                    }
                 }
             }
         }

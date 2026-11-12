@@ -475,7 +475,7 @@ class ScenarioListViewModelTest {
             lastStartTimestamp = 0,
             startCount = 0,
             eventsItems = emptyList(),
-            triggerEventCount = 0,
+            eventCount = 0,
             detectionQuality = 1200,
         )
 

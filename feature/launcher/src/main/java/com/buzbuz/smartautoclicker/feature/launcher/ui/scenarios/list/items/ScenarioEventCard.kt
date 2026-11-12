@@ -49,6 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.screen.item.ScreenConditionThumbnail
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
 
 import java.util.Locale
 
@@ -75,18 +76,24 @@ internal fun ScenarioEventCard(
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            val visualization = item.firstCondition
-            if (visualization == null) {
-                Icon(
+            when (val visualization = item.visualization) {
+                null -> Icon(
                     painter = painterResource(R.drawable.ds_ic_cancel),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                 )
-            } else {
-                ScreenConditionThumbnail(
-                    visualization = visualization,
+
+                is EventVisualization.Screen -> ScreenConditionThumbnail(
+                    visualization = visualization.condition,
                     bitmapProvider = bitmapProvider,
                     modifier = Modifier.fillMaxWidth(),
+                )
+
+                is EventVisualization.Trigger -> Icon(
+                    painter = painterResource(visualization.icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(TriggerIconSize),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -130,6 +137,7 @@ private fun EventCount(count: Int, @DrawableRes icon: Int) {
 
 private val EventCardSize = 100.dp
 private val EventCountIconSize = 14.dp
+private val TriggerIconSize = 36.dp
 
 @ComponentPreviews
 @Composable

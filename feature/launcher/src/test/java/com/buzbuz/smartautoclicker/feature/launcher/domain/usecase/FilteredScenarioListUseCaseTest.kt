@@ -17,9 +17,17 @@
 package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
 import android.content.Context
+import android.graphics.Color
+import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -27,7 +35,11 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 
@@ -37,6 +49,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -360,6 +373,64 @@ class FilteredScenarioListUseCaseTest {
 
     // endregion
 
+    // region smart scenario events
+
+    @Test
+    fun `smart scenario events are flattened from all groups, in group order`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 3))
+        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
+            eventGroup(id = 10, event(id = 100), event(id = 101)),
+            eventGroup(id = 11, event(id = 110)),
+        )
+
+        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+
+        assertEquals(listOf(100L, 101L, 110L), item.eventsItems.map { it.id })
+        assertEquals(3, item.eventCount)
+    }
+
+    @Test
+    fun `event with a screen condition is visualized with its first screen condition`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
+        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
+            eventGroup(id = 10, event(id = 100, timerCondition(id = 1, eventId = 100), colorCondition(id = 2, eventId = 100))),
+        )
+
+        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+
+        assertEquals(
+            EventVisualization.Screen(ScreenConditionVisualization.Color(Color.RED)),
+            item.eventsItems.single().visualization,
+        )
+    }
+
+    @Test
+    fun `event with only trigger conditions is visualized with its first condition type icon`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
+        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
+            eventGroup(id = 10, event(id = 100, timerCondition(id = 1, eventId = 100))),
+        )
+
+        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+
+        assertEquals(
+            EventVisualization.Trigger(R.drawable.ic_condition_timer_reached),
+            item.eventsItems.single().visualization,
+        )
+    }
+
+    @Test
+    fun `event without conditions has no visualization`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
+        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(eventGroup(id = 10, event(id = 100)))
+
+        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+
+        assertNull(item.eventsItems.single().visualization)
+    }
+
+    // endregion
+
     // region helpers
 
     private fun scenarioItems(items: List<ScenarioListUiState.Item>): List<ScenarioListUiState.Item.ScenarioItem> =
@@ -370,10 +441,11 @@ class FilteredScenarioListUseCaseTest {
         name: String,
         lastStart: Long = 0L,
         startCount: Long = 0L,
+        eventCount: Int = 0,
     ): Scenario = mockk(relaxed = true) {
         every { this@mockk.id } returns Identifier(databaseId = id)
         every { this@mockk.name } returns name
-        every { eventCount } returns 0
+        every { this@mockk.eventCount } returns eventCount
         every { stats } returns ScenarioStats(lastStartTimestampMs = lastStart, startCount = startCount)
     }
 
@@ -388,6 +460,52 @@ class FilteredScenarioListUseCaseTest {
         every { dumbActions } returns emptyList()
         every { stats } returns ScenarioStats(lastStartTimestampMs = lastStart, startCount = startCount)
     }
+
+    private fun eventGroup(id: Long, vararg events: Event): EventGroup =
+        EventGroup(
+            id = Identifier(databaseId = id),
+            scenarioId = Identifier(databaseId = 1),
+            name = "Group $id",
+            enabledOnStart = true,
+            priority = 0,
+            events = events.toList(),
+        )
+
+    private fun event(id: Long, vararg conditions: Condition): Event =
+        Event(
+            id = Identifier(databaseId = id),
+            groupId = Identifier(databaseId = 10),
+            name = "Event $id",
+            conditionOperator = AND,
+            enabledOnStart = true,
+            actions = emptyList(),
+            conditions = conditions.toList(),
+            keepDetecting = false,
+            cooldownMs = 0L,
+            priority = 0,
+        )
+
+    private fun colorCondition(id: Long, eventId: Long): ScreenCondition.Color =
+        ScreenCondition.Color(
+            id = Identifier(databaseId = id),
+            eventId = Identifier(databaseId = eventId),
+            name = "Color $id",
+            threshold = 0,
+            shouldBeDetected = true,
+            priority = 0,
+            color = Color.RED,
+            detectionArea = mockk<Rect>(),
+        )
+
+    private fun timerCondition(id: Long, eventId: Long): TriggerCondition.OnTimerReached =
+        TriggerCondition.OnTimerReached(
+            id = Identifier(databaseId = id),
+            eventId = Identifier(databaseId = eventId),
+            name = "Timer $id",
+            priority = 0,
+            durationMs = 1000L,
+            restartWhenReached = false,
+        )
 
     // endregion
 

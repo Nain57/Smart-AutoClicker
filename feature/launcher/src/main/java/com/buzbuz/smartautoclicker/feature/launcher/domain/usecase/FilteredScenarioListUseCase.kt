@@ -19,6 +19,8 @@ package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 import android.content.Context
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
@@ -28,8 +30,10 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.toVisualization
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -90,22 +94,32 @@ class FilteredScenarioListUseCase @Inject constructor(
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
             startCount = stats?.startCount ?: 0
         )
-        else ScenarioListUiState.Item.ScenarioItem.Valid.Smart(
-            scenario = this,
-            eventsItems = smartRepository.getEvents(id.databaseId).map { event ->
-                ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem(
-                    id = event.id.databaseId,
-                    eventName = event.name,
-                    actionsCount = event.actions.size,
-                    conditionsCount = event.conditions.size,
-                    firstCondition = event.conditions.firstOrNull()?.toVisualization(context),
-                )
-            },
-            triggerEventCount = smartRepository.getTriggerEvents(id.databaseId).size,
-            detectionQuality = detectionQuality,
-            lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
-            startCount = stats?.startCount ?: 0
-        )
+        else {
+            val events = smartRepository.getEventGroups(id.databaseId).flatMap { group -> group.events }
+            ScenarioListUiState.Item.ScenarioItem.Valid.Smart(
+                scenario = this,
+                eventsItems = events.map { event ->
+                    ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem(
+                        id = event.id.databaseId,
+                        eventName = event.name,
+                        actionsCount = event.actions.size,
+                        conditionsCount = event.conditions.size,
+                        visualization = event.toVisualization(),
+                    )
+                },
+                eventCount = events.size,
+                detectionQuality = detectionQuality,
+                lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
+                startCount = stats?.startCount ?: 0
+            )
+        }
+
+    private fun Event.toVisualization(): EventVisualization? {
+        val firstScreenCondition = conditions.firstNotNullOfOrNull { it as? ScreenCondition }
+        if (firstScreenCondition != null) return EventVisualization.Screen(firstScreenCondition.toVisualization(context))
+
+        return conditions.firstOrNull()?.let { condition -> EventVisualization.Trigger(condition.getConditionIconRes()) }
+    }
 
     private fun DumbScenario.toItem(): ScenarioListUiState.Item.ScenarioItem =
         if (dumbActions.isEmpty()) ScenarioListUiState.Item.ScenarioItem.Empty.Dumb(
