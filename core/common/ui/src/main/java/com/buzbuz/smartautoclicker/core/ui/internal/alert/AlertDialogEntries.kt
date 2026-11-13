@@ -20,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 
@@ -30,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntrie
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.entry
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogButton
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogMessage
 
 import javax.inject.Inject
 
@@ -43,7 +45,10 @@ internal class AlertDialogEntries @Inject constructor(
 
             AlertDialogContent(
                 title = stringResource(destination.title),
-                text = stringResource(destination.message),
+                text = when (val message = destination.message) {
+                    is AlertDialogMessage.Text -> stringResource(message.text)
+                    is AlertDialogMessage.Plural -> pluralStringResource(message.plural, message.quantity, message.quantity)
+                },
                 confirmButton = { AlertButton(destination.confirmButton) },
                 dismissButton = destination.dismissButton?.let { button -> { AlertButton(button) } },
             )

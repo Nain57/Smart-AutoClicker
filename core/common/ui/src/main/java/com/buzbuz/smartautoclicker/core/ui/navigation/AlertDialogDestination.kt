@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.ui.navigation
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDestination
@@ -30,11 +31,28 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDestinat
  */
 class AlertDialogDestination(
     @param:StringRes val title: Int,
-    @param:StringRes val message: Int,
+    val message: AlertDialogMessage,
     val confirmButton: AlertDialogButton,
     val dismissButton: AlertDialogButton? = null,
     val onBack: () -> Unit = dismissButton?.onClick ?: {},
-) : AlertDestination
+) : AlertDestination {
+
+    constructor(
+        @StringRes title: Int,
+        @StringRes message: Int,
+        confirmButton: AlertDialogButton,
+        dismissButton: AlertDialogButton? = null,
+        onBack: () -> Unit = dismissButton?.onClick ?: {},
+    ) : this(title, AlertDialogMessage.Text(message), confirmButton, dismissButton, onBack)
+}
+
+sealed interface AlertDialogMessage {
+
+    class Text(@param:StringRes val text: Int) : AlertDialogMessage
+
+    /** The [quantity] is also the only format argument of the plural. */
+    class Plural(@param:PluralsRes val plural: Int, val quantity: Int) : AlertDialogMessage
+}
 
 class AlertDialogButton(
     @param:StringRes val text: Int,

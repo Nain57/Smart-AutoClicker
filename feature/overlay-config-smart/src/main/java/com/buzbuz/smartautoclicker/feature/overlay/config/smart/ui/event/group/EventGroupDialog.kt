@@ -53,6 +53,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteEventGroupWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteEventGroupWithEventsAlert
 
 /**
  * The configuration of the edited event group. The group edition must be started before pushing it, and this dialog
@@ -77,11 +78,16 @@ internal fun EventGroupScreen(
         }
         else close(viewModel::discardGroup)
     }
-    val onDelete: () -> Unit = {
+    val confirmDeleteWithRelatedActions: () -> Unit = {
         if (viewModel.isGroupHaveRelatedActions()) backStack.pushDeleteEventGroupWithAssociatedActionsAlert {
             close(viewModel::deleteGroup)
         }
         else close(viewModel::deleteGroup)
+    }
+    val onDelete: () -> Unit = {
+        val eventCount = viewModel.getGroupEventCount()
+        if (eventCount > 0) backStack.pushDeleteEventGroupWithEventsAlert(eventCount, confirmDeleteWithRelatedActions)
+        else confirmDeleteWithRelatedActions()
     }
 
     BackHandler(onBack = onDismiss)

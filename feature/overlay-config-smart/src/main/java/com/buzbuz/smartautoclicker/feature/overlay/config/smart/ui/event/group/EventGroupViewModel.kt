@@ -53,6 +53,9 @@ class EventGroupViewModel @Inject constructor(
     fun hasUnsavedModifications(): Boolean =
         editedGroupHasChanged.value
 
+    fun getGroupEventCount(): Int =
+        editionRepository.editionState.getEditedEventGroup()?.events?.size ?: 0
+
     /** Tells if deleting the edited group will also delete actions of other groups referencing its events. */
     fun isGroupHaveRelatedActions(): Boolean =
         editionRepository.editionState.isEditedEventGroupReferencedByAction()

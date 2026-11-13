@@ -21,6 +21,7 @@ import androidx.annotation.StringRes
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogButton
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
+import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogMessage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 internal fun OverlayBackStack.pushCloseWithoutSavingAlert(onConfirmed: () -> Unit): Unit =
@@ -32,10 +33,19 @@ internal fun OverlayBackStack.pushDeleteEventWithAssociatedActionsAlert(onConfir
 internal fun OverlayBackStack.pushDeleteEventGroupWithAssociatedActionsAlert(onConfirmed: () -> Unit): Unit =
     pushConfirmationAlert(R.string.warning_dialog_message_event_group_delete_associated_action, onConfirmed)
 
+internal fun OverlayBackStack.pushDeleteEventGroupWithEventsAlert(eventCount: Int, onConfirmed: () -> Unit): Unit =
+    pushConfirmationAlert(
+        message = AlertDialogMessage.Plural(R.plurals.warning_dialog_message_event_group_delete_events, eventCount),
+        onConfirmed = onConfirmed,
+    )
+
 internal fun OverlayBackStack.pushDeleteConditionWithAssociatedActionsAlert(onConfirmed: () -> Unit): Unit =
     pushConfirmationAlert(R.string.warning_dialog_message_condition_delete_associated_action, onConfirmed)
 
-private fun OverlayBackStack.pushConfirmationAlert(@StringRes message: Int, onConfirmed: () -> Unit) {
+private fun OverlayBackStack.pushConfirmationAlert(@StringRes message: Int, onConfirmed: () -> Unit): Unit =
+    pushConfirmationAlert(AlertDialogMessage.Text(message), onConfirmed)
+
+private fun OverlayBackStack.pushConfirmationAlert(message: AlertDialogMessage, onConfirmed: () -> Unit) {
     push(
         AlertDialogDestination(
             title = R.string.dialog_overlay_title_warning,
