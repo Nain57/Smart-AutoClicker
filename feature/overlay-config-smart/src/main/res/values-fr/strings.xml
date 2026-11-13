@@ -54,6 +54,9 @@
     <string name="content_desc_confirm_events_move">Confirmer le déplacement des événements</string>
     <string name="content_desc_discard_events_move">Annuler le déplacement des événements</string>
     <string name="title_change_event_group">Changer de groupe d\'événements</string>
+    <string name="dialog_title_move_event_group">Déplacer vers</string>
+    <string name="message_empty_move_event_group_title">Aucun autre groupe d\'événements</string>
+    <string name="message_empty_move_event_group_desc">Créez un autre groupe avec le bouton + pour y déplacer ces événements.</string>
     <plurals name="item_events_selected_count">
         <item quantity="one">%1$d événement sélectionné</item>
         <item quantity="many">%1$d d\'événements sélectionnés</item>

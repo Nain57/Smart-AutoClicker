@@ -101,10 +101,6 @@ class EventsViewModel @Inject constructor(
         eventsMoveSelection.value = null
     }
 
-    fun confirmEventsMove() {
-        // TODO: Move the selected events to another group
-    }
-
     /** Update the priority of the groups in the scenario. */
     fun updateGroupsPriority(groups: List<UiEventGroup>) =
         editionRepository.updateEventGroupsOrder(groups.map { it.group })

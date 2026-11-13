@@ -162,6 +162,9 @@
     <string name="content_desc_confirm_events_move">Confirm the events move</string>
     <string name="content_desc_discard_events_move">Discard the events move</string>
     <string name="title_change_event_group">Change Event Group</string>
+    <string name="dialog_title_move_event_group">Move to</string>
+    <string name="message_empty_move_event_group_title">No other event group</string>
+    <string name="message_empty_move_event_group_desc">Create another group with the + button to move these events into it.</string>
     <plurals name="item_events_selected_count">
         <item quantity="one">%1$d Event selected</item>
         <item quantity="other">%1$d Events selected</item>

@@ -166,6 +166,39 @@ class EventsEditorTest {
         assertTrue(toggle.eventToggles.isEmpty())
     }
 
+    // --- Move to group ---
+
+    @Test
+    fun `moveEventsToGroup moves the events after the target group events`() {
+        val moved1 = event(1, priority = 0)
+        val kept = event(2, priority = 1)
+        val moved2 = event(3, priority = 2)
+        val target = event(4, groupId = OTHER_GROUP_ID, priority = 0)
+        editor.startEdition(listOf(moved1, kept, moved2, target))
+
+        editor.moveEventsToGroup(setOf(moved1.id, moved2.id), OTHER_GROUP_ID)
+
+        val events = editor.editedList.value!!
+        assertEquals(listOf(kept.id), events.filter { it.groupId == GROUP_ID }.map { it.id })
+        assertEquals(0, events.single { it.id == kept.id }.priority)
+        assertEquals(
+            listOf(target.id to 0, moved1.id to 1, moved2.id to 2),
+            events.filter { it.groupId == OTHER_GROUP_ID }.map { it.id to it.priority },
+        )
+    }
+
+    @Test
+    fun `moveEventsToGroup keeps the toggles targeting the moved events`() {
+        val moved = event(1)
+        val other = event(2, groupId = OTHER_GROUP_ID, actions = listOf(toggleEvent(1, listOf(moved.id))))
+        editor.startEdition(listOf(moved, other))
+
+        editor.moveEventsToGroup(setOf(moved.id), OTHER_GROUP_ID)
+
+        val toggle = editor.editedList.value?.single { it.id == other.id }?.actions?.single() as ToggleEvent
+        assertEquals(listOf(moved.id), toggle.eventToggles.map { it.targetEventId })
+    }
+
     // --- Delete ---
 
     @Test

@@ -123,6 +123,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.Main
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ScenarioDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ScenarioScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsScreen
 
@@ -178,6 +180,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<EventGroupDestination> {
             SmartConfigEntry {
                 EventGroupScreen(backStack = backStack)
+            }
+        }
+        entry<MoveEventGroupDestination> { destination ->
+            SmartConfigEntry {
+                MoveEventGroupScreen(backStack = backStack, destination = destination)
             }
         }
         entry<EventCopyDestination> { destination ->

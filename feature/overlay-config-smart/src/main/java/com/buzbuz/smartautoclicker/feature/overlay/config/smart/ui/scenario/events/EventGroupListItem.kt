@@ -20,10 +20,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +50,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
  * @param description the summary of the group events, see [eventGroupDescription].
  * @param isSelected true to highlight the group, when its events are displayed next to the list.
  * @param showChevron true to display a chevron at the end, when clicking opens the group events in place of the list.
+ * @param isReorderable true to display the drag and drop icon at the start.
  */
 @Composable
 internal fun EventGroupListItem(
@@ -58,6 +61,7 @@ internal fun EventGroupListItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     showChevron: Boolean = false,
+    isReorderable: Boolean = true,
 ) {
     val selectionModifier =
         if (isSelected) Modifier
@@ -75,11 +79,15 @@ internal fun EventGroupListItem(
             .padding(end = KlickrTheme.spacing.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ds_ic_reorder),
-            contentDescription = stringResource(R.string.content_desc_drag_and_drop),
-            modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
-        )
+        if (isReorderable) {
+            Icon(
+                painter = painterResource(R.drawable.ds_ic_reorder),
+                contentDescription = stringResource(R.string.content_desc_drag_and_drop),
+                modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
+            )
+        } else {
+            Spacer(modifier = Modifier.width(KlickrTheme.spacing.l))
+        }
 
         Column(modifier = Modifier.weight(1f)) {
             Text(

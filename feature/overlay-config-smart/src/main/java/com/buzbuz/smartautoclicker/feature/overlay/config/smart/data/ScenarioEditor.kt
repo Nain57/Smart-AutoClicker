@@ -226,6 +226,11 @@ internal class ScenarioEditor {
         eventsEditor.setGroupEvents(groupId, groupEvents)
     }
 
+    /** Move events to the end of another group. */
+    fun moveEventsToGroup(eventIds: Set<Identifier>, groupId: Identifier) {
+        eventsEditor.moveEventsToGroup(eventIds, groupId)
+    }
+
     fun getAllEditedEvents(): List<Event> =
         eventsEditor.getAllEditedItems()
 

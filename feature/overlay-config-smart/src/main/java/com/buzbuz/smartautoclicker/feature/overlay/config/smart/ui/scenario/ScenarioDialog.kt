@@ -58,6 +58,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.E
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.config.ScenarioConfigPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPageActions
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MorePage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MoreViewModel
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsDestination
@@ -130,6 +131,16 @@ internal fun ScenarioScreen(
         onGroupConfigClicked = { group: EventGroup ->
             viewModel.startEventGroupEdition(group)
             backStack.push(EventGroupDestination, displayOverCurrent = true)
+        },
+        onEventsMoveConfirmed = { sourceGroup, eventIds, onEventsMoved ->
+            backStack.push(
+                MoveEventGroupDestination(
+                    sourceGroupId = sourceGroup.id,
+                    eventIds = eventIds,
+                    onEventsMoved = onEventsMoved,
+                ),
+                displayOverCurrent = true,
+            )
         },
     )
 

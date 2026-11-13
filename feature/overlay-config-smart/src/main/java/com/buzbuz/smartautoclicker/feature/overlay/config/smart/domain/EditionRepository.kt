@@ -150,6 +150,10 @@ class EditionRepository @Inject constructor(
             groupEvents = newEvents.mapIndexed { index, event -> event.copy(groupId = groupId, priority = index) },
         )
     }
+    /** Move events to the end of another group. */
+    fun moveEventsToGroup(eventIds: Set<Identifier>, groupId: Identifier) {
+        scenarioEditor.moveEventsToGroup(eventIds, groupId)
+    }
 
     fun addNewCounter(counter: Counter) {
         scenarioEditor.addCounter(counter)

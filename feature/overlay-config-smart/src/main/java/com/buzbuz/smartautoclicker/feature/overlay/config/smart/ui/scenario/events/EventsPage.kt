@@ -84,6 +84,7 @@ internal data class EventsPageActions(
     val onNewGroupClicked: () -> Unit,
     val onGroupCopyClicked: () -> Unit,
     val onGroupConfigClicked: (EventGroup) -> Unit,
+    val onEventsMoveConfirmed: (sourceGroup: EventGroup, eventIds: Set<Identifier>, onEventsMoved: () -> Unit) -> Unit,
 )
 
 /**
@@ -126,7 +127,14 @@ internal fun EventsPage(
         moveActions = EventsMoveActions(
             onMoveStart = viewModel::startEventsMove,
             onEventToggled = viewModel::toggleEventMoveSelection,
-            onMoveConfirmed = viewModel::confirmEventsMove,
+            onMoveConfirmed = {
+                val state = viewModel.uiState.value
+                val group = state?.selectedGroup?.group
+                val selection = state?.eventsMoveSelection
+                if (group != null && !selection.isNullOrEmpty()) {
+                    actions.onEventsMoveConfirmed(group, selection, viewModel::stopEventsMove)
+                }
+            },
             onMoveDiscarded = viewModel::stopEventsMove,
         ),
         onGroupSelected = viewModel::selectGroup,
@@ -417,7 +425,7 @@ private fun GroupEventsPane(
             description = eventGroupDescription(group.eventsCount, group.isEnabledOnStart),
             moveSelectedCount = moveSelection?.size,
             onMoveEventsClick = moveActions.onMoveStart,
-            onConfirmMoveClick = moveActions.onMoveConfirmed,
+            onConfirmMoveClick = dropUnlessResumed(block = moveActions.onMoveConfirmed),
             onDiscardMoveClick = moveActions.onMoveDiscarded,
             onConfigClick = dropUnlessResumed { actions.onGroupConfigClicked(group.group) },
             onBackClick = if (isTwoPanes) null else onBackClicked,
@@ -574,6 +582,7 @@ private fun EventsContentPreview() {
                         onNewGroupClicked = {},
                         onGroupCopyClicked = {},
                         onGroupConfigClicked = {},
+                        onEventsMoveConfirmed = { _, _, _ -> },
                     ),
                     moveActions = EventsMoveActions(
                         onMoveStart = {},

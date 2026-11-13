@@ -113,6 +113,19 @@ internal class EventsEditor(
         )
     }
 
+    /**
+     * Move events to another group, after its current events and keeping their relative order. Unlike
+     * [setGroupEvents], the moved events keep their identifiers, and the references to them are kept.
+     */
+    fun moveEventsToGroup(eventIds: Set<Identifier>, groupId: Identifier) {
+        val events = editedList.value ?: return
+
+        val (movedEvents, otherEvents) = events.partition { event -> event.id in eventIds }
+        if (movedEvents.isEmpty()) return
+
+        updateList(otherEvents + movedEvents.map { event -> event.copy(groupId = groupId) })
+    }
+
     fun deleteAllEventToggleReferencing(event: Event) {
         val events = editedList.value ?: return
 
