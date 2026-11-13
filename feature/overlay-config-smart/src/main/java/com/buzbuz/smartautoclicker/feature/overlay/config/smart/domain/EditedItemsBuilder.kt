@@ -109,24 +109,46 @@ class EditedItemsBuilder internal constructor(
         )
 
     /**
-     * Create a copy of a group and of all of its events.
-     * Event toggles targeting an event of the copied group will target the copy of this event.
+     * Create a copy of groups and of all of their events, placed after the groups of the edited scenario.
+     * Event toggles targeting an event of any of the copied groups will target the copy of this event.
      */
-    fun createNewEventGroupFrom(from: EventGroup, scenarioId: Identifier = getEditedScenarioIdOrThrow()): EventGroup {
-        val groupId = eventGroupsIdCreator.generateNewIdentifier()
+    fun createNewEventGroupsFrom(
+        from: List<EventGroup>,
+        scenarioId: Identifier = getEditedScenarioIdOrThrow(),
+    ): List<EventGroup> {
+        val groupsCount = editor.getAllEditedEventGroups().size
         val eventIdMap = mutableMapOf<Identifier, Identifier>()
 
-        val copiedEvents = from.events.map { event ->
+        val copiedGroups = from.mapIndexed { index, group ->
+            val groupId = eventGroupsIdCreator.generateNewIdentifier()
+            group.copy(
+                id = groupId,
+                scenarioId = scenarioId,
+                name = "" + group.name,
+                priority = groupsCount + index,
+                events = group.events.map { event ->
+                    createNewEventFrom(event, groupId).also { copy -> eventIdMap[event.id] = copy.id }
+                },
+            )
+        }
+
+        return copiedGroups.map { group ->
+            group.copy(events = group.events.map { event -> event.withEventTogglesTargets(eventIdMap) })
+        }
+    }
+
+    /**
+     * Create a copy of events, all in the same group.
+     * Event toggles targeting one of the copied events will target the copy of this event.
+     */
+    fun createNewEventsFrom(from: List<Event>, groupId: Identifier = getEditedEventGroupIdOrThrow()): List<Event> {
+        val eventIdMap = mutableMapOf<Identifier, Identifier>()
+
+        val copiedEvents = from.map { event ->
             createNewEventFrom(event, groupId).also { copy -> eventIdMap[event.id] = copy.id }
         }
 
-        return from.copy(
-            id = groupId,
-            scenarioId = scenarioId,
-            name = "" + from.name,
-            priority = editor.getAllEditedEventGroups().size,
-            events = copiedEvents.map { event -> event.withEventTogglesTargets(eventIdMap) },
-        )
+        return copiedEvents.map { event -> event.withEventTogglesTargets(eventIdMap) }
     }
 
     fun createNewEvent(context: Context, groupId: Identifier = getEditedEventGroupIdOrThrow()): Event =

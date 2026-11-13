@@ -86,6 +86,9 @@ internal class RoomScenarioDataSource @Inject constructor(
     override fun allEvents(): Flow<List<Event>> =
         database.eventDao().getAllEventsFlow().mapList { it.toDomainEvent() }
 
+    override fun allEventGroups(): Flow<List<EventGroup>> =
+        database.eventGroupDao().getAllCompleteEventGroupsFlow().mapList { it.toDomain() }
+
     override fun getAllConditions(): Flow<List<Condition>> =
         database.conditionDao().getAllConditions().mapList { it.toDomain() }
 

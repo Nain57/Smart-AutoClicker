@@ -51,6 +51,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
  * @param isSelected true to highlight the group, when its events are displayed next to the list.
  * @param showChevron true to display a chevron at the end, when clicking opens the group events in place of the list.
  * @param isReorderable true to display the drag and drop icon at the start.
+ * @param trailingContent displayed at the end of the item, after the chevron.
  */
 @Composable
 internal fun EventGroupListItem(
@@ -62,6 +63,7 @@ internal fun EventGroupListItem(
     isSelected: Boolean = false,
     showChevron: Boolean = false,
     isReorderable: Boolean = true,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val selectionModifier =
         if (isSelected) Modifier
@@ -112,6 +114,8 @@ internal fun EventGroupListItem(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+
+        trailingContent?.invoke()
     }
 }
 

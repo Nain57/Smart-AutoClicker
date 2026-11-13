@@ -92,14 +92,15 @@ class EventCopyViewModel @Inject constructor(
 
     /**
      * @return a copy of each checked event, including the ones hidden by the search, in their displayed order.
-     * The copies belong to the destination group.
+     * The copies belong to the destination group, and the event toggles between them target the copies.
      */
     fun getEventsCopy(): List<Event> {
         val checked = checkedForCopy.value
-        return sortedEventsToCopy.value?.allItems()
+        val eventsToCopy = sortedEventsToCopy.value?.allItems()
             ?.filter { event -> event.id in checked }
-            ?.map { event -> editionRepository.editedItemsBuilder.createNewEventFrom(event, args.groupId) }
-            ?: emptyList()
+            ?: return emptyList()
+
+        return editionRepository.editedItemsBuilder.createNewEventsFrom(eventsToCopy, args.groupId)
     }
 
     fun eventsCopyShouldWarnUser(copyEvents: List<Event>): Boolean =

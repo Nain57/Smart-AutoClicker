@@ -71,8 +71,8 @@ class EventCopyViewModelTest {
         every { mockGetEventsForCopyUseCase() } returns eventsFlow.filterNotNull()
         every { mockIsEventRelatedToUnreachableItemUseCase(any(), any()) } returns false
         every { mockEditionRepository.editedItemsBuilder } returns mockEditedItemsBuilder
-        every { mockEditedItemsBuilder.createNewEventFrom(any(), any()) } answers {
-            firstArg<Event>().copy(id = copyId(firstArg<Event>().id), groupId = secondArg())
+        every { mockEditedItemsBuilder.createNewEventsFrom(any(), any()) } answers {
+            firstArg<List<Event>>().map { event -> event.copy(id = copyId(event.id), groupId = secondArg()) }
         }
     }
 
@@ -230,7 +230,7 @@ class EventCopyViewModelTest {
         viewModel.toggleCheckedForCopy(event(1L, "a"))
 
         assertEquals(listOf(DESTINATION_GROUP_ID), viewModel.getEventsCopy().map { it.groupId })
-        verify { mockEditedItemsBuilder.createNewEventFrom(event(1L, "a"), DESTINATION_GROUP_ID) }
+        verify { mockEditedItemsBuilder.createNewEventsFrom(listOf(event(1L, "a")), DESTINATION_GROUP_ID) }
     }
 
     @Test

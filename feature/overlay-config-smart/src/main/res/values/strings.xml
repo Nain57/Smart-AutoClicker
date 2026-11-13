@@ -120,6 +120,7 @@
     <!-- Dialog Copy =============================================================================================== -->
 
     <string name="search_view_hint_event_copy">Search by event name</string>
+    <string name="search_view_hint_event_group_copy">Search by group name</string>
     <string name="search_view_hint_action_copy">Search by action name</string>
     <string name="search_view_hint_condition_copy">Search by condition name</string>
 
@@ -133,6 +134,9 @@
 
     <string name="list_header_copy_event_this">Events from this scenario</string>
     <string name="list_header_copy_event_all">Events from all scenarios</string>
+
+    <string name="list_header_copy_event_group_this">Groups from this scenario</string>
+    <string name="list_header_copy_event_group_other">Groups from another scenario</string>
 
 
     <!-- Dialog Scenario =========================================================================================== -->

@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
+import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -36,6 +38,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
+import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
@@ -53,16 +57,87 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class EditedItemsBuilderTest {
 
+    private lateinit var editor: ScenarioEditor
     private lateinit var builder: EditedItemsBuilder
 
     @Before
     fun setUp() {
+        editor = ScenarioEditor()
         builder = EditedItemsBuilder(
             displayConfigManager = mockk<DisplayConfigManager>(relaxed = true),
             bitmapRepository = mockk<BitmapRepository>(relaxed = true),
-            editor = mockk<ScenarioEditor>(relaxed = true),
+            editor = editor,
         )
     }
+
+    // region Events copy: event toggles
+
+    @Test
+    fun `copied events toggling each other target the copies`() {
+        val eventA = toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID)
+        val eventB = toggleEvent(OTHER_EVENT_ID, targetEventId = EVENT_ID)
+
+        val copies = builder.createNewEventsFrom(listOf(eventA, eventB), groupId = GROUP_ID)
+
+        assertEquals(copies[1].id, copies[0].toggleTargetId())
+        assertEquals(copies[0].id, copies[1].toggleTargetId())
+    }
+
+    @Test
+    fun `copied event toggling a not copied event keeps its target`() {
+        val event = toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID)
+
+        val copies = builder.createNewEventsFrom(listOf(event), groupId = GROUP_ID)
+
+        assertEquals(OTHER_EVENT_ID, copies[0].toggleTargetId())
+    }
+
+    // endregion
+
+    // region Event groups copy
+
+    @Test
+    fun `copied events toggling an event of another copied group target the copy`() {
+        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID, groupId = GROUP_ID))
+        val groupB = group(OTHER_GROUP_ID, toggleEvent(OTHER_EVENT_ID, targetEventId = EVENT_ID, groupId = OTHER_GROUP_ID))
+
+        val copies = builder.createNewEventGroupsFrom(listOf(groupA, groupB), scenarioId = SCENARIO_ID)
+
+        val copyA = copies[0].events[0]
+        val copyB = copies[1].events[0]
+        assertEquals(copyB.id, copyA.toggleTargetId())
+        assertEquals(copyA.id, copyB.toggleTargetId())
+    }
+
+    @Test
+    fun `copied groups events belong to their copied group`() {
+        val copies = builder.createNewEventGroupsFrom(
+            listOf(group(GROUP_ID, toggleEvent(EVENT_ID, targetEventId = null, groupId = GROUP_ID))),
+            scenarioId = SCENARIO_ID,
+        )
+
+        assertNotEquals(GROUP_ID, copies[0].id)
+        assertEquals(SCENARIO_ID, copies[0].scenarioId)
+        assertEquals(copies[0].id, copies[0].events[0].groupId)
+    }
+
+    @Test
+    fun `copied groups are placed after the edited groups`() {
+        editor.startEdition(
+            scenario = Scenario(id = SCENARIO_ID, name = "scenario", detectionQuality = 0),
+            eventGroups = listOf(group(Identifier(databaseId = 9L))),
+            counters = emptyList(),
+        )
+
+        val copies = builder.createNewEventGroupsFrom(
+            listOf(group(GROUP_ID), group(OTHER_GROUP_ID)),
+            scenarioId = SCENARIO_ID,
+        )
+
+        assertEquals(listOf(1, 2), copies.map { it.priority })
+    }
+
+    // endregion
 
     // region Event copy: click on condition
 
@@ -235,6 +310,38 @@ class EditedItemsBuilderTest {
         cooldownMs = 0L,
     )
 
+    private fun toggleEvent(id: Identifier, targetEventId: Identifier?, groupId: Identifier = GROUP_ID) = testEvent(
+        id = id,
+        groupId = groupId,
+        actions = listOf(
+            ToggleEvent(
+                id = ACTION_ID,
+                eventId = id,
+                priority = 0,
+                eventToggles = listOf(
+                    EventToggle(
+                        id = Identifier(databaseId = 300L),
+                        actionId = ACTION_ID,
+                        targetEventId = targetEventId,
+                        toggleType = ToggleEvent.ToggleType.ENABLE,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    private fun Event.toggleTargetId(): Identifier? =
+        (actions[0] as ToggleEvent).eventToggles[0].targetEventId
+
+    private fun group(id: Identifier, vararg events: Event) = EventGroup(
+        id = id,
+        scenarioId = Identifier(databaseId = 2L),
+        name = "group",
+        enabledOnStart = true,
+        priority = 0,
+        events = events.toList(),
+    )
+
     private fun colorCondition(id: Identifier) = ScreenCondition.Color(
         id = id,
         eventId = EVENT_ID,
@@ -307,7 +414,10 @@ class EditedItemsBuilderTest {
 
     private companion object {
         val GROUP_ID = Identifier(databaseId = 1L)
+        val OTHER_GROUP_ID = Identifier(databaseId = 2L)
+        val SCENARIO_ID = Identifier(databaseId = 3L)
         val EVENT_ID = Identifier(databaseId = 10L)
+        val OTHER_EVENT_ID = Identifier(databaseId = 11L)
         val CONDITION_ID = Identifier(databaseId = 100L)
         val OTHER_CONDITION_ID = Identifier(databaseId = 101L)
         val ACTION_ID = Identifier(databaseId = 200L)

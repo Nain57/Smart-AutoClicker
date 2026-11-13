@@ -66,6 +66,16 @@ internal abstract class EventGroupDao {
     abstract fun getCompleteEventGroupsFlow(scenarioId: Long): Flow<List<CompleteEventGroupEntity>>
 
     /**
+     * Get the list of complete event groups of all scenarios.
+     * The events of each group are not ordered.
+     *
+     * @return the flow on the list of complete event groups.
+     */
+    @Transaction
+    @Query("SELECT * FROM $EVENT_GROUP_TABLE ORDER BY scenario_id, priority")
+    abstract fun getAllCompleteEventGroupsFlow(): Flow<List<CompleteEventGroupEntity>>
+
+    /**
      * Get the name of an event group by its identifier.
      *
      * @param groupId the identifier of the event group.

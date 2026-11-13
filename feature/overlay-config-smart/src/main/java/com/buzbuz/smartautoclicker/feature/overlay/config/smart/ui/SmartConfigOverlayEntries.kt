@@ -99,6 +99,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.conditio
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.condition.ConditionCopyScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.eventgroup.EventGroupCopyDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.eventgroup.EventGroupCopyScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.action.FixActionsCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.action.FixActionsCopyScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.condition.FixConditionsCopyDestination
@@ -190,6 +192,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<EventCopyDestination> { destination ->
             SmartConfigEntry {
                 EventCopyScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<EventGroupCopyDestination> { destination ->
+            SmartConfigEntry {
+                EventGroupCopyScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ConditionCopyDestination> { destination ->

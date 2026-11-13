@@ -51,6 +51,9 @@ internal class Repository @Inject internal constructor(
     override val allEvents: Flow<List<Event>>
         get() = dataSource.allEvents()
 
+    override val allEventGroups: Flow<List<EventGroup>>
+        get() = dataSource.allEventGroups()
+
     override val allConditions: Flow<List<Condition>>
         get() = dataSource.getAllConditions()
 

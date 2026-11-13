@@ -41,6 +41,8 @@ interface ScenarioDataSource {
 
     fun allEvents(): Flow<List<Event>>
 
+    fun allEventGroups(): Flow<List<EventGroup>>
+
     fun getAllConditions(): Flow<List<Condition>>
 
     fun getAllActions(): Flow<List<Action>>

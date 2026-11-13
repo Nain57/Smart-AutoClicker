@@ -38,6 +38,8 @@ interface IRepository {
     val scenarios: Flow<List<Scenario>>
     /** All image events from all scenarios.  */
     val allEvents: Flow<List<Event>>
+    /** All event groups from all scenarios, with their events. */
+    val allEventGroups: Flow<List<EventGroup>>
     /** All conditions from all events. */
     val allConditions: Flow<List<Condition>>
     /** All actions from all events. */
