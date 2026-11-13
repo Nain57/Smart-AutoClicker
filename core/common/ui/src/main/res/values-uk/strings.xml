@@ -131,4 +131,6 @@
     <string name="dialog_move_to_position_label">Індекс</string>
     <string name="overlay_instructions_gesture_record">Запис жесту…</string>
 
+    <string name="default_event_group_name">Група за замовчуванням</string>
+
 </resources>

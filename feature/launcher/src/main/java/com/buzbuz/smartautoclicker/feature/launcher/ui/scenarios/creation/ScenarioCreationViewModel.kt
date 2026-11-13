@@ -40,7 +40,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScenarioCreationViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     revenueRepository: IRevenueRepository,
     private val createScenarioUseCase: CreateScenarioUseCase,
 ) : ViewModel() {
@@ -77,7 +77,7 @@ class ScenarioCreationViewModel @Inject constructor(
 
         creationState.value = CreationState.CREATING
         viewModelScope.launch {
-            createScenarioUseCase(name.value, selectedType.value)
+            createScenarioUseCase(context, name.value, selectedType.value)
             creationState.value = CreationState.CREATED
         }
     }

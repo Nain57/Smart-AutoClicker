@@ -132,4 +132,6 @@
     <string name="dialog_move_to_position_label">Индекс</string>
     <string name="overlay_instructions_gesture_record">Идёт запись жеста…</string>
 
+    <string name="default_event_group_name">Стандартная группа</string>
+
 </resources>

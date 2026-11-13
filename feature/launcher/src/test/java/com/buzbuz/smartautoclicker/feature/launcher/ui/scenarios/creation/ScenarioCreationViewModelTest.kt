@@ -67,7 +67,7 @@ class ScenarioCreationViewModelTest {
 
         every { mockContext.getString(R.string.default_scenario_name) } returns DEFAULT_NAME
         every { mockRevenueRepository.userBillingState } returns userBillingStateFlow
-        coEvery { mockCreateScenarioUseCase(any(), any()) } just runs
+        coEvery { mockCreateScenarioUseCase(any(), any(), any()) } just runs
 
         viewModel = ScenarioCreationViewModel(mockContext, mockRevenueRepository, mockCreateScenarioUseCase)
     }
@@ -137,7 +137,7 @@ class ScenarioCreationViewModelTest {
 
         viewModel.createScenario()
 
-        coVerify(exactly = 1) { mockCreateScenarioUseCase("My scenario", ScenarioType.DUMB) }
+        coVerify(exactly = 1) { mockCreateScenarioUseCase(mockContext, "My scenario", ScenarioType.DUMB) }
         val state = viewModel.uiState.value
         assertTrue(state.isCreated)
         assertFalse(state.canBeSaved)
@@ -150,14 +150,14 @@ class ScenarioCreationViewModelTest {
 
         viewModel.createScenario()
 
-        coVerify(exactly = 0) { mockCreateScenarioUseCase(any(), any()) }
+        coVerify(exactly = 0) { mockCreateScenarioUseCase(any(), any(), any()) }
         assertFalse(viewModel.uiState.value.isCreated)
     }
 
     @Test
     fun `scenario can't be saved twice while it is created`() = runTest {
         val creation = CompletableDeferred<Unit>()
-        coEvery { mockCreateScenarioUseCase(any(), any()) } coAnswers { creation.await() }
+        coEvery { mockCreateScenarioUseCase(any(), any(), any()) } coAnswers { creation.await() }
         collectUiState()
 
         viewModel.createScenario()
@@ -166,7 +166,7 @@ class ScenarioCreationViewModelTest {
 
         assertFalse(creatingState.canBeSaved)
         assertFalse(creatingState.isCreated)
-        coVerify(exactly = 1) { mockCreateScenarioUseCase(any(), any()) }
+        coVerify(exactly = 1) { mockCreateScenarioUseCase(any(), any(), any()) }
 
         creation.complete(Unit)
         assertTrue(viewModel.uiState.value.isCreated)

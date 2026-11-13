@@ -135,6 +135,40 @@ class EventsViewModelTest {
     }
 
     @Test
+    fun `single group is selected on first display`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()))
+
+        assertEquals(Identifier(id = 1), collectState().selectedGroup?.group?.id)
+    }
+
+    @Test
+    fun `no group is selected on first display when there are several`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()), group(id = 2, events = emptyList()))
+
+        assertNull(collectState().selectedGroup)
+    }
+
+    @Test
+    fun `single group is not selected again after going back to the groups list`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()))
+        collectState()
+
+        viewModel.selectGroup(null)
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+
+        assertNull(collectState().selectedGroup)
+    }
+
+    @Test
+    fun `group created in an empty scenario is not selected`() = runTest {
+        collectState()
+
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()))
+
+        assertNull(collectState().selectedGroup)
+    }
+
+    @Test
     fun `copy visibility follows the use case`() = runTest {
         isCopyAvailableFlow.value = true
 

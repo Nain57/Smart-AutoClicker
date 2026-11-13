@@ -16,16 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
+import android.content.Context
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.processing.domain.DETECTION_QUALITY_MIN
+import com.buzbuz.smartautoclicker.core.ui.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.creation.ScenarioType
 
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,7 +46,7 @@ class CreateScenarioUseCase @Inject constructor(
     private val displayConfigManager: DisplayConfigManager,
 ) {
 
-    suspend operator fun invoke(name: String, type: ScenarioType): Unit = withContext(ioDispatcher) {
+    suspend operator fun invoke(context: Context, name: String, type: ScenarioType): Unit = withContext(ioDispatcher) {
         when (type) {
             ScenarioType.DUMB -> dumbRepository.addDumbScenario(
                 DumbScenario(
@@ -58,14 +61,32 @@ class CreateScenarioUseCase @Inject constructor(
                 )
             )
 
-            ScenarioType.SMART -> smartRepository.addScenario(
-                Scenario(
+            ScenarioType.SMART -> {
+                val scenario = Scenario(
                     id = Identifier(databaseId = DATABASE_ID_INSERTION, tempId = 0L),
                     name = name,
                     detectionQuality = getDefaultDetectionQuality(),
                     randomize = false,
                 )
-            )
+
+                val scenarioDbId = smartRepository.addScenario(scenario)
+                val scenarioId = Identifier(databaseId = scenarioDbId)
+
+                smartRepository.updateScenario(
+                    scenario = scenario.copy(id = scenarioId),
+                    eventGroups = listOf(
+                        EventGroup(
+                            id = Identifier(databaseId = DATABASE_ID_INSERTION, tempId = 0L),
+                            scenarioId = scenarioId,
+                            name = context.getString(R.string.default_event_group_name),
+                            enabledOnStart = true,
+                            priority = 0,
+                            events = emptyList(),
+                        )
+                    ),
+                    counters = emptyList(),
+                )
+            }
         }
     }
 

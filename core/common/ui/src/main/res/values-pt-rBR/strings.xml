@@ -131,4 +131,6 @@
     <string name="dialog_move_to_position_label">Índice</string>
     <string name="overlay_instructions_gesture_record">Registrando o gesto…</string>
 
+    <string name="default_event_group_name">Grupo padrão</string>
+
 </resources>

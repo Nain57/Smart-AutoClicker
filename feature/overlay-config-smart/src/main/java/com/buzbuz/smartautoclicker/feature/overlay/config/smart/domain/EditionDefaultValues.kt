@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
+import com.buzbuz.smartautoclicker.core.ui.R as UiR
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getClickPressDurationConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
@@ -32,7 +33,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getPauseDu
 internal class EditionDefaultValues {
 
     fun eventGroupName(context: Context): String =
-        context.getString(R.string.default_event_group_name)
+        context.getString(UiR.string.default_event_group_name)
     fun eventGroupEnabledOnStart(): Boolean =
         true
 

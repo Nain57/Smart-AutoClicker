@@ -46,6 +46,7 @@ class EventsViewModel @Inject constructor(
      * events are edited one by one.
      */
     private val selectedGroupId: MutableStateFlow<Identifier?> = MutableStateFlow(null)
+    private var isInitialSelectionDone = false
 
     private val groups: Flow<List<UiEventGroup>> = editionRepository.editionState.allEditedEventGroupsFlow
         .map { groups -> groups.map { it.toUiEventGroup() } }
@@ -53,9 +54,10 @@ class EventsViewModel @Inject constructor(
     /** Null while loading. */
     val uiState: StateFlow<EventsUiState?> =
         combine(groups, selectedGroupId, isEventCopyAvailableUseCase()) { groups, selectedId, isCopyAvailable ->
+            val groupId = selectedId ?: initialGroupSelection(groups)
             EventsUiState(
                 groups = groups,
-                selectedGroup = selectedId?.let { id -> groups.find { it.group.id == id } },
+                selectedGroup = groupId?.let { id -> groups.find { it.group.id == id } },
                 scenarioHasEvents = groups.any { it.eventsCount > 0 },
                 isCopyVisible = isCopyAvailable,
             )
@@ -73,4 +75,15 @@ class EventsViewModel @Inject constructor(
     /** Update the priority of the events in [group]. */
     fun updateEventsPriority(group: UiEventGroup, events: List<UiGroupEvent>) =
         editionRepository.updateGroupEventsOrder(group.group.id, events.map { it.event })
+
+    /**
+     * A scenario with a single group opens directly on its events. Applied on the first state only, and resolved in
+     * that same state so the groups list is never displayed before sliding to the events.
+     */
+    private fun initialGroupSelection(groups: List<UiEventGroup>): Identifier? {
+        if (isInitialSelectionDone) return null
+        isInitialSelectionDone = true
+
+        return groups.singleOrNull()?.group?.id?.also { selectedGroupId.value = it }
+    }
 }

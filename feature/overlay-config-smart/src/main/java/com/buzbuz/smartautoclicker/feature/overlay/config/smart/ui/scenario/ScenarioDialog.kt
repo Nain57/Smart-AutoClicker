@@ -122,14 +122,14 @@ internal fun ScenarioScreen(
         },
         onNewGroupClicked = {
             viewModel.startNewEventGroupEdition()
-            backStack.push(EventGroupDestination)
+            backStack.push(EventGroupDestination, displayOverCurrent = true)
         },
         onGroupCopyClicked = {
             // TODO: Push the event group copy dialog
         },
         onGroupConfigClicked = { group: EventGroup ->
             viewModel.startEventGroupEdition(group)
-            backStack.push(EventGroupDestination)
+            backStack.push(EventGroupDestination, displayOverCurrent = true)
         },
     )
 

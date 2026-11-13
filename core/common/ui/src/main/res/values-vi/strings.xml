@@ -80,4 +80,6 @@
     <string name="dialog_move_to_position_label">Chỉ mục</string>
     <string name="overlay_instructions_gesture_record">Đang ghi lại cử chỉ…</string>
 
+    <string name="default_event_group_name">Nhóm mặc định</string>
+
 </resources>
