@@ -36,6 +36,8 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -322,6 +324,8 @@ internal abstract class OverlayWindowHost(
         val backStackEntries by backStack.entries.collectAsState()
         val fullscreenEntry by backStack.fullscreen.collectAsState()
 
+        KeepWindowInsetsListened()
+
         SideEffect {
             val aliveIds = (backStackEntries + listOfNotNull(fullscreenEntry)).mapTo(mutableSetOf(), OverlayEntry::id)
             val removedIds = savedEntryIds.filterNot(aliveIds::contains)
@@ -487,6 +491,17 @@ private fun Configuration.withOrientation(displayOrientation: Int): Configuratio
             screenHeightDp = this@withOrientation.screenWidthDp
         }
     }
+}
+
+/**
+ * Compose listens to the window insets of a ComposeView only while a composable reads them, and stops when the last one
+ * leaves the composition. If that happens during an insets animation, as when the window content exits while the ime
+ * hides, onEnd is never received: Compose then ignores all the following insets, and WindowInsets.isImeVisible stays
+ * true forever. Reading them here, outside of the window content, keeps the listeners for the whole window lifetime.
+ */
+@Composable
+private fun KeepWindowInsetsListened() {
+    WindowInsets.ime
 }
 
 internal fun MutableTransitionState<Boolean>.isExited(): Boolean =
