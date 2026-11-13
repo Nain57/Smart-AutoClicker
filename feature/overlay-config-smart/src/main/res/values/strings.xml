@@ -153,11 +153,19 @@
         <item quantity="one">%1$d event</item>
         <item quantity="other">%1$d events</item>
     </plurals>
-    <string name="item_event_group_desc_all_enabled">%1$s · all enabled</string>
-    <string name="item_event_group_desc_disabled">%1$s · %2$d disabled</string>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · enabled on start</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · disabled on start</string>
     <string name="button_new_event_group">New group</string>
     <string name="content_desc_back_to_event_groups">Back to the event groups</string>
     <string name="content_desc_event_group_config">Event group configuration</string>
+    <string name="content_desc_move_events">Move events to another group</string>
+    <string name="content_desc_confirm_events_move">Confirm the events move</string>
+    <string name="content_desc_discard_events_move">Discard the events move</string>
+    <string name="title_change_event_group">Change Event Group</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="one">%1$d Event selected</item>
+        <item quantity="other">%1$d Events selected</item>
+    </plurals>
 
     <string name="message_empty_screen_event_title">No screen events !</string>
     <string name="message_empty_screen_event_desc">A screen event contains a set of actions executed when a specific condition is detected on the screen.\nYou need at least one screen or trigger event in your scenario to execute it.</string>

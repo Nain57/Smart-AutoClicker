@@ -107,15 +107,15 @@ internal fun EventGroupListItem(
     }
 }
 
-/** The summary of the events of a group: their count, and how many are disabled on start. */
+/** The summary of a group: its events count, and if it is enabled on start. */
 @Composable
-internal fun eventGroupDescription(eventsCount: Int, disabledEventsCount: Int): String {
+internal fun eventGroupDescription(eventsCount: Int, isEnabledOnStart: Boolean): String {
     val count = pluralStringResource(R.plurals.item_event_group_events_count, eventsCount, eventsCount)
-    return when {
-        eventsCount == 0 -> count
-        disabledEventsCount == 0 -> stringResource(R.string.item_event_group_desc_all_enabled, count)
-        else -> stringResource(R.string.item_event_group_desc_disabled, count, disabledEventsCount)
-    }
+    return stringResource(
+        if (isEnabledOnStart) R.string.item_event_group_desc_enabled_on_start
+        else R.string.item_event_group_desc_disabled_on_start,
+        count,
+    )
 }
 
 @ComponentPreviews
@@ -126,7 +126,7 @@ private fun EventGroupListItemPreview() {
             Column {
                 EventGroupListItem(
                     name = "Login flow",
-                    description = eventGroupDescription(eventsCount = 3, disabledEventsCount = 0),
+                    description = eventGroupDescription(eventsCount = 3, isEnabledOnStart = true),
                     haveError = false,
                     onClick = {},
                     showChevron = true,
@@ -134,7 +134,7 @@ private fun EventGroupListItemPreview() {
                 HorizontalDivider()
                 EventGroupListItem(
                     name = "Battle loop",
-                    description = eventGroupDescription(eventsCount = 6, disabledEventsCount = 1),
+                    description = eventGroupDescription(eventsCount = 6, isEnabledOnStart = false),
                     haveError = false,
                     onClick = {},
                     modifier = Modifier.padding(horizontal = KlickrTheme.spacing.s),
@@ -142,7 +142,7 @@ private fun EventGroupListItemPreview() {
                 )
                 EventGroupListItem(
                     name = "Shop refresh",
-                    description = eventGroupDescription(eventsCount = 0, disabledEventsCount = 0),
+                    description = eventGroupDescription(eventsCount = 0, isEnabledOnStart = true),
                     haveError = true,
                     onClick = {},
                 )

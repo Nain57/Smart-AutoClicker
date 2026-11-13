@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 import javax.inject.Inject
 
@@ -48,24 +49,60 @@ class EventsViewModel @Inject constructor(
     private val selectedGroupId: MutableStateFlow<Identifier?> = MutableStateFlow(null)
     private var isInitialSelectionDone = false
 
+    /** The events of the selected group checked to be moved to another group, null when not moving events. */
+    private val eventsMoveSelection: MutableStateFlow<Set<Identifier>?> = MutableStateFlow(null)
+
     private val groups: Flow<List<UiEventGroup>> = editionRepository.editionState.allEditedEventGroupsFlow
         .map { groups -> groups.map { it.toUiEventGroup() } }
 
     /** Null while loading. */
     val uiState: StateFlow<EventsUiState?> =
-        combine(groups, selectedGroupId, isEventCopyAvailableUseCase()) { groups, selectedId, isCopyAvailable ->
+        combine(
+            groups,
+            selectedGroupId,
+            isEventCopyAvailableUseCase(),
+            eventsMoveSelection,
+        ) { groups, selectedId, isCopyAvailable, moveSelection ->
             val groupId = selectedId ?: initialGroupSelection(groups)
+            val selectedGroup = groupId?.let { id -> groups.find { it.group.id == id } }
             EventsUiState(
                 groups = groups,
-                selectedGroup = groupId?.let { id -> groups.find { it.group.id == id } },
+                selectedGroup = selectedGroup,
                 scenarioHasEvents = groups.any { it.eventsCount > 0 },
                 isCopyVisible = isCopyAvailable,
+                eventsMoveSelection = moveSelection?.takeIf { selectedGroup != null },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Display the events of a group, or the groups list if [group] is null. */
     fun selectGroup(group: UiEventGroup?) {
+        if (selectedGroupId.value != group?.group?.id) stopEventsMove()
         selectedGroupId.value = group?.group?.id
+    }
+
+    /** Start selecting the events of the selected group to move them to another group. */
+    fun startEventsMove() {
+        eventsMoveSelection.value = emptySet()
+    }
+
+    /** Check or uncheck [event] for the move. No-op if not moving events. */
+    fun toggleEventMoveSelection(event: UiGroupEvent) {
+        eventsMoveSelection.update { selection ->
+            when {
+                selection == null -> null
+                event.event.id in selection -> selection - event.event.id
+                else -> selection + event.event.id
+            }
+        }
+    }
+
+    /** Leave the events move selection, without moving anything. */
+    fun stopEventsMove() {
+        eventsMoveSelection.value = null
+    }
+
+    fun confirmEventsMove() {
+        // TODO: Move the selected events to another group
     }
 
     /** Update the priority of the groups in the scenario. */

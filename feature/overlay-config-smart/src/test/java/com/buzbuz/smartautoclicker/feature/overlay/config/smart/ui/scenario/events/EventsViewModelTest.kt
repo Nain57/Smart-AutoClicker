@@ -79,15 +79,16 @@ class EventsViewModelTest {
     fun `groups are listed with their events summary`() = runTest {
         allEditedEventGroupsFlow.value = listOf(
             group(id = 1, events = listOf(event(id = 10, groupId = 1), event(id = 11, groupId = 1, enabled = false))),
-            group(id = 2, events = emptyList()),
+            group(id = 2, events = emptyList(), enabled = false),
         )
 
         val state = collectState()
 
         assertEquals(2, state.groups.size)
         assertEquals(2, state.groups[0].eventsCount)
-        assertEquals(1, state.groups[0].disabledEventsCount)
+        assertTrue(state.groups[0].isEnabledOnStart)
         assertEquals(0, state.groups[1].eventsCount)
+        assertFalse(state.groups[1].isEnabledOnStart)
         assertTrue(state.scenarioHasEvents)
         assertNull(state.selectedGroup)
     }
@@ -196,18 +197,93 @@ class EventsViewModelTest {
         verify(exactly = 1) { mockEditionRepository.updateGroupEventsOrder(Identifier(id = 1), events.reversed()) }
     }
 
+    @Test
+    fun `events move is not started by default`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+
+        assertFalse(collectState().isMovingEvents)
+    }
+
+    @Test
+    fun `events move starts with no event checked`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+        collectState()
+
+        viewModel.startEventsMove()
+
+        assertEquals(emptySet<Identifier>(), collectState().eventsMoveSelection)
+    }
+
+    @Test
+    fun `toggling an event checks then unchecks it`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+        val uiEvent = collectState().selectedGroup!!.events[0]
+        viewModel.startEventsMove()
+
+        viewModel.toggleEventMoveSelection(uiEvent)
+        assertEquals(setOf(Identifier(id = 10)), collectState().eventsMoveSelection)
+
+        viewModel.toggleEventMoveSelection(uiEvent)
+        assertEquals(emptySet<Identifier>(), collectState().eventsMoveSelection)
+    }
+
+    @Test
+    fun `toggling an event without move started does nothing`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+
+        viewModel.toggleEventMoveSelection(collectState().selectedGroup!!.events[0])
+
+        assertNull(collectState().eventsMoveSelection)
+    }
+
+    @Test
+    fun `stopping the events move discards the selection`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = listOf(event(id = 10, groupId = 1))))
+        val uiEvent = collectState().selectedGroup!!.events[0]
+        viewModel.startEventsMove()
+        viewModel.toggleEventMoveSelection(uiEvent)
+
+        viewModel.stopEventsMove()
+
+        assertFalse(collectState().isMovingEvents)
+    }
+
+    @Test
+    fun `selecting another group stops the events move`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()), group(id = 2, events = emptyList()))
+        val groups = collectState().groups
+        viewModel.selectGroup(groups[0])
+        viewModel.startEventsMove()
+
+        viewModel.selectGroup(groups[1])
+
+        assertFalse(collectState().isMovingEvents)
+    }
+
+    @Test
+    fun `going back to the groups list stops the events move`() = runTest {
+        allEditedEventGroupsFlow.value = listOf(group(id = 1, events = emptyList()), group(id = 2, events = emptyList()))
+        viewModel.selectGroup(collectState().groups[0])
+        viewModel.startEventsMove()
+
+        viewModel.selectGroup(null)
+        viewModel.selectGroup(collectState().groups[0])
+
+        assertFalse(collectState().isMovingEvents)
+    }
+
     /** The ui state is shared while subscribed: keep a subscriber to get the up to date value. */
     private suspend fun TestScope.collectState(): EventsUiState {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel.uiState.filterNotNull().first()
     }
 
-    private fun group(id: Long, events: List<Event>): EventGroup =
+    private fun group(id: Long, events: List<Event>, enabled: Boolean = true): EventGroup =
         EventGroup(
             id = Identifier(id = id),
             scenarioId = Identifier(id = 1),
             name = "Group $id",
-            enabledOnStart = true,
+            enabledOnStart = enabled,
             priority = id.toInt(),
             events = events,
         )

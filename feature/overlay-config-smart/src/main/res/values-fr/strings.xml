@@ -45,11 +45,20 @@
         <item quantity="many">%1$d d\'événements</item>
         <item quantity="other">%1$d événements</item>
     </plurals>
-    <string name="item_event_group_desc_all_enabled">%1$s · tous activés</string>
-    <string name="item_event_group_desc_disabled">%1$s · %2$d désactivés</string>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · activé au démarrage</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · désactivé au démarrage</string>
     <string name="button_new_event_group">Nouveau groupe</string>
     <string name="content_desc_back_to_event_groups">Retour aux groupes d\'événements</string>
     <string name="content_desc_event_group_config">Configuration du groupe d\'événements</string>
+    <string name="content_desc_move_events">Déplacer des événements vers un autre groupe</string>
+    <string name="content_desc_confirm_events_move">Confirmer le déplacement des événements</string>
+    <string name="content_desc_discard_events_move">Annuler le déplacement des événements</string>
+    <string name="title_change_event_group">Changer de groupe d\'événements</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="one">%1$d événement sélectionné</item>
+        <item quantity="many">%1$d d\'événements sélectionnés</item>
+        <item quantity="other">%1$d événements sélectionnés</item>
+    </plurals>
     <string name="dialog_title_toggle_event">État d\'évènement</string>
     <string name="dialog_title_events_toggle">Changements d\'états</string>
     <string name="dialog_title_change_counter">Changer compteur</string>

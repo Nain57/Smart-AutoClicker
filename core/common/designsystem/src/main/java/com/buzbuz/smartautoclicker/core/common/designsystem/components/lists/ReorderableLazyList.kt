@@ -126,6 +126,7 @@ class ReorderableLazyListState internal constructor(
  * An item of a LazyColumn using [state], that can be moved with a long press and a drag on it.
  *
  * @param key the key of this item in the LazyColumn.
+ * @param isReorderEnabled false to prevent the item from being moved.
  * @param content the item content. isDragged is true while the user is moving it.
  */
 @Composable
@@ -133,6 +134,7 @@ fun LazyItemScope.ReorderableItem(
     state: ReorderableLazyListState,
     key: Any,
     modifier: Modifier = Modifier,
+    isReorderEnabled: Boolean = true,
     content: @Composable (isDragged: Boolean) -> Unit,
 ) {
     val isDragged = state.draggedKey == key
@@ -145,7 +147,8 @@ fun LazyItemScope.ReorderableItem(
     Surface(
         modifier = modifier
             .then(placementModifier)
-            .pointerInput(state, key) {
+            .pointerInput(state, key, isReorderEnabled) {
+                if (!isReorderEnabled) return@pointerInput
                 detectDragGesturesAfterLongPress(
                     onDragStart = { state.onDragStart(key) },
                     onDragEnd = state::onDragEnd,

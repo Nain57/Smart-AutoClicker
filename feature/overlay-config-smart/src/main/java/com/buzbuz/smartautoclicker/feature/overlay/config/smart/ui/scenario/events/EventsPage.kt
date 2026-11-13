@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -105,20 +107,41 @@ internal fun EventsPage(
         if (isTwoPanes && state.selectedGroup == null) state.groups.firstOrNull()?.let(viewModel::selectGroup)
     }
 
+    // Only the selected page is composed: leaving the events tab disposes it
+    DisposableEffect(viewModel) {
+        onDispose(viewModel::stopEventsMove)
+    }
+
     // Registered after the dialog one, it closes the group events instead of the dialog
     BackHandler(enabled = !isTwoPanes && uiState?.selectedGroup != null) {
         viewModel.selectGroup(null)
     }
+    // Registered last, it leaves the events move before anything else
+    BackHandler(enabled = uiState?.isMovingEvents == true, onBack = viewModel::stopEventsMove)
 
     EventsContent(
         uiState = uiState,
         isTwoPanes = isTwoPanes,
         actions = actions,
+        moveActions = EventsMoveActions(
+            onMoveStart = viewModel::startEventsMove,
+            onEventToggled = viewModel::toggleEventMoveSelection,
+            onMoveConfirmed = viewModel::confirmEventsMove,
+            onMoveDiscarded = viewModel::stopEventsMove,
+        ),
         onGroupSelected = viewModel::selectGroup,
         onGroupsReordered = viewModel::updateGroupsPriority,
         onEventsReordered = viewModel::updateEventsPriority,
     )
 }
+
+/** User interactions with the selection of the events to move to another group. */
+internal data class EventsMoveActions(
+    val onMoveStart: () -> Unit,
+    val onEventToggled: (UiGroupEvent) -> Unit,
+    val onMoveConfirmed: () -> Unit,
+    val onMoveDiscarded: () -> Unit,
+)
 
 /**
  * @param uiState the state of the page, null while it is loading.
@@ -130,6 +153,7 @@ internal fun EventsContent(
     uiState: EventsUiState?,
     isTwoPanes: Boolean,
     actions: EventsPageActions,
+    moveActions: EventsMoveActions,
     onGroupSelected: (UiEventGroup?) -> Unit,
     onGroupsReordered: (List<UiEventGroup>) -> Unit,
     onEventsReordered: (UiEventGroup, List<UiGroupEvent>) -> Unit,
@@ -161,7 +185,9 @@ internal fun EventsContent(
             scenarioHasEvents = uiState.scenarioHasEvents,
             isTwoPanes = isTwoPanes,
             isCopyVisible = uiState.isCopyVisible,
+            moveSelection = uiState.eventsMoveSelection,
             actions = actions,
+            moveActions = moveActions,
             onBackClicked = { onGroupSelected(null) },
             onEventsReordered = onEventsReordered,
             modifier = paneModifier,
@@ -298,7 +324,7 @@ private fun ReorderableGroupList(
                 Column {
                     EventGroupListItem(
                         name = item.name,
-                        description = eventGroupDescription(item.eventsCount, item.disabledEventsCount),
+                        description = eventGroupDescription(item.eventsCount, item.isEnabledOnStart),
                         haveError = item.haveError,
                         onClick = dropUnlessResumed { onGroupClicked(item) },
                         modifier = if (isTwoPanes) Modifier.padding(horizontal = KlickrTheme.spacing.s) else Modifier,
@@ -327,7 +353,9 @@ private fun GroupEventsPane(
     scenarioHasEvents: Boolean,
     isTwoPanes: Boolean,
     isCopyVisible: Boolean,
+    moveSelection: Set<Identifier>?,
     actions: EventsPageActions,
+    moveActions: EventsMoveActions,
     onBackClicked: () -> Unit,
     onEventsReordered: (UiEventGroup, List<UiGroupEvent>) -> Unit,
     modifier: Modifier = Modifier,
@@ -348,7 +376,9 @@ private fun GroupEventsPane(
             when {
                 group.events.isNotEmpty() -> ReorderableEventList(
                     events = group.events,
+                    moveSelection = moveSelection,
                     onEventClicked = actions.onEventClicked,
+                    onEventMoveToggled = moveActions.onEventToggled,
                     onEventsReordered = { events -> onEventsReordered(group, events) },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -371,18 +401,24 @@ private fun GroupEventsPane(
                 )
             }
 
-            EventsFabs(
-                isTwoPanes = isTwoPanes,
-                isCopyVisible = isCopyVisible,
-                onCreateClicked = dropUnlessResumed { actions.onNewEventClicked(group.group) },
-                onCopyClicked = dropUnlessResumed { actions.onEventCopyClicked(group.group) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(KlickrTheme.spacing.l),
-            )
+            if (moveSelection == null) {
+                EventsFabs(
+                    isTwoPanes = isTwoPanes,
+                    isCopyVisible = isCopyVisible,
+                    onCreateClicked = dropUnlessResumed { actions.onNewEventClicked(group.group) },
+                    onCopyClicked = dropUnlessResumed { actions.onEventCopyClicked(group.group) },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(KlickrTheme.spacing.l),
+                )
+            }
         }
 
         EventGroupFooter(
             name = group.name,
-            description = eventGroupDescription(group.eventsCount, group.disabledEventsCount),
+            description = eventGroupDescription(group.eventsCount, group.isEnabledOnStart),
+            moveSelectedCount = moveSelection?.size,
+            onMoveEventsClick = moveActions.onMoveStart,
+            onConfirmMoveClick = moveActions.onMoveConfirmed,
+            onDiscardMoveClick = moveActions.onMoveDiscarded,
             onConfigClick = dropUnlessResumed { actions.onGroupConfigClicked(group.group) },
             onBackClick = if (isTwoPanes) null else onBackClicked,
         )
@@ -392,7 +428,9 @@ private fun GroupEventsPane(
 @Composable
 private fun ReorderableEventList(
     events: List<UiGroupEvent>,
+    moveSelection: Set<Identifier>?,
     onEventClicked: (Event) -> Unit,
+    onEventMoveToggled: (UiGroupEvent) -> Unit,
     onEventsReordered: (List<UiGroupEvent>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -409,7 +447,11 @@ private fun ReorderableEventList(
         contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
     ) {
         itemsIndexed(orderedEvents, key = { _, item -> item.event.id.listKey }) { index, item ->
-            ReorderableItem(state = reorderState, key = item.event.id.listKey) { isDragged ->
+            ReorderableItem(
+                state = reorderState,
+                key = item.event.id.listKey,
+                isReorderEnabled = moveSelection == null,
+            ) { isDragged ->
                 Column {
                     EventListItem(
                         name = item.name,
@@ -423,10 +465,17 @@ private fun ReorderableEventList(
                         conditionsCount = item.conditionsCountText,
                         conditionIcon = R.drawable.ic_condition,
                         haveError = item.haveError,
-                        onClick = dropUnlessResumed { onEventClicked(item.event) },
+                        onClick =
+                            if (moveSelection != null) { { onEventMoveToggled(item) } }
+                            else dropUnlessResumed { onEventClicked(item.event) },
                         modifier = monitoredEventModifier(index),
-                        isReorderable = true,
+                        isReorderable = moveSelection == null,
                         isDimmed = !item.isEnabledOnStart,
+                        trailingContent = {
+                            if (moveSelection != null) {
+                                Checkbox(checked = item.event.id in moveSelection, onCheckedChange = null)
+                            }
+                        },
                     )
                     if (!isDragged && index < orderedEvents.lastIndex) HorizontalDivider()
                 }
@@ -526,6 +575,12 @@ private fun EventsContentPreview() {
                         onGroupCopyClicked = {},
                         onGroupConfigClicked = {},
                     ),
+                    moveActions = EventsMoveActions(
+                        onMoveStart = {},
+                        onEventToggled = {},
+                        onMoveConfirmed = {},
+                        onMoveDiscarded = {},
+                    ),
                     onGroupSelected = {},
                     onGroupsReordered = {},
                     onEventsReordered = { _, _ -> },
@@ -571,7 +626,7 @@ private fun previewGroup(id: Long, name: String, eventsNames: List<String>): UiE
         ),
         name = name,
         eventsCount = events.size,
-        disabledEventsCount = events.count { !it.isEnabledOnStart },
+        isEnabledOnStart = true,
         haveError = false,
         events = events,
     )

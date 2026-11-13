@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
@@ -26,19 +27,25 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
  * @param selectedGroup the group whose events are displayed, null if there is none.
  * @param scenarioHasEvents true if at least one group of the scenario contains an event.
  * @param isCopyVisible true if the copy buttons should be displayed.
+ * @param eventsMoveSelection the events of the selected group checked to be moved to another group. Null when the
+ * page is not selecting events to move.
  */
 data class EventsUiState(
     val groups: List<UiEventGroup>,
     val selectedGroup: UiEventGroup?,
     val scenarioHasEvents: Boolean,
     val isCopyVisible: Boolean,
-)
+    val eventsMoveSelection: Set<Identifier>? = null,
+) {
+    val isMovingEvents: Boolean
+        get() = eventsMoveSelection != null
+}
 
 /**
  * An event group of the scenario.
  *
  * @param eventsCount the number of events in the group.
- * @param disabledEventsCount the number of events of the group that are not enabled on start.
+ * @param isEnabledOnStart true if the group is enabled when the scenario starts.
  * @param haveError true if the group or one of its events is not correctly configured.
  * @param events the events of the group, by priority.
  */
@@ -46,7 +53,7 @@ data class UiEventGroup(
     val group: EventGroup,
     val name: String,
     val eventsCount: Int,
-    val disabledEventsCount: Int,
+    val isEnabledOnStart: Boolean,
     val haveError: Boolean,
     val events: List<UiGroupEvent>,
 )
@@ -67,7 +74,7 @@ internal fun EventGroup.toUiEventGroup(): UiEventGroup {
         group = this,
         name = name,
         eventsCount = uiEvents.size,
-        disabledEventsCount = uiEvents.count { !it.isEnabledOnStart },
+        isEnabledOnStart = enabledOnStart,
         haveError = !isComplete(),
         events = uiEvents,
     )
