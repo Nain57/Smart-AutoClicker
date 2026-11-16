@@ -280,12 +280,18 @@ private fun EventGroupsPane(
 
         val fabModifier = Modifier.align(Alignment.BottomEnd).padding(KlickrTheme.spacing.l)
         if (isTwoPanes) {
-            SecondaryExtendedFab(
-                icon = R.drawable.ds_ic_add,
-                text = stringResource(R.string.button_new_event_group),
-                onClick = dropUnlessResumed(block = onNewGroupClicked),
+            Row(
                 modifier = fabModifier,
-            )
+                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                copyFab(isCopyVisible, onGroupCopyClicked)?.invoke()
+                SecondaryExtendedFab(
+                    icon = R.drawable.ds_ic_add,
+                    text = stringResource(R.string.button_new_event_group),
+                    onClick = dropUnlessResumed(block = onNewGroupClicked),
+                )
+            }
         } else {
             FabColumn(
                 modifier = fabModifier,
