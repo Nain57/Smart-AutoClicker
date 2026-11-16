@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group
+package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config
 
 import android.util.Log
 

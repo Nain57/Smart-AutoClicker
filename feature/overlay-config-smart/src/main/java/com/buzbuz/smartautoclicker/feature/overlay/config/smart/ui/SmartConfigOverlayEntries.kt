@@ -119,14 +119,14 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selec
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selection.CounterSelectionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config.EventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config.EventGroupScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.MainMenuDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.MainMenuScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ScenarioDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ScenarioScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.move.MoveEventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.move.MoveEventGroupScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsScreen
 

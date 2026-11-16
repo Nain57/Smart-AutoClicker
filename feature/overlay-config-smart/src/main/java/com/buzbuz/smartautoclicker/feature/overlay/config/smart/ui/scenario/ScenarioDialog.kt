@@ -54,11 +54,11 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confir
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event.EventCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.config.CountersConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.EventDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config.EventGroupDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.config.ScenarioConfigPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventsPageActions
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move.MoveEventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.move.MoveEventGroupDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MorePage
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.MoreViewModel
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.more.debugview.DebugViewSettingsDestination

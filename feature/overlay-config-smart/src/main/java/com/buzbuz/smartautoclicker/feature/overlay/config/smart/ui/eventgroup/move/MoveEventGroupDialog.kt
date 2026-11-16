@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move
+package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.move
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -47,7 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestina
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event.group.EventGroupDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config.EventGroupDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ListBottomPaddingWithFab
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.EventGroupListItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.UiEventGroup

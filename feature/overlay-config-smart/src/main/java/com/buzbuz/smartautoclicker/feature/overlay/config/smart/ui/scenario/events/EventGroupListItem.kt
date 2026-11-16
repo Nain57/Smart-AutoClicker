@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,52 +72,60 @@ internal fun EventGroupListItem(
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.secondaryContainer)
         else Modifier
+    val contentColor =
+        if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+        else LocalContentColor.current
+    val secondaryContentColor =
+        if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
-            .then(selectionModifier)
-            .clickable(onClick = onClick)
-            .padding(vertical = KlickrTheme.spacing.s)
-            .padding(end = KlickrTheme.spacing.l),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (isReorderable) {
-            Icon(
-                painter = painterResource(R.drawable.ds_ic_reorder),
-                contentDescription = stringResource(R.string.content_desc_drag_and_drop),
-                modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
-            )
-        } else {
-            Spacer(modifier = Modifier.width(KlickrTheme.spacing.l))
+    CompositionLocalProvider(LocalContentColor provides contentColor) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
+                .then(selectionModifier)
+                .clickable(onClick = onClick)
+                .padding(vertical = KlickrTheme.spacing.s)
+                .padding(end = KlickrTheme.spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isReorderable) {
+                Icon(
+                    painter = painterResource(R.drawable.ds_ic_reorder),
+                    contentDescription = stringResource(R.string.content_desc_drag_and_drop),
+                    modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
+                )
+            } else {
+                Spacer(modifier = Modifier.width(KlickrTheme.spacing.l))
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = name,
+                    style = KlickrTheme.typography.listItemTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = description,
+                    style = KlickrTheme.typography.listItemDescription,
+                    color = if (haveError) MaterialTheme.colorScheme.error else secondaryContentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            if (showChevron) {
+                Icon(
+                    painter = painterResource(R.drawable.ds_ic_chevron_right),
+                    contentDescription = null,
+                    tint = secondaryContentColor,
+                )
+            }
+
+            trailingContent?.invoke()
         }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = name,
-                style = KlickrTheme.typography.listItemTitle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = description,
-                style = KlickrTheme.typography.listItemDescription,
-                color = if (haveError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        if (showChevron) {
-            Icon(
-                painter = painterResource(R.drawable.ds_ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        trailingContent?.invoke()
     }
 }
 

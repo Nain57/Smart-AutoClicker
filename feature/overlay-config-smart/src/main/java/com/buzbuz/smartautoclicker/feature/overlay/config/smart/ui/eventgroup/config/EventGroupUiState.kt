@@ -14,15 +14,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.move
+package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.eventgroup.config
 
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.events.UiEventGroup
-
-/**
- * State of the [MoveEventGroupDialog].
- *
- * @param groups the groups the events can be moved to, by priority. The group currently containing them is excluded.
- */
-data class MoveEventGroupUiState(
-    val groups: List<UiEventGroup>,
+/** State of the [EventGroupDialog]. */
+data class EventGroupUiState(
+    val canBeSaved: Boolean,
+    val name: String,
+    val nameError: Boolean,
+    val enabledOnStart: Boolean,
 )
