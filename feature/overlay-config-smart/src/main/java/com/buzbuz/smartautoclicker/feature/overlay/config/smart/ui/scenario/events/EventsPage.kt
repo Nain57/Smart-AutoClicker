@@ -64,6 +64,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.P
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ReorderableItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.rememberReorderableLazyListState
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.reorderableList
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -323,7 +324,7 @@ private fun ReorderableGroupList(
     )
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.reorderableList(reorderState),
         state = reorderState.lazyListState,
         contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
     ) {
@@ -450,7 +451,7 @@ private fun ReorderableEventList(
     )
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.reorderableList(reorderState),
         state = reorderState.lazyListState,
         contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
     ) {

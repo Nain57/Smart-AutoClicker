@@ -45,6 +45,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ReorderableItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.rememberReorderableLazyListState
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.reorderableList
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
@@ -106,7 +107,7 @@ private fun ReorderableDumbActionList(
     )
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.reorderableList(reorderState),
         state = reorderState.lazyListState,
         contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
     ) {
