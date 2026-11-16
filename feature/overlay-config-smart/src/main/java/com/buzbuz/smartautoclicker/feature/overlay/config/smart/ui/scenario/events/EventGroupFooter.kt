@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,9 +71,10 @@ internal fun EventGroupFooter(
         if (isMovingEvents) pluralStringResource(R.plurals.item_events_selected_count, moveSelectedCount, moveSelectedCount)
         else description
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        HorizontalDivider()
-
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

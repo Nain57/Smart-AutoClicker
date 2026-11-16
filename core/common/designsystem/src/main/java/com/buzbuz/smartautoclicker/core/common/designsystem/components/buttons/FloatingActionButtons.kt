@@ -85,6 +85,27 @@ fun SecondaryFab(
     }
 }
 
+/**
+ * Floating button for an action with a [text] describing it, when another pane of the screen already holds the main
+ * action.
+ */
+@Composable
+fun SecondaryExtendedFab(
+    @DrawableRes icon: Int,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        icon = { Icon(painter = painterResource(icon), contentDescription = null) },
+        text = { Text(text = text) },
+    )
+}
+
 /** Stacks a [SecondaryFab] above a [PrimaryFab] or a [PrimaryExtendedFab], centered by default. */
 @Composable
 fun FabColumn(
@@ -131,6 +152,7 @@ private fun FloatingActionButtonsPreview() {
                 ) {
                     PrimaryExtendedFab(icon = R.drawable.ds_ic_add, text = "New item", onClick = {})
                 }
+                SecondaryExtendedFab(icon = R.drawable.ds_ic_add, text = "New item", onClick = {})
             }
         }
     }

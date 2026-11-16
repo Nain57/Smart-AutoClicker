@@ -57,6 +57,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryExtendedFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryExtendedFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SecondaryFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
@@ -68,7 +69,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -279,9 +279,9 @@ private fun EventGroupsPane(
 
         val fabModifier = Modifier.align(Alignment.BottomEnd).padding(KlickrTheme.spacing.l)
         if (isTwoPanes) {
-            SecondaryFab(
+            SecondaryExtendedFab(
                 icon = R.drawable.ds_ic_add,
-                contentDescription = stringResource(R.string.button_new_event_group),
+                text = stringResource(R.string.button_new_event_group),
                 onClick = dropUnlessResumed(block = onNewGroupClicked),
                 modifier = fabModifier,
             )
