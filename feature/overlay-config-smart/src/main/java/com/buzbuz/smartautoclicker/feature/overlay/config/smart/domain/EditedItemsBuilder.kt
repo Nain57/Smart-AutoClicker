@@ -111,7 +111,7 @@ class EditedItemsBuilder internal constructor(
 
     /**
      * Create a copy of groups and of all of their events, placed after the groups of the edited scenario.
-     * Event toggles targeting an event of any of the copied groups will target the copy of this event.
+     * Event toggles targeting any of the copied groups, or an event of those groups, will target the copy.
      */
     fun createNewEventGroupsFrom(
         from: List<EventGroup>,
@@ -119,9 +119,11 @@ class EditedItemsBuilder internal constructor(
     ): List<EventGroup> {
         val groupsCount = editor.getAllEditedEventGroups().size
         val eventIdMap = mutableMapOf<Identifier, Identifier>()
+        val groupIdMap = mutableMapOf<Identifier, Identifier>()
 
         val copiedGroups = from.mapIndexed { index, group ->
             val groupId = eventGroupsIdCreator.generateNewIdentifier()
+            groupIdMap[group.id] = groupId
             group.copy(
                 id = groupId,
                 scenarioId = scenarioId,
@@ -134,7 +136,7 @@ class EditedItemsBuilder internal constructor(
         }
 
         return copiedGroups.map { group ->
-            group.copy(events = group.events.map { event -> event.withEventTogglesTargets(eventIdMap) })
+            group.copy(events = group.events.map { event -> event.withEventTogglesTargets(eventIdMap, groupIdMap) })
         }
     }
 
@@ -149,7 +151,7 @@ class EditedItemsBuilder internal constructor(
             createNewEventFrom(event, groupId).also { copy -> eventIdMap[event.id] = copy.id }
         }
 
-        return copiedEvents.map { event -> event.withEventTogglesTargets(eventIdMap) }
+        return copiedEvents.map { event -> event.withEventTogglesTargets(eventIdMap, emptyMap()) }
     }
 
     fun createNewEvent(context: Context, groupId: Identifier = getEditedEventGroupIdOrThrow()): Event =
@@ -182,13 +184,21 @@ class EditedItemsBuilder internal constructor(
         ).also { eventCopyConditionIdMap.clear() }
     }
 
-    private fun Event.withEventTogglesTargets(eventIdMap: Map<Identifier, Identifier>): Event =
+    /** Event and group identifiers can have the same value, so each target kind has its own id map. */
+    private fun Event.withEventTogglesTargets(
+        eventIdMap: Map<Identifier, Identifier>,
+        groupIdMap: Map<Identifier, Identifier>,
+    ): Event =
         copy(
             actions = actions.map { action ->
                 if (action !is ToggleEvent) return@map action
                 action.copy(
                     eventToggles = action.eventToggles.map { toggle ->
-                        val mappedId = toggle.toggleTargetId?.let(eventIdMap::get)
+                        val idMap = when (toggle.toggleTarget) {
+                            ToggleTarget.EVENT -> eventIdMap
+                            ToggleTarget.EVENT_GROUP -> groupIdMap
+                        }
+                        val mappedId = toggle.toggleTargetId?.let(idMap::get)
                         if (mappedId != null) toggle.copy(toggleTargetId = mappedId) else toggle
                     }
                 )

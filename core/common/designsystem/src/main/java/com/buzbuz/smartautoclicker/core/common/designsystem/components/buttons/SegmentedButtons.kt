@@ -101,7 +101,10 @@ fun SegmentedButtons(
     }
 }
 
-/** Selected buttons are filled with the primary color, unselected ones are transparent. */
+/**
+ * Selected buttons are filled with the primary color, unselected ones are transparent.
+ * Disabled selected buttons stay readable but muted, to show a value that is decided elsewhere.
+ */
 @Composable
 internal fun klickrSegmentedButtonColors(isError: Boolean = false): SegmentedButtonColors =
     SegmentedButtonDefaults.colors(
@@ -111,6 +114,8 @@ internal fun klickrSegmentedButtonColors(isError: Boolean = false): SegmentedBut
         inactiveContentColor =
             if (isError) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurface,
+        disabledActiveContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        disabledActiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
 @Composable

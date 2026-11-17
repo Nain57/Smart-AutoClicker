@@ -351,7 +351,6 @@
     <string name="field_change_all_desc_invert_all">Invertir el estado de todos los eventos en este escenario.</string>
     <string name="field_change_all_desc_disable_all">Deshabilite todos los eventos en este escenario. Cuando todos los eventos están deshabilitados, el escenario se detiene automáticamente.</string>
 
-    <string name="field_select_toggle_events_title">%1$d cambios</string>
     <string name="field_select_toggle_events_title_empty">Sin cambios</string>
     <string name="field_select_toggle_events_desc_empty">Seleccione al menos un evento para cambiar al estado de</string>
 

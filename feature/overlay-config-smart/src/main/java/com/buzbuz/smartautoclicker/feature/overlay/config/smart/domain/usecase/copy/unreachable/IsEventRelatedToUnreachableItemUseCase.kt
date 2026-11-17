@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable
 
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import javax.inject.Inject
 
 class IsEventRelatedToUnreachableItemUseCase @Inject constructor(
@@ -24,13 +25,17 @@ class IsEventRelatedToUnreachableItemUseCase @Inject constructor(
     private val isConditionRelatedToUnreachableItemUseCase: IsConditionRelatedToUnreachableItemUseCase,
 ) {
 
-    operator fun invoke(event: Event, eventsToCopy: List<Event> = emptyList()): Boolean {
+    operator fun invoke(
+        event: Event,
+        eventsToCopy: List<Event> = emptyList(),
+        eventGroupsToCopy: List<EventGroup> = emptyList(),
+    ): Boolean {
         event.conditions.forEach { condition ->
             if (isConditionRelatedToUnreachableItemUseCase(condition)) return true
         }
 
         event.actions.forEach { action ->
-            if (isActionRelatedToUnreachableItemUseCase(action, eventsToCopy)) return true
+            if (isActionRelatedToUnreachableItemUseCase(action, eventsToCopy, eventGroupsToCopy)) return true
         }
 
         return false

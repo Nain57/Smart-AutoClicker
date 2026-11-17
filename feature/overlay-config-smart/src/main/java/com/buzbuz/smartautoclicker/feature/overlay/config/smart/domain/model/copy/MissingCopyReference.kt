@@ -17,15 +17,17 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 
 /** Indicates an item reference that is not present in the results of a copy.*/
 sealed class MissingCopyReference {
 
     abstract val name: String
 
-    /** An Event referenced by an EventToggle from a ToggleEvent can't be found in the current scenario. */
+    /** An Event or EventGroup referenced by an EventToggle from a ToggleEvent can't be found in the current scenario. */
     data class EventToggleReference(
         override val name: String,
+        val toggleTarget: ToggleTarget = ToggleTarget.EVENT,
     ): MissingCopyReference()
 
     /** A ScreenCondition referenced by a click can't be found in the currently edited event. */

@@ -352,7 +352,6 @@
     <string name="field_change_all_desc_invert_all">Инвертировать состояние всех событий в этом сценарии</string>
     <string name="field_change_all_desc_disable_all">Отключить все события в этом сценарии. Когда все события отключены, сценарий останавливается автоматически.</string>
 
-    <string name="field_select_toggle_events_title">%1$d изменений</string>
     <string name="field_select_toggle_events_title_empty">Нет изменений</string>
     <string name="field_select_toggle_events_desc_empty">Выберите хотя бы одно событие для изменения состояния</string>
 

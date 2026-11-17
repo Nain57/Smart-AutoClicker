@@ -22,6 +22,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -29,35 +30,37 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.integerResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.ChildSelectorField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.FieldChild
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SegmentedButtonsField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
-import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
@@ -106,23 +109,15 @@ internal fun ToggleEventScreen(
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setName,
         onToggleAllTypeChanged = viewModel::setToggleAllType,
-        onEventTogglesClicked = dropUnlessResumed {
-            val eventToggles = viewModel.getEventToggles() ?: return@dropUnlessResumed
-            backStack.push(
-                EventTogglesDestination(
-                    scenarioEvents = viewModel.getScenarioEvents(),
-                    eventToggles = eventToggles,
-                    onConfirmClicked = viewModel::setEventToggles,
-                ),
-                displayOverCurrent = true,
-            )
-        },
+        onGroupToggleTypeChanged = viewModel::setGroupToggleType,
+        onGroupExpandedChanged = viewModel::setGroupExpanded,
+        onEventToggleTypeChanged = viewModel::setEventToggleType,
     )
 }
 
 /**
  * @param uiState the state of the dialog, null while it is loading.
- * @param onToggleAllTypeChanged called with the type applied to all events, or null to select the toggles manually.
+ * @param onToggleAllTypeChanged called with the type applied to all groups and events, or null to pick them one by one.
  */
 @Composable
 internal fun ToggleEventDialog(
@@ -132,7 +127,9 @@ internal fun ToggleEventDialog(
     onDismissClicked: () -> Unit,
     onNameChanged: (String) -> Unit,
     onToggleAllTypeChanged: (ToggleEvent.ToggleType?) -> Unit,
-    onEventTogglesClicked: () -> Unit,
+    onGroupToggleTypeChanged: (groupId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
+    onGroupExpandedChanged: (groupId: Identifier, expanded: Boolean) -> Unit,
+    onEventToggleTypeChanged: (eventId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
@@ -176,71 +173,131 @@ internal fun ToggleEventDialog(
                 inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
             )
 
-            ContentCard(modifier = Modifier.fillMaxWidth()) {
-                ToggleAllField(
-                    toggleAllType = uiState.toggleAllType,
-                    onToggleAllTypeChanged = onToggleAllTypeChanged,
+            ChangeAllCard(
+                toggleAllType = uiState.toggleAllType,
+                onToggleAllTypeChanged = onToggleAllTypeChanged,
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
+                TargetsSectionHeader(
+                    isLocked = uiState.isListLocked,
+                    changesCount = uiState.changesCount,
                 )
 
-                HorizontalFieldDivider()
+                if (uiState.groups.isEmpty()) {
+                    EmptyListContent(
+                        title = stringResource(R.string.message_empty_scenario_events_title),
+                        description = stringResource(R.string.message_empty_scenario_events_desc),
+                    )
+                } else {
+                    GroupToggleTree(
+                        groups = uiState.groups,
+                        isLocked = uiState.isListLocked,
+                        onGroupToggleTypeChanged = onGroupToggleTypeChanged,
+                        onGroupExpandedChanged = onGroupExpandedChanged,
+                        onEventToggleTypeChanged = onEventToggleTypeChanged,
+                    )
 
-                EventTogglesField(
-                    eventToggles = uiState.eventToggles,
-                    onClick = onEventTogglesClicked,
-                )
+                    Text(
+                        text = stringResource(R.string.message_toggle_event_disabled_group),
+                        modifier = Modifier.padding(horizontal = KlickrTheme.spacing.xs, vertical = KlickrTheme.spacing.s),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ToggleAllField(
+private fun ChangeAllCard(
     toggleAllType: ToggleEvent.ToggleType?,
     onToggleAllTypeChanged: (ToggleEvent.ToggleType?) -> Unit,
 ) {
-    val selectedIndex = toggleAllType.toButtonIndex()
+    val description = when (toggleAllType) {
+        null -> R.string.field_change_all_desc_manual
+        ToggleEvent.ToggleType.ENABLE -> R.string.field_change_all_desc_enable_all
+        ToggleEvent.ToggleType.TOGGLE -> R.string.field_change_all_desc_invert_all
+        ToggleEvent.ToggleType.DISABLE -> R.string.field_change_all_desc_disable_all
+    }
 
-    SegmentedButtonsField(
-        title = stringResource(R.string.field_change_all_title),
-        items = toggleTypeButtonItems,
-        selectedIndex = selectedIndex,
-        onSelectionChange = { index -> onToggleAllTypeChanged(index.toToggleType()) },
-        selectionRequired = false,
-        description = FieldDescription.Stable(
-            texts = listOf(
-                stringResource(R.string.field_change_all_desc_manual),
-                stringResource(R.string.field_change_all_desc_enable_all),
-                stringResource(R.string.field_change_all_desc_invert_all),
-                stringResource(R.string.field_change_all_desc_disable_all),
-            ),
-            selectedIndex = if (selectedIndex == null) 0 else selectedIndex + 1,
-        ),
-    )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color =
+            if (toggleAllType == null) MaterialTheme.colorScheme.surfaceContainerLow
+            else MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.field_change_all_title),
+                    style = KlickrTheme.typography.listItemTitle,
+                )
+                Text(
+                    text = stringResource(description),
+                    style = KlickrTheme.typography.fieldDescription,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            SegmentedButtons(
+                items = toggleTypeButtonItems,
+                selectedIndex = toggleAllType.toButtonIndex(),
+                onSelectionChange = { index -> onToggleAllTypeChanged(index.toToggleType()) },
+                selectionRequired = false,
+            )
+        }
+    }
 }
 
 @Composable
-private fun EventTogglesField(
-    eventToggles: EventTogglesSummary,
-    onClick: () -> Unit,
+private fun TargetsSectionHeader(
+    isLocked: Boolean,
+    changesCount: Int,
 ) {
-    val isEmpty = eventToggles.totalCount == 0
+    Column(modifier = Modifier.padding(horizontal = KlickrTheme.spacing.xs)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.list_header_toggle_event_targets).uppercase(),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
 
-    ChildSelectorField(
-        title =
-            if (isEmpty) stringResource(R.string.field_select_toggle_events_title_empty)
-            else stringResource(R.string.field_select_toggle_events_title, eventToggles.totalCount),
-        onClick = onClick,
-        modifier = Modifier.tutorialMonitored(MonitoredViewType.TOGGLE_EVENT_DIALOG_SELECT_TOGGLES),
-        children =
-            if (isEmpty) emptyList()
-            else listOf(
-                FieldChild(icon = R.drawable.ds_ic_confirm, text = eventToggles.enableCount.toString()),
-                FieldChild(icon = R.drawable.ic_invert, text = eventToggles.toggleCount.toString()),
-                FieldChild(icon = R.drawable.ds_ic_cancel, text = eventToggles.disableCount.toString()),
-            ),
-        emptyDescription = stringResource(R.string.field_select_toggle_events_desc_empty),
-        enabled = eventToggles.isEnabled,
-    )
+            Text(
+                text = when {
+                    isLocked -> stringResource(R.string.message_toggle_event_list_locked)
+                    changesCount == 0 -> stringResource(R.string.field_select_toggle_events_title_empty)
+                    else -> pluralStringResource(R.plurals.item_toggle_event_changes_count, changesCount, changesCount)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = when {
+                    isLocked -> MaterialTheme.colorScheme.onSurfaceVariant
+                    changesCount == 0 -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.primary
+                },
+            )
+        }
+
+        if (!isLocked && changesCount == 0) {
+            Text(
+                text = stringResource(R.string.field_select_toggle_events_desc_empty),
+                style = KlickrTheme.typography.fieldDescription,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 private const val TAG = "ToggleEventDialog"
@@ -252,17 +309,31 @@ private fun ToggleEventDialogPreview() {
         ToggleEventDialog(
             uiState = ToggleEventUiState(
                 canBeSaved = true,
-                name = "Enable rewards",
+                name = "Toggle event",
                 nameError = false,
                 toggleAllType = null,
-                eventToggles = EventTogglesSummary(isEnabled = true, enableCount = 2, toggleCount = 0, disableCount = 1),
+                changesCount = 4,
+                groups = listOf(
+                    previewGroup(1L, "Farming", isExpanded = false, ToggleEvent.ToggleType.DISABLE, eventsCount = 2),
+                    previewGroup(
+                        id = 2L,
+                        name = "Combat",
+                        isExpanded = true,
+                        toggleType = null,
+                        eventsCount = 3,
+                        eventTypes = listOf(ToggleEvent.ToggleType.ENABLE, ToggleEvent.ToggleType.TOGGLE),
+                    ),
+                    previewGroup(3L, "Daily rewards", isExpanded = false, null, eventsCount = 1, hiddenChanges = 1),
+                ),
             ),
             onSaveClicked = {},
             onDeleteClicked = {},
             onDismissClicked = {},
             onNameChanged = {},
             onToggleAllTypeChanged = {},
-            onEventTogglesClicked = {},
+            onGroupToggleTypeChanged = { _, _ -> },
+            onGroupExpandedChanged = { _, _ -> },
+            onEventToggleTypeChanged = { _, _ -> },
         )
     }
 }

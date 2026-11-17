@@ -39,6 +39,7 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
     private lateinit var useCase: ReplaceMissingEventToggleReferenceUseCase
 
     private val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
+    private val missingGroupRef = MissingCopyReference.EventToggleReference("Missing Group", ToggleTarget.EVENT_GROUP)
 
     @Before
     fun setUp() {
@@ -68,16 +69,47 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
     }
 
     @Test
+    fun `replacing event toggles keeps group toggles`() {
+        val groupToggle = eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)
+        val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID), groupToggle))
+        val newToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
+
+        val result = useCase(action, missingRef, listOf(newToggle)) as ToggleEvent
+        assertEquals(listOf(groupToggle, newToggle), result.eventToggles)
+    }
+
+    @Test
+    fun `replacing group toggles keeps event toggles`() {
+        val eventToggle = eventToggle(toggleTargetId = OLD_EVENT_ID)
+        val oldGroupToggle = eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)
+        val newGroupToggle = eventToggle(toggleTargetId = NEW_GROUP_ID, target = ToggleTarget.EVENT_GROUP)
+        val action = toggleEvent(toggles = listOf(eventToggle, oldGroupToggle))
+
+        val result = useCase(action, missingGroupRef, listOf(newGroupToggle)) as ToggleEvent
+        assertEquals(listOf(eventToggle, newGroupToggle), result.eventToggles)
+    }
+
+    @Test
+    fun `replacement toggles of another target kind are ignored`() {
+        val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID)))
+        val newEventToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
+        val newGroupToggle = eventToggle(toggleTargetId = NEW_GROUP_ID, target = ToggleTarget.EVENT_GROUP)
+
+        val result = useCase(action, missingRef, listOf(newEventToggle, newGroupToggle)) as ToggleEvent
+        assertEquals(listOf(newEventToggle), result.eventToggles)
+    }
+
+    @Test
     fun `non-toggle-event action returns null`() {
         val pause = mockk<Pause>(relaxed = true)
 
         assertNull(useCase(pause, missingRef, emptyList()))
     }
 
-    private fun eventToggle(toggleTargetId: Identifier?) = EventToggle(
+    private fun eventToggle(toggleTargetId: Identifier?, target: ToggleTarget = ToggleTarget.EVENT) = EventToggle(
         id = Identifier(databaseId = 1L),
         actionId = ACTION_ID,
-        toggleTarget = ToggleTarget.EVENT,
+        toggleTarget = target,
         toggleTargetId = toggleTargetId,
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
@@ -95,5 +127,7 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
         val EVENT_ID = Identifier(databaseId = 10L)
         val OLD_EVENT_ID = Identifier(databaseId = 30L)
         val NEW_EVENT_ID = Identifier(databaseId = 31L)
+        val GROUP_ID = Identifier(databaseId = 40L)
+        val NEW_GROUP_ID = Identifier(databaseId = 41L)
     }
 }

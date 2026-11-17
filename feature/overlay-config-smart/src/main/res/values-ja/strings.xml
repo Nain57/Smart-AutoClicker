@@ -209,7 +209,6 @@
     <string name="field_change_all_desc_enable_all">このシナリオですべてのイベントを有効にする</string>
     <string name="field_change_all_desc_invert_all">このシナリオのすべてのイベントの状態を反転します</string>
     <string name="field_change_all_desc_disable_all">このシナリオではすべてのイベントを無効にします。すべてのイベントが無効になると、シナリオは自動的に停止します。</string>
-    <string name="field_select_toggle_events_title">%1$d の変更</string>
     <string name="field_select_toggle_events_title_empty">変更なし</string>
     <string name="field_select_toggle_events_desc_empty">状態を変更するイベントを少なくとも 1 つ選択してください</string>
     <string name="dialog_title_notification">通知</string>

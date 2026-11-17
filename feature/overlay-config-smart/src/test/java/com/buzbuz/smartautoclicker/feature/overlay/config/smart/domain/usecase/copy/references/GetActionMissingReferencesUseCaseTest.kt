@@ -41,6 +41,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ItemWithMissingReferences
@@ -75,6 +76,7 @@ class GetActionMissingReferencesUseCaseTest {
     @Before
     fun setUp() {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
+        every { mockEditionState.getAllEditedEventGroups() } returns emptyList()
         useCase = GetActionMissingReferencesUseCase(mockEditionRepository, mockSmartRepository)
     }
 
@@ -824,6 +826,85 @@ class GetActionMissingReferencesUseCaseTest {
         assertActionItem(useCase(action), expectedMissingCount = 0)
     }
 
+    @Test
+    fun `toggle event with group target in edited groups has no missing references`() = runTest {
+        val group = mockk<EventGroup>(relaxed = true) { every { id } returns GROUP_ID }
+        every { mockEditionState.getAllEditedEventGroups() } returns listOf(group)
+
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)))
+        assertActionItem(useCase(action), expectedMissingCount = 0)
+    }
+
+    @Test
+    fun `toggle event with group target in eventGroupsToCopy has no missing references`() = runTest {
+        val copyGroup = mockk<EventGroup>(relaxed = true) { every { id } returns GROUP_ID }
+
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)))
+        assertActionItem(useCase(action, eventGroupsToCopy = listOf(copyGroup)), expectedMissingCount = 0)
+    }
+
+    @Test
+    fun `toggle event with missing group target has one group toggle reference named from repository`() = runTest {
+        coEvery { mockSmartRepository.getEventGroupName(GROUP_ID) } returns GROUP_NAME
+
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)))
+        val result = useCase(action)
+        assertActionItem(result, expectedMissingCount = 1)
+        assertEquals(
+            MissingCopyReference.EventToggleReference(GROUP_NAME, ToggleTarget.EVENT_GROUP),
+            result.missingReferences[0],
+        )
+    }
+
+    @Test
+    fun `toggle event with group target matching an event id only is missing`() = runTest {
+        val event = mockk<Event>(relaxed = true) { every { id } returns EVENT_ID }
+        every { mockEditionState.getAllEditedEvents() } returns listOf(event)
+        coEvery { mockSmartRepository.getEventGroupName(EVENT_ID) } returns null
+
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = EVENT_ID, target = ToggleTarget.EVENT_GROUP)))
+        val result = useCase(action)
+        assertActionItem(result, expectedMissingCount = 1)
+        assertEquals(
+            MissingCopyReference.EventToggleReference("Unknown", ToggleTarget.EVENT_GROUP),
+            result.missingReferences[0],
+        )
+    }
+
+    @Test
+    fun `toggle event with event target matching a group id only is missing`() = runTest {
+        val group = mockk<EventGroup>(relaxed = true) { every { id } returns GROUP_ID }
+        every { mockEditionState.getAllEditedEventGroups() } returns listOf(group)
+        coEvery { mockSmartRepository.getEventName(GROUP_ID) } returns EVENT_NAME
+
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = GROUP_ID)))
+        val result = useCase(action)
+        assertActionItem(result, expectedMissingCount = 1)
+        assertEquals(
+            MissingCopyReference.EventToggleReference(EVENT_NAME, ToggleTarget.EVENT),
+            result.missingReferences[0],
+        )
+    }
+
+    @Test
+    fun `toggle event with missing event and group targets reports one reference per target kind`() = runTest {
+        coEvery { mockSmartRepository.getEventName(OTHER_EVENT_ID) } returns EVENT_NAME
+        coEvery { mockSmartRepository.getEventGroupName(GROUP_ID) } returns GROUP_NAME
+
+        val action = toggleEvent(listOf(
+            eventToggle(toggleTargetId = OTHER_EVENT_ID),
+            eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP),
+        ))
+        val result = useCase(action)
+        assertEquals(
+            listOf(
+                MissingCopyReference.EventToggleReference(EVENT_NAME, ToggleTarget.EVENT),
+                MissingCopyReference.EventToggleReference(GROUP_NAME, ToggleTarget.EVENT_GROUP),
+            ),
+            result.missingReferences,
+        )
+    }
+
     // endregion
 
     private fun assertActionItem(result: ItemWithMissingReferences.ActionItem, expectedMissingCount: Int) {
@@ -908,10 +989,10 @@ class GetActionMissingReferencesUseCaseTest {
         validateInput = false,
     )
 
-    private fun eventToggle(toggleTargetId: Identifier?) = EventToggle(
+    private fun eventToggle(toggleTargetId: Identifier?, target: ToggleTarget = ToggleTarget.EVENT) = EventToggle(
         id = Identifier(databaseId = 1L),
         actionId = ACTION_ID,
-        toggleTarget = ToggleTarget.EVENT,
+        toggleTarget = target,
         toggleTargetId = toggleTargetId,
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
@@ -928,6 +1009,8 @@ class GetActionMissingReferencesUseCaseTest {
         val ACTION_ID = Identifier(databaseId = 1L)
         val EVENT_ID = Identifier(databaseId = 10L)
         val OTHER_EVENT_ID = Identifier(databaseId = 11L)
+        val GROUP_ID = Identifier(databaseId = 20L)
+        const val GROUP_NAME = "myGroup"
         const val COUNTER_NAME = "myCounter"
         const val COUNTER_VALUE_NAME = "otherCounter"
         const val CONDITION_NAME = "myCondition"

@@ -298,7 +298,6 @@
     <string name="field_change_all_desc_enable_all">Kích hoạt tất cả các Sự kiện trong kịch bản này</string>
     <string name="field_change_all_desc_invert_all">Đảo ngược trạng thái của tất cả các Sự kiện trong kịch bản này</string>
     <string name="field_change_all_desc_disable_all">Vô hiệu hóa tất cả các Sự kiện trong trường hợp này. Khi tất cả các Sự kiện bị tắt, kịch bản sẽ tự động dừng.</string>
-    <string name="field_select_toggle_events_title">%1$d thay đổi</string>
     <string name="field_select_toggle_events_title_empty">Không có thay đổi</string>
     <string name="field_select_toggle_events_desc_empty">Chọn ít nhất một Sự kiện để thay đổi sang trạng thái</string>
     <string name="dialog_title_notification">Thông báo</string>

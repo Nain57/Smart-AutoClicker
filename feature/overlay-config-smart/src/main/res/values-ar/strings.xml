@@ -354,7 +354,6 @@
     <string name="field_change_all_desc_invert_all">عكس حالة كافة الأحداث في هذا السيناريو</string>
     <string name="field_change_all_desc_disable_all">تعطيل كافة الأحداث في هذا السيناريو. عند تعطيل كافة الأحداث، يتم إيقاف السيناريو تلقائيًا.</string>
 
-    <string name="field_select_toggle_events_title">%1$d التغييرات</string>
     <string name="field_select_toggle_events_title_empty">لا تغييرات</string>
     <string name="field_select_toggle_events_desc_empty">حدد حدثًا واحدًا على الأقل لتغيير حالته</string>
 

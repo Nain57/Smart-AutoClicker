@@ -122,7 +122,6 @@
     <string name="item_timer_reached_title">Al raggiungimento del timer</string>
     <string name="item_broadcast_received_title">Su Broadcast ricevuta</string>
     <string name="field_select_toggle_events_title_empty">Nessuna modifica</string>
-    <string name="field_select_toggle_events_title">%1$d modifiche</string>
     <string name="item_change_counter_title">Modificare contatore</string>
     <string name="field_timer_restart_title">Riavviare quando viene raggiunto</string>
     <string name="field_change_all_title">Cambiare tutti</string>

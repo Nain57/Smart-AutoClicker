@@ -31,8 +31,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 
 import javax.inject.Inject
@@ -41,7 +43,11 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
     private val editionRepository: EditionRepository,
 ) {
 
-    operator fun invoke(action: Action, eventsToCopy: List<Event> = emptyList()): Boolean {
+    operator fun invoke(
+        action: Action,
+        eventsToCopy: List<Event> = emptyList(),
+        eventGroupsToCopy: List<EventGroup> = emptyList(),
+    ): Boolean {
         // We want to check for conflict on the resulting list, allowing cross-referenced items within the same copy
         val copyResultEvents: Map<Identifier, Event> = buildMap {
             putAll(editionRepository.editionState.getAllEditedEvents().map { event -> event.id to event })
@@ -54,7 +60,7 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
             is Gesture -> action.isRelatedToUnreachableItem(copyResultEvents)
             is Notification -> action.isRelatedToUnreachableItem()
             is SetText -> action.isRelatedToUnreachableItem()
-            is ToggleEvent -> action.isRelatedToUnreachableItem(copyResultEvents)
+            is ToggleEvent -> action.isRelatedToUnreachableItem(copyResultEvents, eventGroupsToCopy)
 
             // Nothing is referenced in those actions
             is Intent,
@@ -122,14 +128,25 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
             }
         }
 
-    private fun ToggleEvent.isRelatedToUnreachableItem(copyResultEvents: Map<Identifier, Event>): Boolean {
+    private fun ToggleEvent.isRelatedToUnreachableItem(
+        copyResultEvents: Map<Identifier, Event>,
+        eventGroupsToCopy: List<EventGroup>,
+    ): Boolean {
         if (toggleAll) return false
 
-        eventToggles.forEach { toggle ->
-            if (!copyResultEvents.contains(toggle.toggleTargetId)) return true
+        val copyResultGroupIds: Set<Identifier> by lazy {
+            buildSet {
+                addAll(editionRepository.editionState.getAllEditedEventGroups().map { group -> group.id })
+                addAll(eventGroupsToCopy.map { group -> group.id })
+            }
         }
 
-        return false
+        return eventToggles.any { toggle ->
+            when (toggle.toggleTarget) {
+                ToggleTarget.EVENT -> !copyResultEvents.contains(toggle.toggleTargetId)
+                ToggleTarget.EVENT_GROUP -> toggle.toggleTargetId !in copyResultGroupIds
+            }
+        }
     }
 
     private fun EditionRepository.counterIsUnreachable(counterName: String): Boolean =

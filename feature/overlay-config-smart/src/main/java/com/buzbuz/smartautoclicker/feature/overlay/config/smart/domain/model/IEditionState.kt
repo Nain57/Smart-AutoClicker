@@ -97,7 +97,7 @@ interface IEditionState {
     /** Check if the edited Event is referenced by an Action in the edited scenario. */
     fun isEditedEventReferencedByAction(): Boolean
 
-    /** Check if one of the events of the edited Event Group is referenced by an Action outside of this group. */
+    /** Check if the edited Event Group, or one of its events, is referenced by an Action outside of this group. */
     fun isEditedEventGroupReferencedByAction(): Boolean
 
     /**

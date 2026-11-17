@@ -40,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 
@@ -68,6 +69,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     @Before
     fun setUp() {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
+        every { mockEditionState.getAllEditedEventGroups() } returns emptyList()
         useCase = IsActionRelatedToUnreachableItemUseCase(mockEditionRepository)
     }
 
@@ -592,7 +594,51 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         assertFalse(useCase(action, eventsToCopy = listOf(copyEvent)))
     }
 
+    @Test
+    fun `toggle event with group target in edited groups is not related to unreachable item`() {
+        val group = mockk<EventGroup>(relaxed = true) { every { id } returns GROUP_ID }
+        every { mockEditionState.getAllEditedEventGroups() } returns listOf(group)
+
+        assertFalse(useCase(toggleEvent(groupToggle(GROUP_ID))))
+    }
+
+    @Test
+    fun `toggle event with group target in eventGroupsToCopy is not related to unreachable item`() {
+        val copyGroup = mockk<EventGroup>(relaxed = true) { every { id } returns GROUP_ID }
+
+        assertFalse(useCase(toggleEvent(groupToggle(GROUP_ID)), eventGroupsToCopy = listOf(copyGroup)))
+    }
+
+    @Test
+    fun `toggle event with group target not found is related to unreachable item`() {
+        assertTrue(useCase(toggleEvent(groupToggle(GROUP_ID))))
+    }
+
+    @Test
+    fun `toggle event with group target matching an event id only is related to unreachable item`() {
+        val event = mockk<Event>(relaxed = true) { every { id } returns EVENT_ID }
+        every { mockEditionState.getAllEditedEvents() } returns listOf(event)
+
+        assertTrue(useCase(toggleEvent(groupToggle(EVENT_ID))))
+    }
+
     // endregion
+
+    private fun groupToggle(groupId: Identifier) = EventToggle(
+        id = Identifier(databaseId = 1L),
+        actionId = ACTION_ID,
+        toggleTarget = ToggleTarget.EVENT_GROUP,
+        toggleTargetId = groupId,
+        toggleType = ToggleEvent.ToggleType.ENABLE,
+    )
+
+    private fun toggleEvent(vararg toggles: EventToggle) = ToggleEvent(
+        id = ACTION_ID,
+        eventId = EVENT_ID,
+        priority = 0,
+        toggleAll = false,
+        eventToggles = toggles.toList(),
+    )
 
     private fun gesture(vararg fingers: GestureFinger) = Gesture(
         id = ACTION_ID,
@@ -676,6 +722,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val ACTION_ID = Identifier(databaseId = 1L)
         val EVENT_ID = Identifier(databaseId = 10L)
         val OTHER_EVENT_ID = Identifier(databaseId = 11L)
+        val GROUP_ID = Identifier(databaseId = 20L)
         const val COUNTER_NAME = "myCounter"
         const val COUNTER_VALUE_NAME = "otherCounter"
         val NO_OFFSET = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0))

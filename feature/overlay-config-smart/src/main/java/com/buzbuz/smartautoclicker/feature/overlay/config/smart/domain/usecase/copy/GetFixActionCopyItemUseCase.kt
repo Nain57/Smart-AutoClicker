@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.GetActionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references.GetActionMissingReferencesUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.action.FixActionCopyItem
@@ -32,9 +33,16 @@ class GetFixActionCopyItemUseCase @Inject constructor(
     /**
      * @param eventsToCopy the events copied alongside the action, its references to them are valid.
      * @param parent the event of the action, to describe the conditions it refers to.
+     * @param eventGroupsToCopy the event groups copied alongside the action, its references to them are valid.
      */
-    suspend operator fun invoke(action: Action, eventsToCopy: List<Event>, parent: Event? = null): FixActionCopyItem {
-        val missingReferences = getActionMissingReferencesUseCase(action, eventsToCopy).missingReferences
+    suspend operator fun invoke(
+        action: Action,
+        eventsToCopy: List<Event>,
+        parent: Event? = null,
+        eventGroupsToCopy: List<EventGroup> = emptyList(),
+    ): FixActionCopyItem {
+        val missingReferences =
+            getActionMissingReferencesUseCase(action, eventsToCopy, eventGroupsToCopy).missingReferences
         return FixActionCopyItem(
             uiAction = getActionUiItem(action = action, parent = parent, isInError = missingReferences.isNotEmpty()),
             missingReferences = missingReferences,

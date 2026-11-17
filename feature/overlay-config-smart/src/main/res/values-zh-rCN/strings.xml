@@ -107,7 +107,6 @@
     <string name="item_pause_title">等待</string>
     <string name="item_toggle_event_title">更改事件状态</string>
     <string name="field_select_toggle_events_title_empty">无变化</string>
-    <string name="field_select_toggle_events_title">%1$d 变化</string>
     <string name="item_change_counter_title">更改计数器</string>
     <string name="item_timer_reached_title">达到计时器时</string>
     <string name="item_counter_reached_title">计数器达到时</string>

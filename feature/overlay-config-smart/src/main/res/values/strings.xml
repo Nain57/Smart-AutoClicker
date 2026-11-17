@@ -538,14 +538,26 @@
     <string name="list_header_trigger_condition_types">Triggers</string>
 
     <string name="field_change_all_title">Change all</string>
-    <string name="field_change_all_desc_manual">Define the events to change manually</string>
-    <string name="field_change_all_desc_enable_all">Enable all events in this scenario</string>
-    <string name="field_change_all_desc_invert_all">Invert the state of all events in this scenario</string>
-    <string name="field_change_all_desc_disable_all">Disable all events in this scenario. When all events are disabled, the scenario is stopped automatically.</string>
+    <string name="field_change_all_desc_manual">Off: set one by one below</string>
+    <string name="field_change_all_desc_enable_all">Enable every group and event</string>
+    <string name="field_change_all_desc_invert_all">Toggle every group and event</string>
+    <string name="field_change_all_desc_disable_all">Disable every group and event. When all events are disabled, the scenario is stopped automatically.</string>
 
-    <string name="field_select_toggle_events_title">%1$d changes</string>
+    <string name="list_header_toggle_event_targets">Groups and events</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
     <string name="field_select_toggle_events_title_empty">No changes</string>
-    <string name="field_select_toggle_events_desc_empty">Select at least one event to change to state of</string>
+    <string name="message_toggle_event_list_locked">Locked · your picks are kept</string>
+    <string name="message_toggle_event_disabled_group">When a group is disabled, all of its events are considered disabled, even those enabled individually.</string>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d change</item>
+        <item quantity="other">%1$s · %2$d changes</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">Expand the group</string>
+    <string name="content_desc_collapse_event_group">Collapse the group</string>
+    <string name="field_select_toggle_events_desc_empty">Select at least one group or event to change the state of</string>
 
 
     <!-- Dialogs Notification ===================================================================================== -->

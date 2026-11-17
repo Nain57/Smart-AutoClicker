@@ -32,8 +32,11 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ItemWithMissingReferences
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
@@ -52,6 +55,7 @@ class GetActionMissingReferencesUseCase @Inject constructor(
     suspend operator fun invoke(
         action: Action,
         eventsToCopy: List<Event> = emptyList(),
+        eventGroupsToCopy: List<EventGroup> = emptyList(),
     ): ItemWithMissingReferences.ActionItem {
 
         // We want to check for conflict on the resulting list, allowing cross-referenced items within the same copy
@@ -66,7 +70,7 @@ class GetActionMissingReferencesUseCase @Inject constructor(
             is Gesture -> action.getMissingReferences(copyResultEvents)
             is Notification -> action.getMissingReferences()
             is SetText -> action.getMissingReferences()
-            is ToggleEvent -> action.getMissingReferences(copyResultEvents)
+            is ToggleEvent -> action.getMissingReferences(copyResultEvents, eventGroupsToCopy)
 
             // Nothing is referenced in those actions
             is Intent,
@@ -182,21 +186,38 @@ class GetActionMissingReferencesUseCase @Inject constructor(
             .filter { counterName -> editionRepository.editionState.getCounter(counterName) == null }
             .map { counterName -> MissingCopyReference.CounterReference(counterName) }
 
-    private suspend fun ToggleEvent.getMissingReferences(copyResultEvents: Map<Identifier, Event>): List<MissingCopyReference> {
+    private suspend fun ToggleEvent.getMissingReferences(
+        copyResultEvents: Map<Identifier, Event>,
+        eventGroupsToCopy: List<EventGroup>,
+    ): List<MissingCopyReference> {
         if (toggleAll) return emptyList()
 
+        val copyResultGroupIds: Set<Identifier> = buildSet {
+            addAll(editionRepository.editionState.getAllEditedEventGroups().map { group -> group.id })
+            addAll(eventGroupsToCopy.map { group -> group.id })
+        }
+
         // We don't want one error per toggle, as if one is valid, all them of will most likely be
-        // Just take the first one found, UI forces an update in batches anyway
-        val invalidToggle = eventToggles.find { toggle ->
-            toggle.toggleTargetId?.let { toggleTargetId ->
-                !copyResultEvents.contains(toggleTargetId)
-            } ?: false
-        } ?: return emptyList()
+        // Just take the first one found per target kind, UI forces an update in batches anyway
+        return listOfNotNull(
+            eventToggles.getFirstMissingReference(ToggleTarget.EVENT) { id -> copyResultEvents.contains(id) },
+            eventToggles.getFirstMissingReference(ToggleTarget.EVENT_GROUP) { id -> id in copyResultGroupIds },
+        )
+    }
 
-        val name = invalidToggle.toggleTargetId
-            ?.let { eventId -> smartRepository.getEventName(eventId) }
-            ?: "Unknown"
+    private suspend fun List<EventToggle>.getFirstMissingReference(
+        target: ToggleTarget,
+        isTargetFound: (Identifier) -> Boolean,
+    ): MissingCopyReference.EventToggleReference? {
+        val invalidTargetId = firstNotNullOfOrNull { toggle ->
+            toggle.toggleTargetId?.takeIf { toggle.toggleTarget == target && !isTargetFound(it) }
+        } ?: return null
 
-        return listOf(MissingCopyReference.EventToggleReference(name))
+        val name = when (target) {
+            ToggleTarget.EVENT -> smartRepository.getEventName(invalidTargetId)
+            ToggleTarget.EVENT_GROUP -> smartRepository.getEventGroupName(invalidTargetId)
+        } ?: "Unknown"
+
+        return MissingCopyReference.EventToggleReference(name = name, toggleTarget = target)
     }
 }

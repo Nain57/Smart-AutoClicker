@@ -95,7 +95,7 @@ class EventTogglesViewModel @Inject constructor(
         EventTogglesUiState(events = args.scenarioEvents.map { it.toUiItem(toggleTypes[it.id]) })
 }
 
-private fun Event.toUiItem(toggleType: ToggleEvent.ToggleType?): EventToggleUiItem =
+internal fun Event.toUiItem(toggleType: ToggleEvent.ToggleType?): EventToggleUiItem =
     EventToggleUiItem(
         eventId = id,
         name = name,

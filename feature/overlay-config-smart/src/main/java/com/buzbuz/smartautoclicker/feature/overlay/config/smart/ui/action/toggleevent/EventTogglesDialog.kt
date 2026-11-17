@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -157,13 +158,20 @@ internal fun EventTogglesDialog(
     }
 }
 
+/** @param enabled false when the state of the event is decided elsewhere: the row is drawn muted, and can't be changed. */
 @Composable
-private fun EventToggleListItem(
+internal fun EventToggleListItem(
     item: EventToggleUiItem,
     onToggleTypeChanged: (ToggleEvent.ToggleType?) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
+    val textColor =
+        if (enabled) MaterialTheme.colorScheme.onSurface
+        else MaterialTheme.colorScheme.onSurfaceVariant
+
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
             .padding(horizontal = KlickrTheme.spacing.l),
@@ -174,6 +182,7 @@ private fun EventToggleListItem(
             Text(
                 text = item.name,
                 style = KlickrTheme.typography.listItemTitle,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -186,11 +195,13 @@ private fun EventToggleListItem(
                     icon = item.conditionIcon,
                     iconDescription = stringResource(R.string.content_desc_conditions_count),
                     text = item.conditionsCount,
+                    color = textColor,
                 )
                 EventCount(
                     icon = R.drawable.ic_action_click,
                     iconDescription = stringResource(R.string.content_desc_actions_count),
                     text = item.actionsCount,
+                    color = textColor,
                 )
             }
         }
@@ -200,6 +211,7 @@ private fun EventToggleListItem(
             selectedIndex = item.toggleType.toButtonIndex(),
             onSelectionChange = { index -> onToggleTypeChanged(index.toToggleType()) },
             selectionRequired = false,
+            enabled = enabled,
         )
     }
 }
@@ -209,16 +221,17 @@ private fun EventCount(
     @DrawableRes icon: Int,
     iconDescription: String,
     text: String,
+    color: Color,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painter = painterResource(icon), contentDescription = iconDescription)
+        Icon(painter = painterResource(icon), contentDescription = iconDescription, tint = color)
         Text(
             text = text,
             style = KlickrTheme.typography.listItemDescription,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = color,
         )
     }
 }

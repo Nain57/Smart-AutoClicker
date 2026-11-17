@@ -25,7 +25,13 @@ import javax.inject.Inject
 
 class ReplaceMissingEventToggleReferenceUseCase @Inject constructor() {
 
-    /** Returns null if the action is not a [ToggleEvent]. */
+    /**
+     * Replace the toggles of the action targeting the same kind of item as the missing reference. Toggles targeting
+     * the other kind are kept as is.
+     *
+     * @param replacement the new toggles for the missing reference target kind.
+     * @return the updated action, or null if the action is not a [ToggleEvent].
+     */
     operator fun invoke(
         action: Action,
         missingReference: MissingCopyReference.EventToggleReference,
@@ -36,7 +42,10 @@ class ReplaceMissingEventToggleReferenceUseCase @Inject constructor() {
             return null
         }
 
-        return action.copy(eventToggles = replacement)
+        val keptToggles = action.eventToggles.filter { toggle -> toggle.toggleTarget != missingReference.toggleTarget }
+        val newToggles = replacement.filter { toggle -> toggle.toggleTarget == missingReference.toggleTarget }
+
+        return action.copy(eventToggles = keptToggles + newToggles)
     }
 }
 

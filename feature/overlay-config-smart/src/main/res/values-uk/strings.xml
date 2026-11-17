@@ -358,7 +358,6 @@
     <string name="field_change_all_desc_invert_all">Інвертувати стан всіх подій у цьому сценарії</string>
     <string name="field_change_all_desc_disable_all">Вимкнути всі події в цьому сценарії. Коли всі події вимкнені, сценарій автоматично зупиняється.</string>
 
-    <string name="field_select_toggle_events_title">%1$d змін</string>
     <string name="field_select_toggle_events_title_empty">Немає змін</string>
     <string name="field_select_toggle_events_desc_empty">Оберіть принаймні одну подію для зміни стану</string>
 

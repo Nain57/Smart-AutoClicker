@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -197,20 +198,20 @@ internal class EditionState internal constructor(
 
     override fun isEditedEventReferencedByAction(): Boolean {
         val event = getEditedEvent() ?: return false
-        return getAllEditedEvents().isAnyEventReferenced(
-            referencedIds = setOf(event.id),
-            ignoredIds = setOf(event.id),
+        return getAllEditedEvents().isAnyToggleReferencing(
+            referencedEventIds = setOf(event.id),
+            ignoredEventIds = setOf(event.id),
         )
     }
 
     override fun isEditedEventGroupReferencedByAction(): Boolean {
         val group = getEditedEventGroup() ?: return false
         val groupEventsIds = group.events.map { it.id }.toSet()
-        if (groupEventsIds.isEmpty()) return false
 
-        return getAllEditedEvents().isAnyEventReferenced(
-            referencedIds = groupEventsIds,
-            ignoredIds = groupEventsIds,
+        return getAllEditedEvents().isAnyToggleReferencing(
+            referencedEventIds = groupEventsIds,
+            referencedGroupIds = setOf(group.id),
+            ignoredEventIds = groupEventsIds,
         )
     }
 
@@ -231,13 +232,22 @@ internal class EditionState internal constructor(
         }
     }
 
-    private fun List<Event>.isAnyEventReferenced(referencedIds: Set<Identifier>, ignoredIds: Set<Identifier>): Boolean =
+    private fun List<Event>.isAnyToggleReferencing(
+        referencedEventIds: Set<Identifier>,
+        referencedGroupIds: Set<Identifier> = emptySet(),
+        ignoredEventIds: Set<Identifier>,
+    ): Boolean =
         any { scenarioEvent ->
-            if (scenarioEvent.id in ignoredIds) return@any false
+            if (scenarioEvent.id in ignoredEventIds) return@any false
 
             scenarioEvent.actions.any { action ->
                 action is ToggleEvent && !action.toggleAll &&
-                        action.eventToggles.any { it.toggleTargetId in referencedIds }
+                        action.eventToggles.any { toggle ->
+                            when (toggle.toggleTarget) {
+                                ToggleTarget.EVENT -> toggle.toggleTargetId in referencedEventIds
+                                ToggleTarget.EVENT_GROUP -> toggle.toggleTargetId in referencedGroupIds
+                            }
+                        }
             }
         }
 

@@ -93,6 +93,16 @@ class EditedItemsBuilderTest {
         assertEquals(OTHER_EVENT_ID, copies[0].toggleTargetId())
     }
 
+    @Test
+    fun `copied event toggling a group with the id of a copied event keeps its target`() {
+        val eventA = toggleEvent(EVENT_ID, toggleTargetId = OTHER_EVENT_ID, target = ToggleTarget.EVENT_GROUP)
+        val eventB = toggleEvent(OTHER_EVENT_ID, toggleTargetId = null)
+
+        val copies = builder.createNewEventsFrom(listOf(eventA, eventB), groupId = GROUP_ID)
+
+        assertEquals(OTHER_EVENT_ID, copies[0].toggleTargetId())
+    }
+
     // endregion
 
     // region Event groups copy
@@ -108,6 +118,37 @@ class EditedItemsBuilderTest {
         val copyB = copies[1].events[0]
         assertEquals(copyB.id, copyA.toggleTargetId())
         assertEquals(copyA.id, copyB.toggleTargetId())
+    }
+
+    @Test
+    fun `copied events toggling a copied group target the group copy`() {
+        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, OTHER_GROUP_ID, GROUP_ID, ToggleTarget.EVENT_GROUP))
+        val groupB = group(OTHER_GROUP_ID, toggleEvent(OTHER_EVENT_ID, GROUP_ID, OTHER_GROUP_ID, ToggleTarget.EVENT_GROUP))
+
+        val copies = builder.createNewEventGroupsFrom(listOf(groupA, groupB), scenarioId = SCENARIO_ID)
+
+        assertEquals(copies[1].id, copies[0].events[0].toggleTargetId())
+        assertEquals(copies[0].id, copies[1].events[0].toggleTargetId())
+    }
+
+    @Test
+    fun `copied event toggling a not copied group keeps its target`() {
+        val notCopiedGroupId = Identifier(databaseId = 9L)
+        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, notCopiedGroupId, GROUP_ID, ToggleTarget.EVENT_GROUP))
+
+        val copies = builder.createNewEventGroupsFrom(listOf(groupA), scenarioId = SCENARIO_ID)
+
+        assertEquals(notCopiedGroupId, copies[0].events[0].toggleTargetId())
+    }
+
+    @Test
+    fun `copied event toggling an event with the id of a copied group keeps its target`() {
+        // Event id equals the copied group id, but the toggle targets an event, not the group
+        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, toggleTargetId = GROUP_ID, groupId = GROUP_ID))
+
+        val copies = builder.createNewEventGroupsFrom(listOf(groupA), scenarioId = SCENARIO_ID)
+
+        assertEquals(GROUP_ID, copies[0].events[0].toggleTargetId())
     }
 
     @Test
@@ -311,7 +352,12 @@ class EditedItemsBuilderTest {
         cooldownMs = 0L,
     )
 
-    private fun toggleEvent(id: Identifier, toggleTargetId: Identifier?, groupId: Identifier = GROUP_ID) = testEvent(
+    private fun toggleEvent(
+        id: Identifier,
+        toggleTargetId: Identifier?,
+        groupId: Identifier = GROUP_ID,
+        target: ToggleTarget = ToggleTarget.EVENT,
+    ) = testEvent(
         id = id,
         groupId = groupId,
         actions = listOf(
@@ -323,7 +369,7 @@ class EditedItemsBuilderTest {
                     EventToggle(
                         id = Identifier(databaseId = 300L),
                         actionId = ACTION_ID,
-                        toggleTarget = ToggleTarget.EVENT,
+                        toggleTarget = target,
                         toggleTargetId = toggleTargetId,
                         toggleType = ToggleEvent.ToggleType.ENABLE,
                     ),
