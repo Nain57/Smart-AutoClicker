@@ -19,6 +19,7 @@ ksp = "2.3.9"
 # Androidx
 androidxActivity = "1.11.0"
 androidxAnnotation = "1.11.0"
+androidxAnnotationExperimental = "1.5.1"
 androidxAppCompat = "1.8.0"
 androidxCardView = "1.0.0"
 androidxComposeBom = "2025.12.00"
@@ -93,6 +94,7 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 
 # Androidx
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidxAnnotation" }
+androidx-annotation-experimental = { group = "androidx.annotation", name = "annotation-experimental", version.ref = "androidxAnnotationExperimental" }
 androidx-appCompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidxAppCompat" }
 androidx-cardView = { group = "androidx.cardview", name = "cardview", version.ref = "androidxCardView" }
 androidx-constraintLayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "androidxConstraintLayout" }

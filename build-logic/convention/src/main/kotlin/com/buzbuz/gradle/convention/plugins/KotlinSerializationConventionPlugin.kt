@@ -35,6 +35,8 @@ class KotlinSerializationConventionPlugin : Plugin<Project> {
 
         dependencies {
             implementation(libs.getLibrary("kotlinx.serialization.json"))
+            // Newer opt-in lint check no longer flags the plugin-generated $serializer as InternalSerializationApi usage
+            implementation(libs.getLibrary("androidx.annotation.experimental"))
         }
     }
 }
