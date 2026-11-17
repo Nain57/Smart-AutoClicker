@@ -20,21 +20,19 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import javax.inject.Inject
 
 class ReplaceMissingEventToggleReferenceUseCase @Inject constructor() {
 
     /**
-     * Replace the toggles of the action targeting the same kind of item as the missing reference. Toggles targeting
-     * the other kind are kept as is.
+     * Replace all toggles of the action. The replacement is picked among the groups and events of the scenario, so it
+     * fixes the missing references of both target kinds at once.
      *
-     * @param replacement the new toggles for the missing reference target kind.
+     * @param replacement the new toggles of the action, targeting groups and events.
      * @return the updated action, or null if the action is not a [ToggleEvent].
      */
     operator fun invoke(
         action: Action,
-        missingReference: MissingCopyReference.EventToggleReference,
         replacement: List<EventToggle>,
     ): Action? {
         if (action !is ToggleEvent) {
@@ -42,10 +40,7 @@ class ReplaceMissingEventToggleReferenceUseCase @Inject constructor() {
             return null
         }
 
-        val keptToggles = action.eventToggles.filter { toggle -> toggle.toggleTarget != missingReference.toggleTarget }
-        val newToggles = replacement.filter { toggle -> toggle.toggleTarget == missingReference.toggleTarget }
-
-        return action.copy(eventToggles = keptToggles + newToggles)
+        return action.copy(eventToggles = replacement)
     }
 }
 

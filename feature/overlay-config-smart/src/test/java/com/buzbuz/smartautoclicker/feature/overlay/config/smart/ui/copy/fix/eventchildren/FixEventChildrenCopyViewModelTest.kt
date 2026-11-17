@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
@@ -273,6 +274,15 @@ class FixEventChildrenCopyViewModelTest {
     }
 
     @Test
+    fun `scenario groups are the edited ones`() {
+        val groups: List<EventGroup> = listOf(mockk(), mockk())
+        every { mockEditionRepository.editionState.getAllEditedEventGroups() } returns groups
+        createViewModel(event())
+
+        assertEquals(groups, viewModel.getScenarioGroups())
+    }
+
+    @Test
     fun `scenario events are the resulting ones`() {
         createViewModel(event())
 
@@ -328,12 +338,12 @@ class FixEventChildrenCopyViewModelTest {
         val toggles = listOf(EventToggle(Identifier(databaseId = 5L), action.id, ToggleTarget.EVENT, EVENT_ID, ToggleEvent.ToggleType.ENABLE))
         val fixed = action.copy(eventToggles = toggles)
         missingReferences[action] = listOf(EVENT_TOGGLE_REF)
-        every { mockReplaceEventToggle(action, EVENT_TOGGLE_REF, toggles) } returns fixed
+        every { mockReplaceEventToggle(action, toggles) } returns fixed
         createViewModel(event(actions = listOf(action)))
         collectUiState()
 
         viewModel.startEventTogglesEdition(action.id)
-        viewModel.updateEventToggles(action.id, EVENT_TOGGLE_REF, toggles)
+        viewModel.updateEventToggles(action.id, toggles)
 
         verifyOrder {
             mockEditionRepository.startEventEdition(any())

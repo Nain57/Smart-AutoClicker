@@ -25,10 +25,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,22 +58,24 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDest
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
 /**
- * Selects the change of state of each event of the scenario. The action edition must be started before pushing it,
+ * Selects the change of state of each group and event of the scenario. The action edition must be started before pushing it,
  * the toggles are created for the edited action. Push it over the current dialog, as the user goes back to it right
  * after the selection.
  *
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
- * @param scenarioEvents the events that can be toggled.
+ * @param scenarioGroups the groups that can be toggled, in the scenario order.
+ * @param scenarioEvents the events that can be toggled. Only the events of [scenarioGroups] are displayed.
  * @param eventToggles the current toggles of the action.
  * @param onConfirmClicked called with the new toggles of the action, before closing the dialog.
  * @param onDismissed called when the dialog is closed without confirmation.
  */
 internal class EventTogglesDestination(
+    val scenarioGroups: List<EventGroup>,
     val scenarioEvents: List<Event>,
     val eventToggles: List<EventToggle>,
     val onConfirmClicked: (List<EventToggle>) -> Unit,
@@ -106,7 +107,9 @@ internal fun EventTogglesScreen(
             close()
         },
         onDismissClicked = dropUnlessResumed(block = dismiss),
-        onToggleTypeChanged = viewModel::setEventToggleType,
+        onGroupToggleTypeChanged = viewModel::setGroupToggleType,
+        onGroupExpandedChanged = viewModel::setGroupExpanded,
+        onEventToggleTypeChanged = viewModel::setEventToggleType,
     )
 }
 
@@ -116,7 +119,9 @@ internal fun EventTogglesDialog(
     uiState: EventTogglesUiState?,
     onSaveClicked: () -> Unit,
     onDismissClicked: () -> Unit,
-    onToggleTypeChanged: (eventId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
+    onGroupToggleTypeChanged: (groupId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
+    onGroupExpandedChanged: (groupId: Identifier, expanded: Boolean) -> Unit,
+    onEventToggleTypeChanged: (eventId: Identifier, type: ToggleEvent.ToggleType?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
@@ -138,22 +143,21 @@ internal fun EventTogglesDialog(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
-            uiState.events.isEmpty() -> EmptyListContent(
+            uiState.groups.isEmpty() -> EmptyListContent(
                 title = stringResource(R.string.message_empty_screen_event_title),
                 description = stringResource(R.string.message_empty_screen_event_desc),
             )
 
-            else -> LazyColumn {
-                itemsIndexed(uiState.events, key = { _, item -> item.eventId.listKey }) { index, item ->
-                    Column(modifier = Modifier.animateItem()) {
-                        if (index > 0) HorizontalDivider()
-                        EventToggleListItem(
-                            item = item,
-                            onToggleTypeChanged = { type -> onToggleTypeChanged(item.eventId, type) },
-                        )
-                    }
-                }
-            }
+            else -> GroupToggleTree(
+                groups = uiState.groups,
+                isLocked = false,
+                onGroupToggleTypeChanged = onGroupToggleTypeChanged,
+                onGroupExpandedChanged = onGroupExpandedChanged,
+                onEventToggleTypeChanged = onEventToggleTypeChanged,
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(KlickrTheme.spacing.l),
+            )
         }
     }
 }
@@ -242,36 +246,18 @@ private fun EventTogglesDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         EventTogglesDialog(
             uiState = EventTogglesUiState(
-                events = listOf(
-                    EventToggleUiItem(
-                        eventId = Identifier(id = 1L),
-                        name = "Collect the daily reward",
-                        actionsCount = "3",
-                        conditionsCount = "1",
-                        conditionIcon = R.drawable.ic_condition,
-                        toggleType = ToggleEvent.ToggleType.ENABLE,
-                    ),
-                    EventToggleUiItem(
-                        eventId = Identifier(id = 2L),
-                        name = "Close the popup",
-                        actionsCount = "1",
-                        conditionsCount = "2",
-                        conditionIcon = R.drawable.ic_condition,
-                        toggleType = null,
-                    ),
-                    EventToggleUiItem(
-                        eventId = Identifier(id = 3L),
-                        name = "Timer trigger",
-                        actionsCount = "2",
-                        conditionsCount = "1",
-                        conditionIcon = R.drawable.ic_condition,
-                        toggleType = ToggleEvent.ToggleType.DISABLE,
-                    ),
+                groups = listOf(
+                    previewGroup(1L, "Farming", isExpanded = false, ToggleEvent.ToggleType.DISABLE, eventsCount = 2,
+                        eventTypes = listOf(ToggleEvent.ToggleType.ENABLE), hiddenChanges = 1),
+                    previewGroup(2L, "Combat", isExpanded = true, null, eventsCount = 2,
+                        eventTypes = listOf(null, ToggleEvent.ToggleType.TOGGLE)),
                 ),
             ),
             onSaveClicked = {},
             onDismissClicked = {},
-            onToggleTypeChanged = { _, _ -> },
+            onGroupToggleTypeChanged = { _, _ -> },
+            onGroupExpandedChanged = { _, _ -> },
+            onEventToggleTypeChanged = { _, _ -> },
         )
     }
 }

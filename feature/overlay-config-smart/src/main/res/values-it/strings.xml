@@ -78,11 +78,31 @@
     <string name="item_pause_details">Durante %1$s</string>
     <string name="generic_select_the_position">Seleziona la posizione</string>
     <string name="item_toggle_event_desc">Cambia lo stato di abilitazione di un evento</string>
-    <string name="field_change_all_desc_manual">Definire gli eventi da modificare manualmente</string>
-    <string name="field_change_all_desc_enable_all">Abilitare tutti gli eventi in questo scenario</string>
-    <string name="field_change_all_desc_invert_all">Invertire lo stato di tutti gli eventi in questo scenario</string>
-    <string name="field_change_all_desc_disable_all">Disabilita tutti gli eventi di questo scenario. Quando tutti gli eventi sono disattivati, lo scenario viene interrotto automaticamente.</string>
-    <string name="field_select_toggle_events_desc_empty">Selezionare almeno un evento per passare allo stato di</string>
+    <string name="field_change_all_desc_manual">Disattivato: impostali uno per uno qui sotto</string>
+    <string name="field_change_all_desc_enable_all">Abilita tutti i gruppi e gli eventi</string>
+    <string name="field_change_all_desc_invert_all">Inverti lo stato di tutti i gruppi e gli eventi</string>
+    <string name="field_change_all_desc_disable_all">Disabilita tutti i gruppi e gli eventi. Quando tutti gli eventi sono disattivati, lo scenario viene interrotto automaticamente.</string>
+    <string name="field_select_toggle_events_desc_empty">Seleziona almeno un gruppo o un evento di cui cambiare lo stato</string>
+    <string name="list_header_toggle_event_targets">Gruppi ed eventi</string>
+    <string name="message_toggle_event_list_locked">Bloccato · le tue scelte vengono mantenute</string>
+    <string name="message_toggle_event_disabled_group">Quando un gruppo è disattivato, tutti i suoi eventi sono considerati disattivati, anche quelli abilitati singolarmente.</string>
+    <string name="content_desc_expand_event_group">Espandi il gruppo</string>
+    <string name="content_desc_collapse_event_group">Comprimi il gruppo</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d modifica</item>
+        <item quantity="many">%1$d di modifiche</item>
+        <item quantity="other">%1$d modifiche</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d modifica</item>
+        <item quantity="many">%1$s · %2$d di modifiche</item>
+        <item quantity="other">%1$s · %2$d modifiche</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="many">%1$d di eventi</item>
+        <item quantity="other">%1$d eventi</item>
+    </plurals>
     <string name="item_toggle_event_details_enable_all">Abilitare tutti</string>
     <string name="item_toggle_event_details_disable_all">Disattivare tutti</string>
     <string name="item_toggle_event_details_invert_all">Invertire tutti</string>

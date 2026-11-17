@@ -347,13 +347,33 @@
 
 
     <string name="field_change_all_title">Alterar todos</string>
-    <string name="field_change_all_desc_manual">Defina os eventos a serem alterados manualmente</string>
-    <string name="field_change_all_desc_enable_all">Habilitar todos os eventos nesse cenário</string>
-    <string name="field_change_all_desc_invert_all">Inverter o estado de todos os eventos nesse cenário</string>
-    <string name="field_change_all_desc_disable_all">Desabilitar todos os eventos nesse cenário. Quando todos os eventos forem desabilitados, o cenário será parado automaticamente.</string>
+    <string name="field_change_all_desc_manual">Desativado: defina um por um abaixo</string>
+    <string name="field_change_all_desc_enable_all">Habilitar todos os grupos e eventos</string>
+    <string name="field_change_all_desc_invert_all">Inverter o estado de todos os grupos e eventos</string>
+    <string name="field_change_all_desc_disable_all">Desabilitar todos os grupos e eventos. Quando todos os eventos forem desabilitados, o cenário será parado automaticamente.</string>
 
     <string name="field_select_toggle_events_title_empty">Nenhuma alteração</string>
-    <string name="field_select_toggle_events_desc_empty">Selecione pelo menos um evento para alterar o estado de</string>
+    <string name="field_select_toggle_events_desc_empty">Selecione pelo menos um grupo ou evento para alterar o estado</string>
+    <string name="list_header_toggle_event_targets">Grupos e eventos</string>
+    <string name="message_toggle_event_list_locked">Bloqueado · suas escolhas são mantidas</string>
+    <string name="message_toggle_event_disabled_group">Quando um grupo está desabilitado, todos os seus eventos são considerados desabilitados, mesmo os habilitados individualmente.</string>
+    <string name="content_desc_expand_event_group">Expandir o grupo</string>
+    <string name="content_desc_collapse_event_group">Recolher o grupo</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d alteração</item>
+        <item quantity="many">%1$d de alterações</item>
+        <item quantity="other">%1$d alterações</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d alteração</item>
+        <item quantity="many">%1$s · %2$d de alterações</item>
+        <item quantity="other">%1$s · %2$d alterações</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="many">%1$d de eventos</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->

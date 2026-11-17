@@ -349,13 +349,42 @@
 
 
     <string name="field_change_all_title">تغيير الكل</string>
-    <string name="field_change_all_desc_manual">تحديد الأحداث لتغييرها يدويا</string>
-    <string name="field_change_all_desc_enable_all">تمكين كافة الأحداث في هذا السيناريو</string>
-    <string name="field_change_all_desc_invert_all">عكس حالة كافة الأحداث في هذا السيناريو</string>
-    <string name="field_change_all_desc_disable_all">تعطيل كافة الأحداث في هذا السيناريو. عند تعطيل كافة الأحداث، يتم إيقاف السيناريو تلقائيًا.</string>
+    <string name="field_change_all_desc_manual">معطّل: حدّد كل عنصر على حدة أدناه</string>
+    <string name="field_change_all_desc_enable_all">تمكين كل المجموعات والأحداث</string>
+    <string name="field_change_all_desc_invert_all">عكس حالة كل المجموعات والأحداث</string>
+    <string name="field_change_all_desc_disable_all">تعطيل كل المجموعات والأحداث. عند تعطيل كافة الأحداث، يتم إيقاف السيناريو تلقائيًا.</string>
 
     <string name="field_select_toggle_events_title_empty">لا تغييرات</string>
-    <string name="field_select_toggle_events_desc_empty">حدد حدثًا واحدًا على الأقل لتغيير حالته</string>
+    <string name="field_select_toggle_events_desc_empty">حدد مجموعة أو حدثًا واحدًا على الأقل لتغيير حالته</string>
+    <string name="list_header_toggle_event_targets">المجموعات والأحداث</string>
+    <string name="message_toggle_event_list_locked">مقفل · يتم الاحتفاظ باختياراتك</string>
+    <string name="message_toggle_event_disabled_group">عند تعطيل مجموعة، تُعتبر كل أحداثها معطّلة، حتى تلك الممكّنة بشكل فردي.</string>
+    <string name="content_desc_expand_event_group">توسيع المجموعة</string>
+    <string name="content_desc_collapse_event_group">طي المجموعة</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="zero">%1$d تغيير</item>
+        <item quantity="one">%1$d تغيير</item>
+        <item quantity="two">%1$d تغييران</item>
+        <item quantity="few">%1$d تغييرات</item>
+        <item quantity="many">%1$d تغييرًا</item>
+        <item quantity="other">%1$d تغيير</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="zero">%1$s · %2$d تغيير</item>
+        <item quantity="one">%1$s · %2$d تغيير</item>
+        <item quantity="two">%1$s · %2$d تغييران</item>
+        <item quantity="few">%1$s · %2$d تغييرات</item>
+        <item quantity="many">%1$s · %2$d تغييرًا</item>
+        <item quantity="other">%1$s · %2$d تغيير</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="zero">%1$d حدث</item>
+        <item quantity="one">%1$d حدث</item>
+        <item quantity="two">%1$d حدثان</item>
+        <item quantity="few">%1$d أحداث</item>
+        <item quantity="many">%1$d حدثًا</item>
+        <item quantity="other">%1$d حدث</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->

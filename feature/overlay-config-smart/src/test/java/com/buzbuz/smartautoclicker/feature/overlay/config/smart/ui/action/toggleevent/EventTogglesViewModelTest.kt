@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events.EventsEditor
@@ -86,25 +87,61 @@ class EventTogglesViewModelTest {
     }
 
     @Test
-    fun `events are displayed in the scenario order`() = runTest {
-        createViewModel(events = listOf(event(3L), event(1L), event(2L)))
+    fun `groups are displayed in the scenario order with their events`() = runTest {
+        createViewModel(
+            groups = listOf(group(20L), group(10L)),
+            events = listOf(event(1L, groupId = 10L), event(2L, groupId = 20L), event(3L, groupId = 10L)),
+        )
         collectUiState()
 
-        assertEquals(listOf(eventId(3L), eventId(1L), eventId(2L)), uiState().events.map { it.eventId })
+        assertEquals(listOf(groupId(20L), groupId(10L)), uiState().groups.map { it.groupId })
+        assertEquals(listOf(eventId(2L)), uiState().groups[0].events.map { it.eventId })
+        assertEquals(listOf(eventId(1L), eventId(3L)), uiState().groups[1].events.map { it.eventId })
     }
 
     @Test
-    fun `no events`() = runTest {
-        createViewModel(events = emptyList())
+    fun `no groups`() = runTest {
+        createViewModel(groups = emptyList(), events = emptyList())
         collectUiState()
 
-        assertTrue(uiState().events.isEmpty())
+        assertTrue(uiState().groups.isEmpty())
+    }
+
+    @Test
+    fun `single group is expanded by default`() = runTest {
+        createViewModel(groups = listOf(group(10L)), events = listOf(event(1L, groupId = 10L)))
+        collectUiState()
+
+        assertTrue(uiState().groups.single().isExpanded)
+    }
+
+    @Test
+    fun `several groups are collapsed by default`() = runTest {
+        createViewModel(groups = listOf(group(10L), group(20L)), events = emptyList())
+        collectUiState()
+
+        assertTrue(uiState().groups.none { it.isExpanded })
+    }
+
+    @Test
+    fun `collapsed group counts its hidden event changes`() = runTest {
+        createViewModel(
+            groups = listOf(group(10L), group(20L)),
+            events = listOf(event(1L, groupId = 10L), event(2L, groupId = 10L)),
+            toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE)),
+        )
+        collectUiState()
+        assertEquals(1, uiState().groups[0].hiddenChangesCount)
+
+        viewModel.setGroupExpanded(groupId(10L), true)
+        assertEquals(0, uiState().groups[0].hiddenChangesCount)
     }
 
     @Test
     fun `event item is displayed with its current toggle`() = runTest {
         createViewModel(
-            events = listOf(event(1L, conditionsCount = 2, actionsCount = 3), event(2L)),
+            groups = listOf(group(10L)),
+            events = listOf(event(1L, groupId = 10L, conditionsCount = 2, actionsCount = 3), event(2L, groupId = 10L)),
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.TOGGLE)),
         )
         collectUiState()
@@ -118,62 +155,128 @@ class EventTogglesViewModelTest {
                 conditionIcon = R.drawable.ic_condition,
                 toggleType = ToggleEvent.ToggleType.TOGGLE,
             ),
-            uiState().events[0],
+            uiState().groups.single().events[0],
         )
-        assertNull(uiState().events[1].toggleType)
+        assertNull(uiState().groups.single().events[1].toggleType)
     }
 
     @Test
-    fun `toggle type is changed`() = runTest {
-        createViewModel(events = listOf(event(1L)))
+    fun `group is displayed with its current toggle`() = runTest {
+        createViewModel(
+            groups = listOf(group(10L), group(20L)),
+            events = emptyList(),
+            toggles = listOf(groupToggle(20L, ToggleEvent.ToggleType.DISABLE)),
+        )
+        collectUiState()
+
+        assertNull(uiState().groups[0].toggleType)
+        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().groups[1].toggleType)
+    }
+
+    @Test
+    fun `group and event sharing the same id value are not mixed up`() = runTest {
+        createViewModel(
+            groups = listOf(group(1L)),
+            events = listOf(event(1L, groupId = 1L)),
+            toggles = listOf(groupToggle(1L, ToggleEvent.ToggleType.DISABLE)),
+        )
+        collectUiState()
+
+        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().groups.single().toggleType)
+        assertNull(uiState().groups.single().events.single().toggleType)
+
+        viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.ENABLE)
+
+        assertEquals(
+            listOf(
+                ToggleTarget.EVENT_GROUP to ToggleEvent.ToggleType.DISABLE,
+                ToggleTarget.EVENT to ToggleEvent.ToggleType.ENABLE,
+            ),
+            viewModel.getEventToggles().map { it.toggleTarget to it.toggleType },
+        )
+    }
+
+    @Test
+    fun `event toggle type is changed`() = runTest {
+        createViewModel(groups = listOf(group(10L)), events = listOf(event(1L, groupId = 10L)))
         collectUiState()
 
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.DISABLE)
-        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().events.single().toggleType)
+        assertEquals(ToggleEvent.ToggleType.DISABLE, uiState().groups.single().events.single().toggleType)
 
         viewModel.setEventToggleType(eventId(1L), null)
-        assertNull(uiState().events.single().toggleType)
+        assertNull(uiState().groups.single().events.single().toggleType)
     }
 
     @Test
-    fun `toggle type of an unknown event is ignored`() = runTest {
-        createViewModel(events = listOf(event(1L)))
+    fun `group toggle type is changed`() = runTest {
+        createViewModel(groups = listOf(group(10L)), events = emptyList())
+        collectUiState()
+
+        viewModel.setGroupToggleType(groupId(10L), ToggleEvent.ToggleType.TOGGLE)
+        assertEquals(ToggleEvent.ToggleType.TOGGLE, uiState().groups.single().toggleType)
+
+        viewModel.setGroupToggleType(groupId(10L), null)
+        assertNull(uiState().groups.single().toggleType)
+    }
+
+    @Test
+    fun `toggle type of an unknown target is ignored`() = runTest {
+        createViewModel(groups = listOf(group(10L)), events = listOf(event(1L, groupId = 10L)))
 
         viewModel.setEventToggleType(eventId(42L), ToggleEvent.ToggleType.ENABLE)
+        viewModel.setGroupToggleType(groupId(42L), ToggleEvent.ToggleType.ENABLE)
 
         assertTrue(viewModel.getEventToggles().isEmpty())
     }
 
     @Test
     fun `existing toggles keep their identifier`() = runTest {
-        val existingToggle = eventToggle(1L, ToggleEvent.ToggleType.ENABLE)
-        createViewModel(events = listOf(event(1L)), toggles = listOf(existingToggle))
+        val existingEventToggle = eventToggle(1L, ToggleEvent.ToggleType.ENABLE)
+        val existingGroupToggle = groupToggle(10L, ToggleEvent.ToggleType.ENABLE)
+        createViewModel(
+            groups = listOf(group(10L)),
+            events = listOf(event(1L, groupId = 10L)),
+            toggles = listOf(existingEventToggle, existingGroupToggle),
+        )
 
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.DISABLE)
+        viewModel.setGroupToggleType(groupId(10L), ToggleEvent.ToggleType.TOGGLE)
 
         assertEquals(
-            listOf(existingToggle.copy(toggleType = ToggleEvent.ToggleType.DISABLE)),
+            listOf(
+                existingGroupToggle.copy(toggleType = ToggleEvent.ToggleType.TOGGLE),
+                existingEventToggle.copy(toggleType = ToggleEvent.ToggleType.DISABLE),
+            ),
             viewModel.getEventToggles(),
         )
     }
 
     @Test
     fun `new toggles are created for the edited action`() = runTest {
-        createViewModel(events = listOf(event(1L)))
+        createViewModel(groups = listOf(group(10L)), events = listOf(event(1L, groupId = 10L)))
 
+        viewModel.setGroupToggleType(groupId(10L), ToggleEvent.ToggleType.ENABLE)
         viewModel.setEventToggleType(eventId(1L), ToggleEvent.ToggleType.TOGGLE)
 
-        val newToggle = viewModel.getEventToggles().single()
-        assertEquals(ACTION_ID, newToggle.actionId)
-        assertEquals(eventId(1L), newToggle.toggleTargetId)
-        assertEquals(ToggleEvent.ToggleType.TOGGLE, newToggle.toggleType)
-        assertNotNull(newToggle.id.tempId)
+        val (newGroupToggle, newEventToggle) = viewModel.getEventToggles()
+        assertEquals(ACTION_ID, newGroupToggle.actionId)
+        assertEquals(ToggleTarget.EVENT_GROUP, newGroupToggle.toggleTarget)
+        assertEquals(groupId(10L), newGroupToggle.toggleTargetId)
+        assertEquals(ToggleEvent.ToggleType.ENABLE, newGroupToggle.toggleType)
+        assertNotNull(newGroupToggle.id.tempId)
+        assertEquals(ACTION_ID, newEventToggle.actionId)
+        assertEquals(ToggleTarget.EVENT, newEventToggle.toggleTarget)
+        assertEquals(eventId(1L), newEventToggle.toggleTargetId)
+        assertEquals(ToggleEvent.ToggleType.TOGGLE, newEventToggle.toggleType)
+        assertNotNull(newEventToggle.id.tempId)
     }
 
     @Test
-    fun `events without toggle type are not in the toggles`() = runTest {
+    fun `targets without toggle type are not in the toggles`() = runTest {
         createViewModel(
-            events = listOf(event(1L), event(2L)),
+            groups = listOf(group(10L)),
+            events = listOf(event(1L, groupId = 10L), event(2L, groupId = 10L)),
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE), eventToggle(2L, ToggleEvent.ToggleType.ENABLE)),
         )
 
@@ -183,18 +286,32 @@ class EventTogglesViewModelTest {
     }
 
     @Test
-    fun `toggles of events that are not in the scenario anymore are dropped`() = runTest {
+    fun `toggles of groups and events that are not in the scenario anymore are dropped`() = runTest {
         createViewModel(
-            events = listOf(event(1L)),
-            toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE), eventToggle(2L, ToggleEvent.ToggleType.ENABLE)),
+            groups = listOf(group(10L)),
+            events = listOf(event(1L, groupId = 10L)),
+            toggles = listOf(
+                eventToggle(1L, ToggleEvent.ToggleType.ENABLE),
+                eventToggle(2L, ToggleEvent.ToggleType.ENABLE),
+                groupToggle(10L, ToggleEvent.ToggleType.ENABLE),
+                groupToggle(20L, ToggleEvent.ToggleType.ENABLE),
+            ),
         )
 
-        assertEquals(listOf(eventId(1L)), viewModel.getEventToggles().map { it.toggleTargetId })
+        assertEquals(
+            listOf(ToggleTarget.EVENT_GROUP to groupId(10L), ToggleTarget.EVENT to eventId(1L)),
+            viewModel.getEventToggles().map { it.toggleTarget to it.toggleTargetId },
+        )
     }
 
-    private fun createViewModel(events: List<Event>, toggles: List<EventToggle> = emptyList()) {
+    private fun createViewModel(
+        groups: List<EventGroup>,
+        events: List<Event>,
+        toggles: List<EventToggle> = emptyList(),
+    ) {
         viewModel = EventTogglesViewModel(
             destination = EventTogglesDestination(
+                scenarioGroups = groups,
                 scenarioEvents = events,
                 eventToggles = toggles,
                 onConfirmClicked = {},
@@ -212,6 +329,8 @@ class EventTogglesViewModelTest {
 
     private fun eventId(id: Long) = Identifier(id = id)
 
+    private fun groupId(id: Long) = Identifier(id = id)
+
     private fun eventToggle(toggleTargetId: Long, type: ToggleEvent.ToggleType) = EventToggle(
         id = Identifier(id = toggleTargetId + 100L),
         actionId = ACTION_ID,
@@ -220,9 +339,27 @@ class EventTogglesViewModelTest {
         toggleType = type,
     )
 
-    private fun event(id: Long, conditionsCount: Int = 0, actionsCount: Int = 0) =
+    private fun groupToggle(toggleTargetId: Long, type: ToggleEvent.ToggleType) = EventToggle(
+        id = Identifier(id = toggleTargetId + 500L),
+        actionId = ACTION_ID,
+        toggleTarget = ToggleTarget.EVENT_GROUP,
+        toggleTargetId = groupId(toggleTargetId),
+        toggleType = type,
+    )
+
+    private fun group(id: Long) = EventGroup(
+        id = groupId(id),
+        scenarioId = Identifier(id = 1L),
+        name = "Group $id",
+        enabledOnStart = true,
+        priority = 0,
+        events = emptyList(),
+    )
+
+    private fun event(id: Long, groupId: Long, conditionsCount: Int = 0, actionsCount: Int = 0) =
         testEvent(
             id = eventId(id),
+            groupId = groupId(groupId),
             name = "Event $id",
             conditionOperator = AND,
             conditions = List(conditionsCount) { mockk(relaxed = true) },

@@ -353,13 +353,36 @@
 
 
     <string name="field_change_all_title">Змінити всі</string>
-    <string name="field_change_all_desc_manual">Визначити події для зміни вручну</string>
-    <string name="field_change_all_desc_enable_all">Увімкнути всі події в цьому сценарії</string>
-    <string name="field_change_all_desc_invert_all">Інвертувати стан всіх подій у цьому сценарії</string>
-    <string name="field_change_all_desc_disable_all">Вимкнути всі події в цьому сценарії. Коли всі події вимкнені, сценарій автоматично зупиняється.</string>
+    <string name="field_change_all_desc_manual">Вимк.: налаштуйте кожен окремо нижче</string>
+    <string name="field_change_all_desc_enable_all">Увімкнути всі групи та події</string>
+    <string name="field_change_all_desc_invert_all">Інвертувати стан усіх груп і подій</string>
+    <string name="field_change_all_desc_disable_all">Вимкнути всі групи та події. Коли всі події вимкнені, сценарій автоматично зупиняється.</string>
 
     <string name="field_select_toggle_events_title_empty">Немає змін</string>
-    <string name="field_select_toggle_events_desc_empty">Оберіть принаймні одну подію для зміни стану</string>
+    <string name="field_select_toggle_events_desc_empty">Оберіть принаймні одну групу або подію для зміни стану</string>
+    <string name="list_header_toggle_event_targets">Групи та події</string>
+    <string name="message_toggle_event_list_locked">Заблоковано · ваш вибір збережено</string>
+    <string name="message_toggle_event_disabled_group">Коли групу вимкнено, усі її події вважаються вимкненими, навіть ті, що увімкнені окремо.</string>
+    <string name="content_desc_expand_event_group">Розгорнути групу</string>
+    <string name="content_desc_collapse_event_group">Згорнути групу</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d зміна</item>
+        <item quantity="few">%1$d зміни</item>
+        <item quantity="many">%1$d змін</item>
+        <item quantity="other">%1$d зміни</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d зміна</item>
+        <item quantity="few">%1$s · %2$d зміни</item>
+        <item quantity="many">%1$s · %2$d змін</item>
+        <item quantity="other">%1$s · %2$d зміни</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d подія</item>
+        <item quantity="few">%1$d події</item>
+        <item quantity="many">%1$d подій</item>
+        <item quantity="other">%1$d події</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->

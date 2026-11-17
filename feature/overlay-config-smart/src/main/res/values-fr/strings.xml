@@ -111,11 +111,26 @@
     <string name="item_pause_details">Pendant %1$s</string>
     <string name="generic_select_the_position">Choisir une position</string>
     <string name="item_toggle_event_desc">Changer l\'état d\'activation d\'un évènement</string>
-    <string name="field_change_all_desc_manual">Choisissez manuellement les évènements à changer</string>
-    <string name="field_change_all_desc_enable_all">Activer tous les évènements de ce scénario</string>
-    <string name="field_change_all_desc_invert_all">Inverser l\'état de tout les évènements de ce scénario</string>
-    <string name="field_change_all_desc_disable_all">Désactiver tous les évènements de ce scénario. Quand tous les évènements sont désactivés, le scénario s\'arrête automatiquement</string>
-    <string name="field_select_toggle_events_desc_empty">Selectionnez au moins un évènement</string>
+    <string name="field_change_all_desc_manual">Désactivé : réglez-les un par un ci-dessous</string>
+    <string name="field_change_all_desc_enable_all">Activer tous les groupes et évènements</string>
+    <string name="field_change_all_desc_invert_all">Inverser l\'état de tous les groupes et évènements</string>
+    <string name="field_change_all_desc_disable_all">Désactiver tous les groupes et évènements. Quand tous les évènements sont désactivés, le scénario s\'arrête automatiquement.</string>
+    <string name="field_select_toggle_events_desc_empty">Sélectionnez au moins un groupe ou un évènement dont changer l\'état</string>
+    <string name="list_header_toggle_event_targets">Groupes et évènements</string>
+    <string name="message_toggle_event_list_locked">Verrouillé · vos choix sont conservés</string>
+    <string name="message_toggle_event_disabled_group">Quand un groupe est désactivé, tous ses évènements sont considérés comme désactivés, même ceux activés individuellement.</string>
+    <string name="content_desc_expand_event_group">Déplier le groupe</string>
+    <string name="content_desc_collapse_event_group">Replier le groupe</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d changement</item>
+        <item quantity="many">%1$d de changements</item>
+        <item quantity="other">%1$d changements</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d changement</item>
+        <item quantity="many">%1$s · %2$d de changements</item>
+        <item quantity="other">%1$s · %2$d changements</item>
+    </plurals>
     <string name="item_toggle_event_details_enable_all">Tout activer</string>
     <string name="item_toggle_event_details_disable_all">Tout désactiver</string>
     <string name="item_toggle_event_details_invert_all">Tout inverser</string>

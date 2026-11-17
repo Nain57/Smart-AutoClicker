@@ -147,15 +147,43 @@ internal class EventsState(
         else enableEvent(eventId)
     }
 
-    override fun enableAll() {
-        eventsMap.keys.forEach(::enableEvent)
+    override fun enableAll() = updateAll {
+        enabledGroupsIds.addAll(groupsMap.keys)
+        enabledEventsIds.addAll(eventsMap.keys)
     }
 
-    override fun disableAll() {
-        eventsMap.keys.forEach(::disableEvent)
+    override fun disableAll() = updateAll {
+        enabledGroupsIds.clear()
+        enabledEventsIds.clear()
     }
 
-    override fun toggleAll() {
-        eventsMap.keys.forEach(::toggleEvent)
+    override fun toggleAll() = updateAll {
+        enabledGroupsIds.invertIn(groupsMap.keys)
+        enabledEventsIds.invertIn(eventsMap.keys)
+    }
+
+    /**
+     * Groups and events are updated together, so the listener is only notified of the events whose effective state
+     * changed, instead of the intermediate states of a group then its events.
+     */
+    private fun updateAll(update: () -> Unit) {
+        val previouslyEnabled = orderedEventList.filter(::isEventEnabled).mapTo(mutableSetOf()) { it.id }
+        update()
+
+        val listener = eventEnabledListener ?: return
+        orderedEventList.forEach { event ->
+            val wasEnabled = event.id in previouslyEnabled
+            val isEnabled = isEventEnabled(event)
+            when {
+                !wasEnabled && isEnabled -> listener.onEventEnabled(event)
+                wasEnabled && !isEnabled -> listener.onEventDisabled(event)
+            }
+        }
+    }
+
+    private fun MutableSet<Identifier>.invertIn(allIds: Set<Identifier>) {
+        val inverted = allIds - this
+        clear()
+        addAll(inverted)
     }
 }

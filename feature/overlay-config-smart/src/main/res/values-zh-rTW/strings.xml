@@ -76,11 +76,25 @@
     <string name="item_pause_details">延遲 %1$s</string>
     <string name="generic_select_the_position">選擇一個坐標</string>
     <string name="item_toggle_event_desc">啟用或禁用某情境</string>
-    <string name="field_change_all_desc_manual">定義要手動更改的事件</string>
-    <string name="field_change_all_desc_enable_all">啟用此情境中的所有事件</string>
-    <string name="field_change_all_desc_invert_all">反轉該情境中所有事件的狀態</string>
-    <string name="field_change_all_desc_disable_all">停用此情境中的所有事件。停用所有事件後，情境將自動停止。</string>
-    <string name="field_select_toggle_events_desc_empty">請至少選擇一個要更改狀態的事件</string>
+    <string name="field_change_all_desc_manual">關閉：在下方逐一設定</string>
+    <string name="field_change_all_desc_enable_all">啟用所有群組和事件</string>
+    <string name="field_change_all_desc_invert_all">反轉所有群組和事件的狀態</string>
+    <string name="field_change_all_desc_disable_all">停用所有群組和事件。停用所有事件後，情境將自動停止。</string>
+    <string name="field_select_toggle_events_desc_empty">請至少選擇一個要更改狀態的群組或事件</string>
+    <string name="list_header_toggle_event_targets">群組和事件</string>
+    <string name="message_toggle_event_list_locked">已鎖定 · 你的選擇會被保留</string>
+    <string name="message_toggle_event_disabled_group">當某個群組被停用時，其所有事件都視為已停用，即使是個別啟用的事件。</string>
+    <string name="content_desc_expand_event_group">展開群組</string>
+    <string name="content_desc_collapse_event_group">收合群組</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="other">%1$d 項變更</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="other">%1$s · %2$d 項變更</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="other">%1$d 個事件</item>
+    </plurals>
     <string name="item_toggle_event_details_enable_all">啟用所有</string>
     <string name="item_toggle_event_details_disable_all">全部禁用</string>
     <string name="item_toggle_event_details_invert_all">全部反轉</string>

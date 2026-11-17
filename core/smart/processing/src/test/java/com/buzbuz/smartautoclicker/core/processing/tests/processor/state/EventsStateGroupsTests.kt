@@ -276,6 +276,71 @@ class EventsStateGroupsTests {
         assertTrue(listener.enabled.isEmpty())
     }
 
+    // ---- All ----
+
+    @Test
+    fun enableAll_enablesDisabledGroupsAndEvents_andNotifiesEachEventOnce() {
+        val eventInDisabledGroup = newEvent(id = 1L, groupId = 100L, enabledOnStart = true)
+        val disabledEventInDisabledGroup = newEvent(id = 2L, groupId = 100L, enabledOnStart = false)
+        val disabledEventInEnabledGroup = newEvent(id = 3L, groupId = 200L, enabledOnStart = false)
+        val state = EventsState(listOf(
+            newGroup(id = 100L, enabledOnStart = false, events = listOf(eventInDisabledGroup, disabledEventInDisabledGroup)),
+            newGroup(id = 200L, enabledOnStart = true, events = listOf(disabledEventInEnabledGroup)),
+        ))
+        val listener = state.withListener()
+
+        state.enableAll()
+
+        assertTrue(state.isEventEnabled(eventInDisabledGroup))
+        assertTrue(state.isEventEnabled(disabledEventInDisabledGroup))
+        assertTrue(state.isEventEnabled(disabledEventInEnabledGroup))
+        assertEquals(
+            setOf(eventInDisabledGroup.id, disabledEventInDisabledGroup.id, disabledEventInEnabledGroup.id),
+            listener.enabled.toSet(),
+        )
+        assertEquals(3, listener.enabled.size)
+        assertTrue(listener.disabled.isEmpty())
+    }
+
+    @Test
+    fun disableAll_disablesGroupsAndEvents_andNotifiesEachEnabledEventOnce() {
+        val enabledEvent = newEvent(id = 1L, groupId = 100L, enabledOnStart = true)
+        val disabledEvent = newEvent(id = 2L, groupId = 100L, enabledOnStart = false)
+        val state = EventsState(listOf(
+            newGroup(id = 100L, enabledOnStart = true, events = listOf(enabledEvent, disabledEvent)),
+        ))
+        val listener = state.withListener()
+
+        state.disableAll()
+        state.enableGroup(Identifier(databaseId = 100L))
+
+        assertFalse(state.isEventEnabled(enabledEvent))
+        assertFalse(state.isEventEnabled(disabledEvent))
+        assertEquals(listOf(enabledEvent.id), listener.disabled)
+        assertTrue(listener.enabled.isEmpty())
+    }
+
+    @Test
+    fun toggleAll_invertsGroupsAndEvents() {
+        val enabledEventInDisabledGroup = newEvent(id = 1L, groupId = 100L, enabledOnStart = true)
+        val disabledEventInDisabledGroup = newEvent(id = 2L, groupId = 100L, enabledOnStart = false)
+        val enabledEventInEnabledGroup = newEvent(id = 3L, groupId = 200L, enabledOnStart = true)
+        val state = EventsState(listOf(
+            newGroup(id = 100L, enabledOnStart = false,
+                events = listOf(enabledEventInDisabledGroup, disabledEventInDisabledGroup)),
+            newGroup(id = 200L, enabledOnStart = true, events = listOf(enabledEventInEnabledGroup)),
+        ))
+        val listener = state.withListener()
+
+        state.toggleAll()
+
+        assertFalse(state.isEventEnabled(enabledEventInDisabledGroup))
+        assertTrue(state.isEventEnabled(disabledEventInDisabledGroup))
+        assertFalse(state.isEventEnabled(enabledEventInEnabledGroup))
+        assertEquals(listOf(disabledEventInDisabledGroup.id), listener.enabled)
+        assertEquals(listOf(enabledEventInEnabledGroup.id), listener.disabled)
+    }
+
     // ---- Ordering ----
 
     @Test

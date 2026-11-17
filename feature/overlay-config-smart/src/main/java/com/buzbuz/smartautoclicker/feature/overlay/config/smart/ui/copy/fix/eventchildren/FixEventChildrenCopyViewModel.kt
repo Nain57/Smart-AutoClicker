@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references.ReplaceMissingCounterReferenceUseCase
@@ -71,6 +72,9 @@ class FixEventChildrenCopyViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
 
+    fun getScenarioGroups(): List<EventGroup> =
+        editionRepository.editionState.getAllEditedEventGroups()
+
     fun getScenarioEvents(): List<Event> =
         args.resultingEventList
 
@@ -98,13 +102,12 @@ class FixEventChildrenCopyViewModel @Inject constructor(
 
     fun updateEventToggles(
         actionId: Identifier,
-        missingRef: MissingCopyReference.EventToggleReference,
         replacement: List<EventToggle>,
     ) {
         cancelEventTogglesEdition()
 
         val action = getActionToCopy(actionId) ?: return
-        replaceAction(replaceMissingEventToggleReferenceUseCase(action, missingRef, replacement))
+        replaceAction(replaceMissingEventToggleReferenceUseCase(action, replacement))
     }
 
     fun updateScreenCondition(

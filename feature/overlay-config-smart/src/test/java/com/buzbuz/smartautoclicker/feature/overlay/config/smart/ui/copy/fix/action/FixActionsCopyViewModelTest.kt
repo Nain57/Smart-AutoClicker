@@ -24,6 +24,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ItemWithMissingReferences
@@ -234,6 +235,15 @@ class FixActionsCopyViewModelTest {
     }
 
     @Test
+    fun `scenario groups are the edited ones`() {
+        val groups: List<EventGroup> = listOf(mockk(), mockk())
+        every { mockEditionState.getAllEditedEventGroups() } returns groups
+        createViewModel(pause(1L, "a"))
+
+        assertEquals(groups, viewModel.getScenarioGroups())
+    }
+
+    @Test
     fun `scenario events are the edited ones`() {
         val events: List<Event> = listOf(mockk(), mockk())
         every { mockEditionState.getAllEditedEvents() } returns events
@@ -283,12 +293,12 @@ class FixActionsCopyViewModelTest {
         val toggles = listOf(EventToggle(Identifier(databaseId = 5L), action.id, ToggleTarget.EVENT, EVENT_ID, ToggleEvent.ToggleType.ENABLE))
         val fixed = action.copy(eventToggles = toggles)
         missingReferences[action] = listOf(EVENT_TOGGLE_REF)
-        every { mockReplaceEventToggle(action, EVENT_TOGGLE_REF, toggles) } returns fixed
+        every { mockReplaceEventToggle(action, toggles) } returns fixed
         createViewModel(action)
         collectUiState()
 
         viewModel.startEventTogglesEdition(action.id)
-        viewModel.updateEventToggles(action.id, EVENT_TOGGLE_REF, toggles)
+        viewModel.updateEventToggles(action.id, toggles)
 
         verifyOrder {
             mockEditionRepository.startActionEdition(action)

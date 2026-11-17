@@ -347,13 +347,36 @@
 
 
     <string name="field_change_all_title">Изменить все</string>
-    <string name="field_change_all_desc_manual">Определить события для изменения вручную</string>
-    <string name="field_change_all_desc_enable_all">Включить все события в этом сценарии</string>
-    <string name="field_change_all_desc_invert_all">Инвертировать состояние всех событий в этом сценарии</string>
-    <string name="field_change_all_desc_disable_all">Отключить все события в этом сценарии. Когда все события отключены, сценарий останавливается автоматически.</string>
+    <string name="field_change_all_desc_manual">Выкл.: настройте каждый по отдельности ниже</string>
+    <string name="field_change_all_desc_enable_all">Включить все группы и события</string>
+    <string name="field_change_all_desc_invert_all">Инвертировать состояние всех групп и событий</string>
+    <string name="field_change_all_desc_disable_all">Отключить все группы и события. Когда все события отключены, сценарий останавливается автоматически.</string>
 
     <string name="field_select_toggle_events_title_empty">Нет изменений</string>
-    <string name="field_select_toggle_events_desc_empty">Выберите хотя бы одно событие для изменения состояния</string>
+    <string name="field_select_toggle_events_desc_empty">Выберите хотя бы одну группу или событие для изменения состояния</string>
+    <string name="list_header_toggle_event_targets">Группы и события</string>
+    <string name="message_toggle_event_list_locked">Заблокировано · ваш выбор сохранён</string>
+    <string name="message_toggle_event_disabled_group">Когда группа отключена, все её события считаются отключёнными, даже включённые по отдельности.</string>
+    <string name="content_desc_expand_event_group">Развернуть группу</string>
+    <string name="content_desc_collapse_event_group">Свернуть группу</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="one">%1$d изменение</item>
+        <item quantity="few">%1$d изменения</item>
+        <item quantity="many">%1$d изменений</item>
+        <item quantity="other">%1$d изменения</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="one">%1$s · %2$d изменение</item>
+        <item quantity="few">%1$s · %2$d изменения</item>
+        <item quantity="many">%1$s · %2$d изменений</item>
+        <item quantity="other">%1$s · %2$d изменения</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d событие</item>
+        <item quantity="few">%1$d события</item>
+        <item quantity="many">%1$d событий</item>
+        <item quantity="other">%1$d события</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->

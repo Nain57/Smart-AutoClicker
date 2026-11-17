@@ -76,11 +76,25 @@
     <string name="item_pause_details">延迟 %1$s</string>
     <string name="generic_select_the_position">选择一个坐标</string>
     <string name="item_toggle_event_desc">启用或禁用某场景</string>
-    <string name="field_change_all_desc_manual">定义要手动更改的事件</string>
-    <string name="field_change_all_desc_enable_all">启用此场景中的所有事件</string>
-    <string name="field_change_all_desc_invert_all">反转该场景中所有事件的状态</string>
-    <string name="field_change_all_desc_disable_all">禁用此情景中的所有事件。禁用所有事件后，情景会自动停止。</string>
-    <string name="field_select_toggle_events_desc_empty">请至少选择一个要更改状态的事件</string>
+    <string name="field_change_all_desc_manual">关闭：在下方逐个设置</string>
+    <string name="field_change_all_desc_enable_all">启用所有组和事件</string>
+    <string name="field_change_all_desc_invert_all">反转所有组和事件的状态</string>
+    <string name="field_change_all_desc_disable_all">禁用所有组和事件。禁用所有事件后，情景会自动停止。</string>
+    <string name="field_select_toggle_events_desc_empty">请至少选择一个要更改状态的组或事件</string>
+    <string name="list_header_toggle_event_targets">组和事件</string>
+    <string name="message_toggle_event_list_locked">已锁定 · 你的选择会被保留</string>
+    <string name="message_toggle_event_disabled_group">当某个组被禁用时，其所有事件都视为已禁用，即使是单独启用的事件。</string>
+    <string name="content_desc_expand_event_group">展开组</string>
+    <string name="content_desc_collapse_event_group">收起组</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="other">%1$d 项更改</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="other">%1$s · %2$d 项更改</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="other">%1$d 个事件</item>
+    </plurals>
     <string name="item_toggle_event_details_enable_all">启用所有</string>
     <string name="item_toggle_event_details_disable_all">全部禁用</string>
     <string name="item_toggle_event_details_invert_all">全部反转</string>

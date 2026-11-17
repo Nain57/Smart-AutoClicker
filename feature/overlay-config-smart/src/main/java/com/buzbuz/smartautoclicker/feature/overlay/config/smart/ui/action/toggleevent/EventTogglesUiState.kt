@@ -21,9 +21,9 @@ import androidx.annotation.DrawableRes
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 
-/** State of the [EventTogglesDialog]. */
+/** State of the [EventTogglesDialog]. @param groups the groups of the scenario, with their events. */
 data class EventTogglesUiState(
-    val events: List<EventToggleUiItem>,
+    val groups: List<GroupToggleUiItem>,
 )
 
 /** @param toggleType the change of the event state, null if it is not changed. */

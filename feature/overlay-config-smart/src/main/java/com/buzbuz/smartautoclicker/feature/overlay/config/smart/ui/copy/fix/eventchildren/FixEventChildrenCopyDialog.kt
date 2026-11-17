@@ -117,9 +117,10 @@ private fun OverlayBackStack.pushActionMissingReferenceReplacement(
             val action = viewModel.startEventTogglesEdition(actionId) ?: return
             push(
                 EventTogglesDestination(
+                    scenarioGroups = viewModel.getScenarioGroups(),
                     scenarioEvents = viewModel.getScenarioEvents(),
                     eventToggles = action.eventToggles,
-                    onConfirmClicked = { toggles -> viewModel.updateEventToggles(actionId, reference, toggles) },
+                    onConfirmClicked = { toggles -> viewModel.updateEventToggles(actionId, toggles) },
                     onDismissed = viewModel::cancelEventTogglesEdition,
                 ),
                 displayOverCurrent = true,

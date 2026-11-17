@@ -294,12 +294,26 @@
     <string name="dialog_title_toggle_event">Trạng thái Sự kiện</string>
     <string name="dialog_title_events_toggle">Chuyển đổi Sự kiện</string>
     <string name="field_change_all_title">Thay đổi tất cả</string>
-    <string name="field_change_all_desc_manual">Xác định các Sự kiện để thay đổi theo cách thủ công</string>
-    <string name="field_change_all_desc_enable_all">Kích hoạt tất cả các Sự kiện trong kịch bản này</string>
-    <string name="field_change_all_desc_invert_all">Đảo ngược trạng thái của tất cả các Sự kiện trong kịch bản này</string>
-    <string name="field_change_all_desc_disable_all">Vô hiệu hóa tất cả các Sự kiện trong trường hợp này. Khi tất cả các Sự kiện bị tắt, kịch bản sẽ tự động dừng.</string>
+    <string name="field_change_all_desc_manual">Tắt: thiết lập từng mục bên dưới</string>
+    <string name="field_change_all_desc_enable_all">Kích hoạt tất cả các Nhóm và Sự kiện</string>
+    <string name="field_change_all_desc_invert_all">Đảo ngược trạng thái của tất cả các Nhóm và Sự kiện</string>
+    <string name="field_change_all_desc_disable_all">Vô hiệu hóa tất cả các Nhóm và Sự kiện. Khi tất cả các Sự kiện bị tắt, kịch bản sẽ tự động dừng.</string>
     <string name="field_select_toggle_events_title_empty">Không có thay đổi</string>
-    <string name="field_select_toggle_events_desc_empty">Chọn ít nhất một Sự kiện để thay đổi sang trạng thái</string>
+    <string name="field_select_toggle_events_desc_empty">Chọn ít nhất một Nhóm hoặc Sự kiện để thay đổi trạng thái</string>
+    <string name="list_header_toggle_event_targets">Nhóm và Sự kiện</string>
+    <string name="message_toggle_event_list_locked">Đã khóa · lựa chọn của bạn được giữ lại</string>
+    <string name="message_toggle_event_disabled_group">Khi một Nhóm bị tắt, tất cả Sự kiện của Nhóm đó đều được coi là bị tắt, kể cả những Sự kiện được bật riêng lẻ.</string>
+    <string name="content_desc_expand_event_group">Mở rộng Nhóm</string>
+    <string name="content_desc_collapse_event_group">Thu gọn Nhóm</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="other">%1$d thay đổi</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="other">%1$s · %2$d thay đổi</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="other">%1$d Sự kiện</item>
+    </plurals>
     <string name="dialog_title_notification">Thông báo</string>
     <string name="field_notification_title_label">Tiêu đề</string>
     <string name="field_notification_message_title">Tin nhắn</string>

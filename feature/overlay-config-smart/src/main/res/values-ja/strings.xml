@@ -205,12 +205,26 @@
     <string name="dialog_title_toggle_event">イベント状態</string>
     <string name="dialog_title_events_toggle">イベントの切り替え</string>
     <string name="field_change_all_title">すべて変更する</string>
-    <string name="field_change_all_desc_manual">変更するイベントを手動で定義する</string>
-    <string name="field_change_all_desc_enable_all">このシナリオですべてのイベントを有効にする</string>
-    <string name="field_change_all_desc_invert_all">このシナリオのすべてのイベントの状態を反転します</string>
-    <string name="field_change_all_desc_disable_all">このシナリオではすべてのイベントを無効にします。すべてのイベントが無効になると、シナリオは自動的に停止します。</string>
+    <string name="field_change_all_desc_manual">オフ：下で個別に設定します</string>
+    <string name="field_change_all_desc_enable_all">すべてのグループとイベントを有効にする</string>
+    <string name="field_change_all_desc_invert_all">すべてのグループとイベントの状態を反転する</string>
+    <string name="field_change_all_desc_disable_all">すべてのグループとイベントを無効にします。すべてのイベントが無効になると、シナリオは自動的に停止します。</string>
     <string name="field_select_toggle_events_title_empty">変更なし</string>
-    <string name="field_select_toggle_events_desc_empty">状態を変更するイベントを少なくとも 1 つ選択してください</string>
+    <string name="field_select_toggle_events_desc_empty">状態を変更するグループまたはイベントを少なくとも 1 つ選択してください</string>
+    <string name="list_header_toggle_event_targets">グループとイベント</string>
+    <string name="message_toggle_event_list_locked">ロック中 · 選択内容は保持されます</string>
+    <string name="message_toggle_event_disabled_group">グループが無効の場合、個別に有効にしたイベントも含め、そのすべてのイベントが無効とみなされます。</string>
+    <string name="content_desc_expand_event_group">グループを展開</string>
+    <string name="content_desc_collapse_event_group">グループを折りたたむ</string>
+    <plurals name="item_toggle_event_changes_count">
+        <item quantity="other">%1$d 件の変更</item>
+    </plurals>
+    <plurals name="item_toggle_event_group_hidden_changes">
+        <item quantity="other">%1$s · %2$d 件の変更</item>
+    </plurals>
+    <plurals name="item_event_group_events_count">
+        <item quantity="other">%1$d 件のイベント</item>
+    </plurals>
     <string name="dialog_title_notification">通知</string>
     <string name="field_notification_title_label">タイトル</string>
     <string name="field_notification_message_title">メッセージ</string>

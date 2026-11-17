@@ -21,7 +21,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 
 import android.util.Log
 
@@ -38,9 +37,6 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
 
     private lateinit var useCase: ReplaceMissingEventToggleReferenceUseCase
 
-    private val missingRef = MissingCopyReference.EventToggleReference("Missing Event")
-    private val missingGroupRef = MissingCopyReference.EventToggleReference("Missing Group", ToggleTarget.EVENT_GROUP)
-
     @Before
     fun setUp() {
         mockkStatic(Log::class)
@@ -53,7 +49,7 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
         val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID)))
         val replacementToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
 
-        val result = useCase(action, missingRef, listOf(replacementToggle)) as ToggleEvent
+        val result = useCase(action, listOf(replacementToggle)) as ToggleEvent
         assertEquals(listOf(replacementToggle), result.eventToggles)
     }
 
@@ -64,46 +60,28 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
         val action = toggleEvent(toggles = listOf(toggle1, toggle2))
         val newToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
 
-        val result = useCase(action, missingRef, listOf(newToggle)) as ToggleEvent
+        val result = useCase(action, listOf(newToggle)) as ToggleEvent
         assertEquals(listOf(newToggle), result.eventToggles)
     }
 
     @Test
-    fun `replacing event toggles keeps group toggles`() {
-        val groupToggle = eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)
-        val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID), groupToggle))
-        val newToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
-
-        val result = useCase(action, missingRef, listOf(newToggle)) as ToggleEvent
-        assertEquals(listOf(groupToggle, newToggle), result.eventToggles)
-    }
-
-    @Test
-    fun `replacing group toggles keeps event toggles`() {
-        val eventToggle = eventToggle(toggleTargetId = OLD_EVENT_ID)
-        val oldGroupToggle = eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP)
-        val newGroupToggle = eventToggle(toggleTargetId = NEW_GROUP_ID, target = ToggleTarget.EVENT_GROUP)
-        val action = toggleEvent(toggles = listOf(eventToggle, oldGroupToggle))
-
-        val result = useCase(action, missingGroupRef, listOf(newGroupToggle)) as ToggleEvent
-        assertEquals(listOf(eventToggle, newGroupToggle), result.eventToggles)
-    }
-
-    @Test
-    fun `replacement toggles of another target kind are ignored`() {
-        val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID)))
+    fun `replacement contains both target kinds`() {
+        val action = toggleEvent(toggles = listOf(
+            eventToggle(toggleTargetId = OLD_EVENT_ID),
+            eventToggle(toggleTargetId = GROUP_ID, target = ToggleTarget.EVENT_GROUP),
+        ))
         val newEventToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
         val newGroupToggle = eventToggle(toggleTargetId = NEW_GROUP_ID, target = ToggleTarget.EVENT_GROUP)
 
-        val result = useCase(action, missingRef, listOf(newEventToggle, newGroupToggle)) as ToggleEvent
-        assertEquals(listOf(newEventToggle), result.eventToggles)
+        val result = useCase(action, listOf(newGroupToggle, newEventToggle)) as ToggleEvent
+        assertEquals(listOf(newGroupToggle, newEventToggle), result.eventToggles)
     }
 
     @Test
     fun `non-toggle-event action returns null`() {
         val pause = mockk<Pause>(relaxed = true)
 
-        assertNull(useCase(pause, missingRef, emptyList()))
+        assertNull(useCase(pause, emptyList()))
     }
 
     private fun eventToggle(toggleTargetId: Identifier?, target: ToggleTarget = ToggleTarget.EVENT) = EventToggle(
