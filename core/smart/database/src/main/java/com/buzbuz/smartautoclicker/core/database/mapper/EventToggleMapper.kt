@@ -18,35 +18,33 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 
-internal fun EventToggle.toEntity(): EventToggleEntity =
-    EventToggleEntity(
+internal fun EventToggle.toEntity(): EventToggleEntity {
+    val targetDbId = toggleTargetId!!.databaseId
+    return EventToggleEntity(
         id = id.databaseId,
         actionId = actionId.databaseId,
-        targetType = toggleTarget.toEntity(),
-        toggleTargetId = toggleTargetId!!.databaseId,
+        toggleEventId = targetDbId.takeIf { toggleTarget == ToggleTarget.EVENT },
+        toggleEventGroupId = targetDbId.takeIf { toggleTarget == ToggleTarget.EVENT_GROUP },
         type = toggleType.toEntity(),
     )
-
-internal fun EventToggleEntity.toDomain(cleanIds: Boolean = false): EventToggle =
-    EventToggle(
-        id = Identifier(id, cleanIds),
-        actionId = Identifier(actionId, cleanIds),
-        toggleTarget = targetType.toDomain(),
-        toggleTargetId = Identifier(toggleTargetId, cleanIds),
-        toggleType = ToggleEvent.ToggleType.valueOf(type.name),
-    )
-
-private fun ToggleTarget.toEntity(): EventToggleTarget = when (this) {
-    ToggleTarget.EVENT -> EventToggleTarget.EVENT
-    ToggleTarget.EVENT_GROUP -> EventToggleTarget.EVENT_GROUP
 }
 
-private fun EventToggleTarget.toDomain(): ToggleTarget = when (this) {
-    EventToggleTarget.EVENT -> ToggleTarget.EVENT
-    EventToggleTarget.EVENT_GROUP -> ToggleTarget.EVENT_GROUP
+internal fun EventToggleEntity.toDomain(cleanIds: Boolean = false): EventToggle {
+    val (target, targetDbId) = when {
+        toggleEventId != null && toggleEventGroupId == null -> ToggleTarget.EVENT to toggleEventId
+        toggleEventGroupId != null && toggleEventId == null -> ToggleTarget.EVENT_GROUP to toggleEventGroupId
+        else -> throw IllegalStateException("Event toggle $id must target either an event or an event group: $this")
+    }
+
+    return EventToggle(
+        id = Identifier(id, cleanIds),
+        actionId = Identifier(actionId, cleanIds),
+        toggleTarget = target,
+        toggleTargetId = Identifier(targetDbId!!, cleanIds),
+        toggleType = ToggleEvent.ToggleType.valueOf(type.name),
+    )
 }

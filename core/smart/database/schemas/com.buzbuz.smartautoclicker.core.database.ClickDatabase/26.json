@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 26,
-    "identityHash": "43e19438e82ddd37a73fe95e6439ea7e",
+    "identityHash": "7899964d3d035017937ba9145b7f5fef",
     "entities": [
       {
         "tableName": "action_table",
@@ -645,7 +645,7 @@
       },
       {
         "tableName": "event_toggle_table",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `action_id` INTEGER NOT NULL, `toggle_type` TEXT NOT NULL, `toggle_target_type` TEXT NOT NULL, `toggle_target_id` INTEGER NOT NULL, FOREIGN KEY(`action_id`) REFERENCES `action_table`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `action_id` INTEGER NOT NULL, `toggle_type` TEXT NOT NULL, `toggle_event_id` INTEGER, `toggle_event_group_id` INTEGER, FOREIGN KEY(`action_id`) REFERENCES `action_table`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`toggle_event_id`) REFERENCES `event_table`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`toggle_event_group_id`) REFERENCES `event_group_table`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -666,16 +666,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "targetType",
-            "columnName": "toggle_target_type",
-            "affinity": "TEXT",
-            "notNull": true
+            "fieldPath": "toggleEventId",
+            "columnName": "toggle_event_id",
+            "affinity": "INTEGER"
           },
           {
-            "fieldPath": "toggleTargetId",
-            "columnName": "toggle_target_id",
-            "affinity": "INTEGER",
-            "notNull": true
+            "fieldPath": "toggleEventGroupId",
+            "columnName": "toggle_event_group_id",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -693,6 +691,24 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_event_toggle_table_action_id` ON `${TABLE_NAME}` (`action_id`)"
+          },
+          {
+            "name": "index_event_toggle_table_toggle_event_id",
+            "unique": false,
+            "columnNames": [
+              "toggle_event_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_event_toggle_table_toggle_event_id` ON `${TABLE_NAME}` (`toggle_event_id`)"
+          },
+          {
+            "name": "index_event_toggle_table_toggle_event_group_id",
+            "unique": false,
+            "columnNames": [
+              "toggle_event_group_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_event_toggle_table_toggle_event_group_id` ON `${TABLE_NAME}` (`toggle_event_group_id`)"
           }
         ],
         "foreignKeys": [
@@ -702,6 +718,28 @@
             "onUpdate": "NO ACTION",
             "columns": [
               "action_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "event_table",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "toggle_event_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "event_group_table",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "toggle_event_group_id"
             ],
             "referencedColumns": [
               "id"
@@ -1027,7 +1065,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '43e19438e82ddd37a73fe95e6439ea7e')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7899964d3d035017937ba9145b7f5fef')"
     ]
   }
 }

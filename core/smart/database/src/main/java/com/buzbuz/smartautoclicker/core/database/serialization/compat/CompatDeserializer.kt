@@ -44,7 +44,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueTyp
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
@@ -720,8 +719,8 @@ internal open class CompatDeserializer(
             id = id,
             actionId = actionId,
             type = type,
-            targetType = EventToggleTarget.EVENT,
-            toggleTargetId = toggleEventId,
+            toggleEventId = toggleEventId,
+            toggleEventGroupId = null,
         )
     }
 

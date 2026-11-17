@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -109,7 +110,23 @@ internal class EventsEditor(
 
         updateList(
             if (removedIds.isEmpty()) newEvents
-            else newEvents.map { event -> event.withoutEventToggles(removedIds) }
+            else newEvents.map { event -> event.withoutEventToggles(ToggleTarget.EVENT, removedIds) }
+        )
+    }
+
+    /** Remove all events of a group, as well as all toggles targeting the group or its events. */
+    fun deleteGroupEvents(groupId: Identifier) {
+        val events = editedList.value ?: return
+
+        val (groupEvents, otherEvents) = events.partition { event -> event.groupId == groupId }
+        val removedEventIds = groupEvents.map { it.id }.toSet()
+
+        updateList(
+            otherEvents.map { event ->
+                event
+                    .withoutEventToggles(ToggleTarget.EVENT, removedEventIds)
+                    .withoutEventToggles(ToggleTarget.EVENT_GROUP, setOf(groupId))
+            }
         )
     }
 
@@ -131,19 +148,21 @@ internal class EventsEditor(
 
         val newEvents = events.mapNotNull { scenarioEvent ->
             if (scenarioEvent.id == event.id) return@mapNotNull null // Skip same item
-            scenarioEvent.withoutEventToggles(setOf(event.id))
+            scenarioEvent.withoutEventToggles(ToggleTarget.EVENT, setOf(event.id))
         }
 
         updateList(newEvents)
     }
 
-    private fun Event.withoutEventToggles(targetIds: Set<Identifier>): Event =
-        copy(
+    /** Event and group identifiers can have the same value, so the toggles are filtered by target kind too. */
+    private fun Event.withoutEventToggles(target: ToggleTarget, targetIds: Set<Identifier>): Event =
+        if (targetIds.isEmpty()) this
+        else copy(
             actions = actions.map { action ->
                 if (action is ToggleEvent) {
                     action.copy(
                         eventToggles = action.eventToggles.filterNot { eventToggle ->
-                            eventToggle.toggleTargetId in targetIds
+                            eventToggle.toggleTarget == target && eventToggle.toggleTargetId in targetIds
                         }
                     )
                 } else action

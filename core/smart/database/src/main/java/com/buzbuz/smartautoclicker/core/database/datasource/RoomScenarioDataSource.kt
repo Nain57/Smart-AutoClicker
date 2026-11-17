@@ -567,9 +567,11 @@ internal class RoomScenarioDataSource @Inject constructor(
             mappingClosure = { item ->
                 item.toEntity().apply {
                     actionId = actionDbId
-                    toggleTargetId = when (item.toggleTarget) {
-                        ToggleTarget.EVENT -> scenarioUpdateState.getEventDbId(item.toggleTargetId)
-                        ToggleTarget.EVENT_GROUP -> scenarioUpdateState.getEventGroupDbId(item.toggleTargetId)
+                    when (item.toggleTarget) {
+                        ToggleTarget.EVENT ->
+                            toggleEventId = scenarioUpdateState.getEventDbId(item.toggleTargetId)
+                        ToggleTarget.EVENT_GROUP ->
+                            toggleEventGroupId = scenarioUpdateState.getEventGroupDbId(item.toggleTargetId)
                     }
                 }
             }

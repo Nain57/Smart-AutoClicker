@@ -25,7 +25,6 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Counter
@@ -574,7 +573,7 @@ class ActionMapperTests {
     @Test
     fun eventToggle_eventTarget_toEntity() {
         assertEquals(
-            ActionTestsData.getNewEventToggleEntity(targetType = EventToggleTarget.EVENT),
+            ActionTestsData.getNewEventToggleEntity(),
             ActionTestsData.getNewEventToggleExtra(toggleTarget = ToggleTarget.EVENT).toEntity(),
         )
     }
@@ -582,7 +581,7 @@ class ActionMapperTests {
     @Test
     fun eventToggle_eventGroupTarget_toEntity() {
         assertEquals(
-            ActionTestsData.getNewEventToggleEntity(targetType = EventToggleTarget.EVENT_GROUP),
+            ActionTestsData.getNewEventGroupToggleEntity(),
             ActionTestsData.getNewEventToggleExtra(toggleTarget = ToggleTarget.EVENT_GROUP).toEntity(),
         )
     }
@@ -591,7 +590,7 @@ class ActionMapperTests {
     fun eventToggle_eventTarget_toDomain() {
         assertEquals(
             ActionTestsData.getNewEventToggleExtra(toggleTarget = ToggleTarget.EVENT),
-            ActionTestsData.getNewEventToggleEntity(targetType = EventToggleTarget.EVENT).toDomain(),
+            ActionTestsData.getNewEventToggleEntity().toDomain(),
         )
     }
 
@@ -599,18 +598,28 @@ class ActionMapperTests {
     fun eventToggle_eventGroupTarget_toDomain() {
         assertEquals(
             ActionTestsData.getNewEventToggleExtra(toggleTarget = ToggleTarget.EVENT_GROUP),
-            ActionTestsData.getNewEventToggleEntity(targetType = EventToggleTarget.EVENT_GROUP).toDomain(),
+            ActionTestsData.getNewEventGroupToggleEntity().toDomain(),
         )
     }
 
     @Test
     fun eventToggle_eventGroupTarget_toDomain_cleanIds() {
-        val entity = ActionTestsData.getNewEventToggleEntity(targetType = EventToggleTarget.EVENT_GROUP)
+        val entity = ActionTestsData.getNewEventGroupToggleEntity()
 
         val domain = entity.toDomain(cleanIds = true)
 
         assertEquals(ToggleTarget.EVENT_GROUP, domain.toggleTarget)
-        assertEquals(Identifier(id = entity.toggleTargetId, asTemporary = true), domain.toggleTargetId)
+        assertEquals(Identifier(id = entity.toggleEventGroupId!!, asTemporary = true), domain.toggleTargetId)
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun eventToggle_withoutTarget_toDomain() {
+        ActionTestsData.getNewEventToggleEntity(toggleEventId = null, toggleEventGroupId = null).toDomain()
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun eventToggle_withBothTargets_toDomain() {
+        ActionTestsData.getNewEventToggleEntity(toggleEventId = 1L, toggleEventGroupId = 2L).toDomain()
     }
 
     /* ======================== Change Counter ======================== */

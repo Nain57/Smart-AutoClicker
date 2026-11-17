@@ -28,7 +28,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
@@ -375,10 +374,17 @@ internal object ActionTestsData {
     fun getNewEventToggleEntity(
         id: Long = EVENT_TOGGLE_ID,
         actionId: Long = EVENT_TOGGLE_ACTION_ID,
-        targetType: EventToggleTarget = EventToggleTarget.EVENT,
-        toggleTargetId: Long = EVENT_TOGGLE_TARGET_ID,
+        toggleEventId: Long? = EVENT_TOGGLE_TARGET_ID,
+        toggleEventGroupId: Long? = null,
         type: ToggleEvent.ToggleType = EVENT_TOGGLE_TYPE,
-    ) = EventToggleEntity(id, actionId, type.toEntity(), targetType, toggleTargetId)
+    ) = EventToggleEntity(id, actionId, type.toEntity(), toggleEventId, toggleEventGroupId)
+
+    fun getNewEventGroupToggleEntity(
+        id: Long = EVENT_TOGGLE_ID,
+        actionId: Long = EVENT_TOGGLE_ACTION_ID,
+        toggleEventGroupId: Long = EVENT_TOGGLE_TARGET_ID,
+        type: ToggleEvent.ToggleType = EVENT_TOGGLE_TYPE,
+    ) = getNewEventToggleEntity(id, actionId, toggleEventId = null, toggleEventGroupId = toggleEventGroupId, type = type)
 
     /* ------- Change Counter Action Data ------- */
 

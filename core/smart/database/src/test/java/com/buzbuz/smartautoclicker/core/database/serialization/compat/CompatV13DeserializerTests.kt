@@ -26,7 +26,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
 import com.buzbuz.smartautoclicker.core.database.utils.allEvents
@@ -225,8 +224,8 @@ class CompatV13DeserializerTests {
             assertEquals(1, actions.first().eventsToggle.count())
             actions.first().eventsToggle.first().let { eventToggleEntity ->
                 assertEquals(action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType, eventToggleEntity.type)
             }
         }
@@ -270,14 +269,14 @@ class CompatV13DeserializerTests {
             assertEquals(2, actions.first().eventsToggle.count())
             actions.first().eventsToggle[0].let { eventToggleEntity ->
                 assertEquals(action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId1, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId1, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType1, eventToggleEntity.type)
             }
             actions.first().eventsToggle[1].let { eventToggleEntity ->
                 assertEquals(action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId2, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId2, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType2, eventToggleEntity.type)
             }
         }
@@ -334,14 +333,14 @@ class CompatV13DeserializerTests {
             assertEquals(2, action1.eventsToggle.count())
             action1.eventsToggle[0].let { eventToggleEntity ->
                 assertEquals(action1.action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId1, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId1, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType1, eventToggleEntity.type)
             }
             action1.eventsToggle[1].let { eventToggleEntity ->
                 assertEquals(action1.action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId2, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId2, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType2, eventToggleEntity.type)
             }
         }
@@ -354,8 +353,8 @@ class CompatV13DeserializerTests {
             assertEquals(1, action2.eventsToggle.count())
             action2.eventsToggle[0].let { eventToggleEntity ->
                 assertEquals(action2.action.id, eventToggleEntity.actionId)
-                assertEquals(toggleEventId3, eventToggleEntity.toggleTargetId)
-                assertEquals(EventToggleTarget.EVENT, eventToggleEntity.targetType)
+                assertEquals(toggleEventId3, eventToggleEntity.toggleEventId)
+                assertNull(eventToggleEntity.toggleEventGroupId)
                 assertEquals(toggleType3, eventToggleEntity.type)
             }
         }

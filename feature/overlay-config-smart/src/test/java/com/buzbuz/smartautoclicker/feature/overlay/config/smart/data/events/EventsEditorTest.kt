@@ -167,6 +167,60 @@ class EventsEditorTest {
         assertTrue(toggle.eventToggles.isEmpty())
     }
 
+    @Test
+    fun `setGroupEvents keeps the toggles targeting a group with the same id as a removed event`() {
+        val removed = event(GROUP_ID.databaseId)
+        val groupToggle = toggleEvent(1, listOf(GROUP_ID), ToggleTarget.EVENT_GROUP)
+        val other = event(2, groupId = OTHER_GROUP_ID, actions = listOf(groupToggle))
+        editor.startEdition(listOf(removed, other))
+
+        editor.setGroupEvents(GROUP_ID, emptyList())
+
+        assertEquals(listOf(other), editor.editedList.value)
+    }
+
+    // --- Delete group events ---
+
+    @Test
+    fun `deleteGroupEvents removes the group events and the toggles targeting them or the group`() {
+        val removed = event(1)
+        val kept = event(2, groupId = OTHER_GROUP_ID)
+        val eventToggles = toggleEvent(3, listOf(removed.id, kept.id))
+        val groupToggles = toggleEvent(4, listOf(GROUP_ID, OTHER_GROUP_ID), ToggleTarget.EVENT_GROUP)
+        val other = event(3, groupId = OTHER_GROUP_ID, actions = listOf(eventToggles, groupToggles))
+        editor.startEdition(listOf(removed, kept, other))
+
+        editor.deleteGroupEvents(GROUP_ID)
+
+        val actions = editor.editedList.value!!.single { it.id == other.id }.actions.map { it as ToggleEvent }
+        assertEquals(listOf(kept.id), actions[0].eventToggles.map { it.toggleTargetId })
+        assertEquals(listOf(OTHER_GROUP_ID), actions[1].eventToggles.map { it.toggleTargetId })
+        assertEquals(listOf(kept.id, other.id), editor.editedList.value!!.map { it.id })
+    }
+
+    @Test
+    fun `deleteGroupEvents keeps the toggles targeting an event with the same id as the group`() {
+        val sameIdEvent = event(GROUP_ID.databaseId, groupId = OTHER_GROUP_ID)
+        val other = event(
+            id = 2,
+            groupId = OTHER_GROUP_ID,
+            actions = listOf(toggleEvent(1, listOf(sameIdEvent.id))),
+            priority = 1,
+        )
+        editor.startEdition(listOf(sameIdEvent, other))
+
+        editor.deleteGroupEvents(GROUP_ID)
+
+        assertEquals(listOf(sameIdEvent, other), editor.editedList.value)
+    }
+
+    @Test
+    fun `deleteGroupEvents does nothing when edition is not started`() {
+        editor.deleteGroupEvents(GROUP_ID)
+
+        assertNull(editor.editedList.value)
+    }
+
     // --- Move to group ---
 
     @Test
@@ -472,6 +526,17 @@ class EventsEditorTest {
     }
 
     @Test
+    fun `deleteAllEventToggleReferencing keeps the toggles targeting a group with the same id`() {
+        val event1 = event(OTHER_GROUP_ID.databaseId)
+        val event2 = event(2, actions = listOf(toggleEvent(2, listOf(OTHER_GROUP_ID), ToggleTarget.EVENT_GROUP)))
+        editor.startEdition(listOf(event1, event2))
+
+        editor.deleteAllEventToggleReferencing(event1)
+
+        assertEquals(listOf(event2), editor.editedList.value)
+    }
+
+    @Test
     fun `deleteAllEventToggleReferencing does nothing when edition is not started`() {
         editor.deleteAllEventToggleReferencing(event(1))
 
@@ -551,7 +616,11 @@ class EventsEditorTest {
         pauseDuration = 100L,
     )
 
-    private fun toggleEvent(id: Long, targets: List<Identifier>) = ToggleEvent(
+    private fun toggleEvent(
+        id: Long,
+        targets: List<Identifier>,
+        targetType: ToggleTarget = ToggleTarget.EVENT,
+    ) = ToggleEvent(
         id = Identifier(databaseId = id),
         eventId = EVENT_ID,
         name = "toggle",
@@ -560,7 +629,7 @@ class EventsEditorTest {
             EventToggle(
                 id = Identifier(databaseId = id * 100 + index),
                 actionId = Identifier(databaseId = id),
-                toggleTarget = ToggleTarget.EVENT,
+                toggleTarget = targetType,
                 toggleTargetId = target,
                 toggleType = ToggleEvent.ToggleType.ENABLE,
             )

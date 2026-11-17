@@ -166,7 +166,7 @@ internal class ScenarioEditor {
 
         stopEventEditionIfInGroup(group.id)
         editedGroupEventsSnapshot = null
-        eventsEditor.setGroupEvents(group.id, emptyList())
+        eventsEditor.deleteGroupEvents(group.id)
         eventGroupsEditor.deleteEditedItem()
     }
 

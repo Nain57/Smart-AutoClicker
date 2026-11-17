@@ -34,7 +34,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraType
@@ -80,8 +79,8 @@ class DeserializerTests {
                                         IntentExtraEntity(1, 1, IntentExtraType.BOOLEAN, "ExtraKey", "true")
                                     ),
                                     eventsToggle = listOf(
-                                        EventToggleEntity(1, 1, EventToggleType.DISABLE, EventToggleTarget.EVENT, 1),
-                                        EventToggleEntity(2, 1, EventToggleType.ENABLE, EventToggleTarget.EVENT_GROUP, 1),
+                                        EventToggleEntity(1, 1, EventToggleType.DISABLE, toggleEventId = 1, toggleEventGroupId = null),
+                                        EventToggleEntity(2, 1, EventToggleType.ENABLE, toggleEventId = null, toggleEventGroupId = 1),
                                     ),
                                 )
                             )

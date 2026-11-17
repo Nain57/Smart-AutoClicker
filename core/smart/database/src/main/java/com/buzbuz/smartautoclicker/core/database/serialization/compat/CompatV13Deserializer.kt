@@ -31,7 +31,6 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
-import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 
@@ -115,8 +114,8 @@ internal open class CompatV13Deserializer(
             EventToggleEntity(
                 id = getNextId(),
                 actionId = currentAggregatorId,
-                toggleTargetId = toggleEventId,
-                targetType = EventToggleTarget.EVENT,
+                toggleEventId = toggleEventId,
+                toggleEventGroupId = null,
                 type = toggleType,
             )
         )
