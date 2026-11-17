@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -250,7 +251,8 @@ internal object ProcessingTestData {
                 EventToggle(
                     id = newEventToggleId(),
                     actionId = actionId,
-                    targetEventId = toggle.targetId,
+                    toggleTarget = ToggleTarget.EVENT,
+                    toggleTargetId = toggle.targetId,
                     toggleType = toggle.toggleType,
                 )
             }

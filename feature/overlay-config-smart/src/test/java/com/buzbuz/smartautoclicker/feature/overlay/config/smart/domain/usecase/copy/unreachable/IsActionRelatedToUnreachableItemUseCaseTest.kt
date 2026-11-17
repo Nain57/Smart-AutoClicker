@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -534,7 +535,8 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val toggle = EventToggle(
             id = Identifier(databaseId = 1L),
             actionId = ACTION_ID,
-            targetEventId = EVENT_ID,
+            toggleTarget = ToggleTarget.EVENT,
+            toggleTargetId = EVENT_ID,
             toggleType = ToggleEvent.ToggleType.ENABLE,
         )
         val action = ToggleEvent(
@@ -554,7 +556,8 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val toggle = EventToggle(
             id = Identifier(databaseId = 1L),
             actionId = ACTION_ID,
-            targetEventId = OTHER_EVENT_ID,
+            toggleTarget = ToggleTarget.EVENT,
+            toggleTargetId = OTHER_EVENT_ID,
             toggleType = ToggleEvent.ToggleType.ENABLE,
         )
         val action = ToggleEvent(
@@ -575,7 +578,8 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val toggle = EventToggle(
             id = Identifier(databaseId = 1L),
             actionId = ACTION_ID,
-            targetEventId = OTHER_EVENT_ID,
+            toggleTarget = ToggleTarget.EVENT,
+            toggleTargetId = OTHER_EVENT_ID,
             toggleType = ToggleEvent.ToggleType.ENABLE,
         )
         val action = ToggleEvent(

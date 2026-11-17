@@ -36,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -768,7 +769,7 @@ class GetActionMissingReferencesUseCaseTest {
         val event = mockk<Event>(relaxed = true) { every { id } returns EVENT_ID }
         every { mockEditionState.getAllEditedEvents() } returns listOf(event)
 
-        val action = toggleEvent(listOf(eventToggle(targetEventId = EVENT_ID)))
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = EVENT_ID)))
         assertActionItem(useCase(action), expectedMissingCount = 0)
     }
 
@@ -777,7 +778,7 @@ class GetActionMissingReferencesUseCaseTest {
         val copyEvent = mockk<Event>(relaxed = true) { every { id } returns OTHER_EVENT_ID }
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val action = toggleEvent(listOf(eventToggle(targetEventId = OTHER_EVENT_ID)))
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = OTHER_EVENT_ID)))
         assertActionItem(useCase(action, eventsToCopy = listOf(copyEvent)), expectedMissingCount = 0)
     }
 
@@ -786,7 +787,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         coEvery { mockSmartRepository.getEventName(OTHER_EVENT_ID) } returns null
 
-        val action = toggleEvent(listOf(eventToggle(targetEventId = OTHER_EVENT_ID)))
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = OTHER_EVENT_ID)))
         val result = useCase(action)
         assertActionItem(result, expectedMissingCount = 1)
         assertEquals(MissingCopyReference.EventToggleReference("Unknown"), result.missingReferences[0])
@@ -797,7 +798,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         coEvery { mockSmartRepository.getEventName(OTHER_EVENT_ID) } returns EVENT_NAME
 
-        val action = toggleEvent(listOf(eventToggle(targetEventId = OTHER_EVENT_ID)))
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = OTHER_EVENT_ID)))
         val result = useCase(action)
         assertActionItem(result, expectedMissingCount = 1)
         assertEquals(MissingCopyReference.EventToggleReference(EVENT_NAME), result.missingReferences[0])
@@ -811,15 +812,15 @@ class GetActionMissingReferencesUseCaseTest {
         coEvery { mockSmartRepository.getEventName(anotherEventId) } returns "anotherEvent"
 
         val action = toggleEvent(listOf(
-            eventToggle(targetEventId = OTHER_EVENT_ID),
-            eventToggle(targetEventId = anotherEventId),
+            eventToggle(toggleTargetId = OTHER_EVENT_ID),
+            eventToggle(toggleTargetId = anotherEventId),
         ))
         assertActionItem(useCase(action), expectedMissingCount = 1)
     }
 
     @Test
-    fun `toggle event with null targetEventId has no missing references`() = runTest {
-        val action = toggleEvent(listOf(eventToggle(targetEventId = null)))
+    fun `toggle event with null toggleTargetId has no missing references`() = runTest {
+        val action = toggleEvent(listOf(eventToggle(toggleTargetId = null)))
         assertActionItem(useCase(action), expectedMissingCount = 0)
     }
 
@@ -907,10 +908,11 @@ class GetActionMissingReferencesUseCaseTest {
         validateInput = false,
     )
 
-    private fun eventToggle(targetEventId: Identifier?) = EventToggle(
+    private fun eventToggle(toggleTargetId: Identifier?) = EventToggle(
         id = Identifier(databaseId = 1L),
         actionId = ACTION_ID,
-        targetEventId = targetEventId,
+        toggleTarget = ToggleTarget.EVENT,
+        toggleTargetId = toggleTargetId,
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
 

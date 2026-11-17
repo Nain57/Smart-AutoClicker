@@ -74,7 +74,9 @@ class Migration25to26Tests {
         private const val EVENT_COOLDOWN_COLUMN = "detecetion_cooldown_ms"
         private const val CHILD_EVENT_ID_COLUMN = "eventId"
         private const val TOGGLE_ACTION_ID_COLUMN = "action_id"
-        private const val TOGGLE_EVENT_ID_COLUMN = "toggle_event_id"
+        private const val TOGGLE_TYPE_COLUMN = "toggle_type"
+        private const val TOGGLE_TARGET_TYPE_COLUMN = "toggle_target_type"
+        private const val TOGGLE_TARGET_ID_COLUMN = "toggle_target_id"
     }
 
     @get:Rule
@@ -356,7 +358,88 @@ class Migration25to26Tests {
             cursor.assertCountEquals(1)
             cursor.moveToFirst()
             cursor.assertColumnEquals(21L, TOGGLE_ACTION_ID_COLUMN)
-            cursor.assertColumnEquals(1L, TOGGLE_EVENT_ID_COLUMN)
+            cursor.assertColumnEquals("EVENT", TOGGLE_TARGET_TYPE_COLUMN)
+            cursor.assertColumnEquals(1L, TOGGLE_TARGET_ID_COLUMN)
+        }
+        dbV26.query(getForeignKeyViolations()).use { cursor -> cursor.assertCountEquals(0) }
+        dbV26.close()
+    }
+
+    @Test
+    fun migrate_eventToggles_targetEvents() {
+        helper.createDatabase(dbPath, OLD_DB_VERSION).apply {
+            execSQL(getInsertV25Scenario(1L, "scenario"))
+            execSQL(getInsertV25Event(1L, 1L, "screen1", TYPE_SCREEN, priority = 0, keepDetecting = false))
+            execSQL(getInsertV25Event(2L, 1L, "screen2", TYPE_SCREEN, priority = 1, keepDetecting = false))
+            execSQL(getInsertV25Action(10L, 1L, "toggle", "TOGGLE_EVENT"))
+            execSQL(getInsertV25EventToggle(20L, actionId = 10L, toggleType = "ENABLE", toggleEventId = 1L))
+            execSQL(getInsertV25EventToggle(21L, actionId = 10L, toggleType = "DISABLE", toggleEventId = 2L))
+            execSQL(getInsertV25EventToggle(22L, actionId = 10L, toggleType = "TOGGLE", toggleEventId = 2L))
+            close()
+        }
+
+        val dbV26 = migrate()
+
+        dbV26.query(getV26EventToggles()).use { cursor ->
+            cursor.assertCountEquals(3)
+            listOf(
+                Triple(20L, "ENABLE", 1L),
+                Triple(21L, "DISABLE", 2L),
+                Triple(22L, "TOGGLE", 2L),
+            ).forEach { (toggleId, toggleType, targetId) ->
+                cursor.moveToNext()
+                cursor.assertColumnEquals(toggleId, ID_COLUMN)
+                cursor.assertColumnEquals(10L, TOGGLE_ACTION_ID_COLUMN)
+                cursor.assertColumnEquals(toggleType, TOGGLE_TYPE_COLUMN)
+                cursor.assertColumnEquals("EVENT", TOGGLE_TARGET_TYPE_COLUMN)
+                cursor.assertColumnEquals(targetId, TOGGLE_TARGET_ID_COLUMN)
+            }
+        }
+        dbV26.close()
+    }
+
+    @Test
+    fun migrate_eventToggles_cascadeDeletedWithAction() {
+        helper.createDatabase(dbPath, OLD_DB_VERSION).apply {
+            execSQL(getInsertV25Scenario(1L, "scenario"))
+            execSQL(getInsertV25Event(1L, 1L, "screen", TYPE_SCREEN, priority = 0, keepDetecting = false))
+            execSQL(getInsertV25Action(10L, 1L, "toggle", "TOGGLE_EVENT"))
+            execSQL(getInsertV25EventToggle(20L, actionId = 10L, toggleType = "ENABLE", toggleEventId = 1L))
+            close()
+        }
+
+        val dbV26 = migrate()
+        dbV26.execSQL("PRAGMA foreign_keys = ON")
+        dbV26.execSQL("DELETE FROM action_table WHERE id = 10")
+
+        dbV26.query(getV26EventToggles()).use { cursor -> cursor.assertCountEquals(0) }
+        dbV26.close()
+    }
+
+    @Test
+    fun migrate_eventToggles_eventGroupTargetInsertable() {
+        helper.createDatabase(dbPath, OLD_DB_VERSION).apply {
+            execSQL(getInsertV25Scenario(1L, "scenario"))
+            execSQL(getInsertV25Event(1L, 1L, "screen", TYPE_SCREEN, priority = 0, keepDetecting = false))
+            execSQL(getInsertV25Action(10L, 1L, "toggle", "TOGGLE_EVENT"))
+            close()
+        }
+
+        val dbV26 = migrate()
+        dbV26.execSQL("PRAGMA foreign_keys = ON")
+        val groupId = dbV26.getGroupId(scenarioId = 1L, priority = 0)
+        dbV26.execSQL(
+            """
+                INSERT INTO event_toggle_table (action_id, toggle_type, toggle_target_type, toggle_target_id)
+                VALUES (10, "ENABLE", "EVENT_GROUP", $groupId)
+            """.trimIndent()
+        )
+
+        dbV26.query(getV26EventToggles()).use { cursor ->
+            cursor.assertCountEquals(1)
+            cursor.moveToFirst()
+            cursor.assertColumnEquals("EVENT_GROUP", TOGGLE_TARGET_TYPE_COLUMN)
+            cursor.assertColumnEquals(groupId, TOGGLE_TARGET_ID_COLUMN)
         }
         dbV26.query(getForeignKeyViolations()).use { cursor -> cursor.assertCountEquals(0) }
         dbV26.close()

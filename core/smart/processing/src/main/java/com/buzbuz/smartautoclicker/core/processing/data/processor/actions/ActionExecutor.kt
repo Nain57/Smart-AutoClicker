@@ -281,9 +281,9 @@ internal class ActionExecutor(
 
         toggleEvent.eventToggles.forEach { eventToggle ->
             when (eventToggle.toggleType) {
-                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.targetEventId!!)
-                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.targetEventId!!)
-                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.targetEventId!!)
+                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.toggleTargetId!!)
+                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.toggleTargetId!!)
+                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.toggleTargetId!!)
             }
         }
     }

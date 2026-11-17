@@ -52,7 +52,7 @@ class EventTogglesViewModel @Inject constructor(
     /** The toggle type selected for each event of the scenario, null for the events that are not changed. */
     private val selectedToggleTypes: MutableStateFlow<Map<Identifier, ToggleEvent.ToggleType?>> = MutableStateFlow(
         args.scenarioEvents.associate { event ->
-            event.id to args.eventToggles.find { toggle -> toggle.targetEventId == event.id }?.toggleType
+            event.id to args.eventToggles.find { toggle -> toggle.toggleTargetId == event.id }?.toggleType
         }
     )
 
@@ -75,17 +75,17 @@ class EventTogglesViewModel @Inject constructor(
     fun getEventToggles(): List<EventToggle> =
         args.scenarioEvents.mapNotNull { event ->
             val type = selectedToggleTypes.value[event.id] ?: return@mapNotNull null
-            val existingToggle = args.eventToggles.find { toggle -> toggle.targetEventId == event.id }
+            val existingToggle = args.eventToggles.find { toggle -> toggle.toggleTargetId == event.id }
 
             if (existingToggle != null) {
                 editionRepository.editedItemsBuilder.createNewEventToggle(
                     id = existingToggle.id,
-                    targetEventId = event.id,
+                    toggleTargetId = event.id,
                     toggleType = type,
                 )
             } else {
                 editionRepository.editedItemsBuilder.createNewEventToggle(
-                    targetEventId = event.id,
+                    toggleTargetId = event.id,
                     toggleType = type,
                 )
             }

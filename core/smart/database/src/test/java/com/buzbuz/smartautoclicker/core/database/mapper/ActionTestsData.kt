@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
@@ -42,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
@@ -373,9 +375,10 @@ internal object ActionTestsData {
     fun getNewEventToggleEntity(
         id: Long = EVENT_TOGGLE_ID,
         actionId: Long = EVENT_TOGGLE_ACTION_ID,
-        targetEventId: Long = EVENT_TOGGLE_TARGET_ID,
+        targetType: EventToggleTarget = EventToggleTarget.EVENT,
+        toggleTargetId: Long = EVENT_TOGGLE_TARGET_ID,
         type: ToggleEvent.ToggleType = EVENT_TOGGLE_TYPE,
-    ) = EventToggleEntity(id, actionId, type.toEntity(), targetEventId)
+    ) = EventToggleEntity(id, actionId, type.toEntity(), targetType, toggleTargetId)
 
     /* ------- Change Counter Action Data ------- */
 
@@ -529,7 +532,8 @@ internal object ActionTestsData {
     fun getNewEventToggleExtra(
         id: Long = EVENT_TOGGLE_ID,
         actionId: Long = EVENT_TOGGLE_ACTION_ID,
-        targetEventId: Long = EVENT_TOGGLE_TARGET_ID,
+        toggleTarget: ToggleTarget = ToggleTarget.EVENT,
+        toggleTargetId: Long = EVENT_TOGGLE_TARGET_ID,
         type: ToggleEvent.ToggleType = EVENT_TOGGLE_TYPE,
-    ) = EventToggle(id.asIdentifier(), actionId.asIdentifier(), targetEventId.asIdentifier(), type)
+    ) = EventToggle(id.asIdentifier(), actionId.asIdentifier(), toggleTarget, toggleTargetId.asIdentifier(), type)
 }

@@ -171,6 +171,14 @@ internal enum class EventToggleType {
     TOGGLE,
 }
 
+/** The kind of item targeted by an [EventToggleEntity]. */
+internal enum class EventToggleTarget {
+    /** The toggle targets an event, referenced by [EventEntity.id]. */
+    EVENT,
+    /** The toggle targets an event group, referenced by [EventGroupEntity.id]. */
+    EVENT_GROUP,
+}
+
 
 /** The list of supported types for the value of an [IntentExtraEntity]. */
 internal enum class IntentExtraType {

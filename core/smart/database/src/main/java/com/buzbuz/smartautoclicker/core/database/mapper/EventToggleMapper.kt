@@ -18,14 +18,17 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 
 internal fun EventToggle.toEntity(): EventToggleEntity =
     EventToggleEntity(
         id = id.databaseId,
         actionId = actionId.databaseId,
-        toggleEventId = targetEventId!!.databaseId,
+        targetType = toggleTarget.toEntity(),
+        toggleTargetId = toggleTargetId!!.databaseId,
         type = toggleType.toEntity(),
     )
 
@@ -33,6 +36,17 @@ internal fun EventToggleEntity.toDomain(cleanIds: Boolean = false): EventToggle 
     EventToggle(
         id = Identifier(id, cleanIds),
         actionId = Identifier(actionId, cleanIds),
-        targetEventId = Identifier(toggleEventId, cleanIds),
+        toggleTarget = targetType.toDomain(),
+        toggleTargetId = Identifier(toggleTargetId, cleanIds),
         toggleType = ToggleEvent.ToggleType.valueOf(type.name),
     )
+
+private fun ToggleTarget.toEntity(): EventToggleTarget = when (this) {
+    ToggleTarget.EVENT -> EventToggleTarget.EVENT
+    ToggleTarget.EVENT_GROUP -> EventToggleTarget.EVENT_GROUP
+}
+
+private fun EventToggleTarget.toDomain(): ToggleTarget = when (this) {
+    EventToggleTarget.EVENT -> ToggleTarget.EVENT
+    EventToggleTarget.EVENT_GROUP -> ToggleTarget.EVENT_GROUP
+}

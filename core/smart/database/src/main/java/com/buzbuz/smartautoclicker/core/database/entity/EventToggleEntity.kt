@@ -36,22 +36,19 @@ import kotlinx.serialization.Serializable
  * @param id unique identifier for an event. Also the primary key in the table.
  * @param actionId unique identifier the action containing this toggle. Reference the key [ActionEntity.id] in action_table.
  * @param type the type of manipulation to apply to the event.
- * @param eventId unique identifier of the event to apply the toggle to. Reference the key [EventEntity.id] in event_table.
+ * @param targetType the kind of item targeted by this toggle.
+ * @param toggleTargetId unique identifier of the item to apply the toggle to. Depending on [targetType], references the
+ * key [EventEntity.id] in event_table or [EventGroupEntity.id] in event_group_table. As it can reference either table,
+ * there is no foreign key on this column: removing the targeted item does not remove this toggle.
  */
 @Entity(
     tableName = EVENT_TOGGLE_TABLE,
-    indices = [Index("action_id"), Index("toggle_event_id")],
+    indices = [Index("action_id")],
     foreignKeys = [
         ForeignKey(
             entity = ActionEntity::class,
             parentColumns = ["id"],
             childColumns = ["action_id"],
-            onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(
-            entity = EventEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["toggle_event_id"],
             onDelete = ForeignKey.CASCADE
         ),
     ]
@@ -61,6 +58,7 @@ internal data class EventToggleEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "action_id") var actionId: Long,
     @ColumnInfo(name = "toggle_type") val type: EventToggleType,
-    @ColumnInfo(name = "toggle_event_id") var toggleEventId: Long,
+    @ColumnInfo(name = "toggle_target_type") val targetType: EventToggleTarget,
+    @ColumnInfo(name = "toggle_target_id") var toggleTargetId: Long,
 ) : EntityWithId
 

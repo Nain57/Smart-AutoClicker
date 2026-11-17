@@ -27,10 +27,13 @@ import com.buzbuz.smartautoclicker.core.base.migrations.SQLiteTable
 import com.buzbuz.smartautoclicker.core.base.migrations.copyColumn
 import com.buzbuz.smartautoclicker.core.base.migrations.forEachRow
 import com.buzbuz.smartautoclicker.core.base.migrations.getSQLiteTableReference
+import com.buzbuz.smartautoclicker.core.database.ACTION_TABLE
 import com.buzbuz.smartautoclicker.core.database.EVENT_GROUP_TABLE
 import com.buzbuz.smartautoclicker.core.database.EVENT_TABLE
+import com.buzbuz.smartautoclicker.core.database.EVENT_TOGGLE_TABLE
 import com.buzbuz.smartautoclicker.core.database.R
 import com.buzbuz.smartautoclicker.core.database.SCENARIO_TABLE
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 
 /**
  * Migration from database v25 to v26.
@@ -38,6 +41,9 @@ import com.buzbuz.smartautoclicker.core.database.SCENARIO_TABLE
  * Changes:
  * * introduces the event groups, between the scenario and its events.
  * * removes the event type: screen and trigger events are now the same, and can mix both kinds of conditions.
+ * * event toggles can now target an event or an event group: `toggle_event_id` is renamed `toggle_target_id`, the
+ *   `toggle_target_type` column is added, and the foreign key on the event table is removed. All existing toggles
+ *   target an event.
  *
  * For each scenario, the former trigger events are moved into a "Triggers" group, and the former screen events into a
  * "Screen" group. A group is only created if the scenario has events of that kind, and group priorities start at 0 in
@@ -75,6 +81,8 @@ internal class Migration25to26(private val context: Context) : Migration(25, 26)
         val scenariosWithTriggerGroup = eventTable.moveTriggerEventsToGroups(db)
         eventTable.moveScreenEventsToGroups(db, scenariosWithTriggerGroup)
         eventTable.recreateEventTableWithGroups(db)
+
+        db.getSQLiteTableReference(EVENT_TOGGLE_TABLE).recreateEventToggleTableWithTargets(db)
     }
 
     /** @return the ids of the scenarios a trigger group has been created for. */
@@ -149,6 +157,30 @@ internal class Migration25to26(private val context: Context) : Migration(25, 26)
         newEventTable.createIndex(EventTableColumns.groupId)
     }
 
+    /** The foreign key on the event table can't be dropped in place, so the event toggle table is recreated. */
+    private fun SQLiteTable.recreateEventToggleTableWithTargets(db: SupportSQLiteDatabase) {
+        val newEventToggleTable = db.getSQLiteTableReference(
+            tableName = "${EVENT_TOGGLE_TABLE}_new",
+            primaryKey = EventToggleTableColumns.id,
+        ).apply {
+            createTable(columns = EventToggleTableColumns.allColumns())
+            insertIntoSelect(
+                fromTableName = this@recreateEventToggleTableWithTargets.tableName,
+                columnsToFromColumns = arrayOf(
+                    copyColumn(EventToggleTableColumns.id.name),
+                    copyColumn(EventToggleTableColumns.actionId.name),
+                    copyColumn(EventToggleTableColumns.toggleType.name),
+                    EventToggleTableColumns.targetType.name to "'${EventToggleTarget.EVENT.name}'",
+                    EventToggleTableColumns.targetId.name to EventToggleTableColumns.LEGACY_TOGGLE_EVENT_ID,
+                ),
+            )
+        }
+
+        dropTable()
+        newEventToggleTable.alterTableRename(EVENT_TOGGLE_TABLE)
+        newEventToggleTable.createIndex(EventToggleTableColumns.actionId)
+    }
+
     private fun SQLiteTable.getScenarioIdsWithEvents(eventClause: String): List<Long> = buildList {
         forEachRow(
             extraClause = "WHERE $eventClause",
@@ -202,4 +234,24 @@ private object EventTableColumns {
 
     fun allColumns(): Set<SQLiteColumn<*>> =
         setOf(groupId, name, operator, priority, enabledOnStart, keepDetecting, detectionCooldownMs)
+}
+
+private object EventToggleTableColumns {
+
+    const val LEGACY_TOGGLE_EVENT_ID = "toggle_event_id"
+
+    val id = SQLiteColumn.PrimaryKey("id")
+    val actionId = SQLiteColumn.ForeignKey(
+        name = "action_id",
+        referencedTable = ACTION_TABLE,
+        referencedColumn = "id",
+        deleteAction = ForeignKey.CASCADE,
+    )
+
+    val toggleType = SQLiteColumn.Text("toggle_type")
+    val targetType = SQLiteColumn.Text("toggle_target_type")
+    val targetId = SQLiteColumn.Long("toggle_target_id")
+
+    fun allColumns(): Set<SQLiteColumn<*>> =
+        setOf(actionId, toggleType, targetType, targetId)
 }

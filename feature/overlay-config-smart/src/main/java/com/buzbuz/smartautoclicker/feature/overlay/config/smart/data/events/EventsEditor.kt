@@ -143,7 +143,7 @@ internal class EventsEditor(
                 if (action is ToggleEvent) {
                     action.copy(
                         eventToggles = action.eventToggles.filterNot { eventToggle ->
-                            eventToggle.targetEventId in targetIds
+                            eventToggle.toggleTargetId in targetIds
                         }
                     )
                 } else action

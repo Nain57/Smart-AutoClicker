@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
 import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
@@ -390,7 +391,7 @@ class CompatEventGroupsDeserializerTests {
         )
 
         val toggles = result.triggerGroup().events.single().actions.single().eventsToggle
-        assertEquals(listOf(1L), toggles.map { it.toggleEventId })
+        assertEquals(listOf(EventToggleTarget.EVENT to 1L), toggles.map { it.targetType to it.toggleTargetId })
     }
 
     @Test

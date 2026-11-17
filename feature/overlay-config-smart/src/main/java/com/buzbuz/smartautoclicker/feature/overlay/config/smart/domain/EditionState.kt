@@ -237,7 +237,7 @@ internal class EditionState internal constructor(
 
             scenarioEvent.actions.any { action ->
                 action is ToggleEvent && !action.toggleAll &&
-                        action.eventToggles.any { it.targetEventId in referencedIds }
+                        action.eventToggles.any { it.toggleTargetId in referencedIds }
             }
         }
 

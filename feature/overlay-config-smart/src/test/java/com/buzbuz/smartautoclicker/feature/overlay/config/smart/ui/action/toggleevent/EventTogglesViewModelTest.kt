@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
@@ -164,7 +165,7 @@ class EventTogglesViewModelTest {
 
         val newToggle = viewModel.getEventToggles().single()
         assertEquals(ACTION_ID, newToggle.actionId)
-        assertEquals(eventId(1L), newToggle.targetEventId)
+        assertEquals(eventId(1L), newToggle.toggleTargetId)
         assertEquals(ToggleEvent.ToggleType.TOGGLE, newToggle.toggleType)
         assertNotNull(newToggle.id.tempId)
     }
@@ -178,7 +179,7 @@ class EventTogglesViewModelTest {
 
         viewModel.setEventToggleType(eventId(1L), null)
 
-        assertEquals(listOf(eventId(2L)), viewModel.getEventToggles().map { it.targetEventId })
+        assertEquals(listOf(eventId(2L)), viewModel.getEventToggles().map { it.toggleTargetId })
     }
 
     @Test
@@ -188,7 +189,7 @@ class EventTogglesViewModelTest {
             toggles = listOf(eventToggle(1L, ToggleEvent.ToggleType.ENABLE), eventToggle(2L, ToggleEvent.ToggleType.ENABLE)),
         )
 
-        assertEquals(listOf(eventId(1L)), viewModel.getEventToggles().map { it.targetEventId })
+        assertEquals(listOf(eventId(1L)), viewModel.getEventToggles().map { it.toggleTargetId })
     }
 
     private fun createViewModel(events: List<Event>, toggles: List<EventToggle> = emptyList()) {
@@ -211,10 +212,11 @@ class EventTogglesViewModelTest {
 
     private fun eventId(id: Long) = Identifier(id = id)
 
-    private fun eventToggle(targetEventId: Long, type: ToggleEvent.ToggleType) = EventToggle(
-        id = Identifier(id = targetEventId + 100L),
+    private fun eventToggle(toggleTargetId: Long, type: ToggleEvent.ToggleType) = EventToggle(
+        id = Identifier(id = toggleTargetId + 100L),
         actionId = ACTION_ID,
-        targetEventId = eventId(targetEventId),
+        toggleTarget = ToggleTarget.EVENT,
+        toggleTargetId = eventId(toggleTargetId),
         toggleType = type,
     )
 

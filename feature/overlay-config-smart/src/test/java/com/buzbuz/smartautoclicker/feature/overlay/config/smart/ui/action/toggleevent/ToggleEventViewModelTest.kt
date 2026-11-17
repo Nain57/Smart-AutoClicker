@@ -22,6 +22,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
@@ -294,10 +295,11 @@ class ToggleEventViewModelTest {
         eventToggles = eventToggles,
     )
 
-    private fun eventToggle(targetEventId: Long, type: ToggleEvent.ToggleType) = EventToggle(
-        id = Identifier(id = targetEventId + 100L),
+    private fun eventToggle(toggleTargetId: Long, type: ToggleEvent.ToggleType) = EventToggle(
+        id = Identifier(id = toggleTargetId + 100L),
         actionId = ACTION_ID,
-        targetEventId = Identifier(id = targetEventId),
+        toggleTarget = ToggleTarget.EVENT,
+        toggleTargetId = Identifier(id = toggleTargetId),
         toggleType = type,
     )
 

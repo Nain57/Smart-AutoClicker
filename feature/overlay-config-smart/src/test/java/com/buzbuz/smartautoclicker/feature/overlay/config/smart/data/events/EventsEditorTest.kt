@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -196,7 +197,7 @@ class EventsEditorTest {
         editor.moveEventsToGroup(setOf(moved.id), OTHER_GROUP_ID)
 
         val toggle = editor.editedList.value?.single { it.id == other.id }?.actions?.single() as ToggleEvent
-        assertEquals(listOf(moved.id), toggle.eventToggles.map { it.targetEventId })
+        assertEquals(listOf(moved.id), toggle.eventToggles.map { it.toggleTargetId })
     }
 
     // --- Delete ---
@@ -451,7 +452,7 @@ class EventsEditorTest {
         editor.deleteAllEventToggleReferencing(event1)
 
         val expectedToggleEvent2 = toggleEvent2.copy(
-            eventToggles = toggleEvent2.eventToggles.filter { it.targetEventId != event1.id },
+            eventToggles = toggleEvent2.eventToggles.filter { it.toggleTargetId != event1.id },
         )
         assertEquals(
             listOf(event2.copy(actions = listOf(expectedToggleEvent2)), event3.copy(priority = 1)),
@@ -559,7 +560,8 @@ class EventsEditorTest {
             EventToggle(
                 id = Identifier(databaseId = id * 100 + index),
                 actionId = Identifier(databaseId = id),
-                targetEventId = target,
+                toggleTarget = ToggleTarget.EVENT,
+                toggleTargetId = target,
                 toggleType = ToggleEvent.ToggleType.ENABLE,
             )
         },

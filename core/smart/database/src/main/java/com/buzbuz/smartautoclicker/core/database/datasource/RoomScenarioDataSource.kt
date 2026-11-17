@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.database.mapper.toDomain
 import com.buzbuz.smartautoclicker.core.database.mapper.toDomainEvent
 import com.buzbuz.smartautoclicker.core.database.mapper.toMotionEntity
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.database.mapper.toEntity
 import com.buzbuz.smartautoclicker.core.database.mapper.toGestureFingerEntity
@@ -566,7 +567,10 @@ internal class RoomScenarioDataSource @Inject constructor(
             mappingClosure = { item ->
                 item.toEntity().apply {
                     actionId = actionDbId
-                    toggleEventId = scenarioUpdateState.getEventDbId(item.targetEventId)
+                    toggleTargetId = when (item.toggleTarget) {
+                        ToggleTarget.EVENT -> scenarioUpdateState.getEventDbId(item.toggleTargetId)
+                        ToggleTarget.EVENT_GROUP -> scenarioUpdateState.getEventGroupDbId(item.toggleTargetId)
+                    }
                 }
             }
         )

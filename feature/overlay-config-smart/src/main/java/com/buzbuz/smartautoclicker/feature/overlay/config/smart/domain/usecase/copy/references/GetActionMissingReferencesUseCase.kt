@@ -188,12 +188,12 @@ class GetActionMissingReferencesUseCase @Inject constructor(
         // We don't want one error per toggle, as if one is valid, all them of will most likely be
         // Just take the first one found, UI forces an update in batches anyway
         val invalidToggle = eventToggles.find { toggle ->
-            toggle.targetEventId?.let { targetEventId ->
-                !copyResultEvents.contains(targetEventId)
+            toggle.toggleTargetId?.let { toggleTargetId ->
+                !copyResultEvents.contains(toggleTargetId)
             } ?: false
         } ?: return emptyList()
 
-        val name = invalidToggle.targetEventId
+        val name = invalidToggle.toggleTargetId
             ?.let { eventId -> smartRepository.getEventName(eventId) }
             ?: "Unknown"
 

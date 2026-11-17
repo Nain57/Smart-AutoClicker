@@ -44,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueTyp
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventToggleTarget
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
@@ -702,7 +703,7 @@ internal open class CompatDeserializer(
 
     // ======================= EVENT TOGGLE
 
-    /** @return the deserialized intent extra. */
+    /** @return the deserialized event toggle. Before event groups, a toggle could only target an event. */
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
     open fun deserializeEventToggle(jsonExtra: JsonObject, scenarioEvents: List<EventEntity>): EventToggleEntity? {
         val id = jsonExtra.getLong("id", true) ?: return null
@@ -715,7 +716,13 @@ internal open class CompatDeserializer(
             return null
         }
 
-        return EventToggleEntity(id, actionId, type, toggleEventId)
+        return EventToggleEntity(
+            id = id,
+            actionId = actionId,
+            type = type,
+            targetType = EventToggleTarget.EVENT,
+            toggleTargetId = toggleEventId,
+        )
     }
 
 

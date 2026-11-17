@@ -126,7 +126,7 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
         if (toggleAll) return false
 
         eventToggles.forEach { toggle ->
-            if (!copyResultEvents.contains(toggle.targetEventId)) return true
+            if (!copyResultEvents.contains(toggle.toggleTargetId)) return true
         }
 
         return false

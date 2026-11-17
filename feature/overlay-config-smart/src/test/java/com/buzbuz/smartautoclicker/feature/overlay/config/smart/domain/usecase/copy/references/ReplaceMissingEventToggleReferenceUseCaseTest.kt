@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 
 import android.util.Log
@@ -48,8 +49,8 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
 
     @Test
     fun `replace event toggles in toggle event action`() {
-        val action = toggleEvent(toggles = listOf(eventToggle(targetEventId = OLD_EVENT_ID)))
-        val replacementToggle = eventToggle(targetEventId = NEW_EVENT_ID)
+        val action = toggleEvent(toggles = listOf(eventToggle(toggleTargetId = OLD_EVENT_ID)))
+        val replacementToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
 
         val result = useCase(action, missingRef, listOf(replacementToggle)) as ToggleEvent
         assertEquals(listOf(replacementToggle), result.eventToggles)
@@ -57,10 +58,10 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
 
     @Test
     fun `replacement toggles replaces full list not just one toggle`() {
-        val toggle1 = eventToggle(targetEventId = OLD_EVENT_ID)
-        val toggle2 = eventToggle(targetEventId = Identifier(databaseId = 99L))
+        val toggle1 = eventToggle(toggleTargetId = OLD_EVENT_ID)
+        val toggle2 = eventToggle(toggleTargetId = Identifier(databaseId = 99L))
         val action = toggleEvent(toggles = listOf(toggle1, toggle2))
-        val newToggle = eventToggle(targetEventId = NEW_EVENT_ID)
+        val newToggle = eventToggle(toggleTargetId = NEW_EVENT_ID)
 
         val result = useCase(action, missingRef, listOf(newToggle)) as ToggleEvent
         assertEquals(listOf(newToggle), result.eventToggles)
@@ -73,10 +74,11 @@ class ReplaceMissingEventToggleReferenceUseCaseTest {
         assertNull(useCase(pause, missingRef, emptyList()))
     }
 
-    private fun eventToggle(targetEventId: Identifier?) = EventToggle(
+    private fun eventToggle(toggleTargetId: Identifier?) = EventToggle(
         id = Identifier(databaseId = 1L),
         actionId = ACTION_ID,
-        targetEventId = targetEventId,
+        toggleTarget = ToggleTarget.EVENT,
+        toggleTargetId = toggleTargetId,
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
 

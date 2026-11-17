@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -74,8 +75,8 @@ class EditedItemsBuilderTest {
 
     @Test
     fun `copied events toggling each other target the copies`() {
-        val eventA = toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID)
-        val eventB = toggleEvent(OTHER_EVENT_ID, targetEventId = EVENT_ID)
+        val eventA = toggleEvent(EVENT_ID, toggleTargetId = OTHER_EVENT_ID)
+        val eventB = toggleEvent(OTHER_EVENT_ID, toggleTargetId = EVENT_ID)
 
         val copies = builder.createNewEventsFrom(listOf(eventA, eventB), groupId = GROUP_ID)
 
@@ -85,7 +86,7 @@ class EditedItemsBuilderTest {
 
     @Test
     fun `copied event toggling a not copied event keeps its target`() {
-        val event = toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID)
+        val event = toggleEvent(EVENT_ID, toggleTargetId = OTHER_EVENT_ID)
 
         val copies = builder.createNewEventsFrom(listOf(event), groupId = GROUP_ID)
 
@@ -98,8 +99,8 @@ class EditedItemsBuilderTest {
 
     @Test
     fun `copied events toggling an event of another copied group target the copy`() {
-        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, targetEventId = OTHER_EVENT_ID, groupId = GROUP_ID))
-        val groupB = group(OTHER_GROUP_ID, toggleEvent(OTHER_EVENT_ID, targetEventId = EVENT_ID, groupId = OTHER_GROUP_ID))
+        val groupA = group(GROUP_ID, toggleEvent(EVENT_ID, toggleTargetId = OTHER_EVENT_ID, groupId = GROUP_ID))
+        val groupB = group(OTHER_GROUP_ID, toggleEvent(OTHER_EVENT_ID, toggleTargetId = EVENT_ID, groupId = OTHER_GROUP_ID))
 
         val copies = builder.createNewEventGroupsFrom(listOf(groupA, groupB), scenarioId = SCENARIO_ID)
 
@@ -112,7 +113,7 @@ class EditedItemsBuilderTest {
     @Test
     fun `copied groups events belong to their copied group`() {
         val copies = builder.createNewEventGroupsFrom(
-            listOf(group(GROUP_ID, toggleEvent(EVENT_ID, targetEventId = null, groupId = GROUP_ID))),
+            listOf(group(GROUP_ID, toggleEvent(EVENT_ID, toggleTargetId = null, groupId = GROUP_ID))),
             scenarioId = SCENARIO_ID,
         )
 
@@ -310,7 +311,7 @@ class EditedItemsBuilderTest {
         cooldownMs = 0L,
     )
 
-    private fun toggleEvent(id: Identifier, targetEventId: Identifier?, groupId: Identifier = GROUP_ID) = testEvent(
+    private fun toggleEvent(id: Identifier, toggleTargetId: Identifier?, groupId: Identifier = GROUP_ID) = testEvent(
         id = id,
         groupId = groupId,
         actions = listOf(
@@ -322,7 +323,8 @@ class EditedItemsBuilderTest {
                     EventToggle(
                         id = Identifier(databaseId = 300L),
                         actionId = ACTION_ID,
-                        targetEventId = targetEventId,
+                        toggleTarget = ToggleTarget.EVENT,
+                        toggleTargetId = toggleTargetId,
                         toggleType = ToggleEvent.ToggleType.ENABLE,
                     ),
                 ),
@@ -331,7 +333,7 @@ class EditedItemsBuilderTest {
     )
 
     private fun Event.toggleTargetId(): Identifier? =
-        (actions[0] as ToggleEvent).eventToggles[0].targetEventId
+        (actions[0] as ToggleEvent).eventToggles[0].toggleTargetId
 
     private fun group(id: Identifier, vararg events: Event) = EventGroup(
         id = id,

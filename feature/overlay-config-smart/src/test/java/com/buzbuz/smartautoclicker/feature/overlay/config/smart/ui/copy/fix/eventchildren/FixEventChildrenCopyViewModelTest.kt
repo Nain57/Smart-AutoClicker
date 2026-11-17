@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -324,7 +325,7 @@ class FixEventChildrenCopyViewModelTest {
     @Test
     fun `event toggles replacement stops the editions and fixes the event`() = runTest {
         val action = toggleEvent(1L)
-        val toggles = listOf(EventToggle(Identifier(databaseId = 5L), action.id, EVENT_ID, ToggleEvent.ToggleType.ENABLE))
+        val toggles = listOf(EventToggle(Identifier(databaseId = 5L), action.id, ToggleTarget.EVENT, EVENT_ID, ToggleEvent.ToggleType.ENABLE))
         val fixed = action.copy(eventToggles = toggles)
         missingReferences[action] = listOf(EVENT_TOGGLE_REF)
         every { mockReplaceEventToggle(action, EVENT_TOGGLE_REF, toggles) } returns fixed

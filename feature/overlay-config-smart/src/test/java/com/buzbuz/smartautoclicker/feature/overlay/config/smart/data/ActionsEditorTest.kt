@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -372,7 +373,8 @@ class ActionsEditorTest {
     private fun eventToggle(id: Long) = EventToggle(
         id = Identifier(databaseId = id),
         actionId = ACTION_ID,
-        targetEventId = EVENT_ID,
+        toggleTarget = ToggleTarget.EVENT,
+        toggleTargetId = EVENT_ID,
         toggleType = ToggleEvent.ToggleType.ENABLE,
     )
 

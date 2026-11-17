@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Wait
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
@@ -187,8 +188,8 @@ class EditedItemsBuilder internal constructor(
                 if (action !is ToggleEvent) return@map action
                 action.copy(
                     eventToggles = action.eventToggles.map { toggle ->
-                        val mappedId = toggle.targetEventId?.let(eventIdMap::get)
-                        if (mappedId != null) toggle.copy(targetEventId = mappedId) else toggle
+                        val mappedId = toggle.toggleTargetId?.let(eventIdMap::get)
+                        if (mappedId != null) toggle.copy(toggleTargetId = mappedId) else toggle
                     }
                 )
             }
@@ -431,12 +432,14 @@ class EditedItemsBuilder internal constructor(
 
     fun createNewEventToggle(
         id: Identifier = eventTogglesIdCreator.generateNewIdentifier(),
-        targetEventId: Identifier? = null,
+        toggleTarget: ToggleTarget = ToggleTarget.EVENT,
+        toggleTargetId: Identifier? = null,
         toggleType: ToggleEvent.ToggleType = defaultValues.eventToggleType(),
     ) = EventToggle(
             id = id,
             actionId = getEditedActionIdOrThrow(),
-            targetEventId = targetEventId,
+            toggleTarget = toggleTarget,
+            toggleTargetId = toggleTargetId,
             toggleType = toggleType,
         )
 
