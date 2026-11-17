@@ -39,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.putDomainExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -268,6 +269,7 @@ internal class ActionExecutor(
      * @param toggleEvent the toggleEvent to be executed.
      */
     private fun executeToggleEvent(toggleEvent: ToggleEvent) {
+        // Toggle All
         if (toggleEvent.toggleAll) {
             when (toggleEvent.toggleAllType) {
                 ToggleEvent.ToggleType.ENABLE -> processingState.enableAll()
@@ -280,10 +282,20 @@ internal class ActionExecutor(
         }
 
         toggleEvent.eventToggles.forEach { eventToggle ->
-            when (eventToggle.toggleType) {
-                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.toggleTargetId!!)
-                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.toggleTargetId!!)
-                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.toggleTargetId!!)
+            val targetId = eventToggle.toggleTargetId ?: return@forEach
+
+            when (eventToggle.toggleTarget) {
+                ToggleTarget.EVENT -> when (eventToggle.toggleType) {
+                    ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(targetId)
+                    ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(targetId)
+                    ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(targetId)
+                }
+
+                ToggleTarget.EVENT_GROUP -> when (eventToggle.toggleType) {
+                    ToggleEvent.ToggleType.ENABLE -> processingState.enableGroup(targetId)
+                    ToggleEvent.ToggleType.DISABLE -> processingState.disableGroup(targetId)
+                    ToggleEvent.ToggleType.TOGGLE -> processingState.toggleGroup(targetId)
+                }
             }
         }
     }

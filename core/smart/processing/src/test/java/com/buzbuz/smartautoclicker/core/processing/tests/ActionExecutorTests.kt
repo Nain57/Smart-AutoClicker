@@ -36,6 +36,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -80,6 +83,9 @@ class ActionExecutorTests {
         private const val TEST_OFFSET_X = 5
         private const val TEST_OFFSET_Y = -3
         private const val TEST_COUNTER_NAME = "counter"
+        private val TEST_TOGGLE_ACTION_ID = Identifier(databaseId = 7L)
+        private val TEST_TARGET_EVENT_ID = Identifier(databaseId = 100L)
+        private val TEST_TARGET_GROUP_ID = Identifier(databaseId = 200L)
 
         fun getNewDefaultEvent(operator: Int = OR, conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
             Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", operator, true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
@@ -452,6 +458,172 @@ class ActionExecutorTests {
 
         // The workaround gesture continues nothing, dispatching it would cancel the held pointer
         verify(mockAndroidExecutor, never()).dispatchPixelWorkaroundGestureIfNeeded()
+    }
+
+    private fun getNewToggleEvent(
+        toggleAll: Boolean = false,
+        toggleAllType: ToggleEvent.ToggleType? = null,
+        eventToggles: List<EventToggle> = emptyList(),
+    ) = ToggleEvent(
+        id = TEST_TOGGLE_ACTION_ID,
+        eventId = TEST_EVENT_ID,
+        name = TEST_NAME,
+        priority = 0,
+        toggleAll = toggleAll,
+        toggleAllType = toggleAllType,
+        eventToggles = eventToggles,
+    )
+
+    private fun getNewEventToggle(
+        id: Long,
+        target: ToggleTarget,
+        targetId: Identifier?,
+        type: ToggleEvent.ToggleType,
+    ) = EventToggle(
+        id = Identifier(databaseId = id),
+        actionId = TEST_TOGGLE_ACTION_ID,
+        toggleTarget = target,
+        toggleTargetId = targetId,
+        toggleType = type,
+    )
+
+    private suspend fun executeToggleEvent(toggleEvent: ToggleEvent) =
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(toggleEvent)), ConditionsResults())
+
+    @Test
+    fun execute_toggleEvent_toggleAll_enable() = runTest {
+        executeToggleEvent(getNewToggleEvent(toggleAll = true, toggleAllType = ToggleEvent.ToggleType.ENABLE))
+
+        verify(mockProcessingState).enableAll()
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_toggleAll_disable() = runTest {
+        executeToggleEvent(getNewToggleEvent(toggleAll = true, toggleAllType = ToggleEvent.ToggleType.DISABLE))
+
+        verify(mockProcessingState).disableAll()
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_toggleAll_toggle() = runTest {
+        executeToggleEvent(getNewToggleEvent(toggleAll = true, toggleAllType = ToggleEvent.ToggleType.TOGGLE))
+
+        verify(mockProcessingState).toggleAll()
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_toggleAll_nullType_nothingToggled() = runTest {
+        executeToggleEvent(getNewToggleEvent(toggleAll = true, toggleAllType = null))
+
+        verifyNoInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_toggleAll_eventTogglesIgnored() = runTest {
+        executeToggleEvent(
+            getNewToggleEvent(
+                toggleAll = true,
+                toggleAllType = ToggleEvent.ToggleType.ENABLE,
+                eventToggles = listOf(
+                    getNewEventToggle(1L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.DISABLE),
+                    getNewEventToggle(2L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.DISABLE),
+                ),
+            )
+        )
+
+        verify(mockProcessingState).enableAll()
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_eventTarget_enable() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.ENABLE),
+        )))
+
+        verify(mockProcessingState).enableEvent(TEST_TARGET_EVENT_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_eventTarget_disable() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.DISABLE),
+        )))
+
+        verify(mockProcessingState).disableEvent(TEST_TARGET_EVENT_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_eventTarget_toggle() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.TOGGLE),
+        )))
+
+        verify(mockProcessingState).toggleEvent(TEST_TARGET_EVENT_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_groupTarget_enable() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.ENABLE),
+        )))
+
+        verify(mockProcessingState).enableGroup(TEST_TARGET_GROUP_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_groupTarget_disable() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.DISABLE),
+        )))
+
+        verify(mockProcessingState).disableGroup(TEST_TARGET_GROUP_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_groupTarget_toggle() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.TOGGLE),
+        )))
+
+        verify(mockProcessingState).toggleGroup(TEST_TARGET_GROUP_ID)
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_mixedTargets_allAppliedInOrder() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.DISABLE),
+            getNewEventToggle(2L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.ENABLE),
+            getNewEventToggle(3L, ToggleTarget.EVENT, TEST_TARGET_EVENT_ID, ToggleEvent.ToggleType.ENABLE),
+        )))
+
+        inOrder(mockProcessingState) {
+            verify(mockProcessingState).disableEvent(TEST_TARGET_EVENT_ID)
+            verify(mockProcessingState).enableGroup(TEST_TARGET_GROUP_ID)
+            verify(mockProcessingState).enableEvent(TEST_TARGET_EVENT_ID)
+        }
+        verifyNoMoreInteractions(mockProcessingState)
+    }
+
+    @Test
+    fun execute_toggleEvent_nullTargetId_skippedAndOthersApplied() = runTest {
+        executeToggleEvent(getNewToggleEvent(eventToggles = listOf(
+            getNewEventToggle(1L, ToggleTarget.EVENT, null, ToggleEvent.ToggleType.ENABLE),
+            getNewEventToggle(2L, ToggleTarget.EVENT_GROUP, null, ToggleEvent.ToggleType.ENABLE),
+            getNewEventToggle(3L, ToggleTarget.EVENT_GROUP, TEST_TARGET_GROUP_ID, ToggleEvent.ToggleType.DISABLE),
+        )))
+
+        verify(mockProcessingState).disableGroup(TEST_TARGET_GROUP_ID)
+        verifyNoMoreInteractions(mockProcessingState)
     }
 
     private fun getNewChangeCounterOnCondition(
