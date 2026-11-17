@@ -359,6 +359,7 @@
     <string name="list_header_toggle_event_targets">المجموعات والأحداث</string>
     <string name="message_toggle_event_list_locked">مقفل · يتم الاحتفاظ باختياراتك</string>
     <string name="message_toggle_event_disabled_group">عند تعطيل مجموعة، تُعتبر كل أحداثها معطّلة، حتى تلك الممكّنة بشكل فردي.</string>
+    <string name="message_toggle_event_disabled_performance">الأحداث المعطّلة لا تُقيّم شروطها، مما يوفّر وقتًا ثمينًا في كل دورة اكتشاف.</string>
     <string name="content_desc_expand_event_group">توسيع المجموعة</string>
     <string name="content_desc_collapse_event_group">طي المجموعة</string>
     <plurals name="item_toggle_event_changes_count">

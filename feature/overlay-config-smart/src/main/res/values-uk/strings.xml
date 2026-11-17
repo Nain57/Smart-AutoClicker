@@ -363,6 +363,7 @@
     <string name="list_header_toggle_event_targets">Групи та події</string>
     <string name="message_toggle_event_list_locked">Заблоковано · ваш вибір збережено</string>
     <string name="message_toggle_event_disabled_group">Коли групу вимкнено, усі її події вважаються вимкненими, навіть ті, що увімкнені окремо.</string>
+    <string name="message_toggle_event_disabled_performance">Вимкнені події не перевіряють свої умови, що заощаджує дорогоцінний час у кожному циклі виявлення.</string>
     <string name="content_desc_expand_event_group">Розгорнути групу</string>
     <string name="content_desc_collapse_event_group">Згорнути групу</string>
     <plurals name="item_toggle_event_changes_count">

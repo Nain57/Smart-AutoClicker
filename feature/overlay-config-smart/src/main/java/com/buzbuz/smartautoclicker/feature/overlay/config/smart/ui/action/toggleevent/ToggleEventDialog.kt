@@ -198,12 +198,21 @@ internal fun ToggleEventDialog(
                         onEventToggleTypeChanged = onEventToggleTypeChanged,
                     )
 
-                    Text(
-                        text = stringResource(R.string.message_toggle_event_disabled_group),
+                    Column(
                         modifier = Modifier.padding(horizontal = KlickrTheme.spacing.xs, vertical = KlickrTheme.spacing.s),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.message_toggle_event_disabled_group),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.message_toggle_event_disabled_performance),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -225,9 +234,7 @@ private fun ChangeAllCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color =
-            if (toggleAllType == null) MaterialTheme.colorScheme.surfaceContainerLow
-            else MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),

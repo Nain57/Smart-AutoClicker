@@ -356,6 +356,7 @@
     <string name="list_header_toggle_event_targets">Grupos y eventos</string>
     <string name="message_toggle_event_list_locked">Bloqueado · se conservan tus selecciones</string>
     <string name="message_toggle_event_disabled_group">Cuando un grupo está deshabilitado, todos sus eventos se consideran deshabilitados, incluso los habilitados individualmente.</string>
+    <string name="message_toggle_event_disabled_performance">Los eventos deshabilitados no evalúan sus condiciones, lo que ahorra un tiempo valioso en cada ciclo de detección.</string>
     <string name="content_desc_expand_event_group">Expandir el grupo</string>
     <string name="content_desc_collapse_event_group">Contraer el grupo</string>
     <plurals name="item_toggle_event_changes_count">

@@ -303,6 +303,7 @@
     <string name="list_header_toggle_event_targets">Nhóm và Sự kiện</string>
     <string name="message_toggle_event_list_locked">Đã khóa · lựa chọn của bạn được giữ lại</string>
     <string name="message_toggle_event_disabled_group">Khi một Nhóm bị tắt, tất cả Sự kiện của Nhóm đó đều được coi là bị tắt, kể cả những Sự kiện được bật riêng lẻ.</string>
+    <string name="message_toggle_event_disabled_performance">Các Sự kiện bị tắt sẽ không đánh giá điều kiện của chúng, giúp tiết kiệm thời gian quý báu trong mỗi vòng lặp phát hiện.</string>
     <string name="content_desc_expand_event_group">Mở rộng Nhóm</string>
     <string name="content_desc_collapse_event_group">Thu gọn Nhóm</string>
     <plurals name="item_toggle_event_changes_count">

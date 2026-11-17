@@ -357,6 +357,7 @@
     <string name="list_header_toggle_event_targets">Группы и события</string>
     <string name="message_toggle_event_list_locked">Заблокировано · ваш выбор сохранён</string>
     <string name="message_toggle_event_disabled_group">Когда группа отключена, все её события считаются отключёнными, даже включённые по отдельности.</string>
+    <string name="message_toggle_event_disabled_performance">Отключённые события не проверяют свои условия, что экономит драгоценное время в каждом цикле обнаружения.</string>
     <string name="content_desc_expand_event_group">Развернуть группу</string>
     <string name="content_desc_collapse_event_group">Свернуть группу</string>
     <plurals name="item_toggle_event_changes_count">

@@ -86,6 +86,7 @@
     <string name="list_header_toggle_event_targets">Gruppi ed eventi</string>
     <string name="message_toggle_event_list_locked">Bloccato · le tue scelte vengono mantenute</string>
     <string name="message_toggle_event_disabled_group">Quando un gruppo è disattivato, tutti i suoi eventi sono considerati disattivati, anche quelli abilitati singolarmente.</string>
+    <string name="message_toggle_event_disabled_performance">Gli eventi disattivati non valutano le loro condizioni, facendo risparmiare tempo prezioso a ogni ciclo di rilevamento.</string>
     <string name="content_desc_expand_event_group">Espandi il gruppo</string>
     <string name="content_desc_collapse_event_group">Comprimi il gruppo</string>
     <plurals name="item_toggle_event_changes_count">

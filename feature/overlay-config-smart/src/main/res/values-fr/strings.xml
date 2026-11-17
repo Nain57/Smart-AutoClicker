@@ -119,6 +119,7 @@
     <string name="list_header_toggle_event_targets">Groupes et évènements</string>
     <string name="message_toggle_event_list_locked">Verrouillé · vos choix sont conservés</string>
     <string name="message_toggle_event_disabled_group">Quand un groupe est désactivé, tous ses évènements sont considérés comme désactivés, même ceux activés individuellement.</string>
+    <string name="message_toggle_event_disabled_performance">Les évènements désactivés n\'évaluent pas leurs conditions, ce qui fait gagner un temps précieux à chaque boucle de détection.</string>
     <string name="content_desc_expand_event_group">Déplier le groupe</string>
     <string name="content_desc_collapse_event_group">Replier le groupe</string>
     <plurals name="item_toggle_event_changes_count">

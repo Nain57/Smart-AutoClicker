@@ -84,6 +84,7 @@
     <string name="list_header_toggle_event_targets">群組和事件</string>
     <string name="message_toggle_event_list_locked">已鎖定 · 你的選擇會被保留</string>
     <string name="message_toggle_event_disabled_group">當某個群組被停用時，其所有事件都視為已停用，即使是個別啟用的事件。</string>
+    <string name="message_toggle_event_disabled_performance">已停用的事件不會評估其條件，從而在每次偵測循環中節省寶貴的時間。</string>
     <string name="content_desc_expand_event_group">展開群組</string>
     <string name="content_desc_collapse_event_group">收合群組</string>
     <plurals name="item_toggle_event_changes_count">

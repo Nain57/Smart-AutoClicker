@@ -214,6 +214,7 @@
     <string name="list_header_toggle_event_targets">グループとイベント</string>
     <string name="message_toggle_event_list_locked">ロック中 · 選択内容は保持されます</string>
     <string name="message_toggle_event_disabled_group">グループが無効の場合、個別に有効にしたイベントも含め、そのすべてのイベントが無効とみなされます。</string>
+    <string name="message_toggle_event_disabled_performance">無効なイベントは条件を評価しないため、検出ループごとに貴重な時間を節約できます。</string>
     <string name="content_desc_expand_event_group">グループを展開</string>
     <string name="content_desc_collapse_event_group">グループを折りたたむ</string>
     <plurals name="item_toggle_event_changes_count">

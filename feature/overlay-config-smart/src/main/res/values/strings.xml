@@ -551,6 +551,7 @@
     <string name="field_select_toggle_events_title_empty">No changes</string>
     <string name="message_toggle_event_list_locked">Locked · your picks are kept</string>
     <string name="message_toggle_event_disabled_group">When a group is disabled, all of its events are considered disabled, even those enabled individually.</string>
+    <string name="message_toggle_event_disabled_performance">Disabled events don\'t evaluate their conditions, saving precious time in each detection loop.</string>
     <plurals name="item_toggle_event_group_hidden_changes">
         <item quantity="one">%1$s · %2$d change</item>
         <item quantity="other">%1$s · %2$d changes</item>
