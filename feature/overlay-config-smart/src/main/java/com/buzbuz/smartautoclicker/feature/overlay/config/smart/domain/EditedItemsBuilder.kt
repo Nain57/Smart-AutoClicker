@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Wait
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
@@ -600,8 +601,9 @@ class EditedItemsBuilder internal constructor(
      */
     private fun Position.toCopiedConditionPosition(): Position {
         if (this !is Position.Condition) return this
-        val mappedId = conditionId?.let { eventCopyConditionIdMap[it] } ?: return this
-        return copy(conditionId = mappedId)
+        val target = target as? ConditionTarget.Specific ?: return this
+        val mappedId = eventCopyConditionIdMap[target.conditionId] ?: return this
+        return copy(target = ConditionTarget.Specific(mappedId))
     }
 
     private fun createNewPauseFrom(from: Pause, eventId: Identifier): Pause =

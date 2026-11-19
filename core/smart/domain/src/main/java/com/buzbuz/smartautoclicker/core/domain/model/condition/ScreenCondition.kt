@@ -40,12 +40,13 @@ sealed class ScreenCondition : Condition() {
         priority: Int = this.priority,
         threshold: Int = this.threshold,
         shouldBeDetected: Boolean = this.shouldBeDetected,
+        link: ConditionLink = this.link,
     ) =
         when (this) {
-            is Color -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected)
-            is Image -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected)
-            is Number -> copy(eventId = eventId, priority = priority, threshold = threshold)
-            is Text -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected)
+            is Color -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
+            is Image -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
+            is Number -> copy(eventId = eventId, priority = priority, threshold = threshold, link = link)
+            is Text -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
         }
 
     /**
@@ -65,11 +66,12 @@ sealed class ScreenCondition : Condition() {
         override var priority: Int,
         @field:ColorInt val color: Int,
         val detectionArea: Rect,
+        override val link: ConditionLink = ConditionLink(),
     ) : ScreenCondition(), Prioritizable {
 
         override fun hashCodeNoIds(): Int =
             name.hashCode() + color.hashCode() + threshold.hashCode() + shouldBeDetected.hashCode() +
-                    detectionArea.hashCode() + priority.hashCode()
+                    detectionArea.hashCode() + priority.hashCode() + link.hashCode()
     }
 
     /**
@@ -95,6 +97,7 @@ sealed class ScreenCondition : Condition() {
         val area: Rect,
         @param:DetectionType val detectionType: Int,
         val detectionArea: Rect? = null,
+        override val link: ConditionLink = ConditionLink(),
     ): ScreenCondition(), Prioritizable {
 
         /** Tells if this condition is complete and valid to be saved. */
@@ -103,7 +106,7 @@ sealed class ScreenCondition : Condition() {
 
         override fun hashCodeNoIds(): Int =
             name.hashCode() + path.hashCode() + area.hashCode() + threshold.hashCode() + detectionType.hashCode() +
-                    shouldBeDetected.hashCode() + detectionArea.hashCode() + priority.hashCode()
+                    shouldBeDetected.hashCode() + detectionArea.hashCode() + priority.hashCode() + link.hashCode()
     }
 
     data class Number(
@@ -117,6 +120,7 @@ sealed class ScreenCondition : Condition() {
         val comparisonOperation: ComparisonOperation,
         val counterValue: CounterOperationValue,
         val numberFormatType: NumberFormatType = NumberFormatType.AUTO,
+        override val link: ConditionLink = ConditionLink(),
     ): ScreenCondition(), Prioritizable {
 
         /** Tells if this condition is complete and valid to be saved. */
@@ -127,7 +131,7 @@ sealed class ScreenCondition : Condition() {
         override fun hashCodeNoIds(): Int =
             name.hashCode() + counterValue.hashCode() + threshold.hashCode() + shouldBeDetected.hashCode() +
                     detectionArea.hashCode() + priority.hashCode() + comparisonOperation.hashCode() +
-                    numberFormatType.hashCode()
+                    numberFormatType.hashCode() + link.hashCode()
 
     }
 
@@ -141,6 +145,7 @@ sealed class ScreenCondition : Condition() {
         val text: String,
         val detectionArea: Rect,
         val alphabet: OCRAlphabet,
+        override val link: ConditionLink = ConditionLink(),
     ): ScreenCondition(), Prioritizable {
 
         /** Tells if this condition is complete and valid to be saved. */
@@ -149,7 +154,7 @@ sealed class ScreenCondition : Condition() {
 
         override fun hashCodeNoIds(): Int =
             name.hashCode() + text.hashCode() + threshold.hashCode() + shouldBeDetected.hashCode() +
-                    detectionArea.hashCode() + priority.hashCode()
+                    detectionArea.hashCode() + priority.hashCode() + link.hashCode()
 
     }
 }

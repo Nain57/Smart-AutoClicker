@@ -20,6 +20,9 @@ import android.accessibilityservice.GestureDescription
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.areComplete
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.isConditionTargetValidIn
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 
 /**
  * Gesture action.
@@ -68,4 +71,13 @@ data class Gesture(
     /** @return the total duration of the gesture in milliseconds, from its start to the release of the last finger. */
     fun getDurationMs(): Long =
         fingers.maxOfOrNull { finger -> finger.getDurationMs() } ?: 0L
+
+    /** @return true if the condition targets of all motion positions and offsets are valid in [conditions]. */
+    fun areConditionTargetsValid(conditions: List<Condition>): Boolean =
+        fingers.all { finger ->
+            finger.motions.all { motion ->
+                motion !is Positionable || (motion.position.isConditionTargetValidIn(conditions) &&
+                        motion.offset.isConditionTargetValidIn(conditions))
+            }
+        }
 }

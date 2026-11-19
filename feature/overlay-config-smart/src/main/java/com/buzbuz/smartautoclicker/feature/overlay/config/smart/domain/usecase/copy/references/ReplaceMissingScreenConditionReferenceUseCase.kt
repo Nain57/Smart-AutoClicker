@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -109,7 +110,8 @@ class ReplaceMissingScreenConditionReferenceUseCase @Inject constructor() {
 
     private fun Position.replaceConditionId(oldId: Identifier, newId: Identifier): Position =
         when (this) {
-            is Position.Condition -> if (conditionId == oldId) copy(conditionId = newId) else this
+            is Position.Condition ->
+                if (target == ConditionTarget.Specific(oldId)) copy(target = ConditionTarget.Specific(newId)) else this
             is Position.Coordinates -> this
         }
 }

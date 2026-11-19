@@ -18,9 +18,12 @@ package com.buzbuz.smartautoclicker.core.domain.model.action
 
 import android.graphics.Point
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.isConditionTargetValidIn
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.literal
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 
 /**
  * Click action.
@@ -59,10 +62,21 @@ data class Click(
         return Point(literalX, literalY)
     }
 
-    /** The identifier of the condition to click on, or null if the click is not on a condition. */
+    /**
+     * The identifier of the condition to click on, or null if the click is not on a specific condition
+     * (coordinates or [ConditionTarget.FirstDetected]).
+     */
     fun getClickOnConditionId(): Identifier? =
-        (position as? Position.Condition)?.conditionId
+        ((position as? Position.Condition)?.target as? ConditionTarget.Specific)?.conditionId
 
+    @Deprecated(
+        "Former rule for AND events, a FirstDetected target being an unselected condition. " +
+                "Use isClickOnConditionValid(conditions)."
+    )
     fun isClickOnConditionValid(): Boolean =
-        position !is Position.Condition || position.conditionId != null
+        position !is Position.Condition || position.target is ConditionTarget.Specific
+
+    /** @return true if the condition targets of the position and the offset are valid in [conditions]. */
+    fun isClickOnConditionValid(conditions: List<Condition>): Boolean =
+        position.isConditionTargetValidIn(conditions) && offset.isConditionTargetValidIn(conditions)
 }

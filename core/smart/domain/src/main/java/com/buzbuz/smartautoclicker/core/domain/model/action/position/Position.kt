@@ -29,12 +29,20 @@ sealed interface Position {
     /**
      * The position where a screen condition of the event has been detected.
      *
-     * @param conditionId the identifier of the condition to use. Only relevant when the event conditions operator is
-     * AND; with OR, the first detected condition is used instead. Null if the user haven't selected it yet.
+     * @param target the condition to use.
      */
     data class Condition(
-        val conditionId: Identifier?,
-    ) : Position
+        val target: ConditionTarget,
+    ) : Position {
+
+        @Deprecated("Transitional bridge for the former nullable id, a null id being FirstDetected. Use target.")
+        constructor(conditionId: Identifier?) :
+                this(conditionId?.let(ConditionTarget::Specific) ?: ConditionTarget.FirstDetected)
+
+        @Deprecated("Transitional bridge for the former nullable id, a null id being FirstDetected. Use target.")
+        val conditionId: Identifier?
+            get() = (target as? ConditionTarget.Specific)?.conditionId
+    }
 
     /**
      * A position defined by its coordinates.
