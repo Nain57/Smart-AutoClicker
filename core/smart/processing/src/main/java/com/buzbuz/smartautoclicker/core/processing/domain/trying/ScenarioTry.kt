@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.processing.domain.trying
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
@@ -79,7 +78,6 @@ internal class ScreenConditionTry(
             id = tryEventId,
             groupId = Identifier(databaseId = 1L),
             name = "Test Event",
-            conditionOperator = AND,
             enabledOnStart = true,
             priority = 0,
             // Alone in its event, the condition must not keep the link of its position in its original event
@@ -114,7 +112,6 @@ internal class ActionTry(
             id = tryEventId,
             groupId = Identifier(databaseId = 1L),
             name = "Test Event",
-            conditionOperator = AND,
             enabledOnStart = true,
             conditions = listOf(getTestTriggerCondition(tryEventId)),
             actions = listOf(action, getStopScenarioAction(tryEventId)),

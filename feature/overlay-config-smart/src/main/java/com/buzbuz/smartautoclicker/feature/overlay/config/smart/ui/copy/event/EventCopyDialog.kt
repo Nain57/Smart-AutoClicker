@@ -228,7 +228,6 @@ private fun previewEvent(id: Long, name: String): Event =
         id = Identifier(id = id),
         groupId = Identifier(id = 1L),
         name = name,
-        conditionOperator = 1,
         enabledOnStart = true,
         actions = emptyList(),
         conditions = emptyList(),

@@ -22,7 +22,6 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -356,7 +355,7 @@ class EventsEditorTest {
     }
 
     @Test
-    fun `AND event condition removal deletes clicks referencing it`() {
+    fun `condition removal deletes clicks referencing it`() {
         val condition1 = condition(1)
         val condition2 = condition(2)
         val clickOnCondition1 = click(1, position = Position.Condition(ConditionTarget.Specific(condition1.id)))
@@ -365,7 +364,6 @@ class EventsEditorTest {
         val pause = pause(4)
         val event = event(
             id = 1,
-            conditionOperator = AND,
             conditions = listOf(condition1, condition2),
             actions = listOf(clickOnCondition1, clickOnCondition2, clickOnCoordinates, pause),
         )
@@ -499,31 +497,28 @@ class EventsEditorTest {
 
     @Test
     fun `condition removal deletes change counters using it as operation value`() {
-        listOf(AND, OR).forEach { operator ->
-            val condition1 = condition(1)
-            val condition2 = condition(2)
-            val counterOnCondition1 = changeCounter(1, conditionValue(condition1.id))
-            val counterOnCondition2 = changeCounter(2, conditionValue(condition2.id))
-            val counterOnNumber = changeCounter(3, CounterOperationValue.Number(2.0))
-            val event = event(
-                id = 1,
-                conditionOperator = operator,
-                conditions = listOf(condition1, condition2),
-                actions = listOf(counterOnCondition1, counterOnCondition2, counterOnNumber),
-            )
-            editor.startEdition(listOf(event))
-            editor.startItemEdition(event)
+        val condition1 = condition(1)
+        val condition2 = condition(2)
+        val counterOnCondition1 = changeCounter(1, conditionValue(condition1.id))
+        val counterOnCondition2 = changeCounter(2, conditionValue(condition2.id))
+        val counterOnNumber = changeCounter(3, CounterOperationValue.Number(2.0))
+        val event = event(
+            id = 1,
+            conditions = listOf(condition1, condition2),
+            actions = listOf(counterOnCondition1, counterOnCondition2, counterOnNumber),
+        )
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
 
-            editor.conditionsEditor.startItemEdition(condition1)
-            editor.conditionsEditor.deleteEditedItem()
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
 
-            val expectedActions = listOf(counterOnCondition2, counterOnNumber)
-            assertEquals(expectedActions, editor.actionsEditor.editedList.value)
-            assertEquals(event.copy(conditions = listOf(condition2), actions = expectedActions), editor.editedItem.value)
+        val expectedActions = listOf(counterOnCondition2, counterOnNumber)
+        assertEquals(expectedActions, editor.actionsEditor.editedList.value)
+        assertEquals(event.copy(conditions = listOf(condition2), actions = expectedActions), editor.editedItem.value)
 
-            editor.stopItemEdition()
-            editor.stopEdition()
-        }
+        editor.stopItemEdition()
+        editor.stopEdition()
     }
 
     @Test
@@ -536,7 +531,6 @@ class EventsEditorTest {
         ))
         val event = event(
             id = 1,
-            conditionOperator = AND,
             conditions = listOf(condition1, condition2),
             actions = listOf(counterWithoutCondition),
         )
@@ -619,7 +613,6 @@ class EventsEditorTest {
 
     private fun event(
         id: Long,
-        conditionOperator: Int = AND,
         conditions: List<Condition> = emptyList(),
         actions: List<Action> = emptyList(),
         priority: Int = 0,
@@ -627,7 +620,6 @@ class EventsEditorTest {
     ) = testEvent(
         id = Identifier(databaseId = id),
         groupId = groupId,
-        conditionOperator = conditionOperator,
         conditions = conditions,
         actions = actions,
         priority = priority,

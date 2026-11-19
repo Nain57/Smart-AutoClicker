@@ -20,7 +20,6 @@ import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -200,7 +199,6 @@ class CounterReferenceViewModelTest {
     private val event: Event = testEvent(
         id = Identifier(databaseId = 1L),
         name = EVENT_NAME,
-        conditionOperator = AND,
     )
 
     private fun referencedCounterA(): ReferencedCounter =

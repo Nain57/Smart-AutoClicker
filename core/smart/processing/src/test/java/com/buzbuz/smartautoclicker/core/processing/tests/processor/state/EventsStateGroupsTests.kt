@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.processing.tests.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.EventStateListener
@@ -43,7 +42,6 @@ class EventsStateGroupsTests {
         id = Identifier(databaseId = id),
         groupId = Identifier(databaseId = groupId),
         name = "Event $id",
-        conditionOperator = AND,
         actions = emptyList(),
         conditions = emptyList(),
         enabledOnStart = enabledOnStart,

@@ -35,7 +35,6 @@ import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -220,7 +219,6 @@ class DetectorEngineBitmapCacheTests {
         id = Identifier(databaseId = id),
         groupId = TEST_SCENARIO.id,
         name = "Event $id",
-        conditionOperator = AND,
         priority = 0,
         conditions = conditions.toList(),
         actions = emptyList(),

@@ -22,7 +22,6 @@ import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -476,7 +475,6 @@ class FilteredScenarioListUseCaseTest {
             id = Identifier(databaseId = id),
             groupId = Identifier(databaseId = 10),
             name = "Event $id",
-            conditionOperator = AND,
             enabledOnStart = true,
             actions = emptyList(),
             conditions = conditions.toList(),

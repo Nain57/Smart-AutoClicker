@@ -529,7 +529,6 @@ class ScalingManagerTests {
             conditions = conditions,
             groupId = Identifier(databaseId = 1),    // Unused in scaling
             name = "",                                  // Unused in scaling
-            conditionOperator = 0,                      // Unused in scaling
             actions = emptyList(),                      // Unused in scaling
             enabledOnStart = true,                      // Unused in scaling
             priority = 0,                               // Unused in scaling

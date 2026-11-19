@@ -179,7 +179,6 @@ class FixEventsCopyViewModelTest {
             id = eventId,
             groupId = GROUP_ID,
             name = name,
-            conditionOperator = 1,
             enabledOnStart = true,
             actions = if (complete) listOf(pause(eventId)) else emptyList(),
             conditions = listOf(

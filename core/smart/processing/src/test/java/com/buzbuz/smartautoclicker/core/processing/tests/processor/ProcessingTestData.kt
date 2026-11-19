@@ -21,7 +21,6 @@ import android.graphics.Rect
 import android.util.Size
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.normalizePriorities
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.DetectionType
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
@@ -138,7 +137,6 @@ internal object ProcessingTestData {
         groupId = scenarioId,
         enabledOnStart = enabledOnStart,
         keepDetecting = keepDetecting,
-        conditionOperator = AND,
         conditions = conditions.map { it.imageCondition },
         actions = actions,
         name = "TestImageEvent",    // No impact on processor
@@ -187,7 +185,6 @@ internal object ProcessingTestData {
         groupId = scenarioId,
         enabledOnStart = enabledOnStart,
         keepDetecting = keepDetecting,
-        conditionOperator = AND,
         conditions = conditions,
         actions = actions,
         name = "TestTriggerEvent",  // No impact on processor

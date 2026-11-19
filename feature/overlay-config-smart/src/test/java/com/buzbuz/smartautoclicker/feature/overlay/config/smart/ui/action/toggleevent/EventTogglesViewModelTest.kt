@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.toggleevent
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
@@ -361,7 +360,6 @@ class EventTogglesViewModelTest {
             id = eventId(id),
             groupId = groupId(groupId),
             name = "Event $id",
-            conditionOperator = AND,
             conditions = List(conditionsCount) { mockk(relaxed = true) },
             actions = List(actionsCount) { mockk(relaxed = true) },
         )

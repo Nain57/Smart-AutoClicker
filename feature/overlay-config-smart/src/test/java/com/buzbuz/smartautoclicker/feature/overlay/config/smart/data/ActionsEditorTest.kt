@@ -17,8 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
@@ -247,7 +245,7 @@ class ActionsEditorTest {
 
         assertTrue(editor.itemCanBeSaved(pause, null))
         assertTrue(editor.itemCanBeSaved(pause, triggerEvent()))
-        assertTrue(editor.itemCanBeSaved(pause, screenEvent(AND)))
+        assertTrue(editor.itemCanBeSaved(pause, screenEvent()))
     }
 
     @Test
@@ -256,7 +254,7 @@ class ActionsEditorTest {
 
         assertFalse(editor.itemCanBeSaved(pause, null))
         assertFalse(editor.itemCanBeSaved(pause, triggerEvent()))
-        assertFalse(editor.itemCanBeSaved(pause, screenEvent(AND)))
+        assertFalse(editor.itemCanBeSaved(pause, screenEvent()))
     }
 
     // --- itemCanBeSaved: click actions ---
@@ -267,8 +265,7 @@ class ActionsEditorTest {
 
         assertFalse(editor.itemCanBeSaved(click, null))
         assertFalse(editor.itemCanBeSaved(click, triggerEvent()))
-        assertFalse(editor.itemCanBeSaved(click, screenEvent(AND)))
-        assertFalse(editor.itemCanBeSaved(click, screenEvent(OR)))
+        assertFalse(editor.itemCanBeSaved(click, screenEvent()))
     }
 
     @Test
@@ -277,8 +274,7 @@ class ActionsEditorTest {
 
         assertTrue(editor.itemCanBeSaved(click, null))
         assertTrue(editor.itemCanBeSaved(click, triggerEvent()))
-        assertTrue(editor.itemCanBeSaved(click, screenEvent(AND)))
-        assertTrue(editor.itemCanBeSaved(click, screenEvent(OR)))
+        assertTrue(editor.itemCanBeSaved(click, screenEvent()))
     }
 
     @Test
@@ -289,19 +285,17 @@ class ActionsEditorTest {
 
     @Test
     fun `click on a specific condition requires a detected condition of the event`() {
-        assertTrue(editor.itemCanBeSaved(click(1, position = specific(CONDITION_ID)), screenEvent(AND)))
-        assertTrue(editor.itemCanBeSaved(click(1, position = specific(CONDITION_ID)), screenEvent(OR)))
-        assertFalse(editor.itemCanBeSaved(click(1, position = specific(OTHER_CONDITION_ID)), screenEvent(AND)))
-        assertFalse(editor.itemCanBeSaved(click(1, position = specific(CONDITION_ID)), screenEvent(AND, detected = false)))
+        assertTrue(editor.itemCanBeSaved(click(1, position = specific(CONDITION_ID)), screenEvent()))
+        assertFalse(editor.itemCanBeSaved(click(1, position = specific(OTHER_CONDITION_ID)), screenEvent()))
+        assertFalse(editor.itemCanBeSaved(click(1, position = specific(CONDITION_ID)), screenEvent(detected = false)))
     }
 
     @Test
     fun `click on the first detected condition requires a detected condition in the event`() {
         val click = click(1, position = Position.Condition(ConditionTarget.FirstDetected))
 
-        assertTrue(editor.itemCanBeSaved(click, screenEvent(AND)))
-        assertTrue(editor.itemCanBeSaved(click, screenEvent(OR)))
-        assertFalse(editor.itemCanBeSaved(click, screenEvent(AND, detected = false)))
+        assertTrue(editor.itemCanBeSaved(click, screenEvent()))
+        assertFalse(editor.itemCanBeSaved(click, screenEvent(detected = false)))
     }
 
     @Test
@@ -312,14 +306,14 @@ class ActionsEditorTest {
     @Test
     fun `edited item state follows parent event changes`() = runTest {
         val click = click(1, position = specific(CONDITION_ID))
-        parentFlow.value = screenEvent(AND)
+        parentFlow.value = screenEvent()
         editor.startEdition(listOf(click))
         editor.startItemEdition(click)
 
         assertTrue(editor.editedItemState.first().canBeSaved)
         assertTrue(editor.listState.first().canBeSaved)
 
-        parentFlow.value = screenEvent(AND, detected = false)
+        parentFlow.value = screenEvent(detected = false)
 
         assertFalse(editor.editedItemState.first().canBeSaved)
         val listState = editor.listState.first()
@@ -390,14 +384,12 @@ class ActionsEditorTest {
     private fun triggerEvent() = testEvent(
         id = EVENT_ID,
         name = "trigger event",
-        conditionOperator = AND,
         conditions = listOf(mockk<TriggerCondition>(relaxed = true)),
     )
 
-    private fun screenEvent(conditionOperator: Int, detected: Boolean = true) = testEvent(
+    private fun screenEvent(detected: Boolean = true) = testEvent(
         id = EVENT_ID,
         name = "screen event",
-        conditionOperator = conditionOperator,
         conditions = listOf(
             mockk<ScreenCondition>(relaxed = true) {
                 every { id } returns CONDITION_ID

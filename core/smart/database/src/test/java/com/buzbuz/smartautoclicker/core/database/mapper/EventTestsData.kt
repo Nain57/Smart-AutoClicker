@@ -18,8 +18,6 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -34,7 +32,6 @@ internal object EventTestsData {
 
     const val EVENT_ID = 1667L
     const val EVENT_NAME = "EventName"
-    const val EVENT_CONDITION_OPERATOR = AND
     const val EVENT_ENABLED_ON_START = true
 
     fun getNewEventGroupEntity(
@@ -68,13 +65,12 @@ internal object EventTestsData {
         id: Long = EVENT_ID,
         groupId: Long = EVENT_GROUP_ID,
         name: String = EVENT_NAME,
-        @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
         enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
         actions: List<Action> = emptyList(),
         conditions: List<Condition> = emptyList(),
         priority: Int = 0,
         keepDetecting: Boolean = false,
         cooldownMs: Long = 0,
-    ) = Event(id.asIdentifier(), groupId.asIdentifier(), name, conditionOperator, enabledOnStart, actions, conditions,
+    ) = Event(id.asIdentifier(), groupId.asIdentifier(), name, enabledOnStart, actions, conditions,
         keepDetecting, cooldownMs, priority)
 }

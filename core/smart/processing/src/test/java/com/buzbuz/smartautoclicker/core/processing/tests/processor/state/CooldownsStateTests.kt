@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.processing.tests.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.CooldownsState
 
@@ -39,7 +38,6 @@ class CooldownsStateTests {
         id = Identifier(databaseId = id),
         groupId = Identifier(databaseId = 1L),
         name = "TestEvent",
-        conditionOperator = AND,
         actions = emptyList(),
         conditions = emptyList(),
         enabledOnStart = true,
@@ -142,7 +140,6 @@ class CooldownsStateTests {
             id = Identifier(databaseId = 2L),
             groupId = Identifier(databaseId = 1L),
             name = "TestTrigger",
-            conditionOperator = AND,
             enabledOnStart = true,
             keepDetecting = false,
             cooldownMs = 0L,

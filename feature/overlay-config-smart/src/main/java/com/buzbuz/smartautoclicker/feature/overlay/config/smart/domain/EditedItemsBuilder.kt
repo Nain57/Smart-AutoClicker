@@ -160,7 +160,6 @@ class EditedItemsBuilder internal constructor(
             id = eventsIdCreator.generateNewIdentifier(),
             groupId = groupId,
             name = defaultValues.eventName(context),
-            conditionOperator = defaultValues.eventConditionOperator(),
             enabledOnStart = true,
             priority = editor.getEditedGroupEventsCount(groupId),
             conditions = emptyList(),

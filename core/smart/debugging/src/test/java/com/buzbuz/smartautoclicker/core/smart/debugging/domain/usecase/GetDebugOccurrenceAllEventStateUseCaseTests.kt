@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
@@ -74,7 +73,6 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
             id = Identifier(databaseId = id),
             groupId = Identifier(databaseId = groupId),
             name = "Event $id",
-            conditionOperator = AND,
             enabledOnStart = enabledOnStart,
             actions = emptyList(),
             conditions = emptyList(),

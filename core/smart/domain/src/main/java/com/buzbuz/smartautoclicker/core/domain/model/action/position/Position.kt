@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.domain.model.action.position
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-
 /**
  * A position on the screen for a gesture or a click.
  *
@@ -33,16 +31,7 @@ sealed interface Position {
      */
     data class Condition(
         val target: ConditionTarget,
-    ) : Position {
-
-        @Deprecated("Transitional bridge for the former nullable id, a null id being FirstDetected. Use target.")
-        constructor(conditionId: Identifier?) :
-                this(conditionId?.let(ConditionTarget::Specific) ?: ConditionTarget.FirstDetected)
-
-        @Deprecated("Transitional bridge for the former nullable id, a null id being FirstDetected. Use target.")
-        val conditionId: Identifier?
-            get() = (target as? ConditionTarget.Specific)?.conditionId
-    }
+    ) : Position
 
     /**
      * A position defined by its coordinates.

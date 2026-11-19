@@ -24,7 +24,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -345,7 +344,6 @@ class EditedItemsBuilderTest {
     private fun screenEvent(conditions: List<ScreenCondition>, actions: List<Action>) = testEvent(
         id = EVENT_ID,
         name = "event",
-        conditionOperator = AND,
         conditions = conditions,
         actions = actions,
         priority = 0,

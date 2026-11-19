@@ -117,7 +117,6 @@ internal fun event(
         id = Identifier(databaseId = id),
         groupId = Identifier(databaseId = groupId),
         name = "Event $id",
-        conditionOperator = 1,
         enabledOnStart = true,
         actions = actions,
         conditions = conditions,

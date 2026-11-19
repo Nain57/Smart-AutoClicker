@@ -522,7 +522,6 @@ class EventDialogViewModelTest {
         id = EVENT_ID,
         groupId = GROUP_ID,
         name = EVENT_NAME,
-        conditionOperator = AND,
         enabledOnStart = true,
         actions = actions,
         conditions = conditions,

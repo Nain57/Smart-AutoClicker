@@ -26,7 +26,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -295,7 +294,6 @@ class RoomScenarioDataSourceTests {
             id = eventId,
             groupId = Identifier(tempId = groupTempId),
             name = "Event $tempId",
-            conditionOperator = AND,
             enabledOnStart = true,
             actions = listOf(
                 Pause(

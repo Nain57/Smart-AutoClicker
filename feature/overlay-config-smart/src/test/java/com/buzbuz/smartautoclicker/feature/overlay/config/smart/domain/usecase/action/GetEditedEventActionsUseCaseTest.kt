@@ -150,7 +150,6 @@ class GetEditedEventActionsUseCaseTest {
     private fun triggerEvent() = testEvent(
         id = EVENT_ID,
         name = "Event",
-        conditionOperator = 1,
     )
 }
 

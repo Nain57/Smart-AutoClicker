@@ -389,7 +389,6 @@ class FixEventChildrenCopyViewModelTest {
             id = EVENT_ID,
             groupId = GROUP_ID,
             name = "event",
-            conditionOperator = 1,
             enabledOnStart = true,
             actions = actions,
             conditions = conditions,

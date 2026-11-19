@@ -329,7 +329,6 @@ class EventCopyViewModelTest {
             id = eventId(id),
             groupId = SOURCE_GROUP_ID,
             name = name,
-            conditionOperator = 1,
             enabledOnStart = true,
             actions = emptyList(),
             conditions = emptyList(),

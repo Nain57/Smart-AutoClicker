@@ -18,8 +18,6 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -39,8 +37,6 @@ internal class EditionDefaultValues {
 
     fun eventName(context: Context): String =
         context.getString(R.string.default_event_name)
-    @ConditionOperator fun eventConditionOperator(): Int =
-        AND
 
     fun conditionName(context: Context): String =
         context.getString(R.string.default_condition_name)

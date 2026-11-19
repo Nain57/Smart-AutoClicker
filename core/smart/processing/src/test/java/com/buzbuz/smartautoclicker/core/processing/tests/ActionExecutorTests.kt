@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.actions.model.BuiltGesture
 import com.buzbuz.smartautoclicker.core.common.actions.model.HeldPointer
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -88,7 +87,7 @@ class ActionExecutorTests {
         private val TEST_TARGET_GROUP_ID = Identifier(databaseId = 200L)
 
         fun getNewDefaultEvent(conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
-            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", AND, true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
+            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
 
         fun getNewDefaultClickUserPos(id: Long, duration: Long = TEST_DURATION) =
             Click(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 0, duration,

@@ -44,7 +44,6 @@ internal object ProcessingData {
         id = Identifier(databaseId = id),
         groupId = Identifier(databaseId = 1L),
         name = "TOTO",
-        conditionOperator = AND,
         priority = 0,
         actions = actions.toMutableList(),
         conditions = conditions.map { condition -> condition.copy(link = ConditionLink(operator = operator)) },

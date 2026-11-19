@@ -293,7 +293,6 @@ class EventsViewModelTest {
             id = Identifier(id = id),
             groupId = Identifier(id = groupId),
             name = "Event $id",
-            conditionOperator = 1,
             enabledOnStart = enabled,
             actions = emptyList(),
             conditions = emptyList(),

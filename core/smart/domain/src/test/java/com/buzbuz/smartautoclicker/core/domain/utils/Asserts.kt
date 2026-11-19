@@ -40,7 +40,6 @@ private fun assertSameEventNoIdCheck(expected: Event, actual: Event) {
     assertTrue(
         "Events content are not the same",
         expected.name == actual.name
-            && expected.conditionOperator == actual.conditionOperator
             && expected.enabledOnStart == actual.enabledOnStart
             && expected.priority == actual.priority
     )

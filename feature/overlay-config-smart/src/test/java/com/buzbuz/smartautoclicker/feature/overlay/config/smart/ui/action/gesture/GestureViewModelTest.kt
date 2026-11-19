@@ -24,7 +24,6 @@ import android.os.Build
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
@@ -751,7 +750,6 @@ class GestureViewModelTest {
     private fun screenEvent() = testEvent(
         id = EVENT_ID,
         name = "Event",
-        conditionOperator = AND,
         priority = 0,
         keepDetecting = false,
         cooldownMs = 0,

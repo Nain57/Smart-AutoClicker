@@ -171,7 +171,6 @@ class ConditionExpressionBackupRoundTripTests {
             id = eventId,
             groupId = groupId,
             name = "Event",
-            conditionOperator = AND,
             enabledOnStart = true,
             actions = listOf(
                 newClick(Identifier(tempId = 200L), eventId, CLICK_FIRST_DETECTED, 0, ConditionTarget.FirstDetected),

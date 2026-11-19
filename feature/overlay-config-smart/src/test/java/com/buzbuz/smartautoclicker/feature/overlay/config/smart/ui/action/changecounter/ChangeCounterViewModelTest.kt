@@ -22,7 +22,6 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -482,7 +481,6 @@ class ChangeCounterViewModelTest {
     private fun screenEvent() = testEvent(
         id = EVENT_ID,
         name = "Event",
-        conditionOperator = AND,
         priority = 0,
         keepDetecting = false,
         cooldownMs = 0,

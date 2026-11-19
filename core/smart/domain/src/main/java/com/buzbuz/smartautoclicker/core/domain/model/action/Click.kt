@@ -69,13 +69,6 @@ data class Click(
     fun getClickOnConditionId(): Identifier? =
         ((position as? Position.Condition)?.target as? ConditionTarget.Specific)?.conditionId
 
-    @Deprecated(
-        "Former rule for AND events, a FirstDetected target being an unselected condition. " +
-                "Use isClickOnConditionValid(conditions)."
-    )
-    fun isClickOnConditionValid(): Boolean =
-        position !is Position.Condition || position.target is ConditionTarget.Specific
-
     /** @return true if the condition targets of the position and the offset are valid in [conditions]. */
     fun isClickOnConditionValid(conditions: List<Condition>): Boolean =
         position.isConditionTargetValidIn(conditions) && offset.isConditionTargetValidIn(conditions)

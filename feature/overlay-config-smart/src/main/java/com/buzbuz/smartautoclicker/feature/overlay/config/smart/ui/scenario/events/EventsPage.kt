@@ -69,7 +69,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -613,7 +612,6 @@ private fun previewGroup(id: Long, name: String, eventsNames: List<String>): UiE
             id = Identifier(id = id * 100 + index),
             groupId = groupId,
             name = eventName,
-            conditionOperator = AND,
             enabledOnStart = index != 1,
             actions = emptyList(),
             conditions = emptyList(),

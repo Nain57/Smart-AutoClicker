@@ -30,7 +30,6 @@ import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.database.datasource.RoomScenarioDataSource
 import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
@@ -241,7 +240,6 @@ class SmartScenarioBackupRoundTripTests {
             id = id,
             groupId = groupId,
             name = name,
-            conditionOperator = AND,
             enabledOnStart = true,
             actions = listOf(action),
             conditions = listOf(

@@ -20,7 +20,6 @@ import android.graphics.Point
 import android.graphics.Rect
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
@@ -54,7 +53,6 @@ internal object FingerResolverTestData {
         id = EVENT_ID,
         groupId = SCENARIO_ID,
         name = "Event",
-        conditionOperator = AND,
         conditions = conditions,
         actions = emptyList(),
         enabledOnStart = true,

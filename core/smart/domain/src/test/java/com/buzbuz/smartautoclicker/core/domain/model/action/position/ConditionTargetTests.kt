@@ -36,9 +36,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -111,7 +109,6 @@ class ConditionTargetTests {
         id = eventId,
         groupId = Identifier(databaseId = 100L),
         name = "Event",
-        conditionOperator = AND,
         enabledOnStart = true,
         actions = actions,
         conditions = conditions,
@@ -176,14 +173,5 @@ class ConditionTargetTests {
     fun `event with an invalid expression is incomplete`() {
         val unbalanced = listOf(visible.copy(link = ConditionLink(openingParentheses = 1)), trigger)
         assertFalse(event(listOf(click(coordinates)), unbalanced).isComplete())
-    }
-
-    @Test
-    @Suppress("DEPRECATION")
-    fun `deprecated nullable id bridge round trips`() {
-        assertEquals(ConditionTarget.FirstDetected, Position.Condition(conditionId = null).target)
-        assertNull(Position.Condition(ConditionTarget.FirstDetected).conditionId)
-        assertEquals(specific(visible), Position.Condition(visible.id).target)
-        assertEquals(visible.id, Position.Condition(specific(visible)).conditionId)
     }
 }

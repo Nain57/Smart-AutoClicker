@@ -17,8 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -29,7 +27,6 @@ internal fun testEvent(
     id: Identifier,
     groupId: Identifier = TEST_GROUP_ID,
     name: String = "event",
-    @ConditionOperator conditionOperator: Int = AND,
     actions: List<Action> = emptyList(),
     conditions: List<Condition> = emptyList(),
     enabledOnStart: Boolean = true,
@@ -40,7 +37,6 @@ internal fun testEvent(
     id = id,
     groupId = groupId,
     name = name,
-    conditionOperator = conditionOperator,
     enabledOnStart = enabledOnStart,
     actions = actions,
     conditions = conditions,
