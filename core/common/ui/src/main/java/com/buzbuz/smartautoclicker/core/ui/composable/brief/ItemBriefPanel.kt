@@ -90,6 +90,7 @@ internal fun BoxScope.ItemBriefPanel(
     visible: Boolean,
     isLandscape: Boolean,
     landscapeItemSize: DpSize,
+    portraitItemWidth: Dp,
     pagerState: PagerState,
     emptyText: String,
     itemKey: (index: Int) -> Any,
@@ -177,16 +178,21 @@ internal fun BoxScope.ItemBriefPanel(
                             .padding(horizontal = KlickrTheme.spacing.xl),
                     )
                 } else {
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(ItemHeightPortrait),
-                        contentPadding = PaddingValues(horizontal = ItemPeekWidthPortrait + KlickrTheme.spacing.s),
-                        pageSpacing = KlickrTheme.spacing.s,
-                        key = itemKey,
-                    ) { page ->
-                        ItemBriefPage(pagerState, page, Orientation.Horizontal, fadeUnfocused = false, itemContent)
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth().height(ItemHeightPortrait)) {
+                        val defaultPadding = ItemPeekWidthPortrait + KlickrTheme.spacing.s
+                        val horizontalPadding =
+                            if (portraitItemWidth == Dp.Unspecified) defaultPadding
+                            else ((maxWidth - portraitItemWidth) / 2).coerceAtLeast(defaultPadding)
+
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = horizontalPadding),
+                            pageSpacing = KlickrTheme.spacing.m,
+                            key = itemKey,
+                        ) { page ->
+                            ItemBriefPage(pagerState, page, Orientation.Horizontal, fadeUnfocused = false, itemContent)
+                        }
                     }
                 }
 
@@ -402,6 +408,7 @@ private fun ItemBriefPanelPreview() {
                 visible = true,
                 isLandscape = isLandscape,
                 landscapeItemSize = ItemSizeLandscape,
+                portraitItemWidth = Dp.Unspecified,
                 pagerState = rememberPagerState(initialPage = 1) { 3 },
                 emptyText = "No items",
                 itemKey = { index -> index },

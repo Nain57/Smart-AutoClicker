@@ -33,7 +33,8 @@ internal val briefCardWidth: Dp
         if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) BriefCardWidthLandscape
         else BriefCardWidthPortrait
 
-private val BriefCardWidthPortrait = 300.dp
+/** The width of a card in a brief panel in portrait, as the portraitItemWidth of an ItemBriefScreenOverlay. */
+internal val BriefCardWidthPortrait = 300.dp
 private val BriefCardWidthLandscape = 225.dp
 
 /** The size of a card in a brief panel in landscape, as the landscapeItemSize of an ItemBriefScreenOverlay. */

@@ -55,6 +55,7 @@ import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverl
 import com.buzbuz.smartautoclicker.core.ui.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardLandscapeSize
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardWidthPortrait
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.capture.ColorCaptureDestination
@@ -139,6 +140,7 @@ internal fun ScreenConditionsBriefScreen(
         visible = isBriefVisible,
         isAutoHideEnabled = state.isAutoHideEnabled,
         landscapeItemSize = BriefCardLandscapeSize,
+        portraitItemWidth = BriefCardWidthPortrait,
         visualization = {
             state.visualization?.let { visualization ->
                 ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)

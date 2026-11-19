@@ -116,6 +116,7 @@ internal fun DumbScenarioBriefScreen(
         visible = isBriefVisible && state.mode != DumbScenarioBriefMode.ACTION_TESTING,
         isPanelEnabled = state.mode != DumbScenarioBriefMode.GESTURE_CAPTURE,
         landscapeItemSize = DumbBriefCardLandscapeSize,
+        portraitItemWidth = BriefCardWidthPortrait,
         visualization = {
             state.visualization?.let { visualization ->
                 DumbActionBriefCanvas(

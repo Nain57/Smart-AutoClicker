@@ -39,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
@@ -66,6 +67,8 @@ import kotlin.time.Duration.Companion.seconds
  * @param isPanelEnabled false to keep the panel hidden, such as while the screen touches are used to record a gesture.
  * @param visualization the focused item on the screen. Positions in it are screen positions.
  * @param landscapeItemSize the size of the items in the panel in landscape, square by default.
+ * @param portraitItemWidth the width of the items in the panel in portrait, keeping the previous and next items close
+ * to the focused one. Unspecified by default, for the items to fill the panel width minus a peek of their neighbours.
  * @param itemContent the item at the index in the panel, filling the space given to it.
  */
 @Composable
@@ -83,6 +86,7 @@ fun ItemBriefScreenOverlay(
     isPanelEnabled: Boolean = true,
     isAutoHideEnabled: Boolean = true,
     landscapeItemSize: DpSize = ItemSizeLandscape,
+    portraitItemWidth: Dp = Dp.Unspecified,
     visualization: @Composable () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
 ) {
@@ -185,6 +189,7 @@ fun ItemBriefScreenOverlay(
                 visible = isPanelVisible && isPanelEnabled,
                 isLandscape = isLandscape,
                 landscapeItemSize = landscapeItemSize,
+                portraitItemWidth = portraitItemWidth,
                 pagerState = pagerState,
                 emptyText = emptyText,
                 itemKey = { index -> currentItemKey(index) },

@@ -114,7 +114,8 @@ private fun DetailsText(text: String, isError: Boolean) {
     )
 }
 
-private val BriefCardWidthPortrait: Dp = 300.dp
+/** The width of the items of the brief panel in portrait. */
+internal val BriefCardWidthPortrait: Dp = 300.dp
 private val BriefCardWidthLandscape: Dp = 225.dp
 
 /** The size of the items of the brief panel in landscape. */

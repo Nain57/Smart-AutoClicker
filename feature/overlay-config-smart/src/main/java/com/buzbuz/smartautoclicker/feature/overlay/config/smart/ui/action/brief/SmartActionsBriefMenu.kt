@@ -59,6 +59,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.pushAc
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.selection.ActionType
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.selection.ActionTypeSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardLandscapeSize
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardWidthPortrait
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.action.pushActionCopy
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
@@ -125,6 +126,7 @@ internal fun SmartActionsBriefScreen(
         isPanelEnabled = state.mode != SmartActionsBriefMode.GESTURE_CAPTURE,
         isAutoHideEnabled = state.isAutoHideEnabled,
         landscapeItemSize = BriefCardLandscapeSize,
+        portraitItemWidth = BriefCardWidthPortrait,
         visualization = {
             state.visualization?.let { visualization ->
                 SmartActionBriefCanvas(
