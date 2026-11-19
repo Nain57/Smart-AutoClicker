@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditio
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Literal
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
@@ -100,7 +101,9 @@ class ActionMapperTests {
         ).copy(
             id = Identifier(id = ACTION_DB_ID, asTemporary = true),
             eventId = Identifier(id = ActionTestsData.ACTION_EVENT_ID, asTemporary = true),
-            position = Position.Condition(Identifier(id = CLICK_CONDITION_DB_ID, asTemporary = true)),
+            position = Position.Condition(
+                target = ConditionTarget.Specific(Identifier(id = CLICK_CONDITION_DB_ID, asTemporary = true)),
+            ),
         )
 
         assertEquals(
@@ -289,11 +292,34 @@ class ActionMapperTests {
                 clickOnConditionId = CLICK_CONDITION_DB_ID,
             ),
             ActionTestsData
-                .getNewClick(eventId = ActionTestsData.ACTION_EVENT_ID, x = null, y = null)
+                .getNewClick(
+                    eventId = ActionTestsData.ACTION_EVENT_ID,
+                    x = null,
+                    y = null,
+                    clickOnConditionId = CLICK_CONDITION_DB_ID,
+                )
                 .toGestureMotionEntities(
                     fingerId = ActionTestsData.CLICK_FINGER_ID,
                     clickOnConditionDbId = CLICK_CONDITION_DB_ID,
                 ),
+        )
+    }
+
+    @Test
+    fun clickOnFirstDetectedCondition_toGestureMotionEntities() {
+        assertEquals(
+            ActionTestsData.getNewClickMotionEntities(
+                fingerId = ActionTestsData.CLICK_FINGER_ID,
+                pressMotionId = DATABASE_ID_INSERTION,
+                waitMotionId = DATABASE_ID_INSERTION,
+                releaseMotionId = DATABASE_ID_INSERTION,
+                x = null,
+                y = null,
+                clickOnConditionId = null,
+            ),
+            ActionTestsData
+                .getNewClick(eventId = ActionTestsData.ACTION_EVENT_ID, x = null, y = null)
+                .toGestureMotionEntities(fingerId = ActionTestsData.CLICK_FINGER_ID, clickOnConditionDbId = null),
         )
     }
 

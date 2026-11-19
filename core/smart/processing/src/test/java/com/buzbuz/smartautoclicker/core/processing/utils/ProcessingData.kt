@@ -23,13 +23,17 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.DetectionType
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 /** Test data and helpers for the detection tests. */
 internal object ProcessingData {
 
-    /** Instantiates a new event with only the useful values for the tests. */
+    /**
+     * Instantiates a new event with only the useful values for the tests.
+     * @param operator the operator between each condition, set on their links.
+     */
     fun newEvent(
         id: Long = 1L,
         @ConditionOperator operator: Int = AND,
@@ -40,10 +44,10 @@ internal object ProcessingData {
         id = Identifier(databaseId = id),
         groupId = Identifier(databaseId = 1L),
         name = "TOTO",
-        conditionOperator = operator,
+        conditionOperator = AND,
         priority = 0,
         actions = actions.toMutableList(),
-        conditions = conditions.toMutableList(),
+        conditions = conditions.map { condition -> condition.copy(link = ConditionLink(operator = operator)) },
         enabledOnStart = enableOnStart,
         keepDetecting = false,
         cooldownMs = 0,

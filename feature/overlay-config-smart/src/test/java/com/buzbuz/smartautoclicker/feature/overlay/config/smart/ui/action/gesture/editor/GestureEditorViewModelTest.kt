@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -132,7 +133,7 @@ class GestureEditorViewModelTest {
 
     @Test
     fun `dragged position replaces the condition with literal coordinates`() = runTest {
-        createViewModel(allMotions(), gesture = gesture(pressPosition = Position.Condition(CONDITION_ID)))
+        createViewModel(allMotions(), gesture = gesture(pressPosition = Position.Condition(ConditionTarget.Specific(CONDITION_ID))))
         collectUiState()
 
         viewModel.updateMotionPosition(fingerIndex = 0, motionId = Identifier(id = PRESS_ID), x = 50, y = 60)
@@ -153,7 +154,7 @@ class GestureEditorViewModelTest {
     fun `target position is the displayed position of the motion`() = runTest {
         createViewModel(
             singleMotion(Identifier(id = PRESS_ID)),
-            gesture = gesture(pressPosition = Position.Condition(CONDITION_ID)),
+            gesture = gesture(pressPosition = Position.Condition(ConditionTarget.Specific(CONDITION_ID))),
         )
         collectUiState()
 

@@ -54,9 +54,11 @@ class ReplaceMissingScreenConditionReferenceUseCase @Inject constructor() {
 
         when (this) {
             is Click -> {
-                if (getClickOnConditionId() == missingReference.conditionId) {
-                    return copy(position = Position.Condition(conditionId = replacement.id))
-                }
+                val newClick = copy(
+                    position = position?.replaceConditionId(missingReference.conditionId, replacement.id),
+                    offset = offset?.replaceConditionId(missingReference.conditionId, replacement.id),
+                )
+                if (newClick != this) return newClick
 
                 Log.e(TAG, "Can't replace, can't find missing reference to replace")
                 return null

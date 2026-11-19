@@ -360,7 +360,7 @@ private fun CoordinatesFade(color: Color, overflow: Dp, modifier: Modifier = Mod
     )
 }
 
-/** The condition clicked on, selecting another one when clicked if the user must pick it. */
+/** The condition clicked on, selecting another one when clicked. */
 @Composable
 private fun PositionConditionCard(
     position: GesturePositionUiState.OnCondition,
@@ -371,22 +371,21 @@ private fun PositionConditionCard(
     val title = stringResource(
         when {
             position.inError -> R.string.message_title_gesture_on_condition_error
-            position.condition != null -> R.string.message_title_gesture_on_condition_and
-            else -> R.string.message_title_gesture_on_condition_or
+            position.isFirstDetected -> R.string.message_title_gesture_on_condition_first_detected
+            else -> R.string.message_title_gesture_on_condition_specific
         }
     )
     val description = FieldDescription.Single(
         when {
             position.inError -> stringResource(R.string.message_desc_gesture_on_condition_error)
-            position.condition != null ->
-                stringResource(R.string.message_desc_gesture_on_condition_and, position.condition.name)
-            else -> stringResource(R.string.message_desc_gesture_on_condition_or)
+            position.isFirstDetected -> stringResource(R.string.message_desc_gesture_on_condition_first_detected)
+            else -> stringResource(R.string.message_desc_gesture_on_condition_specific, position.condition?.name.orEmpty())
         }
     )
     ContentCard(
         modifier = modifier.fillMaxWidth(),
         style = CardStyle.Outlined,
-        onClick = if (position.isConditionSelectable) onClick else null,
+        onClick = onClick,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
@@ -464,11 +463,11 @@ private fun GesturePositionFieldPreviewList() {
                 visualization = ScreenConditionVisualization.Image(previewImageCondition()),
                 isInError = false,
             ),
-            isConditionSelectable = true,
+            isFirstDetected = false,
             inError = false,
         ),
-        GesturePositionUiState.OnCondition(condition = null, isConditionSelectable = false, inError = false),
-        GesturePositionUiState.OnCondition(condition = null, isConditionSelectable = true, inError = true),
+        GesturePositionUiState.OnCondition(condition = null, isFirstDetected = true, inError = false),
+        GesturePositionUiState.OnCondition(condition = null, isFirstDetected = false, inError = true),
     ).forEachIndexed { index, position ->
         if (index != 0) HorizontalDivider()
         GesturePositionField(

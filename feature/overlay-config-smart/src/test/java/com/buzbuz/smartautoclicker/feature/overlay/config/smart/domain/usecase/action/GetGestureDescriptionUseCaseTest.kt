@@ -25,11 +25,11 @@ import android.os.Build
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -37,7 +37,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.ui.model.GestureDescription
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.every
 import io.mockk.mockk
@@ -96,7 +95,7 @@ class GetGestureDescriptionUseCaseTest {
 
     @Test
     fun `condition position is at the center of its condition, with its display`() = runTest {
-        val description = useCase(gesture(pressPosition = Position.Condition(SECOND_CONDITION_ID)))
+        val description = useCase(gesture(pressPosition = Position.Condition(ConditionTarget.Specific(SECOND_CONDITION_ID))))
 
         val press = description.fingers.single().waypoints.first()
         assertEquals(PointF(200f, 300f), press.position)
@@ -104,10 +103,8 @@ class GetGestureDescriptionUseCaseTest {
     }
 
     @Test
-    fun `condition position uses the first condition with the OR operator`() = runTest {
-        every { mockEditionState.getEditedEvent() } returns screenEvent(conditionOperator = OR)
-
-        val description = useCase(gesture(pressPosition = Position.Condition(SECOND_CONDITION_ID)))
+    fun `first detected condition position uses the first condition`() = runTest {
+        val description = useCase(gesture(pressPosition = Position.Condition(ConditionTarget.FirstDetected)))
 
         assertEquals(PointF(5f, 5f), description.waypointPositions().first())
     }
@@ -165,15 +162,6 @@ class GetGestureDescriptionUseCaseTest {
         priority = 0,
         color = 0xFFFF0000.toInt(),
         detectionArea = area,
-    )
-
-    private fun screenEvent(conditionOperator: Int) = testEvent(
-        id = EVENT_ID,
-        name = "Event",
-        conditionOperator = conditionOperator,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
     )
 }
 

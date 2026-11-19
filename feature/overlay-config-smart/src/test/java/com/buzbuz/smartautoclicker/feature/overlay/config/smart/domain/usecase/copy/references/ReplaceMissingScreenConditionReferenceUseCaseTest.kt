@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -101,68 +102,68 @@ class ReplaceMissingScreenConditionReferenceUseCaseTest {
 
     @Test
     fun `replace condition id in gesture press position`() {
-        val action = gesture(finger(pressMotion(Position.Condition(OLD_CONDITION_ID))))
+        val action = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID)))))
 
         val result = useCase(action, missingRef, replacement) as Gesture
         val updatedPosition = (result.fingers[0].motions[0] as GestureFingerMotion.Press).position as Position.Condition
-        assertEquals(REPLACEMENT_CONDITION_ID, updatedPosition.conditionId)
+        assertEquals(ConditionTarget.Specific(REPLACEMENT_CONDITION_ID), updatedPosition.target)
     }
 
     @Test
     fun `replace condition id in gesture move position`() {
         val action = gesture(finger(
             pressMotion(literalPosition()),
-            moveMotion(Position.Condition(OLD_CONDITION_ID)),
+            moveMotion(Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID))),
         ))
 
         val result = useCase(action, missingRef, replacement) as Gesture
         val updatedPosition = (result.fingers[0].motions[1] as GestureFingerMotion.Move).position as Position.Condition
-        assertEquals(REPLACEMENT_CONDITION_ID, updatedPosition.conditionId)
+        assertEquals(ConditionTarget.Specific(REPLACEMENT_CONDITION_ID), updatedPosition.target)
     }
 
     @Test
     fun `replace condition id in gesture press offset`() {
         val action = gesture(finger(pressMotion(
             position = literalPosition(),
-            offset = Position.Condition(OLD_CONDITION_ID),
+            offset = Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID)),
         )))
 
         val result = useCase(action, missingRef, replacement) as Gesture
         val updatedOffset = (result.fingers[0].motions[0] as GestureFingerMotion.Press).offset as Position.Condition
-        assertEquals(REPLACEMENT_CONDITION_ID, updatedOffset.conditionId)
+        assertEquals(ConditionTarget.Specific(REPLACEMENT_CONDITION_ID), updatedOffset.target)
     }
 
     @Test
     fun `replace condition id in gesture move offset`() {
         val action = gesture(finger(
             pressMotion(literalPosition()),
-            moveMotion(position = literalPosition(), offset = Position.Condition(OLD_CONDITION_ID)),
+            moveMotion(position = literalPosition(), offset = Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID))),
             releaseMotion(),
         ))
 
         val result = useCase(action, missingRef, replacement) as Gesture
         val updatedOffset = (result.fingers[0].motions[1] as GestureFingerMotion.Move).offset as Position.Condition
-        assertEquals(REPLACEMENT_CONDITION_ID, updatedOffset.conditionId)
+        assertEquals(ConditionTarget.Specific(REPLACEMENT_CONDITION_ID), updatedOffset.target)
     }
 
     @Test
     fun `replace condition id in every finger of the gesture`() {
         val action = gesture(
-            finger(pressMotion(Position.Condition(OLD_CONDITION_ID))),
-            finger(pressMotion(Position.Condition(OLD_CONDITION_ID))),
+            finger(pressMotion(Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID)))),
+            finger(pressMotion(Position.Condition(ConditionTarget.Specific(OLD_CONDITION_ID)))),
         )
 
         val result = useCase(action, missingRef, replacement) as Gesture
         result.fingers.forEach { finger ->
             val updatedPosition = (finger.motions[0] as GestureFingerMotion.Press).position as Position.Condition
-            assertEquals(REPLACEMENT_CONDITION_ID, updatedPosition.conditionId)
+            assertEquals(ConditionTarget.Specific(REPLACEMENT_CONDITION_ID), updatedPosition.target)
         }
     }
 
     @Test
     fun `gesture with non-matching condition id and coordinates is unchanged`() {
         val action = gesture(finger(
-            pressMotion(Position.Condition(Identifier(databaseId = 999L))),
+            pressMotion(Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 999L)))),
             moveMotion(Position.Coordinates(CoordinatesValue.Counter("counter"), CoordinatesValue.Literal(0))),
             waitMotion(),
             releaseMotion(),
@@ -264,11 +265,11 @@ class ReplaceMissingScreenConditionReferenceUseCaseTest {
         id = Identifier(databaseId = 54L),
     )
 
-    private fun click(clickOnConditionId: Identifier?) = Click(
+    private fun click(clickOnConditionId: Identifier) = Click(
         id = ACTION_ID,
         eventId = EVENT_ID,
         priority = 0,
-        position = Position.Condition(conditionId = clickOnConditionId),
+        position = Position.Condition(ConditionTarget.Specific(clickOnConditionId)),
         pressDuration = 100L,
     )
 

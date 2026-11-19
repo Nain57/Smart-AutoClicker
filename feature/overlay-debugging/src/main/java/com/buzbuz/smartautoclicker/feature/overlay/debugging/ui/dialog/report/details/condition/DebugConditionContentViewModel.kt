@@ -28,8 +28,7 @@ import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.ext.getConditionBitmap
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -46,6 +45,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.DebugReportEventOccurrenceDetailsDestination
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.formatDebugDuration
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.getConditionExpressionDisplayText
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.toNaturalDisplayString
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -95,15 +95,20 @@ class DebugConditionContentViewModel @Inject constructor(
 
     private fun Event.toHeaderItem(): EventOccurrenceItem.Header =
         EventOccurrenceItem.Header(
-            conditionOperatorValueText = conditionOperator.getOperatorDisplayName(),
+            conditionExpressionText = conditions.getConditionExpressionDisplayText(context),
         )
 
-    /** Conditions are displayed in the event order, only the ones with a result are kept. */
+    /**
+     * Conditions are displayed in the event order. The ones without a result have been skipped by the evaluation, as
+     * they could not change the event result.
+     */
     private fun List<DebugReportConditionResult>.toItems(event: Event): List<EventOccurrenceItem> =
         event.conditions
             .sortedBy { condition -> condition.priority }
             .mapNotNull { condition ->
-                val result = find { result -> condition.id.databaseId == result.conditionId } ?: return@mapNotNull null
+                val result = find { result -> condition.id.databaseId == result.conditionId }
+                    ?: return@mapNotNull condition.toNotEvaluatedItem()
+
                 when {
                     condition is ScreenCondition && result is DebugReportConditionResult.ScreenCondition ->
                         condition.toItem(result)
@@ -112,6 +117,13 @@ class DebugConditionContentViewModel @Inject constructor(
                     else -> null
                 }
             }
+
+    private fun Condition.toNotEvaluatedItem(): EventOccurrenceItem =
+        EventOccurrenceItem.NotEvaluated(
+            id = id.databaseId,
+            conditionName = name,
+            iconRes = getIcon(),
+        )
 
     private fun ScreenCondition.toItem(result: DebugReportConditionResult.ScreenCondition): EventOccurrenceItem =
         EventOccurrenceItem.Screen(
@@ -155,18 +167,15 @@ class DebugConditionContentViewModel @Inject constructor(
         }
 
     @DrawableRes
-    private fun TriggerCondition.getIcon(): Int =
+    private fun Condition.getIcon(): Int =
         when (this) {
+            is ScreenCondition.Color -> R.drawable.ic_condition_color
+            is ScreenCondition.Image -> R.drawable.ic_condition_image
+            is ScreenCondition.Number -> R.drawable.ic_condition_number
+            is ScreenCondition.Text -> R.drawable.ic_condition_text
             is TriggerCondition.OnBroadcastReceived -> R.drawable.ic_condition_broadcast_received
             is TriggerCondition.OnCounterCountReached -> R.drawable.ic_condition_counter_reached
             is TriggerCondition.OnTimerReached -> R.drawable.ic_condition_timer_reached
-        }
-
-    private fun Int.getOperatorDisplayName(): String =
-        when (this) {
-            AND -> context.getString(R.string.condition_operator_and)
-            OR -> context.getString(R.string.condition_operator_or)
-            else -> ""
         }
 
     private fun String.getIntentActionDisplayName(): String {

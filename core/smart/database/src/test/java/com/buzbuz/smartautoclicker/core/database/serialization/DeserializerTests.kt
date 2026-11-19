@@ -39,6 +39,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraType
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatDeserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV26Deserializer
 import com.buzbuz.smartautoclicker.core.database.utils.encodeToJsonObject
 
 import org.junit.Assert.assertEquals
@@ -63,10 +64,12 @@ class DeserializerTests {
                     group = EventGroupEntity(id = 1, scenarioId = 1, name = "Group", enabledOnStart = false, priority = 3),
                     events = listOf(
                         CompleteEventEntity(
-                            event = EventEntity(1, 1, "Event", 1, 0, true, keepDetecting = true, detectionCooldownMs = 0),
+                            event = EventEntity(1, 1, "Event", 0, true, keepDetecting = true, detectionCooldownMs = 0),
                             conditions = listOf(
-                                ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1),
-                                ConditionEntity(2, 1, "Trigger", ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastAction = "org.action"),
+                                ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1,
+                                    openingParentheses = 1),
+                                ConditionEntity(2, 1, "Trigger", ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastAction = "org.action",
+                                    operator = 2, closingParentheses = 1),
                             ),
                             actions = listOf(
                                 CompleteActionEntity(
@@ -106,9 +109,16 @@ class DeserializerTests {
 
     @Test
     fun deserialization_beforeEventGroups_compatDeserializer() {
-        val deserializer = DeserializerFactory.create(context, DATABASE_VERSION - 1)
+        val deserializer = DeserializerFactory.create(context, 25)
 
         assertTrue(deserializer is CompatDeserializer)
+    }
+
+    @Test
+    fun deserialization_beforeConditionExpressions_compatV26Deserializer() {
+        val deserializer = DeserializerFactory.create(context, 26)
+
+        assertTrue(deserializer is CompatV26Deserializer)
     }
 
     @Test

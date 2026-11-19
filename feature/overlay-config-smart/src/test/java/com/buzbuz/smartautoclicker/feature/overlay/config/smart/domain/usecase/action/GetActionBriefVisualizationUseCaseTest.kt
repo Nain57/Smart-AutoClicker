@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -104,7 +105,7 @@ class GetActionBriefVisualizationUseCaseTest {
                 pressDurationMs = 50L,
                 condition = ScreenConditionVisualization.Color(CONDITION_COLOR),
             ),
-            useCase(click(position = Position.Condition(CONDITION_ID), pressDurationMs = 50L)),
+            useCase(click(position = Position.Condition(ConditionTarget.Specific(CONDITION_ID)), pressDurationMs = 50L)),
         )
     }
 
@@ -112,7 +113,7 @@ class GetActionBriefVisualizationUseCaseTest {
     fun `click on an unknown condition is visualized without condition`() = runTest {
         assertEquals(
             ActionBriefVisualization.Click(position = null, pressDurationMs = 50L),
-            useCase(click(position = Position.Condition(Identifier(id = 99L)), pressDurationMs = 50L)),
+            useCase(click(position = Position.Condition(ConditionTarget.Specific(Identifier(id = 99L))), pressDurationMs = 50L)),
         )
     }
 

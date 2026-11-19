@@ -184,7 +184,6 @@ class EventGroupsDaoTests {
             id = id,
             groupId = groupId,
             name = "event $id",
-            conditionOperator = 1,
             priority = priority,
         )
 }

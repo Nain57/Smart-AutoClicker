@@ -1,0 +1,415 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.processing.tests.processor
+
+import android.graphics.Rect
+import android.os.Build
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.detection.ImageDetector
+import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.EXACT
+import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
+import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsVerifier
+import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
+import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
+import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
+
+import kotlinx.coroutines.test.runTest
+
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.Mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
+import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
+import org.robolectric.annotation.Config
+
+/** Tests the evaluation of the conditions expression of an event by the [ConditionsVerifier]. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [Build.VERSION_CODES.Q])
+class ConditionsVerifierTests {
+
+    @Mock private lateinit var mockProcessingState: ProcessingState
+    @Mock private lateinit var mockImageDetector: ImageDetector
+    @Mock private lateinit var mockScalingManager: ScalingManager
+
+    private lateinit var verifier: ConditionsVerifier
+
+    @Before
+    fun setUp() {
+        MockitoAnnotations.openMocks(this)
+        verifier = ConditionsVerifier(
+            state = mockProcessingState,
+            imageDetector = mockImageDetector,
+            scalingManager = mockScalingManager,
+            bitmapSupplier = { _, _, _ -> null },
+        )
+    }
+
+    /** A condition fulfilled if [fulfilled], whose verification has no side effect. */
+    private fun condition(
+        id: Long,
+        fulfilled: Boolean,
+        operator: Int = AND,
+        open: Int = 0,
+        close: Int = 0,
+    ): TriggerCondition.OnCounterCountReached {
+        val counterName = "counter$id"
+        whenever(mockProcessingState.getCounterValue(counterName)).thenReturn(if (fulfilled) 1.0 else 0.0)
+
+        return TriggerCondition.OnCounterCountReached(
+            id = Identifier(databaseId = id),
+            eventId = EVENT_ID,
+            name = "Condition $id",
+            priority = 0,
+            counterName = counterName,
+            comparisonOperation = ComparisonOperation.EQUALS,
+            counterValue = CounterOperationValue.Number(1.0),
+            link = ConditionLink(operator, open, close),
+        )
+    }
+
+    private fun timerCondition(id: Long, restartWhenReached: Boolean, operator: Int): TriggerCondition.OnTimerReached {
+        val condition = TriggerCondition.OnTimerReached(
+            id = Identifier(databaseId = id),
+            eventId = EVENT_ID,
+            name = "Timer $id",
+            priority = 0,
+            durationMs = 1_000L,
+            restartWhenReached = restartWhenReached,
+            link = ConditionLink(operator = operator),
+        )
+        // Timer end in the past, it is reached once verified
+        whenever(mockProcessingState.getTimerEndMs(condition.id)).thenReturn(0L)
+
+        return condition
+    }
+
+    private fun imageCondition(id: Long, operator: Int): ScreenCondition.Image =
+        ScreenCondition.Image(
+            id = Identifier(databaseId = id),
+            eventId = EVENT_ID,
+            name = "Image $id",
+            priority = 0,
+            threshold = 10,
+            shouldBeDetected = true,
+            path = "path",
+            area = Rect(0, 0, 10, 10),
+            detectionType = EXACT,
+            link = ConditionLink(operator = operator),
+        )
+
+    private fun assertFulfilled(expected: Boolean, results: ConditionsResults) {
+        assertEquals("Invalid fulfilled state", expected, results.fulfilled)
+    }
+
+    /** Only [conditions] have a result, in this order. */
+    private fun assertEvaluated(results: ConditionsResults, vararg conditions: Condition) {
+        assertEquals(
+            "Invalid evaluated conditions",
+            conditions.map { it.id },
+            results.getAllConditionsResults().map { result ->
+                when (result) {
+                    is ProcessedConditionResult.Screen -> result.condition.id
+                    is ProcessedConditionResult.Trigger -> result.condition.id
+                }
+            },
+        )
+    }
+
+    @Test
+    fun singleCondition_fulfilled() = runTest {
+        val a = condition(1, fulfilled = true)
+
+        val results = verifier.verifyConditions(listOf(a))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+    }
+
+    @Test
+    fun singleCondition_notFulfilled() = runTest {
+        val a = condition(1, fulfilled = false)
+
+        val results = verifier.verifyConditions(listOf(a))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a)
+    }
+
+    @Test
+    fun noConditions_notFulfilled() = runTest {
+        val results = verifier.verifyConditions(emptyList())
+
+        assertFulfilled(false, results)
+        assertEvaluated(results)
+    }
+
+    @Test
+    fun and_allFulfilled() = runTest {
+        val a = condition(1, fulfilled = true)
+        val b = condition(2, fulfilled = true)
+        val c = condition(3, fulfilled = true)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, b, c)
+    }
+
+    @Test
+    fun and_firstUnfulfilled_skipsTheOthers() = runTest {
+        val a = condition(1, fulfilled = false)
+        val b = condition(2, fulfilled = true)
+        val c = condition(3, fulfilled = true)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a)
+    }
+
+    @Test
+    fun or_firstFulfilled_skipsTheOthers() = runTest {
+        val a = condition(1, fulfilled = true)
+        val b = condition(2, fulfilled = false, operator = OR)
+        val c = condition(3, fulfilled = false, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+    }
+
+    @Test
+    fun or_noneFulfilled() = runTest {
+        val a = condition(1, fulfilled = false)
+        val b = condition(2, fulfilled = false, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, b))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a, b)
+    }
+
+    @Test
+    fun precedence_andThenOr_andBindsTighter() = runTest {
+        // A AND B OR C = (A AND B) OR C. Read as A AND (B OR C), it would not be fulfilled.
+        val a = condition(1, fulfilled = false)
+        val b = condition(2, fulfilled = true)
+        val c = condition(3, fulfilled = true, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, c)
+    }
+
+    @Test
+    fun precedence_orThenAnd_andBindsTighter() = runTest {
+        // A OR B AND C = A OR (B AND C). Read as (A OR B) AND C, it would not be fulfilled.
+        val a = condition(1, fulfilled = true)
+        val b = condition(2, fulfilled = true, operator = OR)
+        val c = condition(3, fulfilled = false)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+    }
+
+    @Test
+    fun precedence_orThenAnd_evaluatesTheAndBranch() = runTest {
+        // A OR B AND C = A OR (B AND C)
+        val a = condition(1, fulfilled = false)
+        val b = condition(2, fulfilled = true, operator = OR)
+        val c = condition(3, fulfilled = false)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a, b, c)
+    }
+
+    @Test
+    fun parentheses_overridePrecedence() = runTest {
+        // (A OR B) AND C
+        val a = condition(1, fulfilled = true, open = 1)
+        val b = condition(2, fulfilled = true, operator = OR, close = 1)
+        val c = condition(3, fulfilled = false)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a, c)
+    }
+
+    @Test
+    fun parentheses_unfulfilledGroup_skipsTheAndOperand() = runTest {
+        // (A OR B) AND C
+        val a = condition(1, fulfilled = false, open = 1)
+        val b = condition(2, fulfilled = false, operator = OR, close = 1)
+        val c = condition(3, fulfilled = true)
+
+        val results = verifier.verifyConditions(listOf(a, b, c))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a, b)
+    }
+
+    @Test
+    fun parentheses_nested() = runTest {
+        // ((A OR B) AND C) OR D
+        val a = condition(1, fulfilled = false, open = 2)
+        val b = condition(2, fulfilled = true, operator = OR, close = 1)
+        val c = condition(3, fulfilled = false, close = 1)
+        val d = condition(4, fulfilled = true, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, b, c, d))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, b, c, d)
+    }
+
+    @Test
+    fun parentheses_nested_fulfilledGroup_skipsTheLastOr() = runTest {
+        // ((A OR B) AND C) OR D
+        val a = condition(1, fulfilled = true, open = 2)
+        val b = condition(2, fulfilled = false, operator = OR, close = 1)
+        val c = condition(3, fulfilled = true, close = 1)
+        val d = condition(4, fulfilled = false, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, b, c, d))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, c)
+    }
+
+    @Test
+    fun parentheses_aroundTheWholeExpression() = runTest {
+        // (A AND B)
+        val a = condition(1, fulfilled = true, open = 1)
+        val b = condition(2, fulfilled = true, close = 1)
+
+        val results = verifier.verifyConditions(listOf(a, b))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, b)
+    }
+
+    @Test
+    fun invalidExpression_notFulfilled_nothingEvaluated() = runTest {
+        // (A AND B, the parenthesis is never closed
+        val a = condition(1, fulfilled = true, open = 1)
+        val b = condition(2, fulfilled = true)
+
+        val results = verifier.verifyConditions(listOf(a, b))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results)
+    }
+
+    @Test
+    fun invalidExpression_tooManyParentheses_notFulfilled() = runTest {
+        val a = condition(1, fulfilled = true, open = 4)
+        val b = condition(2, fulfilled = true, close = 4)
+
+        val results = verifier.verifyConditions(listOf(a, b))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results)
+    }
+
+    @Test
+    fun resultsAreResetBetweenVerifications() = runTest {
+        val a = condition(1, fulfilled = false)
+        val b = condition(2, fulfilled = true, operator = OR)
+        verifier.verifyConditions(listOf(a, b))
+
+        val c = condition(3, fulfilled = true)
+        val results = verifier.verifyConditions(listOf(c))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, c)
+    }
+
+    @Test
+    fun timerReached_evaluated_isRestarted() = runTest {
+        val a = condition(1, fulfilled = false)
+        val timer = timerCondition(2, restartWhenReached = true, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, timer))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a, timer)
+        verify(mockProcessingState).setTimerStartToNow(timer)
+    }
+
+    @Test
+    fun timerReached_skipped_isNotRestarted() = runTest {
+        val a = condition(1, fulfilled = true)
+        val timer = timerCondition(2, restartWhenReached = true, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, timer))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+        verify(mockProcessingState, never()).getTimerEndMs(any())
+        verify(mockProcessingState, never()).setTimerStartToNow(any())
+    }
+
+    @Test
+    fun timerReached_skipped_isNotDisabled() = runTest {
+        val a = condition(1, fulfilled = false)
+        val timer = timerCondition(2, restartWhenReached = false, operator = AND)
+
+        val results = verifier.verifyConditions(listOf(a, timer))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a)
+        verify(mockProcessingState, never()).setTimerToDisabled(any())
+    }
+
+    @Test
+    fun screenCondition_skipped_isNotDetected() = runTest {
+        val a = condition(1, fulfilled = true)
+        val image = imageCondition(2, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, image))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+        verifyNoInteractions(mockImageDetector, mockScalingManager)
+    }
+}
+
+private val EVENT_ID = Identifier(databaseId = 100L)

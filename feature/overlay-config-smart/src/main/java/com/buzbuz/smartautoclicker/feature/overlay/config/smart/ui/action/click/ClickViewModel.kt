@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -97,7 +98,7 @@ class ClickViewModel @Inject constructor(
     fun hasUnsavedModifications(): Boolean =
         editedActionHasChanged.value
 
-    /** True if the user must pick the condition to click on, false if it is the first detected one. */
+    /** True if the user must pick the condition to click on, false to use the first detected one by default. */
     fun shouldSelectCondition(): Boolean =
         editGesturePosition.isConditionSelectionRequired()
 
@@ -158,14 +159,14 @@ class ClickViewModel @Inject constructor(
         updatePosition { position -> editGesturePosition.setY(position, CoordinatesValue.Counter(counterName)) }
     }
 
-    /** Click on the condition detected by the parent event, whichever it is. */
+    /** Click on the first condition detected by the parent event, whichever it is. */
     fun setClickOnDetectedCondition() {
-        updatePosition { Position.Condition(conditionId = null) }
+        updatePosition { Position.Condition(ConditionTarget.FirstDetected) }
     }
 
     /** Click on [condition] when the event conditions are fulfilled. */
     fun setConditionToBeClicked(condition: ScreenCondition) {
-        updatePosition { Position.Condition(conditionId = condition.id) }
+        updatePosition { Position.Condition(ConditionTarget.Specific(condition.id)) }
     }
 
     /** Stop clicking on a condition and go back to a click on the center of the screen. */
@@ -219,7 +220,7 @@ class ClickViewModel @Inject constructor(
             nameError = click.name.isNullOrEmpty(),
             pressDuration = click.pressDuration?.toString() ?: "",
             pressDurationError = pressDurationMs <= 0,
-            position = getGesturePositionUiState(click.position, event.conditionOperator, eventConditions),
+            position = getGesturePositionUiState(click.position, eventConditions),
             offsetDescription = getOffsetDescription(click.offset),
         )
     }

@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.database.migrations.Migration1to2
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration23to24
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration24to25
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration25to26
+import com.buzbuz.smartautoclicker.core.database.migrations.Migration26to27
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration2to3
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration3to4
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration4to5
@@ -74,6 +75,7 @@ internal object SmartDatabaseModule {
             Migration23to24,
             Migration24to25,
             Migration25to26(context.applicationContext),
+            Migration26to27,
         ).build()
 
 }

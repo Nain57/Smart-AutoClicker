@@ -20,10 +20,13 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,6 +46,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionExpressionText
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewScreenConditionItem
@@ -93,9 +98,19 @@ internal fun EventConditionsCard(
             }
         }
 
+        val expression = uiState.conditionExpression
+        if (expression != null && (uiState.conditions.size > 1 || !expression.isValid)) {
+            HorizontalFieldDivider()
+            ConditionExpressionField(expression = expression)
+        }
+
         HorizontalFieldDivider()
 
-        val operatorIndex = if (uiState.conditionOperator == AND) 0 else 1
+        val operatorIndex = when (uiState.conditionOperator) {
+            AND -> 0
+            OR -> 1
+            else -> null
+        }
         SegmentedButtonsField(
             title = stringResource(R.string.field_operator_title),
             items = listOf(
@@ -104,13 +119,15 @@ internal fun EventConditionsCard(
             ),
             selectedIndex = operatorIndex,
             onSelectionChange = { index -> if (index != null) onConditionOperatorChanged(index.toConditionOperator()) },
-            description = FieldDescription.Stable(
-                texts = listOf(
-                    stringResource(R.string.field_operator_desc_and),
-                    stringResource(R.string.field_operator_desc_or),
+            description =
+                if (operatorIndex == null) FieldDescription.Single(stringResource(R.string.field_operator_desc_mixed))
+                else FieldDescription.Stable(
+                    texts = listOf(
+                        stringResource(R.string.field_operator_desc_and),
+                        stringResource(R.string.field_operator_desc_or),
+                    ),
+                    selectedIndex = operatorIndex,
                 ),
-                selectedIndex = operatorIndex,
-            ),
             itemModifier = { index ->
                 Modifier.tutorialMonitored(
                     if (index == 0) MonitoredViewType.EVENT_DIALOG_FIELD_OPERATOR_ITEM_AND
@@ -124,6 +141,23 @@ internal fun EventConditionsCard(
 @ConditionOperator
 private fun Int.toConditionOperator(): Int =
     if (this == 0) AND else OR
+
+/** The expression combining the conditions, with the reason why it is invalid if it isn't. */
+@Composable
+private fun ConditionExpressionField(expression: ConditionExpressionUiState, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
+        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+    ) {
+        Text(
+            text = stringResource(R.string.field_condition_expression_title),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        ConditionExpressionText(expression = expression)
+    }
+}
 
 private val EventConditionUiItem.id: Identifier
     get() = when (this) {
@@ -167,7 +201,7 @@ private fun EventConditionsCardPreview() {
                     onConditionOperatorChanged = {},
                 )
                 EventConditionsCard(
-                    uiState = previewEventDialogUiState(conditions = emptyList(), conditionOperator = OR),
+                    uiState = previewEventDialogUiState(conditions = emptyList(), conditionOperator = null),
                     bitmapProvider = { null },
                     onConditionsClicked = {},
                     onConditionClicked = {},

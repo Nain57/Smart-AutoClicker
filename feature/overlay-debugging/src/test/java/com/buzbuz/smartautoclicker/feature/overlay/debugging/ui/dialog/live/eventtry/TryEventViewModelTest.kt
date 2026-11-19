@@ -20,10 +20,12 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -126,7 +128,7 @@ class TryEventViewModelTest {
                 eventIcon = R.drawable.ic_condition,
                 eventName = EVENT_NAME,
                 eventFulfilled = true,
-                eventConditionOperator = context.getString(R.string.condition_operator_and),
+                eventConditionExpression = "Timer 1 OR Timer 2",
                 eventDuration = "42${context.getString(R.string.dropdown_label_time_unit_ms)}",
                 actions = listOf(TryEventActionsItem(R.drawable.ic_action_click), TryEventActionsItem(R.drawable.ic_action_pause)),
                 detectionResults = listOf(
@@ -236,9 +238,20 @@ class TryEventViewModelTest {
     private fun screenEvent(actions: List<Action> = emptyList()): Event =
         mockk {
             every { name } returns EVENT_NAME
-            every { conditionOperator } returns AND
+            every { conditions } returns listOf(timerCondition(1L), timerCondition(2L, ConditionLink(operator = OR)))
             every { this@mockk.actions } returns actions
         }
+
+    private fun timerCondition(id: Long, link: ConditionLink = ConditionLink()) =
+        TriggerCondition.OnTimerReached(
+            id = Identifier(id = id),
+            eventId = Identifier(id = 1L),
+            name = "Timer $id",
+            priority = 0,
+            durationMs = 1_000L,
+            restartWhenReached = false,
+            link = link,
+        )
 
     private fun occurrence(
         event: Event = screenEvent(),

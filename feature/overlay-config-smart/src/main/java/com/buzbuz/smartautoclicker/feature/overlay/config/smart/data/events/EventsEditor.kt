@@ -18,13 +18,9 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.normalizePriorities
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
-import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -32,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ActionsEditor
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.base.ListEditor
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.getTargetedConditionIds
 
 import kotlinx.coroutines.flow.StateFlow
 
@@ -47,9 +44,8 @@ internal class EventsEditor(
     parentItem: StateFlow<Scenario?>,
 ): ListEditor<Event, Scenario>(canBeEmpty = true, parentItem = parentItem) {
 
-    val conditionsEditor: ListEditor<Condition, Event> = ListEditor(
+    val conditionsEditor: ConditionsEditor = ConditionsEditor(
         onListUpdated = ::onEditedEventConditionsUpdated,
-        canBeEmpty = false,
         parentItem = editedItem,
     )
 
@@ -176,8 +172,6 @@ internal class EventsEditor(
     }
 
     private fun onEditedEventConditionsUpdated(conditions: List<Condition>) {
-        val editedEvent = editedItem.value ?: return
-
         actionsEditor.editedList.value?.let { actions ->
             val newActions = actions.toMutableList()
             actions.forEach { action ->
@@ -191,20 +185,9 @@ internal class EventsEditor(
                         }
                     }
 
-                    // Skip all other actions but clicks
-                    action !is Click -> return@forEach
-
-                    // Nothing to do on user selected position
-                    action.position !is Position.Condition -> return@forEach
-
-                    // Condition was referenced and used by an action, delete it
-                    editedEvent.conditionOperator == AND && conditions.find { action.getClickOnConditionId() == it.id } == null ->
+                    // Click or gesture on a condition that was deleted, delete the action
+                    action.getTargetedConditionIds().any { targetId -> conditions.none { it.id == targetId } } ->
                         newActions.remove(action)
-
-                    // Condition was referenced but not used by an action, delete the reference
-                    editedEvent.conditionOperator == OR && action.getClickOnConditionId() != null ->
-                        newActions[newActions.indexOf(action)] =
-                            action.copy(position = Position.Condition(conditionId = null))
                 }
             }
 

@@ -36,6 +36,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditConditionExpressionUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetConditionExpressionUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.getCommonOperator
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.action.getIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
@@ -62,6 +65,8 @@ class EventDialogViewModel @Inject constructor(
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
+    private val getConditionExpression: GetConditionExpressionUseCase,
+    private val editConditionExpression: EditConditionExpressionUseCase,
     private val editionRepository: EditionRepository,
     private val settingsRepository: SettingsRepository,
     private val tutorialRepository: TutorialRepository,
@@ -119,8 +124,9 @@ class EventDialogViewModel @Inject constructor(
         updateEditedEvent { oldValue -> oldValue.copy(name = newName) }
     }
 
+    /** Use [operator] between all conditions, keeping the parentheses. */
     fun setConditionOperator(@ConditionOperator operator: Int) {
-        updateEditedEvent { oldValue -> oldValue.copy(conditionOperator = operator) }
+        editConditionExpression.setAllOperators(operator)
     }
 
     fun toggleEventState() {
@@ -183,7 +189,8 @@ class EventDialogViewModel @Inject constructor(
             name = name,
             nameError = name.isEmpty(),
             enabledOnStart = enabledOnStart,
-            conditionOperator = conditionOperator,
+            conditionOperator = conditions.getCommonOperator(),
+            conditionExpression = conditions.takeIf { it.isNotEmpty() }?.let(getConditionExpression::invoke),
             actions = actions.toChildrenUiItems(),
             conditions = conditions.map { condition -> condition.toUiItem() },
             keepDetecting = keepDetecting,

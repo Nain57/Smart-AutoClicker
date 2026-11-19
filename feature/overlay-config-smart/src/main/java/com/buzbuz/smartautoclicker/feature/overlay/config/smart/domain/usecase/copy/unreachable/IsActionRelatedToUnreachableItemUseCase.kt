@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -118,7 +119,7 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
     private fun Position.isUnreachable(copyResultEvents: Map<Identifier, Event>, eventId: Identifier): Boolean =
         when (this) {
             is Position.Condition -> {
-                val condId = conditionId ?: return false
+                val condId = (target as? ConditionTarget.Specific)?.conditionId ?: return false
                 conditionIsUnreachable(copyResultEvents, eventId, condId)
             }
 

@@ -335,10 +335,8 @@
     <string name="item_desc_gesture_move_condition">Déplacer vers [%1$s]</string>
     <string name="item_desc_gesture_move_condition_or">Déplacer vers la première condition détectée</string>
     <string name="item_desc_gesture_move_condition_error">Aucune condition vers laquelle se déplacer</string>
-    <string name="message_title_gesture_on_condition_and">Cliquer sur une condition</string>
-    <string name="message_desc_gesture_on_condition_and">%1$s</string>
-    <string name="message_title_gesture_on_condition_or">Opérateur de condition OR</string>
-    <string name="message_desc_gesture_on_condition_or">Position de la première condition détectée</string>
+    <string name="message_title_gesture_on_condition_specific">Cliquer sur une condition</string>
+    <string name="message_desc_gesture_on_condition_specific">%1$s</string>
     <string name="message_title_gesture_on_condition_error">Aucune condition sélectionnée</string>
     <string name="message_desc_gesture_on_condition_error">Vous devez choisir une condition sur laquelle exécuter le geste</string>
     <string name="button_title_condition_pick">Choisir une condition</string>

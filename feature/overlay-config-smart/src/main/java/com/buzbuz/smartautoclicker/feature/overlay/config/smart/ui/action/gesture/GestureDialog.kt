@@ -113,6 +113,7 @@ internal fun GestureScreen(
             ScreenConditionSelectionDestination(
                 conditions = viewModel.getSelectableConditions(),
                 onConditionSelected = { condition -> viewModel.setMotionCondition(motionId, condition) },
+                onFirstDetectedSelected = { viewModel.setMotionOnDetectedCondition(motionId) },
             ),
             displayOverCurrent = true,
         )

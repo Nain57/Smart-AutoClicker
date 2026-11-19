@@ -208,7 +208,17 @@ internal class ScenarioEditor {
         currentEventEditor.value?.actionsEditor?.updateList(actions)
 
     fun updateConditionsOrder(conditions: List<Condition>) =
+        currentEventEditor.value?.conditionsEditor?.updateOrder(conditions)
+
+    fun updateConditions(conditions: List<Condition>) =
         currentEventEditor.value?.conditionsEditor?.updateList(conditions)
+
+    /** Replace the conditions and the actions of the edited event, such as to restore a previous state. */
+    fun setEditedEventChildren(conditions: List<Condition>, actions: List<Action>) {
+        val eventEditor = currentEventEditor.value ?: return
+        eventEditor.conditionsEditor.updateList(conditions)
+        eventEditor.actionsEditor.updateList(actions)
+    }
 
     fun upsertEditedEvent() =
         currentEventEditor.value?.upsertEditedItem()

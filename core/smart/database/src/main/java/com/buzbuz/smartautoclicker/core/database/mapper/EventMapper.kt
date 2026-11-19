@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
+import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 
@@ -32,7 +33,6 @@ internal fun Event.toEntity(groupDbId: Long = groupId.databaseId): EventEntity =
         id = id.databaseId,
         groupId = groupDbId,
         name = name,
-        conditionOperator = conditionOperator,
         priority = priority,
         keepDetecting = keepDetecting,
         enabledOnStart = enabledOnStart,
@@ -45,7 +45,7 @@ internal fun CompleteEventEntity.toDomainEvent(cleanIds: Boolean = false): Event
         id = Identifier(id = event.id, asTemporary = cleanIds),
         groupId = Identifier(id = event.groupId, asTemporary = cleanIds),
         name= event.name,
-        conditionOperator = event.conditionOperator,
+        conditionOperator = AND,
         priority = event.priority,
         enabledOnStart = event.enabledOnStart,
         keepDetecting = event.keepDetecting == true,

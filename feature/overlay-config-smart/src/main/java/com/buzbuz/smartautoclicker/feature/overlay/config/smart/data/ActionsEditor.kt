@@ -16,15 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data
 
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.action.Click
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.base.ListEditor
 
@@ -64,15 +60,11 @@ internal class ActionsEditor<Parent>(
     }
 
     override fun itemCanBeSaved(item: Action?, parent: Parent?): Boolean =
-        if (item is Click) {
-            when {
-                !item.isComplete() -> false
-                parent !is Event -> true
-                // Clicking on a condition requires a screen condition to click on
-                parent.conditions.none { it is ScreenCondition } -> item.position !is Position.Condition
-                else -> !(parent.conditionOperator == AND && !item.isClickOnConditionValid())
-            }
-        } else item?.isComplete() ?: false
+        when {
+            item == null || !item.isComplete() -> false
+            parent !is Event -> true
+            else -> item.areConditionTargetsValidIn(parent.conditions)
+        }
 
     private fun onEditedActionIntentExtraUpdated(extras: List<IntentExtra<out Any>>) {
         val action = editedItem.value

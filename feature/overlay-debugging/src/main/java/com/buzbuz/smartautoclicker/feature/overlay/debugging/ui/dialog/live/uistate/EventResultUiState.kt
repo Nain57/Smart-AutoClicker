@@ -25,7 +25,7 @@ import androidx.annotation.DrawableRes
  *
  * @param eventIcon resource of the icon indicating the type of Event.
  * @param eventName the name of the event.
- * @param eventConditionOperator the condition operator for this Event.
+ * @param eventConditionExpression the conditions expression of this Event.
  * @param eventDuration the duration of the event. This accounts for detection time (if any) and actions completion.
  * @param actions the list of icons for the actions being executed.
  * @param detectionResults the results for the conditions in this event.
@@ -34,7 +34,7 @@ data class EventResultUiState(
     @field:DrawableRes val eventIcon: Int,
     val eventName: String,
     val eventFulfilled: Boolean,
-    val eventConditionOperator: String,
+    val eventConditionExpression: String,
     val eventDuration: String,
     val actions: List<TryEventActionsItem>,
     val detectionResults: List<ScreenConditionResultUiState>,

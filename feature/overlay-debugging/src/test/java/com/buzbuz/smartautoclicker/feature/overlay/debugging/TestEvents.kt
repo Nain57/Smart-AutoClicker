@@ -29,7 +29,6 @@ import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.Debu
 internal fun testEvent(
     id: Long,
     name: String = "Event $id",
-    conditionOperator: Int = AND,
     conditions: List<Condition> = emptyList(),
     actions: List<Action> = emptyList(),
     priority: Int = 0,
@@ -37,7 +36,7 @@ internal fun testEvent(
     id = Identifier(id = id),
     groupId = Identifier(id = 1L),
     name = name,
-    conditionOperator = conditionOperator,
+    conditionOperator = AND,
     enabledOnStart = true,
     actions = actions,
     conditions = conditions,

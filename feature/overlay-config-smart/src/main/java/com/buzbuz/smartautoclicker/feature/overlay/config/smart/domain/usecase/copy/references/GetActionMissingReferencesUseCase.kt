@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
@@ -139,7 +140,7 @@ class GetActionMissingReferencesUseCase @Inject constructor(
     ): List<MissingCopyReference> {
         when (this) {
             is Position.Condition -> {
-                val condId = conditionId ?: return emptyList()
+                val condId = (target as? ConditionTarget.Specific)?.conditionId ?: return emptyList()
                 return listOfNotNull(getMissingConditionReference(copyResultEvents, eventId, condId))
             }
 

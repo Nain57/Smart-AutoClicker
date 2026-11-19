@@ -18,12 +18,17 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 
 import android.graphics.Point
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,10 +59,14 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverlay
 import com.buzbuz.smartautoclicker.core.ui.navigation.MoveToDialogDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardLandscapeSize
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.BriefCardWidthPortrait
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionConnectorDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionExpressionBar
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.InvalidConditionExpressionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.image.CaptureDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.image.ImageConditionDestination
@@ -93,10 +102,19 @@ internal fun ScreenConditionsBriefScreen(
     val context = LocalContext.current
     var isBriefVisible by rememberSaveable { mutableStateOf(true) }
 
+    val close: () -> Unit = { backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination } }
+
     ScreenConditionsBriefMenu(
         isBriefVisible = isBriefVisible,
         onBackClicked = dropUnlessResumed {
-            backStack.popUpTo(inclusive = true) { it is ScreenConditionsBriefDestination }
+            val expression = viewModel.getExpression()
+            if (viewModel.isExpressionValid() || expression == null) close()
+            else backStack.push(
+                InvalidConditionExpressionDestination(expression) {
+                    viewModel.discardChanges()
+                    close()
+                }
+            )
         },
         onAddClicked = dropUnlessResumed {
             backStack.pushScreenConditionTypeSelection(
@@ -142,8 +160,27 @@ internal fun ScreenConditionsBriefScreen(
         landscapeItemSize = BriefCardLandscapeSize,
         portraitItemWidth = BriefCardWidthPortrait,
         visualization = {
-            state.visualization?.let { visualization ->
-                ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)
+            Box(modifier = Modifier.fillMaxSize()) {
+                state.visualization?.let { visualization ->
+                    ScreenConditionBriefCanvas(
+                        visualization = visualization,
+                        bitmapProvider = viewModel::getConditionBitmap,
+                    )
+                }
+
+                state.expression?.let { expression ->
+                    ConditionExpressionBar(
+                        expression = expression,
+                        conditionNames = state.conditions.map { it.name },
+                        focusedIndex = state.focusedIndex,
+                        onConnectorClicked = { connector -> backStack.pushConditionConnector(connector, viewModel) },
+                        onConditionClicked = viewModel::setFocusedIndex,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .safeDrawingPadding()
+                            .padding(KlickrTheme.spacing.m),
+                    )
+                }
             }
         },
         itemContent = { index ->
@@ -159,6 +196,27 @@ internal fun ScreenConditionsBriefScreen(
                     else Modifier,
             )
         },
+    )
+}
+
+/** Push the edition of a [connector] of the conditions expression, saving it in the edited conditions. */
+private fun OverlayBackStack.pushConditionConnector(
+    connector: ConditionConnectorUiState,
+    viewModel: ScreenConditionsBriefViewModel,
+) {
+    push(
+        ConditionConnectorDestination(
+            connector = connector,
+            conditionNames = viewModel.getConditionNames(),
+            onConnectorSaved = { closing, operator, opening ->
+                when (connector) {
+                    is ConditionConnectorUiState.Start -> viewModel.setStartParentheses(opening)
+                    is ConditionConnectorUiState.Between ->
+                        viewModel.setConnector(connector.index, closing, operator, opening)
+                    is ConditionConnectorUiState.End -> viewModel.setEndParentheses(closing)
+                }
+            },
+        )
     )
 }
 

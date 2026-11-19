@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -478,7 +479,7 @@ class GestureViewModelTest {
 
     @Test
     fun `position selected on the screen replaces the condition with literal coordinates`() = runTest {
-        createViewModel(gesture(finger(id = 1L, position = Position.Condition(CONDITION_ID))))
+        createViewModel(gesture(finger(id = 1L, position = Position.Condition(ConditionTarget.Specific(CONDITION_ID)))))
 
         viewModel.setMotionPosition(Identifier(id = PRESS_ID), Point(15, 25))
 
@@ -554,10 +555,10 @@ class GestureViewModelTest {
         createViewModel(gesture(finger(id = 1L)))
 
         viewModel.setMotionOnDetectedCondition(Identifier(id = PRESS_ID))
-        assertEquals(Position.Condition(conditionId = null), editedPosition(0))
+        assertEquals(Position.Condition(ConditionTarget.FirstDetected), editedPosition(0))
 
         viewModel.setMotionCondition(Identifier(id = PRESS_ID), condition)
-        assertEquals(Position.Condition(conditionId = condition.id), editedPosition(0))
+        assertEquals(Position.Condition(ConditionTarget.Specific(condition.id)), editedPosition(0))
 
         viewModel.removeMotionCondition(Identifier(id = PRESS_ID))
         assertEquals(
@@ -570,14 +571,14 @@ class GestureViewModelTest {
     fun `selected condition is displayed`() = runTest {
         val condition = imageCondition(shouldBeDetected = true)
         setEventConditions(condition)
-        createViewModel(gesture(finger(id = 1L, position = Position.Condition(condition.id))))
+        createViewModel(gesture(finger(id = 1L, position = Position.Condition(ConditionTarget.Specific(condition.id)))))
         collectUiState()
 
         val press = uiState().motions.first() as GestureMotionUiState.Press
         assertEquals(
             GesturePositionUiState.OnCondition(
                 condition = getScreenConditionUiItem(condition),
-                isConditionSelectable = true,
+                isFirstDetected = false,
                 inError = false,
             ),
             press.position,
@@ -588,7 +589,7 @@ class GestureViewModelTest {
 
     @Test
     fun `motion on a missing condition is in error`() = runTest {
-        createViewModel(gesture(finger(id = 1L, move(id = 10L, position = Position.Condition(CONDITION_ID)))))
+        createViewModel(gesture(finger(id = 1L, move(id = 10L, position = Position.Condition(ConditionTarget.Specific(CONDITION_ID))))))
         collectUiState()
 
         val move = uiState().motions[1] as GestureMotionUiState.Move
@@ -597,7 +598,7 @@ class GestureViewModelTest {
     }
 
     @Test
-    fun `condition must be selected with the AND operator`() = runTest {
+    fun `condition must be selected without OR operators`() = runTest {
         createViewModel(gesture(finger(id = 1L)))
 
         assertTrue(viewModel.shouldSelectCondition())

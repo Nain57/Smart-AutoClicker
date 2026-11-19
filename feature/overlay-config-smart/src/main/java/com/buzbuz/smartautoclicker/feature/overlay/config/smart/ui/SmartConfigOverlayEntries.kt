@@ -73,6 +73,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.bri
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.brief.ScreenConditionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionConnectorDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionConnectorScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.InvalidConditionExpressionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.InvalidConditionExpressionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.capture.ColorCaptureDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.capture.ColorCaptureScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.image.CaptureDestination
@@ -217,6 +221,16 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<ConditionAreaSelectorDestination> { destination ->
             SmartConfigEntry {
                 ConditionAreaSelectorScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<ConditionConnectorDestination> { destination ->
+            SmartConfigEntry {
+                ConditionConnectorScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<InvalidConditionExpressionDestination> { destination ->
+            SmartConfigEntry {
+                InvalidConditionExpressionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<ScreenConditionsBriefDestination> {

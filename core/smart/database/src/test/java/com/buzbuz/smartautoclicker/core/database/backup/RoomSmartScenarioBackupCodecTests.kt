@@ -220,7 +220,7 @@ private fun completeScenario(vararg conditions: ConditionEntity): CompleteScenar
                 group = EventGroupEntity(id = 4L, scenarioId = 3L, name = "Group", enabledOnStart = true, priority = 0),
                 events = listOf(
                     CompleteEventEntity(
-                        event = EventEntity(id = 5L, groupId = 4L, name = "Event", conditionOperator = 1, priority = 0),
+                        event = EventEntity(id = 5L, groupId = 4L, name = "Event", priority = 0),
                         actions = listOf(pauseAction(eventId = 5L)),
                         conditions = conditions.map { it.copy(eventId = 5L) },
                     )

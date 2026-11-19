@@ -57,7 +57,6 @@
     <string name="menu_item_debug_event_occurrence_conditions">Các điều kiện</string>
     <string name="menu_item_debug_event_occurrence_counters">Bộ đếm</string>
     <string name="menu_item_debug_event_occurrence_events_state">Trạng thái</string>
-    <string name="item_event_occurrence_details_header_title">Toán tử điều kiện</string>
     <string name="item_event_occurrence_details_image_confidence">Độ tin cậy: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Có nên phát hiện?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Đã hoàn thành chưa?</string>

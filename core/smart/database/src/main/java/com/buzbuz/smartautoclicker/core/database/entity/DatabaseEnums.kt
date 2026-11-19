@@ -73,6 +73,14 @@ internal enum class CoordinatesType {
     LITERAL,
 }
 
+/** The condition used by a motion with [CoordinatesType.CONDITION] coordinates. */
+internal enum class ConditionTargetType {
+    /** The first screen condition of the event, in list order, evaluated and detected. */
+    FIRST_DETECTED,
+    /** The condition referenced by the motion condition id. */
+    SPECIFIC,
+}
+
 /**
  * Type of [ConditionEntity].
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers

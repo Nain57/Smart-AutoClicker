@@ -39,10 +39,15 @@ class ScreenConditionSelectionViewModel @Inject constructor(
     getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
 ) : ViewModel() {
 
-    private val conditions: List<ScreenCondition> = (destination as ScreenConditionSelectionDestination).conditions
+    private val selectionDestination: ScreenConditionSelectionDestination =
+        destination as ScreenConditionSelectionDestination
+    private val conditions: List<ScreenCondition> = selectionDestination.conditions
 
     val uiState: StateFlow<ScreenConditionSelectionUiState> = MutableStateFlow(
-        ScreenConditionSelectionUiState(conditions = conditions.map { getScreenConditionUiItem(it) })
+        ScreenConditionSelectionUiState(
+            conditions = conditions.map { getScreenConditionUiItem(it) },
+            isFirstDetectedSelectable = selectionDestination.onFirstDetectedSelected != null && conditions.isNotEmpty(),
+        )
     ).asStateFlow()
 
     /** @return the selectable condition with this [id], null if there is none. */

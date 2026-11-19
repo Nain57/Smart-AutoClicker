@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -127,7 +128,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
 
     @Test
     fun `gesture with null condition position is not related to unreachable item`() {
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId = null))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.FirstDetected))))
         assertFalse(useCase(gesture))
     }
 
@@ -141,7 +142,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns listOf(event)
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         assertFalse(useCase(gesture))
     }
 
@@ -150,7 +151,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val conditionId = Identifier(databaseId = 100L)
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         assertTrue(useCase(gesture))
     }
 
@@ -164,7 +165,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         assertFalse(useCase(gesture, eventsToCopy = listOf(copyEvent)))
     }
 
@@ -183,7 +184,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         val gesture = gesture(finger(pressMotion(
             position = literalPosition(),
-            offset = Position.Condition(Identifier(databaseId = 100L)),
+            offset = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))),
         )))
         assertTrue(useCase(gesture))
     }
@@ -206,7 +207,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
             pressMotion(literalPosition()),
             moveMotion(
                 position = literalPosition(),
-                offset = Position.Condition(Identifier(databaseId = 100L)),
+                offset = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))),
             ),
             releaseMotion(),
         ))
@@ -370,7 +371,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
 
     @Test
     fun `click on detected condition with null conditionId is not related to unreachable item`() {
-        assertFalse(useCase(click(position = Position.Condition(null))))
+        assertFalse(useCase(click(position = Position.Condition(ConditionTarget.FirstDetected))))
     }
 
     @Test
@@ -385,7 +386,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         every { mockEditionState.getCounter(COUNTER_NAME) } returns mockk<Counter>()
 
         val click = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(
                 CoordinatesValue.Counter(COUNTER_NAME), CoordinatesValue.Literal(0),
             ),
@@ -405,7 +406,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         every { mockEditionState.getCounter(COUNTER_NAME) } returns null
 
         val click = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(
                 CoordinatesValue.Literal(0), CoordinatesValue.Counter(COUNTER_NAME),
             ),
@@ -423,7 +424,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns listOf(event)
 
-        assertFalse(useCase(click(position = Position.Condition(conditionId))))
+        assertFalse(useCase(click(position = Position.Condition(ConditionTarget.Specific(conditionId)))))
     }
 
     @Test
@@ -436,7 +437,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns listOf(otherEvent)
 
-        assertTrue(useCase(click(position = Position.Condition(conditionId))))
+        assertTrue(useCase(click(position = Position.Condition(ConditionTarget.Specific(conditionId)))))
     }
 
     @Test
@@ -444,7 +445,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         val conditionId = Identifier(databaseId = 100L)
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        assertTrue(useCase(click(position = Position.Condition(conditionId))))
+        assertTrue(useCase(click(position = Position.Condition(ConditionTarget.Specific(conditionId)))))
     }
 
     @Test
@@ -457,7 +458,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val click = click(position = Position.Condition(conditionId))
+        val click = click(position = Position.Condition(ConditionTarget.Specific(conditionId)))
         assertFalse(useCase(click, eventsToCopy = listOf(copyEvent)))
     }
 
@@ -471,7 +472,7 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val click = click(position = Position.Condition(conditionId))
+        val click = click(position = Position.Condition(ConditionTarget.Specific(conditionId)))
         assertTrue(useCase(click, eventsToCopy = listOf(copyEvent)))
     }
 

@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -208,13 +209,13 @@ class ClickViewModelTest {
     fun `selected condition is displayed`() = runTest {
         val condition = imageCondition(shouldBeDetected = true)
         setEventConditions(condition)
-        createViewModel(click(position = Position.Condition(condition.id)))
+        createViewModel(click(position = Position.Condition(ConditionTarget.Specific(condition.id))))
         collectUiState()
 
         assertEquals(
             GesturePositionUiState.OnCondition(
                 condition = getScreenConditionUiItem(condition),
-                isConditionSelectable = true,
+                isFirstDetected = false,
                 inError = false,
             ),
             uiState().position,
@@ -326,7 +327,7 @@ class ClickViewModelTest {
 
     @Test
     fun `selected position replaces a condition with literal coordinates`() = runTest {
-        createViewModel(click(position = Position.Condition(conditionId = CONDITION_ID)))
+        createViewModel(click(position = Position.Condition(ConditionTarget.Specific(CONDITION_ID))))
 
         viewModel.setPosition(Point(30, 40))
 
@@ -359,7 +360,7 @@ class ClickViewModelTest {
 
     @Test
     fun `typing a coordinate on a condition click switches to coordinates`() = runTest {
-        createViewModel(click(position = Position.Condition(conditionId = null)))
+        createViewModel(click(position = Position.Condition(ConditionTarget.FirstDetected)))
 
         viewModel.setPositionY("7")
 
@@ -375,7 +376,7 @@ class ClickViewModelTest {
 
         viewModel.setClickOnDetectedCondition()
 
-        assertEquals(Position.Condition(conditionId = null), editedAction().position)
+        assertEquals(Position.Condition(ConditionTarget.FirstDetected), editedAction().position)
     }
 
     @Test
@@ -385,12 +386,12 @@ class ClickViewModelTest {
 
         viewModel.setConditionToBeClicked(condition)
 
-        assertEquals(Position.Condition(conditionId = condition.id), editedAction().position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(condition.id)), editedAction().position)
     }
 
     @Test
     fun `removing the condition clicks on the center of the screen`() = runTest {
-        createViewModel(click(position = Position.Condition(conditionId = CONDITION_ID)))
+        createViewModel(click(position = Position.Condition(ConditionTarget.Specific(CONDITION_ID))))
 
         viewModel.removeClickOnCondition()
 
@@ -401,7 +402,7 @@ class ClickViewModelTest {
     }
 
     @Test
-    fun `condition must be selected with the AND operator`() = runTest {
+    fun `condition must be selected without OR operators`() = runTest {
         createViewModel(click())
 
         assertTrue(viewModel.shouldSelectCondition())

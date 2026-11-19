@@ -75,7 +75,6 @@
     <string name="menu_item_debug_event_occurrence_events_state">Штати</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_header_title">Оператор умови</string>
     <string name="item_event_occurrence_details_image_confidence">Довіра: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Повинно бути виявлено?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Виконано?</string>

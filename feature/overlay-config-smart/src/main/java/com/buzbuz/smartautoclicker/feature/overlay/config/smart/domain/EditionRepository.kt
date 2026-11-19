@@ -202,6 +202,16 @@ class EditionRepository @Inject constructor(
         )
     }
 
+    /** Update the conditions of the edited event without changing their order, such as their links. */
+    fun updateEditedEventConditions(conditions: List<Condition>) {
+        scenarioEditor.updateConditions(conditions)
+    }
+
+    /** Replace the conditions and the actions of the edited event, such as to restore a previous state. */
+    fun restoreEditedEventChildren(conditions: List<Condition>, actions: List<Action>) {
+        scenarioEditor.setEditedEventChildren(conditions, actions)
+    }
+
     fun upsertEditedEvent() =
         scenarioEditor.upsertEditedEvent()
     fun deleteEditedEvent() =

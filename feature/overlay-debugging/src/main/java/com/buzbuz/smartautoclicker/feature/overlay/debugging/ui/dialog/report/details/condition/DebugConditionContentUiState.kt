@@ -31,7 +31,7 @@ sealed interface DebugConditionContentUiState {
 sealed interface EventOccurrenceItem {
 
     data class Header(
-        val conditionOperatorValueText: String,
+        val conditionExpressionText: String,
     ) : EventOccurrenceItem
 
     data class Screen(
@@ -50,5 +50,12 @@ sealed interface EventOccurrenceItem {
         val conditionName: String,
         @field:DrawableRes val iconRes: Int,
         val description: String,
+    ) : EventOccurrenceItem
+
+    /** A condition skipped by the evaluation, as it could not change the event result. */
+    data class NotEvaluated(
+        val id: Long,
+        val conditionName: String,
+        @field:DrawableRes val iconRes: Int,
     ) : EventOccurrenceItem
 }

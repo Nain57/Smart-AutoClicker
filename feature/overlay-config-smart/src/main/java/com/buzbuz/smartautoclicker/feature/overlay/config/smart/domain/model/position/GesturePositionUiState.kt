@@ -28,13 +28,13 @@ sealed interface GesturePositionUiState {
     ) : GesturePositionUiState
 
     /**
-     * @param condition the condition to click on. Null with the OR operator, as it is the first detected one, or when
-     * the selected condition doesn't exist anymore.
-     * @param isConditionSelectable true when the user must pick the condition, with the AND operator.
+     * @param condition the condition to click on. Null when it is the first detected one, or when the selected condition
+     * doesn't exist anymore or can't be clicked on.
+     * @param isFirstDetected true when the position is the one of the first condition detected, whichever it is.
      */
     data class OnCondition(
         val condition: ScreenConditionUiItem?,
-        val isConditionSelectable: Boolean,
+        val isFirstDetected: Boolean,
         val inError: Boolean,
     ) : GesturePositionUiState
 }

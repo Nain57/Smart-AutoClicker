@@ -263,10 +263,8 @@
     <string name="item_desc_gesture_move_condition">Перемістити на [%1$s]</string>
     <string name="item_desc_gesture_move_condition_or">Перемістити на першу виявлену умову</string>
     <string name="item_desc_gesture_move_condition_error">Немає умови для переміщення</string>
-    <string name="message_title_gesture_on_condition_and">Клікнути на умову</string>
-    <string name="message_desc_gesture_on_condition_and">%1$s</string>
-    <string name="message_title_gesture_on_condition_or">Оператор умови OR</string>
-    <string name="message_desc_gesture_on_condition_or">Позиція першої виявленої умови</string>
+    <string name="message_title_gesture_on_condition_specific">Клікнути на умову</string>
+    <string name="message_desc_gesture_on_condition_specific">%1$s</string>
     <string name="message_title_gesture_on_condition_error">Умову не вибрано</string>
     <string name="message_desc_gesture_on_condition_error">Потрібно вибрати умову, на якій буде виконано жест</string>
     <string name="button_title_condition_pick">Вибрати умову</string>

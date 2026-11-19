@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -277,7 +278,7 @@ class ReplaceCounterUseCaseTest {
     @Test
     fun `Gesture with other counter or condition position is not updated`() {
         val action = gestureAction(
-            pressPosition = Position.Condition(Identifier(databaseId = 100L)),
+            pressPosition = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))),
             pressOffset = Position.Coordinates(
                 CoordinatesValue.Counter("otherCounter"), CoordinatesValue.Literal(0),
             ),
@@ -383,7 +384,7 @@ class ReplaceCounterUseCaseTest {
 
     @Test
     fun `Click on Condition with matching Counter offset is updated`() {
-        val conditionPosition = Position.Condition(Identifier(databaseId = 100L))
+        val conditionPosition = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L)))
         val action = clickAction(
             position = conditionPosition,
             offset = Position.Coordinates(CoordinatesValue.Counter(FROM_COUNTER_NAME), CoordinatesValue.Literal(0)),

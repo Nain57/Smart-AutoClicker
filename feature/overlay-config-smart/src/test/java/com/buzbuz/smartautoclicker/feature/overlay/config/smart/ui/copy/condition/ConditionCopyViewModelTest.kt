@@ -441,6 +441,7 @@ class ConditionCopyViewModelTest {
             every { this@mockk.id } returns id
             every { this@mockk.name } returns name
             every { isComplete() } returns true
+            every { copyWithLink(any()) } returns this@mockk
         }
 
     private fun screenUiItemOf(condition: ScreenCondition): ScreenConditionUiItem =

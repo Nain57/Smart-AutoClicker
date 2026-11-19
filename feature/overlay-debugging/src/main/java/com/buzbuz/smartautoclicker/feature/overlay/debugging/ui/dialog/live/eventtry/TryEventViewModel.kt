@@ -23,10 +23,7 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventConditionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
@@ -35,6 +32,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uist
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uistate.ScreenConditionResultUiState
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uistate.TryEventActionsItem
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uistate.mapping.toConditionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.getConditionExpressionDisplayText
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.getDebugIconRes
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -90,7 +88,7 @@ private fun DebugLiveEventOccurrence.toUiState(context: Context): EventResultUiS
         eventIcon = R.drawable.ic_condition,
         eventFulfilled = fulfilled,
         eventName = event.name,
-        eventConditionOperator = event.getConditionOperatorText(context),
+        eventConditionExpression = event.conditions.getConditionExpressionDisplayText(context),
         eventDuration = context.getDurationText(processingDurationMs),
         actions = event.actions.toActionItems(),
         detectionResults = conditionsResults.toUiState(),
@@ -104,13 +102,6 @@ private fun List<Action>.toActionItems(): List<TryEventActionsItem> =
     else subList(0, MAX_DISPLAYED_ACTIONS - 1)
         .map { action -> TryEventActionsItem(action.getDebugIconRes()) }
         .plus(TryEventActionsItem(R.drawable.ds_ic_more))
-
-private fun Event.getConditionOperatorText(context: Context): String =
-    when (conditionOperator) {
-        AND -> context.getString(R.string.condition_operator_and)
-        OR -> context.getString(R.string.condition_operator_or)
-        else -> ""
-    }
 
 private fun Context.getDurationText(durationMs: Long): String =
     "$durationMs${getString(R.string.dropdown_label_time_unit_ms)}"

@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -186,24 +187,24 @@ class EditedItemsBuilderTest {
     @Test
     fun `copied click on condition targets the copied condition`() {
         val condition = colorCondition(CONDITION_ID)
-        val click = click(position = Position.Condition(CONDITION_ID))
+        val click = click(position = Position.Condition(ConditionTarget.Specific(CONDITION_ID)))
         val event = screenEvent(conditions = listOf(condition), actions = listOf(click))
 
         val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         assertNotEquals(CONDITION_ID, copiedConditionId)
-        assertEquals(Position.Condition(copiedConditionId), (copy.actions[0] as Click).position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(copiedConditionId)), (copy.actions[0] as Click).position)
     }
 
     @Test
     fun `copied click on unknown condition keeps its condition id`() {
-        val click = click(position = Position.Condition(OTHER_CONDITION_ID))
+        val click = click(position = Position.Condition(ConditionTarget.Specific(OTHER_CONDITION_ID)))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(click))
 
         val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
-        assertEquals(Position.Condition(OTHER_CONDITION_ID), (copy.actions[0] as Click).position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(OTHER_CONDITION_ID)), (copy.actions[0] as Click).position)
     }
 
     @Test
@@ -248,21 +249,21 @@ class EditedItemsBuilderTest {
 
     @Test
     fun `copied gesture press on condition targets the copied condition`() {
-        val gesture = gesture(finger(pressMotion(Position.Condition(CONDITION_ID)), releaseMotion()))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(CONDITION_ID))), releaseMotion()))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
         val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedConditionId = copy.conditions[0].id
         val copiedPress = (copy.actions[0] as Gesture).fingers[0].motions[0] as GestureFingerMotion.Press
-        assertEquals(Position.Condition(copiedConditionId), copiedPress.position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(copiedConditionId)), copiedPress.position)
     }
 
     @Test
     fun `copied gesture move on condition targets the copied condition in position and offset`() {
         val gesture = gesture(finger(
             pressMotion(literalPosition()),
-            moveMotion(position = Position.Condition(CONDITION_ID), offset = Position.Condition(CONDITION_ID)),
+            moveMotion(position = Position.Condition(ConditionTarget.Specific(CONDITION_ID)), offset = Position.Condition(ConditionTarget.Specific(CONDITION_ID))),
             releaseMotion(),
         ))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
@@ -271,15 +272,15 @@ class EditedItemsBuilderTest {
 
         val copiedConditionId = copy.conditions[0].id
         val copiedMove = (copy.actions[0] as Gesture).fingers[0].motions[1] as GestureFingerMotion.Move
-        assertEquals(Position.Condition(copiedConditionId), copiedMove.position)
-        assertEquals(Position.Condition(copiedConditionId), copiedMove.offset)
+        assertEquals(Position.Condition(ConditionTarget.Specific(copiedConditionId)), copiedMove.position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(copiedConditionId)), copiedMove.offset)
     }
 
     @Test
     fun `copied gesture targets the copied condition in every finger`() {
         val gesture = gesture(
-            finger(pressMotion(Position.Condition(CONDITION_ID)), releaseMotion()),
-            finger(pressMotion(Position.Condition(CONDITION_ID)), releaseMotion()),
+            finger(pressMotion(Position.Condition(ConditionTarget.Specific(CONDITION_ID))), releaseMotion()),
+            finger(pressMotion(Position.Condition(ConditionTarget.Specific(CONDITION_ID))), releaseMotion()),
         )
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
@@ -287,19 +288,19 @@ class EditedItemsBuilderTest {
 
         val copiedConditionId = copy.conditions[0].id
         (copy.actions[0] as Gesture).fingers.forEach { finger ->
-            assertEquals(Position.Condition(copiedConditionId), (finger.motions[0] as GestureFingerMotion.Press).position)
+            assertEquals(Position.Condition(ConditionTarget.Specific(copiedConditionId)), (finger.motions[0] as GestureFingerMotion.Press).position)
         }
     }
 
     @Test
     fun `copied gesture on unknown condition keeps its condition id`() {
-        val gesture = gesture(finger(pressMotion(Position.Condition(OTHER_CONDITION_ID)), releaseMotion()))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(OTHER_CONDITION_ID))), releaseMotion()))
         val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(gesture))
 
         val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
 
         val copiedPress = (copy.actions[0] as Gesture).fingers[0].motions[0] as GestureFingerMotion.Press
-        assertEquals(Position.Condition(OTHER_CONDITION_ID), copiedPress.position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(OTHER_CONDITION_ID)), copiedPress.position)
     }
 
     @Test

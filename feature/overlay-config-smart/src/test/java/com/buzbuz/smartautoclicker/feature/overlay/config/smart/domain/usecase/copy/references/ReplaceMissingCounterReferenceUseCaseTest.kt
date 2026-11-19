@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -200,7 +201,7 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     @Test
     fun `gesture with non-matching counter, condition position and literal coordinates is unchanged`() {
         val action = gesture(finger(
-            pressMotion(Position.Condition(Identifier(databaseId = 100L))),
+            pressMotion(Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L)))),
             moveMotion(Position.Coordinates(CoordinatesValue.Counter("other"), CoordinatesValue.Literal(0))),
             waitMotion(),
             releaseMotion(),
@@ -240,12 +241,12 @@ class ReplaceMissingCounterReferenceUseCaseTest {
     fun `replace counter coordinate in click on condition offset`() {
         val conditionId = Identifier(databaseId = 100L)
         val action = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(CoordinatesValue.Counter(OLD_COUNTER), CoordinatesValue.Literal(0)),
         )
 
         val result = useCase(action, missingRef, NEW_COUNTER) as Click
-        assertEquals(Position.Condition(conditionId), result.position)
+        assertEquals(Position.Condition(ConditionTarget.Specific(conditionId)), result.position)
         val updatedOffset = result.offset as Position.Coordinates
         assertEquals(CoordinatesValue.Counter(NEW_COUNTER), updatedOffset.x)
     }

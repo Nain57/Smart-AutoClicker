@@ -24,12 +24,13 @@ import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testLinkedCondition
 
 import io.mockk.every
 import io.mockk.mockk
@@ -68,21 +69,28 @@ class EditGesturePositionUseCaseTest {
 
     @Test
     fun `condition selection is required with the AND operator`() {
-        every { mockEditionState.getEditedEvent() } returns screenEvent(AND)
+        setConditions(testLinkedCondition(1L, AND), testLinkedCondition(2L, AND))
 
         assertTrue(useCase.isConditionSelectionRequired())
     }
 
     @Test
-    fun `condition selection is not required with the OR operator`() {
-        every { mockEditionState.getEditedEvent() } returns screenEvent(OR)
+    fun `condition selection is required with mixed operators`() {
+        setConditions(testLinkedCondition(1L, OR), testLinkedCondition(2L, OR), testLinkedCondition(3L, AND))
 
-        assertFalse(useCase.isConditionSelectionRequired())
+        assertTrue(useCase.isConditionSelectionRequired())
     }
 
     @Test
-    fun `condition selection is not required without edited event`() {
-        every { mockEditionState.getEditedEvent() } returns null
+    fun `condition selection is required with a single condition`() {
+        setConditions(testLinkedCondition(1L, OR))
+
+        assertTrue(useCase.isConditionSelectionRequired())
+    }
+
+    @Test
+    fun `condition selection is not required when all operators are OR`() {
+        setConditions(testLinkedCondition(1L, AND), testLinkedCondition(2L, OR), testLinkedCondition(3L, OR))
 
         assertFalse(useCase.isConditionSelectionRequired())
     }
@@ -109,7 +117,7 @@ class EditGesturePositionUseCaseTest {
 
     @Test
     fun `setting a coordinate on a condition position switches to coordinates`() {
-        val position = Position.Condition(conditionId = Identifier(id = 1L))
+        val position = Position.Condition(ConditionTarget.Specific(Identifier(id = 1L)))
 
         assertEquals(
             Position.Coordinates(x = CoordinatesValue.Literal(10), y = CoordinatesValue.Literal(0)),
@@ -145,7 +153,7 @@ class EditGesturePositionUseCaseTest {
         val zero = Position.Coordinates(x = CoordinatesValue.Literal(0), y = CoordinatesValue.Literal(0))
 
         assertEquals(zero, useCase.getOffsetCoordinates(null))
-        assertEquals(zero, useCase.getOffsetCoordinates(Position.Condition(conditionId = null)))
+        assertEquals(zero, useCase.getOffsetCoordinates(Position.Condition(ConditionTarget.FirstDetected)))
     }
 
     @Test
@@ -156,12 +164,7 @@ class EditGesturePositionUseCaseTest {
         )
     }
 
-    private fun screenEvent(operator: Int) = testEvent(
-        id = Identifier(id = 2L),
-        name = "Event",
-        conditionOperator = operator,
-        priority = 0,
-        keepDetecting = false,
-        cooldownMs = 0,
-    )
+    private fun setConditions(vararg conditions: Condition) {
+        every { mockEditionState.getEditedEventConditions<Condition>() } returns conditions.toList()
+    }
 }

@@ -186,10 +186,7 @@ internal class ScenarioProcessor(
 
     private suspend fun verifyConditions(event: Event): ConditionsResults {
         progressListener?.onEventProcessingStarted(event)
-        val results = conditionsVerifier.verifyConditions(
-            operator = event.conditionOperator,
-            conditions = event.conditions,
-        )
+        val results = conditionsVerifier.verifyConditions(event.conditions)
         progressListener?.onEventProcessingCompleted(
             event = event,
             fulfilled = results.fulfilled == true,
@@ -273,10 +270,7 @@ internal class ScenarioProcessor(
         if (actionExecutor.getHeldGesture()?.hold != Hold.UntilUnfulfilled) return
 
         progressListener?.onEventProcessingStarted(heldEvent)
-        val results = conditionsVerifier.verifyConditions(
-            operator = heldEvent.conditionOperator,
-            conditions = heldEvent.conditions,
-        )
+        val results = conditionsVerifier.verifyConditions(heldEvent.conditions)
         progressListener?.onEventProcessingCompleted(
             event = heldEvent,
             fulfilled = results.fulfilled == true,

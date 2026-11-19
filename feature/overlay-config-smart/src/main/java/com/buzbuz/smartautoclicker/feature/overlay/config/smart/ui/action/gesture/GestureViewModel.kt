@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -111,7 +112,7 @@ class GestureViewModel @Inject constructor(
     fun hasUnsavedModifications(): Boolean =
         editedActionHasChanged.value
 
-    /** True if the user must pick the condition to press on, false if it is the first detected one. */
+    /** True if the user must pick the condition to press on, false to use the first detected one by default. */
     fun shouldSelectCondition(): Boolean =
         editGesturePosition.isConditionSelectionRequired()
 
@@ -284,14 +285,14 @@ class GestureViewModel @Inject constructor(
         }
     }
 
-    /** Press or move on the condition detected by the parent event, whichever it is. */
+    /** Press or move on the first condition detected by the parent event, whichever it is. */
     fun setMotionOnDetectedCondition(motionId: Identifier) {
-        updateMotionPosition(motionId) { Position.Condition(conditionId = null) }
+        updateMotionPosition(motionId) { Position.Condition(ConditionTarget.FirstDetected) }
     }
 
     /** Press or move on [condition] when the event conditions are fulfilled. */
     fun setMotionCondition(motionId: Identifier, condition: ScreenCondition) {
-        updateMotionPosition(motionId) { Position.Condition(conditionId = condition.id) }
+        updateMotionPosition(motionId) { Position.Condition(ConditionTarget.Specific(condition.id)) }
     }
 
     /** Stop pressing or moving on a condition and go back to the center of the screen. */
@@ -382,7 +383,6 @@ class GestureViewModel @Inject constructor(
                     index = index,
                     isExpanded = motion.id in expandedMotions,
                     canHold = canHold,
-                    conditionOperator = event.conditionOperator,
                     eventConditions = eventConditions,
                 )
             },
@@ -413,12 +413,11 @@ class GestureViewModel @Inject constructor(
         index: Int,
         isExpanded: Boolean,
         canHold: Boolean,
-        conditionOperator: Int,
         eventConditions: List<ScreenCondition>,
     ): GestureMotionUiState =
         when (this) {
             is GestureFingerMotion.Press -> {
-                val position = getGesturePositionUiState(position, conditionOperator, eventConditions)
+                val position = getGesturePositionUiState(position, eventConditions)
                 GestureMotionUiState.Press(
                     id = id,
                     isExpanded = isExpanded,
@@ -430,7 +429,7 @@ class GestureViewModel @Inject constructor(
             }
 
             is GestureFingerMotion.Move -> {
-                val position = getGesturePositionUiState(position, conditionOperator, eventConditions)
+                val position = getGesturePositionUiState(position, eventConditions)
                 val durationError = !isComplete()
                 GestureMotionUiState.Move(
                     id = id,

@@ -157,7 +157,7 @@ private fun TryEventResultPanel(result: EventResultUiState?) {
             Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 DebugLine(
                     iconRes = null,
-                    text = result?.eventConditionOperator.orEmpty(),
+                    text = result?.eventConditionExpression.orEmpty(),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 VerticalDivider(color = KlickrTheme.overlay.viewPrimary)
@@ -243,7 +243,7 @@ private fun TryEventMenuPreview() {
                         eventIcon = R.drawable.ic_condition,
                         eventName = "Collect the daily reward",
                         eventFulfilled = true,
-                        eventConditionOperator = "AND",
+                        eventConditionExpression = "Reward AND Popup",
                         eventDuration = "142ms",
                         actions = listOf(TryEventActionsItem(R.drawable.ic_action_click), TryEventActionsItem(R.drawable.ic_action_pause)),
                         detectionResults = listOf(

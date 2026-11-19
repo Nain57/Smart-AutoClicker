@@ -114,8 +114,23 @@ internal open class CompatDeserializer(
         private const val TAG = "DeserializerCompat"
     }
 
-    final override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario =
-        deserializeLegacyScenario(jsonCompleteScenario).toCompleteScenario(legacyEventGroupNames)
+    /** The condition operator of each deserialized event, by event id. They are converted once the scenario is built. */
+    private val legacyConditionOperators: MutableMap<Long, Int> = mutableMapOf()
+
+    final override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario {
+        legacyConditionOperators.clear()
+
+        return deserializeLegacyScenario(jsonCompleteScenario)
+            .toCompleteScenario(legacyEventGroupNames)
+            .withLegacyConditionOperators(legacyConditionOperators.toMap())
+    }
+
+    protected fun setLegacyConditionOperator(eventId: Long, conditionOperator: Int) {
+        legacyConditionOperators[eventId] = conditionOperator
+    }
+
+    private fun getLegacyConditionOperator(eventId: Long): Int =
+        legacyConditionOperators[eventId] ?: OPERATOR_DEFAULT_VALUE
 
     protected open fun deserializeLegacyScenario(jsonCompleteScenario: JsonObject): LegacyCompleteScenario {
         val scenarioEntity = jsonCompleteScenario.getJsonObject("scenario")?.let(::deserializeScenario)
@@ -173,7 +188,7 @@ internal open class CompatDeserializer(
                     jsonAction,
                     eventEntityList,
                     conditions,
-                    eventEntity.conditionOperator,
+                    getLegacyConditionOperator(eventEntity.id),
                 )
             }
             if (completeActions.isNullOrEmpty()) {
@@ -264,11 +279,12 @@ internal open class CompatDeserializer(
             cooldownMs = jsonEvent.getLong("detectionCooldownMs") ?: 0L
         }
 
+        setLegacyConditionOperator(id, conditionOperator)
+
         return EventEntity(
             id = id,
             groupId = type.temporaryGroupId,
             name = jsonEvent.getString("name") ?: "",
-            conditionOperator = conditionOperator,
             priority = jsonEvent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             enabledOnStart = jsonEvent.getBoolean("enabledOnStart") ?: true,
             keepDetecting = keepDetecting,

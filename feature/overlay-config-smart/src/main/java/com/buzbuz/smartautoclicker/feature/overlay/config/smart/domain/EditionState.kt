@@ -17,10 +17,8 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
-import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
@@ -34,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.getTargetedConditionIds
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedScenarioState
@@ -216,18 +215,16 @@ internal class EditionState internal constructor(
     }
 
     override fun isEditedConditionReferencedByAction(): Boolean {
-        val event = getEditedEvent() ?: return false
         val condition = getEditedCondition<Condition>() ?: return false
         val actions = editor.currentEventEditor.value?.actionsEditor?.editedList?.value ?: return false
 
         return actions.any { action ->
             when (action) {
-                is Click -> event.conditionOperator != OR && action.getClickOnConditionId() == condition.id
                 is ChangeCounter -> {
                     val value = action.operationValue
                     value is CounterOperationValue.Condition && value.conditionId == condition.id
                 }
-                else -> false
+                else -> condition.id in action.getTargetedConditionIds()
             }
         }
     }

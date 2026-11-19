@@ -24,9 +24,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
 import com.buzbuz.smartautoclicker.core.common.actions.model.ResolvedFinger
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.Finge
 import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.FingerResolverTestData.release
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -70,7 +71,9 @@ class FingerResolverTests {
         resolver.resolve(gesture, event, results)
 
     private fun conditionPosition(conditionId: Long? = null): Position.Condition =
-        Position.Condition(conditionId?.let { Identifier(databaseId = it) })
+        Position.Condition(
+            conditionId?.let { ConditionTarget.Specific(Identifier(databaseId = it)) } ?: ConditionTarget.FirstDetected
+        )
 
     private fun assertNoFinger(fingers: List<ResolvedFinger>) {
         assertTrue("No finger should have been resolved", fingers.isEmpty())
@@ -164,30 +167,59 @@ class FingerResolverTests {
     }
 
     @Test
-    fun resolve_conditionOrOperator_usesFirstDetectedCondition() {
-        val condition = newCondition(42L)
-        val event = newScreenEvent(OR, listOf(condition))
-        val results = newConditionsResults(condition to Point(15, 25))
+    fun resolve_firstDetected_usesFirstDetectedConditionInListOrder() {
+        val notDetected = newCondition(41L)
+        val firstDetected = newCondition(42L)
+        val secondDetected = newCondition(43L)
+        val event = newScreenEvent(listOf(notDetected, firstDetected, secondDetected))
+        val results = newConditionsResults(
+            secondDetected to Point(1, 1),
+            notDetected to null,
+            firstDetected to Point(15, 25),
+        )
         val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
 
         assertPositions(resolve(gesture, event, results), Point(15, 25))
     }
 
     @Test
-    fun resolve_conditionOrOperator_noResults_skipsFinger() {
+    fun resolve_firstDetected_skipsNotEvaluatedConditions() {
+        val notEvaluated = newCondition(41L)
+        val detected = newCondition(42L)
+        val event = newScreenEvent(listOf(notEvaluated, detected))
+        val results = newConditionsResults(detected to Point(15, 25))
+        val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
+
+        assertPositions(resolve(gesture, event, results), Point(15, 25))
+    }
+
+    @Test
+    fun resolve_firstDetected_ignoresAbsentConditions() {
+        val absent = newCondition(41L, shouldBeDetected = false)
+        val detected = newCondition(42L)
+        val event = newScreenEvent(listOf(absent, detected))
+        val results = newConditionsResults(absent to Point(1, 1), detected to Point(15, 25))
+        val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
+
+        assertPositions(resolve(gesture, event, results), Point(15, 25))
+    }
+
+    @Test
+    fun resolve_firstDetected_noDetectedCondition_skipsFinger() {
         val condition = newCondition(42L)
-        val event = newScreenEvent(OR, listOf(condition))
+        val event = newScreenEvent(listOf(condition))
         val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
 
         assertNoFinger(resolve(gesture, event, null))
         assertNoFinger(resolve(gesture, event, newConditionsResults()))
+        assertNoFinger(resolve(gesture, event, newConditionsResults(condition to null)))
     }
 
     @Test
-    fun resolve_conditionAndOperator_usesSelectedCondition() {
+    fun resolve_specific_usesTargetedCondition() {
         val selectedCondition = newCondition(42L)
         val otherCondition = newCondition(43L)
-        val event = newScreenEvent(AND, listOf(otherCondition, selectedCondition))
+        val event = newScreenEvent(listOf(otherCondition, selectedCondition))
         val results = newConditionsResults(otherCondition to Point(1, 1), selectedCondition to Point(15, 25))
         val gesture = newGesture(newFinger(0L, press(conditionPosition(42L)), release()))
 
@@ -195,30 +227,32 @@ class FingerResolverTests {
     }
 
     @Test
-    fun resolve_conditionAndOperator_conditionNotProcessed_skipsFinger() {
+    fun resolve_specific_conditionNotEvaluated_skipsFinger() {
         val condition = newCondition(42L)
-        val event = newScreenEvent(AND, listOf(condition))
+        val otherCondition = newCondition(43L)
+        val event = newScreenEvent(listOf(otherCondition, condition))
+        val results = newConditionsResults(otherCondition to Point(1, 1))
         val gesture = newGesture(newFinger(0L, press(conditionPosition(42L)), release()))
-
-        assertNoFinger(resolve(gesture, event, newConditionsResults()))
-    }
-
-    @Test
-    fun resolve_conditionAndOperator_noConditionSelected_skipsFinger() {
-        val condition = newCondition(42L)
-        val event = newScreenEvent(AND, listOf(condition))
-        val results = newConditionsResults(condition to Point(15, 25))
-        val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
 
         assertNoFinger(resolve(gesture, event, results))
     }
 
     @Test
-    fun resolve_conditionNotDetected_skipsFinger() {
+    fun resolve_specific_conditionNotDetected_skipsFinger() {
         val condition = newCondition(42L)
-        val event = newScreenEvent(OR, listOf(condition))
+        val event = newScreenEvent(listOf(condition))
         val results = newConditionsResults(condition to null)
-        val gesture = newGesture(newFinger(0L, press(conditionPosition()), release()))
+        val gesture = newGesture(newFinger(0L, press(conditionPosition(42L)), release()))
+
+        assertNoFinger(resolve(gesture, event, results))
+    }
+
+    @Test
+    fun resolve_specific_conditionNotInEvent_skipsFinger() {
+        val condition = newCondition(42L)
+        val event = newScreenEvent(listOf(condition))
+        val results = newConditionsResults(condition to Point(15, 25))
+        val gesture = newGesture(newFinger(0L, press(conditionPosition(99L)), release()))
 
         assertNoFinger(resolve(gesture, event, results))
     }

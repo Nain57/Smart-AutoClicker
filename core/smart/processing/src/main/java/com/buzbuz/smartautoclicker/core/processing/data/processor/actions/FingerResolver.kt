@@ -22,8 +22,6 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
 import com.buzbuz.smartautoclicker.core.common.actions.model.FIRST_FINGER_INDEX
 import com.buzbuz.smartautoclicker.core.common.actions.model.ResolvedFinger
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
@@ -199,27 +197,13 @@ internal class FingerResolver(
         results: ConditionsResults?,
         into: Point,
     ): Boolean {
-
-        val condId = condition.conditionId
-        val result = when {
-            event.conditionOperator == AND && condId != null -> {
-                val condResult = results?.getScreenConditionResult(condId)
-                if (condResult == null) {
-                    Log.d(TAG, "Cannot resolve position for $condId, condition has not been processed")
-                    return false
-                } else condResult
-            }
-
-            event.conditionOperator == OR ->
-                results?.getFirstScreenConditionDetectedResult()
-
-            else -> {
-                Log.d(TAG, "Cannot find a condition to resolve, config is invalid")
-                return false
-            }
+        val result = results?.getTargetedConditionResult(condition.target, event.conditions)
+        if (result == null) {
+            Log.d(TAG, "Cannot resolve position for ${condition.target}, condition not evaluated or not detected")
+            return false
         }
 
-        val position = result?.position ?: return false
+        val position = result.position ?: return false
         into.set(position.x, position.y)
         return true
     }

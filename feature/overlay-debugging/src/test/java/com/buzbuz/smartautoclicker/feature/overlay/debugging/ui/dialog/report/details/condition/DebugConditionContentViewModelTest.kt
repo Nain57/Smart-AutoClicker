@@ -22,9 +22,9 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -96,13 +96,18 @@ class DebugConditionContentViewModelTest {
     }
 
     @Test
-    fun `operator header first`() = runTest {
-        createViewModel(testEventOccurrence(eventId = EVENT_ID), event = event(operator = OR))
+    fun `expression header first, with its implicit parentheses`() = runTest {
+        val conditions = listOf(
+            colorCondition(id = 1L),
+            colorCondition(id = 2L),
+            colorCondition(id = 3L, link = ConditionLink(operator = OR)),
+        )
+        createViewModel(testEventOccurrence(eventId = EVENT_ID), event = event(conditions = conditions))
         collectUiState()
 
         assertEquals(
-            listOf(EventOccurrenceItem.Header(context.getString(R.string.condition_operator_or))),
-            availableItems(),
+            EventOccurrenceItem.Header("(Condition 1 AND Condition 2) OR Condition 3"),
+            availableItems().first(),
         )
     }
 
@@ -122,7 +127,7 @@ class DebugConditionContentViewModelTest {
 
         assertEquals(
             listOf(
-                EventOccurrenceItem.Header(context.getString(R.string.condition_operator_and)),
+                EventOccurrenceItem.Header("Condition 1 AND Condition 2"),
                 EventOccurrenceItem.Screen(
                     id = 2L,
                     conditionName = second.name,
@@ -149,18 +154,39 @@ class DebugConditionContentViewModelTest {
     }
 
     @Test
-    fun `conditions without results are not displayed`() = runTest {
+    fun `conditions without results are displayed as not evaluated`() = runTest {
+        val timer = TriggerCondition.OnTimerReached(
+            id = Identifier(id = 3L),
+            eventId = Identifier(id = EVENT_ID),
+            name = "Timer",
+            durationMs = 1_000L,
+            restartWhenReached = false,
+            priority = 2,
+            link = ConditionLink(operator = OR),
+        )
         val occurrence = testEventOccurrence(
             eventId = EVENT_ID,
             conditionsResults = listOf(DebugReportConditionResult.ScreenCondition(1L, isFulFilled = true, detectionDurationMs = 1L, confidenceRate = 1.0))
         )
         createViewModel(
             occurrence,
-            event = event(conditions = listOf(colorCondition(id = 1L), colorCondition(id = 2L))),
+            event = event(conditions = listOf(
+                colorCondition(id = 1L, priority = 0),
+                colorCondition(id = 2L, priority = 1, link = ConditionLink(operator = OR)),
+                timer,
+            )),
         )
         collectUiState()
 
-        assertEquals(listOf(1L), availableItems().filterIsInstance<EventOccurrenceItem.Screen>().map { it.id })
+        val items = availableItems().drop(1)
+        assertEquals(listOf(1L), items.filterIsInstance<EventOccurrenceItem.Screen>().map { it.id })
+        assertEquals(
+            listOf(
+                EventOccurrenceItem.NotEvaluated(id = 2L, conditionName = "Condition 2", iconRes = R.drawable.ic_condition_color),
+                EventOccurrenceItem.NotEvaluated(id = 3L, conditionName = "Timer", iconRes = R.drawable.ic_condition_timer_reached),
+            ),
+            items.filterIsInstance<EventOccurrenceItem.NotEvaluated>(),
+        )
     }
 
     @Test
@@ -257,6 +283,7 @@ class DebugConditionContentViewModelTest {
                     is EventOccurrenceItem.Screen -> item.id to item::class
                     is EventOccurrenceItem.Trigger -> item.id to item::class
                     is EventOccurrenceItem.Header -> error("Unexpected header")
+                    is EventOccurrenceItem.NotEvaluated -> error("Unexpected not evaluated condition")
                 }
             },
         )
@@ -281,14 +308,15 @@ class DebugConditionContentViewModelTest {
     private fun availableItems(): List<EventOccurrenceItem> =
         (viewModel.uiState.value as DebugConditionContentUiState.Available).items
 
-    private fun event(operator: Int = AND, conditions: List<Condition> = emptyList()) =
-        testEvent(id = EVENT_ID, conditionOperator = operator, conditions = conditions)
+    private fun event(conditions: List<Condition> = emptyList()) =
+        testEvent(id = EVENT_ID, conditions = conditions)
 
     private fun colorCondition(
         id: Long,
         priority: Int = 0,
         threshold: Int = 5,
         shouldBeDetected: Boolean = true,
+        link: ConditionLink = ConditionLink(),
     ) = ScreenCondition.Color(
         id = Identifier(id = id),
         eventId = Identifier(id = EVENT_ID),
@@ -298,6 +326,7 @@ class DebugConditionContentViewModelTest {
         priority = priority,
         color = 0xFF0000,
         detectionArea = Rect(0, 0, 10, 10),
+        link = link,
     )
 }
 

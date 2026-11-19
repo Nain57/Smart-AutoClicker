@@ -21,13 +21,11 @@ import android.graphics.Bitmap
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.detection.NumberFormatType as DetectionNumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType as DomainNumberFormatType
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.toConditionExpression
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
@@ -58,28 +56,26 @@ internal class ConditionsVerifier(
      */
     private var currentVerificationTsMs: Long? = null
 
-    suspend fun verifyConditions(@ConditionOperator operator: Int, conditions: List<Condition>): ConditionsResults {
+    /**
+     * Verify the expression formed by [conditions], from left to right.
+     *
+     * A condition that can't change the expression result anymore is not verified, and has no result. An invalid
+     * expression is never fulfilled.
+     */
+    suspend fun verifyConditions(conditions: List<Condition>): ConditionsResults {
         verificationResults.reset()
         currentVerificationTsMs = System.currentTimeMillis()
 
-        var verificationResult: ProcessedConditionResult
-        for (condition in conditions) {
-            verificationResult = verifyCondition(condition)
+        val expression = conditions.toConditionExpression()
+        val fulfilled = expression?.evaluate { condition ->
+            val verificationResult = verifyCondition(condition)
             verificationResults.addResult(condition.id, verificationResult)
-
-            if (operator == OR && verificationResult.isFulfilled) {
-                verificationResults.setFulfilledState(true)
-                return verificationResults
-            }
-            if (operator == AND && !verificationResult.isFulfilled) {
-                verificationResults.setFulfilledState(false)
-                return verificationResults
-            }
-
             yield()
-        }
 
-        verificationResults.setFulfilledState(operator == AND)
+            verificationResult.isFulfilled
+        } ?: false
+
+        verificationResults.setFulfilledState(fulfilled)
         return verificationResults
     }
 

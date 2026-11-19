@@ -48,9 +48,11 @@ import kotlinx.serialization.Serializable
  * @param yCoordinateType the type of coordinates used for the y position of this motion. Null for
  * [GestureFingerMotionType.WAIT] & [GestureFingerMotionType.RELEASE], as they do not have coordinates.
  *
- * @param conditionId the identifier of the condition to execute the motion on. Only defined
- * if [xCoordinateType] & [yCoordinateType] are [CoordinatesType.CONDITION] and if the event condition operator is AND.
- *
+ * @param conditionId the identifier of the condition to execute the motion on. Only defined when
+ * [conditionTargetType] is [ConditionTargetType.SPECIFIC].
+ * @param conditionTargetType the condition to execute the motion on. Only defined when [xCoordinateType] and
+ * [yCoordinateType] are [CoordinatesType.CONDITION]. When [ConditionTargetType.SPECIFIC], the condition is
+ * [conditionId], otherwise [conditionId] is null.
  * @param xLiteral the x position of the motion in pixels. Only defined when [xCoordinateType] is
  * [CoordinatesType.LITERAL].
  * @param xCounter the name of the counter containing the value of x in pixels. Only defined when [xCoordinateType] is
@@ -106,6 +108,7 @@ internal data class GestureFingerMotionEntity(
     @ColumnInfo(name = "x_coordinate_type") val xCoordinateType: CoordinatesType? = null,
     @ColumnInfo(name = "y_coordinate_type") val yCoordinateType: CoordinatesType? = null,
     @ColumnInfo(name = "condition_id") var conditionId: Long? = null,
+    @ColumnInfo(name = "condition_target_type") val conditionTargetType: ConditionTargetType? = null,
     @ColumnInfo(name = "x_literal") val xLiteral: Int? = null,
     @ColumnInfo(name = "x_counter") val xCounter: String? = null,
     @ColumnInfo(name = "y_literal") val yLiteral: Int? = null,

@@ -20,9 +20,8 @@ import android.graphics.Point
 import android.graphics.Rect
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
+import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
@@ -51,14 +50,11 @@ internal object FingerResolverTestData {
         progressListener = null,
     )
 
-    fun newScreenEvent(
-        @ConditionOperator operator: Int = OR,
-        conditions: List<ScreenCondition> = emptyList(),
-    ): Event = Event(
+    fun newScreenEvent(conditions: List<ScreenCondition> = emptyList()): Event = Event(
         id = EVENT_ID,
         groupId = SCENARIO_ID,
         name = "Event",
-        conditionOperator = operator,
+        conditionOperator = AND,
         conditions = conditions,
         actions = emptyList(),
         enabledOnStart = true,
@@ -68,28 +64,29 @@ internal object FingerResolverTestData {
     )
 
     fun newTriggerEvent(): Event =
-        newScreenEvent(operator = OR, conditions = emptyList())
+        newScreenEvent(conditions = emptyList())
 
-    fun newCondition(id: Long): ScreenCondition.Image = ScreenCondition.Image(
+    fun newCondition(id: Long, shouldBeDetected: Boolean = true): ScreenCondition.Image = ScreenCondition.Image(
         id = Identifier(databaseId = id),
         eventId = EVENT_ID,
         name = "Condition",
         threshold = 10,
-        shouldBeDetected = true,
+        shouldBeDetected = shouldBeDetected,
         priority = 0,
         path = "path",
         area = Rect(),
         detectionType = EXACT,
     )
 
+    /** A null position is a condition evaluated but not detected. */
     fun newConditionsResults(vararg results: Pair<ScreenCondition, Point?>): ConditionsResults =
         ConditionsResults().apply {
             results.forEach { (condition, position) ->
                 addResult(
                     conditionId = condition.id,
                     result = ProcessedConditionResult.Screen(
-                        isFulfilled = true,
-                        haveBeenDetected = true,
+                        isFulfilled = (position != null) == condition.shouldBeDetected,
+                        haveBeenDetected = position != null,
                         condition = condition,
                         confidenceRate = 100.0,
                         position = position,

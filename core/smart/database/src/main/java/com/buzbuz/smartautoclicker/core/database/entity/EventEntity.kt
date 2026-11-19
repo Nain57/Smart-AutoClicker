@@ -46,8 +46,6 @@ import kotlinx.serialization.Serializable
  * @param id unique identifier for an event. Also the primary key in the table.
  * @param groupId identifier of this event's group. Reference the key [EventGroupEntity.id] in event_group_table.
  * @param name name of this event.
- * @param conditionOperator the operator to apply to all [ConditionEntity] related to this click. Can be any value
- *                          of [com.buzbuz.smartautoclicker.domain.ConditionOperator].
  * @param priority the order in its group. Lowest priority will always be checked first when detecting.
  * @param enabledOnStart if true, the event will be evaluated while the scenario is playing. If false, it must be
  *                       enabled via an action TOGGLE_EVENT to be evaluated.
@@ -73,7 +71,6 @@ internal data class EventEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "group_id") val groupId: Long,
     @ColumnInfo(name = "name") val name: String,
-    @ColumnInfo(name = "operator") val conditionOperator: Int,
     @ColumnInfo(name = "priority") var priority: Int,
     @ColumnInfo(name = "enabled_on_start", defaultValue="1") var enabledOnStart: Boolean = true,
     @ColumnInfo(name = "keep_detecting") val keepDetecting: Boolean? = null,

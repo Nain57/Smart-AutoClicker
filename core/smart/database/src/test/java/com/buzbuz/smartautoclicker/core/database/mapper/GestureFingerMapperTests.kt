@@ -21,12 +21,14 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerWithMotions
 import com.buzbuz.smartautoclicker.core.database.entity.GestureReleaseHoldType
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Literal
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
@@ -146,7 +148,7 @@ class GestureFingerMapperTests {
     fun pressMotion_conditionPosition_toEntity() {
         val press = GestureFingerMotion.Press(
             id = pressMotionId,
-            position = Position.Condition(conditionId = conditionId),
+            position = Position.Condition(target = ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(Literal(0), Literal(0)),
         )
 
@@ -159,6 +161,34 @@ class GestureFingerMapperTests {
                 xCoordinateType = CoordinatesType.CONDITION,
                 yCoordinateType = CoordinatesType.CONDITION,
                 conditionId = conditionId.databaseId,
+                conditionTargetType = ConditionTargetType.SPECIFIC,
+                xOffsetCoordinateType = CoordinatesType.LITERAL,
+                yOffsetCoordinateType = CoordinatesType.LITERAL,
+                xOffsetLiteral = 0,
+                yOffsetLiteral = 0,
+            ),
+            press.toMotionEntity(fingerId = fingerId.databaseId, index = 0),
+        )
+    }
+
+    @Test
+    fun pressMotion_firstDetectedConditionPosition_toEntity() {
+        val press = GestureFingerMotion.Press(
+            id = pressMotionId,
+            position = Position.Condition(target = ConditionTarget.FirstDetected),
+            offset = Position.Coordinates(Literal(0), Literal(0)),
+        )
+
+        assertEquals(
+            GestureFingerMotionEntity(
+                id = pressMotionId.databaseId,
+                fingerId = fingerId.databaseId,
+                index = 0,
+                motionType = GestureFingerMotionType.PRESS,
+                xCoordinateType = CoordinatesType.CONDITION,
+                yCoordinateType = CoordinatesType.CONDITION,
+                conditionId = null,
+                conditionTargetType = ConditionTargetType.FIRST_DETECTED,
                 xOffsetCoordinateType = CoordinatesType.LITERAL,
                 yOffsetCoordinateType = CoordinatesType.LITERAL,
                 xOffsetLiteral = 0,
@@ -393,6 +423,7 @@ class GestureFingerMapperTests {
                     motionType = GestureFingerMotionType.PRESS,
                     xCoordinateType = CoordinatesType.CONDITION, yCoordinateType = CoordinatesType.CONDITION,
                     conditionId = conditionId.databaseId,
+                    conditionTargetType = ConditionTargetType.SPECIFIC,
                     xOffsetCoordinateType = CoordinatesType.LITERAL, yOffsetCoordinateType = CoordinatesType.LITERAL,
                     xOffsetLiteral = 0, yOffsetLiteral = 0,
                 ),
@@ -410,13 +441,66 @@ class GestureFingerMapperTests {
                 motions = listOf(
                     GestureFingerMotion.Press(
                         id = pressMotionId,
-                        position = Position.Condition(conditionId = conditionId),
+                        position = Position.Condition(target = ConditionTarget.Specific(conditionId)),
                         offset = Position.Coordinates(Literal(0), Literal(0)),
                     ),
                     GestureFingerMotion.Release(id = releaseMotionId),
                 ),
             ),
             fingerWithMotions.toDomainGestureFinger(),
+        )
+    }
+
+    @Test
+    fun fingerWithMotions_firstDetectedConditionPosition_toDomain() {
+        assertPressConditionTargetToDomain(
+            conditionTargetType = ConditionTargetType.FIRST_DETECTED,
+            storedConditionId = null,
+            expectedTarget = ConditionTarget.FirstDetected,
+        )
+    }
+
+    @Test
+    fun fingerWithMotions_specificTargetWithoutConditionId_toDomainFirstDetected() {
+        assertPressConditionTargetToDomain(
+            conditionTargetType = ConditionTargetType.SPECIFIC,
+            storedConditionId = null,
+            expectedTarget = ConditionTarget.FirstDetected,
+        )
+    }
+
+    @Test
+    fun fingerWithMotions_firstDetectedTargetWithConditionId_toDomainIgnoresId() {
+        assertPressConditionTargetToDomain(
+            conditionTargetType = ConditionTargetType.FIRST_DETECTED,
+            storedConditionId = conditionId.databaseId,
+            expectedTarget = ConditionTarget.FirstDetected,
+        )
+    }
+
+    private fun assertPressConditionTargetToDomain(
+        conditionTargetType: ConditionTargetType?,
+        storedConditionId: Long?,
+        expectedTarget: ConditionTarget,
+    ) {
+        val fingerWithMotions = GestureFingerWithMotions(
+            finger = GestureFingerEntity(fingerId.databaseId, actionId, fingerIndex, startTimeMs),
+            motions = listOf(
+                GestureFingerMotionEntity(
+                    id = pressMotionId.databaseId, fingerId = fingerId.databaseId, index = 0,
+                    motionType = GestureFingerMotionType.PRESS,
+                    xCoordinateType = CoordinatesType.CONDITION, yCoordinateType = CoordinatesType.CONDITION,
+                    conditionId = storedConditionId,
+                    conditionTargetType = conditionTargetType,
+                    xOffsetCoordinateType = CoordinatesType.LITERAL, yOffsetCoordinateType = CoordinatesType.LITERAL,
+                    xOffsetLiteral = 0, yOffsetLiteral = 0,
+                ),
+            ),
+        )
+
+        assertEquals(
+            Position.Condition(target = expectedTarget),
+            (fingerWithMotions.toDomainGestureFinger().motions.first() as GestureFingerMotion.Press).position,
         )
     }
 
@@ -430,6 +514,7 @@ class GestureFingerMapperTests {
                     motionType = GestureFingerMotionType.PRESS,
                     xCoordinateType = CoordinatesType.CONDITION, yCoordinateType = CoordinatesType.CONDITION,
                     conditionId = conditionId.databaseId,
+                    conditionTargetType = ConditionTargetType.SPECIFIC,
                     xOffsetCoordinateType = CoordinatesType.LITERAL, yOffsetCoordinateType = CoordinatesType.LITERAL,
                     xOffsetLiteral = 0, yOffsetLiteral = 0,
                 ),
@@ -448,7 +533,9 @@ class GestureFingerMapperTests {
                     GestureFingerMotion.Press(
                         id = Identifier(id = pressMotionId.databaseId, asTemporary = true),
                         position = Position.Condition(
-                            conditionId = Identifier(id = conditionId.databaseId, asTemporary = true),
+                            target = ConditionTarget.Specific(
+                                Identifier(id = conditionId.databaseId, asTemporary = true),
+                            ),
                         ),
                         offset = Position.Coordinates(Literal(0), Literal(0)),
                     ),

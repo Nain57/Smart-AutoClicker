@@ -96,6 +96,7 @@ internal fun Click.toGestureMotionEntities(fingerId: Long, clickOnConditionDbId:
             xCoordinateType = if (isOnCondition) CoordinatesType.CONDITION else coordinates?.x?.toCoordinatesType(),
             yCoordinateType = if (isOnCondition) CoordinatesType.CONDITION else coordinates?.y?.toCoordinatesType(),
             conditionId = clickOnConditionDbId,
+            conditionTargetType = position?.conditionTargetType(),
             xLiteral = (coordinates?.x as? CoordinatesValue.Literal)?.value,
             yLiteral = (coordinates?.y as? CoordinatesValue.Literal)?.value,
             xCounter = (coordinates?.x as? CoordinatesValue.Counter)?.counterName,

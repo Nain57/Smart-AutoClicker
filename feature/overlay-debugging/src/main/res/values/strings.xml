@@ -77,7 +77,8 @@
     <string name="menu_item_debug_event_occurrence_events_state">States</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_header_title">Condition operator</string>
+    <string name="item_event_occurrence_details_header_expression">Conditions expression</string>
+    <string name="item_event_occurrence_details_not_evaluated">Not evaluated: it could not change the event result</string>
     <string name="item_event_occurrence_details_image_confidence">Confidence: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Should be detected ?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Is fulfilled ?</string>

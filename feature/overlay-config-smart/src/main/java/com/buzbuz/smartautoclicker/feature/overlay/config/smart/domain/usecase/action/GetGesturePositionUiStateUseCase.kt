@@ -16,9 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action
 
-import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.position.GesturePositionUiState
@@ -32,12 +33,10 @@ class GetGesturePositionUiStateUseCase @Inject constructor(
 
     /**
      * @param position the position to display. A missing one is displayed as an empty pair of coordinates.
-     * @param conditionOperator the condition operator of the parent event.
      * @param eventConditions the screen conditions of the parent event.
      */
     operator fun invoke(
         position: Position?,
-        conditionOperator: Int?,
         eventConditions: List<ScreenCondition>,
     ): GesturePositionUiState =
         when (position) {
@@ -48,17 +47,24 @@ class GetGesturePositionUiStateUseCase @Inject constructor(
                 y = position.y.toDisplayString(),
             )
 
-            is Position.Condition -> {
-                val isAnd = conditionOperator == AND
-                val condition =
-                    if (isAnd) position.conditionId?.let { id -> eventConditions.find { it.id == id } }
-                    else null
-
-                GesturePositionUiState.OnCondition(
-                    condition = condition?.let { getScreenConditionUiItem(it) },
-                    isConditionSelectable = isAnd,
-                    inError = eventConditions.isEmpty() || (isAnd && condition == null),
+            is Position.Condition -> when (val target = position.target) {
+                ConditionTarget.FirstDetected -> GesturePositionUiState.OnCondition(
+                    condition = null,
+                    isFirstDetected = true,
+                    inError = eventConditions.none { it.canBeTargeted() },
                 )
+
+                is ConditionTarget.Specific -> {
+                    val condition = eventConditions
+                        .find { it.id == target.conditionId }
+                        ?.takeIf { it.canBeTargeted() }
+
+                    GesturePositionUiState.OnCondition(
+                        condition = condition?.let { getScreenConditionUiItem(it) },
+                        isFirstDetected = false,
+                        inError = condition == null,
+                    )
+                }
             }
         }
 }

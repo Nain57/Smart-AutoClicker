@@ -110,7 +110,7 @@ class UnsupportedFeaturesDeserializationFilterTests {
         group = EventGroupEntity(id = id, scenarioId = 1L, name = "group $id", enabledOnStart = true, priority = priority),
         events = listOf(
             CompleteEventEntity(
-                event = EventEntity(id = eventId, groupId = id, name = "event", conditionOperator = 1, priority = 0),
+                event = EventEntity(id = eventId, groupId = id, name = "event", priority = 0),
                 conditions = emptyList(),
                 actions = listOf(
                     action(id = eventId * 10, eventId = eventId, type = ActionType.CLICK),

@@ -58,12 +58,11 @@ internal object EventTestsData {
         id: Long = EVENT_ID,
         groupId: Long = EVENT_GROUP_ID,
         name: String = EVENT_NAME,
-        @ConditionOperator conditionOperator: Int = EVENT_CONDITION_OPERATOR,
         enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
         priority: Int = 0,
         keepDetecting: Boolean = false,
         cooldownMs: Long = 0,
-    ) = EventEntity(id, groupId, name, conditionOperator, priority, enabledOnStart, keepDetecting, cooldownMs)
+    ) = EventEntity(id, groupId, name, priority, enabledOnStart, keepDetecting, cooldownMs)
 
     fun getNewEvent(
         id: Long = EVENT_ID,

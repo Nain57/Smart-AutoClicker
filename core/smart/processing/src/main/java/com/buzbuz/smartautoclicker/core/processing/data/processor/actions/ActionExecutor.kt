@@ -303,8 +303,8 @@ internal class ActionExecutor(
     /**
      * Execute the provided change counter.
      *
-     * A [CounterOperationValue.Condition] referencing a condition that has not been detected (possible with the OR
-     * operator) leaves the counter untouched.
+     * A [CounterOperationValue.Condition] referencing a condition that has not been evaluated or not detected leaves
+     * the counter untouched.
      *
      * @param changeCounter the changeCounter action to be executed.
      * @param results the results of the conditions detection for this event, if any.

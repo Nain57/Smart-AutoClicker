@@ -366,3 +366,43 @@ fun getV26Conditions() = "SELECT * FROM condition_table ORDER BY id"
 fun getV26Actions() = "SELECT * FROM action_table ORDER BY id"
 fun getV26EventToggles() = "SELECT * FROM event_toggle_table ORDER BY id"
 fun getForeignKeyViolations() = "PRAGMA foreign_key_check"
+
+fun getInsertV26EventGroup(id: Long, scenarioId: Long, name: String, priority: Int = 0) =
+    """
+        INSERT INTO event_group_table (id, scenario_id, name, enabled_on_start, priority)
+        VALUES ($id, $scenarioId, "$name", 1, $priority)
+    """.trimIndent()
+
+fun getInsertV26Event(id: Long, groupId: Long, name: String, operator: Int, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, operator, priority, enabled_on_start, keep_detecting,
+            detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $operator, $priority, 1, 0, 0)
+    """.trimIndent()
+
+fun getInsertV26GestureFinger(id: Long, actionId: Long, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_table (id, action_id, `index`, start_time_ms)
+        VALUES ($id, $actionId, $index, 0)
+    """.trimIndent()
+
+fun getInsertV26PressOnCondition(id: Long, fingerId: Long, conditionId: Long?, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_motion_table (id, finger_id, `index`, motion_type, x_coordinate_type,
+            y_coordinate_type, condition_id)
+        VALUES ($id, $fingerId, $index, "PRESS", "CONDITION", "CONDITION", ${conditionId.orNull()})
+    """.trimIndent()
+
+fun getInsertV26PressOnLiteral(id: Long, fingerId: Long, x: Int, y: Int, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_motion_table (id, finger_id, `index`, motion_type, x_coordinate_type,
+            y_coordinate_type, x_literal, y_literal)
+        VALUES ($id, $fingerId, $index, "PRESS", "LITERAL", "LITERAL", $x, $y)
+    """.trimIndent()
+
+
+// ----- Utils for Database V27 -----
+
+fun getV27Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV27Events() = "SELECT * FROM event_table ORDER BY id"
+fun getV27GestureFingerMotion(motionId: Long) = "SELECT * FROM gesture_finger_motion_table WHERE id = $motionId"

@@ -369,7 +369,7 @@ private fun GestureMotionCardPreview() {
                             isInError = true,
                             position = GesturePositionUiState.OnCondition(
                                 condition = null,
-                                isConditionSelectable = true,
+                                isFirstDetected = false,
                                 inError = true,
                             ),
                         ),

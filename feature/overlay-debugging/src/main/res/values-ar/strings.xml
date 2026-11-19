@@ -76,7 +76,6 @@
     <string name="menu_item_debug_event_occurrence_events_state">الدول</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_header_title">عامل الحالة</string>
     <string name="item_event_occurrence_details_image_confidence">الثقة: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">ينبغي الكشف عنها؟</string>
     <string name="item_event_occurrence_details_image_fulfilled">يتم الوفاء ؟</string>

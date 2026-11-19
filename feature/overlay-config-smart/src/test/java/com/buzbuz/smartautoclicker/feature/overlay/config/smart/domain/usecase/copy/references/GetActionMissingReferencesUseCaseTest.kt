@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -124,7 +125,7 @@ class GetActionMissingReferencesUseCaseTest {
 
     @Test
     fun `gesture with null condition position has no missing references`() = runTest {
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId = null))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.FirstDetected))))
         assertActionItem(useCase(gesture), expectedMissingCount = 0)
     }
 
@@ -138,7 +139,7 @@ class GetActionMissingReferencesUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns listOf(event)
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         assertActionItem(useCase(gesture), expectedMissingCount = 0)
     }
 
@@ -148,7 +149,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         coEvery { mockSmartRepository.getConditionName(conditionId) } returns CONDITION_NAME
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         val result = useCase(gesture)
         assertActionItem(result, expectedMissingCount = 1)
         val ref = result.missingReferences[0] as MissingCopyReference.ScreenConditionReference
@@ -162,7 +163,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         coEvery { mockSmartRepository.getConditionName(conditionId) } returns null
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         val result = useCase(gesture)
         assertActionItem(result, expectedMissingCount = 1)
         val ref = result.missingReferences[0] as MissingCopyReference.ScreenConditionReference
@@ -188,7 +189,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getAllEditedEvents() } returns listOf(targetEvent, otherEvent)
         coEvery { mockSmartRepository.getConditionName(conditionId) } returns null
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         val result = useCase(gesture)
         assertActionItem(result, expectedMissingCount = 1)
         val ref = result.missingReferences[0] as MissingCopyReference.ScreenConditionReference
@@ -206,7 +207,7 @@ class GetActionMissingReferencesUseCaseTest {
         }
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
 
-        val gesture = gesture(finger(pressMotion(Position.Condition(conditionId))))
+        val gesture = gesture(finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))))
         assertActionItem(useCase(gesture, eventsToCopy = listOf(copyEvent)), expectedMissingCount = 0)
     }
 
@@ -230,7 +231,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val gesture = gesture(finger(pressMotion(
             position = literalPosition(),
-            offset = Position.Condition(conditionId),
+            offset = Position.Condition(ConditionTarget.Specific(conditionId)),
         )))
         val result = useCase(gesture)
         assertActionItem(result, expectedMissingCount = 1)
@@ -260,7 +261,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val gesture = gesture(finger(
             pressMotion(literalPosition()),
-            moveMotion(position = literalPosition(), offset = Position.Condition(conditionId)),
+            moveMotion(position = literalPosition(), offset = Position.Condition(ConditionTarget.Specific(conditionId))),
             releaseMotion(),
         ))
         val result = useCase(gesture)
@@ -291,7 +292,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val gesture = gesture(
             finger(pressMotion(Position.Coordinates(CoordinatesValue.Counter(COUNTER_NAME), CoordinatesValue.Literal(0)))),
-            finger(pressMotion(Position.Condition(conditionId))),
+            finger(pressMotion(Position.Condition(ConditionTarget.Specific(conditionId)))),
         )
         val result = useCase(gesture)
         assertActionItem(result, expectedMissingCount = 2)
@@ -502,7 +503,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getCounter(COUNTER_NAME) } returns mockk<Counter>()
 
         val click = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(CoordinatesValue.Counter(COUNTER_NAME), CoordinatesValue.Literal(0)),
         )
         assertActionItem(useCase(click), expectedMissingCount = 0)
@@ -520,7 +521,7 @@ class GetActionMissingReferencesUseCaseTest {
         every { mockEditionState.getCounter(COUNTER_NAME) } returns null
 
         val click = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(CoordinatesValue.Literal(0), CoordinatesValue.Counter(COUNTER_NAME)),
         )
         val result = useCase(click)
@@ -536,7 +537,7 @@ class GetActionMissingReferencesUseCaseTest {
         coEvery { mockSmartRepository.getConditionName(conditionId) } returns CONDITION_NAME
 
         val click = click(
-            position = Position.Condition(conditionId),
+            position = Position.Condition(ConditionTarget.Specific(conditionId)),
             offset = Position.Coordinates(CoordinatesValue.Counter(COUNTER_NAME), CoordinatesValue.Literal(0)),
         )
         val result = useCase(click)
@@ -548,7 +549,7 @@ class GetActionMissingReferencesUseCaseTest {
     @Test
     fun `click on detected condition with null conditionId has no missing references`() = runTest {
         val click = mockk<Click>(relaxed = true) {
-            every { position } returns Position.Condition(null)
+            every { position } returns Position.Condition(ConditionTarget.FirstDetected)
             every { offset } returns null
         }
         assertActionItem(useCase(click), expectedMissingCount = 0)
@@ -566,7 +567,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         assertActionItem(useCase(click), expectedMissingCount = 0)
@@ -588,7 +589,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         val result = useCase(click)
@@ -610,7 +611,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         assertActionItem(useCase(click, eventsToCopy = listOf(copyEvent)), expectedMissingCount = 0)
@@ -632,7 +633,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         val result = useCase(click, eventsToCopy = listOf(copyEvent))
@@ -650,7 +651,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         val result = useCase(click)
@@ -680,7 +681,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         val result = useCase(click)
@@ -698,7 +699,7 @@ class GetActionMissingReferencesUseCaseTest {
 
         val click = mockk<Click>(relaxed = true) {
             every { eventId } returns EVENT_ID
-            every { position } returns Position.Condition(conditionId)
+            every { position } returns Position.Condition(ConditionTarget.Specific(conditionId))
             every { offset } returns null
         }
         val result = useCase(click)

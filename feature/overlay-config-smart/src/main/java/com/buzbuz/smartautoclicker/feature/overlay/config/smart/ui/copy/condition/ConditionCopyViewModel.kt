@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.base.copy.allItems
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -124,11 +125,12 @@ class ConditionCopyViewModel @Inject constructor(
         }
     }
 
+    /** The copy is added at the end of the conditions, the links of the original one are meaningless there. */
     private fun Condition.createCopy(): Condition =
         when (this) {
             is ScreenCondition -> editionRepository.editedItemsBuilder.createNewScreenConditionFrom(this)
             is TriggerCondition -> editionRepository.editedItemsBuilder.createNewTriggerConditionFrom(this)
-        }
+        }.copyWithLink(ConditionLink())
 
     private fun ConditionsForCopy<out Condition>.toSortedSections(): List<CopySection<Condition>> =
         listOf(

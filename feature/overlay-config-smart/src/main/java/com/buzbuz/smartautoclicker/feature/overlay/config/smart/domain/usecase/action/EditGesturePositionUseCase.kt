@@ -17,10 +17,12 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action
 
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.getCommonOperator
 
 import javax.inject.Inject
 
@@ -31,11 +33,13 @@ class EditGesturePositionUseCase @Inject constructor(
 ) {
 
     /**
-     * True if the user must pick the condition to click on. With the OR operator, the position is the one of the first
-     * detected condition, whichever it is.
+     * True if the user must pick the condition to click on when the position is set on a condition. When all
+     * conditions are joined with OR, the first detected condition is used by default, the user can still pick one.
      */
-    fun isConditionSelectionRequired(): Boolean =
-        editionRepository.editionState.getEditedEvent()?.conditionOperator == AND
+    fun isConditionSelectionRequired(): Boolean {
+        val conditions = editionRepository.editionState.getEditedEventConditions<Condition>().orEmpty()
+        return conditions.size < 2 || conditions.getCommonOperator() != OR
+    }
 
     /**
      * @return [position] with a new x coordinate. A missing position, or one on a condition, is replaced by coordinates

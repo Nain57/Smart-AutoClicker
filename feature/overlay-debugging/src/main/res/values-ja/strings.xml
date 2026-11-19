@@ -27,7 +27,6 @@
     <string name="menu_item_debug_event_occurrence_conditions">条件</string>
     <string name="menu_item_debug_event_occurrence_counters">カウンター</string>
     <string name="menu_item_debug_event_occurrence_events_state">状態</string>
-    <string name="item_event_occurrence_details_header_title">条件の結合</string>
     <string name="item_event_occurrence_details_image_confidence">信頼度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">検出されるべきですか。</string>
     <string name="item_event_occurrence_details_image_fulfilled">成立しましたか。</string>

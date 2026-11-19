@@ -27,14 +27,20 @@ import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
+import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
+import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.isConditionExpressionValid
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -353,8 +359,8 @@ class EventsEditorTest {
     fun `AND event condition removal deletes clicks referencing it`() {
         val condition1 = condition(1)
         val condition2 = condition(2)
-        val clickOnCondition1 = click(1, position = Position.Condition(condition1.id))
-        val clickOnCondition2 = click(2, position = Position.Condition(condition2.id))
+        val clickOnCondition1 = click(1, position = Position.Condition(ConditionTarget.Specific(condition1.id)))
+        val clickOnCondition2 = click(2, position = Position.Condition(ConditionTarget.Specific(condition2.id)))
         val clickOnCoordinates = click(3, position = coordinates())
         val pause = pause(4)
         val event = event(
@@ -375,52 +381,120 @@ class EventsEditorTest {
     }
 
     @Test
-    fun `AND event condition update deletes clicks on condition without reference`() {
-        val condition = condition(1)
-        val unreferencedClick = click(1, position = Position.Condition(null))
-        val event = event(1, conditionOperator = AND, conditions = listOf(condition), actions = listOf(unreferencedClick))
-        editor.startEdition(listOf(event))
-        editor.startItemEdition(event)
-
-        val newCondition = condition(2)
-        editor.conditionsEditor.startItemEdition(newCondition)
-        editor.conditionsEditor.upsertEditedItem()
-
-        assertEquals(emptyList<Action>(), editor.actionsEditor.editedList.value)
-        assertEquals(event.copy(conditions = listOf(condition, newCondition), actions = emptyList()), editor.editedItem.value)
-    }
-
-    @Test
-    fun `OR event condition update clears click condition references`() {
+    fun `condition update keeps clicks on the first detected condition and on existing conditions`() {
         val condition1 = condition(1)
-        val condition2 = condition(2)
-        val clickOnCondition = click(1, position = Position.Condition(condition1.id))
-        val clickOnNoCondition = click(2, position = Position.Condition(null))
+        val clickOnCondition = click(1, position = Position.Condition(ConditionTarget.Specific(condition1.id)))
+        val clickOnFirstDetected = click(2, position = Position.Condition(ConditionTarget.FirstDetected))
         val clickOnCoordinates = click(3, position = coordinates())
-        val pause = pause(4)
         val event = event(
             id = 1,
-            conditionOperator = OR,
             conditions = listOf(condition1),
-            actions = listOf(clickOnCondition, clickOnNoCondition, clickOnCoordinates, pause),
+            actions = listOf(clickOnCondition, clickOnFirstDetected, clickOnCoordinates),
         )
         editor.startEdition(listOf(event))
         editor.startItemEdition(event)
 
+        val condition2 = condition(2)
         editor.conditionsEditor.startItemEdition(condition2)
         editor.conditionsEditor.upsertEditedItem()
 
-        val expectedActions = listOf(
-            clickOnCondition.copy(position = Position.Condition(null)),
-            clickOnNoCondition,
-            clickOnCoordinates,
-            pause,
+        assertEquals(event.actions, editor.actionsEditor.editedList.value)
+        assertEquals(event.copy(conditions = listOf(condition1, condition2)), editor.editedItem.value)
+    }
+
+    @Test
+    fun `condition removal deletes the clicks on it`() {
+        val condition1 = condition(1)
+        val condition2 = condition(2)
+        val clickOnCondition1 = click(1, position = Position.Condition(ConditionTarget.Specific(condition1.id)))
+        val clickOnCondition2 = click(2, position = Position.Condition(ConditionTarget.Specific(condition2.id)))
+        val clickOnFirstDetected = click(3, position = Position.Condition(ConditionTarget.FirstDetected))
+        val event = event(
+            id = 1,
+            conditions = listOf(condition1, condition2),
+            actions = listOf(clickOnCondition1, clickOnCondition2, clickOnFirstDetected),
         )
-        assertEquals(expectedActions, editor.actionsEditor.editedList.value)
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
+
+        assertEquals(listOf(clickOnCondition2, clickOnFirstDetected), editor.actionsEditor.editedList.value)
+    }
+
+    @Test
+    fun `condition removal deletes the clicks with an offset and the gestures on it`() {
+        val condition1 = condition(1)
+        val condition2 = condition(2)
+        val clickWithOffsetOnCondition1 = Click(
+            id = Identifier(databaseId = 1),
+            eventId = EVENT_ID,
+            name = "click",
+            priority = 0,
+            pressDuration = 100L,
+            position = coordinates(),
+            offset = Position.Condition(ConditionTarget.Specific(condition1.id)),
+        )
+        val gestureOnCondition1 = gesture(2, Position.Condition(ConditionTarget.Specific(condition1.id)))
+        val gestureOnCondition2 = gesture(3, Position.Condition(ConditionTarget.Specific(condition2.id)))
+        val event = event(
+            id = 1,
+            conditions = listOf(condition1, condition2),
+            actions = listOf(clickWithOffsetOnCondition1, gestureOnCondition1, gestureOnCondition2),
+        )
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
+
+        assertEquals(listOf(gestureOnCondition2), editor.actionsEditor.editedList.value)
+    }
+
+    @Test
+    fun `first condition removal merges its links into the edited event`() {
+        // (C1 AND C2) OR C3, deleting C1 gives (C2) OR C3
+        val condition1 = condition(1).copyCondition(link = ConditionLink(openingParentheses = 1))
+        val condition2 = condition(2).copyCondition(link = ConditionLink(closingParentheses = 1))
+        val condition3 = condition(3).copyCondition(link = ConditionLink(operator = OR))
+        val event = event(id = 1, conditions = listOf(condition1, condition2, condition3))
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
+
+        val conditions = editor.editedItem.value!!.conditions
+        assertEquals(listOf(condition2.id, condition3.id), conditions.map { it.id })
         assertEquals(
-            event.copy(conditions = listOf(condition1, condition2), actions = expectedActions),
-            editor.editedItem.value,
+            listOf(ConditionLink(openingParentheses = 1, closingParentheses = 1), ConditionLink(operator = OR)),
+            conditions.map { it.link },
         )
+        assertTrue(conditions.isConditionExpressionValid())
+    }
+
+    @Test
+    fun `restoring the conditions and actions undoes added and deleted conditions`() {
+        val condition1 = condition(1).copyCondition(link = ConditionLink(openingParentheses = 1))
+        val condition2 = condition(2).copyCondition(link = ConditionLink(operator = OR, closingParentheses = 1))
+        val clickOnCondition1 = click(1, position = Position.Condition(ConditionTarget.Specific(condition1.id)))
+        val event = event(id = 1, conditions = listOf(condition1, condition2), actions = listOf(clickOnCondition1))
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+        val initialConditions = editor.conditionsEditor.editedList.value!!
+        val initialActions = editor.actionsEditor.editedList.value!!
+
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
+        editor.conditionsEditor.startItemEdition(condition(3))
+        editor.conditionsEditor.upsertEditedItem()
+        assertEquals(emptyList<Action>(), editor.actionsEditor.editedList.value)
+
+        editor.conditionsEditor.updateList(initialConditions)
+        editor.actionsEditor.updateList(initialActions)
+
+        assertEquals(event, editor.editedItem.value)
     }
 
     @Test
@@ -586,6 +660,23 @@ class EventsEditorTest {
         priority = 0,
         pressDuration = 100L,
         position = position,
+    )
+
+    private fun gesture(id: Long, position: Position) = Gesture(
+        id = Identifier(databaseId = id),
+        eventId = EVENT_ID,
+        name = "gesture",
+        priority = 0,
+        fingers = listOf(
+            GestureFinger(
+                id = Identifier(databaseId = id * 100),
+                startTimeMs = 0L,
+                motions = listOf(
+                    GestureFingerMotion.Press(Identifier(databaseId = id * 100 + 1), position, coordinates()),
+                    GestureFingerMotion.Release(Identifier(databaseId = id * 100 + 2)),
+                ),
+            ),
+        ),
     )
 
     private fun changeCounter(id: Long, operationValue: CounterOperationValue) = ChangeCounter(

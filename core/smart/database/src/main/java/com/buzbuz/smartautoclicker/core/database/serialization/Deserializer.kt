@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV11D
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV13Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV20Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV24Deserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV26Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.LegacyEventGroupNames
 import com.buzbuz.smartautoclicker.core.database.serialization.unsupported.filterUnsupportedFeatures
 
@@ -51,6 +52,7 @@ internal object DeserializerFactory {
             return null
         }
         if (databaseVersion == VERSION_UP_TO_DATE) return KotlinDeserializer()
+        if (databaseVersion >= VERSION_EVENT_GROUPS_UPDATE) return CompatV26Deserializer()
 
         val legacyEventGroupNames = LegacyEventGroupNames(
             trigger = context.getString(R.string.migration_event_group_name_trigger),
@@ -68,6 +70,8 @@ internal object DeserializerFactory {
 
     /** Maximum json object version supported. */
     private const val VERSION_UP_TO_DATE = DATABASE_VERSION
+    /** Event groups version, the last one before the condition expressions. */
+    private const val VERSION_EVENT_GROUPS_UPDATE = 26
     /** Multitouch gesture version. */
     private const val VERSION_GESTURE_UPDATE = 24
     /** Number & Text detection update. */

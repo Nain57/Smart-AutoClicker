@@ -16,7 +16,13 @@
  */
 package com.buzbuz.smartautoclicker.core.database.mapper
 
+import android.util.Log
+
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
+import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.literal
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.counter
@@ -43,3 +49,34 @@ internal fun Position.yLiteral(): Int? =
 
 internal fun Position.yCounter(): String? =
     (this as? Position.Coordinates)?.y?.counter()
+
+internal fun Position.conditionTargetType(): ConditionTargetType? =
+    when ((this as? Position.Condition)?.target) {
+        null -> null
+        ConditionTarget.FirstDetected -> ConditionTargetType.FIRST_DETECTED
+        is ConditionTarget.Specific -> ConditionTargetType.SPECIFIC
+    }
+
+/** @return the identifier of the condition targeted by this position, if it is a [ConditionTarget.Specific]. */
+internal fun Position.targetedConditionId(): Identifier? =
+    ((this as? Position.Condition)?.target as? ConditionTarget.Specific)?.conditionId
+
+internal fun GestureFingerMotionEntity.isOnCondition(): Boolean =
+    xCoordinateType == CoordinatesType.CONDITION && yCoordinateType == CoordinatesType.CONDITION
+
+internal fun GestureFingerMotionEntity.toDomainConditionPosition(cleanIds: Boolean): Position.Condition {
+    val specificId = conditionId
+    val target = when {
+        conditionTargetType == ConditionTargetType.SPECIFIC && specificId != null ->
+            ConditionTarget.Specific(Identifier(id = specificId, asTemporary = cleanIds))
+        conditionTargetType == ConditionTargetType.SPECIFIC -> {
+            Log.w(TAG, "Specific condition target without condition id for motion $id, using first detected")
+            ConditionTarget.FirstDetected
+        }
+        else -> ConditionTarget.FirstDetected
+    }
+
+    return Position.Condition(target = target)
+}
+
+private const val TAG = "PositionMapper"

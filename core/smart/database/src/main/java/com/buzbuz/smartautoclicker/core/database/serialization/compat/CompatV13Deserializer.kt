@@ -179,11 +179,11 @@ internal open class CompatV13Deserializer(
         // Create the trigger event replacing the end condition
         val stopTriggerEventConditions = mutableListOf<ConditionEntity>()
         val stopTriggerEventId = getNextId()
+        setLegacyConditionOperator(stopTriggerEventId, legacyEndConditionOperator)
         val stopTriggerEvent = EventEntity(
             id = stopTriggerEventId,
             groupId = LegacyEventType.TRIGGER_EVENT.temporaryGroupId,
             name = "Stop scenario",
-            conditionOperator = legacyEndConditionOperator,
             priority = -1,
             enabledOnStart = true,
         )

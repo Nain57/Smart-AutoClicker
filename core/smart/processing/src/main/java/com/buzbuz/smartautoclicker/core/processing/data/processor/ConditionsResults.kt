@@ -17,6 +17,9 @@
 package com.buzbuz.smartautoclicker.core.processing.data.processor
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
@@ -34,9 +37,32 @@ internal class ConditionsResults {
     fun getScreenConditionResult(conditionId: Identifier): ProcessedConditionResult.Screen? =
         _results[conditionId]?.let { result -> result as? ProcessedConditionResult.Screen }
 
-    fun getFirstScreenConditionDetectedResult(): ProcessedConditionResult.Screen? =
-        _results.values.find { it is ProcessedConditionResult.Screen && it.isFulfilled && it.condition.shouldBeDetected }
-                as ProcessedConditionResult.Screen?
+    /**
+     * Get the result of the condition targeted by [target].
+     *
+     * @param target the targeted condition.
+     * @param conditions the conditions of the event, in list order.
+     *
+     * @return the result of the targeted condition, or null if it has not been evaluated, or not detected.
+     */
+    fun getTargetedConditionResult(
+        target: ConditionTarget,
+        conditions: List<Condition>,
+    ): ProcessedConditionResult.Screen? =
+        when (target) {
+            ConditionTarget.FirstDetected -> conditions.firstNotNullOfOrNull { condition ->
+                getDetectedTargetableResult(condition)
+            }
+            is ConditionTarget.Specific -> conditions
+                .find { condition -> condition.id == target.conditionId }
+                ?.let(::getDetectedTargetableResult)
+        }
+
+    private fun getDetectedTargetableResult(condition: Condition): ProcessedConditionResult.Screen? {
+        if (!condition.canBeTargeted()) return null
+        val result = getScreenConditionResult(condition.id) ?: return null
+        return if (result.haveBeenDetected) result else null
+    }
 
     /**
      * Get the coordinate of a detected screen condition, as defined by [value].

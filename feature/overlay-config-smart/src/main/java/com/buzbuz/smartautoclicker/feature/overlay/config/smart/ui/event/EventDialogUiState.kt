@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event
 import androidx.annotation.DrawableRes
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
 
@@ -30,7 +30,10 @@ data class EventDialogUiState(
     val name: String,
     val nameError: Boolean,
     val enabledOnStart: Boolean,
-    @get:ConditionOperator val conditionOperator: Int,
+    /** The operator used between all conditions, null if they use different operators. */
+    val conditionOperator: Int?,
+    /** The expression of the conditions, null if there is none. */
+    val conditionExpression: ConditionExpressionUiState?,
     val actions: List<EventChildUiItem>,
     val conditions: List<EventConditionUiItem>,
     val keepDetecting: Boolean,

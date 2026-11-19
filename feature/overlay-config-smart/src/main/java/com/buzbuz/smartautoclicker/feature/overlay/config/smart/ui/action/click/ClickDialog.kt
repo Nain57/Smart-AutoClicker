@@ -104,6 +104,7 @@ internal fun ClickScreen(
             ScreenConditionSelectionDestination(
                 conditions = viewModel.getSelectableConditions(),
                 onConditionSelected = viewModel::setConditionToBeClicked,
+                onFirstDetectedSelected = viewModel::setClickOnDetectedCondition,
             ),
             displayOverCurrent = true,
         )

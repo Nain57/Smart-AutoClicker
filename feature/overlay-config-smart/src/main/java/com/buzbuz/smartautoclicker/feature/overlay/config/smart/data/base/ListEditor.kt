@@ -122,7 +122,7 @@ internal open class ListEditor<Item , Parent>(
         val newItems = _editedList.value?.toMutableList() ?: return
         val itemIndex = newItems.indexOfItem(newItem)
 
-        if (itemIndex == -1) newItems.add(newItem)
+        if (itemIndex == -1) newItems.add(prepareNewItem(newItem, newItems))
         else newItems[itemIndex] = newItem
 
         updateList(newItems)
@@ -133,7 +133,7 @@ internal open class ListEditor<Item , Parent>(
     @CallSuper
     open fun deleteEditedItem() {
         val removedItem = _editedItem.value ?: return
-        val newItems = _editedList.value?.toMutableList() ?: return
+        val newItems = _editedList.value ?: return
         val index = newItems.indexOfItem(removedItem)
 
         if (index == -1) {
@@ -141,10 +141,17 @@ internal open class ListEditor<Item , Parent>(
             return
         }
 
-        newItems.removeAt(index)
-        updateList(newItems)
+        updateList(removeItemAt(newItems, index))
         stopItemEdition()
     }
+
+    /** @return [item] as it should be added at the end of [items], the list before its addition. */
+    protected open fun prepareNewItem(item: Item, items: List<Item>): Item =
+        item
+
+    /** @return [items] without the item at [index], to be saved as the new list. */
+    protected open fun removeItemAt(items: List<Item>, index: Int): List<Item> =
+        items.toMutableList().apply { removeAt(index) }
 
     /**
      * Update the order of the items in the list.

@@ -27,7 +27,6 @@
     <string name="menu_item_debug_event_occurrence_conditions">条件</string>
     <string name="menu_item_debug_event_occurrence_counters">计数器</string>
     <string name="menu_item_debug_event_occurrence_events_state">状态</string>
-    <string name="item_event_occurrence_details_header_title">条件运算符</string>
     <string name="item_event_occurrence_details_image_confidence">置信度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">是否应被检测到？</string>
     <string name="item_event_occurrence_details_image_fulfilled">是否已满足？</string>

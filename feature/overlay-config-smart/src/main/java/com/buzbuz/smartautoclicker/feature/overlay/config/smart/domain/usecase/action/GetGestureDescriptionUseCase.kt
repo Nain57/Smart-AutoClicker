@@ -26,15 +26,15 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.ext.getConditionBitmap
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -67,7 +67,6 @@ class GetGestureDescriptionUseCase @Inject constructor(
         val conditions = editionState.getEditedEventScreenConditions().orEmpty()
 
         return gesture.toGestureDescription(
-            conditionOperator = editionState.getEditedEvent()?.conditionOperator ?: AND,
             conditions = conditions,
             counters = editionState.getAllEditedCounters(),
             screenSize = displayConfigManager.displayConfig.sizePx,
@@ -79,7 +78,6 @@ class GetGestureDescriptionUseCase @Inject constructor(
 
 
 private class PositionResolver(
-    @param:ConditionOperator private val conditionOperator: Int,
     private val conditions: List<ScreenCondition>,
     counters: List<Counter>,
     private val screenSize: Point,
@@ -107,9 +105,12 @@ private class PositionResolver(
         return GestureWaypointCondition(label = "${x.toLabel()} / ${y.toLabel()}")
     }
 
+    /** The first detected condition is only known at execution time, the first one that can be detected is used. */
     private fun findCondition(position: Position.Condition): ScreenCondition? =
-        if (conditionOperator == AND && position.conditionId != null) conditions.find { it.id == position.conditionId }
-        else conditions.firstOrNull()
+        when (val target = position.target) {
+            ConditionTarget.FirstDetected -> conditions.firstOrNull { it.canBeTargeted() }
+            is ConditionTarget.Specific -> conditions.find { it.id == target.conditionId }
+        }
 
     private fun toDisplayPoint(position: Position): PointF =
         when (position) {
@@ -157,8 +158,6 @@ private class PositionResolver(
  * a condition based position is placed at the center of the area where its condition can be detected, and a counter
  * based coordinate at the starting value of its counter.
  *
- * @param conditionOperator the conditions operator of the event owning the gesture. With OR, the condition detected
- * first is only known at execution time, so the first condition of the event is always used.
  * @param conditions the screen conditions of the event owning the gesture, used to resolve condition positions.
  * @param counters the counters of the scenario with a custom starting value, used to resolve counter coordinates.
  * @param screenSize the size of the screen, used for conditions detected on the whole screen or not found.
@@ -168,14 +167,13 @@ private class PositionResolver(
  * coordinates instead, such as "counterX / 120".
  */
 internal fun Gesture.toGestureDescription(
-    @ConditionOperator conditionOperator: Int,
     conditions: List<ScreenCondition>,
     counters: List<Counter>,
     screenSize: Point,
     singleEditableMotionId: Identifier? = null,
     conditionDisplays: Map<Identifier, GestureWaypointCondition> = emptyMap(),
 ): GestureDescription {
-    val positionResolver = PositionResolver(conditionOperator, conditions, counters, screenSize, conditionDisplays)
+    val positionResolver = PositionResolver(conditions, counters, screenSize, conditionDisplays)
     val fingerPaths = fingers.map { finger ->
         finger.toFingerPath(positionResolver, singleEditableMotionId)
     }

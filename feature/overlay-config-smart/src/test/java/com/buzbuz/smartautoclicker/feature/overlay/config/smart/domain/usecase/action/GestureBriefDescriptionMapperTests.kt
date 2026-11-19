@@ -23,12 +23,11 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -337,40 +336,36 @@ class GestureBriefDescriptionMapperTests {
     fun conditionPosition_and_selectedCondition() {
         val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0), exactImageAt(CONDITION_2_ID, 400, 800))
 
-        assertEquals(PointF(450f, 850f), mapConditionPosition(CONDITION_2_ID, conditions, AND))
+        assertEquals(PointF(450f, 850f), mapConditionPosition(CONDITION_2_ID, conditions))
     }
 
     @Test
     fun conditionPosition_and_noSelectedCondition_firstCondition() {
         val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0), exactImageAt(CONDITION_2_ID, 400, 800))
 
-        assertEquals(PointF(50f, 50f), mapConditionPosition(null, conditions, AND))
+        assertEquals(PointF(50f, 50f), mapConditionPosition(null, conditions))
     }
 
     @Test
     fun conditionPosition_and_selectedConditionNotFound_screenCenter() {
         val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0))
 
-        assertEquals(SCREEN_CENTER, mapConditionPosition(CONDITION_2_ID, conditions, AND))
+        assertEquals(SCREEN_CENTER, mapConditionPosition(CONDITION_2_ID, conditions))
     }
 
     @Test
-    fun conditionPosition_or_selectedConditionIgnored_firstCondition() {
-        val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0), exactImageAt(CONDITION_2_ID, 400, 800))
+    fun conditionPosition_firstDetected_skipsAbsentConditions() {
+        val conditions = listOf(
+            exactImageAt(CONDITION_1_ID, 0, 0).copy(shouldBeDetected = false),
+            exactImageAt(CONDITION_2_ID, 400, 800),
+        )
 
-        assertEquals(PointF(50f, 50f), mapConditionPosition(CONDITION_2_ID, conditions, OR))
-    }
-
-    @Test
-    fun conditionPosition_or_noSelectedCondition_firstCondition() {
-        val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0), exactImageAt(CONDITION_2_ID, 400, 800))
-
-        assertEquals(PointF(50f, 50f), mapConditionPosition(null, conditions, OR))
+        assertEquals(PointF(450f, 850f), mapConditionPosition(null, conditions))
     }
 
     @Test
     fun conditionPosition_noConditions_screenCenter() {
-        assertEquals(SCREEN_CENTER, mapConditionPosition(null, emptyList(), OR))
+        assertEquals(SCREEN_CENTER, mapConditionPosition(null, emptyList()))
     }
 
     // ---- Condition displays ----
@@ -384,14 +379,14 @@ class GestureBriefDescriptionMapperTests {
         )
 
         val description = gestureOf(
-            fingerOf(press(MOTION_1_ID, Position.Condition(CONDITION_2_ID)), release(MOTION_2_ID)),
+            fingerOf(press(MOTION_1_ID, Position.Condition(ConditionTarget.Specific(CONDITION_2_ID))), release(MOTION_2_ID)),
         ).map(conditions = conditions, conditionDisplays = displays)
 
         assertEquals(GestureWaypointCondition(label = "second"), description.waypoint(0, 0).condition)
     }
 
     @Test
-    fun conditionPosition_or_displayOfFirstConditionAttached() {
+    fun conditionPosition_firstDetected_displayOfFirstConditionAttached() {
         val conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0), exactImageAt(CONDITION_2_ID, 400, 800))
         val displays = mapOf(
             CONDITION_1_ID to GestureWaypointCondition(label = "first"),
@@ -399,8 +394,8 @@ class GestureBriefDescriptionMapperTests {
         )
 
         val description = gestureOf(
-            fingerOf(press(MOTION_1_ID, Position.Condition(CONDITION_2_ID)), release(MOTION_2_ID)),
-        ).map(conditionOperator = OR, conditions = conditions, conditionDisplays = displays)
+            fingerOf(press(MOTION_1_ID, Position.Condition(ConditionTarget.FirstDetected)), release(MOTION_2_ID)),
+        ).map(conditions = conditions, conditionDisplays = displays)
 
         assertEquals(GestureWaypointCondition(label = "first"), description.waypoint(0, 0).condition)
     }
@@ -408,7 +403,7 @@ class GestureBriefDescriptionMapperTests {
     @Test
     fun conditionPosition_conditionWithoutDisplay_noCondition() {
         val description = gestureOf(
-            fingerOf(press(MOTION_1_ID, Position.Condition(CONDITION_1_ID)), release(MOTION_2_ID)),
+            fingerOf(press(MOTION_1_ID, Position.Condition(ConditionTarget.Specific(CONDITION_1_ID))), release(MOTION_2_ID)),
         ).map(conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0)), conditionDisplays = emptyMap())
 
         assertNull(description.waypoint(0, 0).condition)
@@ -417,7 +412,7 @@ class GestureBriefDescriptionMapperTests {
     @Test
     fun conditionPosition_conditionNotFound_noCondition() {
         val description = gestureOf(
-            fingerOf(press(MOTION_1_ID, Position.Condition(CONDITION_2_ID)), release(MOTION_2_ID)),
+            fingerOf(press(MOTION_1_ID, Position.Condition(ConditionTarget.Specific(CONDITION_2_ID))), release(MOTION_2_ID)),
         ).map(
             conditions = listOf(exactImageAt(CONDITION_1_ID, 0, 0)),
             conditionDisplays = mapOf(CONDITION_1_ID to GestureWaypointCondition(label = "first")),
@@ -441,21 +436,19 @@ class GestureBriefDescriptionMapperTests {
     // ---- Helpers ----
 
     private fun Gesture.map(
-        conditionOperator: Int = AND,
         conditions: List<ScreenCondition> = emptyList(),
         counters: List<Counter> = emptyList(),
         singleEditableMotionId: Identifier? = null,
         conditionDisplays: Map<Identifier, GestureWaypointCondition> = emptyMap(),
     ): GestureDescription =
-        toGestureDescription(conditionOperator, conditions, counters, SCREEN_SIZE, singleEditableMotionId, conditionDisplays)
+        toGestureDescription(conditions, counters, SCREEN_SIZE, singleEditableMotionId, conditionDisplays)
 
     private fun mapConditionPosition(
         conditionId: Identifier?,
         conditions: List<ScreenCondition>,
-        conditionOperator: Int = AND,
     ): PointF =
-        gestureOf(fingerOf(press(MOTION_1_ID, Position.Condition(conditionId)), release(MOTION_2_ID)))
-            .map(conditionOperator = conditionOperator, conditions = conditions)
+        gestureOf(fingerOf(press(MOTION_1_ID, Position.Condition(conditionId?.let(ConditionTarget::Specific) ?: ConditionTarget.FirstDetected)), release(MOTION_2_ID)))
+            .map(conditions = conditions)
             .waypoint(0, 0)
             .position
 

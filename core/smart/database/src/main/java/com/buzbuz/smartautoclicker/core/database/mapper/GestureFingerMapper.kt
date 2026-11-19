@@ -49,7 +49,8 @@ internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): Ges
             motionType = GestureFingerMotionType.PRESS,
             xCoordinateType = position.xCoordinatesType(),
             yCoordinateType = position.yCoordinatesType(),
-            conditionId = (position as? Position.Condition)?.conditionId?.databaseId,
+            conditionId = position.targetedConditionId()?.databaseId,
+            conditionTargetType = position.conditionTargetType(),
             xLiteral = position.xLiteral(),
             xCounter = position.xCounter(),
             yLiteral = position.yLiteral(),
@@ -70,7 +71,8 @@ internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): Ges
             durationMs = durationMs,
             xCoordinateType = position.xCoordinatesType(),
             yCoordinateType = position.yCoordinatesType(),
-            conditionId = (position as? Position.Condition)?.conditionId?.databaseId,
+            conditionId = position.targetedConditionId()?.databaseId,
+            conditionTargetType = position.conditionTargetType(),
             xLiteral = position.xLiteral(),
             xCounter = position.xCounter(),
             yLiteral = position.yLiteral(),
@@ -152,8 +154,8 @@ private fun GestureFingerMotionEntity.toDomainReleaseHold(): GestureFingerMotion
     }
 
 private fun GestureFingerMotionEntity.toGesturePosition(cleanIds: Boolean): Position =
-    if (xCoordinateType == yCoordinateType && xCoordinateType == CoordinatesType.CONDITION) {
-        Position.Condition(conditionId = conditionId?.let { Identifier(id = it, asTemporary = cleanIds) })
+    if (isOnCondition()) {
+        toDomainConditionPosition(cleanIds)
     } else {
         Position.Coordinates(
             x = xCoordinateType.toGestureCoordinatesValue(xLiteral, xCounter),

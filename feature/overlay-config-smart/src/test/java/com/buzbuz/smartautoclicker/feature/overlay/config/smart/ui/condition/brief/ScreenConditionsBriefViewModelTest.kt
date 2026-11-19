@@ -27,10 +27,14 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
+import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -40,7 +44,11 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditConditionExpressionUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testLinkedCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
@@ -100,6 +108,9 @@ class ScreenConditionsBriefViewModelTest {
         every { mockEditionState.editedEventConditionsState } returns conditionsStateFlow
         every { mockEditionState.getEditedEventConditions<Condition>() } answers { conditionsStateFlow.value.value }
         every { mockEditionRepository.updateConditionsOrder(any()) } answers {
+            conditionsStateFlow.value = conditionsState(firstArg())
+        }
+        every { mockEditionRepository.updateEditedEventConditions(any()) } answers {
             conditionsStateFlow.value = conditionsState(firstArg())
         }
         every { mockTutorialRepository.tutorialState } returns tutorialStateFlow
@@ -515,6 +526,69 @@ class ScreenConditionsBriefViewModelTest {
         assertSame(condition, viewModel.createTextCondition(context))
     }
 
+    @Test
+    fun `expression of the conditions is displayed`() = runTest {
+        createViewModel(listOf(testLinkedCondition(1L), testLinkedCondition(2L, operator = OR)))
+        collectUiState()
+
+        val expression = uiState().expression!!
+        assertTrue(expression.isValid)
+        assertEquals(3, expression.connectors.size)
+        assertEquals(
+            ConditionConnectorUiState.Between(0, closingParentheses = 0, operator = OR, openingParentheses = 0, isInError = false),
+            expression.connectors[1],
+        )
+    }
+
+    @Test
+    fun `expression is invalid with an unclosed parenthesis`() = runTest {
+        createViewModel(listOf(testLinkedCondition(1L, opening = 1), testLinkedCondition(2L)))
+        collectUiState()
+
+        assertFalse(viewModel.isExpressionValid())
+        assertFalse(uiState().expression!!.isValid)
+        assertTrue(uiState().expression!!.connectors.first().isInError)
+    }
+
+    @Test
+    fun `connector is set on the conditions around it`() = runTest {
+        createViewModel(listOf(testLinkedCondition(1L, opening = 1), testLinkedCondition(2L), testLinkedCondition(3L)))
+
+        viewModel.setConnector(index = 0, closing = 0, operator = OR, opening = 0)
+        viewModel.setConnector(index = 1, closing = 1, operator = AND, opening = 0)
+
+        val links = conditionsStateFlow.value.value!!.map { it.link }
+        assertEquals(ConditionLink(AND, openingParentheses = 1, closingParentheses = 0), links[0])
+        assertEquals(ConditionLink(OR, openingParentheses = 0, closingParentheses = 1), links[1])
+        assertEquals(ConditionLink(AND, openingParentheses = 0, closingParentheses = 0), links[2])
+        assertTrue(viewModel.isExpressionValid())
+    }
+
+    @Test
+    fun `start and end parentheses are set on the first and last conditions`() = runTest {
+        createViewModel(listOf(testLinkedCondition(1L), testLinkedCondition(2L)))
+
+        viewModel.setStartParentheses(2)
+        viewModel.setEndParentheses(2)
+
+        val links = conditionsStateFlow.value.value!!.map { it.link }
+        assertEquals(2, links.first().openingParentheses)
+        assertEquals(2, links.last().closingParentheses)
+    }
+
+    @Test
+    fun `discarding the changes restores the conditions and actions of the brief opening`() = runTest {
+        val initialConditions = listOf(testLinkedCondition(1L, opening = 1, closing = 1))
+        val initialActions = emptyList<Action>()
+        every { mockEditionState.getEditedEventActions<Action>() } returns initialActions
+        createViewModel(initialConditions)
+
+        viewModel.setStartParentheses(3)
+        viewModel.discardChanges()
+
+        verify { mockEditionRepository.restoreEditedEventChildren(initialConditions, initialActions) }
+    }
+
     private fun createViewModel(conditions: List<Condition>, initialFocusedIndex: Int = 0) {
         conditionsStateFlow.value = conditionsState(conditions)
         viewModel = ScreenConditionsBriefViewModel(
@@ -524,6 +598,8 @@ class ScreenConditionsBriefViewModelTest {
             getImageConditionBitmap = mockGetImageConditionBitmap,
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
+            getConditionExpression = GetConditionExpressionUseCase(mockEditionRepository),
+            editConditionExpression = EditConditionExpressionUseCase(mockEditionRepository),
             tutorialRepository = mockTutorialRepository,
         )
     }

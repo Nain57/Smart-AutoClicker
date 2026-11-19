@@ -20,6 +20,7 @@ import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -54,7 +55,7 @@ class GetOffsetDescriptionUseCaseTest {
     fun `offset on a condition is described as none`() {
         assertEquals(
             context.getString(R.string.field_click_offset_desc_none),
-            useCase(Position.Condition(conditionId = Identifier(id = 1L))),
+            useCase(Position.Condition(ConditionTarget.Specific(Identifier(id = 1L)))),
         )
     }
 

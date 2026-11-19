@@ -29,10 +29,10 @@ import com.buzbuz.smartautoclicker.core.common.actions.model.BuiltGesture
 import com.buzbuz.smartautoclicker.core.common.actions.model.HeldPointer
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
@@ -87,8 +87,8 @@ class ActionExecutorTests {
         private val TEST_TARGET_EVENT_ID = Identifier(databaseId = 100L)
         private val TEST_TARGET_GROUP_ID = Identifier(databaseId = 200L)
 
-        fun getNewDefaultEvent(operator: Int = OR, conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
-            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", operator, true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
+        fun getNewDefaultEvent(conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
+            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", AND, true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
 
         fun getNewDefaultClickUserPos(id: Long, duration: Long = TEST_DURATION) =
             Click(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 0, duration,
@@ -98,7 +98,10 @@ class ActionExecutorTests {
                 ))
         fun getNewDefaultClickCondition(id: Long, conditionId: Long? = null) =
             Click(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 1, TEST_DURATION,
-                Position.Condition(conditionId?.let { Identifier(databaseId = it) }))
+                Position.Condition(
+                    conditionId?.let { ConditionTarget.Specific(Identifier(databaseId = it)) }
+                        ?: ConditionTarget.FirstDetected
+                ))
         fun getNewDefaultPause(id: Long) =
             Pause(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 3, TEST_DURATION)
 
@@ -212,7 +215,7 @@ class ActionExecutorTests {
                 CoordinatesValue.Literal(TEST_OFFSET_Y),
             ),
         )
-        val event = getNewDefaultEvent(AND, conditions = listOf(condition), actions = listOf(clickAction))
+        val event = getNewDefaultEvent(conditions = listOf(condition), actions = listOf(clickAction))
         val results = ConditionsResults()
         results.addResult(
             conditionId = condition.id,
@@ -240,7 +243,6 @@ class ActionExecutorTests {
 
         val condition = getNewDefaultCondition(42L)
         val event = getNewDefaultEvent(
-            OR,
             conditions = listOf(condition),
             actions = listOf(clickAction),
         )
@@ -272,7 +274,6 @@ class ActionExecutorTests {
         val clickAction = getNewDefaultClickCondition(1, conditionValid.id.databaseId)
 
         val event = getNewDefaultEvent(
-            AND,
             conditions = listOf(conditionValid, conditionOther),
             actions = listOf(clickAction),
         )
@@ -305,6 +306,40 @@ class ActionExecutorTests {
         val gestureCaptor = argumentCaptor<BuiltGesture>()
         verify(mockAndroidExecutor).dispatchBuiltGesture(gestureCaptor.capture())
         assertActionGesture(gestureCaptor.lastValue)
+    }
+
+    @Test
+    fun execute_clickOnConditionNotEvaluated_skipsOnlyThatClick() = runTest {
+        val conditionEvaluated = getNewDefaultCondition(42L)
+        val conditionSkipped = getNewDefaultCondition(75L)
+        val skippedClick = getNewDefaultClickCondition(1, conditionSkipped.id.databaseId)
+        val otherClick = getNewDefaultClickUserPos(2)
+        val event = getNewDefaultEvent(
+            conditions = listOf(conditionEvaluated, conditionSkipped),
+            actions = listOf(skippedClick, otherClick),
+        )
+        val results = getConditionsResultsWithDetection(conditionEvaluated, detected = true)
+
+        actionExecutor.executeActions(event, results)
+
+        val gestureCaptor = argumentCaptor<BuiltGesture>()
+        verify(mockAndroidExecutor, times(1)).dispatchBuiltGesture(gestureCaptor.capture())
+        assertClickPosition(gestureCaptor.lastValue, TEST_X1, TEST_Y1)
+    }
+
+    @Test
+    fun execute_clickOnConditionNotDetected_skipsOnlyThatClick() = runTest {
+        val condition = getNewDefaultCondition(42L)
+        val skippedClick = getNewDefaultClickCondition(1, condition.id.databaseId)
+        val otherClick = getNewDefaultClickUserPos(2)
+        val event = getNewDefaultEvent(conditions = listOf(condition), actions = listOf(skippedClick, otherClick))
+        val results = getConditionsResultsWithDetection(condition, detected = false)
+
+        actionExecutor.executeActions(event, results)
+
+        val gestureCaptor = argumentCaptor<BuiltGesture>()
+        verify(mockAndroidExecutor, times(1)).dispatchBuiltGesture(gestureCaptor.capture())
+        assertClickPosition(gestureCaptor.lastValue, TEST_X1, TEST_Y1)
     }
 
     @Test
@@ -670,7 +705,6 @@ class ActionExecutorTests {
             CounterOperationValue.Condition.PositionType.CONDITION_BOTTOM to 230.0,
         ).forEach { (positionType, expectedValue) ->
             val event = getNewDefaultEvent(
-                AND,
                 conditions = listOf(condition),
                 actions = listOf(getNewChangeCounterOnCondition(condition.id, positionType)),
             )
@@ -686,7 +720,6 @@ class ActionExecutorTests {
         val condition = getNewDefaultCondition(42L)
         mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(5.0)
         val event = getNewDefaultEvent(
-            AND,
             conditions = listOf(condition),
             actions = listOf(
                 getNewChangeCounterOnCondition(
@@ -708,7 +741,6 @@ class ActionExecutorTests {
         val conditionDetected = getNewDefaultCondition(75L)
         mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(5.0)
         val event = getNewDefaultEvent(
-            OR,
             conditions = listOf(conditionNotDetected, conditionDetected),
             actions = listOf(
                 getNewChangeCounterOnCondition(
@@ -740,7 +772,6 @@ class ActionExecutorTests {
         val condition = getNewDefaultCondition(42L)
         mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(5.0)
         val event = getNewDefaultEvent(
-            OR,
             conditions = listOf(condition),
             actions = listOf(
                 getNewChangeCounterOnCondition(

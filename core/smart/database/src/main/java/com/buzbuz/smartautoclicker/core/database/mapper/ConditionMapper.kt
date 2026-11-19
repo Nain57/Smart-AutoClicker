@@ -24,11 +24,12 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.NumberFormatType as DbNumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 
-internal fun Condition.toEntity() = when (this) {
+internal fun Condition.toEntity(): ConditionEntity = when (this) {
     is ScreenCondition.Color -> toColorConditionEntity()
     is ScreenCondition.Image -> toImageConditionEntity()
     is ScreenCondition.Number -> toNumberConditionEntity()
@@ -36,7 +37,11 @@ internal fun Condition.toEntity() = when (this) {
     is TriggerCondition.OnBroadcastReceived -> toBroadcastReceivedEntity()
     is TriggerCondition.OnCounterCountReached -> toCounterReachedEntity()
     is TriggerCondition.OnTimerReached -> toTimerReachedEntity()
-}
+}.copy(
+    operator = link.operator,
+    openingParentheses = link.openingParentheses,
+    closingParentheses = link.closingParentheses,
+)
 
 private fun ScreenCondition.Color.toColorConditionEntity() = ConditionEntity(
     id = id.databaseId,
@@ -155,7 +160,13 @@ internal fun ConditionEntity.toDomain(cleanIds: Boolean = false): Condition =
         ConditionType.ON_NUMBER_DETECTED -> toDomainNumberCondition(cleanIds)
         ConditionType.ON_TEXT_DETECTED -> toDomainTextCondition(cleanIds)
         ConditionType.ON_TIMER_REACHED -> toDomainTimerReached(cleanIds)
-    }
+    }.copyWithLink(
+        ConditionLink(
+            operator = operator,
+            openingParentheses = openingParentheses,
+            closingParentheses = closingParentheses,
+        )
+    )
 
 private fun ConditionEntity.toDomainColorCondition(cleanIds: Boolean = false): ScreenCondition.Color =
     ScreenCondition.Color(

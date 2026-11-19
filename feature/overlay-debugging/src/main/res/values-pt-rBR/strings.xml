@@ -77,7 +77,6 @@
     <string name="menu_item_debug_event_occurrence_events_state">Estados</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_header_title">Operador de condição</string>
     <string name="item_event_occurrence_details_image_confidence">Confiança: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Deve ser detectado?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Está cumprido?</string>

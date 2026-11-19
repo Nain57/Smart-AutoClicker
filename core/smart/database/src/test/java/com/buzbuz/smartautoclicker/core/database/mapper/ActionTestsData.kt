@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.ChangeCounterOperationType
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
@@ -39,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationVal
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Literal
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
@@ -119,6 +121,11 @@ internal object ActionTestsData {
                 xCoordinateType = if (isOnCondition) CoordinatesType.CONDITION else CoordinatesType.LITERAL,
                 yCoordinateType = if (isOnCondition) CoordinatesType.CONDITION else CoordinatesType.LITERAL,
                 conditionId = clickOnConditionId,
+                conditionTargetType = when {
+                    !isOnCondition -> null
+                    clickOnConditionId != null -> ConditionTargetType.SPECIFIC
+                    else -> ConditionTargetType.FIRST_DETECTED
+                },
                 xLiteral = x,
                 yLiteral = y,
                 xOffsetCoordinateType = offsetX?.let { CoordinatesType.LITERAL },
@@ -152,7 +159,11 @@ internal object ActionTestsData {
         clickOnConditionId: Long? = null,
         position: Position? =
             if (x != null && y != null) Position.Coordinates(Literal(x), Literal(y))
-            else Position.Condition(clickOnConditionId?.let { Identifier(databaseId = it) }),
+            else Position.Condition(
+                target = clickOnConditionId
+                    ?.let { ConditionTarget.Specific(Identifier(databaseId = it)) }
+                    ?: ConditionTarget.FirstDetected,
+            ),
         offset: Position? = null,
         eventId: Long,
     ) = Click(id.asIdentifier(), eventId.asIdentifier(), name, priority, pressDuration, position, offset)

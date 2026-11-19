@@ -20,9 +20,8 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
-import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -57,7 +56,7 @@ class GetGesturePositionUiStateUseCaseTest {
     fun `missing position is displayed as empty coordinates`() {
         assertEquals(
             GesturePositionUiState.Coordinates(x = "", y = ""),
-            useCase(position = null, conditionOperator = AND, eventConditions = emptyList()),
+            useCase(position = null, eventConditions = emptyList()),
         )
     }
 
@@ -67,76 +66,77 @@ class GetGesturePositionUiStateUseCaseTest {
 
         assertEquals(
             GesturePositionUiState.Coordinates(x = "540", y = "{offset}"),
-            useCase(position, conditionOperator = AND, eventConditions = emptyList()),
+            useCase(position, eventConditions = emptyList()),
         )
     }
 
     @Test
-    fun `selected condition is displayed with the AND operator`() {
+    fun `specific condition is displayed`() {
         val condition = imageCondition()
 
         assertEquals(
             GesturePositionUiState.OnCondition(
                 condition = getScreenConditionUiItem(condition),
-                isConditionSelectable = true,
+                isFirstDetected = false,
                 inError = false,
             ),
-            useCase(Position.Condition(condition.id), conditionOperator = AND, eventConditions = listOf(condition)),
+            useCase(specific(condition.id), eventConditions = listOf(condition)),
         )
     }
 
     @Test
-    fun `missing selected condition is in error with the AND operator`() {
+    fun `missing specific condition is in error`() {
         val state = useCase(
-            Position.Condition(Identifier(id = 99L)),
-            conditionOperator = AND,
+            specific(Identifier(id = 99L)),
             eventConditions = listOf(imageCondition()),
         ) as GesturePositionUiState.OnCondition
 
         assertNull(state.condition)
-        assertTrue(state.isConditionSelectable)
+        assertFalse(state.isFirstDetected)
         assertTrue(state.inError)
     }
 
     @Test
-    fun `no selected condition is in error with the AND operator`() {
+    fun `absent specific condition is in error`() {
+        val condition = imageCondition(shouldBeDetected = false)
         val state = useCase(
-            Position.Condition(conditionId = null),
-            conditionOperator = AND,
-            eventConditions = listOf(imageCondition()),
+            specific(condition.id),
+            eventConditions = listOf(condition),
         ) as GesturePositionUiState.OnCondition
 
+        assertNull(state.condition)
         assertTrue(state.inError)
     }
 
     @Test
-    fun `first detected condition is clicked with the OR operator`() {
+    fun `first detected condition is displayed`() {
         val condition = imageCondition()
 
         assertEquals(
-            GesturePositionUiState.OnCondition(condition = null, isConditionSelectable = false, inError = false),
-            useCase(Position.Condition(condition.id), conditionOperator = OR, eventConditions = listOf(condition)),
+            GesturePositionUiState.OnCondition(condition = null, isFirstDetected = true, inError = false),
+            useCase(Position.Condition(ConditionTarget.FirstDetected), eventConditions = listOf(condition)),
         )
     }
 
     @Test
-    fun `condition position is in error without event conditions`() {
+    fun `first detected condition is in error without detected event conditions`() {
         val state = useCase(
-            Position.Condition(conditionId = null),
-            conditionOperator = OR,
-            eventConditions = emptyList(),
+            Position.Condition(ConditionTarget.FirstDetected),
+            eventConditions = listOf(imageCondition(shouldBeDetected = false)),
         ) as GesturePositionUiState.OnCondition
 
-        assertFalse(state.isConditionSelectable)
+        assertTrue(state.isFirstDetected)
         assertTrue(state.inError)
     }
 
-    private fun imageCondition() = ScreenCondition.Image(
+    private fun specific(id: Identifier) = Position.Condition(ConditionTarget.Specific(id))
+
+    private fun imageCondition(shouldBeDetected: Boolean = true) = ScreenCondition.Image(
         id = Identifier(id = 7L),
         eventId = Identifier(id = 2L),
         name = "Condition",
         threshold = 4,
-        shouldBeDetected = true,
+        shouldBeDetected = shouldBeDetected,
         priority = 0,
         path = "/path",
         area = Rect(0, 0, 10, 10),

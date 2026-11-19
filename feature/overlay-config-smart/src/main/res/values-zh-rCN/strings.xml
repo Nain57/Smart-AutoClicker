@@ -289,10 +289,8 @@
     <string name="item_desc_gesture_move_condition">移动到 [%1$s]</string>
     <string name="item_desc_gesture_move_condition_or">移动到第一个检测到的条件</string>
     <string name="item_desc_gesture_move_condition_error">没有可移动到的条件</string>
-    <string name="message_title_gesture_on_condition_and">点击条件</string>
-    <string name="message_desc_gesture_on_condition_and">%1$s</string>
-    <string name="message_title_gesture_on_condition_or">条件运算符为 OR</string>
-    <string name="message_desc_gesture_on_condition_or">第一个检测到的条件的位置</string>
+    <string name="message_title_gesture_on_condition_specific">点击条件</string>
+    <string name="message_desc_gesture_on_condition_specific">%1$s</string>
     <string name="message_title_gesture_on_condition_error">未选择条件</string>
     <string name="message_desc_gesture_on_condition_error">需要选择一个条件来执行手势</string>
     <string name="button_title_condition_pick">选择条件</string>

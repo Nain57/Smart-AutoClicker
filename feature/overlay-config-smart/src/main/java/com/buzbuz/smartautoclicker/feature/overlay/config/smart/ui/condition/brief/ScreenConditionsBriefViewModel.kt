@@ -33,7 +33,10 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.Tutor
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
+import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.isConditionExpressionValid
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -41,6 +44,9 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditConditionExpressionUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
@@ -68,8 +74,14 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
+    private val getConditionExpression: GetConditionExpressionUseCase,
+    private val editConditionExpression: EditConditionExpressionUseCase,
     tutorialRepository: TutorialRepository,
 ) : ViewModel() {
+
+    /** The conditions and actions of the edited event when this brief was opened, restored to discard the changes. */
+    private val initialConditions: List<Condition>? = editionRepository.editionState.getEditedEventConditions()
+    private val initialActions: List<Action>? = editionRepository.editionState.getEditedEventActions()
 
     private val focusedIndex: MutableStateFlow<Int> =
         MutableStateFlow((destination as ScreenConditionsBriefDestination).initialFocusedIndex)
@@ -98,6 +110,7 @@ class ScreenConditionsBriefViewModel @Inject constructor(
             focusedIndex = focused,
             visualization = conditions.getOrNull(focused)?.toBriefVisualization(),
             isAutoHideEnabled = !isTutorialStarted,
+            expression = conditions.takeIf { it.isNotEmpty() }?.let(getConditionExpression::invoke),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -143,6 +156,37 @@ class ScreenConditionsBriefViewModel @Inject constructor(
 
         editionRepository.deleteEditedCondition()
         return true
+    }
+
+    /** @return true if the conditions expression can be saved, false if the user must fix it or discard it. */
+    fun isExpressionValid(): Boolean =
+        getEditedConditions()?.isConditionExpressionValid() ?: true
+
+    /** @return the expression of the edited conditions, null if there is none. */
+    fun getExpression(): ConditionExpressionUiState? =
+        getEditedConditions()?.takeIf { it.isNotEmpty() }?.let(getConditionExpression::invoke)
+
+    /** @return the names of the edited conditions, in their order. */
+    fun getConditionNames(): List<String> =
+        getEditedConditions()?.map { it.name }.orEmpty()
+
+    fun setStartParentheses(opening: Int) {
+        editConditionExpression.setStartParentheses(opening)
+    }
+
+    fun setConnector(index: Int, closing: Int, @ConditionOperator operator: Int, opening: Int) {
+        editConditionExpression.setConnector(index, closing, operator, opening)
+    }
+
+    fun setEndParentheses(closing: Int) {
+        editConditionExpression.setEndParentheses(closing)
+    }
+
+    /** Restore the conditions and the actions of the edited event as they were when this brief was opened. */
+    fun discardChanges() {
+        val conditions = initialConditions ?: return
+        val actions = initialActions ?: return
+        editionRepository.restoreEditedEventChildren(conditions, actions)
     }
 
     /** Set the threshold of the screen condition at [index], as selected by the user while trying it. */

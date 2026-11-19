@@ -86,6 +86,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.argThat
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.eq
@@ -168,7 +169,8 @@ class ScenarioProcessorTests {
 
         val pass = if (isDetected) TEST_DETECTION_OK else TEST_DETECTION_KO
         mockWhen(mockImageDetector.detectImage(eq(conditionBitmap), anyInt(),anyInt(), anyNotNull(), anyInt())).thenReturn(pass)
-        mockWhen(mockScalingManager.getScreenConditionScalingInfo(condition))
+        // Matched by path: the event built from this condition can change its link, and thus its equality
+        mockWhen(mockScalingManager.getScreenConditionScalingInfo(argThat { (this as? ScreenCondition.Image)?.path == path }))
             .thenReturn(ScreenConditionScalingInfo.Image(condition, area, area))
 
         condition

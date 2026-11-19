@@ -90,9 +90,10 @@ internal fun DebugConditionContent(
         ) {
             items(uiState.items, key = { item -> item.key() }) { item ->
                 when (item) {
-                    is EventOccurrenceItem.Header -> OperatorItem(item, Modifier.fillMaxWidth())
+                    is EventOccurrenceItem.Header -> ExpressionItem(item, Modifier.fillMaxWidth())
                     is EventOccurrenceItem.Screen -> ScreenConditionItem(item, bitmapProvider, Modifier.fillMaxWidth())
                     is EventOccurrenceItem.Trigger -> TriggerConditionItem(item, Modifier.fillMaxWidth())
+                    is EventOccurrenceItem.NotEvaluated -> NotEvaluatedConditionItem(item, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -100,15 +101,14 @@ internal fun DebugConditionContent(
 }
 
 @Composable
-private fun OperatorItem(item: EventOccurrenceItem.Header, modifier: Modifier = Modifier) {
+private fun ExpressionItem(item: EventOccurrenceItem.Header, modifier: Modifier = Modifier) {
     ContentCard(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column {
             Text(
-                text = stringResource(R.string.item_event_occurrence_details_header_title),
-                modifier = Modifier.weight(1f).padding(end = KlickrTheme.spacing.l),
+                text = stringResource(R.string.item_event_occurrence_details_header_expression),
                 style = KlickrTheme.typography.listItemTitle,
             )
-            Text(text = item.conditionOperatorValueText, style = KlickrTheme.typography.listItemTitle)
+            Text(text = item.conditionExpressionText, style = KlickrTheme.typography.listItemDescription)
         }
     }
 }
@@ -248,11 +248,41 @@ private fun TriggerConditionItem(item: EventOccurrenceItem.Trigger, modifier: Mo
     }
 }
 
+@Composable
+private fun NotEvaluatedConditionItem(item: EventOccurrenceItem.NotEvaluated, modifier: Modifier = Modifier) {
+    ContentCard(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painter = painterResource(item.iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(ConditionIconSize),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.width(KlickrTheme.spacing.l))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.conditionName,
+                    style = KlickrTheme.typography.listItemTitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(R.string.item_event_occurrence_details_not_evaluated),
+                    style = KlickrTheme.typography.listItemDescription,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 private fun EventOccurrenceItem.key(): String =
     when (this) {
         is EventOccurrenceItem.Header -> "header"
         is EventOccurrenceItem.Screen -> "screen_$id"
         is EventOccurrenceItem.Trigger -> "trigger_$id"
+        is EventOccurrenceItem.NotEvaluated -> "not_evaluated_$id"
     }
 
 private sealed interface BitmapState {
@@ -275,7 +305,7 @@ private fun DebugConditionContentPreview() {
             DebugConditionContent(
                 uiState = DebugConditionContentUiState.Available(
                     items = listOf(
-                        EventOccurrenceItem.Header(conditionOperatorValueText = "AND"),
+                        EventOccurrenceItem.Header(conditionExpressionText = "(Reward button AND Every minute) OR Popup"),
                         EventOccurrenceItem.Screen(
                             id = 1L,
                             conditionName = "Reward button",
@@ -300,6 +330,11 @@ private fun DebugConditionContentPreview() {
                             conditionName = "Every minute",
                             iconRes = R.drawable.ic_condition_timer_reached,
                             description = "Timer reached: 1m",
+                        ),
+                        EventOccurrenceItem.NotEvaluated(
+                            id = 3L,
+                            conditionName = "Popup",
+                            iconRes = R.drawable.ic_condition_image,
                         ),
                     ),
                 ),

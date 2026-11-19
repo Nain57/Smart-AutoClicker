@@ -18,13 +18,14 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 
 /** An [EventDialogUiState] for the Compose previews. */
 internal fun previewEventDialogUiState(
     conditions: List<EventConditionUiItem> = emptyList(),
     actions: List<EventChildUiItem> = emptyList(),
-    @ConditionOperator conditionOperator: Int = AND,
+    conditionOperator: Int? = AND,
+    conditionExpression: ConditionExpressionUiState? = null,
     enabledOnStart: Boolean = true,
     keepDetecting: Boolean = false,
     cooldown: CooldownUiState = CooldownUiState(isEnabled = true, value = "5", unit = TimeUnitDropdownItem.Seconds),
@@ -37,6 +38,7 @@ internal fun previewEventDialogUiState(
         nameError = false,
         enabledOnStart = enabledOnStart,
         conditionOperator = conditionOperator,
+        conditionExpression = conditionExpression,
         actions = actions,
         conditions = conditions,
         keepDetecting = keepDetecting,

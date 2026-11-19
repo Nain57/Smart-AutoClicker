@@ -27,11 +27,46 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 import org.robolectric.annotation.Config
+import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class ConditionMapperTests {
+
+    @Test
+    fun conditionLink_toEntity() {
+        val condition = ConditionTestsData.getNewImageCondition(eventId = ConditionTestsData.CONDITION_EVENT_ID)
+            .copyWithLink(ConditionLink(operator = OR, openingParentheses = 2, closingParentheses = 1))
+
+        val entity = condition.toEntity()
+
+        assertEquals(OR, entity.operator)
+        assertEquals(2, entity.openingParentheses)
+        assertEquals(1, entity.closingParentheses)
+    }
+
+    @Test
+    fun conditionLink_toDomain() {
+        val entity = ConditionTestsData.getNewBroadcastReceivedConditionEntity(eventId = ConditionTestsData.CONDITION_EVENT_ID)
+            .copy(operator = OR, openingParentheses = 3, closingParentheses = 2)
+
+        assertEquals(
+            ConditionLink(operator = OR, openingParentheses = 3, closingParentheses = 2),
+            entity.toDomain().link,
+        )
+    }
+
+    @Test
+    fun conditionLink_overThreeParentheses_keptBothWays() {
+        val link = ConditionLink(operator = AND, openingParentheses = 5, closingParentheses = 4)
+        val condition = ConditionTestsData.getNewTimerReachedCondition(eventId = ConditionTestsData.CONDITION_EVENT_ID)
+            .copyWithLink(link)
+
+        assertEquals(condition, condition.toEntity().toDomain())
+    }
 
     @Test
     fun imageCondition_toEntity() {

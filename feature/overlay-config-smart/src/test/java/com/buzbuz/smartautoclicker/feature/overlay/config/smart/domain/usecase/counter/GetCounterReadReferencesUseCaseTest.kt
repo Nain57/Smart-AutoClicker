@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
@@ -204,7 +205,7 @@ class GetCounterReadReferencesUseCaseTest {
 
     @Test
     fun `Gesture with Condition position creates no read reference`() = runTest {
-        val action = gestureAction(Position.Condition(Identifier(databaseId = 100L)))
+        val action = gestureAction(Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))))
         mockEvents(listOf(event(actions = listOf(action))))
 
         assertTrue(useCase().first().isEmpty())
@@ -306,7 +307,7 @@ class GetCounterReadReferencesUseCaseTest {
     @Test
     fun `Click on Condition with Counter offset creates read reference`() = runTest {
         val action = clickAction(
-            position = Position.Condition(Identifier(databaseId = 100L)),
+            position = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))),
             offset = Position.Coordinates(CoordinatesValue.Counter(COUNTER_A), CoordinatesValue.Literal(0)),
         )
         mockEvents(listOf(event(actions = listOf(action))))
@@ -320,7 +321,7 @@ class GetCounterReadReferencesUseCaseTest {
 
     @Test
     fun `Click on Condition without offset creates no read reference`() = runTest {
-        val action = clickAction(position = Position.Condition(Identifier(databaseId = 100L)))
+        val action = clickAction(position = Position.Condition(ConditionTarget.Specific(Identifier(databaseId = 100L))))
         mockEvents(listOf(event(actions = listOf(action))))
 
         assertTrue(useCase().first().isEmpty())

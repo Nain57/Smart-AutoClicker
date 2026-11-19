@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -81,7 +82,8 @@ internal class ScreenConditionTry(
             conditionOperator = AND,
             enabledOnStart = true,
             priority = 0,
-            conditions = listOf(condition.copyCondition(eventId = tryEventId)),
+            // Alone in its event, the condition must not keep the link of its position in its original event
+            conditions = listOf(condition.copyCondition(eventId = tryEventId, link = ConditionLink())),
             actions = listOf(getTestPauseAction(tryEventId)),
             keepDetecting = false,
             cooldownMs = 0L,

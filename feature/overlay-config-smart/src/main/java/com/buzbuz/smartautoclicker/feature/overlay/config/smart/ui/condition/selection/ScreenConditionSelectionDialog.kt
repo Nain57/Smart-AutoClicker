@@ -47,6 +47,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDest
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.FirstDetectedConditionCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewImageCondition
@@ -61,10 +62,13 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.list
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
  * @param onConditionSelected called with the selected condition, before closing the dialog.
+ * @param onFirstDetectedSelected called when the "first detected condition" choice is selected, before closing the
+ * dialog. Null to not offer this choice.
  */
 internal class ScreenConditionSelectionDestination(
     val conditions: List<ScreenCondition>,
     val onConditionSelected: (ScreenCondition) -> Unit,
+    val onFirstDetectedSelected: (() -> Unit)? = null,
 ) : DialogDestination, TutorialMonitoredDestination {
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.SCREEN_CONDITION_SELECTION
 }
@@ -89,6 +93,10 @@ internal fun ScreenConditionSelectionScreen(
             viewModel.getCondition(id)?.let(destination.onConditionSelected)
             close()
         },
+        onFirstDetectedClicked = {
+            destination.onFirstDetectedSelected?.invoke()
+            close()
+        },
     )
 }
 
@@ -99,6 +107,7 @@ internal fun ScreenConditionSelectionDialog(
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onDismissClicked: () -> Unit,
     onConditionClicked: (Identifier) -> Unit,
+    onFirstDetectedClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
@@ -115,6 +124,15 @@ internal fun ScreenConditionSelectionDialog(
                 horizontalArrangement = SpaceBetweenArrangement(minSpacing = KlickrTheme.spacing.m),
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
             ) {
+                if (uiState.isFirstDetectedSelectable) {
+                    item(key = FIRST_DETECTED_ITEM_KEY) {
+                        FirstDetectedConditionCard(
+                            onClick = dropUnlessResumed(block = onFirstDetectedClicked),
+                            modifier = Modifier.animateItem().size(ScreenConditionCardSize),
+                        )
+                    }
+                }
+
                 itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
                     ScreenConditionCard(
                         item = item,
@@ -160,10 +178,14 @@ private fun ScreenConditionSelectionDialogPreview() {
                         isInError = true,
                     ),
                 ),
+                isFirstDetectedSelectable = true,
             ),
             bitmapProvider = { null },
             onDismissClicked = {},
             onConditionClicked = {},
+            onFirstDetectedClicked = {},
         )
     }
 }
+
+private const val FIRST_DETECTED_ITEM_KEY = "first_detected"

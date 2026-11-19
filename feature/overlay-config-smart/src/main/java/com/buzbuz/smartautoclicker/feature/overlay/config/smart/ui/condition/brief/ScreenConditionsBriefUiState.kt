@@ -25,6 +25,7 @@ import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 
 /** State of the [ScreenConditionsBriefMenu]. */
 data class ScreenConditionsBriefUiState(
@@ -35,6 +36,8 @@ data class ScreenConditionsBriefUiState(
     val visualization: ScreenConditionBriefVisualization?,
     /** False while a tutorial is running: the brief panel must stay displayed for its instructions. */
     val isAutoHideEnabled: Boolean,
+    /** The expression combining the conditions. Null when there is no conditions. */
+    val expression: ConditionExpressionUiState? = null,
 )
 
 /** A condition of the edited event, displayed as a card in the brief panel. */

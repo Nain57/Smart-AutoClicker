@@ -57,11 +57,7 @@ private fun CompleteActionEntity.toDomainClick(cleanIds: Boolean = false): Click
 }
 
 private fun GestureFingerMotionEntity.toDomainClickPosition(cleanIds: Boolean): Position? {
-    if (xCoordinateType == CoordinatesType.CONDITION && yCoordinateType == CoordinatesType.CONDITION) {
-        return Position.Condition(
-            conditionId = conditionId?.let { Identifier(id = it, asTemporary = cleanIds) },
-        )
-    }
+    if (isOnCondition()) return toDomainConditionPosition(cleanIds)
 
     val x = toClickCoordinatesValue(xCoordinateType, xLiteral, xCounter) ?: return null
     val y = toClickCoordinatesValue(yCoordinateType, yLiteral, yCounter) ?: return null

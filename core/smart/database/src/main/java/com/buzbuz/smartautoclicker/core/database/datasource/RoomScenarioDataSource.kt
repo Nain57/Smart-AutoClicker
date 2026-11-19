@@ -42,7 +42,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.database.mapper.toFingerEntity
 import com.buzbuz.smartautoclicker.core.database.mapper.toDomain
 import com.buzbuz.smartautoclicker.core.database.mapper.toDomainEvent
@@ -53,6 +52,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.database.mapper.toEntity
 import com.buzbuz.smartautoclicker.core.database.mapper.toGestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.mapper.toGestureMotionEntities
+import com.buzbuz.smartautoclicker.core.database.mapper.targetedConditionId
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -610,7 +610,7 @@ internal class RoomScenarioDataSource @Inject constructor(
 
 /** @return the identifier of the condition this motion is positioned on, if any. */
 private fun GestureFingerMotion.getConditionIdentifier(): Identifier? =
-    ((this as? Positionable)?.position as? Position.Condition)?.conditionId
+    (this as? Positionable)?.position?.targetedConditionId()
 
 /** @return the identifier of the condition this action uses as counter operation value, if any. */
 private fun Action.getCounterOperationConditionIdentifier(): Identifier? =
