@@ -56,6 +56,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.brief.briefCardWidth
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ConditionAliasBadge
 
 /**
  * A screen condition in the brief panel, [briefCardWidth] wide and filling the height given to it, centered in its
@@ -66,6 +67,7 @@ internal fun ScreenConditionBriefCard(
     item: ScreenConditionBriefItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    alias: String? = null,
 ) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val titleMaxLines = if (isLandscape) 2 else 1
@@ -94,8 +96,13 @@ internal fun ScreenConditionBriefCard(
                     }
                 }
 
-                if (item.isInError) {
-                    ErrorBadge(modifier = Modifier.align(Alignment.TopEnd).padding(KlickrTheme.spacing.s))
+                Row(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(KlickrTheme.spacing.s),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (item.isInError) ErrorBadge()
+                    alias?.let { ConditionAliasBadge(alias = it) }
                 }
             }
         }
@@ -203,6 +210,7 @@ private fun ScreenConditionBriefCardPreview() {
                     isInError = false,
                 ),
                 onClick = {},
+                alias = "A",
             ) }
             PreviewSlot { ScreenConditionBriefCard(
                 item = ScreenConditionBriefItem(
@@ -241,6 +249,7 @@ private fun ScreenConditionBriefCardPreview() {
                     isInError = true,
                 ),
                 onClick = {},
+                alias = "D",
             ) }
         }
     }

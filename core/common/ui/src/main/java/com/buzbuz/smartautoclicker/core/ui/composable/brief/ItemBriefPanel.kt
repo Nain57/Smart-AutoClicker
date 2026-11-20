@@ -91,6 +91,7 @@ internal fun BoxScope.ItemBriefPanel(
     isLandscape: Boolean,
     landscapeItemSize: DpSize,
     portraitItemWidth: Dp,
+    gaps: ItemBriefGaps?,
     pagerState: PagerState,
     emptyText: String,
     itemKey: (index: Int) -> Any,
@@ -147,10 +148,14 @@ internal fun BoxScope.ItemBriefPanel(
                         contentPadding = PaddingValues(
                             vertical = ((maxHeight - landscapeItemSize.height) / 2).coerceAtLeast(0.dp),
                         ),
-                        pageSpacing = KlickrTheme.spacing.s,
+                        pageSpacing = gaps?.size ?: KlickrTheme.spacing.s,
                         key = itemKey,
                     ) { page ->
                         ItemBriefPage(pagerState, page, Orientation.Vertical, fadeUnfocused = true, itemContent)
+                    }
+
+                    gaps?.let {
+                        ItemBriefGapsOverlay(pagerState, it, Orientation.Vertical, Modifier.matchParentSize())
                     }
                 }
             }
@@ -188,10 +193,20 @@ internal fun BoxScope.ItemBriefPanel(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = horizontalPadding),
-                            pageSpacing = KlickrTheme.spacing.m,
+                            pageSpacing = gaps?.size ?: KlickrTheme.spacing.m,
                             key = itemKey,
                         ) { page ->
-                            ItemBriefPage(pagerState, page, Orientation.Horizontal, fadeUnfocused = false, itemContent)
+                            ItemBriefPage(
+                                pagerState = pagerState,
+                                page = page,
+                                orientation = Orientation.Horizontal,
+                                fadeUnfocused = gaps != null,
+                                itemContent = itemContent,
+                            )
+                        }
+
+                        gaps?.let {
+                            ItemBriefGapsOverlay(pagerState, it, Orientation.Horizontal, Modifier.matchParentSize())
                         }
                     }
                 }
@@ -409,6 +424,7 @@ private fun ItemBriefPanelPreview() {
                 isLandscape = isLandscape,
                 landscapeItemSize = ItemSizeLandscape,
                 portraitItemWidth = Dp.Unspecified,
+                gaps = null,
                 pagerState = rememberPagerState(initialPage = 1) { 3 },
                 emptyText = "No items",
                 itemKey = { index -> index },

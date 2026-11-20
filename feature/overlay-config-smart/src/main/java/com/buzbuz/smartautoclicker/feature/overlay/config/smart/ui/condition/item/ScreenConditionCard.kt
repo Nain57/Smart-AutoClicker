@@ -21,8 +21,10 @@ import android.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +35,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +60,7 @@ internal fun ScreenConditionCard(
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    alias: String? = null,
 ) {
     OutlinedCard(
         onClick = onClick,
@@ -65,14 +69,28 @@ internal fun ScreenConditionCard(
             if (item.isInError) BorderStroke(ErrorBorderWidth, MaterialTheme.colorScheme.error)
             else CardDefaults.outlinedCardBorder(),
     ) {
-        ScreenConditionThumbnail(
-            visualization = item.visualization,
-            bitmapProvider = bitmapProvider,
+        Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        )
+                .fillMaxWidth(),
+        ) {
+            ScreenConditionThumbnail(
+                visualization = item.visualization,
+                bitmapProvider = bitmapProvider,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+
+            alias?.let {
+                ConditionAliasBadge(
+                    alias = it,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(KlickrTheme.spacing.xs),
+                )
+            }
+        }
 
         HorizontalDivider()
 
@@ -120,6 +138,7 @@ private fun ScreenConditionCardPreview() {
                     bitmapProvider = { null },
                     onClick = {},
                     modifier = Modifier.size(ScreenConditionCardSize),
+                    alias = "A",
                 )
                 ScreenConditionCard(
                     item = previewScreenConditionItem(

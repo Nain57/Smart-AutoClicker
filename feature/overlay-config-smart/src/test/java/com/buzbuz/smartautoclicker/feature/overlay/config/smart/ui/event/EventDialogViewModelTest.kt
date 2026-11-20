@@ -39,7 +39,6 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRe
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiToken
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testLinkedCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -264,26 +263,6 @@ class EventDialogViewModelTest {
     }
 
     @Test
-    fun `set condition operator updates all conditions, keeping the parentheses`() = runTest {
-        createViewModel(
-            event(
-                conditions = listOf(
-                    testLinkedCondition(1L, opening = 1),
-                    testLinkedCondition(2L, closing = 1),
-                    testLinkedCondition(3L, operator = OR),
-                ),
-            )
-        )
-
-        viewModel.setConditionOperator(OR)
-
-        val links = editedEvent().conditions.map { it.link }
-        assertEquals(listOf(OR, OR, OR), links.map { it.operator })
-        assertEquals(listOf(1, 0, 0), links.map { it.openingParentheses })
-        assertEquals(listOf(0, 1, 0), links.map { it.closingParentheses })
-    }
-
-    @Test
     fun `mixed operators have no common operator, and the expression is displayed`() = runTest {
         createViewModel(
             event(conditions = listOf(testLinkedCondition(1L), testLinkedCondition(2L), testLinkedCondition(3L, OR)))
@@ -496,7 +475,6 @@ class EventDialogViewModelTest {
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
             getConditionExpression = GetConditionExpressionUseCase(mockEditionRepository),
-            editConditionExpression = EditConditionExpressionUseCase(mockEditionRepository),
             getImageConditionBitmap = mockGetImageConditionBitmap,
             editionRepository = mockEditionRepository,
             settingsRepository = mockSettingsRepository,

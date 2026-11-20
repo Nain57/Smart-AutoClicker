@@ -130,7 +130,6 @@ internal fun EventScreen(
             backStack.push(ScreenConditionsBriefDestination(initialFocusedIndex = 0))
         },
         onConditionClicked = { index -> backStack.push(ScreenConditionsBriefDestination(index)) },
-        onConditionOperatorChanged = viewModel::setConditionOperator,
         onActionsClicked = dropUnlessResumed {
             if (viewModel.isLegacyActionUiEnabled()) backStack.push(SmartActionsLegacyDestination)
             else backStack.push(SmartActionsBriefDestination(initialFocusedIndex = 0))
@@ -163,7 +162,6 @@ internal fun EventDialog(
     onNameChanged: (String) -> Unit,
     onConditionsClicked: () -> Unit,
     onConditionClicked: (index: Int) -> Unit,
-    onConditionOperatorChanged: (operator: Int) -> Unit,
     onActionsClicked: () -> Unit,
     onActionClicked: (index: Int) -> Unit,
     onEnabledOnStartClicked: () -> Unit,
@@ -226,7 +224,6 @@ internal fun EventDialog(
                         bitmapProvider = bitmapProvider,
                         onConditionsClicked = onConditionsClicked,
                         onConditionClicked = onConditionClicked,
-                        onConditionOperatorChanged = onConditionOperatorChanged,
                         modifier = Modifier.weight(1f),
                     )
                     EventActionsCard(
@@ -242,7 +239,6 @@ internal fun EventDialog(
                     bitmapProvider = bitmapProvider,
                     onConditionsClicked = onConditionsClicked,
                     onConditionClicked = onConditionClicked,
-                    onConditionOperatorChanged = onConditionOperatorChanged,
                 )
                 EventActionsCard(
                     actions = uiState.actions,
@@ -346,7 +342,6 @@ private fun EventDialogPreview() {
                 onNameChanged = {},
                 onConditionsClicked = {},
                 onConditionClicked = {},
-                onConditionOperatorChanged = {},
                 onActionsClicked = {},
                 onActionClicked = {},
                 onEnabledOnStartClicked = {},

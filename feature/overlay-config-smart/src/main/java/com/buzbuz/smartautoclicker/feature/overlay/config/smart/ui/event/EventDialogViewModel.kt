@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.domain.ext.hasScreenConditions
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -36,7 +35,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetConditionExpressionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.getCommonOperator
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
@@ -66,7 +64,6 @@ class EventDialogViewModel @Inject constructor(
     private val getScreenConditionUiItem: GetScreenConditionUiItemUseCase,
     private val getTriggerConditionUiItem: GetTriggerConditionUiItemUseCase,
     private val getConditionExpression: GetConditionExpressionUseCase,
-    private val editConditionExpression: EditConditionExpressionUseCase,
     private val editionRepository: EditionRepository,
     private val settingsRepository: SettingsRepository,
     private val tutorialRepository: TutorialRepository,
@@ -122,11 +119,6 @@ class EventDialogViewModel @Inject constructor(
 
     fun setEventName(newName: String) {
         updateEditedEvent { oldValue -> oldValue.copy(name = newName) }
-    }
-
-    /** Use [operator] between all conditions, keeping the parentheses. */
-    fun setConditionOperator(@ConditionOperator operator: Int) {
-        editConditionExpression.setAllOperators(operator)
     }
 
     fun toggleEventState() {

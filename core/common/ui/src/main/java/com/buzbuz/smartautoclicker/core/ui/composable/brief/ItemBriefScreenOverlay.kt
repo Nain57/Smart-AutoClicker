@@ -69,6 +69,8 @@ import kotlin.time.Duration.Companion.seconds
  * @param landscapeItemSize the size of the items in the panel in landscape, square by default.
  * @param portraitItemWidth the width of the items in the panel in portrait, keeping the previous and next items close
  * to the focused one. Unspecified by default, for the items to fill the panel width minus a peek of their neighbours.
+ * @param gaps the content displayed around the items in the panel, null for none. The unfocused items are dimmed when
+ * it is set, in both orientations.
  * @param itemContent the item at the index in the panel, filling the space given to it.
  */
 @Composable
@@ -87,6 +89,7 @@ fun ItemBriefScreenOverlay(
     isAutoHideEnabled: Boolean = true,
     landscapeItemSize: DpSize = ItemSizeLandscape,
     portraitItemWidth: Dp = Dp.Unspecified,
+    gaps: ItemBriefGaps? = null,
     visualization: @Composable () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
 ) {
@@ -154,6 +157,7 @@ fun ItemBriefScreenOverlay(
     // lambdas from here too keeps them consistent with the page count, instead of lagging until the layer recomposes.
     val currentItemKey by rememberUpdatedState(itemKey)
     val currentItemContent by rememberUpdatedState(itemContent)
+    val currentGaps by rememberUpdatedState(gaps)
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val panelAction: (action: (index: Int) -> Unit) -> Unit = { action ->
@@ -190,6 +194,7 @@ fun ItemBriefScreenOverlay(
                 isLandscape = isLandscape,
                 landscapeItemSize = landscapeItemSize,
                 portraitItemWidth = portraitItemWidth,
+                gaps = currentGaps,
                 pagerState = pagerState,
                 emptyText = emptyText,
                 itemKey = { index -> currentItemKey(index) },

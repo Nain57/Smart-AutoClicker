@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionError
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiToken
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.conditionAlias
 
 /**
  * Tells the user that the conditions can't be saved with an invalid [expression], letting them keep editing the
@@ -96,6 +97,7 @@ internal fun InvalidConditionExpressionAlert(
         ConditionExpressionText(
             expression = expression,
             modifier = Modifier.padding(top = KlickrTheme.spacing.m),
+            conditionText = { index, _ -> conditionAlias(index) },
         )
     }
 }
@@ -114,7 +116,7 @@ private fun InvalidConditionExpressionAlertPreview() {
                         ConditionExpressionUiToken.Operand(1, "Red pixel"),
                     ),
                     connectors = emptyList(),
-                    error = ConditionExpressionError.UnopenedClosingParenthesis("Button"),
+                    error = ConditionExpressionError.UnopenedClosingParenthesis(0, "Button"),
                 ),
                 onKeepEditingClicked = {},
                 onDiscardClicked = {},

@@ -55,6 +55,7 @@ internal fun TriggerConditionCard(
     item: TriggerConditionUiItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    alias: String? = null,
 ) {
     OutlinedCard(
         onClick = onClick,
@@ -76,6 +77,15 @@ internal fun TriggerConditionCard(
                 modifier = Modifier.size(TriggerIconSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            alias?.let {
+                ConditionAliasBadge(
+                    alias = it,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(KlickrTheme.spacing.xs),
+                )
+            }
         }
 
         HorizontalDivider()
@@ -130,6 +140,7 @@ private fun TriggerConditionCardPreview() {
                     ),
                     onClick = {},
                     modifier = Modifier.size(ScreenConditionCardSize),
+                    alias = "B",
                 )
                 TriggerConditionCard(
                     item = TriggerConditionUiItem(

@@ -112,7 +112,7 @@ class GetConditionExpressionUseCaseTest {
     fun `unclosed parenthesis is reported on the connector opening it`() {
         val expression = useCase(listOf(testLinkedCondition(1L), testLinkedCondition(2L, opening = 1)))
 
-        assertEquals(ConditionExpressionError.UnclosedOpeningParentheses("C2", count = 1), expression.error)
+        assertEquals(ConditionExpressionError.UnclosedOpeningParentheses(1, "C2", count = 1), expression.error)
         assertEquals(listOf(false, true, false), expression.connectors.map { it.isInError })
     }
 
@@ -120,18 +120,18 @@ class GetConditionExpressionUseCaseTest {
     fun `unopened closing parenthesis is reported on the connector closing it`() {
         val expression = useCase(listOf(testLinkedCondition(1L, closing = 1), testLinkedCondition(2L)))
 
-        assertEquals(ConditionExpressionError.UnopenedClosingParenthesis("C1"), expression.error)
+        assertEquals(ConditionExpressionError.UnopenedClosingParenthesis(0, "C1"), expression.error)
         assertEquals(listOf(false, true, false), expression.connectors.map { it.isInError })
     }
 
     @Test
     fun `too many parentheses are reported on their side of the condition`() {
         val opening = useCase(listOf(testLinkedCondition(1L, opening = 4, closing = 4)))
-        assertEquals(ConditionExpressionError.TooManyParentheses("C1", ParenthesesSide.OPENING), opening.error)
+        assertEquals(ConditionExpressionError.TooManyParentheses(0, "C1", ParenthesesSide.OPENING), opening.error)
         assertEquals(listOf(true, false), opening.connectors.map { it.isInError })
 
         val closing = useCase(listOf(testLinkedCondition(1L, opening = 1), testLinkedCondition(2L, closing = 4)))
-        assertEquals(ConditionExpressionError.TooManyParentheses("C2", ParenthesesSide.CLOSING), closing.error)
+        assertEquals(ConditionExpressionError.TooManyParentheses(1, "C2", ParenthesesSide.CLOSING), closing.error)
         assertEquals(listOf(false, false, true), closing.connectors.map { it.isInError })
     }
 

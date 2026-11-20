@@ -118,12 +118,12 @@ class GetConditionExpressionUseCase @Inject constructor(
             ConditionExpressionValidity.Empty -> null
 
             is ConditionExpressionValidity.ParenthesesCountOutOfRange ->
-                ConditionExpressionError.TooManyParentheses(conditions[conditionIndex].name, side)
+                ConditionExpressionError.TooManyParentheses(conditionIndex, conditions[conditionIndex].name, side)
 
             is ConditionExpressionValidity.UnopenedClosingParenthesis ->
-                ConditionExpressionError.UnopenedClosingParenthesis(conditions[conditionIndex].name)
+                ConditionExpressionError.UnopenedClosingParenthesis(conditionIndex, conditions[conditionIndex].name)
 
             is ConditionExpressionValidity.UnclosedOpeningParentheses ->
-                ConditionExpressionError.UnclosedOpeningParentheses(conditions[conditionIndex].name, count)
+                ConditionExpressionError.UnclosedOpeningParentheses(conditionIndex, conditions[conditionIndex].name, count)
         }
 }

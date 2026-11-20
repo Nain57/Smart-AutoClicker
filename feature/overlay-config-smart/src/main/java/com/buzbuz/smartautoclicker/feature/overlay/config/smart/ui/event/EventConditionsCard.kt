@@ -20,23 +20,16 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SegmentedButtonsField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -46,9 +39,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionExpressionText
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.connector.ConditionConnectorText
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.connector.hasText
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.conditionAlias
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCardSize
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
@@ -63,7 +59,6 @@ internal fun EventConditionsCard(
     bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onConditionsClicked: () -> Unit,
     onConditionClicked: (index: Int) -> Unit,
-    onConditionOperatorChanged: (operator: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     EventSectionCard(
@@ -79,62 +74,55 @@ internal fun EventConditionsCard(
             modifier = conditionsModifier,
         )
         else ChildrenRow(onClick = onConditionsClicked, modifier = conditionsModifier) {
-            itemsIndexed(uiState.conditions, key = { _, condition -> condition.id.listKey }) { index, condition ->
-                val onClick = dropUnlessResumed { onConditionClicked(index) }
-                when (condition) {
-                    is EventConditionUiItem.Screen -> ScreenConditionCard(
-                        item = condition.item,
-                        bitmapProvider = bitmapProvider,
-                        onClick = onClick,
-                        modifier = Modifier.size(ScreenConditionCardSize),
-                    )
+            val connectors = uiState.conditionExpression?.connectors.orEmpty()
+            fun connectorItem(connector: ConditionConnectorUiState?, key: String) {
+                if (connector == null || !connector.hasText) return
+                item(key = key) { ConditionConnectorText(connector = connector, height = ScreenConditionCardSize) }
+            }
 
-                    is EventConditionUiItem.Trigger -> TriggerConditionCard(
-                        item = condition.item,
-                        onClick = onClick,
-                        modifier = Modifier.size(ScreenConditionCardSize),
-                    )
-                }
+            connectorItem(connectors.firstOrNull() as? ConditionConnectorUiState.Start, START_CONNECTOR_KEY)
+            uiState.conditions.forEachIndexed { index, condition ->
+                conditionItem(condition, index, bitmapProvider, onConditionClicked)
+                connectorItem(
+                    connector = connectors.getOrNull(index + 1),
+                    key = if (index == uiState.conditions.lastIndex) END_CONNECTOR_KEY else "$BETWEEN_CONNECTOR_KEY$index",
+                )
             }
         }
 
         val expression = uiState.conditionExpression
-        if (expression != null && (uiState.conditions.size > 1 || !expression.isValid)) {
-            HorizontalFieldDivider()
-            ConditionExpressionField(expression = expression)
-        }
-
-        HorizontalFieldDivider()
-
-        val operatorIndex = when (uiState.conditionOperator) {
-            AND -> 0
-            OR -> 1
-            else -> null
-        }
-        SegmentedButtonsField(
-            title = stringResource(R.string.field_operator_title),
-            items = listOf(
-                SegmentedButtonItem(text = stringResource(R.string.condition_operator_and)),
-                SegmentedButtonItem(text = stringResource(R.string.condition_operator_or)),
-            ),
-            selectedIndex = operatorIndex,
-            onSelectionChange = { index -> if (index != null) onConditionOperatorChanged(index.toConditionOperator()) },
-            description =
-                if (operatorIndex == null) FieldDescription.Single(stringResource(R.string.field_operator_desc_mixed))
-                else FieldDescription.Stable(
-                    texts = listOf(
-                        stringResource(R.string.field_operator_desc_and),
-                        stringResource(R.string.field_operator_desc_or),
-                    ),
-                    selectedIndex = operatorIndex,
-                ),
-            itemModifier = { index ->
-                Modifier.tutorialMonitored(
-                    if (index == 0) MonitoredViewType.EVENT_DIALOG_FIELD_OPERATOR_ITEM_AND
-                    else MonitoredViewType.EVENT_DIALOG_FIELD_OPERATOR_ITEM_OR
-                )
-            },
+        if (expression != null && uiState.conditions.size > 1) ConditionExpressionText(
+            expression = expression,
+            modifier = Modifier.padding(bottom = KlickrTheme.spacing.xs),
+            conditionText = { index, _ -> conditionAlias(index) },
         )
+    }
+}
+
+private fun LazyListScope.conditionItem(
+    condition: EventConditionUiItem,
+    index: Int,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
+    onConditionClicked: (index: Int) -> Unit,
+) {
+    item(key = condition.id.listKey) {
+        val onClick = dropUnlessResumed { onConditionClicked(index) }
+        when (condition) {
+            is EventConditionUiItem.Screen -> ScreenConditionCard(
+                item = condition.item,
+                bitmapProvider = bitmapProvider,
+                onClick = onClick,
+                modifier = Modifier.size(ScreenConditionCardSize),
+                alias = conditionAlias(index),
+            )
+
+            is EventConditionUiItem.Trigger -> TriggerConditionCard(
+                item = condition.item,
+                onClick = onClick,
+                modifier = Modifier.size(ScreenConditionCardSize),
+                alias = conditionAlias(index),
+            )
+        }
     }
 }
 
@@ -142,22 +130,9 @@ internal fun EventConditionsCard(
 private fun Int.toConditionOperator(): Int =
     if (this == 0) AND else OR
 
-/** The expression combining the conditions, with the reason why it is invalid if it isn't. */
-@Composable
-private fun ConditionExpressionField(expression: ConditionExpressionUiState, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
-        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs),
-    ) {
-        Text(
-            text = stringResource(R.string.field_condition_expression_title),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        ConditionExpressionText(expression = expression)
-    }
-}
+private const val START_CONNECTOR_KEY = "connectorStart"
+private const val BETWEEN_CONNECTOR_KEY = "connectorBetween"
+private const val END_CONNECTOR_KEY = "connectorEnd"
 
 private val EventConditionUiItem.id: Identifier
     get() = when (this) {
@@ -198,14 +173,12 @@ private fun EventConditionsCardPreview() {
                     bitmapProvider = { null },
                     onConditionsClicked = {},
                     onConditionClicked = {},
-                    onConditionOperatorChanged = {},
                 )
                 EventConditionsCard(
                     uiState = previewEventDialogUiState(conditions = emptyList(), conditionOperator = null),
                     bitmapProvider = { null },
                     onConditionsClicked = {},
                     onConditionClicked = {},
-                    onConditionOperatorChanged = {},
                 )
             }
         }

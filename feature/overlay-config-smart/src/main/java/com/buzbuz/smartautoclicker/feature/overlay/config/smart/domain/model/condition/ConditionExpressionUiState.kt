@@ -84,24 +84,28 @@ sealed interface ConditionConnectorUiState {
     ) : ConditionConnectorUiState
 }
 
-/** The problem making a conditions expression invalid, with the name of the condition where it is. */
+/** The problem making a conditions expression invalid, with the index and name of the condition where it is. */
 sealed interface ConditionExpressionError {
 
+    val conditionIndex: Int
     val conditionName: String
 
     /** More parentheses than allowed on a [side] of the condition. */
     data class TooManyParentheses(
+        override val conditionIndex: Int,
         override val conditionName: String,
         val side: ConditionExpressionValidity.ParenthesesSide,
     ) : ConditionExpressionError
 
     /** A parenthesis closed after the condition while none is open. */
     data class UnopenedClosingParenthesis(
+        override val conditionIndex: Int,
         override val conditionName: String,
     ) : ConditionExpressionError
 
     /** [count] parentheses, the first one opened before the condition, are never closed. */
     data class UnclosedOpeningParentheses(
+        override val conditionIndex: Int,
         override val conditionName: String,
         val count: Int,
     ) : ConditionExpressionError

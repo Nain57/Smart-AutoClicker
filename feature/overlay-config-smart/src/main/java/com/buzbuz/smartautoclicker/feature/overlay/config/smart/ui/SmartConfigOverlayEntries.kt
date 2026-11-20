@@ -73,8 +73,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.bri
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.brief.ScreenConditionsBriefScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.ColorConditionScreen
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionConnectorDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.ConditionConnectorScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.connector.ConditionConnectorDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.connector.ConditionConnectorScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.InvalidConditionExpressionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.InvalidConditionExpressionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.color.capture.ColorCaptureDestination

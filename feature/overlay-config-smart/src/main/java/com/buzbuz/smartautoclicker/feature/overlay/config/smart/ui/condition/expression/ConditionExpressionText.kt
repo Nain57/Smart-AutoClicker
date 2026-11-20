@@ -51,16 +51,17 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.con
 internal fun ConditionExpressionText(
     expression: ConditionExpressionUiState,
     modifier: Modifier = Modifier,
+    conditionText: (index: Int, name: String) -> String = { _, name -> name },
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xs)) {
         Text(
-            text = expression.toAnnotatedString(),
+            text = expression.toAnnotatedString(conditionText),
             style = MaterialTheme.typography.bodyMedium,
         )
 
         expression.error?.let { error ->
             Text(
-                text = conditionExpressionErrorText(error),
+                text = conditionExpressionErrorText(error, conditionText(error.conditionIndex, error.conditionName)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -68,26 +69,26 @@ internal fun ConditionExpressionText(
     }
 }
 
-/** @return the message explaining the [error] to the user. */
+/** @return the message explaining the [error] to the user, designating its condition with [conditionText]. */
 @Composable
-internal fun conditionExpressionErrorText(error: ConditionExpressionError): String =
+private fun conditionExpressionErrorText(error: ConditionExpressionError, conditionText: String): String =
     when (error) {
         is ConditionExpressionError.TooManyParentheses -> stringResource(
             when (error.side) {
                 ConditionExpressionValidity.ParenthesesSide.OPENING -> R.string.condition_expression_error_too_many_opening
                 ConditionExpressionValidity.ParenthesesSide.CLOSING -> R.string.condition_expression_error_too_many_closing
             },
-            error.conditionName,
+            conditionText,
             MAX_CONDITION_PARENTHESES,
         )
 
         is ConditionExpressionError.UnopenedClosingParenthesis ->
-            stringResource(R.string.condition_expression_error_unopened_closing, error.conditionName)
+            stringResource(R.string.condition_expression_error_unopened_closing, conditionText)
 
         is ConditionExpressionError.UnclosedOpeningParentheses -> pluralStringResource(
             R.plurals.condition_expression_error_unclosed_opening,
             error.count,
-            error.conditionName,
+            conditionText,
             error.count,
         )
     }
@@ -98,7 +99,9 @@ internal fun conditionOperatorText(operator: Int): String =
     stringResource(if (operator == OR) R.string.condition_operator_or else R.string.condition_operator_and).trim()
 
 @Composable
-private fun ConditionExpressionUiState.toAnnotatedString(): AnnotatedString {
+private fun ConditionExpressionUiState.toAnnotatedString(
+    conditionText: (index: Int, name: String) -> String,
+): AnnotatedString {
     val operatorStyle = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
     val implicitStyle = SpanStyle(color = MaterialTheme.colorScheme.outline)
     val operandStyle = SpanStyle(fontWeight = FontWeight.Medium)
@@ -122,7 +125,7 @@ private fun ConditionExpressionUiState.toAnnotatedString(): AnnotatedString {
                     append(' ')
                 }
 
-                is ConditionExpressionUiToken.Operand -> withStyle(operandStyle) { append(token.name) }
+                is ConditionExpressionUiToken.Operand -> withStyle(operandStyle) { append(conditionText(token.conditionIndex, token.name)) }
             }
         }
     }
@@ -161,7 +164,7 @@ private fun ConditionExpressionTextPreview() {
                             ConditionExpressionUiToken.Operand(1, "Red pixel"),
                         ),
                         connectors = emptyList(),
-                        error = ConditionExpressionError.UnclosedOpeningParentheses("Button", 1),
+                        error = ConditionExpressionError.UnclosedOpeningParentheses(0, "Button", 1),
                     ),
                 )
             }
