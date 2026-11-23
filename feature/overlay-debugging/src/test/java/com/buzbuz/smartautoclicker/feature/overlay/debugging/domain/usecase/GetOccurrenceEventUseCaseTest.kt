@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportHoldReleaseReason
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEvent
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.testEventOccurrence
@@ -34,7 +34,7 @@ import org.junit.Test
 
 class GetOccurrenceEventUseCaseTest {
 
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
 
     private val event = testEvent(id = 1L)
 

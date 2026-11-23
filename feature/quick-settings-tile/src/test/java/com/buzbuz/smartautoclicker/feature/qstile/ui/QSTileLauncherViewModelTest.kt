@@ -23,7 +23,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -66,7 +66,7 @@ class QSTileLauncherViewModelTest {
         every { startSmartScenario(any(), any(), any()) } returns Unit
     }
     private val mockRequestServicePermissions: RequestServicePermissionsUseCase = mockk()
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk()
 

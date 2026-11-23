@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.backup.data.base
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_JSON
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_EXTENSION
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_PREFIX
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 

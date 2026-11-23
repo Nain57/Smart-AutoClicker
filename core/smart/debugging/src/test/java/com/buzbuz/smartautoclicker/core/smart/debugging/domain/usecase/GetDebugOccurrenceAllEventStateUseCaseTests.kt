@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
@@ -42,7 +42,7 @@ import kotlin.time.Duration.Companion.seconds
 /** Tests for [GetDebugOccurrenceAllEventStateUseCase]. */
 class GetDebugOccurrenceAllEventStateUseCaseTests {
 
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockDebuggingRepository: DebuggingRepository = mockk()
 
     /** The use case captures its flows at construction time, the mocks must be set up before. */

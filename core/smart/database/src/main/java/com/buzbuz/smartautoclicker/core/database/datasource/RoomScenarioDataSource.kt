@@ -32,8 +32,8 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioStatsEntity
-import com.buzbuz.smartautoclicker.core.domain.data.LegacyImageCondition
-import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
+import com.buzbuz.smartautoclicker.core.domain.model.legacy.LegacyImageCondition
+import com.buzbuz.smartautoclicker.core.domain.ScenarioDataSource
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click

@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.domain.model.condition
 
+import com.buzbuz.smartautoclicker.core.domain.internal.condition.ConditionSyntax
+import com.buzbuz.smartautoclicker.core.domain.internal.condition.parseConditionSyntax
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.OR

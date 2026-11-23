@@ -17,9 +17,9 @@
 package com.buzbuz.smartautoclicker.core.domain.di
 
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.Repository
-import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
+import com.buzbuz.smartautoclicker.core.domain.internal.Repository
+import com.buzbuz.smartautoclicker.core.domain.ScenarioDataSource
 
 import dagger.Module
 import dagger.Provides
@@ -37,5 +37,5 @@ object RepositoryHiltModule {
     internal fun providesRepository(
         dataSource: ScenarioDataSource,
         bitmapManager: BitmapRepository,
-    ): IRepository = Repository(dataSource, bitmapManager)
+    ): SmartRepository = Repository(dataSource, bitmapManager)
 }

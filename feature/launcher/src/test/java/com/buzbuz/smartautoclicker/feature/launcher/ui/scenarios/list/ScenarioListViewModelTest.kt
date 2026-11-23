@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 import android.graphics.Bitmap
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -73,7 +73,7 @@ class ScenarioListViewModelTest {
     private val mockFilteredScenarioListUseCase: FilteredScenarioListUseCase = mockk()
     private val mockGetImageConditionBitmap: GetImageConditionBitmapUseCase = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk(relaxed = true)
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
 
     private lateinit var viewModel: ScenarioListViewModel

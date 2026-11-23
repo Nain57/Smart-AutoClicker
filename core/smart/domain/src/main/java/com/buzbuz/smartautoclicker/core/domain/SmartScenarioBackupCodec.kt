@@ -14,8 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain.backup
+package com.buzbuz.smartautoclicker.core.domain
 
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 import java.io.InputStream
 import java.io.OutputStream
 

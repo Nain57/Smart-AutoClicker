@@ -37,8 +37,8 @@ import com.buzbuz.smartautoclicker.core.database.migrations.Migration4to5
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration5to6
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration6to7
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration9to10
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
-import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.ScenarioDataSource
 
 import dagger.Binds
 import dagger.Module

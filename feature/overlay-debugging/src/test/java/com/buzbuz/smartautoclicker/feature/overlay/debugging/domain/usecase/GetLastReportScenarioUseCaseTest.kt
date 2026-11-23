@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportOverview
@@ -43,7 +43,7 @@ import kotlin.time.Duration.Companion.seconds
 class GetLastReportScenarioUseCaseTest {
 
     private val mockDebuggingRepository: DebuggingRepository = mockk()
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
 
     private val lastReportOverview = MutableStateFlow<DebugReportOverview?>(null)
 

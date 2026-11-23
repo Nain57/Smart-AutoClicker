@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -45,7 +45,7 @@ class ConditionsMigrationViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val legacyConditionsCountFlow = MutableStateFlow(CONDITIONS_COUNT)
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
 
     private lateinit var viewModel: ConditionsMigrationViewModel
 

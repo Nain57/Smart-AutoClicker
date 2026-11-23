@@ -30,8 +30,8 @@ import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.timerCondition
 import com.buzbuz.smartautoclicker.core.common.backup.utils.zipInMemory
 import com.buzbuz.smartautoclicker.core.common.backup.utils.zipStreamOnEntry
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

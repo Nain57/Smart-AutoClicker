@@ -22,7 +22,7 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -41,7 +41,7 @@ import kotlin.math.max
 /** Creates a new empty scenario of the given [ScenarioType], with the default values. */
 class CreateScenarioUseCase @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     private val dumbRepository: IDumbRepository,
     private val displayConfigManager: DisplayConfigManager,
 ) {

@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 
 import io.mockk.coEvery
@@ -37,7 +37,7 @@ class CopyScenarioUseCaseTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
 
     private lateinit var useCase: CopyScenarioUseCase

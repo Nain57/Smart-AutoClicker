@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.ConditionsForCopy
@@ -35,7 +35,7 @@ import javax.inject.Inject
 class GetScreenConditionsForCopyUseCase @Inject constructor(
     @Dispatcher(IO) dispatcherIo: CoroutineDispatcher,
     editionRepository: EditionRepository,
-    smartRepository: IRepository,
+    smartRepository: SmartRepository,
 ) {
 
     private val editedScenarioEventsId: Flow<List<Identifier?>> = editionRepository.editionState.allEditedEventsFlow

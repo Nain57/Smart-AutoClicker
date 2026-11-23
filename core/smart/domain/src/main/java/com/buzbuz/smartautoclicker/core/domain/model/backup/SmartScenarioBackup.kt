@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain.backup
+package com.buzbuz.smartautoclicker.core.domain.model.backup
 
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -35,7 +35,7 @@ data class SmartScenarioBackup(
 
 /**
  * A smart scenario in a backup.
- * Instances are only created by a [SmartScenarioBackupCodec], which keeps the stored representation for the export.
+ * Instances are only created by a [com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec], which keeps the stored representation for the export.
  */
 interface SmartBackupScenario {
 

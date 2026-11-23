@@ -20,8 +20,8 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.data.LegacyImageCondition
-import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
+import com.buzbuz.smartautoclicker.core.domain.model.legacy.LegacyImageCondition
+import com.buzbuz.smartautoclicker.core.domain.internal.Repository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -45,7 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Tests for the [Repository]. */
+/** Tests for the [com.buzbuz.smartautoclicker.core.domain.internal.Repository]. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.Q])
 class RepositoryTests {

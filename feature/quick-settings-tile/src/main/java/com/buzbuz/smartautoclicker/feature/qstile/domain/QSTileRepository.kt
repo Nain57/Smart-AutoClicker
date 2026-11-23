@@ -22,7 +22,7 @@ import android.service.quicksettings.Tile
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.DumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -61,7 +61,7 @@ class QSTileRepository @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val dumbRepository: DumbRepository,
     private val dumbEngine: DumbEngine,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val qsTileConfigDataSource: QsTileConfigDataSource,
 ) {

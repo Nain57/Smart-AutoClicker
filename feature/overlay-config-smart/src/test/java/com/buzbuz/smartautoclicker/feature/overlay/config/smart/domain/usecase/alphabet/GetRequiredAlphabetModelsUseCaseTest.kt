@@ -20,7 +20,7 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepo
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModel
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModelState
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
@@ -38,7 +38,7 @@ import org.junit.Test
 
 class GetRequiredAlphabetModelsUseCaseTest {
 
-    private val mockRepository: IRepository = mockk()
+    private val mockRepository: SmartRepository = mockk()
     private val mockOcrModelsRepository: OCRModelsRepository = mockk()
 
     private lateinit var useCase: GetRequiredAlphabetModelsUseCase

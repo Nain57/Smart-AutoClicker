@@ -35,8 +35,8 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
 import io.mockk.coEvery

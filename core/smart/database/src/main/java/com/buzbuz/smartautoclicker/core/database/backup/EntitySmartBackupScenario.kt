@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.core.database.backup
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.mapper.toDomain
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
 import kotlinx.serialization.Serializable

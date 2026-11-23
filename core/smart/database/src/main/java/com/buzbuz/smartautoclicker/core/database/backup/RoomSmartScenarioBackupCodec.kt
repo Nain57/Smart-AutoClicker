@@ -24,9 +24,9 @@ import com.buzbuz.smartautoclicker.core.base.extensions.getJsonObject
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
 import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 

@@ -26,9 +26,9 @@ import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupDa
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.backupFolderName
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.scenarioBackupFileName
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 
 import java.io.File

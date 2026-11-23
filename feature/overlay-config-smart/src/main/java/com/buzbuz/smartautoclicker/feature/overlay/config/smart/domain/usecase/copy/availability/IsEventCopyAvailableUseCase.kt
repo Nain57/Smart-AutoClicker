@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,7 +32,7 @@ import javax.inject.Inject
 class IsEventCopyAvailableUseCase @Inject constructor(
     @Dispatcher(IO) dispatcherIo: CoroutineDispatcher,
     editionRepository: EditionRepository,
-    smartRepository: IRepository,
+    smartRepository: SmartRepository,
 ) {
 
     private val haveEditedEvents: Flow<Boolean> = editionRepository.editionState.allEditedEventsFlow

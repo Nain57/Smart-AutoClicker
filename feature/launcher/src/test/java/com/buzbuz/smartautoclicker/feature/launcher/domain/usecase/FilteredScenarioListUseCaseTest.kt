@@ -21,7 +21,7 @@ import android.graphics.Color
 import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -64,7 +64,7 @@ class FilteredScenarioListUseCaseTest {
 
     private val mockContext: Context = mockk(relaxed = true)
     private val mockDumbRepository: IDumbRepository = mockk()
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk()
 
     private lateinit var useCase: FilteredScenarioListUseCase

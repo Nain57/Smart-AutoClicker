@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
@@ -32,7 +32,7 @@ import javax.inject.Inject
  * The output will be ordered by group priority, then by event priority.
  */
 class GetDebugOccurrenceAllEventStateUseCase @Inject constructor(
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     debuggingRepository: DebuggingRepository,
 ) {
 

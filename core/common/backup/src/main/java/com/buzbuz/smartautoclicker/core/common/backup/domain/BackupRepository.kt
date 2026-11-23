@@ -20,8 +20,8 @@ import android.content.Context
 import android.graphics.Point
 import android.net.Uri
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbDatabase
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.common.backup.data.BackupEngine
@@ -39,7 +39,7 @@ class BackupRepository @Inject constructor(
     private val dumbDatabase: DumbDatabase,
     private val dumbRepository: IDumbRepository,
     private val smartBackupCodec: SmartScenarioBackupCodec,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) {
 
     private val backupEngine: BackupEngine = BackupEngine(

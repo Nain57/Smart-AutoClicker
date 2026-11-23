@@ -26,7 +26,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -70,7 +70,7 @@ class CreateScenarioUseCaseTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockDisplayConfigManager: DisplayConfigManager = mockk()
 

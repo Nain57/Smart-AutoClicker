@@ -14,9 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain.data
+package com.buzbuz.smartautoclicker.core.domain
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.legacy.LegacyImageCondition
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -33,7 +34,7 @@ import kotlinx.coroutines.flow.Flow
  * Implemented by the database module, this is the only entry point the domain uses to read and write scenarios. All
  * values are domain models; storage structures never leave the implementation.
  *
- * This should only be used by the domain [com.buzbuz.smartautoclicker.core.domain.IRepository] implementation.
+ * This should only be used by the domain [SmartRepository] implementation.
  */
 interface ScenarioDataSource {
 

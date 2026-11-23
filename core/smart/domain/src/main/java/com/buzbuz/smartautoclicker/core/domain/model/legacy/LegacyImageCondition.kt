@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain.data
+package com.buzbuz.smartautoclicker.core.domain.model.legacy
 
 /**
  * An image condition whose bitmap is still stored in the legacy raw pixels format.

@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.isEmpty
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.toggleAllScenarioSelectionForBackup
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.toggleScenarioSelectionForBackup
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -58,7 +58,7 @@ class ScenarioListViewModel @Inject constructor(
     filteredScenarioListUseCase: FilteredScenarioListUseCase,
     private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val settingsRepository: SettingsRepository,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     private val dumbRepository: IDumbRepository,
 ) : ViewModel() {
 

@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.backup.utils
 
 import com.buzbuz.smartautoclicker.core.common.backup.data.BackupProgress
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 import java.io.ByteArrayInputStream

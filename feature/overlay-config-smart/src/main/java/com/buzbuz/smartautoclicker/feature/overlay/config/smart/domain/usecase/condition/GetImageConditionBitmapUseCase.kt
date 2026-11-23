@@ -21,7 +21,7 @@ import android.graphics.Bitmap
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.ext.getConditionBitmap
+import com.buzbuz.smartautoclicker.core.domain.extensions.getConditionBitmap
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 
 import kotlinx.coroutines.CoroutineDispatcher

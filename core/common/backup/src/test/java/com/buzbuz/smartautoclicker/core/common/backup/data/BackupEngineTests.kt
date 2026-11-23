@@ -30,8 +30,8 @@ import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.readZipEntries
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.writeZip
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 
 import io.mockk.every
 import io.mockk.mockk

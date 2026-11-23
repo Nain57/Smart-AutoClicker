@@ -28,7 +28,7 @@ import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBac
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbDatabase
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioDao
@@ -76,7 +76,7 @@ class BackupRepositoryTests {
     private val dumbDatabase: DumbDatabase = mockk()
     private val dumbRepository: IDumbRepository = mockk()
     private val smartBackupCodec = FakeSmartScenarioBackupCodec(listOf(SMART_SCENARIO))
-    private val smartRepository: IRepository = mockk()
+    private val smartRepository: SmartRepository = mockk()
 
     private lateinit var zipFile: File
     private lateinit var repository: BackupRepository

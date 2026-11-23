@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.backup.data
 
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
 /**

@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.actions.text.findCounterReferences
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -50,7 +50,7 @@ import javax.inject.Inject
  */
 class GetActionMissingReferencesUseCase @Inject constructor(
     private val editionRepository: EditionRepository,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) {
 
     suspend operator fun invoke(

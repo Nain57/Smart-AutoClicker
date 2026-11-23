@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -50,7 +50,7 @@ class GetScreenConditionsForCopyUseCaseTest {
     private val mockEditionRepository: EditionRepository = mockk {
         every { editionState } returns mockEditionState
     }
-    private val mockSmartRepository: IRepository = mockk()
+    private val mockSmartRepository: SmartRepository = mockk()
 
     private lateinit var useCase: GetScreenConditionsForCopyUseCase
 

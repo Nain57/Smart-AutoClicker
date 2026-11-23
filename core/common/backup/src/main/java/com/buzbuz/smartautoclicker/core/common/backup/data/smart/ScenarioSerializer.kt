@@ -17,8 +17,8 @@
 package com.buzbuz.smartautoclicker.core.common.backup.data.smart
 
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackup
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 
 import java.io.InputStream
 import java.io.OutputStream

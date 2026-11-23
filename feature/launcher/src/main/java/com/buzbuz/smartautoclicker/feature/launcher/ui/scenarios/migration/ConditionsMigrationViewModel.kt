@@ -21,7 +21,7 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 
@@ -38,7 +38,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ConditionsMigrationViewModel @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) : ViewModel() {
 
     private val migrationState: MutableStateFlow<MigrationState> = MutableStateFlow(MigrationState.NOT_STARTED)

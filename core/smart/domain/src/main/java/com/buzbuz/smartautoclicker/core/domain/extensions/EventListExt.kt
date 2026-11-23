@@ -14,12 +14,19 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain.ext
+package com.buzbuz.smartautoclicker.core.domain.extensions
 
+import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 
-/** Tells if this event requires screen detection, i.e. has at least one [ScreenCondition]. */
-fun Event.hasScreenConditions(): Boolean =
-    conditions.any { condition -> condition is ScreenCondition }
+fun List<Event>.getAllOCRAlphabets(): Set<OCRAlphabet> =
+    buildSet {
+        this@getAllOCRAlphabets.forEach { event ->
+            event.conditions.forEach { condition ->
+                if (condition is ScreenCondition.Text) add(condition.alphabet)
+                if (condition is ScreenCondition.Number) add(OCRAlphabet.LATIN)
+            }
+        }
+    }

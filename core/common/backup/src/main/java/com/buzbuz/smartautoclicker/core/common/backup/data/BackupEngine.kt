@@ -24,8 +24,8 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbBackupDataSource
 import com.buzbuz.smartautoclicker.core.common.backup.data.smart.SmartBackupDataSource
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.domain.backup.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.Flow
  * Provide the access to the scenario, events, actions and conditions from the database and the conditions bitmap from
  * the application data folder.
  */
-interface IRepository {
+interface SmartRepository {
 
     /** The list of scenarios. */
     val scenarios: Flow<List<Scenario>>

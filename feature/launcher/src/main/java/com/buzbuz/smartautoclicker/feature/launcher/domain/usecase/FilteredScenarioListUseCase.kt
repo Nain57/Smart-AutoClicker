@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
 import android.content.Context
 import com.buzbuz.smartautoclicker.feature.launcher.R
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -45,7 +45,7 @@ class FilteredScenarioListUseCase @Inject constructor(
     @param:ApplicationContext private val context: Context,
     dumbRepository: IDumbRepository,
     private val settingsRepository: SettingsRepository,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) {
 
     /** Dumb & Smart scenario together. */

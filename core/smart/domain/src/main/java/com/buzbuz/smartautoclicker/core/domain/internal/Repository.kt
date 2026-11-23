@@ -14,14 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.domain
+package com.buzbuz.smartautoclicker.core.domain.internal
 
 import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_PNG
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.domain.data.ScenarioDataSource
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
+import com.buzbuz.smartautoclicker.core.domain.ScenarioDataSource
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -43,7 +44,7 @@ import javax.inject.Inject
 internal class Repository @Inject internal constructor(
     private val dataSource: ScenarioDataSource,
     private val bitmapRepository: BitmapRepository,
-): IRepository {
+): SmartRepository {
 
     override val scenarios: Flow<List<Scenario>>
         get() = dataSource.scenarios()

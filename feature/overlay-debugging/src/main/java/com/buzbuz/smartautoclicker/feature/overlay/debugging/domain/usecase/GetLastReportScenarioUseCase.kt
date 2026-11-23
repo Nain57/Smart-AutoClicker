@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
@@ -36,7 +36,7 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 class GetLastReportScenarioUseCase @Inject constructor(
     private val debuggingRepository: DebuggingRepository,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) {
 
     fun scenario(): Flow<Scenario?> =

@@ -23,7 +23,7 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
@@ -48,7 +48,7 @@ import javax.inject.Singleton
 
 @Singleton
 class EditionRepository @Inject constructor(
-    private val repository: IRepository,
+    private val repository: SmartRepository,
     private val bitmapRepository: BitmapRepository,
     private val displayConfigManager: DisplayConfigManager,
 ) {

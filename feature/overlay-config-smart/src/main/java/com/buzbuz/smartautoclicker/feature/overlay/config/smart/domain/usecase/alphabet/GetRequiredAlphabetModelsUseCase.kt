@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModel
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class GetRequiredAlphabetModelsUseCase @Inject constructor(
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     private val ocrModelsRepository: OCRModelsRepository,
 ) {
 

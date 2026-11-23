@@ -25,7 +25,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
@@ -56,7 +56,7 @@ internal class TutorialRepositoryImpl @Inject constructor(
     @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
     private val displayConfigManager: DisplayConfigManager,
     private val accessibilityServiceConnection: LocalAccessibilityServiceConnection,
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
     private val tutorialEngine: TutorialEngine,
     private val monitoredViewsManager: MonitoredViewsManagerImpl,
     private val tutorialTipsStateDataSource: TipsStateDataSource,

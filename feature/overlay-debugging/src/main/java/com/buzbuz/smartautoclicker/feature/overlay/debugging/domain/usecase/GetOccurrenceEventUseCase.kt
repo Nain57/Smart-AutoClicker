@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase
 
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.utils.findWithId
@@ -25,7 +25,7 @@ import javax.inject.Inject
 
 /** The event of a debug report occurrence, read in the events of its scenario. */
 class GetOccurrenceEventUseCase @Inject constructor(
-    private val smartRepository: IRepository,
+    private val smartRepository: SmartRepository,
 ) {
 
     /** @return the event of the occurrence, or null if it doesn't exist anymore. */
