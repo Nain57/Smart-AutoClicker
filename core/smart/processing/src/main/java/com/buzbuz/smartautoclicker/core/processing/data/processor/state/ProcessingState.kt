@@ -53,13 +53,14 @@ internal class ProcessingState(
         timersState.onProcessingStopped()
     }
 
-    fun clearIterationState() {
-        broadcastsState.clearReceivedBroadcast()
-    }
-
     private fun onEventEnabled(event: Event) {
         event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerStartToNow(condition)
+            when (condition) {
+                is TriggerCondition.OnTimerReached -> timersState.setTimerStartToNow(condition)
+                // It could have been received while the event was disabled
+                is TriggerCondition.OnBroadcastReceived -> broadcastsState.clearReceivedBroadcast(condition.id)
+                else -> Unit
+            }
         }
 
         progressListener?.onEventStateChanged(event = event, newValue = true)
@@ -67,7 +68,11 @@ internal class ProcessingState(
 
     private fun onEventDisabled(event: Event) {
         event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerToDisabled(condition.id)
+            when (condition) {
+                is TriggerCondition.OnTimerReached -> timersState.setTimerToDisabled(condition.id)
+                is TriggerCondition.OnBroadcastReceived -> broadcastsState.clearReceivedBroadcast(condition.id)
+                else -> Unit
+            }
         }
 
         cooldownState.removeCooldown(event)

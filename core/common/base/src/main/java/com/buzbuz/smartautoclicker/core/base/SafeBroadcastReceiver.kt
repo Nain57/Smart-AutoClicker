@@ -22,7 +22,14 @@ import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 
 
-abstract class SafeBroadcastReceiver(private val intentFilter: IntentFilter) : BroadcastReceiver() {
+/**
+ * Receiver keeping track of its registration.
+ *
+ * @param intentFilters the filters to register. A broadcast matching several of them is received once for each.
+ */
+abstract class SafeBroadcastReceiver(private val intentFilters: List<IntentFilter>) : BroadcastReceiver() {
+
+    constructor(intentFilter: IntentFilter) : this(listOf(intentFilter))
 
     private var registrationContext: Context? = null
     protected val isRegistered: Boolean
@@ -30,12 +37,14 @@ abstract class SafeBroadcastReceiver(private val intentFilter: IntentFilter) : B
 
     fun register(context: Context, exported: Boolean = true) {
         registrationContext = context
-        ContextCompat.registerReceiver(
-            context,
-            this,
-            intentFilter,
-            if (exported) ContextCompat.RECEIVER_EXPORTED else ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
+        intentFilters.forEach { intentFilter ->
+            ContextCompat.registerReceiver(
+                context,
+                this,
+                intentFilter,
+                if (exported) ContextCompat.RECEIVER_EXPORTED else ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
 
         onRegistered(context)
     }

@@ -21,60 +21,94 @@ import android.content.Intent
 import android.content.IntentFilter
 
 import com.buzbuz.smartautoclicker.core.base.SafeBroadcastReceiver
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 import java.util.concurrent.ConcurrentHashMap
 
 interface IBroadcastsState {
-    fun isBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean
+
+    /** @return true if the condition has a pending reception. The reception stays pending. */
+    fun isBroadcastReceived(conditionId: Identifier): Boolean
+
+    /** @return true if the condition had a pending reception. The reception is cleared by this call. */
+    fun consumeReceivedBroadcast(conditionId: Identifier): Boolean
+
+    fun clearReceivedBroadcast(conditionId: Identifier)
 }
 
+/**
+ * Handle the receptions of the broadcasts conditions.
+ *
+ * A reception stays pending for its condition until it is consumed or cleared. The receptions are per condition, so the
+ * conditions listening to the same broadcast never consume each other's reception.
+ *
+ * The broadcasts are received on the main thread, and consumed on the processing one.
+ */
 internal class BroadcastsState(
     eventGroups: List<EventGroup>,
-): IBroadcastsState {
+) : IBroadcastsState {
 
-    private val broadcastsState: ConcurrentHashMap<String, Boolean> = ConcurrentHashMap<String, Boolean>().apply {
-        eventGroups.forEach { group ->
-            group.events.forEach { event ->
-                event.conditions.forEach { condition ->
-                    if (condition is TriggerCondition.OnBroadcastReceived && condition.source.app == null) {
-                        put(condition.intentAction, false)
-                    }
-                }
-            }
-        }
-    }
+    /** Map of the listened actions to the ids of the conditions listening to them. */
+    private val actionToConditionIds: Map<String, List<Identifier>> = eventGroups
+        .flatMap { group -> group.events }
+        .flatMap { event -> event.conditions }
+        .filterIsInstance<TriggerCondition.OnBroadcastReceived>()
+        .mapNotNull { condition -> condition.getReceptionAction()?.let { action -> action to condition.id } }
+        .groupBy(keySelector = { (action, _) -> action }, valueTransform = { (_, conditionId) -> conditionId })
 
-    private val broadcastFilter: IntentFilter = IntentFilter().apply {
-        broadcastsState.keys.forEach(::addAction)
-    }
+    /** Ids of the conditions with a pending reception. */
+    private val receivedConditionIds: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
 
-    private val broadcastReceiver = object : SafeBroadcastReceiver(broadcastFilter) {
+    private val broadcastReceiver = object : SafeBroadcastReceiver(createFilters()) {
         override fun onReceive(context: Context?, intent: Intent?) {
-            intent?.action?.let { intentAction ->
-                broadcastsState[intentAction] = true
-            }
+            // It only tells the current state on registration, nothing has been sent since the detection start
+            if (isInitialStickyBroadcast) return
+
+            val conditionIds = actionToConditionIds[intent?.action] ?: return
+            receivedConditionIds.addAll(conditionIds)
         }
     }
 
     fun onProcessingStarted(context: Context) {
-        if (broadcastsState.isEmpty()) return
+        receivedConditionIds.clear()
+        if (actionToConditionIds.isEmpty()) return
         broadcastReceiver.register(context)
     }
 
     fun onProcessingStopped() {
-        if (broadcastsState.isEmpty()) return
-        broadcastReceiver.unregister()
+        if (actionToConditionIds.isNotEmpty()) broadcastReceiver.unregister()
+        receivedConditionIds.clear()
     }
 
-    override fun isBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean =
-        condition.source.app == null && broadcastsState[condition.intentAction] ?: false
+    override fun isBroadcastReceived(conditionId: Identifier): Boolean =
+        receivedConditionIds.contains(conditionId)
 
-    fun clearReceivedBroadcast() {
-        broadcastsState.keys.forEach { key ->
-            broadcastsState[key] = false
-        }
+    override fun consumeReceivedBroadcast(conditionId: Identifier): Boolean =
+        receivedConditionIds.remove(conditionId)
+
+    override fun clearReceivedBroadcast(conditionId: Identifier) {
+        receivedConditionIds.remove(conditionId)
     }
+
+    /**
+     * One filter per data scheme: a filter with a scheme only matches the broadcasts with a data URI of this scheme, and
+     * a filter without scheme only matches the broadcasts without data.
+     */
+    private fun createFilters(): List<IntentFilter> =
+        actionToConditionIds.keys
+            .groupBy { action -> SystemBroadcast.fromAction(action)?.dataScheme }
+            .map { (dataScheme, actions) ->
+                IntentFilter().apply {
+                    actions.forEach(::addAction)
+                    dataScheme?.let(::addDataScheme)
+                }
+            }
+
+    /** @return the broadcast action fulfilling the condition, null if it is never received. */
+    private fun TriggerCondition.OnBroadcastReceived.getReceptionAction(): String? =
+        if (source.app == null) intentAction
+        else null // The actions of the automation apps are not supported yet
 }

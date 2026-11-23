@@ -96,7 +96,8 @@ internal class ConditionsVerifier(
         }
 
     private fun verifyOnBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean =
-        state.isBroadcastReceived(condition)
+        if (condition.clearWhenVerified) state.consumeReceivedBroadcast(condition.id)
+        else state.isBroadcastReceived(condition.id)
 
     private fun verifyOnCounterReached(condition: TriggerCondition.OnCounterCountReached): Boolean =
         state.getCounterValue(condition.counterName)?.let { counterValue ->

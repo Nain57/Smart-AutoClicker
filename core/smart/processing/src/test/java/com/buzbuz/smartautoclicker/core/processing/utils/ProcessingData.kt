@@ -23,8 +23,10 @@ import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.DetectionType
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 /** Test data and helpers for the detection tests. */
@@ -70,5 +72,24 @@ internal object ProcessingData {
         area,
         detectionType,
         null
+    )
+
+    /** Instantiates a new broadcast received condition with only the useful values for the tests. */
+    fun newBroadcastCondition(
+        id: Long,
+        action: String,
+        source: BroadcastSource = BroadcastSource.RAW,
+        clearWhenVerified: Boolean = true,
+        @ConditionOperator operator: Int = AND,
+    ) = TriggerCondition.OnBroadcastReceived(
+        id = Identifier(databaseId = id),
+        eventId = Identifier(databaseId = 1L),
+        name = "Broadcast $id",
+        priority = 0,
+        source = source,
+        intentAction = action,
+        appMessage = if (source.app != null) "event" else null,
+        clearWhenVerified = clearWhenVerified,
+        link = ConditionLink(operator = operator),
     )
 }

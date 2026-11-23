@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsVeri
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
+import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newBroadcastCondition
 
 import kotlinx.coroutines.test.runTest
 
@@ -400,6 +401,66 @@ class ConditionsVerifierTests {
     }
 
     @Test
+    fun broadcastReceived_clearWhenVerified_isConsumed() = runTest {
+        val broadcast = newBroadcastCondition(1L, BROADCAST_ACTION, clearWhenVerified = true)
+        whenever(mockProcessingState.consumeReceivedBroadcast(broadcast.id)).thenReturn(true, false)
+
+        assertFulfilled(true, verifier.verifyConditions(listOf(broadcast)))
+        assertFulfilled(false, verifier.verifyConditions(listOf(broadcast)))
+
+        verify(mockProcessingState, never()).isBroadcastReceived(any())
+    }
+
+    @Test
+    fun broadcastReceived_notClearedWhenVerified_isNotConsumed() = runTest {
+        val broadcast = newBroadcastCondition(1L, BROADCAST_ACTION, clearWhenVerified = false)
+        whenever(mockProcessingState.isBroadcastReceived(broadcast.id)).thenReturn(true)
+
+        assertFulfilled(true, verifier.verifyConditions(listOf(broadcast)))
+        assertFulfilled(true, verifier.verifyConditions(listOf(broadcast)))
+
+        verify(mockProcessingState, never()).consumeReceivedBroadcast(any())
+        verify(mockProcessingState, never()).clearReceivedBroadcast(any())
+    }
+
+    @Test
+    fun broadcastReceived_expressionNotFulfilled_isConsumed() = runTest {
+        val broadcast = newBroadcastCondition(1L, BROADCAST_ACTION, clearWhenVerified = true)
+        val b = condition(2, fulfilled = false)
+        whenever(mockProcessingState.consumeReceivedBroadcast(broadcast.id)).thenReturn(true)
+
+        val results = verifier.verifyConditions(listOf(broadcast, b))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, broadcast, b)
+        verify(mockProcessingState).consumeReceivedBroadcast(broadcast.id)
+    }
+
+    @Test
+    fun broadcastReceived_skippedByAnd_isNotConsumed() = runTest {
+        val a = condition(1, fulfilled = false)
+        val broadcast = newBroadcastCondition(2L, BROADCAST_ACTION, clearWhenVerified = true)
+
+        val results = verifier.verifyConditions(listOf(a, broadcast))
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a)
+        verify(mockProcessingState, never()).consumeReceivedBroadcast(any())
+    }
+
+    @Test
+    fun broadcastReceived_skippedByOr_isNotConsumed() = runTest {
+        val a = condition(1, fulfilled = true)
+        val broadcast = newBroadcastCondition(2L, BROADCAST_ACTION, clearWhenVerified = true, operator = OR)
+
+        val results = verifier.verifyConditions(listOf(a, broadcast))
+
+        assertFulfilled(true, results)
+        assertEvaluated(results, a)
+        verify(mockProcessingState, never()).consumeReceivedBroadcast(any())
+    }
+
+    @Test
     fun screenCondition_skipped_isNotDetected() = runTest {
         val a = condition(1, fulfilled = true)
         val image = imageCondition(2, operator = OR)
@@ -413,3 +474,4 @@ class ConditionsVerifierTests {
 }
 
 private val EVENT_ID = Identifier(databaseId = 100L)
+private const val BROADCAST_ACTION = "com.test.ACTION"

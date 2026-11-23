@@ -148,6 +148,8 @@ internal class AndroidActionExecutorImpl @Inject constructor(
             service.sendBroadcast(intent)
         } catch (iaex: IllegalArgumentException) {
             Log.w(TAG, "Can't send broadcast, Intent is invalid: $intent", iaex)
+        } catch (secEx: SecurityException) {
+            Log.w(TAG, "Can't send broadcast with intent $intent, permission is denied by the system", secEx)
         }
     }
 
