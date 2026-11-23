@@ -19,9 +19,9 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.inten
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.android.intent.AndroidIntentApi
-import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastIntentFlags
-import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentFlags
+import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApi
+import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastIntentFlags
+import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentFlags
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 

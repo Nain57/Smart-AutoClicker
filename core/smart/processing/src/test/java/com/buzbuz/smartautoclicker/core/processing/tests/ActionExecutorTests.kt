@@ -31,6 +31,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
+import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
@@ -154,6 +156,65 @@ class ActionExecutorTests {
         val event = getNewDefaultEvent()
         actionExecutor.executeActions(event, ConditionsResults())
         verify(mockAndroidExecutor, never()).dispatchBuiltGesture(anyNotNull())
+    }
+
+    @Test
+    fun execute_intent_automationApps_ignored() = runTest {
+        val intents = IntentTarget.entries.filter { it.app != null }.mapIndexed { index, target ->
+            Intent(
+                id = Identifier(databaseId = index + 1L),
+                eventId = TEST_EVENT_ID,
+                name = TEST_NAME,
+                priority = index,
+                target = target,
+                isBroadcast = index % 2 == 0,
+                appMessage = "message",
+            )
+        }
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = intents), ConditionsResults())
+
+        assertEquals(2, intents.size)
+        verify(mockAndroidExecutor, never()).sendBroadcast(anyNotNull())
+        verify(mockAndroidExecutor, never()).startActivity(anyNotNull())
+    }
+
+    @Test
+    fun execute_intent_raw_broadcast() = runTest {
+        val intent = Intent(
+            id = Identifier(databaseId = 1L),
+            eventId = TEST_EVENT_ID,
+            name = TEST_NAME,
+            priority = 0,
+            target = IntentTarget.RAW,
+            isBroadcast = true,
+            intentAction = "org.action",
+            flags = 0,
+        )
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+        verify(mockAndroidExecutor).sendBroadcast(anyNotNull())
+        verify(mockAndroidExecutor, never()).startActivity(anyNotNull())
+    }
+
+    @Test
+    fun execute_intent_startApp_activity() = runTest {
+        val intent = Intent(
+            id = Identifier(databaseId = 1L),
+            eventId = TEST_EVENT_ID,
+            name = TEST_NAME,
+            priority = 0,
+            target = IntentTarget.START_APP,
+            isBroadcast = false,
+            intentAction = "org.action",
+            flags = 0,
+        )
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+        verify(mockAndroidExecutor).startActivity(anyNotNull())
+        verify(mockAndroidExecutor, never()).sendBroadcast(anyNotNull())
     }
 
     @Test

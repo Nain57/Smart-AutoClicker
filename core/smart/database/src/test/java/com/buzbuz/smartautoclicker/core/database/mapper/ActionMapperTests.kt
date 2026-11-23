@@ -27,6 +27,8 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditio
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentTargetType
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue.Literal
@@ -428,6 +430,46 @@ class ActionMapperTests {
         assertEquals(
             ActionTestsData.getNewIntentEntity(eventId = ActionTestsData.ACTION_EVENT_ID, componentName = null).action,
             ActionTestsData.getNewIntent(eventId = ActionTestsData.ACTION_EVENT_ID, componentName = null).toEntity()
+        )
+    }
+
+    @Test
+    fun intent_toEntity_targets() = IntentTarget.entries.forEach { target ->
+        assertEquals(
+            ActionTestsData.getNewIntentEntity(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                target = IntentTargetType.valueOf(target.name),
+                appMessage = "message",
+            ).action,
+            ActionTestsData.getNewIntent(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                target = target,
+                appMessage = "message",
+            ).toEntity()
+        )
+    }
+
+    @Test
+    fun intent_toDomain_targets() = IntentTargetType.entries.forEach { target ->
+        assertEquals(
+            ActionTestsData.getNewIntent(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                target = IntentTarget.valueOf(target.name),
+                appMessage = "message",
+            ),
+            ActionTestsData.getNewIntentEntity(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                target = target,
+                appMessage = "message",
+            ).toDomain()
+        )
+    }
+
+    @Test
+    fun intent_toDomain_nullTarget_raw() {
+        assertEquals(
+            ActionTestsData.getNewIntent(eventId = ActionTestsData.ACTION_EVENT_ID, target = IntentTarget.RAW),
+            ActionTestsData.getNewIntentEntity(eventId = ActionTestsData.ACTION_EVENT_ID, target = null).toDomain()
         )
     }
 

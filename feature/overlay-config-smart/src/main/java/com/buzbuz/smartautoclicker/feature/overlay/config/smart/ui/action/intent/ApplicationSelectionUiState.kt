@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 
 /** State of the [ApplicationSelectionDialog]. The applications are sorted by name. */
 data class ApplicationSelectionUiState(

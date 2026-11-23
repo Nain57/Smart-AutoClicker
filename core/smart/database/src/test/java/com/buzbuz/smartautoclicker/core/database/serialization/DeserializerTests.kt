@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.database.entity.ActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
+import com.buzbuz.smartautoclicker.core.database.entity.BroadcastSourceType
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteActionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
@@ -37,12 +38,19 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatDeserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV26Deserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV27Deserializer
+import com.buzbuz.smartautoclicker.core.database.utils.allEvents
 import com.buzbuz.smartautoclicker.core.database.utils.encodeToJsonObject
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,13 +76,16 @@ class DeserializerTests {
                             conditions = listOf(
                                 ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1,
                                     openingParentheses = 1),
-                                ConditionEntity(2, 1, "Trigger", ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastAction = "org.action",
+                                ConditionEntity(2, 1, "Trigger", ConditionType.ON_BROADCAST_RECEIVED, 0,
+                                    broadcastSource = BroadcastSourceType.TASKER, broadcastAction = "org.action",
+                                    broadcastAppMessage = "event", broadcastClearWhenVerified = false,
                                     operator = 2, closingParentheses = 1),
                             ),
                             actions = listOf(
                                 CompleteActionEntity(
                                     action = ActionEntity(1, 1, 0, "Intent", ActionType.INTENT,
-                                        isAdvanced = false, isBroadcast = false, intentAction = "org.action", flags = 0,
+                                        intentTarget = IntentTargetType.MACRODROID, intentAppMessage = "macro",
+                                        isBroadcast = false, intentAction = "org.action", flags = 0,
                                         componentName = "org.action/org.action.TOTO",
                                     ),
                                     gestureFingers = emptyList(),
@@ -122,6 +133,14 @@ class DeserializerTests {
     }
 
     @Test
+    fun deserialization_beforeIntentTargets_compatV27Deserializer() {
+        val deserializer = DeserializerFactory.create(context, 27)
+
+        assertTrue(deserializer is CompatV27Deserializer)
+        assertFalse(deserializer is CompatV26Deserializer)
+    }
+
+    @Test
     fun deserialization_sameVersion_kotlinDeserializer() {
         val deserializer = DeserializerFactory.create(context, DATABASE_VERSION)
 
@@ -139,5 +158,24 @@ class DeserializerTests {
 
         // Then
         assertEquals(DEFAULT_COMPLETE_SCENARIO, deserializedScenario)
+    }
+
+    @Test
+    fun deserialization_sameVersion_unknownTargetAndSource_raw() {
+        // Given
+        val jsonScenario = Json.parseToJsonElement(
+            Json.encodeToString(DEFAULT_COMPLETE_SCENARIO)
+                .replace("\"MACRODROID\"", "\"FUTURE_TARGET\"")
+                .replace("\"TASKER\"", "\"FUTURE_SOURCE\"")
+        ).jsonObject
+
+        // When
+        val event = DeserializerFactory.create(context, DATABASE_VERSION)
+            ?.deserializeCompleteScenario(jsonScenario)
+            ?.allEvents()?.single()
+
+        // Then
+        assertEquals(IntentTargetType.RAW, event?.actions?.single()?.action?.intentTarget)
+        assertEquals(BroadcastSourceType.RAW, event?.conditions?.find { it.id == 2L }?.broadcastSource)
     }
 }

@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import android.graphics.Rect
 
+import com.buzbuz.smartautoclicker.core.database.entity.BroadcastSourceType
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
@@ -25,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.NumberFormatType as DbNu
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -160,16 +162,25 @@ internal object ConditionTestsData {
     fun getNewBroadcastReceivedConditionEntity(
         id: Long = CONDITION_ID,
         name: String = CONDITION_NAME,
-        broadcastAction: String = CONDITION_BROADCAST_ACTION,
+        source: BroadcastSourceType? = BroadcastSourceType.RAW,
+        broadcastAction: String? = CONDITION_BROADCAST_ACTION,
+        appMessage: String? = null,
+        clearWhenVerified: Boolean = true,
         eventId: Long
-    ) = ConditionEntity(id, eventId, name, ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastAction = broadcastAction)
+    ) = ConditionEntity(id, eventId, name, ConditionType.ON_BROADCAST_RECEIVED, 0, broadcastSource = source,
+        broadcastAction = broadcastAction, broadcastAppMessage = appMessage,
+        broadcastClearWhenVerified = clearWhenVerified)
 
     fun getNewBroadcastReceivedCondition(
         id: Long = CONDITION_ID,
         name: String = CONDITION_NAME,
+        source: BroadcastSource = BroadcastSource.RAW,
         broadcastAction: String = CONDITION_BROADCAST_ACTION,
+        appMessage: String? = null,
+        clearWhenVerified: Boolean = true,
         eventId: Long
-    ) = TriggerCondition.OnBroadcastReceived(id.asIdentifier(), eventId.asIdentifier(), name, 0, broadcastAction)
+    ) = TriggerCondition.OnBroadcastReceived(id.asIdentifier(), eventId.asIdentifier(), name, 0, source, broadcastAction,
+        appMessage, clearWhenVerified)
 
     fun getNewCounterReachedConditionEntity(
         id: Long = CONDITION_ID,

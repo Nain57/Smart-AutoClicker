@@ -22,6 +22,7 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
@@ -203,6 +204,7 @@ class DebugConditionContentViewModelTest {
             id = Identifier(id = 2L),
             eventId = Identifier(id = EVENT_ID),
             name = "Broadcast",
+            source = BroadcastSource.SYSTEM,
             intentAction = "android.intent.action.SCREEN_ON",
             priority = 1,
         )

@@ -37,6 +37,7 @@ class ConditionExpressionTests {
             eventId = Identifier(databaseId = 1L),
             name = name,
             priority = 0,
+            source = BroadcastSource.RAW,
             intentAction = "action",
             link = ConditionLink(operator = operator, openingParentheses = open, closingParentheses = close),
         )

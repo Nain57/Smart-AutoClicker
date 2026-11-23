@@ -20,7 +20,7 @@ import android.content.ComponentName
 import android.graphics.drawable.Drawable
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetLauncherApplicationsInfoUseCase
 
 import io.mockk.coEvery

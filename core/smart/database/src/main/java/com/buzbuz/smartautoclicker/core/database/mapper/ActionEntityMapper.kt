@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.SystemActionType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
@@ -150,7 +151,8 @@ private fun Intent.toIntentEntity(): ActionEntity =
         priority = priority,
         name = name!!,
         type = ActionType.INTENT,
-        isAdvanced = isAdvanced,
+        intentTarget = IntentTargetType.valueOf(target.name),
+        intentAppMessage = appMessage,
         isBroadcast = isBroadcast,
         intentAction = intentAction,
         componentName = componentName?.flattenToString(),

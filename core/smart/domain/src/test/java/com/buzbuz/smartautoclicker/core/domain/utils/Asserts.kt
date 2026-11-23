@@ -108,7 +108,8 @@ private fun assertSamePauseNoIdCheck(expected: Pause, actual: Pause) = assertTru
 private fun assertSameIntentNoIdCheck(expected: Intent, actual: Intent) = assertTrue(
     "Intents are not the same",
     expected.name == actual.name
-            && expected.isAdvanced == actual.isAdvanced
+            && expected.target == actual.target
+            && expected.appMessage == actual.appMessage
             && expected.isBroadcast == actual.isBroadcast
             && expected.intentAction == actual.intentAction
             && expected.componentName == actual.componentName

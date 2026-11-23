@@ -19,7 +19,9 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
@@ -62,7 +64,12 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
         (editTriggerCondition.getEditedCondition() as? TriggerCondition.OnBroadcastReceived)?.intentAction
 
     fun setIntentAction(action: String) {
-        updateEditedCondition { oldValue -> oldValue.copy(intentAction = action) }
+        updateEditedCondition { oldValue ->
+            oldValue.copy(
+                source = if (SystemBroadcast.fromAction(action) != null) BroadcastSource.SYSTEM else BroadcastSource.RAW,
+                intentAction = action,
+            )
+        }
     }
 
     /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */

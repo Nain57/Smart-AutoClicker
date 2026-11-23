@@ -16,6 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.core.database.entity
 
+import com.buzbuz.smartautoclicker.core.database.serialization.BroadcastSourceTypeSerializer
+import com.buzbuz.smartautoclicker.core.database.serialization.IntentTargetTypeSerializer
+
+import kotlinx.serialization.Serializable
+
 // /!\
 // Enums used in the database. Do not rename without a proper migration, as values names are used in Db.
 // /!\
@@ -177,6 +182,33 @@ internal enum class EventToggleType {
     DISABLE,
     /** Enable the event if it is disabled, disable it if it is enabled. */
     TOGGLE,
+}
+
+
+/** What an [ActionType.INTENT] interacts with. */
+@Serializable(with = IntentTargetTypeSerializer::class)
+internal enum class IntentTargetType {
+    /** Start an application selected by the user. */
+    START_APP,
+    /** Send a message to Tasker. */
+    TASKER,
+    /** Send a message to MacroDroid. */
+    MACRODROID,
+    /** Send the intent fully defined by the user. */
+    RAW,
+}
+
+/** Where the broadcast of a [ConditionType.ON_BROADCAST_RECEIVED] comes from. */
+@Serializable(with = BroadcastSourceTypeSerializer::class)
+internal enum class BroadcastSourceType {
+    /** A broadcast sent by the Android system. */
+    SYSTEM,
+    /** A message sent by Tasker. */
+    TASKER,
+    /** A message sent by MacroDroid. */
+    MACRODROID,
+    /** The broadcast with the action typed by the user. */
+    RAW,
 }
 
 

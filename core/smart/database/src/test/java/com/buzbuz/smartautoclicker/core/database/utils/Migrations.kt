@@ -406,3 +406,43 @@ fun getInsertV26PressOnLiteral(id: Long, fingerId: Long, x: Int, y: Int, index: 
 fun getV27Conditions() = "SELECT * FROM condition_table ORDER BY id"
 fun getV27Events() = "SELECT * FROM event_table ORDER BY id"
 fun getV27GestureFingerMotion(motionId: Long) = "SELECT * FROM gesture_finger_motion_table WHERE id = $motionId"
+
+fun getInsertV27Event(id: Long, groupId: Long, name: String, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, priority, enabled_on_start, keep_detecting, detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $priority, 1, 0, 0)
+    """.trimIndent()
+
+fun getInsertV27Intent(
+    id: Long,
+    eventId: Long,
+    isAdvanced: Boolean?,
+    isBroadcast: Boolean?,
+    componentName: String?,
+) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type, isAdvanced, isBroadcast, intent_action,
+            component_name, flags)
+        VALUES ($id, $eventId, 0, "intent $id", "INTENT", ${isAdvanced.toSqlite()}, ${isBroadcast.toSqlite()},
+            "org.action", ${componentName?.let { "\"$it\"" }.orNull()}, 42)
+    """.trimIndent()
+
+fun getInsertV27IntentExtra(id: Long, actionId: Long, key: String, value: String) =
+    """
+        INSERT INTO intent_extra_table (id, action_id, type, `key`, value)
+        VALUES ($id, $actionId, "STRING", "$key", "$value")
+    """.trimIndent()
+
+fun getInsertV27BroadcastReceived(id: Long, eventId: Long, broadcastAction: String) =
+    """
+        INSERT INTO condition_table (id, eventId, name, type, broadcast_action, operator, opening_parentheses)
+        VALUES ($id, $eventId, "condition $id", "ON_BROADCAST_RECEIVED", "$broadcastAction", 2, 1)
+    """.trimIndent()
+
+
+// ----- Utils for Database V28 -----
+
+fun getV28Actions() = "SELECT * FROM action_table ORDER BY id"
+fun getV28Action(actionId: Long) = "SELECT * FROM action_table WHERE id = $actionId"
+fun getV28Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV28IntentExtras() = "SELECT * FROM intent_extra_table ORDER BY id"

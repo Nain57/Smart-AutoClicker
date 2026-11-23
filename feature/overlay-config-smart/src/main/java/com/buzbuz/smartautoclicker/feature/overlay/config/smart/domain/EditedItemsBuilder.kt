@@ -52,6 +52,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -323,6 +324,7 @@ class EditedItemsBuilder internal constructor(
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.conditionName(context),
             priority = 0,
+            source = BroadcastSource.RAW,
             intentAction = "",
         )
 
@@ -417,7 +419,7 @@ class EditedItemsBuilder internal constructor(
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.intentName(context),
             isBroadcast = false,
-            isAdvanced = defaultValues.intentIsAdvanced(context),
+            target = defaultValues.intentTarget(context),
             priority = 0,
         )
 
@@ -619,7 +621,7 @@ class EditedItemsBuilder internal constructor(
             id = actionId,
             eventId = eventId,
             name = "" + from.name,
-            intentAction = "" + from.intentAction,
+            intentAction = from.intentAction,
             componentName = from.componentName?.clone(),
             extras = from.extras?.map { extra -> createNewIntentExtraFrom(extra, eventId) }
         )

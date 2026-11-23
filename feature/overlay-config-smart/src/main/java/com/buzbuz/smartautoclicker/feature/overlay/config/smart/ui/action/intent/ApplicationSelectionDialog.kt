@@ -33,11 +33,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.dropUnlessResumed
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 /**

@@ -23,10 +23,11 @@ import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditedItemsBuilder
@@ -129,7 +130,7 @@ class IntentViewModelTest {
         val extra = intentExtra(key = "EXTRA_COUNT", value = 3)
         createViewModel(
             intent(
-                isAdvanced = true,
+                target = IntentTarget.RAW,
                 isBroadcast = true,
                 intentAction = "com.example.ACTION",
                 flags = 4,
@@ -173,7 +174,7 @@ class IntentViewModelTest {
 
     @Test
     fun `component name is mandatory only to start an activity`() = runTest {
-        createViewModel(intent(isAdvanced = true, isBroadcast = false))
+        createViewModel(intent(target = IntentTarget.RAW, isBroadcast = false))
         collectUiState()
         assertTrue(uiState().componentNameError)
 
@@ -190,7 +191,7 @@ class IntentViewModelTest {
     fun `application of the activity is displayed in simple mode`() = runTest {
         val appInfo = AndroidApplicationInfo(COMPONENT_NAME, "Example", mockk<Drawable>())
         coEvery { mockGetActivityApplicationInfo(COMPONENT_NAME) } returns appInfo
-        createViewModel(intent(isAdvanced = false, componentName = COMPONENT_NAME))
+        createViewModel(intent(target = IntentTarget.START_APP, componentName = COMPONENT_NAME))
         collectUiState()
 
         assertSame(appInfo, uiState().application)
@@ -198,7 +199,7 @@ class IntentViewModelTest {
 
     @Test
     fun `application is not resolved in advanced mode`() = runTest {
-        createViewModel(intent(isAdvanced = true, componentName = COMPONENT_NAME))
+        createViewModel(intent(target = IntentTarget.RAW, componentName = COMPONENT_NAME))
         collectUiState()
 
         assertNull(uiState().application)
@@ -216,31 +217,31 @@ class IntentViewModelTest {
 
     @Test
     fun `simple mode starts an activity`() = runTest {
-        createViewModel(intent(isAdvanced = true, isBroadcast = true))
+        createViewModel(intent(target = IntentTarget.RAW, isBroadcast = true))
 
         viewModel.setIsAdvancedConfiguration(false)
 
-        assertEquals(false, editedAction().isAdvanced)
+        assertEquals(IntentTarget.START_APP, editedAction().target)
         assertFalse(editedAction().isBroadcast)
     }
 
     @Test
     fun `advanced mode keeps the sending type`() = runTest {
-        createViewModel(intent(isAdvanced = false, isBroadcast = false))
+        createViewModel(intent(target = IntentTarget.START_APP, isBroadcast = false))
 
         viewModel.setIsAdvancedConfiguration(true)
 
-        assertEquals(true, editedAction().isAdvanced)
+        assertEquals(IntentTarget.RAW, editedAction().target)
         assertFalse(editedAction().isBroadcast)
     }
 
     @Test
     fun `same configuration mode does not modify the action`() = runTest {
-        createViewModel(intent(isAdvanced = true, isBroadcast = true))
+        createViewModel(intent(target = IntentTarget.RAW, isBroadcast = true))
 
         viewModel.setIsAdvancedConfiguration(true)
 
-        assertEquals(true, editedAction().isAdvanced)
+        assertEquals(IntentTarget.RAW, editedAction().target)
         assertTrue(editedAction().isBroadcast)
     }
 
@@ -360,12 +361,21 @@ class IntentViewModelTest {
 
     @Test
     fun `save keeps the configuration mode and ends the action edition`() = runTest {
-        createViewModel(intent(isAdvanced = true))
+        createViewModel(intent(target = IntentTarget.RAW))
 
         viewModel.saveAction()
 
         verify { mockPreferencesEditor.putBoolean(any(), true) }
         verify { mockEditionRepository.upsertEditedAction() }
+    }
+
+    @Test
+    fun `save keeps the simple configuration mode`() = runTest {
+        createViewModel(intent(target = IntentTarget.START_APP))
+
+        viewModel.saveAction()
+
+        verify { mockPreferencesEditor.putBoolean(any(), false) }
     }
 
     @Test
@@ -402,7 +412,7 @@ class IntentViewModelTest {
         editedActionStateFlow.value.value as Intent
 
     private fun intent(
-        isAdvanced: Boolean? = false,
+        target: IntentTarget = IntentTarget.START_APP,
         isBroadcast: Boolean = false,
         intentAction: String? = null,
         componentName: ComponentName? = null,
@@ -413,7 +423,7 @@ class IntentViewModelTest {
         eventId = EVENT_ID,
         name = ACTION_NAME,
         priority = 0,
-        isAdvanced = isAdvanced,
+        target = target,
         isBroadcast = isBroadcast,
         intentAction = intentAction,
         componentName = componentName,

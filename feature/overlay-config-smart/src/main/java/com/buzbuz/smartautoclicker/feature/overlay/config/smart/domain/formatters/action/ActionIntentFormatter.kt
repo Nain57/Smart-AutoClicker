@@ -21,7 +21,7 @@ import android.content.Intent as AndroidIntent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 
-import com.buzbuz.smartautoclicker.core.android.application.getApplicationLabel
+import com.buzbuz.smartautoclicker.core.common.intents.application.getApplicationLabel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 

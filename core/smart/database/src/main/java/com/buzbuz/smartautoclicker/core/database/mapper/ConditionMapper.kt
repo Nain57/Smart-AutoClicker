@@ -19,10 +19,12 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 import android.graphics.Rect
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.database.entity.BroadcastSourceType
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.NumberFormatType as DbNumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
@@ -121,7 +123,10 @@ private fun TriggerCondition.OnBroadcastReceived.toBroadcastReceivedEntity(): Co
         eventId = eventId.databaseId,
         name = name,
         type = ConditionType.ON_BROADCAST_RECEIVED,
+        broadcastSource = BroadcastSourceType.valueOf(source.name),
         broadcastAction = intentAction,
+        broadcastAppMessage = appMessage,
+        broadcastClearWhenVerified = clearWhenVerified,
         priority = priority,
     )
 
@@ -224,14 +229,20 @@ private fun ConditionEntity.toDomainTextCondition(cleanIds: Boolean = false): Sc
         alphabet = getTextAlphabet(),
     )
 
-private fun ConditionEntity.toDomainBroadcastReceived(cleanIds: Boolean = false): TriggerCondition =
-    TriggerCondition.OnBroadcastReceived(
+private fun ConditionEntity.toDomainBroadcastReceived(cleanIds: Boolean = false): TriggerCondition {
+    val source = broadcastSource.toDomain()
+
+    return TriggerCondition.OnBroadcastReceived(
         id = Identifier(id = id, asTemporary = cleanIds),
         eventId = Identifier(id = eventId, asTemporary = cleanIds),
         name = name,
         priority = priority,
-        intentAction = broadcastAction!!,
+        source = source,
+        intentAction = if (source.app != null) broadcastAction.orEmpty() else broadcastAction!!,
+        appMessage = broadcastAppMessage,
+        clearWhenVerified = broadcastClearWhenVerified,
     )
+}
 
 private fun ConditionEntity.toDomainCounterReached(cleanIds: Boolean = false): TriggerCondition =
     TriggerCondition.OnCounterCountReached(
@@ -264,6 +275,9 @@ private fun ConditionEntity.getDetectionArea(): Rect? =
         Rect(detectionAreaLeft!!, detectionAreaTop!!, detectionAreaRight!!, detectionAreaBottom!!)
     else
         null
+
+private fun BroadcastSourceType?.toDomain(): BroadcastSource =
+    this?.let { BroadcastSource.valueOf(name) } ?: BroadcastSource.RAW
 
 private fun DbNumberFormatType?.toDomain(): NumberFormatType =
     when (this) {

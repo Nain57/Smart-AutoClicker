@@ -16,8 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 

@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -69,6 +70,7 @@ class ConditionTargetTests {
         eventId = eventId,
         name = "Broadcast",
         priority = 0,
+        source = BroadcastSource.RAW,
         intentAction = "action",
         link = ConditionLink(operator = OR),
     )

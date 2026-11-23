@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerWithMotions
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraEntity
 import com.buzbuz.smartautoclicker.core.database.entity.IntentExtraType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.SystemActionType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
@@ -43,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -279,7 +281,8 @@ internal object ActionTestsData {
 
     private const val INTENT_ID = 149L
     private const val INTENT_NAME = "Intent name"
-    private const val INTENT_IS_ADVANCED = true
+    private val INTENT_TARGET = IntentTarget.RAW
+    private val INTENT_TARGET_ENTITY = IntentTargetType.RAW
     private const val INTENT_IS_BROADCAST = true
     private const val INTENT_ACTION = "com.toto.tata.ACTION_TOTO"
     private const val INTENT_COMPONENT_NAME_STRING = "com.toto.tata/com.toto.tata.Activity"
@@ -290,7 +293,8 @@ internal object ActionTestsData {
         id: Long = INTENT_ID,
         name: String = INTENT_NAME,
         priority: Int = 0,
-        isAdvanced: Boolean = INTENT_IS_ADVANCED,
+        target: IntentTargetType? = INTENT_TARGET_ENTITY,
+        appMessage: String? = null,
         isBroadcast: Boolean? = INTENT_IS_BROADCAST,
         action: String = INTENT_ACTION,
         componentName: String? = INTENT_COMPONENT_NAME_STRING,
@@ -298,8 +302,8 @@ internal object ActionTestsData {
         eventId: Long,
         intentExtras: List<IntentExtraEntity> = emptyList()
     ) = CompleteActionEntity(
-        action = ActionEntity(id, eventId, priority, name, ActionType.INTENT, isAdvanced = isAdvanced,
-            isBroadcast = isBroadcast, intentAction = action, componentName = componentName, flags = flags),
+        action = ActionEntity(id, eventId, priority, name, ActionType.INTENT, intentTarget = target,
+            intentAppMessage = appMessage, isBroadcast = isBroadcast, intentAction = action, componentName = componentName, flags = flags),
         gestureFingers = emptyList(),
         intentExtras = intentExtras,
         eventsToggle = emptyList(),
@@ -309,14 +313,16 @@ internal object ActionTestsData {
         id: Long = INTENT_ID,
         name: String? = INTENT_NAME,
         priority: Int = 0,
-        isAdvanced: Boolean = INTENT_IS_ADVANCED,
+        target: IntentTarget = INTENT_TARGET,
+        appMessage: String? = null,
         isBroadcast: Boolean = INTENT_IS_BROADCAST,
         action: String = INTENT_ACTION,
         componentName: ComponentName? = INTENT_COMPONENT_NAME,
         flags: Int = INTENT_FLAGS,
         eventId: Long,
         intentExtras: MutableList<IntentExtra<out Any>> = mutableListOf()
-    ) = Intent(id.asIdentifier(), eventId.asIdentifier(), name, priority, isAdvanced, isBroadcast, action, componentName, flags, intentExtras)
+    ) = Intent(id.asIdentifier(), eventId.asIdentifier(), name, priority, target, isBroadcast, action,
+        componentName, flags, intentExtras, appMessage)
 
 
     /* ------- Intent Extra Data ------- */

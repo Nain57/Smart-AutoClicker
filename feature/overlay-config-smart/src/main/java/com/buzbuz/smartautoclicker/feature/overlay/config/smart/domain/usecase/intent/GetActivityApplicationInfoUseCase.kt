@@ -20,10 +20,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.android.application.getAndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.getAndroidApplicationInfo
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 

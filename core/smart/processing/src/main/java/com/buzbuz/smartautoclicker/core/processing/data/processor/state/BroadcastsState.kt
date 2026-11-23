@@ -39,7 +39,7 @@ internal class BroadcastsState(
         eventGroups.forEach { group ->
             group.events.forEach { event ->
                 event.conditions.forEach { condition ->
-                    if (condition is TriggerCondition.OnBroadcastReceived) {
+                    if (condition is TriggerCondition.OnBroadcastReceived && condition.source.app == null) {
                         put(condition.intentAction, false)
                     }
                 }
@@ -70,7 +70,7 @@ internal class BroadcastsState(
     }
 
     override fun isBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean =
-        broadcastsState[condition.intentAction] ?: false
+        condition.source.app == null && broadcastsState[condition.intentAction] ?: false
 
     fun clearReceivedBroadcast() {
         broadcastsState.keys.forEach { key ->

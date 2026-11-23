@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Screen</string>
+    <string name="system_broadcast_category_power">Power</string>
+    <string name="system_broadcast_category_connectivity">Connectivity</string>
+    <string name="system_broadcast_category_sound">Sound</string>
+    <string name="system_broadcast_category_time">Time</string>
+    <string name="system_broadcast_category_applications">Applications</string>
+    <string name="system_broadcast_category_storage">Storage</string>
+    <string name="system_broadcast_category_device">Device</string>
+    <string name="system_broadcast_category_users">Users and work profile</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Screen on</string>
+    <string name="system_broadcast_screen_off">Screen off</string>
+    <string name="system_broadcast_user_present">Device unlocked</string>
+    <string name="system_broadcast_dreaming_started">Screen saver started</string>
+    <string name="system_broadcast_dreaming_stopped">Screen saver stopped</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Charger plugged in</string>
+    <string name="system_broadcast_power_disconnected">Charger unplugged</string>
+    <string name="system_broadcast_charging">Battery charging</string>
+    <string name="system_broadcast_discharging">Battery discharging</string>
+    <string name="system_broadcast_battery_changed">Battery level or state changed</string>
+    <string name="system_broadcast_battery_low">Battery low</string>
+    <string name="system_broadcast_battery_okay">Battery no longer low</string>
+    <string name="system_broadcast_power_save_mode_changed">Battery saver changed</string>
+    <string name="system_broadcast_device_idle_mode_changed">Doze mode changed</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Airplane mode changed</string>
+    <string name="system_broadcast_connectivity_changed">Network connectivity changed</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi turned on or off</string>
+    <string name="system_broadcast_wifi_network_state_changed">Wi-Fi connection changed</string>
+    <string name="system_broadcast_nfc_state_changed">NFC turned on or off</string>
+    <string name="system_broadcast_data_saver_changed">Data saver changed</string>
+    <string name="system_broadcast_location_mode_changed">Location turned on or off</string>
+    <string name="system_broadcast_location_providers_changed">Location providers changed</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Wired headset plugged in or unplugged</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI plugged in or unplugged</string>
+    <string name="system_broadcast_audio_becoming_noisy">Audio output about to switch to the speaker</string>
+    <string name="system_broadcast_ringer_mode_changed">Ringer mode changed</string>
+    <string name="system_broadcast_do_not_disturb_changed">Do Not Disturb changed</string>
+    <string name="system_broadcast_microphone_mute_changed">Microphone muted or unmuted</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Every minute</string>
+    <string name="system_broadcast_time_changed">Time set</string>
+    <string name="system_broadcast_date_changed">Date changed</string>
+    <string name="system_broadcast_timezone_changed">Time zone changed</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Next alarm changed</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Application installed</string>
+    <string name="system_broadcast_package_replaced">Application updated</string>
+    <string name="system_broadcast_package_removed">Application removed</string>
+    <string name="system_broadcast_package_fully_removed">Application and its data removed</string>
+    <string name="system_broadcast_package_changed">Application enabled, disabled or modified</string>
+    <string name="system_broadcast_package_data_cleared">Application data cleared</string>
+    <string name="system_broadcast_package_restarted">Application force stopped</string>
+    <string name="system_broadcast_packages_suspended">Applications paused</string>
+    <string name="system_broadcast_packages_unsuspended">Applications no longer paused</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">External storage mounted</string>
+    <string name="system_broadcast_media_unmounted">External storage unmounted</string>
+    <string name="system_broadcast_media_eject">External storage ejecting</string>
+    <string name="system_broadcast_media_removed">External storage removed</string>
+    <string name="system_broadcast_media_bad_removal">External storage removed without unmounting</string>
+    <string name="system_broadcast_media_checking">External storage being checked</string>
+    <string name="system_broadcast_media_unmountable">External storage cannot be mounted</string>
+    <string name="system_broadcast_media_scanner_started">Media scan started</string>
+    <string name="system_broadcast_media_scanner_finished">Media scan finished</string>
+    <string name="system_broadcast_device_storage_low">Storage space low</string>
+    <string name="system_broadcast_device_storage_ok">Storage space no longer low</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Device configuration changed</string>
+    <string name="system_broadcast_locale_changed">Language changed</string>
+    <string name="system_broadcast_input_method_changed">Keyboard changed</string>
+    <string name="system_broadcast_camera_button">Camera button long pressed</string>
+    <string name="system_broadcast_usb_device_attached">USB device attached</string>
+    <string name="system_broadcast_usb_device_detached">USB device detached</string>
+    <string name="system_broadcast_dock_event">Device docked or undocked</string>
+    <string name="system_broadcast_enter_car_mode">Car mode entered</string>
+    <string name="system_broadcast_exit_car_mode">Car mode exited</string>
+    <string name="system_broadcast_enter_desk_mode">Desk mode entered</string>
+    <string name="system_broadcast_exit_desk_mode">Desk mode exited</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">User switched to the foreground</string>
+    <string name="system_broadcast_user_background">User switched to the background</string>
+    <string name="system_broadcast_managed_profile_added">Work profile added</string>
+    <string name="system_broadcast_managed_profile_removed">Work profile removed</string>
+    <string name="system_broadcast_managed_profile_available">Work profile turned on</string>
+    <string name="system_broadcast_managed_profile_unavailable">Work profile turned off</string>
+    <string name="system_broadcast_managed_profile_unlocked">Work profile unlocked</string>
+</resources>

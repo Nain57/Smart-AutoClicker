@@ -20,6 +20,7 @@ import android.content.Context
 
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -62,8 +63,9 @@ internal class EditionDefaultValues {
 
     fun intentName(context: Context): String =
         context.getString(R.string.default_intent_name)
-    fun intentIsAdvanced(context: Context): Boolean =
-        context.getEventConfigPreferences().getIntentIsAdvancedConfig(context)
+    fun intentTarget(context: Context): IntentTarget =
+        if (context.getEventConfigPreferences().getIntentIsAdvancedConfig(context)) IntentTarget.RAW
+        else IntentTarget.START_APP
 
     fun toggleEventName(context: Context): String =
         context.getString(R.string.default_toggle_event_name)

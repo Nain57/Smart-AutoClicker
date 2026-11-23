@@ -19,8 +19,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.inten
 import android.content.Intent
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.android.intent.getBroadcastIntentFlags
-import com.buzbuz.smartautoclicker.core.android.intent.getStartActivityIntentFlags
+import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastIntentFlags
+import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentFlags
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

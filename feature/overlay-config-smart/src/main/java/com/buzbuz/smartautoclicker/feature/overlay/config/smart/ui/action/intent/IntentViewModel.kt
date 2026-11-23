@@ -25,11 +25,12 @@ import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
@@ -71,7 +72,7 @@ class IntentViewModel @Inject constructor(
 
     /** The application started by the intent in simple mode. */
     private val application: Flow<AndroidApplicationInfo?> = editAction.editedActionState
-        .map { state -> (state.value as? Intent)?.takeIf { it.isAdvanced != true }?.componentName }
+        .map { state -> (state.value as? Intent)?.takeIf { it.target != IntentTarget.RAW }?.componentName }
         .distinctUntilChanged()
         .mapLatest { componentName -> componentName?.let { getActivityApplicationInfo(it) } }
 
@@ -93,9 +94,10 @@ class IntentViewModel @Inject constructor(
     /** Set the configuration mode. Only activities can be started in simple mode. */
     fun setIsAdvancedConfiguration(isAdvanced: Boolean) {
         editAction.updateEditedAction<Intent> { oldValue ->
-            if (oldValue.isAdvanced == isAdvanced) return@updateEditedAction oldValue
+            val target = if (isAdvanced) IntentTarget.RAW else IntentTarget.START_APP
+            if (oldValue.target == target) return@updateEditedAction oldValue
             oldValue.copy(
-                isAdvanced = isAdvanced,
+                target = target,
                 isBroadcast = if (isAdvanced) oldValue.isBroadcast else false,
             )
         }
@@ -166,7 +168,7 @@ class IntentViewModel @Inject constructor(
      */
     fun saveAction() {
         (editAction.getEditedAction() as? Intent)?.let { intent ->
-            sharedPreferences.edit { putIntentIsAdvancedConfig(intent.isAdvanced == true) }
+            sharedPreferences.edit { putIntentIsAdvancedConfig(intent.target == IntentTarget.RAW) }
         }
         editAction.saveEditedAction()
     }
@@ -188,7 +190,7 @@ class IntentViewModel @Inject constructor(
             canBeSaved = canBeSaved,
             name = intent.name ?: "",
             nameError = intent.name.isNullOrEmpty(),
-            isAdvanced = intent.isAdvanced == true,
+            isAdvanced = intent.target == IntentTarget.RAW,
             application = application,
             sendingType = IntentSendingTypeDropdownItem(intent.isBroadcast),
             intentAction = intent.intentAction ?: "",

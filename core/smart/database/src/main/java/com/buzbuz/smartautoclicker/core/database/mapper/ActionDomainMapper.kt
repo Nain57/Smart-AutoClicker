@@ -9,6 +9,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionType
+import com.buzbuz.smartautoclicker.core.database.entity.IntentTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.SystemActionType
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -20,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 
@@ -95,12 +97,13 @@ private fun CompleteActionEntity.toDomainIntent(cleanIds: Boolean = false) = Int
     eventId = Identifier(id = action.eventId, asTemporary = cleanIds),
     name = action.name,
     priority = action.priority,
-    isAdvanced = action.isAdvanced,
+    target = action.intentTarget.toDomain(),
     isBroadcast = action.isBroadcast ?: false,
     intentAction = action.intentAction,
     componentName = action.componentName.toComponentName(),
     flags = action.flags,
     extras = intentExtras.map { it.toDomainIntentExtra(cleanIds) }.toMutableList(),
+    appMessage = action.intentAppMessage,
 )
 
 private fun CompleteActionEntity.toDomainToggleEvent(cleanIds: Boolean = false) = ToggleEvent(
@@ -154,6 +157,9 @@ private fun CompleteActionEntity.toDomainSetText(cleanIds: Boolean = false) = Se
     text = action.textValue ?: "",
     validateInput = action.textValidateInput ?: false,
 )
+
+private fun IntentTargetType?.toDomain(): IntentTarget =
+    this?.let { IntentTarget.valueOf(name) } ?: IntentTarget.RAW
 
 private fun EventToggleType.toDomain(): ToggleEvent.ToggleType =
     ToggleEvent.ToggleType.valueOf(name)

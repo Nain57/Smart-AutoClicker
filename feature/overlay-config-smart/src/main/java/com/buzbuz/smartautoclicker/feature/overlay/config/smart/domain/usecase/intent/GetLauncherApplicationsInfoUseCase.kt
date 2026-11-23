@@ -18,10 +18,10 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.android.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.android.application.getAllAndroidApplicationsInfo
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.getAllAndroidApplicationsInfo
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 

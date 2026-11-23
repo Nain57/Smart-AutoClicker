@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -78,6 +79,7 @@ class IsConditionRelatedToUnreachableItemUseCaseTest {
             eventId = EVENT_ID,
             priority = 0,
             name = "broadcast",
+            source = BroadcastSource.RAW,
             intentAction = "com.test.ACTION",
         )
         assertFalse(useCase(condition))

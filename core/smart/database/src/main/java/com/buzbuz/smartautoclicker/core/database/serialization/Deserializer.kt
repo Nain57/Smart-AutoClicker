@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV13D
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV20Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV24Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV26Deserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV27Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.LegacyEventGroupNames
 import com.buzbuz.smartautoclicker.core.database.serialization.unsupported.filterUnsupportedFeatures
 
@@ -52,6 +53,7 @@ internal object DeserializerFactory {
             return null
         }
         if (databaseVersion == VERSION_UP_TO_DATE) return KotlinDeserializer()
+        if (databaseVersion >= VERSION_CONDITION_EXPRESSIONS_UPDATE) return CompatV27Deserializer()
         if (databaseVersion >= VERSION_EVENT_GROUPS_UPDATE) return CompatV26Deserializer()
 
         val legacyEventGroupNames = LegacyEventGroupNames(
@@ -70,6 +72,8 @@ internal object DeserializerFactory {
 
     /** Maximum json object version supported. */
     private const val VERSION_UP_TO_DATE = DATABASE_VERSION
+    /** Condition expressions version, the last one before the intent targets and the broadcast sources. */
+    private const val VERSION_CONDITION_EXPRESSIONS_UPDATE = 27
     /** Event groups version, the last one before the condition expressions. */
     private const val VERSION_EVENT_GROUPS_UPDATE = 26
     /** Multitouch gesture version. */

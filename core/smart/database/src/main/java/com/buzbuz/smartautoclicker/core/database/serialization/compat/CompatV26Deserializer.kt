@@ -21,26 +21,21 @@ import com.buzbuz.smartautoclicker.core.base.extensions.getJsonArray
 import com.buzbuz.smartautoclicker.core.base.extensions.getJsonObject
 import com.buzbuz.smartautoclicker.core.base.extensions.getLong
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
-import com.buzbuz.smartautoclicker.core.database.serialization.Deserializer
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 
 /**
  * Deserializer for the JSON object version 26, with the event groups but before the condition expressions.
  *
- * The scenario has the current structure, beside the event `conditionOperator` replaced by the condition expressions.
- * It is decoded ignoring that field, and the operators are then read from the JSON to convert the events like the
- * database migration does. See [withLegacyConditionOperators].
+ * The scenario has the v27 structure, beside the event `conditionOperator` replaced by the condition expressions. It is
+ * decoded ignoring that field, and the operators are then read from the JSON to convert the events like the database
+ * migration does. See [withLegacyConditionOperators].
  */
-internal class CompatV26Deserializer : Deserializer() {
-
-    private val json = Json { ignoreUnknownKeys = true }
+internal class CompatV26Deserializer : CompatV27Deserializer() {
 
     override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario =
-        json.decodeFromJsonElement<CompleteScenario>(jsonCompleteScenario)
+        super.deserialize(jsonCompleteScenario)
             .withLegacyConditionOperators(jsonCompleteScenario.getLegacyConditionOperators())
 
     private fun JsonObject.getLegacyConditionOperators(): Map<Long, Int> = buildMap {

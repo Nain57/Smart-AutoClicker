@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -151,6 +152,24 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
+    fun `curated intent action has the system source`() = runTest {
+        createViewModel(broadcastCondition().copy(source = BroadcastSource.RAW))
+
+        viewModel.setIntentAction("android.intent.action.BATTERY_LOW")
+
+        assertEquals(BroadcastSource.SYSTEM, editedCondition().source)
+    }
+
+    @Test
+    fun `other intent action has the raw source`() = runTest {
+        createViewModel(broadcastCondition())
+
+        viewModel.setIntentAction("com.example.ACTION")
+
+        assertEquals(BroadcastSource.RAW, editedCondition().source)
+    }
+
+    @Test
     fun `intent action of the edited condition is provided`() = runTest {
         createViewModel(broadcastCondition())
 
@@ -211,6 +230,7 @@ class BroadcastReceivedConditionViewModelTest {
         eventId = EVENT_ID,
         priority = 0,
         name = CONDITION_NAME,
+        source = BroadcastSource.SYSTEM,
         intentAction = INTENT_ACTION,
     )
 

@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.ti
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
@@ -251,6 +252,7 @@ class TimerReachedConditionViewModelTest {
         eventId = EVENT_ID,
         priority = 0,
         name = CONDITION_NAME,
+        source = BroadcastSource.SYSTEM,
         intentAction = "android.intent.action.SCREEN_ON",
     )
 }

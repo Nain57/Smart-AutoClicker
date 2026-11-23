@@ -42,7 +42,8 @@ import kotlinx.serialization.Serializable
  *
  * @param pauseDuration [ActionType.PAUSE] only: the duration of the pause in milliseconds.
  *
- * @param isAdvanced [ActionType.INTENT] only: true if the user have picked advanced intent config, false if simple.
+ * @param intentTarget [ActionType.INTENT] only: what the intent interacts with.
+ * @param intentAppMessage [ActionType.INTENT] only: the message for the automation app. Null if [intentTarget] isn't one.
  * @param isBroadcast [ActionType.INTENT] only: true the this intent should be broadcast, false for a start activity.
  * @param intentAction [ActionType.INTENT] only: action for the intent.
  * @param componentName [ActionType.INTENT] only: the component to send the intent to. Null for if [isBroadcast] is true.
@@ -103,7 +104,8 @@ internal data class ActionEntity(
     @ColumnInfo(name = "pauseDuration") val pauseDuration: Long? = null,
 
     // ActionType.INTENT
-    @ColumnInfo(name = "isAdvanced") val isAdvanced: Boolean? = null,
+    @ColumnInfo(name = "intent_target") val intentTarget: IntentTargetType? = null,
+    @ColumnInfo(name = "intent_app_message") val intentAppMessage: String? = null,
     @ColumnInfo(name = "isBroadcast") val isBroadcast: Boolean ? = null,
     @ColumnInfo(name = "intent_action") val intentAction: String? = null,
     @ColumnInfo(name = "component_name") val componentName: String ? = null,

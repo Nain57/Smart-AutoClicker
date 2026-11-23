@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.references
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -79,6 +80,7 @@ class GetConditionMissingReferencesUseCaseTest {
             eventId = EVENT_ID,
             priority = 0,
             name = "broadcast",
+            source = BroadcastSource.RAW,
             intentAction = "com.test.ACTION",
         )
         val result = useCase(condition)

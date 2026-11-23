@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -181,6 +182,7 @@ class EditTriggerConditionUseCaseTest {
             eventId = EVENT_ID,
             priority = 0,
             name = "Broadcast",
+            source = BroadcastSource.SYSTEM,
             intentAction = "android.intent.action.SCREEN_ON",
         ),
         TriggerCondition.OnCounterCountReached(

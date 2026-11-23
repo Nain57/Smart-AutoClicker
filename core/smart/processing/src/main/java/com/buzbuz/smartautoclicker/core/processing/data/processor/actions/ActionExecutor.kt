@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.actions
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent as AndroidIntent
+import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
@@ -240,6 +241,11 @@ internal class ActionExecutor(
      * @param intent the intent to be executed.
      */
     private suspend fun executeIntent(intent: Intent) {
+        if (intent.target.app != null) {
+            Log.w(TAG, "Automation apps are not supported yet, ignoring intent ${intent.id}")
+            return
+        }
+
         val androidIntent = AndroidIntent().apply {
             action = intent.intentAction!!
             flags = intent.flags!!
@@ -379,6 +385,8 @@ internal class ActionExecutor(
     }
 }
 
+/** Tag for logs. */
+private const val TAG = "ActionExecutor"
 /** Waiting delay after a start activity to avoid overflowing the system. */
 private const val INTENT_START_ACTIVITY_DELAY = 1000L
 /** Waiting delay after a broadcast to avoid overflowing the system. */

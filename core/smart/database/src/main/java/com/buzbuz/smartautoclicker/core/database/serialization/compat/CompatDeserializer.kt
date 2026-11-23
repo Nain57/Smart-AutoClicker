@@ -395,6 +395,7 @@ internal open class CompatDeserializer(
             priority = 0,
             name = jsonCondition.getString("name") ?: "",
             type = ConditionType.ON_BROADCAST_RECEIVED,
+            broadcastSource = getLegacyBroadcastSource(broadcastAction),
             broadcastAction = broadcastAction,
         )
     }
@@ -576,6 +577,8 @@ internal open class CompatDeserializer(
         val id = jsonIntent.getLong("id", true) ?: return null
         val eventId = jsonIntent.getLong("eventId", true) ?: return null
         val intentAction = jsonIntent.getString("intentAction", true) ?: return null
+        val isBroadcast = jsonIntent.getBoolean("isBroadcast") ?: false
+        val componentName = jsonIntent.getString("componentName")
 
         return ActionEntity(
             id = id,
@@ -583,10 +586,14 @@ internal open class CompatDeserializer(
             name = jsonIntent.getString("name") ?: "",
             priority = jsonIntent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             type = ActionType.INTENT,
-            isAdvanced = jsonIntent.getBoolean("isAdvanced") ?: false,
-            isBroadcast = jsonIntent.getBoolean("isBroadcast") ?: false,
+            intentTarget = getLegacyIntentTarget(
+                isAdvanced = jsonIntent.getBoolean("isAdvanced"),
+                isBroadcast = isBroadcast,
+                componentName = componentName,
+            ),
+            isBroadcast = isBroadcast,
             intentAction = intentAction,
-            componentName = jsonIntent.getString("componentName"),
+            componentName = componentName,
             flags = jsonIntent.getInt("flags")?.coerceAtLeast(0) ?: 0,
         )
     }

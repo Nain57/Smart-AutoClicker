@@ -20,6 +20,7 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.database.entity.BroadcastSourceType
 import com.buzbuz.smartautoclicker.core.database.entity.NumberFormatType as DbNumberFormatType
 
 import org.junit.Assert.assertEquals
@@ -28,6 +29,7 @@ import org.junit.runner.RunWith
 
 import org.robolectric.annotation.Config
 import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType
@@ -97,6 +99,74 @@ class ConditionMapperTests {
         assertEquals(
             ConditionTestsData.getNewBroadcastReceivedCondition(eventId = ConditionTestsData.CONDITION_EVENT_ID),
             ConditionTestsData.getNewBroadcastReceivedConditionEntity(eventId = ConditionTestsData.CONDITION_EVENT_ID).toDomain()
+        )
+    }
+
+    @Test
+    fun triggerCondition_onBroadcastReceived_toEntity_sources() = BroadcastSource.entries.forEach { source ->
+        assertEquals(
+            ConditionTestsData.getNewBroadcastReceivedConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = BroadcastSourceType.valueOf(source.name),
+                appMessage = "message",
+                clearWhenVerified = false,
+            ),
+            ConditionTestsData.getNewBroadcastReceivedCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = source,
+                appMessage = "message",
+                clearWhenVerified = false,
+            ).toEntity()
+        )
+    }
+
+    @Test
+    fun triggerCondition_onBroadcastReceived_toDomain_sources() = BroadcastSourceType.entries.forEach { source ->
+        assertEquals(
+            ConditionTestsData.getNewBroadcastReceivedCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = BroadcastSource.valueOf(source.name),
+                appMessage = "message",
+                clearWhenVerified = false,
+            ),
+            ConditionTestsData.getNewBroadcastReceivedConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = source,
+                appMessage = "message",
+                clearWhenVerified = false,
+            ).toDomain()
+        )
+    }
+
+    @Test
+    fun triggerCondition_onBroadcastReceived_toDomain_nullSource_raw() {
+        assertEquals(
+            ConditionTestsData.getNewBroadcastReceivedCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = BroadcastSource.RAW,
+            ),
+            ConditionTestsData.getNewBroadcastReceivedConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = null,
+            ).toDomain()
+        )
+    }
+
+    @Test
+    fun triggerCondition_onBroadcastReceived_toDomain_automationAppWithoutAction() {
+        assertEquals(
+            ConditionTestsData.getNewBroadcastReceivedCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = BroadcastSource.TASKER,
+                broadcastAction = "",
+                appMessage = "message",
+            ),
+            ConditionTestsData.getNewBroadcastReceivedConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                source = BroadcastSourceType.TASKER,
+                broadcastAction = null,
+                appMessage = "message",
+            ).toDomain()
         )
     }
 

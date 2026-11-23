@@ -20,6 +20,7 @@ import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -115,6 +116,7 @@ class GetTriggerConditionUiItemUseCaseTest {
         eventId = EVENT_ID,
         priority = 0,
         name = CONDITION_NAME,
+        source = BroadcastSource.SYSTEM,
         intentAction = "android.intent.action.SCREEN_ON",
     )
 
