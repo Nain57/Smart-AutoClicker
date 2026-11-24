@@ -25,8 +25,8 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationMessage
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyMessage
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
@@ -38,11 +38,11 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.Edi
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationMessageGroup
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toSendingUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyMessageGroup
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toSendingUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestThirdPartyRepository
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -90,7 +90,7 @@ class IntentViewModelTest {
     private val mockPreferences: SharedPreferences = mockk(relaxed = true)
     private val mockContext: Context = mockk(relaxed = true)
 
-    private val automationRepository = TestAutomationRepository()
+    private val thirdPartyRepository = TestThirdPartyRepository()
 
     private lateinit var viewModel: IntentViewModel
 
@@ -230,15 +230,15 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `message of an automation app is displayed`() = runTest {
+    fun `message of a third party app is displayed`() = runTest {
         val extra = intentExtra(key = "Count", value = 3)
-        automationRepository.getConnector(APP).testExtraNames = { keys -> keys.associateWith { "%${it.lowercase()}" } }
+        thirdPartyRepository.getConnector(APP).testExtraNames = { keys -> keys.associateWith { "%${it.lowercase()}" } }
         createViewModel(intent(target = APP_TARGET, appMessage = "Morning", extras = listOf(extra)))
         collectUiState()
 
         assertEquals(
             IntentContentUiState.App(
-                app = automationRepository.getConnector(APP).toSendingUiState("Morning", state = null),
+                app = thirdPartyRepository.getConnector(APP).toSendingUiState("Morning", state = null),
                 extras = listOf(IntentExtraItem(extra = extra, key = "Count", value = "3", nameInApp = "%count")),
             ),
             uiState().content,
@@ -246,7 +246,7 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `extras of an automation app can be kept as they are`() = runTest {
+    fun `extras of a third party app can be kept as they are`() = runTest {
         createViewModel(intent(target = APP_TARGET, extras = listOf(intentExtra(key = "Count", value = 3))))
         collectUiState()
 
@@ -254,7 +254,7 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `message of an automation app is updated`() = runTest {
+    fun `message of a third party app is updated`() = runTest {
         createViewModel(intent(target = APP_TARGET))
         collectUiState()
         assertTrue(content<IntentContentUiState.App>().app.messageError)
@@ -266,29 +266,29 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `refresh updates the state of the automation apps`() = runTest {
-        automationRepository.getConnector(APP).testMessages = listOf(AutomationMessage("Morning", "Home"))
+    fun `refresh updates the state of the third party apps`() = runTest {
+        thirdPartyRepository.getConnector(APP).testMessages = listOf(ThirdPartyMessage("Morning", "Home"))
         createViewModel(intent(target = IntentTarget.RAW))
         collectUiState()
         assertFalse(APP_TARGET in uiState().targets.map { it.value })
 
-        viewModel.refreshAutomationApps()
+        viewModel.refreshThirdPartyApps()
         assertEquals(IntentTarget.entries, uiState().targets.map { it.value })
 
         viewModel.setTarget(APP_TARGET)
         assertEquals(
-            listOf(AutomationMessageGroup("Home", listOf("Morning"))),
+            listOf(ThirdPartyMessageGroup("Home", listOf("Morning"))),
             content<IntentContentUiState.App>().app.messageGroups,
         )
         assertNull(content<IntentContentUiState.App>().app.problem)
     }
 
     @Test
-    fun `missing automation app is only listed when it is the initial target`() = runTest {
-        automationRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
+    fun `missing third party app is only listed when it is the initial target`() = runTest {
+        thirdPartyRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
         createViewModel(intent(target = APP_TARGET, appMessage = "Morning"))
         collectUiState()
-        viewModel.refreshAutomationApps()
+        viewModel.refreshThirdPartyApps()
         val expectedTargets = IntentTarget.entries.filter { it.app == null || it == APP_TARGET }
 
         assertEquals(expectedTargets, uiState().targets.map { it.value })
@@ -508,11 +508,11 @@ class IntentViewModelTest {
             context = mockContext,
             editionRepository = mockEditionRepository,
             editAction = EditActionUseCase(mockEditionRepository),
-            automationRepository = automationRepository,
-            getAutomationAppsState = GetAutomationAppsStateUseCase(
+            thirdPartyRepository = thirdPartyRepository,
+            getThirdPartyAppsState = GetThirdPartyAppsStateUseCase(
                 context = mockContext,
                 ioDispatcher = UnconfinedTestDispatcher(),
-                automationRepository = automationRepository,
+                thirdPartyRepository = thirdPartyRepository,
             ),
             getActivityApplicationInfo = mockGetActivityApplicationInfo,
         )
@@ -575,4 +575,4 @@ private const val ACTION_NAME = "Action"
 private val COMPONENT_NAME = ComponentName("com.example.app", "com.example.app.MainActivity")
 private val APP_TARGET = IntentTarget.entries.first { it.app != null }
 private val APP = checkNotNull(APP_TARGET.app)
-private val NOT_INSTALLED = AutomationAppStatus.NotInstalled("com.example.app")
+private val NOT_INSTALLED = ThirdPartyAppStatus.NotInstalled("com.example.app")

@@ -51,7 +51,7 @@ import kotlinx.serialization.Serializable
  * @param shouldBeDetected true if this condition should be detected to be true, false if it should not be found.
  * @param broadcastSource [ConditionType.ON_BROADCAST_RECEIVED] only: where the broadcast comes from.
  * @param broadcastAction [ConditionType.ON_BROADCAST_RECEIVED] only: the action of the broadcast.
- * @param broadcastAppMessage [ConditionType.ON_BROADCAST_RECEIVED] only: the event sent by the automation app. Null if
+ * @param broadcastAppMessage [ConditionType.ON_BROADCAST_RECEIVED] only: the event sent by the third party app. Null if
  *                            the [broadcastSource] isn't one.
  * @param broadcastClearWhenVerified [ConditionType.ON_BROADCAST_RECEIVED] only: true to consume the reception once the
  *                                   condition is verified, false to keep it. True for other types.

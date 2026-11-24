@@ -31,7 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.BroadcastsState
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newBroadcastCondition
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newEvent
-import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 
 import org.junit.After
@@ -82,8 +82,8 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationApps() {
-        val conditions = automationAppsConditions()
+    fun received_thirdPartyApps() {
+        val conditions = thirdPartyAppsConditions()
         val state = startState(*conditions.toTypedArray())
 
         conditions.forEach { condition ->
@@ -96,8 +96,8 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationAppOtherMessage_notReceived() {
-        val condition = automationAppsConditions().first()
+    fun received_thirdPartyAppOtherMessage_notReceived() {
+        val condition = thirdPartyAppsConditions().first()
         val other = condition.copy(id = Identifier(databaseId = 100L), appMessage = "other")
         val state = startState(condition, other)
 
@@ -108,9 +108,9 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationApps_intentActionNotUsed() {
+    fun received_thirdPartyApps_intentActionNotUsed() {
         val raw = newBroadcastCondition(100L, RAW_ACTION)
-        val conditions = automationAppsConditions()
+        val conditions = thirdPartyAppsConditions()
         val state = startState(raw, *conditions.toTypedArray())
 
         sendBroadcast(RAW_ACTION)
@@ -120,8 +120,8 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationAppWithSameActionAsRaw_bothReceived() {
-        val condition = automationAppsConditions().first()
+    fun received_thirdPartyAppWithSameActionAsRaw_bothReceived() {
+        val condition = thirdPartyAppsConditions().first()
         val raw = newBroadcastCondition(100L, condition.receptionAction())
         val state = startState(raw, condition)
 
@@ -132,10 +132,10 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationAppsInvalidMessage_neverReceived() {
+    fun received_thirdPartyAppsInvalidMessage_neverReceived() {
         val raw = newBroadcastCondition(100L, RAW_ACTION)
-        val invalid = automationAppsConditions(appMessage = TestAutomationRepository.MESSAGE_INVALID_FOR_RECEPTION)
-        val missing = automationAppsConditions(firstId = 10L, appMessage = null)
+        val invalid = thirdPartyAppsConditions(appMessage = TestThirdPartyRepository.MESSAGE_INVALID_FOR_RECEPTION)
+        val missing = thirdPartyAppsConditions(firstId = 10L, appMessage = null)
         val state = startState(raw, *invalid.toTypedArray(), *missing.toTypedArray())
 
         sendBroadcast(RAW_ACTION)
@@ -146,9 +146,9 @@ class BroadcastsStateTests {
     }
 
     @Test
-    fun received_automationAppMessageInvalidForSending() {
+    fun received_thirdPartyAppMessageInvalidForSending() {
         val condition =
-            automationAppsConditions(appMessage = TestAutomationRepository.MESSAGE_INVALID_FOR_SENDING).first()
+            thirdPartyAppsConditions(appMessage = TestThirdPartyRepository.MESSAGE_INVALID_FOR_SENDING).first()
         val state = startState(condition)
 
         sendBroadcast(condition.receptionAction())
@@ -327,7 +327,7 @@ class BroadcastsStateTests {
         assertFalse(state.isBroadcastReceived(raw.id))
     }
 
-    private fun automationAppsConditions(
+    private fun thirdPartyAppsConditions(
         firstId: Long = 1L,
         appMessage: String? = "event",
     ): List<TriggerCondition.OnBroadcastReceived> =
@@ -336,12 +336,12 @@ class BroadcastsStateTests {
         }
 
     private fun TriggerCondition.OnBroadcastReceived.receptionAction(): String =
-        TestAutomationRepository.getReceptionAction(source.app!!, appMessage!!)
+        TestThirdPartyRepository.getReceptionAction(source.app!!, appMessage!!)
 
     private fun startState(vararg conditions: TriggerCondition): BroadcastsState {
         val event = newEvent().copy(conditions = conditions.toList())
 
-        return BroadcastsState(listOf(event).toTestEventGroups(), TestAutomationRepository).also { state ->
+        return BroadcastsState(listOf(event).toTestEventGroups(), TestThirdPartyRepository).also { state ->
             broadcastsState = state
             state.onProcessingStarted(context)
         }

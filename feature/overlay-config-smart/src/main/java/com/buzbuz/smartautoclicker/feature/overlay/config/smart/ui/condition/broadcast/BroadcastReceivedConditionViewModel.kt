@@ -19,19 +19,19 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.AutomationAppState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.ThirdPartyAppState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.updateEditedCondition
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toReceptionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toReceptionUiState
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -48,8 +48,8 @@ import javax.inject.Inject
 @OverlayViewModel
 class BroadcastReceivedConditionViewModel @Inject constructor(
     private val editTriggerCondition: EditTriggerConditionUseCase,
-    private val automationRepository: AutomationRepository,
-    private val getAutomationAppsState: GetAutomationAppsStateUseCase,
+    private val thirdPartyRepository: ThirdPartyRepository,
+    private val getThirdPartyAppsState: GetThirdPartyAppsStateUseCase,
 ) : ViewModel() {
 
     /** The source when the edition started, always listed even if its app isn't installed. */
@@ -66,14 +66,14 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
 
     /** Null while loading. */
     val uiState: StateFlow<BroadcastReceivedConditionUiState?> =
-        combine(editTriggerCondition.editedConditionState, getAutomationAppsState()) { state, appsState ->
+        combine(editTriggerCondition.editedConditionState, getThirdPartyAppsState()) { state, appsState ->
             state.toUiState(appsState)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The user can install an automation app while the dialog is opened. */
-    fun refreshAutomationApps() {
+    /** The user can install a third party app while the dialog is opened. */
+    fun refreshThirdPartyApps() {
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch { getAutomationAppsState.refresh(withMessages = false) }
+        refreshJob = viewModelScope.launch { getThirdPartyAppsState.refresh(withMessages = false) }
     }
 
     fun hasUnsavedModifications(): Boolean =
@@ -133,7 +133,7 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
     }
 
     private fun EditedElementState<TriggerCondition>.toUiState(
-        appsState: Map<AutomationApp, AutomationAppState>,
+        appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
     ): BroadcastReceivedConditionUiState? {
         val condition = value as? TriggerCondition.OnBroadcastReceived ?: return null
 
@@ -152,10 +152,10 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
     }
 
     private fun TriggerCondition.OnBroadcastReceived.toContentUiState(
-        appsState: Map<AutomationApp, AutomationAppState>,
+        appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
     ): BroadcastContentUiState {
         source.app?.let { app ->
-            val connector = automationRepository.getConnector(app)
+            val connector = thirdPartyRepository.getConnector(app)
             return BroadcastContentUiState.App(connector.toReceptionUiState(appMessage, appsState[app]))
         }
 

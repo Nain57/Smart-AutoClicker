@@ -65,7 +65,7 @@ import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newCondi
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newEvent
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
-import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -217,7 +217,7 @@ class ScenarioProcessorTests {
             counters = counters,
             bitmapSupplier = mockBitmapSupplier::getBitmap,
             androidExecutor = mockAndroidExecutor,
-            automationRepository = TestAutomationRepository,
+            thirdPartyRepository = TestThirdPartyRepository,
             currentTimeMs = { currentTimeMs() },
             onStopRequested = mockEndListener::onStopRequested,
             progressListener = mockProgressListener,

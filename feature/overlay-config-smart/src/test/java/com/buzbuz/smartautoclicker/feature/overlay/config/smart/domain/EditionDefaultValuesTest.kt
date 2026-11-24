@@ -22,7 +22,7 @@ import android.os.Build
 import androidx.core.content.edit
 
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestThirdPartyRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getIntentTargetConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.putIntentTargetConfig
@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
 class EditionDefaultValuesTest {
 
     private val context: Context = RuntimeEnvironment.getApplication()
-    private val automationRepository = TestAutomationRepository()
+    private val thirdPartyRepository = TestThirdPartyRepository()
     private val defaultValues = EditionDefaultValues()
 
     @Test
@@ -49,7 +49,7 @@ class EditionDefaultValuesTest {
 
     @Test
     fun `last target is used`() {
-        automationRepository.connectors.values.forEach { it.testPackage = "com.example.app" }
+        thirdPartyRepository.connectors.values.forEach { it.testPackage = "com.example.app" }
 
         IntentTarget.entries.forEach { target ->
             saveTarget(target)
@@ -80,7 +80,7 @@ class EditionDefaultValuesTest {
     }
 
     private fun intentTarget(): IntentTarget =
-        defaultValues.intentTarget(context, automationRepository)
+        defaultValues.intentTarget(context, thirdPartyRepository)
 
     private fun saveTarget(target: IntentTarget) {
         context.getEventConfigPreferences().edit { putIntentTargetConfig(target) }

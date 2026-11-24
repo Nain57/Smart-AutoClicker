@@ -45,7 +45,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
-import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 import io.mockk.MockKAnnotations
 import io.mockk.clearAllMocks
@@ -242,7 +242,7 @@ class DetectorEngineBitmapCacheTests {
             appComponentsProvider = mockAppComponentsProvider,
             debuggingListener = mockDebuggingListener,
             ocrModelsRepository = mockOcrModelsRepository,
-            automationRepository = TestAutomationRepository,
+            thirdPartyRepository = TestThirdPartyRepository,
         )
 
         engine.startScreenRecord(0, mockIntent, null)

@@ -50,21 +50,21 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationAppContent
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetDropdownField
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.copyToClipboard
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAutomationAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppContent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.copyToClipboard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system.SystemEventSelectionDestination
 
 /**
@@ -105,7 +105,7 @@ internal fun BroadcastReceivedConditionScreen(
         }
     }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshAutomationApps() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshThirdPartyApps() }
 
     BroadcastReceivedConditionDialog(
         uiState = uiState,
@@ -125,7 +125,7 @@ internal fun BroadcastReceivedConditionScreen(
         },
         onIntentActionChanged = viewModel::setIntentAction,
         onAppMessageChanged = viewModel::setAppMessage,
-        onAppFixClicked = { app, status -> backStack.pushAutomationAppFix(context, app, status) },
+        onAppFixClicked = { app, status -> backStack.pushThirdPartyAppFix(context, app, status) },
         onCopyClicked = context::copyToClipboard,
         onClearWhenVerifiedChanged = viewModel::setClearWhenVerified,
     )
@@ -143,7 +143,7 @@ internal fun BroadcastReceivedConditionDialog(
     onSystemEventClicked: () -> Unit,
     onIntentActionChanged: (String) -> Unit,
     onAppMessageChanged: (String) -> Unit,
-    onAppFixClicked: (AutomationApp, AutomationAppStatus) -> Unit,
+    onAppFixClicked: (ThirdPartyApp, ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
     onClearWhenVerifiedChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -213,7 +213,7 @@ internal fun BroadcastReceivedConditionDialog(
                         inputTransformation = InputTransformation.maxLength(maxLength),
                     )
 
-                    is BroadcastContentUiState.App -> AutomationAppContent(
+                    is BroadcastContentUiState.App -> ThirdPartyAppContent(
                         uiState = content.app,
                         onMessageChanged = onAppMessageChanged,
                         onFixClicked = { status -> onAppFixClicked(content.app.app, status) },

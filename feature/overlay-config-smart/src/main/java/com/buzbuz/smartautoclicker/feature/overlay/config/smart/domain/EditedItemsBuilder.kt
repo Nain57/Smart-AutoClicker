@@ -31,7 +31,7 @@ import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_PREFIX
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -65,7 +65,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEdi
 class EditedItemsBuilder internal constructor(
     private val displayConfigManager: DisplayConfigManager,
     private val bitmapRepository: BitmapRepository,
-    private val automationRepository: AutomationRepository,
+    private val thirdPartyRepository: ThirdPartyRepository,
     private val editor: ScenarioEditor,
 ) {
 
@@ -421,7 +421,7 @@ class EditedItemsBuilder internal constructor(
             eventId = getEditedEventIdOrThrow(),
             name = defaultValues.intentName(context),
             isBroadcast = false,
-            target = defaultValues.intentTarget(context, automationRepository),
+            target = defaultValues.intentTarget(context, thirdPartyRepository),
             priority = 0,
         )
 

@@ -16,11 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.core.common.intents.di
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationConnector
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
-import com.buzbuz.smartautoclicker.core.common.intents.automation.internal.AutomationRepositoryImpl
-import com.buzbuz.smartautoclicker.core.common.intents.automation.internal.MacroDroidConnector
-import com.buzbuz.smartautoclicker.core.common.intents.automation.internal.TaskerConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.MacroDroidConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.TaskerConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.ThirdPartyRepositoryImpl
 
 import dagger.Binds
 import dagger.Module
@@ -33,13 +33,13 @@ import dagger.multibindings.IntoSet
 internal abstract class IntentsModule {
 
     @Binds
-    abstract fun bindAutomationRepository(impl: AutomationRepositoryImpl): AutomationRepository
+    abstract fun bindThirdPartyRepository(impl: ThirdPartyRepositoryImpl): ThirdPartyRepository
 
     @Binds
     @IntoSet
-    abstract fun bindTaskerConnector(connector: TaskerConnector): AutomationConnector
+    abstract fun bindTaskerConnector(connector: TaskerConnector): ThirdPartyConnector
 
     @Binds
     @IntoSet
-    abstract fun bindMacroDroidConnector(connector: MacroDroidConnector): AutomationConnector
+    abstract fun bindMacroDroidConnector(connector: MacroDroidConnector): ThirdPartyConnector
 }

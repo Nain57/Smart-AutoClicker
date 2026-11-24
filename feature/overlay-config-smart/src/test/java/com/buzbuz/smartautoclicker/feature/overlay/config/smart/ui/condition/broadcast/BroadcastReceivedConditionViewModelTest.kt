@@ -17,18 +17,18 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toReceptionUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toReceptionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestThirdPartyRepository
 
 import io.mockk.every
 import io.mockk.mockk
@@ -63,7 +63,7 @@ class BroadcastReceivedConditionViewModelTest {
     private val mockEditionState: IEditionState = mockk(relaxed = true)
     private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
 
-    private val automationRepository = TestAutomationRepository()
+    private val thirdPartyRepository = TestThirdPartyRepository()
 
     private lateinit var viewModel: BroadcastReceivedConditionViewModel
 
@@ -137,20 +137,20 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
-    fun `automation app condition is displayed`() = runTest {
+    fun `third party app condition is displayed`() = runTest {
         createViewModel(appCondition("door_open"))
         collectUiState()
 
         assertEquals(
             BroadcastContentUiState.App(
-                automationRepository.getConnector(APP).toReceptionUiState("door_open", state = null)
+                thirdPartyRepository.getConnector(APP).toReceptionUiState("door_open", state = null)
             ),
             uiState().content,
         )
     }
 
     @Test
-    fun `message of an automation app is updated`() = runTest {
+    fun `message of a third party app is updated`() = runTest {
         createViewModel(appCondition(message = null))
         collectUiState()
         assertTrue((uiState().content as BroadcastContentUiState.App).app.messageError)
@@ -162,23 +162,23 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
-    fun `refresh updates the state of the automation apps, without their messages`() = runTest {
+    fun `refresh updates the state of the third party apps, without their messages`() = runTest {
         createViewModel(broadcastCondition())
         collectUiState()
         assertFalse(APP_SOURCE in uiState().sources.map { it.value })
 
-        viewModel.refreshAutomationApps()
+        viewModel.refreshThirdPartyApps()
 
         assertEquals(BroadcastSource.entries, uiState().sources.map { it.value })
-        assertEquals(0, automationRepository.getConnector(APP).messagesRequestCount)
+        assertEquals(0, thirdPartyRepository.getConnector(APP).messagesRequestCount)
     }
 
     @Test
-    fun `missing automation app is only listed when it is the initial source`() = runTest {
-        automationRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
+    fun `missing third party app is only listed when it is the initial source`() = runTest {
+        thirdPartyRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
         createViewModel(appCondition("door_open"))
         collectUiState()
-        viewModel.refreshAutomationApps()
+        viewModel.refreshThirdPartyApps()
         val expectedSources = BroadcastSource.entries.filter { it.app == null || it == APP_SOURCE }
 
         assertEquals(expectedSources, uiState().sources.map { it.value })
@@ -319,11 +319,11 @@ class BroadcastReceivedConditionViewModelTest {
             EditedElementState(editedCondition, hasChanged = false, canBeSaved = canBeSaved)
         viewModel = BroadcastReceivedConditionViewModel(
             editTriggerCondition = EditTriggerConditionUseCase(mockEditionRepository),
-            automationRepository = automationRepository,
-            getAutomationAppsState = GetAutomationAppsStateUseCase(
+            thirdPartyRepository = thirdPartyRepository,
+            getThirdPartyAppsState = GetThirdPartyAppsStateUseCase(
                 context = mockk(relaxed = true),
                 ioDispatcher = UnconfinedTestDispatcher(),
-                automationRepository = automationRepository,
+                thirdPartyRepository = thirdPartyRepository,
             ),
         )
     }
@@ -365,4 +365,4 @@ private const val CONDITION_NAME = "Condition"
 private const val INTENT_ACTION = "android.intent.action.SCREEN_ON"
 private val APP_SOURCE = BroadcastSource.entries.first { it.app != null }
 private val APP = checkNotNull(APP_SOURCE.app)
-private val NOT_INSTALLED = AutomationAppStatus.NotInstalled("com.example.app")
+private val NOT_INSTALLED = ThirdPartyAppStatus.NotInstalled("com.example.app")

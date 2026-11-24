@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.domain.model.condition
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
@@ -38,15 +38,15 @@ class TriggerConditionTests {
 
     @Test
     fun source_app() {
-        assertEquals(AutomationApp.TASKER, BroadcastSource.TASKER.app)
-        assertEquals(AutomationApp.MACRODROID, BroadcastSource.MACRODROID.app)
+        assertEquals(ThirdPartyApp.TASKER, BroadcastSource.TASKER.app)
+        assertEquals(ThirdPartyApp.MACRODROID, BroadcastSource.MACRODROID.app)
         assertNull(BroadcastSource.SYSTEM.app)
         assertNull(BroadcastSource.RAW.app)
     }
 
     @Test
-    fun source_oneForEachAutomationApp() {
-        assertEquals(AutomationApp.entries, APP_SOURCES.map { it.app })
+    fun source_oneForEachThirdPartyApp() {
+        assertEquals(ThirdPartyApp.entries, APP_SOURCES.map { it.app })
     }
 
     @Test

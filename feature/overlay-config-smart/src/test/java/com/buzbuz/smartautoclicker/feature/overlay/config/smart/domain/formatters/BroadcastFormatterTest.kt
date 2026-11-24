@@ -47,7 +47,7 @@ class BroadcastFormatterTest {
     }
 
     @Test
-    fun `automation app condition is described with its app and message`() {
+    fun `third party app condition is described with its app and message`() {
         BroadcastSource.entries.forEach { source ->
             val app = source.app ?: return@forEach
 

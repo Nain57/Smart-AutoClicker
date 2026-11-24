@@ -24,7 +24,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
 
-        <!-- Needed to know the state of the automation applications, and to get the Tasker tasks. -->
+        <!-- Needed to know the state of the third party applications, and to get the Tasker tasks. -->
         <package android:name="net.dinglisch.android.taskerm" />
         <package android:name="net.dinglisch.android.tasker" />
         <package android:name="com.arlosoft.macrodroid" />

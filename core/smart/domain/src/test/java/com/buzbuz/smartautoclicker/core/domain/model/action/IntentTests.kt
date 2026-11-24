@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.domain.model.action
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 
@@ -38,15 +38,15 @@ class IntentTests {
 
     @Test
     fun target_app() {
-        assertEquals(AutomationApp.TASKER, IntentTarget.TASKER.app)
-        assertEquals(AutomationApp.MACRODROID, IntentTarget.MACRODROID.app)
+        assertEquals(ThirdPartyApp.TASKER, IntentTarget.TASKER.app)
+        assertEquals(ThirdPartyApp.MACRODROID, IntentTarget.MACRODROID.app)
         assertNull(IntentTarget.START_APP.app)
         assertNull(IntentTarget.RAW.app)
     }
 
     @Test
-    fun target_oneForEachAutomationApp() {
-        assertEquals(AutomationApp.entries, APP_TARGETS.map { it.app })
+    fun target_oneForEachThirdPartyApp() {
+        assertEquals(ThirdPartyApp.entries, APP_TARGETS.map { it.app })
     }
 
     @Test

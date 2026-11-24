@@ -29,8 +29,8 @@ sealed class TriggerCondition: Condition() {
      * Fulfilled once a broadcast is received.
      *
      * @param source where the broadcast comes from.
-     * @param intentAction the action of the broadcast. Not used for an automation app.
-     * @param appMessage automation apps only: the name of the event sent by the app.
+     * @param intentAction the action of the broadcast. Not used for a third party app.
+     * @param appMessage third party apps only: the name of the event sent by the app.
      * @param clearWhenVerified true to consume the reception once this condition is verified, false to keep it.
      */
     data class OnBroadcastReceived(

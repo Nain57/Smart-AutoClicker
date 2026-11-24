@@ -27,8 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.actions.model.ActionNotificationR
 import com.buzbuz.smartautoclicker.core.common.actions.text.findCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.text.replaceCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.utils.getPauseDurationMs
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -58,14 +58,14 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * @param androidExecutor the executor for the actions requiring an interaction with Android.
  * @param processingState the state of the current processing (counters, enabled events...).
- * @param automationRepository provides the access to the automation apps.
+ * @param thirdPartyRepository provides the access to the third party apps.
  * @param randomize true to randomize the actions values a bit (positions, timers...), false to be precise.
  * @param currentTimeMs provides the current time in milliseconds, used to time the [Hold.ForDuration].
  */
 internal class ActionExecutor(
     private val androidExecutor: AndroidActionExecutor,
     private val processingState: ProcessingState,
-    private val automationRepository: AutomationRepository,
+    private val thirdPartyRepository: ThirdPartyRepository,
     randomize: Boolean,
     private val unblockWorkaroundEnabled: Boolean = false,
     private val currentTimeMs: () -> Long = System::currentTimeMillis,
@@ -247,7 +247,7 @@ internal class ActionExecutor(
     private suspend fun executeIntent(intent: Intent) {
         val app = intent.target.app
         val androidIntent =
-            if (app != null) createAutomationAppIntent(intent, app) ?: return
+            if (app != null) createThirdPartyAppIntent(intent, app) ?: return
             else createAndroidIntent(intent)
 
         if (intent.isBroadcast || app != null) {
@@ -275,9 +275,9 @@ internal class ActionExecutor(
             intent.extras?.forEach { putDomainExtra(it) }
         }
 
-    /** @return the intent sending the message to the automation app, null if this message can't be sent. */
-    private fun createAutomationAppIntent(intent: Intent, app: AutomationApp): AndroidIntent? {
-        val connector = automationRepository.getConnector(app)
+    /** @return the intent sending the message to the third party app, null if this message can't be sent. */
+    private fun createThirdPartyAppIntent(intent: Intent, app: ThirdPartyApp): AndroidIntent? {
+        val connector = thirdPartyRepository.getConnector(app)
 
         val message = intent.appMessage?.takeIf(connector::isValidForSending)
         if (message == null) {

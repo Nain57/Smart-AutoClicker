@@ -18,8 +18,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationAppUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppUiState
 
 /** State of the [BroadcastReceivedConditionDialog]. */
 data class BroadcastReceivedConditionUiState(
@@ -46,6 +46,6 @@ sealed interface BroadcastContentUiState {
     ) : BroadcastContentUiState
 
     data class App(
-        val app: AutomationAppUiState,
+        val app: ThirdPartyAppUiState,
     ) : BroadcastContentUiState
 }

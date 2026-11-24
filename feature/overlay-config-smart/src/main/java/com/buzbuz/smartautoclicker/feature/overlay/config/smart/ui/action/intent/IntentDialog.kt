@@ -63,12 +63,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.flags.FlagsSelectionDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetDropdownField
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.copyToClipboard
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.intent.IntentActionsSelectionDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAutomationAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.copyToClipboard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ListBottomPaddingWithFab
 
 /**
@@ -113,7 +113,7 @@ internal fun IntentScreen(
         }
     }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshAutomationApps() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshThirdPartyApps() }
 
     IntentDialog(
         uiState = uiState,
@@ -169,10 +169,10 @@ internal fun IntentScreen(
                 onExtraClicked = pushExtraConfig,
             )
 
-            is IntentContentUiState.App -> AutomationAppIntentContent(
+            is IntentContentUiState.App -> ThirdPartyAppIntentContent(
                 uiState = content,
                 onMessageChanged = viewModel::setAppMessage,
-                onFixClicked = { status -> backStack.pushAutomationAppFix(context, content.app.app, status) },
+                onFixClicked = { status -> backStack.pushThirdPartyAppFix(context, content.app.app, status) },
                 onCopyClicked = context::copyToClipboard,
                 onExtraClicked = pushExtraConfig,
             )

@@ -43,7 +43,7 @@ import kotlinx.serialization.Serializable
  * @param pauseDuration [ActionType.PAUSE] only: the duration of the pause in milliseconds.
  *
  * @param intentTarget [ActionType.INTENT] only: what the intent interacts with.
- * @param intentAppMessage [ActionType.INTENT] only: the message for the automation app. Null if [intentTarget] isn't one.
+ * @param intentAppMessage [ActionType.INTENT] only: the message for the third party app. Null if [intentTarget] isn't one.
  * @param isBroadcast [ActionType.INTENT] only: true the this intent should be broadcast, false for a start activity.
  * @param intentAction [ActionType.INTENT] only: action for the intent.
  * @param componentName [ActionType.INTENT] only: the component to send the intent to. Null for if [isBroadcast] is true.

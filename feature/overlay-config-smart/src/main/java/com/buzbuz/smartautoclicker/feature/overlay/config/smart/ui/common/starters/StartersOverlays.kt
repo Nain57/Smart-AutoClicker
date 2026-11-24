@@ -26,8 +26,8 @@ import androidx.core.net.toUri
 import com.buzbuz.smartautoclicker.core.base.data.getNotificationSettingsIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
 
@@ -52,29 +52,29 @@ internal fun OverlayBackStack.pushNotificationPermissionRequest(context: Context
     ActivityStarterDestination(intent = RequestNotificationPermissionActivity.getStartIntent(context))
 )
 
-/** Push what allows the user to fix the status of an automation app. */
+/** Push what allows the user to fix the status of a third party app. */
 @MainThread
-internal fun OverlayBackStack.pushAutomationAppFix(
+internal fun OverlayBackStack.pushThirdPartyAppFix(
     context: Context,
-    app: AutomationApp,
-    status: AutomationAppStatus,
+    app: ThirdPartyApp,
+    status: ThirdPartyAppStatus,
 ) {
     val destination = when (status) {
-        AutomationAppStatus.Ready -> return
+        ThirdPartyAppStatus.Ready -> return
 
-        is AutomationAppStatus.NotInstalled -> ActivityStarterDestination(
+        is ThirdPartyAppStatus.NotInstalled -> ActivityStarterDestination(
             intent = getOpenWebBrowserIntent("market://details?id=${status.packageName}".toUri()),
             fallbackIntent = getOpenWebBrowserIntent(
                 "https://play.google.com/store/apps/details?id=${status.packageName}".toUri()
             ),
         )
 
-        // The RequestAutomationPermissionActivity pops it once done
-        is AutomationAppStatus.MissingPermission -> ActivityStarterDestination(
-            intent = RequestAutomationPermissionActivity.getStartIntent(context, app),
+        // The RequestThirdPartyPermissionActivity pops it once done
+        is ThirdPartyAppStatus.MissingPermission -> ActivityStarterDestination(
+            intent = RequestThirdPartyPermissionActivity.getStartIntent(context, app),
         )
 
-        is AutomationAppStatus.ExternalAccessDisabled -> ActivityStarterDestination(intent = status.settingsIntent)
+        is ThirdPartyAppStatus.ExternalAccessDisabled -> ActivityStarterDestination(intent = status.settingsIntent)
     }
 
     push(destination)

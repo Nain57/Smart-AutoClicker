@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -28,10 +28,10 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListene
 internal class ProcessingState(
     eventGroups: List<EventGroup>,
     counters: List<Counter>,
-    automationRepository: AutomationRepository,
+    thirdPartyRepository: ThirdPartyRepository,
     private val progressListener: SmartProcessingListener?,
     private val eventsState: EventsState = EventsState(eventGroups),
-    private val broadcastsState: BroadcastsState = BroadcastsState(eventGroups, automationRepository),
+    private val broadcastsState: BroadcastsState = BroadcastsState(eventGroups, thirdPartyRepository),
     private val countersState: CountersState = CountersState(counters, progressListener),
     private val timersState: TimersState = TimersState(eventGroups),
     private val cooldownState: CooldownsState = CooldownsState(),

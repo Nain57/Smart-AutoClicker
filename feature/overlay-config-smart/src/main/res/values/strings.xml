@@ -103,7 +103,7 @@
     <string name="item_intent_details">Send %1$s</string>
     <string name="item_intent_details_component_name">Send %1$s to %2$s</string>
     <string name="item_intent_details_start_activity">Start %1$s</string>
-    <string name="item_automation_app_details" translatable="false">%1$s · %2$s</string>
+    <string name="item_third_party_app_details" translatable="false">%1$s · %2$s</string>
 
     <string name="item_notification_title">Notification</string>
     <string name="item_notification_desc">Send a notification to your device</string>
@@ -398,39 +398,39 @@
     <string name="field_clear_when_verified_off_desc">Stays true until the event is disabled or the detection stops. Use it to wait for an image after the broadcast.</string>
 
 
-    <!-- Automation apps =========================================================================================== -->
+    <!-- Third party apps ========================================================================================== -->
 
-    <string name="dropdown_target_header_automation_apps">Automation apps</string>
+    <string name="dropdown_target_header_third_party_apps">Third party apps</string>
 
-    <string name="automation_status_not_installed_title">%1$s isn\'t installed</string>
-    <string name="automation_status_not_installed_desc">Install it to send or receive its events.</string>
-    <string name="automation_status_not_installed_button">Install</string>
-    <string name="automation_status_permission_title">Permission needed</string>
-    <string name="automation_status_permission_desc">Klick\'r needs the %1$s permission to send it requests.</string>
-    <string name="automation_status_permission_button">Grant</string>
-    <string name="automation_status_external_access_title">%1$s doesn\'t accept other apps</string>
-    <string name="automation_status_external_access_desc">Turn %1$s on, and allow external access in its preferences.</string>
-    <string name="automation_status_external_access_button">Open %1$s</string>
+    <string name="third_party_status_not_installed_title">%1$s isn\'t installed</string>
+    <string name="third_party_status_not_installed_desc">Install it to send or receive its events.</string>
+    <string name="third_party_status_not_installed_button">Install</string>
+    <string name="third_party_status_permission_title">Permission needed</string>
+    <string name="third_party_status_permission_desc">Klick\'r needs the %1$s permission to send it requests.</string>
+    <string name="third_party_status_permission_button">Grant</string>
+    <string name="third_party_status_external_access_title">%1$s doesn\'t accept other apps</string>
+    <string name="third_party_status_external_access_desc">Turn %1$s on, and allow external access in its preferences.</string>
+    <string name="third_party_status_external_access_button">Open %1$s</string>
 
-    <string name="automation_event_message_label">Event name</string>
-    <string name="automation_event_message_rule">Letters, digits and _ only</string>
+    <string name="third_party_event_message_label">Event name</string>
+    <string name="third_party_event_message_rule">Letters, digits and _ only</string>
 
-    <string name="automation_tasker_name" translatable="false">Tasker</string>
-    <string name="automation_tasker_sending_desc">Run a Tasker task</string>
-    <string name="automation_tasker_sending_message_label">Task</string>
-    <string name="automation_tasker_sending_message_rule">The name of the task in Tasker</string>
-    <string name="automation_tasker_sending_extras_desc">Sent as task variables</string>
-    <string name="automation_tasker_reception_desc">Receive a Klick\'r event sent by a task</string>
-    <string name="automation_tasker_reception_action_instruction">In Tasker, add a &lt;b>Send Intent&lt;/b> action to your task, target &lt;b>Broadcast Receiver&lt;/b>, with this action:</string>
+    <string name="third_party_tasker_name" translatable="false">Tasker</string>
+    <string name="third_party_tasker_sending_desc">Run a Tasker task</string>
+    <string name="third_party_tasker_sending_message_label">Task</string>
+    <string name="third_party_tasker_sending_message_rule">The name of the task in Tasker</string>
+    <string name="third_party_tasker_sending_extras_desc">Sent as task variables</string>
+    <string name="third_party_tasker_reception_desc">Receive a Klick\'r event sent by a task</string>
+    <string name="third_party_tasker_reception_action_instruction">In Tasker, add a &lt;b>Send Intent&lt;/b> action to your task, target &lt;b>Broadcast Receiver&lt;/b>, with this action:</string>
 
-    <string name="automation_macrodroid_name" translatable="false">MacroDroid</string>
-    <string name="automation_macrodroid_sending_desc">Send a Klick\'r event to a macro</string>
-    <string name="automation_macrodroid_sending_action_instruction">In MacroDroid, add an &lt;b>Intent Received&lt;/b> trigger to your macro, with this action:</string>
-    <string name="automation_macrodroid_reception_desc">Receive a Klick\'r event sent by a macro</string>
-    <string name="automation_macrodroid_reception_action_instruction">In MacroDroid, add a &lt;b>Send Intent&lt;/b> action to your macro, target &lt;b>Broadcast&lt;/b>, with this action:</string>
+    <string name="third_party_macrodroid_name" translatable="false">MacroDroid</string>
+    <string name="third_party_macrodroid_sending_desc">Send a Klick\'r event to a macro</string>
+    <string name="third_party_macrodroid_sending_action_instruction">In MacroDroid, add an &lt;b>Intent Received&lt;/b> trigger to your macro, with this action:</string>
+    <string name="third_party_macrodroid_reception_desc">Receive a Klick\'r event sent by a macro</string>
+    <string name="third_party_macrodroid_reception_action_instruction">In MacroDroid, add a &lt;b>Send Intent&lt;/b> action to your macro, target &lt;b>Broadcast&lt;/b>, with this action:</string>
 
-    <string name="content_desc_automation_message_picker">Pick from the list</string>
-    <string name="content_desc_automation_copy_action">Copy the action</string>
+    <string name="content_desc_third_party_message_picker">Pick from the list</string>
+    <string name="content_desc_third_party_copy_action">Copy the action</string>
     <string name="toast_copied_to_clipboard">Copied to the clipboard</string>
 
 

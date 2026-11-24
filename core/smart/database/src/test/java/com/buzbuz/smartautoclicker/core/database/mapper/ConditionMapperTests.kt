@@ -153,7 +153,7 @@ class ConditionMapperTests {
     }
 
     @Test
-    fun triggerCondition_onBroadcastReceived_toDomain_automationAppWithoutAction() {
+    fun triggerCondition_onBroadcastReceived_toDomain_thirdPartyAppWithoutAction() {
         assertEquals(
             ConditionTestsData.getNewBroadcastReceivedCondition(
                 eventId = ConditionTestsData.CONDITION_EVENT_ID,

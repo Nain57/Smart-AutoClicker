@@ -51,7 +51,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResu
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
-import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
@@ -147,7 +147,7 @@ class ActionExecutorTests {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(StandardTestDispatcher())
 
-        actionExecutor = ActionExecutor(mockAndroidExecutor, mockProcessingState, TestAutomationRepository, randomize = false)
+        actionExecutor = ActionExecutor(mockAndroidExecutor, mockProcessingState, TestThirdPartyRepository, randomize = false)
     }
 
     @After
@@ -163,11 +163,11 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_broadcastWhateverIsBroadcast() = runTest {
-        automationAppsTargets().forEach { target ->
+    fun execute_intent_thirdPartyApps_broadcastWhateverIsBroadcast() = runTest {
+        thirdPartyAppsTargets().forEach { target ->
             listOf(true, false).forEach { isBroadcast ->
                 clearInvocations(mockAndroidExecutor)
-                val intent = getNewAutomationAppIntent(target, "message").copy(isBroadcast = isBroadcast)
+                val intent = getNewThirdPartyAppIntent(target, "message").copy(isBroadcast = isBroadcast)
 
                 actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
 
@@ -175,7 +175,7 @@ class ActionExecutorTests {
                 verify(mockAndroidExecutor).sendBroadcast(sentIntent.capture())
                 verify(mockAndroidExecutor, never()).startActivity(anyNotNull())
                 assertEquals(
-                    TestAutomationRepository.getSendingAction(target.app!!, "message"),
+                    TestThirdPartyRepository.getSendingAction(target.app!!, "message"),
                     sentIntent.firstValue.action,
                 )
                 assertNull(sentIntent.firstValue.extras)
@@ -184,8 +184,8 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_extras() = runTest {
-        val intent = getNewAutomationAppIntent(automationAppsTargets().first(), "message").copy(
+    fun execute_intent_thirdPartyApps_extras() = runTest {
+        val intent = getNewThirdPartyAppIntent(thirdPartyAppsTargets().first(), "message").copy(
             extras = listOf(
                 getNewIntentExtra(1, "string", "value"),
                 getNewIntentExtra(2, "int", 42),
@@ -204,8 +204,8 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_androidFieldsNotUsed() = runTest {
-        val intent = getNewAutomationAppIntent(automationAppsTargets().first(), "message").copy(
+    fun execute_intent_thirdPartyApps_androidFieldsNotUsed() = runTest {
+        val intent = getNewThirdPartyAppIntent(thirdPartyAppsTargets().first(), "message").copy(
             intentAction = "org.action",
             componentName = ComponentName("org.package", "org.package.Activity"),
             flags = 1,
@@ -221,11 +221,11 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_invalidMessage_notSent() = runTest {
-        val intents = automationAppsTargets().flatMap { target ->
+    fun execute_intent_thirdPartyApps_invalidMessage_notSent() = runTest {
+        val intents = thirdPartyAppsTargets().flatMap { target ->
             listOf(
-                getNewAutomationAppIntent(target, TestAutomationRepository.MESSAGE_INVALID_FOR_SENDING),
-                getNewAutomationAppIntent(target, null),
+                getNewThirdPartyAppIntent(target, TestThirdPartyRepository.MESSAGE_INVALID_FOR_SENDING),
+                getNewThirdPartyAppIntent(target, null),
             )
         }
 
@@ -236,10 +236,10 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_messageInvalidForReception_sent() = runTest {
-        val intent = getNewAutomationAppIntent(
-            automationAppsTargets().first(),
-            TestAutomationRepository.MESSAGE_INVALID_FOR_RECEPTION,
+    fun execute_intent_thirdPartyApps_messageInvalidForReception_sent() = runTest {
+        val intent = getNewThirdPartyAppIntent(
+            thirdPartyAppsTargets().first(),
+            TestThirdPartyRepository.MESSAGE_INVALID_FOR_RECEPTION,
         )
 
         actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
@@ -604,7 +604,7 @@ class ActionExecutorTests {
         actionExecutor = ActionExecutor(
             mockAndroidExecutor,
             mockProcessingState,
-            TestAutomationRepository,
+            TestThirdPartyRepository,
             randomize = false,
             unblockWorkaroundEnabled = true,
         )
@@ -619,7 +619,7 @@ class ActionExecutorTests {
         actionExecutor = ActionExecutor(
             mockAndroidExecutor,
             mockProcessingState,
-            TestAutomationRepository,
+            TestThirdPartyRepository,
             randomize = false,
             unblockWorkaroundEnabled = true,
         )
@@ -631,10 +631,10 @@ class ActionExecutorTests {
         verify(mockAndroidExecutor, never()).dispatchPixelWorkaroundGestureIfNeeded()
     }
 
-    private fun automationAppsTargets(): List<IntentTarget> =
+    private fun thirdPartyAppsTargets(): List<IntentTarget> =
         IntentTarget.entries.filter { it.app != null }
 
-    private fun getNewAutomationAppIntent(target: IntentTarget, message: String?) = Intent(
+    private fun getNewThirdPartyAppIntent(target: IntentTarget, message: String?) = Intent(
         id = Identifier(databaseId = 1L),
         eventId = TEST_EVENT_ID,
         name = TEST_NAME,

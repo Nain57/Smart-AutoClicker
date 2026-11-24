@@ -1,0 +1,40 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.buzbuz.smartautoclicker.core.common.intents.thirdparty
+
+import android.content.Intent
+
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.Permission
+
+/** Tells if a third party application can be used, and what is needed to fix it when it can't. */
+sealed interface ThirdPartyAppStatus {
+
+    /** Nothing known prevents the application from being used. */
+    data object Ready : ThirdPartyAppStatus
+
+    /** @param packageName the package of the application to install. */
+    data class NotInstalled(val packageName: String) : ThirdPartyAppStatus
+
+    /** @param permission the permission to grant to Klick'r to use the application. */
+    data class MissingPermission(val permission: Permission) : ThirdPartyAppStatus
+
+    /**
+     * The application is configured to refuse the requests of the others.
+     * @param settingsIntent starts the activity allowing the user to change it.
+     */
+    data class ExternalAccessDisabled(val settingsIntent: Intent) : ThirdPartyAppStatus
+}

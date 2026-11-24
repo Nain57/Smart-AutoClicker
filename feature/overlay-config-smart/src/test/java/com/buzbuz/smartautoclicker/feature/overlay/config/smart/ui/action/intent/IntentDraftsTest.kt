@@ -95,7 +95,7 @@ class IntentDraftsTest {
     }
 
     @Test
-    fun `only the message and the extras of an automation app are saved`() {
+    fun `only the message and the extras of a third party app are saved`() {
         IntentTarget.entries.filter { it.app != null }.forEach { target ->
             assertEquals(
                 emptyIntent(target).copy(extras = extras, appMessage = "message"),

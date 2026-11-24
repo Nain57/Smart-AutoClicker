@@ -26,9 +26,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationConnector
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
@@ -36,13 +36,13 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.AutomationAppState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.ThirdPartyAppState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toSendingUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toSendingUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.putIntentTargetConfig
 
@@ -69,8 +69,8 @@ class IntentViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val editionRepository: EditionRepository,
     private val editAction: EditActionUseCase,
-    private val automationRepository: AutomationRepository,
-    private val getAutomationAppsState: GetAutomationAppsStateUseCase,
+    private val thirdPartyRepository: ThirdPartyRepository,
+    private val getThirdPartyAppsState: GetThirdPartyAppsStateUseCase,
     getActivityApplicationInfo: GetActivityApplicationInfoUseCase,
 ) : ViewModel() {
 
@@ -100,14 +100,14 @@ class IntentViewModel @Inject constructor(
         combine(
             editAction.editedActionState,
             application,
-            getAutomationAppsState(),
+            getThirdPartyAppsState(),
         ) { state, application, appsState -> state.toUiState(application, appsState) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The user can install or set up an automation app while the dialog is opened. */
-    fun refreshAutomationApps() {
+    /** The user can install or set up a third party app while the dialog is opened. */
+    fun refreshThirdPartyApps() {
         refreshJob?.cancel()
-        refreshJob = viewModelScope.launch { getAutomationAppsState.refresh(withMessages = true) }
+        refreshJob = viewModelScope.launch { getThirdPartyAppsState.refresh(withMessages = true) }
     }
 
     fun hasUnsavedModifications(): Boolean =
@@ -211,7 +211,7 @@ class IntentViewModel @Inject constructor(
 
     private fun EditedElementState<Action>.toUiState(
         application: AndroidApplicationInfo?,
-        appsState: Map<AutomationApp, AutomationAppState>,
+        appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
     ): IntentUiState? {
         val intent = value as? Intent ?: return null
 
@@ -230,9 +230,9 @@ class IntentViewModel @Inject constructor(
 
     private fun Intent.toContentUiState(
         application: AndroidApplicationInfo?,
-        appsState: Map<AutomationApp, AutomationAppState>,
+        appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
     ): IntentContentUiState {
-        target.app?.let { app -> return toAppUiState(automationRepository.getConnector(app), appsState[app]) }
+        target.app?.let { app -> return toAppUiState(thirdPartyRepository.getConnector(app), appsState[app]) }
 
         return if (target == IntentTarget.START_APP) IntentContentUiState.StartApp(
             application = application,
@@ -248,7 +248,7 @@ class IntentViewModel @Inject constructor(
         )
     }
 
-    private fun Intent.toAppUiState(connector: AutomationConnector, state: AutomationAppState?) =
+    private fun Intent.toAppUiState(connector: ThirdPartyConnector, state: ThirdPartyAppState?) =
         IntentContentUiState.App(
             app = connector.toSendingUiState(appMessage, state),
             extras = extras.toItems(connector.getExtraNames(extras.orEmpty().mapNotNull { it.key }).orEmpty()),

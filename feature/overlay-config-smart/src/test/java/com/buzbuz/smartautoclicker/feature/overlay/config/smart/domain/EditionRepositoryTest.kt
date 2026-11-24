@@ -21,7 +21,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestThirdPartyRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
 import io.mockk.mockk
@@ -41,7 +41,7 @@ class EditionRepositoryTest {
             repository = mockk(relaxed = true),
             bitmapRepository = mockk(relaxed = true),
             displayConfigManager = mockk(relaxed = true),
-            automationRepository = TestAutomationRepository(),
+            thirdPartyRepository = TestThirdPartyRepository(),
         )
     }
 

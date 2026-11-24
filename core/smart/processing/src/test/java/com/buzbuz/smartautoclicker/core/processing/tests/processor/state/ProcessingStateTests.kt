@@ -29,7 +29,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.processor.state.Processi
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newBroadcastCondition
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newEvent
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
-import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -162,7 +162,7 @@ class ProcessingStateTests {
         processingState = ProcessingState(
             eventGroups = events.toList().toTestEventGroups(),
             counters = emptyList(),
-            automationRepository = TestAutomationRepository,
+            thirdPartyRepository = TestThirdPartyRepository,
             progressListener = null,
         )
         processingState.onProcessingStarted(context)

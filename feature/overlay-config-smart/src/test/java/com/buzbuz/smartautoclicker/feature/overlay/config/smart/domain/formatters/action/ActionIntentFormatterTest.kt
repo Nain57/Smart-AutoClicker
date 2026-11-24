@@ -39,7 +39,7 @@ class ActionIntentFormatterTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 
     @Test
-    fun `automation app intent is described with its app and message`() {
+    fun `third party app intent is described with its app and message`() {
         IntentTarget.entries.forEach { target ->
             val app = target.app ?: return@forEach
 

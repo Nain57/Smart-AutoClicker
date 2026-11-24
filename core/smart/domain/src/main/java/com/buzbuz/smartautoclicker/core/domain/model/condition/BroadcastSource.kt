@@ -16,20 +16,20 @@
  */
 package com.buzbuz.smartautoclicker.core.domain.model.condition
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 
 /**
  * Where the broadcast of a [TriggerCondition.OnBroadcastReceived] comes from.
  *
- * @param app the automation application sending the message, null if the source isn't one.
+ * @param app the third party application sending the message, null if the source isn't one.
  */
-enum class BroadcastSource(val app: AutomationApp? = null) {
+enum class BroadcastSource(val app: ThirdPartyApp? = null) {
     /** A broadcast sent by the Android system. */
     SYSTEM,
     /** A message sent by Tasker. */
-    TASKER(AutomationApp.TASKER),
+    TASKER(ThirdPartyApp.TASKER),
     /** A message sent by MacroDroid. */
-    MACRODROID(AutomationApp.MACRODROID),
+    MACRODROID(ThirdPartyApp.MACRODROID),
     /** The broadcast with the action typed by the user. */
     RAW,
 }

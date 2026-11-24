@@ -26,7 +26,6 @@
     <integer name="default_pause_duration">50</integer>
 
     <string name="default_intent_name">Намір</string>
-    <bool name="default_intent_isAdvanced">false</bool>
 
     <string name="default_toggle_event_name">Перемикання події</string>
 

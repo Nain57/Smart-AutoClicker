@@ -23,7 +23,7 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
@@ -53,7 +53,7 @@ class EditionRepository @Inject constructor(
     private val repository: SmartRepository,
     private val bitmapRepository: BitmapRepository,
     displayConfigManager: DisplayConfigManager,
-    automationRepository: AutomationRepository,
+    thirdPartyRepository: ThirdPartyRepository,
 ) {
 
     /** Keep tracks of all changes in the currently edited scenario. */
@@ -61,7 +61,7 @@ class EditionRepository @Inject constructor(
 
     /** Provides creators for all elements in an edited scenario. */
     val editedItemsBuilder: EditedItemsBuilder =
-        EditedItemsBuilder(displayConfigManager, bitmapRepository, automationRepository, scenarioEditor)
+        EditedItemsBuilder(displayConfigManager, bitmapRepository, thirdPartyRepository, scenarioEditor)
 
     /** Provides the states of all elements in the edited scenario. */
     val editionState: IEditionState = EditionState(scenarioEditor)

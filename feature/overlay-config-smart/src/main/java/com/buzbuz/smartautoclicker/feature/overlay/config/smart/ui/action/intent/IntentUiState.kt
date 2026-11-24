@@ -21,8 +21,8 @@ import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplic
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationAppUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppUiState
 
 data class IntentUiState(
     val canBeSaved: Boolean,
@@ -54,12 +54,12 @@ sealed interface IntentContentUiState {
     ) : IntentContentUiState
 
     data class App(
-        val app: AutomationAppUiState,
+        val app: ThirdPartyAppUiState,
         val extras: List<IntentExtraItem>,
     ) : IntentContentUiState
 }
 
-/** @param nameInApp the name the key becomes in the automation app, null if it is kept as it is. */
+/** @param nameInApp the name the key becomes in the third party app, null if it is kept as it is. */
 data class IntentExtraItem(
     val extra: IntentExtra<out Any>,
     val key: String,

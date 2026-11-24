@@ -76,7 +76,7 @@ class EventTogglesViewModelTest {
         every { mockEditionRepository.editedItemsBuilder } returns EditedItemsBuilder(
             displayConfigManager = mockk(relaxed = true),
             bitmapRepository = mockk(relaxed = true),
-            automationRepository = mockk(relaxed = true),
+            thirdPartyRepository = mockk(relaxed = true),
             editor = mockScenarioEditor,
         )
     }

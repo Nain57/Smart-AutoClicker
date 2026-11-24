@@ -23,8 +23,8 @@ import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.base.SafeBroadcastReceiver
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
@@ -51,7 +51,7 @@ interface IBroadcastsState {
  */
 internal class BroadcastsState(
     eventGroups: List<EventGroup>,
-    private val automationRepository: AutomationRepository,
+    private val thirdPartyRepository: ThirdPartyRepository,
 ) : IBroadcastsState {
 
     /** Map of the listened actions to the ids of the conditions listening to them. */
@@ -113,7 +113,7 @@ internal class BroadcastsState(
     /** @return the broadcast action fulfilling the condition, null if it is never received. */
     private fun TriggerCondition.OnBroadcastReceived.getReceptionAction(): String? {
         val app = source.app ?: return intentAction
-        val connector = automationRepository.getConnector(app)
+        val connector = thirdPartyRepository.getConnector(app)
 
         val message = appMessage?.takeIf(connector::isValidForReception)
         if (message == null) {

@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
@@ -64,12 +64,12 @@ internal class EditionDefaultValues {
 
     fun intentName(context: Context): String =
         context.getString(R.string.default_intent_name)
-    /** The last target used, unless it is an automation app that isn't installed any more. */
-    fun intentTarget(context: Context, automationRepository: AutomationRepository): IntentTarget {
+    /** The last target used, unless it is a third party app that isn't installed any more. */
+    fun intentTarget(context: Context, thirdPartyRepository: ThirdPartyRepository): IntentTarget {
         val target = context.getEventConfigPreferences().getIntentTargetConfig()
         val app = target.app ?: return target
 
-        return if (automationRepository.getConnector(app).getInstalledPackage() != null) target
+        return if (thirdPartyRepository.getConnector(app).getInstalledPackage() != null) target
         else IntentTarget.START_APP
     }
 

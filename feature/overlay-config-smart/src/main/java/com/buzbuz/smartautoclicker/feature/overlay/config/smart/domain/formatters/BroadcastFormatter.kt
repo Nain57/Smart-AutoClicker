@@ -18,8 +18,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatte
 
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -32,10 +32,10 @@ internal fun String.toShortActionName(): String {
     else this
 }
 
-/** @return the display name of a message exchanged with an automation app. */
-internal fun AutomationApp.getMessageDisplayName(context: Context, message: String?): String =
+/** @return the display name of a message exchanged with a third party app. */
+internal fun ThirdPartyApp.getMessageDisplayName(context: Context, message: String?): String =
     context.getString(
-        R.string.item_automation_app_details,
+        R.string.item_third_party_app_details,
         context.getString(getTexts().nameRes),
         message.orEmpty(),
     )
