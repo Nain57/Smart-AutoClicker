@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils
 import android.content.Context
 import android.content.SharedPreferences
 
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 
@@ -49,15 +50,15 @@ fun SharedPreferences.getPauseDurationConfig(context: Context) : Long = getLong(
 fun SharedPreferences.Editor.putPauseDurationConfig(durationMs: Long) : SharedPreferences.Editor =
     putLong(PREF_LAST_PAUSE_DURATION, durationMs)
 
-/** @return the default isAdvanced for the intents. */
-fun SharedPreferences.getIntentIsAdvancedConfig(context: Context) : Boolean = getBoolean(
-    PREF_LAST_INTENT_IS_ADVANCED,
-    context.resources.getBoolean(R.bool.default_intent_isAdvanced)
-)
+/** @return the default target for the intents. */
+fun SharedPreferences.getIntentTargetConfig(): IntentTarget {
+    val targetName = getString(PREF_LAST_INTENT_TARGET, null)
+    return IntentTarget.entries.find { it.name == targetName } ?: IntentTarget.START_APP
+}
 
-/** Save a new default isAdvanced for the intents. */
-fun SharedPreferences.Editor.putIntentIsAdvancedConfig(isAdvanced: Boolean) : SharedPreferences.Editor =
-    putBoolean(PREF_LAST_INTENT_IS_ADVANCED, isAdvanced)
+/** Save a new default target for the intents. */
+fun SharedPreferences.Editor.putIntentTargetConfig(target: IntentTarget): SharedPreferences.Editor =
+    putString(PREF_LAST_INTENT_TARGET, target.name)
 
 
 
@@ -67,5 +68,5 @@ private const val EVENT_CONFIG_PREFERENCES_NAME = "EventConfigPreferences"
 private const val PREF_LAST_CLICK_PRESS_DURATION = "Last_Click_Press_Duration"
 /** User last pause press duration key in the SharedPreferences. */
 private const val PREF_LAST_PAUSE_DURATION = "Last_Pause_Duration"
-/** User last pause press duration key in the SharedPreferences. */
-private const val PREF_LAST_INTENT_IS_ADVANCED = "Last_Intent_IsAdvanced"
+/** User last intent target key in the SharedPreferences. */
+private const val PREF_LAST_INTENT_TARGET = "Last_Intent_Target"

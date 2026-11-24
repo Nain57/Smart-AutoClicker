@@ -57,18 +57,16 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushWebBrowser
 
 /**
- * Selects the action of an intent. Push it over the current dialog, as the user goes back to it right after the
+ * Selects the action of an intent starting an activity. Push it over the current dialog, as the user goes back to it right after the
  * selection. The selection is applied when the dialog is closed.
  *
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
  * @param currentAction the action selected when the dialog is opened.
- * @param forBroadcastReception true to select an action for receiving a broadcast, false for starting an activity.
  * @param onActionSelected called with the selected action, empty if there is none, before closing the dialog.
  */
 internal class IntentActionsSelectionDestination(
     val currentAction: String?,
-    val forBroadcastReception: Boolean,
     val onActionSelected: (String) -> Unit,
 ) : DialogDestination, TutorialMonitoredDestination {
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.INTENT_ACTIONS_SELECTION

@@ -63,10 +63,6 @@ internal class CountersEditor {
         _editedList.value = referenceItems.toList()
     }
 
-    fun saveEditionAsReference() {
-        referenceList.value = _editedList.value
-    }
-
     fun getCounter(name: String): Counter? =
         _editedList.value?.find { counter -> counter.counterName == name }
 

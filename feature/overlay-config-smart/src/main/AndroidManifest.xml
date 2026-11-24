@@ -27,6 +27,13 @@
             android:exported="false"/>
 
         <activity
+            android:name=".ui.common.starters.RequestAutomationPermissionActivity"
+            android:theme="@style/AppTheme.TranslucentActivity"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:exported="false"/>
+
+        <activity
             android:name=".ui.common.starters.RequestNotificationPermissionActivity"
             android:theme="@style/AppTheme.TranslucentActivity"
             android:taskAffinity=""

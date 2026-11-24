@@ -39,6 +39,17 @@ interface AutomationConnector {
      */
     fun getReceptionAction(message: String): String
 
+    /**
+     * Get the names the keys of the extras become in the application, as sent by [createIntent].
+     *
+     * @param keys the keys of all the extras of a message, in their order. The name of a key can depend on the others.
+     * @return the name of each key, null if the application receives the keys as they are.
+     */
+    fun getExtraNames(keys: Collection<String>): Map<String, String>?
+
+    /** Get the package of the application, null if it isn't installed. */
+    fun getInstalledPackage(): String?
+
     /** Get what prevents the application from being used, if anything. */
     suspend fun getStatus(): AutomationAppStatus
 

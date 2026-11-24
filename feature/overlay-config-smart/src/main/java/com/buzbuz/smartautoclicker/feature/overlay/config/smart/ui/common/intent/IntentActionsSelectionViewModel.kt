@@ -20,7 +20,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApi
-import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastReceptionIntentActions
 import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentActions
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
@@ -42,8 +41,7 @@ class IntentActionsSelectionViewModel @Inject constructor(
     private val args = destination as IntentActionsSelectionDestination
 
     private val androidActions: List<AndroidIntentApi<String>> =
-        (if (args.forBroadcastReception) getBroadcastReceptionIntentActions() else getStartActivityIntentActions())
-            .sortedBy { action -> action.displayName }
+        getStartActivityIntentActions().sortedBy { action -> action.displayName }
 
     private val selectedAction: MutableStateFlow<String?> = MutableStateFlow(args.currentAction?.trim())
 

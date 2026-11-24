@@ -32,10 +32,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,16 +48,24 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
+import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
+import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationAppContent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetDropdownField
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.copyToClipboard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAutomationAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system.SystemEventSelectionDestination
 
 /**
  * The configuration of the edited broadcast received condition. The condition edition must be started before pushing
@@ -69,6 +81,7 @@ internal fun BroadcastReceivedConditionScreen(
     viewModel: BroadcastReceivedConditionViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
         backStack.popUpTo(inclusive = true) { it === BroadcastReceivedConditionDestination }
@@ -92,23 +105,29 @@ internal fun BroadcastReceivedConditionScreen(
         }
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshAutomationApps() }
+
     BroadcastReceivedConditionDialog(
         uiState = uiState,
         onSaveClicked = dropUnlessResumed { close(viewModel::saveCondition) },
         onDeleteClicked = dropUnlessResumed { close(viewModel::deleteCondition) },
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setName,
-        onIntentActionChanged = viewModel::setIntentAction,
-        onIntentActionSearchClicked = dropUnlessResumed {
+        onSourceSelected = viewModel::setSource,
+        onSystemEventClicked = dropUnlessResumed {
             backStack.push(
-                IntentActionsSelectionDestination(
+                SystemEventSelectionDestination(
                     currentAction = viewModel.getIntentAction(),
-                    forBroadcastReception = true,
-                    onActionSelected = viewModel::setIntentAction,
+                    onEventSelected = { event -> viewModel.setIntentAction(event.action) },
                 ),
                 displayOverCurrent = true,
             )
         },
+        onIntentActionChanged = viewModel::setIntentAction,
+        onAppMessageChanged = viewModel::setAppMessage,
+        onAppFixClicked = { app, status -> backStack.pushAutomationAppFix(context, app, status) },
+        onCopyClicked = context::copyToClipboard,
+        onClearWhenVerifiedChanged = viewModel::setClearWhenVerified,
     )
 }
 
@@ -120,8 +139,13 @@ internal fun BroadcastReceivedConditionDialog(
     onDeleteClicked: () -> Unit,
     onDismissClicked: () -> Unit,
     onNameChanged: (String) -> Unit,
+    onSourceSelected: (BroadcastSource) -> Unit,
+    onSystemEventClicked: () -> Unit,
     onIntentActionChanged: (String) -> Unit,
-    onIntentActionSearchClicked: () -> Unit,
+    onAppMessageChanged: (String) -> Unit,
+    onAppFixClicked: (AutomationApp, AutomationAppStatus) -> Unit,
+    onCopyClicked: (String) -> Unit,
+    onClearWhenVerifiedChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DialogScaffold(
@@ -166,14 +190,41 @@ internal fun BroadcastReceivedConditionDialog(
                 inputTransformation = InputTransformation.maxLength(maxLength),
             )
 
-            TextInputWithButtonField(
-                value = uiState.intentAction,
-                onValueChange = onIntentActionChanged,
-                label = stringResource(R.string.field_intent_broadcast_action_label),
-                buttonIcon = R.drawable.ds_ic_search,
-                onButtonClick = onIntentActionSearchClicked,
-                isError = uiState.intentActionError,
-                inputTransformation = InputTransformation.maxLength(maxLength),
+            TargetDropdownField(
+                items = uiState.sources,
+                selectedValue = uiState.source,
+                onValueSelected = onSourceSelected,
+                label = stringResource(R.string.dropdown_broadcast_source_label),
+            )
+
+            // The fields can't share their state between two sources using the same content
+            key(uiState.source) {
+                when (val content = uiState.content) {
+                    is BroadcastContentUiState.System -> SystemEventCard(
+                        event = content.event,
+                        onClick = onSystemEventClicked,
+                    )
+
+                    is BroadcastContentUiState.Raw -> TextInputField(
+                        value = content.intentAction,
+                        onValueChange = onIntentActionChanged,
+                        label = stringResource(R.string.field_intent_broadcast_action_label),
+                        isError = content.intentActionError,
+                        inputTransformation = InputTransformation.maxLength(maxLength),
+                    )
+
+                    is BroadcastContentUiState.App -> AutomationAppContent(
+                        uiState = content.app,
+                        onMessageChanged = onAppMessageChanged,
+                        onFixClicked = { status -> onAppFixClicked(content.app.app, status) },
+                        onCopyClicked = onCopyClicked,
+                    )
+                }
+            }
+
+            ClearWhenVerifiedCard(
+                clearWhenVerified = uiState.clearWhenVerified,
+                onClearWhenVerifiedChanged = onClearWhenVerifiedChanged,
             )
         }
     }
@@ -190,15 +241,22 @@ private fun BroadcastReceivedConditionDialogPreview() {
                 canBeSaved = true,
                 name = "Screen on",
                 nameError = false,
-                intentAction = "android.intent.action.SCREEN_ON",
-                intentActionError = false,
+                source = BroadcastSource.SYSTEM,
+                sources = getBroadcastSourceItems(appsState = emptyMap(), keptSources = emptySet()),
+                content = BroadcastContentUiState.System(SystemBroadcast.SCREEN_ON),
+                clearWhenVerified = true,
             ),
             onSaveClicked = {},
             onDeleteClicked = {},
             onDismissClicked = {},
             onNameChanged = {},
+            onSourceSelected = {},
+            onSystemEventClicked = {},
             onIntentActionChanged = {},
-            onIntentActionSearchClicked = {},
+            onAppMessageChanged = {},
+            onAppFixClicked = { _, _ -> },
+            onCopyClicked = {},
+            onClearWhenVerifiedChanged = {},
         )
     }
 }

@@ -51,6 +51,8 @@ internal object TestAutomationRepository : AutomationRepository {
             return getReceptionAction(app, message)
         }
 
+        override fun getExtraNames(keys: Collection<String>): Map<String, String>? = null
+        override fun getInstalledPackage(): String? = null
         override suspend fun getStatus(): AutomationAppStatus = AutomationAppStatus.Ready
         override suspend fun getAvailableMessages(): List<AutomationMessage>? = null
         override fun isValidForSending(message: String): Boolean = message != MESSAGE_INVALID_FOR_SENDING

@@ -20,6 +20,7 @@ import android.content.Context
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -67,8 +68,16 @@ class GetTriggerConditionUiItemUseCaseTest {
     }
 
     @Test
-    fun `broadcast condition is displayed with the last part of its action`() {
+    fun `system event condition is displayed with the name of the event`() {
         val item = useCase(broadcastCondition())
+
+        assertEquals(R.drawable.ic_condition_broadcast_received, item.icon)
+        assertEquals(context.getString(SystemBroadcast.SCREEN_ON.nameRes), item.description)
+    }
+
+    @Test
+    fun `custom broadcast condition is displayed with the last part of its action`() {
+        val item = useCase(broadcastCondition().copy(source = BroadcastSource.RAW))
 
         assertEquals(R.drawable.ic_condition_broadcast_received, item.icon)
         assertEquals(context.getString(R.string.item_broadcast_received_details, "SCREEN_ON"), item.description)

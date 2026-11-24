@@ -299,8 +299,6 @@
 
     <string name="dialog_title_application_selection">حدد تطبيقًا</string>
 
-    <string name="menu_item_title_advanced">متقدم</string>
-    <string name="menu_item_title_simple">بسيط</string>
 
     <string name="field_application_selection_title">حدد تطبيقًا</string>
     <string name="field_application_selection_desc">بدء تشغيل التطبيق عند تنفيذ هذا الإجراء</string>

@@ -23,8 +23,10 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -50,7 +52,8 @@ import javax.inject.Singleton
 class EditionRepository @Inject constructor(
     private val repository: SmartRepository,
     private val bitmapRepository: BitmapRepository,
-    private val displayConfigManager: DisplayConfigManager,
+    displayConfigManager: DisplayConfigManager,
+    automationRepository: AutomationRepository,
 ) {
 
     /** Keep tracks of all changes in the currently edited scenario. */
@@ -58,7 +61,7 @@ class EditionRepository @Inject constructor(
 
     /** Provides creators for all elements in an edited scenario. */
     val editedItemsBuilder: EditedItemsBuilder =
-        EditedItemsBuilder(displayConfigManager, bitmapRepository, scenarioEditor)
+        EditedItemsBuilder(displayConfigManager, bitmapRepository, automationRepository, scenarioEditor)
 
     /** Provides the states of all elements in the edited scenario. */
     val editionState: IEditionState = EditionState(scenarioEditor)
@@ -167,10 +170,6 @@ class EditionRepository @Inject constructor(
         scenarioEditor.deleteCounter(counter)
     }
 
-    fun saveCounterEditionsAsReference() {
-        scenarioEditor.saveCountersEditionAsReference()
-    }
-
     // --- EVENT GROUP
 
     fun startEventGroupEdition(group: EventGroup) =
@@ -249,6 +248,14 @@ class EditionRepository @Inject constructor(
 
 
     // --- INTENT EXTRA
+
+    /** Replace the edited intent with another version of it, including its extras. */
+    fun updateEditedIntentAndExtras(intent: Intent) {
+        val actionsEditor = scenarioEditor.currentEventEditor.value?.actionsEditor ?: return
+        actionsEditor.intentExtraEditor.updateList(intent.extras.orEmpty())
+        // After the extras, as updating their list also updates the edited action
+        actionsEditor.updateEditedItem(intent)
+    }
 
     fun startIntentExtraEdition(extra: IntentExtra<out Any>) =
         scenarioEditor.currentEventEditor.value?.actionsEditor?.intentExtraEditor?.startItemEdition(extra)

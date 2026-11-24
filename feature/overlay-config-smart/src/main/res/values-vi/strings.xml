@@ -257,8 +257,6 @@
     <string name="field_gesture_release_hold_behaviour">• Mỗi lần chỉ có thể giữ một ngón tay, bắt đầu giữ ngón khác sẽ thả ngón này.\n• Trong khi một ngón tay đang được giữ, sự kiện liên quan sẽ không được kích hoạt lại cho đến khi ngón tay được thả.\n• Nếu bạn tự chạm vào màn hình, việc giữ sẽ bị gián đoạn.\n• Thời gian giữ tối đa phụ thuộc vào hệ thống của bạn và ứng dụng đang được tự động hóa. Một số hệ thống cho phép giữ vô thời hạn, một số thì không.</string>
     <string name="dialog_title_pause">Chờ đợi</string>
     <string name="dialog_title_application_selection">Chọn một ứng dụng</string>
-    <string name="menu_item_title_advanced">Trình độ cao</string>
-    <string name="menu_item_title_simple">Đơn giản</string>
     <string name="field_application_selection_title">Chọn một ứng dụng</string>
     <string name="field_application_selection_desc">Khởi động ứng dụng khi hành động này được thực thi</string>
     <string name="dropdown_intent_sending_type_label">Kiểu</string>

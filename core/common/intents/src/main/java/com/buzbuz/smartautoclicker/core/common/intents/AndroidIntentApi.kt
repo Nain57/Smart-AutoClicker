@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.common.intents
 
 import android.net.Uri
-import com.buzbuz.smartautoclicker.core.common.intents.actions.getAllBroadcastActions
 
 import com.buzbuz.smartautoclicker.core.common.intents.actions.getAndroidAPIStartActivityIntentActions
 import com.buzbuz.smartautoclicker.core.common.intents.actions.toAndroidIntentActions
@@ -30,9 +29,6 @@ data class AndroidIntentApi<Value>(
     val displayName: String,
     val helpUri: Uri,
 )
-
-fun getBroadcastReceptionIntentActions(): List<AndroidIntentApi<String>> =
-    getAllBroadcastActions().toAndroidIntentActions()
 
 fun getStartActivityIntentActions(): List<AndroidIntentApi<String>> =
     getAndroidAPIStartActivityIntentActions().toAndroidIntentActions()

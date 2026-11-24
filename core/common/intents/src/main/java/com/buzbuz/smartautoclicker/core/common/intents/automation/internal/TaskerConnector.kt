@@ -60,12 +60,20 @@ internal class TaskerConnector @Inject constructor(
             putExtra(EXTRA_VERSION_NUMBER, VERSION_NUMBER)
             putExtra(EXTRA_TASK_NAME, message)
 
-            val variables = extras.toTaskerVariables()
+            val names = getExtraNames(extras.keys)
+            // Two keys giving the same name are the same variable, with the last value
+            val variables = extras.entries.associate { (key, value) -> names.getValue(key) to value.toString() }
             if (variables.isNotEmpty()) {
                 putStringArrayListExtra(EXTRA_VARIABLES_NAMES, ArrayList(variables.keys))
                 putStringArrayListExtra(EXTRA_VARIABLES_VALUES, ArrayList(variables.values))
             }
         }
+
+    /** The extras are sent as Tasker local variables. */
+    override fun getExtraNames(keys: Collection<String>): Map<String, String> =
+        keys.distinct()
+            .mapIndexed { index, key -> key to key.toTaskerVariableName(index) }
+            .toMap()
 
     override fun isValidForSending(message: String): Boolean =
         message.isNotBlank()
@@ -143,15 +151,6 @@ private class TaskerPreferences(
     val isEnabled: Boolean = true,
     val isExternalAccessAllowed: Boolean = true,
 )
-
-/**
- * Convert to the names and values of Tasker local variables.
- * Two keys giving the same name are the same variable, with the last value.
- */
-private fun Map<String, Any>.toTaskerVariables(): Map<String, String> =
-    entries
-        .mapIndexed { index, (key, value) -> key.toTaskerVariableName(index) to value.toString() }
-        .toMap()
 
 /**
  * A local variable has no upper case letters, has at least 3 characters after its prefix, only contains letters, digits

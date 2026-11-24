@@ -96,6 +96,11 @@ class MacroDroidConnectorTests {
     }
 
     @Test
+    fun `extra keys are kept as is`() {
+        assertNull(connector.getExtraNames(listOf("My string")))
+    }
+
+    @Test
     fun `reception action is the sent one`() {
         assertEquals("com.buzbuz.smartautoclicker.event.MY_EVENT", connector.getReceptionAction("MY_EVENT"))
         assertEquals(connector.createIntent("MY_EVENT").action, connector.getReceptionAction("MY_EVENT"))
@@ -130,6 +135,17 @@ class MacroDroidConnectorTests {
         context.installPackage(MACRODROID_PACKAGE)
 
         assertEquals(AutomationAppStatus.Ready, connector.getStatus())
+    }
+
+    @Test
+    fun `installed package`() {
+        assertNull(connector.getInstalledPackage())
+
+        context.installPackage(MACRODROID_PACKAGE, isEnabled = false)
+        assertNull(connector.getInstalledPackage())
+
+        context.installPackage(MACRODROID_PACKAGE)
+        assertEquals(MACRODROID_PACKAGE, connector.getInstalledPackage())
     }
 
     @Test

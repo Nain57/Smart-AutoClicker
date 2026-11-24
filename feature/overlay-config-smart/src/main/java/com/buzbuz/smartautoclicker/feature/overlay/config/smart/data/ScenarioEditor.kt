@@ -264,10 +264,6 @@ internal class ScenarioEditor {
         counterListEditor.deleteEditedCounter(item)
     }
 
-    fun saveCountersEditionAsReference() {
-        counterListEditor.saveEditionAsReference()
-    }
-
     fun getAllEditedCounters(): List<Counter> =
         counterListEditor.editedList.value ?: emptyList()
 

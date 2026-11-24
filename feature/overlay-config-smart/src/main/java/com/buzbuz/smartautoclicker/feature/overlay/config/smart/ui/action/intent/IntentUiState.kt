@@ -19,29 +19,52 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.inten
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownItem
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationAppUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetUiItem
 
 data class IntentUiState(
     val canBeSaved: Boolean,
     val name: String,
     val nameError: Boolean,
-    val isAdvanced: Boolean,
-    /** The application started in simple mode, null if none is selected or if it isn't installed. */
-    val application: AndroidApplicationInfo?,
-    val sendingType: IntentSendingTypeDropdownItem,
-    val intentAction: String,
-    val intentActionError: Boolean,
-    val flags: String,
-    val componentName: String,
-    /** A component name is mandatory to start an activity, but not to send a broadcast. */
-    val componentNameError: Boolean,
-    val extras: List<IntentExtraItem>,
+    val target: IntentTarget,
+    val targets: List<TargetUiItem<IntentTarget>>,
+    val content: IntentContentUiState,
 )
 
+/** The values of the selected target. */
+sealed interface IntentContentUiState {
+
+    /** @param application the application started, null if none is selected or if it isn't installed. */
+    data class StartApp(
+        val application: AndroidApplicationInfo?,
+        val applicationError: Boolean,
+    ) : IntentContentUiState
+
+    /** @param componentNameError a component name is mandatory to start an activity, but not to send a broadcast. */
+    data class Raw(
+        val sendingType: IntentSendingTypeDropdownItem,
+        val intentAction: String,
+        val intentActionError: Boolean,
+        val flags: String,
+        val componentName: String,
+        val componentNameError: Boolean,
+        val extras: List<IntentExtraItem>,
+    ) : IntentContentUiState
+
+    data class App(
+        val app: AutomationAppUiState,
+        val extras: List<IntentExtraItem>,
+    ) : IntentContentUiState
+}
+
+/** @param nameInApp the name the key becomes in the automation app, null if it is kept as it is. */
 data class IntentExtraItem(
     val extra: IntentExtra<out Any>,
     val key: String,
     val value: String,
+    val nameInApp: String?,
 )
 
 /** Item of the dropdown selecting how the intent is sent. */

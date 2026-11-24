@@ -19,18 +19,27 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.inten
 import android.util.Log
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,8 +48,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.A
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogPage
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -48,13 +57,19 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.activities.ActivitySelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.component.ComponentSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.extras.ExtraConfigDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.flags.FlagsSelectionDestination
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.TargetDropdownField
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.copyToClipboard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAutomationAppFix
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ListBottomPaddingWithFab
 
 /**
  * The configuration of the edited intent action. The action edition must be started before pushing it, and this
@@ -64,17 +79,13 @@ internal data object IntentDestination : DialogDestination, TutorialMonitoredDes
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.INTENT
 }
 
-enum class IntentPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    SIMPLE(R.drawable.ds_ic_settings, R.string.menu_item_title_simple),
-    ADVANCED(R.drawable.ic_settings_advanced, R.string.menu_item_title_advanced),
-}
-
 @Composable
 internal fun IntentScreen(
     backStack: OverlayBackStack,
     viewModel: IntentViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val close: (onClosed: () -> Unit) -> Unit = { onClosed ->
         backStack.popUpTo(inclusive = true) { it === IntentDestination }
@@ -102,18 +113,20 @@ internal fun IntentScreen(
         }
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshAutomationApps() }
+
     IntentDialog(
         uiState = uiState,
-        onPageSelected = { page -> viewModel.setIsAdvancedConfiguration(page == IntentPage.ADVANCED) },
+        onNameChanged = viewModel::setName,
+        onTargetSelected = viewModel::setTarget,
         onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
         onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onAddExtraClicked = dropUnlessResumed { pushExtraConfig(viewModel.createNewExtra()) },
-    ) { page, state ->
-        when (page) {
-            IntentPage.SIMPLE -> SimpleIntentContent(
-                uiState = state,
-                onNameChanged = viewModel::setName,
+    ) { content ->
+        when (content) {
+            is IntentContentUiState.StartApp -> StartAppIntentContent(
+                uiState = content,
                 onApplicationClicked = dropUnlessResumed {
                     backStack.push(
                         ActivitySelectionDestination(onApplicationSelected = viewModel::setActivitySelected),
@@ -122,16 +135,14 @@ internal fun IntentScreen(
                 },
             )
 
-            IntentPage.ADVANCED -> AdvancedIntentContent(
-                uiState = state,
-                onNameChanged = viewModel::setName,
+            is IntentContentUiState.Raw -> RawIntentContent(
+                uiState = content,
                 onSendingTypeSelected = viewModel::setSendingType,
                 onIntentActionChanged = viewModel::setIntentAction,
                 onIntentActionSearchClicked = dropUnlessResumed {
                     backStack.push(
                         IntentActionsSelectionDestination(
                             currentAction = viewModel.getIntentAction(),
-                            forBroadcastReception = false,
                             onActionSelected = viewModel::setIntentAction,
                         ),
                         displayOverCurrent = true,
@@ -157,36 +168,41 @@ internal fun IntentScreen(
                 },
                 onExtraClicked = pushExtraConfig,
             )
+
+            is IntentContentUiState.App -> AutomationAppIntentContent(
+                uiState = content,
+                onMessageChanged = viewModel::setAppMessage,
+                onFixClicked = { status -> backStack.pushAutomationAppFix(context, content.app.app, status) },
+                onCopyClicked = context::copyToClipboard,
+                onExtraClicked = pushExtraConfig,
+            )
         }
     }
 }
 
 /**
  * @param uiState the state of the dialog, null while it is loading.
- * @param content the content of the selected page, displayed once loaded.
+ * @param content the content of the selected target, displayed once loaded.
  */
 @Composable
 internal fun IntentDialog(
     uiState: IntentUiState?,
-    onPageSelected: (IntentPage) -> Unit,
+    onNameChanged: (String) -> Unit,
+    onTargetSelected: (IntentTarget) -> Unit,
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
     onDismissClicked: () -> Unit,
     onAddExtraClicked: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (page: IntentPage, uiState: IntentUiState) -> Unit,
+    content: @Composable (uiState: IntentContentUiState) -> Unit,
 ) {
-    val selectedPage = if (uiState?.isAdvanced == true) IntentPage.ADVANCED else IntentPage.SIMPLE
+    val hasExtras = uiState != null && uiState.content !is IntentContentUiState.StartApp
 
-    NavigationDialogScaffold(
+    DialogScaffold(
         title = stringResource(R.string.dialog_title_intent),
         onDismissClick = onDismissClicked,
-        pages = IntentPage.entries.map { page ->
-            NavigationDialogPage(icon = page.icon, label = stringResource(page.label))
-        },
-        selectedPage = selectedPage.ordinal,
-        onPageSelected = { index -> onPageSelected(IntentPage.entries[index]) },
         modifier = modifier,
+        minHeight = KlickrTheme.dimensions.dialogNavigationMinHeight,
         actions = {
             ActionIconButton(
                 icon = R.drawable.ds_ic_delete,
@@ -202,8 +218,8 @@ internal fun IntentDialog(
                 enabled = uiState?.canBeSaved == true,
             )
         },
-        floatingActionButton = { index ->
-            if (uiState != null && IntentPage.entries[index] == IntentPage.ADVANCED) {
+        floatingActionButton = {
+            if (hasExtras) {
                 FabColumn {
                     PrimaryFab(
                         icon = R.drawable.ds_ic_add,
@@ -213,15 +229,43 @@ internal fun IntentDialog(
                 }
             }
         },
-    ) { index ->
+    ) {
         if (uiState == null) {
             Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
-            return@NavigationDialogScaffold
+            return@DialogScaffold
         }
 
-        content(IntentPage.entries[index], uiState)
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = KlickrTheme.spacing.l,
+                    end = KlickrTheme.spacing.l,
+                    top = KlickrTheme.spacing.xl,
+                    bottom = if (hasExtras) ListBottomPaddingWithFab else KlickrTheme.spacing.xl,
+                ),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+        ) {
+            TextInputField(
+                value = uiState.name,
+                onValueChange = onNameChanged,
+                label = stringResource(R.string.generic_name),
+                isError = uiState.nameError,
+                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            )
+
+            TargetDropdownField(
+                items = uiState.targets,
+                selectedValue = uiState.target,
+                onValueSelected = onTargetSelected,
+                label = stringResource(R.string.dropdown_intent_target_label),
+            )
+
+            // The fields can't share their state between two targets using the same content
+            key(uiState.target) { content(uiState.content) }
+        }
     }
 }
 
@@ -232,14 +276,24 @@ private const val TAG = "IntentDialog"
 private fun IntentDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         IntentDialog(
-            uiState = previewIntentUiState,
-            onPageSelected = {},
+            uiState = IntentUiState(
+                canBeSaved = false,
+                name = "Start application",
+                nameError = false,
+                target = IntentTarget.START_APP,
+                targets = getIntentTargetItems(appsState = emptyMap(), keptTargets = emptySet()),
+                content = IntentContentUiState.StartApp(application = null, applicationError = true),
+            ),
+            onNameChanged = {},
+            onTargetSelected = {},
             onSaveClicked = {},
             onDeleteClicked = {},
             onDismissClicked = {},
             onAddExtraClicked = {},
-        ) { _, uiState ->
-            SimpleIntentContent(uiState = uiState, onNameChanged = {}, onApplicationClicked = {})
+        ) { content ->
+            if (content is IntentContentUiState.StartApp) {
+                StartAppIntentContent(uiState = content, onApplicationClicked = {})
+            }
         }
     }
 }

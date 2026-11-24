@@ -21,10 +21,13 @@ import android.net.Uri
 import android.os.Build
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 
 import com.buzbuz.smartautoclicker.core.base.data.getNotificationSettingsIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
 
@@ -48,6 +51,34 @@ internal fun OverlayBackStack.pushRestartMediaProjection(context: Context) = pus
 internal fun OverlayBackStack.pushNotificationPermissionRequest(context: Context) = push(
     ActivityStarterDestination(intent = RequestNotificationPermissionActivity.getStartIntent(context))
 )
+
+/** Push what allows the user to fix the status of an automation app. */
+@MainThread
+internal fun OverlayBackStack.pushAutomationAppFix(
+    context: Context,
+    app: AutomationApp,
+    status: AutomationAppStatus,
+) {
+    val destination = when (status) {
+        AutomationAppStatus.Ready -> return
+
+        is AutomationAppStatus.NotInstalled -> ActivityStarterDestination(
+            intent = getOpenWebBrowserIntent("market://details?id=${status.packageName}".toUri()),
+            fallbackIntent = getOpenWebBrowserIntent(
+                "https://play.google.com/store/apps/details?id=${status.packageName}".toUri()
+            ),
+        )
+
+        // The RequestAutomationPermissionActivity pops it once done
+        is AutomationAppStatus.MissingPermission -> ActivityStarterDestination(
+            intent = RequestAutomationPermissionActivity.getStartIntent(context, app),
+        )
+
+        is AutomationAppStatus.ExternalAccessDisabled -> ActivityStarterDestination(intent = status.settingsIntent)
+    }
+
+    push(destination)
+}
 
 @MainThread
 @RequiresApi(Build.VERSION_CODES.O)

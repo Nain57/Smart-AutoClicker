@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,42 +16,27 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputWithButtonField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
-/** The [IntentPage.ADVANCED] page of the [IntentDialog], configuring each field of the intent. */
+/** The content of the [IntentDialog] for a custom intent, configuring each of its fields. */
 @Composable
-internal fun AdvancedIntentContent(
-    uiState: IntentUiState,
-    onNameChanged: (String) -> Unit,
+internal fun RawIntentContent(
+    uiState: IntentContentUiState.Raw,
     onSendingTypeSelected: (IntentSendingTypeDropdownItem) -> Unit,
     onIntentActionChanged: (String) -> Unit,
     onIntentActionSearchClicked: () -> Unit,
@@ -65,19 +50,9 @@ internal fun AdvancedIntentContent(
     val isActivity = !uiState.sendingType.isBroadcast
 
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
     ) {
-        TextInputField(
-            value = uiState.name,
-            onValueChange = onNameChanged,
-            label = stringResource(R.string.generic_name),
-            isError = uiState.nameError,
-            inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
-        )
-
         DropdownField(
             items = intentSendingTypeDropdownItems,
             selectedItem = uiState.sendingType,
@@ -93,6 +68,9 @@ internal fun AdvancedIntentContent(
             onButtonClick = onIntentActionSearchClicked,
             showButton = isActivity,
             isError = uiState.intentActionError,
+            helperText =
+                if (isActivity) null
+                else stringResource(R.string.field_intent_action_broadcast_helper),
         )
 
         TextInputWithButtonField(
@@ -107,7 +85,10 @@ internal fun AdvancedIntentContent(
         TextInputWithButtonField(
             value = uiState.componentName,
             onValueChange = onComponentNameChanged,
-            label = stringResource(R.string.field_intent_component_name_label),
+            label = stringResource(
+                if (isActivity) R.string.field_intent_component_name_label
+                else R.string.field_intent_component_name_optional_label
+            ),
             buttonIcon = R.drawable.ds_ic_search,
             onButtonClick = onComponentNameSearchClicked,
             showButton = isActivity,
@@ -121,52 +102,21 @@ internal fun AdvancedIntentContent(
     }
 }
 
-@Composable
-private fun IntentExtrasCard(
-    extras: List<IntentExtraItem>,
-    onExtraClicked: (IntentExtra<out Any>) -> Unit,
-) {
-    ContentCard(
-        modifier = Modifier.fillMaxWidth(),
-        title = stringResource(R.string.field_intent_extra_title),
-    ) {
-        if (extras.isEmpty()) {
-            Text(
-                text = stringResource(R.string.field_intent_extras_desc_empty),
-                style = KlickrTheme.typography.fieldDescription,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            return@ContentCard
-        }
-
-        extras.forEachIndexed { index, item ->
-            if (index != 0) HorizontalFieldDivider()
-
-            SelectorField(
-                title = item.key,
-                onClick = { onExtraClicked(item.extra) },
-                description = FieldDescription.Single(item.value),
-            )
-        }
-    }
-}
-
 @ComponentPreviews
 @Composable
-private fun AdvancedIntentContentPreview() {
-    val extra = IntentExtra(id = Identifier(id = 1L), actionId = Identifier(id = 2L), key = "EXTRA_TEXT", value = "Hello")
-
+private fun RawIntentContentPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            AdvancedIntentContent(
-                uiState = previewIntentUiState.copy(
-                    isAdvanced = true,
+            RawIntentContent(
+                uiState = IntentContentUiState.Raw(
                     sendingType = IntentSendingTypeDropdownItem(isBroadcast = true),
                     intentAction = "com.example.ACTION",
+                    intentActionError = false,
+                    flags = "335544320",
+                    componentName = "",
                     componentNameError = false,
-                    extras = listOf(IntentExtraItem(extra = extra, key = "EXTRA_TEXT", value = "Hello")),
+                    extras = listOf(previewIntentExtraItem),
                 ),
-                onNameChanged = {},
                 onSendingTypeSelected = {},
                 onIntentActionChanged = {},
                 onIntentActionSearchClicked = {},
@@ -175,6 +125,7 @@ private fun AdvancedIntentContentPreview() {
                 onComponentNameChanged = {},
                 onComponentNameSearchClicked = {},
                 onExtraClicked = {},
+                modifier = Modifier.padding(KlickrTheme.spacing.l),
             )
         }
     }

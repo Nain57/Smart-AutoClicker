@@ -103,6 +103,7 @@
     <string name="item_intent_details">Send %1$s</string>
     <string name="item_intent_details_component_name">Send %1$s to %2$s</string>
     <string name="item_intent_details_start_activity">Start %1$s</string>
+    <string name="item_automation_app_details" translatable="false">%1$s · %2$s</string>
 
     <string name="item_notification_title">Notification</string>
     <string name="item_notification_desc">Send a notification to your device</string>
@@ -374,6 +375,63 @@
     <!-- Dialog Condition broadcast received ======================================================================= -->
 
     <string name="dialog_title_broadcast_received">Broadcast received</string>
+    <string name="dialog_title_system_event">System event</string>
+
+    <string name="dropdown_broadcast_source_label">Source</string>
+    <string name="item_broadcast_source_system_title">System event</string>
+    <string name="item_broadcast_source_system_desc">Screen, power, connectivity, applications…</string>
+    <string name="item_broadcast_source_raw_title">Custom broadcast</string>
+    <string name="item_broadcast_source_raw_desc">Listen to any intent action</string>
+
+    <string name="field_system_event_title">Select an event</string>
+    <string name="field_system_event_desc">Sent by Android to all applications</string>
+    <string name="field_system_event_selected_desc" translatable="false">%1$s · %2$s</string>
+
+    <string name="search_view_hint_system_event">Search events</string>
+    <string name="chip_system_event_category_all">All</string>
+    <string name="message_empty_system_event">No events found</string>
+
+    <string name="field_clear_when_verified_title">Clear once verified</string>
+    <string name="field_clear_when_verified_on">On</string>
+    <string name="field_clear_when_verified_on_desc">True once for each broadcast received.</string>
+    <string name="field_clear_when_verified_off">Off</string>
+    <string name="field_clear_when_verified_off_desc">Stays true until the event is disabled or the detection stops. Use it to wait for an image after the broadcast.</string>
+
+
+    <!-- Automation apps =========================================================================================== -->
+
+    <string name="dropdown_target_header_automation_apps">Automation apps</string>
+
+    <string name="automation_status_not_installed_title">%1$s isn\'t installed</string>
+    <string name="automation_status_not_installed_desc">Install it to send or receive its events.</string>
+    <string name="automation_status_not_installed_button">Install</string>
+    <string name="automation_status_permission_title">Permission needed</string>
+    <string name="automation_status_permission_desc">Klick\'r needs the %1$s permission to send it requests.</string>
+    <string name="automation_status_permission_button">Grant</string>
+    <string name="automation_status_external_access_title">%1$s doesn\'t accept other apps</string>
+    <string name="automation_status_external_access_desc">Turn %1$s on, and allow external access in its preferences.</string>
+    <string name="automation_status_external_access_button">Open %1$s</string>
+
+    <string name="automation_event_message_label">Event name</string>
+    <string name="automation_event_message_rule">Letters, digits and _ only</string>
+
+    <string name="automation_tasker_name" translatable="false">Tasker</string>
+    <string name="automation_tasker_sending_desc">Run a Tasker task</string>
+    <string name="automation_tasker_sending_message_label">Task</string>
+    <string name="automation_tasker_sending_message_rule">The name of the task in Tasker</string>
+    <string name="automation_tasker_sending_extras_desc">Sent as task variables</string>
+    <string name="automation_tasker_reception_desc">Receive a Klick\'r event sent by a task</string>
+    <string name="automation_tasker_reception_action_instruction">In Tasker, add a &lt;b>Send Intent&lt;/b> action to your task, target &lt;b>Broadcast Receiver&lt;/b>, with this action:</string>
+
+    <string name="automation_macrodroid_name" translatable="false">MacroDroid</string>
+    <string name="automation_macrodroid_sending_desc">Send a Klick\'r event to a macro</string>
+    <string name="automation_macrodroid_sending_action_instruction">In MacroDroid, add an &lt;b>Intent Received&lt;/b> trigger to your macro, with this action:</string>
+    <string name="automation_macrodroid_reception_desc">Receive a Klick\'r event sent by a macro</string>
+    <string name="automation_macrodroid_reception_action_instruction">In MacroDroid, add a &lt;b>Send Intent&lt;/b> action to your macro, target &lt;b>Broadcast&lt;/b>, with this action:</string>
+
+    <string name="content_desc_automation_message_picker">Pick from the list</string>
+    <string name="content_desc_automation_copy_action">Copy the action</string>
+    <string name="toast_copied_to_clipboard">Copied to the clipboard</string>
 
 
     <!-- Dialog Action Click ======================================================================================= -->
@@ -452,8 +510,11 @@
     <string name="dialog_title_intent_component_name" translatable="false">Component name</string>
     <string name="dialog_title_application_selection">Select an application</string>
 
-    <string name="menu_item_title_advanced">Advanced</string>
-    <string name="menu_item_title_simple">Simple</string>
+    <string name="dropdown_intent_target_label">Target</string>
+    <string name="item_intent_target_start_app_title">Start an application</string>
+    <string name="item_intent_target_start_app_desc">Open an application installed on this device</string>
+    <string name="item_intent_target_raw_title">Custom intent</string>
+    <string name="item_intent_target_raw_desc">Set the action, flags, component and extras</string>
 
     <string name="field_application_selection_title">Select an application</string>
     <string name="field_application_selection_desc">Start an application when this action is executed</string>
@@ -466,9 +527,12 @@
     <string name="field_intent_broadcast_action_label" translatable="false">Broadcast Action</string>
     <string name="field_intent_flags_label" translatable="false">Flags</string>
     <string name="field_intent_component_name_label" translatable="false">Component name</string>
+    <string name="field_intent_component_name_optional_label">Component name (optional)</string>
+    <string name="field_intent_action_broadcast_helper">No suggestions for a broadcast. Protected actions are refused by Android.</string>
 
     <string name="field_intent_extra_title" translatable="false">Extras</string>
     <string name="field_intent_extras_desc_empty">No extras defined</string>
+    <string name="field_intent_extra_desc_with_name" translatable="false">%1$s · %2$s</string>
 
 
     <!-- Dialogs Intent Extras ===================================================================================== -->

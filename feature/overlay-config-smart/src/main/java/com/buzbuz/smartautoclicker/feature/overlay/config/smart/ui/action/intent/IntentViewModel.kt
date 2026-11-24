@@ -26,6 +26,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationConnector
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
@@ -33,15 +36,20 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.AutomationAppState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toSendingUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.putIntentIsAdvancedConfig
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.putIntentTargetConfig
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +58,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 import javax.inject.Inject
 
@@ -60,19 +69,26 @@ class IntentViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val editionRepository: EditionRepository,
     private val editAction: EditActionUseCase,
+    private val automationRepository: AutomationRepository,
+    private val getAutomationAppsState: GetAutomationAppsStateUseCase,
     getActivityApplicationInfo: GetActivityApplicationInfoUseCase,
 ) : ViewModel() {
 
-    /** Event configuration shared preferences, keeping the last saved configuration mode for the next intents. */
+    /** Event configuration shared preferences, keeping the last saved target for the next intents. */
     private val sharedPreferences: SharedPreferences = context.getEventConfigPreferences()
+
+    /** The target when the edition started, always listed even if its app isn't installed. */
+    private val initialTarget: IntentTarget? = (editAction.getEditedAction() as? Intent)?.target
+    private val drafts: IntentDrafts = IntentDrafts()
+    private var refreshJob: Job? = null
 
     private val editedActionHasChanged: StateFlow<Boolean> = editAction.editedActionState
         .map { it.hasChanged }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** The application started by the intent in simple mode. */
+    /** The application started by the intent. */
     private val application: Flow<AndroidApplicationInfo?> = editAction.editedActionState
-        .map { state -> (state.value as? Intent)?.takeIf { it.target != IntentTarget.RAW }?.componentName }
+        .map { state -> (state.value as? Intent)?.takeIf { it.target == IntentTarget.START_APP }?.componentName }
         .distinctUntilChanged()
         .mapLatest { componentName -> componentName?.let { getActivityApplicationInfo(it) } }
 
@@ -81,8 +97,18 @@ class IntentViewModel @Inject constructor(
 
     /** Null while loading. */
     val uiState: StateFlow<IntentUiState?> =
-        combine(editAction.editedActionState, application) { state, app -> state.toUiState(app) }
+        combine(
+            editAction.editedActionState,
+            application,
+            getAutomationAppsState(),
+        ) { state, application, appsState -> state.toUiState(application, appsState) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The user can install or set up an automation app while the dialog is opened. */
+    fun refreshAutomationApps() {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch { getAutomationAppsState.refresh(withMessages = true) }
+    }
 
     fun hasUnsavedModifications(): Boolean =
         editedActionHasChanged.value
@@ -91,20 +117,19 @@ class IntentViewModel @Inject constructor(
         editAction.setName(name)
     }
 
-    /** Set the configuration mode. Only activities can be started in simple mode. */
-    fun setIsAdvancedConfiguration(isAdvanced: Boolean) {
-        editAction.updateEditedAction<Intent> { oldValue ->
-            val target = if (isAdvanced) IntentTarget.RAW else IntentTarget.START_APP
-            if (oldValue.target == target) return@updateEditedAction oldValue
-            oldValue.copy(
-                target = target,
-                isBroadcast = if (isAdvanced) oldValue.isBroadcast else false,
-            )
-        }
+    /** Set the target of the intent. The values of the previous one are kept until the end of the edition. */
+    fun setTarget(target: IntentTarget) {
+        val intent = editAction.getEditedAction() as? Intent ?: return
+        if (intent.target == target) return
+        editionRepository.updateEditedIntentAndExtras(drafts.switchTarget(intent, target))
+    }
+
+    fun setAppMessage(message: String) {
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.copy(appMessage = message) }
     }
 
     /**
-     * Set the activity selected by the user in simple mode.
+     * Set the activity of the application to start selected by the user.
      * This will change the component name, but also all other parameters required for a default start activity.
      */
     fun setActivitySelected(componentName: ComponentName) {
@@ -164,12 +189,13 @@ class IntentViewModel @Inject constructor(
 
     /**
      * Add the edited action to the event, or update it if it is already in it. Ends the action edition.
-     * The configuration mode of the intent is kept as default for the next ones.
+     * Only the values of its target are saved, and this target is kept as default for the next ones.
      */
     fun saveAction() {
         (editAction.getEditedAction() as? Intent)?.let { intent ->
-            sharedPreferences.edit { putIntentIsAdvancedConfig(intent.target == IntentTarget.RAW) }
+            sharedPreferences.edit { putIntentTargetConfig(intent.target) }
         }
+        editAction.updateEditedAction<Intent> { oldValue -> oldValue.withSelectedTargetOnly() }
         editAction.saveEditedAction()
     }
 
@@ -183,24 +209,60 @@ class IntentViewModel @Inject constructor(
         editAction.discardEditedAction()
     }
 
-    private fun EditedElementState<Action>.toUiState(application: AndroidApplicationInfo?): IntentUiState? {
+    private fun EditedElementState<Action>.toUiState(
+        application: AndroidApplicationInfo?,
+        appsState: Map<AutomationApp, AutomationAppState>,
+    ): IntentUiState? {
         val intent = value as? Intent ?: return null
 
         return IntentUiState(
             canBeSaved = canBeSaved,
             name = intent.name ?: "",
             nameError = intent.name.isNullOrEmpty(),
-            isAdvanced = intent.target == IntentTarget.RAW,
-            application = application,
-            sendingType = IntentSendingTypeDropdownItem(intent.isBroadcast),
-            intentAction = intent.intentAction ?: "",
-            intentActionError = intent.intentAction.isNullOrEmpty(),
-            flags = intent.flags?.toString() ?: "",
-            componentName = intent.componentName?.flattenToString() ?: "",
-            componentNameError = !intent.isBroadcast && intent.componentName == null,
-            extras = intent.extras.orEmpty().map { extra ->
-                IntentExtraItem(extra = extra, key = extra.key ?: "", value = extra.value?.toString() ?: "")
-            },
+            target = intent.target,
+            targets = getIntentTargetItems(
+                appsState = appsState,
+                keptTargets = setOfNotNull(initialTarget, intent.target),
+            ),
+            content = intent.toContentUiState(application, appsState),
         )
     }
+
+    private fun Intent.toContentUiState(
+        application: AndroidApplicationInfo?,
+        appsState: Map<AutomationApp, AutomationAppState>,
+    ): IntentContentUiState {
+        target.app?.let { app -> return toAppUiState(automationRepository.getConnector(app), appsState[app]) }
+
+        return if (target == IntentTarget.START_APP) IntentContentUiState.StartApp(
+            application = application,
+            applicationError = componentName == null,
+        ) else IntentContentUiState.Raw(
+            sendingType = IntentSendingTypeDropdownItem(isBroadcast),
+            intentAction = intentAction ?: "",
+            intentActionError = intentAction.isNullOrEmpty(),
+            flags = flags?.toString() ?: "",
+            componentName = componentName?.flattenToString() ?: "",
+            componentNameError = !isBroadcast && componentName == null,
+            extras = extras.toItems(),
+        )
+    }
+
+    private fun Intent.toAppUiState(connector: AutomationConnector, state: AutomationAppState?) =
+        IntentContentUiState.App(
+            app = connector.toSendingUiState(appMessage, state),
+            extras = extras.toItems(connector.getExtraNames(extras.orEmpty().mapNotNull { it.key }).orEmpty()),
+        )
+
+    private fun List<IntentExtra<out Any>>?.toItems(
+        namesInApp: Map<String, String> = emptyMap(),
+    ): List<IntentExtraItem> =
+        orEmpty().map { extra ->
+            IntentExtraItem(
+                extra = extra,
+                key = extra.key ?: "",
+                value = extra.value?.toString() ?: "",
+                nameInApp = namesInApp[extra.key],
+            )
+        }
 }

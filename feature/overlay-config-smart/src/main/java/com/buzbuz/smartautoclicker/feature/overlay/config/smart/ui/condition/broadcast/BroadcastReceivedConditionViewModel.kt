@@ -19,19 +19,28 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.AutomationAppState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.updateEditedCondition
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toReceptionUiState
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 import javax.inject.Inject
 
@@ -39,7 +48,14 @@ import javax.inject.Inject
 @OverlayViewModel
 class BroadcastReceivedConditionViewModel @Inject constructor(
     private val editTriggerCondition: EditTriggerConditionUseCase,
+    private val automationRepository: AutomationRepository,
+    private val getAutomationAppsState: GetAutomationAppsStateUseCase,
 ) : ViewModel() {
+
+    /** The source when the edition started, always listed even if its app isn't installed. */
+    private val initialSource: BroadcastSource? = getEditedCondition()?.source
+    private val drafts: BroadcastReceivedDrafts = BroadcastReceivedDrafts()
+    private var refreshJob: Job? = null
 
     private val editedConditionHasChanged: StateFlow<Boolean> = editTriggerCondition.editedConditionState
         .map { it.hasChanged }
@@ -49,9 +65,16 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
     val isEditingCondition: Flow<Boolean> = editTriggerCondition.isEditingCondition
 
     /** Null while loading. */
-    val uiState: StateFlow<BroadcastReceivedConditionUiState?> = editTriggerCondition.editedConditionState
-        .map { state -> state.toUiState() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val uiState: StateFlow<BroadcastReceivedConditionUiState?> =
+        combine(editTriggerCondition.editedConditionState, getAutomationAppsState()) { state, appsState ->
+            state.toUiState(appsState)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The user can install an automation app while the dialog is opened. */
+    fun refreshAutomationApps() {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch { getAutomationAppsState.refresh(withMessages = false) }
+    }
 
     fun hasUnsavedModifications(): Boolean =
         editedConditionHasChanged.value
@@ -60,20 +83,33 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
         editTriggerCondition.setName(name)
     }
 
-    fun getIntentAction(): String? =
-        (editTriggerCondition.getEditedCondition() as? TriggerCondition.OnBroadcastReceived)?.intentAction
-
-    fun setIntentAction(action: String) {
-        updateEditedCondition { oldValue ->
-            oldValue.copy(
-                source = if (SystemBroadcast.fromAction(action) != null) BroadcastSource.SYSTEM else BroadcastSource.RAW,
-                intentAction = action,
-            )
-        }
+    /** Set the source of the condition. The values of the previous one are kept until the end of the edition. */
+    fun setSource(source: BroadcastSource) {
+        updateEditedCondition { oldValue -> drafts.switchSource(oldValue, source) }
     }
 
-    /** Add the edited condition to the event, or update it if it is already in it. Ends the condition edition. */
+    fun getIntentAction(): String? =
+        getEditedCondition()?.intentAction
+
+    /** Set the action of the system event, or of the custom broadcast. */
+    fun setIntentAction(action: String) {
+        updateEditedCondition { oldValue -> oldValue.copy(intentAction = action) }
+    }
+
+    fun setAppMessage(message: String) {
+        updateEditedCondition { oldValue -> oldValue.copy(appMessage = message) }
+    }
+
+    fun setClearWhenVerified(clearWhenVerified: Boolean) {
+        updateEditedCondition { oldValue -> oldValue.copy(clearWhenVerified = clearWhenVerified) }
+    }
+
+    /**
+     * Add the edited condition to the event, or update it if it is already in it. Ends the condition edition.
+     * Only the values of its source are saved.
+     */
     fun saveCondition() {
+        updateEditedCondition { oldValue -> oldValue.withSelectedSourceOnly() }
         editTriggerCondition.saveEditedCondition()
     }
 
@@ -87,21 +123,47 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
         editTriggerCondition.discardEditedCondition()
     }
 
+    private fun getEditedCondition(): TriggerCondition.OnBroadcastReceived? =
+        editTriggerCondition.getEditedCondition() as? TriggerCondition.OnBroadcastReceived
+
     private fun updateEditedCondition(
         closure: (oldValue: TriggerCondition.OnBroadcastReceived) -> TriggerCondition.OnBroadcastReceived,
     ) {
         editTriggerCondition.updateEditedCondition(closure)
     }
 
-    private fun EditedElementState<TriggerCondition>.toUiState(): BroadcastReceivedConditionUiState? {
+    private fun EditedElementState<TriggerCondition>.toUiState(
+        appsState: Map<AutomationApp, AutomationAppState>,
+    ): BroadcastReceivedConditionUiState? {
         val condition = value as? TriggerCondition.OnBroadcastReceived ?: return null
 
         return BroadcastReceivedConditionUiState(
             canBeSaved = canBeSaved,
             name = condition.name,
             nameError = condition.name.isEmpty(),
-            intentAction = condition.intentAction,
-            intentActionError = condition.intentAction.isEmpty(),
+            source = condition.source,
+            sources = getBroadcastSourceItems(
+                appsState = appsState,
+                keptSources = setOfNotNull(initialSource, condition.source),
+            ),
+            content = condition.toContentUiState(appsState),
+            clearWhenVerified = condition.clearWhenVerified,
+        )
+    }
+
+    private fun TriggerCondition.OnBroadcastReceived.toContentUiState(
+        appsState: Map<AutomationApp, AutomationAppState>,
+    ): BroadcastContentUiState {
+        source.app?.let { app ->
+            val connector = automationRepository.getConnector(app)
+            return BroadcastContentUiState.App(connector.toReceptionUiState(appMessage, appsState[app]))
+        }
+
+        return if (source == BroadcastSource.SYSTEM) BroadcastContentUiState.System(
+            event = SystemBroadcast.fromAction(intentAction),
+        ) else BroadcastContentUiState.Raw(
+            intentAction = intentAction,
+            intentActionError = intentAction.isEmpty(),
         )
     }
 }

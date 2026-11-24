@@ -296,8 +296,6 @@
 
     <string name="dialog_title_application_selection">Seleccione una aplicación</string>
 
-    <string name="menu_item_title_advanced">Avanzado</string>
-    <string name="menu_item_title_simple">Simple</string>
 
     <string name="field_application_selection_title">Seleccione una aplicación</string>
     <string name="field_application_selection_desc">Iniciar una aplicación cuando se ejecute esta acción</string>

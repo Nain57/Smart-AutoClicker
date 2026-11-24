@@ -93,6 +93,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.tex
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.TextConditionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.BroadcastReceivedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.BroadcastReceivedConditionScreen
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system.SystemEventSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system.SystemEventSelectionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.counter.CounterReachedConditionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.counter.CounterReachedConditionScreen
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.timer.TimerReachedConditionDestination
@@ -336,6 +338,11 @@ internal class SmartConfigOverlayEntries @Inject constructor(
         entry<IntentActionsSelectionDestination> { destination ->
             SmartConfigEntry {
                 IntentActionsSelectionScreen(backStack = backStack, destination = destination)
+            }
+        }
+        entry<SystemEventSelectionDestination> { destination ->
+            SmartConfigEntry {
+                SystemEventSelectionScreen(backStack = backStack, destination = destination)
             }
         }
         entry<NotificationDestination> {

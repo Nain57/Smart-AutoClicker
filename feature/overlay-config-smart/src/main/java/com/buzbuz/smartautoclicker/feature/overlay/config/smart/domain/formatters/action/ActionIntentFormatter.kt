@@ -24,6 +24,7 @@ import androidx.annotation.StringRes
 import com.buzbuz.smartautoclicker.core.common.intents.application.getApplicationLabel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getMessageDisplayName
 
 import kotlin.reflect.KClass
 
@@ -36,6 +37,8 @@ internal fun Intent.getDescription(context: Context, inError: Boolean): String {
     if (inError) {
         return context.getString(R.string.item_error_action_invalid_generic)
     }
+
+    target.app?.let { app -> return app.getMessageDisplayName(context, appMessage) }
 
     val compName = componentName
     if (!isBroadcast && compName != null) {

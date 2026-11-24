@@ -61,6 +61,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
  *
  * @param isError true to draw the field in error.
  * @param errorText message displayed below the field when [isError] is true.
+ * @param helperText message displayed below the field when there is no [errorText] displayed.
  */
 @Composable
 fun TextInputField(
@@ -70,10 +71,13 @@ fun TextInputField(
     enabled: Boolean = true,
     isError: Boolean = false,
     errorText: String? = null,
+    helperText: String? = null,
     keyboardOptions: KeyboardOptions = DefaultKeyboardOptions,
     inputTransformation: InputTransformation? = null,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val supportingText = errorText?.takeIf { isError } ?: helperText
+
     OutlinedTextField(
         state = state,
         modifier = modifier.fillMaxWidth(),
@@ -82,9 +86,7 @@ fun TextInputField(
         trailingIcon =
             if (enabled && state.text.isNotEmpty()) { { ClearTextButton(state) } }
             else null,
-        supportingText =
-            if (isError && errorText != null) { { Text(text = errorText) } }
-            else null,
+        supportingText = supportingText?.let { { Text(text = it) } },
         isError = isError,
         inputTransformation = inputTransformation,
         keyboardOptions = keyboardOptions,
@@ -106,6 +108,7 @@ fun TextInputField(
     enabled: Boolean = true,
     isError: Boolean = false,
     errorText: String? = null,
+    helperText: String? = null,
     keyboardOptions: KeyboardOptions = DefaultKeyboardOptions,
     inputTransformation: InputTransformation? = null,
 ) {
@@ -118,6 +121,7 @@ fun TextInputField(
         enabled = enabled,
         isError = isError,
         errorText = errorText,
+        helperText = helperText,
         keyboardOptions = keyboardOptions,
         inputTransformation = inputTransformation,
         interactionSource = interactionSource,
@@ -178,6 +182,7 @@ private fun TextInputFieldPreview() {
                     value = name,
                     onValueChange = { name = it },
                     label = "Text input",
+                    helperText = "Helper text",
                     inputTransformation = InputTransformation.maxLength(30),
                 )
 

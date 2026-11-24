@@ -52,8 +52,13 @@ internal open class BroadcastAutomationConnector(
     override fun getReceptionAction(message: String): String =
         getEventAction(message)
 
+    override fun getExtraNames(keys: Collection<String>): Map<String, String>? = null
+
+    final override fun getInstalledPackage(): String? =
+        packageNames.firstOrNull(::isPackageInstalled)
+
     final override suspend fun getStatus(): AutomationAppStatus = withContext(ioDispatcher) {
-        packageNames.firstOrNull(::isPackageInstalled)?.let(::getInstalledAppStatus)
+        getInstalledPackage()?.let(::getInstalledAppStatus)
             ?: AutomationAppStatus.NotInstalled(packageNames.first())
     }
 

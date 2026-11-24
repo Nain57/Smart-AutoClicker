@@ -297,8 +297,6 @@
 
     <string name="dialog_title_application_selection">Выбрать приложение</string>
 
-    <string name="menu_item_title_advanced">Расширенный</string>
-    <string name="menu_item_title_simple">Простой</string>
 
     <string name="field_application_selection_title">Выбрать приложение</string>
     <string name="field_application_selection_desc">Запустить приложение при выполнении этого действия</string>

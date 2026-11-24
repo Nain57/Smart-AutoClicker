@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.toNaturalDisplayString
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getConditionIconRes
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getDescription
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -50,10 +51,7 @@ class GetTriggerConditionUiItemUseCase @Inject constructor(
 
     private fun TriggerCondition.getDescription(): String =
         when (this) {
-            is TriggerCondition.OnBroadcastReceived -> context.getString(
-                R.string.item_broadcast_received_details,
-                toBroadcastActionDisplayName(),
-            )
+            is TriggerCondition.OnBroadcastReceived -> getDescription(context)
 
             is TriggerCondition.OnCounterCountReached -> context.getString(
                 R.string.item_counter_reached_details,
@@ -76,12 +74,4 @@ class GetTriggerConditionUiItemUseCase @Inject constructor(
             LOWER_OR_EQUALS -> context.getString(R.string.comparison_operator_lower_or_equals)
             LOWER -> context.getString(R.string.comparison_operator_lower)
         }
-}
-
-private fun TriggerCondition.OnBroadcastReceived.toBroadcastActionDisplayName(): String {
-    val lastDotIndex = intentAction.lastIndexOf('.')
-
-    return if (lastDotIndex != -1 && lastDotIndex != intentAction.lastIndex)
-        intentAction.substring(lastDotIndex + 1)
-    else intentAction
 }

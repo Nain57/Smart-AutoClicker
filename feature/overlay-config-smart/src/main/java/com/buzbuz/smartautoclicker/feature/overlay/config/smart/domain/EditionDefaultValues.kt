@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import android.content.Context
 
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
@@ -26,7 +27,7 @@ import com.buzbuz.smartautoclicker.core.ui.R as UiR
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getClickPressDurationConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getIntentIsAdvancedConfig
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getIntentTargetConfig
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getPauseDurationConfig
 
 internal class EditionDefaultValues {
@@ -63,9 +64,14 @@ internal class EditionDefaultValues {
 
     fun intentName(context: Context): String =
         context.getString(R.string.default_intent_name)
-    fun intentTarget(context: Context): IntentTarget =
-        if (context.getEventConfigPreferences().getIntentIsAdvancedConfig(context)) IntentTarget.RAW
+    /** The last target used, unless it is an automation app that isn't installed any more. */
+    fun intentTarget(context: Context, automationRepository: AutomationRepository): IntentTarget {
+        val target = context.getEventConfigPreferences().getIntentTargetConfig()
+        val app = target.app ?: return target
+
+        return if (automationRepository.getConnector(app).getInstalledPackage() != null) target
         else IntentTarget.START_APP
+    }
 
     fun toggleEventName(context: Context): String =
         context.getString(R.string.default_toggle_event_name)

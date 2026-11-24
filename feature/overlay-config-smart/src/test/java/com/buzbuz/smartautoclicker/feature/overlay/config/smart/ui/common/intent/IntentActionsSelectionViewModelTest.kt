@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.inten
 import android.content.Intent
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastReceptionIntentActions
 import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentActions
 
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +59,7 @@ class IntentActionsSelectionViewModelTest {
 
     @Test
     fun `start activity actions are sorted by name`() = runTest {
-        createViewModel(forBroadcastReception = false)
+        createViewModel()
         collectUiState()
 
         val expected = getStartActivityIntentActions().map { it.displayName }.sorted()
@@ -68,20 +67,11 @@ class IntentActionsSelectionViewModelTest {
     }
 
     @Test
-    fun `broadcast reception actions are sorted by name`() = runTest {
-        createViewModel(forBroadcastReception = true)
-        collectUiState()
-
-        val expected = getBroadcastReceptionIntentActions().map { it.displayName }.sorted()
-        assertEquals(expected, uiState().items.map { it.name })
-    }
-
-    @Test
     fun `action item is displayed with its documentation`() = runTest {
-        createViewModel(forBroadcastReception = true)
+        createViewModel()
         collectUiState()
 
-        val androidAction = getBroadcastReceptionIntentActions().first { it.value == Intent.ACTION_BATTERY_LOW }
+        val androidAction = getStartActivityIntentActions().first { it.value == Intent.ACTION_MAIN }
         assertEquals(
             IntentActionUiItem(
                 value = androidAction.value,
@@ -89,7 +79,7 @@ class IntentActionsSelectionViewModelTest {
                 helpUri = androidAction.helpUri,
                 isSelected = false,
             ),
-            item(Intent.ACTION_BATTERY_LOW),
+            item(Intent.ACTION_MAIN),
         )
     }
 
@@ -115,7 +105,7 @@ class IntentActionsSelectionViewModelTest {
 
     @Test
     fun `action names are unique`() = runTest {
-        createViewModel(forBroadcastReception = false)
+        createViewModel()
         collectUiState()
 
         val names = uiState().items.map { it.name }
@@ -172,11 +162,10 @@ class IntentActionsSelectionViewModelTest {
         assertEquals(CUSTOM_ACTION, viewModel.getSelectedAction())
     }
 
-    private fun createViewModel(currentAction: String? = null, forBroadcastReception: Boolean = false) {
+    private fun createViewModel(currentAction: String? = null) {
         viewModel = IntentActionsSelectionViewModel(
             destination = IntentActionsSelectionDestination(
                 currentAction = currentAction,
-                forBroadcastReception = forBroadcastReception,
                 onActionSelected = {},
             ),
         )

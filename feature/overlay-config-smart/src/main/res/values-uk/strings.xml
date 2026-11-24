@@ -300,8 +300,6 @@
 
     <string name="dialog_title_application_selection">Оберіть додаток</string>
 
-    <string name="menu_item_title_advanced">Розширені</string>
-    <string name="menu_item_title_simple">Прості</string>
 
     <string name="field_application_selection_title">Оберіть додаток</string>
     <string name="field_application_selection_desc">Запустити додаток при виконанні цієї дії</string>

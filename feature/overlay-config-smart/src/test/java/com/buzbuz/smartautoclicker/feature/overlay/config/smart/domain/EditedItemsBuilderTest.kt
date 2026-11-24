@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -67,6 +68,7 @@ class EditedItemsBuilderTest {
         builder = EditedItemsBuilder(
             displayConfigManager = mockk<DisplayConfigManager>(relaxed = true),
             bitmapRepository = mockk<BitmapRepository>(relaxed = true),
+            automationRepository = mockk<AutomationRepository>(relaxed = true),
             editor = editor,
         )
     }

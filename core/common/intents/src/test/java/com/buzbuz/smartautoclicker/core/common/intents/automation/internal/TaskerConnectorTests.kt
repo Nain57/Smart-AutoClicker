@@ -163,6 +163,53 @@ class TaskerConnectorTests {
     }
 
     @Test
+    fun `extra names are the sent ones`() {
+        val keys = listOf("Name", "%", "other", "name", "id", "_")
+
+        val names = connector.getExtraNames(keys)
+
+        assertEquals(
+            mapOf(
+                "Name" to "%name",
+                "%" to "%par2",
+                "other" to "%other",
+                "name" to "%name",
+                "id" to "%var_id",
+                "_" to "%par6",
+            ),
+            names,
+        )
+        assertEquals(
+            names.values.distinct(),
+            connector.createIntent("Task", keys.associateWith { 1 }).variableNames(),
+        )
+    }
+
+    @Test
+    fun `duplicated extra keys have the name of the first one`() {
+        assertEquals(
+            mapOf("name" to "%name", "%" to "%par2"),
+            connector.getExtraNames(listOf("name", "name", "%")),
+        )
+    }
+
+    @Test
+    fun `no extra names without extras`() {
+        assertEquals(emptyMap<String, String>(), connector.getExtraNames(emptyList()))
+    }
+
+    @Test
+    fun `installed package is the one of the installed version`() {
+        assertNull(connector.getInstalledPackage())
+
+        context.installPackage("net.dinglisch.android.tasker")
+        assertEquals("net.dinglisch.android.tasker", connector.getInstalledPackage())
+
+        context.installPackage("net.dinglisch.android.taskerm")
+        assertEquals("net.dinglisch.android.taskerm", connector.getInstalledPackage())
+    }
+
+    @Test
     fun `reception is a klickr event`() {
         assertEquals("${EVENT_ACTION}MY_EVENT", connector.getReceptionAction("MY_EVENT"))
     }

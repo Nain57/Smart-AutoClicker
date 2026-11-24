@@ -171,8 +171,6 @@
     <string name="field_gesture_release_hold_behaviour">• 押し続けられる指は一度に 1 本だけです。別の指で押し続けを開始すると、この指は離されます。\n• 指を押し続けている間、関連するイベントは指が離されるまで再び実行されません。\n• 画面を手動でタッチすると、押し続けは中断されます。\n• 押し続けられる最大時間は、お使いのシステムと自動化しているアプリによって異なります。無制限に押し続けられるシステムもあれば、そうでないものもあります。</string>
     <string name="dialog_title_pause">待機</string>
     <string name="dialog_title_application_selection">アプリケーションを選択してください</string>
-    <string name="menu_item_title_advanced">詳細</string>
-    <string name="menu_item_title_simple">シンプル</string>
     <string name="field_application_selection_title">アプリケーションを選択してください</string>
     <string name="field_application_selection_desc">このアクションの実行時にアプリケーションを開始します</string>
     <string name="dropdown_intent_sending_type_label">タイプ</string>

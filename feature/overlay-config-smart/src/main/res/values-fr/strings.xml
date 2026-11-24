@@ -77,8 +77,6 @@
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_simple">Simple</string>
-    <string name="menu_item_title_advanced">Avancé</string>
     <string name="generic_config">Configuration</string>
     <string name="menu_item_title_more">Plus</string>
     <string name="menu_item_title_actions">Actions</string>

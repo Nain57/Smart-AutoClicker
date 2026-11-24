@@ -25,6 +25,8 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationMessage
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
@@ -36,12 +38,18 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.Edi
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.AutomationMessageGroup
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getIntentTargetItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toSendingUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
 
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -82,6 +90,8 @@ class IntentViewModelTest {
     private val mockPreferences: SharedPreferences = mockk(relaxed = true)
     private val mockContext: Context = mockk(relaxed = true)
 
+    private val automationRepository = TestAutomationRepository()
+
     private lateinit var viewModel: IntentViewModel
 
     @Before
@@ -90,7 +100,7 @@ class IntentViewModelTest {
 
         every { mockContext.getSharedPreferences(any(), any()) } returns mockPreferences
         every { mockPreferences.edit() } returns mockPreferencesEditor
-        every { mockPreferencesEditor.putBoolean(any(), any()) } returns mockPreferencesEditor
+        every { mockPreferencesEditor.putString(any(), any()) } returns mockPreferencesEditor
 
         coEvery { mockGetActivityApplicationInfo(any()) } returns null
 
@@ -100,6 +110,9 @@ class IntentViewModelTest {
         every { mockEditionState.editedActionState } returns editedActionStateFlow
         every { mockEditionState.getEditedAction<Action>() } answers { editedActionStateFlow.value.value }
         every { mockEditionRepository.updateEditedAction(any()) } answers {
+            editedActionStateFlow.value = EditedElementState(firstArg(), hasChanged = true, canBeSaved = true)
+        }
+        every { mockEditionRepository.updateEditedIntentAndExtras(any()) } answers {
             editedActionStateFlow.value = EditedElementState(firstArg(), hasChanged = true, canBeSaved = true)
         }
     }
@@ -126,7 +139,7 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `advanced intent is displayed`() = runTest {
+    fun `custom intent is displayed`() = runTest {
         val extra = intentExtra(key = "EXTRA_COUNT", value = 3)
         createViewModel(
             intent(
@@ -145,15 +158,19 @@ class IntentViewModelTest {
                 canBeSaved = true,
                 name = ACTION_NAME,
                 nameError = false,
-                isAdvanced = true,
-                application = null,
-                sendingType = IntentSendingTypeDropdownItem(isBroadcast = true),
-                intentAction = "com.example.ACTION",
-                intentActionError = false,
-                flags = "4",
-                componentName = "",
-                componentNameError = false,
-                extras = listOf(IntentExtraItem(extra = extra, key = "EXTRA_COUNT", value = "3")),
+                target = IntentTarget.RAW,
+                targets = getIntentTargetItems(emptyMap(), emptySet()),
+                content = IntentContentUiState.Raw(
+                    sendingType = IntentSendingTypeDropdownItem(isBroadcast = true),
+                    intentAction = "com.example.ACTION",
+                    intentActionError = false,
+                    flags = "4",
+                    componentName = "",
+                    componentNameError = false,
+                    extras = listOf(
+                        IntentExtraItem(extra = extra, key = "EXTRA_COUNT", value = "3", nameInApp = null)
+                    ),
+                ),
             ),
             viewModel.uiState.value,
         )
@@ -161,49 +178,125 @@ class IntentViewModelTest {
 
     @Test
     fun `missing fields are displayed empty and in error`() = runTest {
-        createViewModel(intent().copy(name = null))
+        createViewModel(intent(target = IntentTarget.RAW).copy(name = null))
         collectUiState()
 
         assertEquals("", uiState().name)
         assertTrue(uiState().nameError)
-        assertEquals("", uiState().intentAction)
-        assertTrue(uiState().intentActionError)
-        assertEquals("", uiState().flags)
-        assertFalse(uiState().isAdvanced)
+        assertEquals("", content<IntentContentUiState.Raw>().intentAction)
+        assertTrue(content<IntentContentUiState.Raw>().intentActionError)
+        assertEquals("", content<IntentContentUiState.Raw>().flags)
     }
 
     @Test
     fun `component name is mandatory only to start an activity`() = runTest {
         createViewModel(intent(target = IntentTarget.RAW, isBroadcast = false))
         collectUiState()
-        assertTrue(uiState().componentNameError)
+        assertTrue(content<IntentContentUiState.Raw>().componentNameError)
 
         viewModel.setSendingType(IntentSendingTypeDropdownItem(isBroadcast = true))
-        assertFalse(uiState().componentNameError)
+        assertFalse(content<IntentContentUiState.Raw>().componentNameError)
 
         viewModel.setSendingType(IntentSendingTypeDropdownItem(isBroadcast = false))
         viewModel.setComponentName(COMPONENT_NAME.flattenToString())
-        assertFalse(uiState().componentNameError)
-        assertEquals(COMPONENT_NAME.flattenToString(), uiState().componentName)
+        assertFalse(content<IntentContentUiState.Raw>().componentNameError)
+        assertEquals(COMPONENT_NAME.flattenToString(), content<IntentContentUiState.Raw>().componentName)
     }
 
     @Test
-    fun `application of the activity is displayed in simple mode`() = runTest {
+    fun `application to start is displayed`() = runTest {
         val appInfo = AndroidApplicationInfo(COMPONENT_NAME, "Example", mockk<Drawable>())
         coEvery { mockGetActivityApplicationInfo(COMPONENT_NAME) } returns appInfo
         createViewModel(intent(target = IntentTarget.START_APP, componentName = COMPONENT_NAME))
         collectUiState()
 
-        assertSame(appInfo, uiState().application)
+        assertEquals(IntentContentUiState.StartApp(appInfo, applicationError = false), uiState().content)
     }
 
     @Test
-    fun `application is not resolved in advanced mode`() = runTest {
+    fun `missing application to start is in error`() = runTest {
+        createViewModel(intent(target = IntentTarget.START_APP))
+        collectUiState()
+
+        assertEquals(IntentContentUiState.StartApp(null, applicationError = true), uiState().content)
+    }
+
+    @Test
+    fun `application is only resolved to start it`() = runTest {
         createViewModel(intent(target = IntentTarget.RAW, componentName = COMPONENT_NAME))
         collectUiState()
 
-        assertNull(uiState().application)
         coVerify(exactly = 0) { mockGetActivityApplicationInfo(any()) }
+    }
+
+    @Test
+    fun `message of an automation app is displayed`() = runTest {
+        val extra = intentExtra(key = "Count", value = 3)
+        automationRepository.getConnector(APP).testExtraNames = { keys -> keys.associateWith { "%${it.lowercase()}" } }
+        createViewModel(intent(target = APP_TARGET, appMessage = "Morning", extras = listOf(extra)))
+        collectUiState()
+
+        assertEquals(
+            IntentContentUiState.App(
+                app = automationRepository.getConnector(APP).toSendingUiState("Morning", state = null),
+                extras = listOf(IntentExtraItem(extra = extra, key = "Count", value = "3", nameInApp = "%count")),
+            ),
+            uiState().content,
+        )
+    }
+
+    @Test
+    fun `extras of an automation app can be kept as they are`() = runTest {
+        createViewModel(intent(target = APP_TARGET, extras = listOf(intentExtra(key = "Count", value = 3))))
+        collectUiState()
+
+        assertNull(content<IntentContentUiState.App>().extras.single().nameInApp)
+    }
+
+    @Test
+    fun `message of an automation app is updated`() = runTest {
+        createViewModel(intent(target = APP_TARGET))
+        collectUiState()
+        assertTrue(content<IntentContentUiState.App>().app.messageError)
+
+        viewModel.setAppMessage("Morning")
+
+        assertEquals("Morning", editedAction().appMessage)
+        assertFalse(content<IntentContentUiState.App>().app.messageError)
+    }
+
+    @Test
+    fun `refresh updates the state of the automation apps`() = runTest {
+        automationRepository.getConnector(APP).testMessages = listOf(AutomationMessage("Morning", "Home"))
+        createViewModel(intent(target = IntentTarget.RAW))
+        collectUiState()
+        assertFalse(APP_TARGET in uiState().targets.map { it.value })
+
+        viewModel.refreshAutomationApps()
+        assertEquals(IntentTarget.entries, uiState().targets.map { it.value })
+
+        viewModel.setTarget(APP_TARGET)
+        assertEquals(
+            listOf(AutomationMessageGroup("Home", listOf("Morning"))),
+            content<IntentContentUiState.App>().app.messageGroups,
+        )
+        assertNull(content<IntentContentUiState.App>().app.problem)
+    }
+
+    @Test
+    fun `missing automation app is only listed when it is the initial target`() = runTest {
+        automationRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
+        createViewModel(intent(target = APP_TARGET, appMessage = "Morning"))
+        collectUiState()
+        viewModel.refreshAutomationApps()
+        val expectedTargets = IntentTarget.entries.filter { it.app == null || it == APP_TARGET }
+
+        assertEquals(expectedTargets, uiState().targets.map { it.value })
+        assertEquals(NOT_INSTALLED, content<IntentContentUiState.App>().app.problem)
+
+        viewModel.setTarget(IntentTarget.RAW)
+
+        assertEquals(expectedTargets, uiState().targets.map { it.value })
     }
 
     @Test
@@ -216,33 +309,33 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `simple mode starts an activity`() = runTest {
-        createViewModel(intent(target = IntentTarget.RAW, isBroadcast = true))
+    fun `values of each target are kept when switching`() = runTest {
+        val rawIntent = intent(
+            target = IntentTarget.RAW,
+            isBroadcast = true,
+            intentAction = "com.example.ACTION",
+            extras = listOf(intentExtra(key = "EXTRA_COUNT", value = 3)),
+        )
+        createViewModel(rawIntent)
 
-        viewModel.setIsAdvancedConfiguration(false)
+        viewModel.setTarget(APP_TARGET)
+        assertEquals(intent(target = APP_TARGET), editedAction())
+        viewModel.setAppMessage("Morning")
 
-        assertEquals(IntentTarget.START_APP, editedAction().target)
-        assertFalse(editedAction().isBroadcast)
+        viewModel.setTarget(IntentTarget.RAW)
+        assertEquals(rawIntent, editedAction())
+
+        viewModel.setTarget(APP_TARGET)
+        assertEquals(intent(target = APP_TARGET, appMessage = "Morning"), editedAction())
     }
 
     @Test
-    fun `advanced mode keeps the sending type`() = runTest {
-        createViewModel(intent(target = IntentTarget.START_APP, isBroadcast = false))
-
-        viewModel.setIsAdvancedConfiguration(true)
-
-        assertEquals(IntentTarget.RAW, editedAction().target)
-        assertFalse(editedAction().isBroadcast)
-    }
-
-    @Test
-    fun `same configuration mode does not modify the action`() = runTest {
+    fun `same target does not modify the action`() = runTest {
         createViewModel(intent(target = IntentTarget.RAW, isBroadcast = true))
 
-        viewModel.setIsAdvancedConfiguration(true)
+        viewModel.setTarget(IntentTarget.RAW)
 
-        assertEquals(IntentTarget.RAW, editedAction().target)
-        assertTrue(editedAction().isBroadcast)
+        verify(exactly = 0) { mockEditionRepository.updateEditedIntentAndExtras(any()) }
     }
 
     @Test
@@ -323,7 +416,8 @@ class IntentViewModelTest {
     fun `intent fields are not set on another action type`() = runTest {
         createViewModel(systemAction())
 
-        viewModel.setIsAdvancedConfiguration(true)
+        viewModel.setTarget(IntentTarget.RAW)
+        viewModel.setAppMessage("message")
         viewModel.setActivitySelected(COMPONENT_NAME)
         viewModel.setSendingType(IntentSendingTypeDropdownItem(isBroadcast = true))
         viewModel.setIntentAction("action")
@@ -331,6 +425,7 @@ class IntentViewModelTest {
         viewModel.setComponentName(COMPONENT_NAME)
 
         verify(exactly = 0) { mockEditionRepository.updateEditedAction(any()) }
+        verify(exactly = 0) { mockEditionRepository.updateEditedIntentAndExtras(any()) }
         assertNull(viewModel.getIntentAction())
         assertEquals(0, viewModel.getIntentFlags())
         assertFalse(viewModel.isIntentBroadcast())
@@ -360,26 +455,42 @@ class IntentViewModelTest {
     }
 
     @Test
-    fun `save keeps the configuration mode and ends the action edition`() = runTest {
-        createViewModel(intent(target = IntentTarget.RAW))
+    fun `save keeps the target as default and ends the action edition`() = runTest {
+        IntentTarget.entries.forEach { target ->
+            createViewModel(intent(target = target))
 
-        viewModel.saveAction()
+            viewModel.saveAction()
 
-        verify { mockPreferencesEditor.putBoolean(any(), true) }
-        verify { mockEditionRepository.upsertEditedAction() }
+            verify { mockPreferencesEditor.putString(any(), target.name) }
+        }
+        verify(exactly = IntentTarget.entries.size) { mockEditionRepository.upsertEditedAction() }
     }
 
     @Test
-    fun `save keeps the simple configuration mode`() = runTest {
-        createViewModel(intent(target = IntentTarget.START_APP))
+    fun `save only keeps the values of the selected target`() = runTest {
+        val extras = listOf(intentExtra(key = "EXTRA_COUNT", value = 3))
+        createViewModel(
+            intent(
+                target = APP_TARGET,
+                isBroadcast = true,
+                intentAction = "com.example.ACTION",
+                flags = 4,
+                extras = extras,
+                appMessage = "Morning",
+            )
+        )
 
         viewModel.saveAction()
 
-        verify { mockPreferencesEditor.putBoolean(any(), false) }
+        assertEquals(intent(target = APP_TARGET, extras = extras, appMessage = "Morning"), editedAction())
+        verifyOrder {
+            mockEditionRepository.updateEditedAction(any())
+            mockEditionRepository.upsertEditedAction()
+        }
     }
 
     @Test
-    fun `delete and discard end the action edition without keeping the configuration mode`() = runTest {
+    fun `delete and discard end the action edition without keeping the target`() = runTest {
         createViewModel(intent())
 
         viewModel.deleteAction()
@@ -397,6 +508,12 @@ class IntentViewModelTest {
             context = mockContext,
             editionRepository = mockEditionRepository,
             editAction = EditActionUseCase(mockEditionRepository),
+            automationRepository = automationRepository,
+            getAutomationAppsState = GetAutomationAppsStateUseCase(
+                context = mockContext,
+                ioDispatcher = UnconfinedTestDispatcher(),
+                automationRepository = automationRepository,
+            ),
             getActivityApplicationInfo = mockGetActivityApplicationInfo,
         )
     }
@@ -408,6 +525,9 @@ class IntentViewModelTest {
     private fun uiState(): IntentUiState =
         checkNotNull(viewModel.uiState.value)
 
+    private inline fun <reified T : IntentContentUiState> content(): T =
+        uiState().content as T
+
     private fun editedAction(): Intent =
         editedActionStateFlow.value.value as Intent
 
@@ -418,6 +538,7 @@ class IntentViewModelTest {
         componentName: ComponentName? = null,
         flags: Int? = null,
         extras: List<IntentExtra<out Any>>? = null,
+        appMessage: String? = null,
     ) = Intent(
         id = ACTION_ID,
         eventId = EVENT_ID,
@@ -429,6 +550,7 @@ class IntentViewModelTest {
         componentName = componentName,
         flags = flags,
         extras = extras,
+        appMessage = appMessage,
     )
 
     private fun intentExtra(key: String?, value: Any?) = IntentExtra<Any>(
@@ -451,3 +573,6 @@ private val ACTION_ID = Identifier(id = 1L)
 private val EVENT_ID = Identifier(id = 2L)
 private const val ACTION_NAME = "Action"
 private val COMPONENT_NAME = ComponentName("com.example.app", "com.example.app.MainActivity")
+private val APP_TARGET = IntentTarget.entries.first { it.app != null }
+private val APP = checkNotNull(APP_TARGET.app)
+private val NOT_INSTALLED = AutomationAppStatus.NotInstalled("com.example.app")

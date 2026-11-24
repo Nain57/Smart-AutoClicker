@@ -17,18 +17,23 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationAppStatus
+import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedElementState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.BroadcastReceivedConditionUiState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.BroadcastReceivedConditionViewModel
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetAutomationAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.getBroadcastSourceItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.automation.toReceptionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAutomationRepository
 
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,6 +62,8 @@ class BroadcastReceivedConditionViewModelTest {
 
     private val mockEditionState: IEditionState = mockk(relaxed = true)
     private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
+
+    private val automationRepository = TestAutomationRepository()
 
     private lateinit var viewModel: BroadcastReceivedConditionViewModel
 
@@ -95,7 +102,7 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
-    fun `broadcast condition is displayed`() = runTest {
+    fun `system event condition is displayed`() = runTest {
         createViewModel(broadcastCondition(), canBeSaved = true)
         collectUiState()
 
@@ -104,11 +111,108 @@ class BroadcastReceivedConditionViewModelTest {
                 canBeSaved = true,
                 name = CONDITION_NAME,
                 nameError = false,
-                intentAction = INTENT_ACTION,
-                intentActionError = false,
+                source = BroadcastSource.SYSTEM,
+                sources = getBroadcastSourceItems(emptyMap(), emptySet()),
+                content = BroadcastContentUiState.System(SystemBroadcast.SCREEN_ON),
+                clearWhenVerified = true,
             ),
             viewModel.uiState.value,
         )
+    }
+
+    @Test
+    fun `missing system event is displayed`() = runTest {
+        createViewModel(broadcastCondition().copy(intentAction = ""))
+        collectUiState()
+
+        assertEquals(BroadcastContentUiState.System(event = null), uiState().content)
+    }
+
+    @Test
+    fun `custom broadcast condition is displayed`() = runTest {
+        createViewModel(broadcastCondition().copy(source = BroadcastSource.RAW))
+        collectUiState()
+
+        assertEquals(BroadcastContentUiState.Raw(INTENT_ACTION, intentActionError = false), uiState().content)
+    }
+
+    @Test
+    fun `automation app condition is displayed`() = runTest {
+        createViewModel(appCondition("door_open"))
+        collectUiState()
+
+        assertEquals(
+            BroadcastContentUiState.App(
+                automationRepository.getConnector(APP).toReceptionUiState("door_open", state = null)
+            ),
+            uiState().content,
+        )
+    }
+
+    @Test
+    fun `message of an automation app is updated`() = runTest {
+        createViewModel(appCondition(message = null))
+        collectUiState()
+        assertTrue((uiState().content as BroadcastContentUiState.App).app.messageError)
+
+        viewModel.setAppMessage("door_open")
+
+        assertEquals("door_open", editedCondition().appMessage)
+        assertFalse((uiState().content as BroadcastContentUiState.App).app.messageError)
+    }
+
+    @Test
+    fun `refresh updates the state of the automation apps, without their messages`() = runTest {
+        createViewModel(broadcastCondition())
+        collectUiState()
+        assertFalse(APP_SOURCE in uiState().sources.map { it.value })
+
+        viewModel.refreshAutomationApps()
+
+        assertEquals(BroadcastSource.entries, uiState().sources.map { it.value })
+        assertEquals(0, automationRepository.getConnector(APP).messagesRequestCount)
+    }
+
+    @Test
+    fun `missing automation app is only listed when it is the initial source`() = runTest {
+        automationRepository.connectors.values.forEach { it.testStatus = NOT_INSTALLED }
+        createViewModel(appCondition("door_open"))
+        collectUiState()
+        viewModel.refreshAutomationApps()
+        val expectedSources = BroadcastSource.entries.filter { it.app == null || it == APP_SOURCE }
+
+        assertEquals(expectedSources, uiState().sources.map { it.value })
+        assertEquals(NOT_INSTALLED, (uiState().content as BroadcastContentUiState.App).app.problem)
+
+        viewModel.setSource(BroadcastSource.RAW)
+
+        assertEquals(expectedSources, uiState().sources.map { it.value })
+    }
+
+    @Test
+    fun `values of each source are kept when switching`() = runTest {
+        createViewModel(broadcastCondition())
+
+        viewModel.setSource(APP_SOURCE)
+        assertEquals(appCondition(message = null), editedCondition())
+        viewModel.setAppMessage("door_open")
+
+        viewModel.setSource(BroadcastSource.SYSTEM)
+        assertEquals(broadcastCondition(), editedCondition())
+
+        viewModel.setSource(APP_SOURCE)
+        assertEquals(appCondition("door_open"), editedCondition())
+    }
+
+    @Test
+    fun `clear when verified is updated`() = runTest {
+        createViewModel(broadcastCondition())
+        collectUiState()
+
+        viewModel.setClearWhenVerified(false)
+
+        assertFalse(editedCondition().clearWhenVerified)
+        assertFalse(uiState().clearWhenVerified)
     }
 
     @Test
@@ -133,13 +237,12 @@ class BroadcastReceivedConditionViewModelTest {
 
     @Test
     fun `empty intent action is in error`() = runTest {
-        createViewModel(broadcastCondition())
+        createViewModel(broadcastCondition().copy(source = BroadcastSource.RAW))
         collectUiState()
 
         viewModel.setIntentAction("")
 
-        assertEquals("", uiState().intentAction)
-        assertTrue(uiState().intentActionError)
+        assertEquals(BroadcastContentUiState.Raw("", intentActionError = true), uiState().content)
     }
 
     @Test
@@ -152,19 +255,10 @@ class BroadcastReceivedConditionViewModelTest {
     }
 
     @Test
-    fun `curated intent action has the system source`() = runTest {
+    fun `intent action does not change the source`() = runTest {
         createViewModel(broadcastCondition().copy(source = BroadcastSource.RAW))
 
-        viewModel.setIntentAction("android.intent.action.BATTERY_LOW")
-
-        assertEquals(BroadcastSource.SYSTEM, editedCondition().source)
-    }
-
-    @Test
-    fun `other intent action has the raw source`() = runTest {
-        createViewModel(broadcastCondition())
-
-        viewModel.setIntentAction("com.example.ACTION")
+        viewModel.setIntentAction(SystemBroadcast.BATTERY_LOW.action)
 
         assertEquals(BroadcastSource.RAW, editedCondition().source)
     }
@@ -207,11 +301,30 @@ class BroadcastReceivedConditionViewModelTest {
         verify { mockEditionRepository.stopConditionEdition() }
     }
 
+    @Test
+    fun `save only keeps the values of the selected source`() = runTest {
+        createViewModel(appCondition("door_open").copy(intentAction = INTENT_ACTION))
+
+        viewModel.saveCondition()
+
+        assertEquals(appCondition("door_open"), editedCondition())
+        verifyOrder {
+            mockEditionRepository.updateEditedCondition(any())
+            mockEditionRepository.upsertEditedCondition()
+        }
+    }
+
     private fun createViewModel(editedCondition: TriggerCondition?, canBeSaved: Boolean = false) {
         editedConditionStateFlow.value =
             EditedElementState(editedCondition, hasChanged = false, canBeSaved = canBeSaved)
         viewModel = BroadcastReceivedConditionViewModel(
             editTriggerCondition = EditTriggerConditionUseCase(mockEditionRepository),
+            automationRepository = automationRepository,
+            getAutomationAppsState = GetAutomationAppsStateUseCase(
+                context = mockk(relaxed = true),
+                ioDispatcher = UnconfinedTestDispatcher(),
+                automationRepository = automationRepository,
+            ),
         )
     }
 
@@ -234,6 +347,9 @@ class BroadcastReceivedConditionViewModelTest {
         intentAction = INTENT_ACTION,
     )
 
+    private fun appCondition(message: String?) =
+        broadcastCondition().copy(source = APP_SOURCE, intentAction = "", appMessage = message)
+
     private fun timerCondition() = TriggerCondition.OnTimerReached(
         id = Identifier(id = 3L),
         eventId = EVENT_ID,
@@ -247,3 +363,6 @@ class BroadcastReceivedConditionViewModelTest {
 private val EVENT_ID = Identifier(id = 2L)
 private const val CONDITION_NAME = "Condition"
 private const val INTENT_ACTION = "android.intent.action.SCREEN_ON"
+private val APP_SOURCE = BroadcastSource.entries.first { it.app != null }
+private val APP = checkNotNull(APP_SOURCE.app)
+private val NOT_INSTALLED = AutomationAppStatus.NotInstalled("com.example.app")

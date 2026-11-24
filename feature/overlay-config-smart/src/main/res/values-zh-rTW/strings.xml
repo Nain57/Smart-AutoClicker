@@ -44,8 +44,6 @@
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_advanced">高級模式</string>
-    <string name="menu_item_title_simple">簡易模式</string>
     <string name="generic_config">設定</string>
     <string name="menu_item_title_more">更多</string>
     <string name="menu_item_title_conditions">條件</string>
