@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
+import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
 
 /** Builds the domain objects consumed by the gesture resolver. */
 internal object FingerResolverTestData {
@@ -46,6 +47,7 @@ internal object FingerResolverTestData {
     fun newProcessingState(): ProcessingState = ProcessingState(
         eventGroups = emptyList(),
         counters = listOf(Counter(COUNTER_NAME, COUNTER_VALUE.toDouble(), SCENARIO_ID)),
+        automationRepository = TestAutomationRepository,
         progressListener = null,
     )
 

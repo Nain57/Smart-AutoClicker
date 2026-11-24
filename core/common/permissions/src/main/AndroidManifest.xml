@@ -15,4 +15,9 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<manifest/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Needed to run the Tasker tasks. Declared by Tasker. -->
+    <uses-permission android:name="net.dinglisch.android.tasker.PERMISSION_RUN_TASKS" />
+
+</manifest>

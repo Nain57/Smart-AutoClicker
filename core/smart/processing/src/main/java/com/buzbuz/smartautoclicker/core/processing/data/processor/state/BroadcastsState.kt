@@ -19,9 +19,11 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.base.SafeBroadcastReceiver
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
@@ -49,6 +51,7 @@ interface IBroadcastsState {
  */
 internal class BroadcastsState(
     eventGroups: List<EventGroup>,
+    private val automationRepository: AutomationRepository,
 ) : IBroadcastsState {
 
     /** Map of the listened actions to the ids of the conditions listening to them. */
@@ -108,7 +111,19 @@ internal class BroadcastsState(
             }
 
     /** @return the broadcast action fulfilling the condition, null if it is never received. */
-    private fun TriggerCondition.OnBroadcastReceived.getReceptionAction(): String? =
-        if (source.app == null) intentAction
-        else null // The actions of the automation apps are not supported yet
+    private fun TriggerCondition.OnBroadcastReceived.getReceptionAction(): String? {
+        val app = source.app ?: return intentAction
+        val connector = automationRepository.getConnector(app)
+
+        val message = appMessage?.takeIf(connector::isValidForReception)
+        if (message == null) {
+            Log.w(TAG, "Invalid message, condition $id is never received")
+            return null
+        }
+
+        return connector.getReceptionAction(message)
+    }
 }
+
+/** Tag for logs. */
+private const val TAG = "BroadcastsState"

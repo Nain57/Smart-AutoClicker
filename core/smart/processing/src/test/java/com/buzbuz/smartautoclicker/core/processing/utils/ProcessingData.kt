@@ -81,6 +81,7 @@ internal object ProcessingData {
         source: BroadcastSource = BroadcastSource.RAW,
         clearWhenVerified: Boolean = true,
         @ConditionOperator operator: Int = AND,
+        appMessage: String? = if (source.app != null) "event" else null,
     ) = TriggerCondition.OnBroadcastReceived(
         id = Identifier(databaseId = id),
         eventId = Identifier(databaseId = 1L),
@@ -88,7 +89,7 @@ internal object ProcessingData {
         priority = 0,
         source = source,
         intentAction = action,
-        appMessage = if (source.app != null) "event" else null,
+        appMessage = appMessage,
         clearWhenVerified = clearWhenVerified,
         link = ConditionLink(operator = operator),
     )

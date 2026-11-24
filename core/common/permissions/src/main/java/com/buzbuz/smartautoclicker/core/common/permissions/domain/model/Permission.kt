@@ -65,7 +65,8 @@ sealed class Permission(internal val isOptional: Boolean) {
         /** The Android permission string value. */
         protected abstract val permissionString: String
 
-        protected open val fallbackSettingsIntent: Intent? = null
+        /** Starts the settings allowing to grant the permission, once the Android dialog can't be displayed any more. */
+        protected open fun getFallbackSettingsIntent(context: Context): Intent? = null
 
         override fun onStartRequestFlow(context: Context, launcher: ActivityResultLauncher<String>): Boolean {
             if (!hasBeenRequestedBefore(context)) {
@@ -78,7 +79,7 @@ sealed class Permission(internal val isOptional: Boolean) {
                 }
             }
 
-            fallbackSettingsIntent?.let { intent ->
+            getFallbackSettingsIntent(context)?.let { intent ->
                 try {
                     context.startActivity(intent)
                     return true

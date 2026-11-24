@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.Permissi
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionFlowStep
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionOverlay
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionTaskerRunTasks
 import com.buzbuz.smartautoclicker.core.common.permissions.internal.PermissionsControllerImpl
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -99,5 +100,10 @@ private fun Permission.toRequestUiState(): PermissionDialogUiState.Request =
         is PermissionAccessibilityService -> PermissionDialogUiState.Request(
             titleRes = R.string.dialog_title_permission_accessibility,
             descriptionRes = R.string.message_permission_desc_accessibility,
+        )
+
+        is PermissionTaskerRunTasks -> PermissionDialogUiState.Request(
+            titleRes = R.string.dialog_title_permission_tasker,
+            descriptionRes = R.string.message_permission_desc_tasker,
         )
     }

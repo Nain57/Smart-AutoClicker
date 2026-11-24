@@ -40,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.DetectorState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
+import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
 
 import io.mockk.MockKAnnotations
 import io.mockk.clearAllMocks
@@ -246,6 +247,7 @@ class DetectorEngineDetectionOrientationTests {
             appComponentsProvider = mockAppComponentsProvider,
             debuggingListener = mockDebuggingListener,
             ocrModelsRepository = mockOcrModelsRepository,
+            automationRepository = TestAutomationRepository,
         )
 
         var capturedListener: ((Context) -> Unit)? = null

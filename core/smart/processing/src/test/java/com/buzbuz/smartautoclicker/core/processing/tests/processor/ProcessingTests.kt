@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
+import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
 import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +96,7 @@ class ProcessingTests {
             counters = testScenario.counters,
             imageDetector = mockImageDetector,
             androidExecutor = mockAndroidExecutor,
+            automationRepository = TestAutomationRepository,
             bitmapSupplier = mockBitmapSupplier::getBitmap,
             onStopRequested = mockEndListener::onStopRequested,
             progressListener = mockProcessingListener,

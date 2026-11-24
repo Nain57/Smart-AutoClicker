@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.Permissi
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionFlowStep
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionOverlay
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionTaskerRunTasks
 import com.buzbuz.smartautoclicker.core.common.permissions.internal.PermissionsControllerImpl
 
 import io.mockk.every
@@ -100,6 +101,19 @@ class PermissionDialogViewModelTest {
             PermissionDialogUiState.Request(
                 titleRes = R.string.dialog_title_permission_overlay,
                 descriptionRes = R.string.message_permission_desc_overlay,
+            ),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun `tasker permission request`() {
+        currentStep.value = PermissionFlowStep.Request(mockk<PermissionTaskerRunTasks>())
+
+        assertEquals(
+            PermissionDialogUiState.Request(
+                titleRes = R.string.dialog_title_permission_tasker,
+                descriptionRes = R.string.message_permission_desc_tasker,
             ),
             viewModel.uiState.value,
         )

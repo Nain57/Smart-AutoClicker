@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.core.processing.tests
 
 import android.accessibilityservice.GestureDescription
+import android.content.ComponentName
+import android.content.Intent as AndroidIntent
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
@@ -32,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
+import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
@@ -48,6 +51,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResu
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
+import com.buzbuz.smartautoclicker.core.processing.utils.TestAutomationRepository
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
@@ -143,7 +147,7 @@ class ActionExecutorTests {
         MockitoAnnotations.openMocks(this)
         Dispatchers.setMain(StandardTestDispatcher())
 
-        actionExecutor = ActionExecutor(mockAndroidExecutor, mockProcessingState, randomize = false)
+        actionExecutor = ActionExecutor(mockAndroidExecutor, mockProcessingState, TestAutomationRepository, randomize = false)
     }
 
     @After
@@ -159,24 +163,88 @@ class ActionExecutorTests {
     }
 
     @Test
-    fun execute_intent_automationApps_ignored() = runTest {
-        val intents = IntentTarget.entries.filter { it.app != null }.mapIndexed { index, target ->
-            Intent(
-                id = Identifier(databaseId = index + 1L),
-                eventId = TEST_EVENT_ID,
-                name = TEST_NAME,
-                priority = index,
-                target = target,
-                isBroadcast = index % 2 == 0,
-                appMessage = "message",
+    fun execute_intent_automationApps_broadcastWhateverIsBroadcast() = runTest {
+        automationAppsTargets().forEach { target ->
+            listOf(true, false).forEach { isBroadcast ->
+                clearInvocations(mockAndroidExecutor)
+                val intent = getNewAutomationAppIntent(target, "message").copy(isBroadcast = isBroadcast)
+
+                actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+                val sentIntent = argumentCaptor<AndroidIntent>()
+                verify(mockAndroidExecutor).sendBroadcast(sentIntent.capture())
+                verify(mockAndroidExecutor, never()).startActivity(anyNotNull())
+                assertEquals(
+                    TestAutomationRepository.getSendingAction(target.app!!, "message"),
+                    sentIntent.firstValue.action,
+                )
+                assertNull(sentIntent.firstValue.extras)
+            }
+        }
+    }
+
+    @Test
+    fun execute_intent_automationApps_extras() = runTest {
+        val intent = getNewAutomationAppIntent(automationAppsTargets().first(), "message").copy(
+            extras = listOf(
+                getNewIntentExtra(1, "string", "value"),
+                getNewIntentExtra(2, "int", 42),
+                getNewIntentExtra(3, "incomplete", null),
+                getNewIntentExtra(4, null, "value"),
+            ),
+        )
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+        val sentIntent = argumentCaptor<AndroidIntent>()
+        verify(mockAndroidExecutor).sendBroadcast(sentIntent.capture())
+        assertEquals(setOf("string", "int"), sentIntent.firstValue.extras?.keySet())
+        assertEquals("String:value", sentIntent.firstValue.getStringExtra("string"))
+        assertEquals("Int:42", sentIntent.firstValue.getStringExtra("int"))
+    }
+
+    @Test
+    fun execute_intent_automationApps_androidFieldsNotUsed() = runTest {
+        val intent = getNewAutomationAppIntent(automationAppsTargets().first(), "message").copy(
+            intentAction = "org.action",
+            componentName = ComponentName("org.package", "org.package.Activity"),
+            flags = 1,
+        )
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+        val sentIntent = argumentCaptor<AndroidIntent>()
+        verify(mockAndroidExecutor).sendBroadcast(sentIntent.capture())
+        assertNotEquals("org.action", sentIntent.firstValue.action)
+        assertNull(sentIntent.firstValue.component)
+        assertEquals(0, sentIntent.firstValue.flags)
+    }
+
+    @Test
+    fun execute_intent_automationApps_invalidMessage_notSent() = runTest {
+        val intents = automationAppsTargets().flatMap { target ->
+            listOf(
+                getNewAutomationAppIntent(target, TestAutomationRepository.MESSAGE_INVALID_FOR_SENDING),
+                getNewAutomationAppIntent(target, null),
             )
         }
 
         actionExecutor.executeActions(getNewDefaultEvent(actions = intents), ConditionsResults())
 
-        assertEquals(2, intents.size)
         verify(mockAndroidExecutor, never()).sendBroadcast(anyNotNull())
         verify(mockAndroidExecutor, never()).startActivity(anyNotNull())
+    }
+
+    @Test
+    fun execute_intent_automationApps_messageInvalidForReception_sent() = runTest {
+        val intent = getNewAutomationAppIntent(
+            automationAppsTargets().first(),
+            TestAutomationRepository.MESSAGE_INVALID_FOR_RECEPTION,
+        )
+
+        actionExecutor.executeActions(getNewDefaultEvent(actions = listOf(intent)), ConditionsResults())
+
+        verify(mockAndroidExecutor).sendBroadcast(anyNotNull())
     }
 
     @Test
@@ -534,7 +602,11 @@ class ActionExecutorTests {
     @Test
     fun onScenarioLoopFinished_workaroundEnabled_workaroundDispatched() = runTest {
         actionExecutor = ActionExecutor(
-            mockAndroidExecutor, mockProcessingState, randomize = false, unblockWorkaroundEnabled = true,
+            mockAndroidExecutor,
+            mockProcessingState,
+            TestAutomationRepository,
+            randomize = false,
+            unblockWorkaroundEnabled = true,
         )
 
         actionExecutor.onScenarioLoopFinished()
@@ -545,7 +617,11 @@ class ActionExecutorTests {
     @Test
     fun onScenarioLoopFinished_workaroundEnabled_pointerHeld_nothingDispatched() = runTest {
         actionExecutor = ActionExecutor(
-            mockAndroidExecutor, mockProcessingState, randomize = false, unblockWorkaroundEnabled = true,
+            mockAndroidExecutor,
+            mockProcessingState,
+            TestAutomationRepository,
+            randomize = false,
+            unblockWorkaroundEnabled = true,
         )
         mockWhen(mockAndroidExecutor.getHeldPointer()).thenReturn(mock<HeldPointer>())
 
@@ -554,6 +630,26 @@ class ActionExecutorTests {
         // The workaround gesture continues nothing, dispatching it would cancel the held pointer
         verify(mockAndroidExecutor, never()).dispatchPixelWorkaroundGestureIfNeeded()
     }
+
+    private fun automationAppsTargets(): List<IntentTarget> =
+        IntentTarget.entries.filter { it.app != null }
+
+    private fun getNewAutomationAppIntent(target: IntentTarget, message: String?) = Intent(
+        id = Identifier(databaseId = 1L),
+        eventId = TEST_EVENT_ID,
+        name = TEST_NAME,
+        priority = 0,
+        target = target,
+        isBroadcast = false,
+        appMessage = message,
+    )
+
+    private fun getNewIntentExtra(id: Long, key: String?, value: Any?): IntentExtra<out Any> = IntentExtra(
+        id = Identifier(databaseId = id),
+        actionId = Identifier(databaseId = 1L),
+        key = key,
+        value = value,
+    )
 
     private fun getNewToggleEvent(
         toggleAll: Boolean = false,

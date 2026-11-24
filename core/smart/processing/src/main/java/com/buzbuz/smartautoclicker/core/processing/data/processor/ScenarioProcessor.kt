@@ -22,6 +22,7 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -43,6 +44,7 @@ import kotlinx.coroutines.yield
  * @param eventGroups the list of scenario events to be detected.
  * @param bitmapSupplier provides the conditions bitmaps.
  * @param androidExecutor execute the actions requiring an interaction with Android.
+ * @param automationRepository provides the access to the automation apps.
  * @param currentTimeMs provides the current time in milliseconds, used to time the gestures holds.
  * @param onStopRequested called when an end condition of the scenario have been reached or all events are disabled.
  * @param progressListener the object to notify for detection progress. Can be null if not required.
@@ -58,6 +60,7 @@ internal class ScenarioProcessor(
     eventGroups: List<EventGroup>,
     counters: List<Counter>,
     androidExecutor: AndroidActionExecutor,
+    automationRepository: AutomationRepository,
     unblockWorkaroundEnabled: Boolean = false,
     currentTimeMs: () -> Long = System::currentTimeMillis,
     private val bitmapSupplier: suspend (String, Int, Int) -> Bitmap?,
@@ -66,6 +69,7 @@ internal class ScenarioProcessor(
     @get:VisibleForTesting internal val processingState: ProcessingState = ProcessingState(
         eventGroups = eventGroups,
         counters = counters,
+        automationRepository = automationRepository,
         progressListener = progressListener,
     ),
     private val conditionsVerifier: ConditionsVerifier = ConditionsVerifier(
@@ -78,6 +82,7 @@ internal class ScenarioProcessor(
     private val actionExecutor: ActionExecutor = ActionExecutor(
         androidExecutor = androidExecutor,
         processingState = processingState,
+        automationRepository = automationRepository,
         randomize = randomize,
         unblockWorkaroundEnabled = unblockWorkaroundEnabled,
         currentTimeMs = currentTimeMs,

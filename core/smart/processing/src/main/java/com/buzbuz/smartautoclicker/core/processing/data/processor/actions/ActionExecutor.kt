@@ -27,6 +27,8 @@ import com.buzbuz.smartautoclicker.core.common.actions.model.ActionNotificationR
 import com.buzbuz.smartautoclicker.core.common.actions.text.findCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.text.replaceCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.utils.getPauseDurationMs
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationApp
+import com.buzbuz.smartautoclicker.core.common.intents.automation.AutomationRepository
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -56,12 +58,14 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * @param androidExecutor the executor for the actions requiring an interaction with Android.
  * @param processingState the state of the current processing (counters, enabled events...).
+ * @param automationRepository provides the access to the automation apps.
  * @param randomize true to randomize the actions values a bit (positions, timers...), false to be precise.
  * @param currentTimeMs provides the current time in milliseconds, used to time the [Hold.ForDuration].
  */
 internal class ActionExecutor(
     private val androidExecutor: AndroidActionExecutor,
     private val processingState: ProcessingState,
+    private val automationRepository: AutomationRepository,
     randomize: Boolean,
     private val unblockWorkaroundEnabled: Boolean = false,
     private val currentTimeMs: () -> Long = System::currentTimeMillis,
@@ -241,23 +245,12 @@ internal class ActionExecutor(
      * @param intent the intent to be executed.
      */
     private suspend fun executeIntent(intent: Intent) {
-        if (intent.target.app != null) {
-            Log.w(TAG, "Automation apps are not supported yet, ignoring intent ${intent.id}")
-            return
-        }
+        val app = intent.target.app
+        val androidIntent =
+            if (app != null) createAutomationAppIntent(intent, app) ?: return
+            else createAndroidIntent(intent)
 
-        val androidIntent = AndroidIntent().apply {
-            action = intent.intentAction!!
-            flags = intent.flags!!
-
-            intent.componentName?.let {
-                component = intent.componentName
-            }
-
-            intent.extras?.forEach { putDomainExtra(it) }
-        }
-
-        if (intent.isBroadcast) {
+        if (intent.isBroadcast || app != null) {
             withContext(Dispatchers.Main) {
                 androidExecutor.sendBroadcast(androidIntent)
             }
@@ -268,6 +261,39 @@ internal class ActionExecutor(
             }
             delay(INTENT_START_ACTIVITY_DELAY.milliseconds)
         }
+    }
+
+    private fun createAndroidIntent(intent: Intent): AndroidIntent =
+        AndroidIntent().apply {
+            action = intent.intentAction!!
+            flags = intent.flags!!
+
+            intent.componentName?.let {
+                component = intent.componentName
+            }
+
+            intent.extras?.forEach { putDomainExtra(it) }
+        }
+
+    /** @return the intent sending the message to the automation app, null if this message can't be sent. */
+    private fun createAutomationAppIntent(intent: Intent, app: AutomationApp): AndroidIntent? {
+        val connector = automationRepository.getConnector(app)
+
+        val message = intent.appMessage?.takeIf(connector::isValidForSending)
+        if (message == null) {
+            Log.w(TAG, "Invalid message, ignoring intent ${intent.id}")
+            return null
+        }
+
+        val extras = buildMap<String, Any> {
+            intent.extras?.forEach { extra ->
+                val key = extra.key ?: return@forEach
+                val value = extra.value ?: return@forEach
+                put(key, value)
+            }
+        }
+
+        return connector.createIntent(message, extras)
     }
 
     /**

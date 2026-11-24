@@ -17,12 +17,17 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Needed to get the list of applications to start when creating an intent action.-->
     <queries>
+        <!-- Needed to get the list of applications to start when creating an intent action.-->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+
+        <!-- Needed to know the state of the automation applications, and to get the Tasker tasks. -->
+        <package android:name="net.dinglisch.android.taskerm" />
+        <package android:name="net.dinglisch.android.tasker" />
+        <package android:name="com.arlosoft.macrodroid" />
     </queries>
 
 </manifest>
