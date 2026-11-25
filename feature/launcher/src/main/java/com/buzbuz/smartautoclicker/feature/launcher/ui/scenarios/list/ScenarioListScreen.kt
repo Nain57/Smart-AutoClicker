@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
@@ -47,12 +48,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -64,9 +67,14 @@ import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScrollerState
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.getScenarioSection
+import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.scenarioSectionText
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.dialogs.DeleteScenarioDialog
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.dialogs.ImportExportDialog
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.GridCell
@@ -85,6 +93,9 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Back
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import java.util.TimeZone
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -185,6 +196,21 @@ internal fun ScenarioList(
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val fabScrollConnection = remember { HideOnScrollConnection() }
+    val gridState = rememberLazyStaggeredGridState()
+    val fastScrollerState = rememberFastScrollerState(gridState)
+
+    // The fast scroller isn't a nested scroll: without it, what a swipe has hidden stays so at the top of the list
+    LaunchedEffect(fastScrollerState, scrollBehavior.state) {
+        snapshotFlow { fastScrollerState.isDragged }.drop(1).collectLatest { isDragged ->
+            if (isDragged || gridState.canScrollBackward) return@collectLatest
+
+            fabScrollConnection.show()
+            scrollBehavior.state.contentOffset = 0f
+            animate(initialValue = scrollBehavior.state.heightOffset, targetValue = 0f) { heightOffset, _ ->
+                scrollBehavior.state.heightOffset = heightOffset
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier
@@ -210,7 +236,7 @@ internal fun ScenarioList(
         floatingActionButton = {
             AnimatedVisibility(
                 visible = uiState != null && uiState.type == ScenarioListUiState.Type.SELECTION && !uiState.isEmpty &&
-                        fabScrollConnection.isVisible,
+                        fabScrollConnection.isVisible && !fastScrollerState.isDragged,
                 enter = scaleIn(),
                 exit = scaleOut(),
             ) {
@@ -234,6 +260,8 @@ internal fun ScenarioList(
 
             else -> ScenarioGrid(
                 items = uiState.listContent,
+                gridState = gridState,
+                fastScrollerState = fastScrollerState,
                 contentPadding = contentPadding,
                 onStartClick = onStartClick,
                 onExpandCollapseClick = onExpandCollapseClick,
@@ -254,6 +282,8 @@ internal fun ScenarioList(
 @Composable
 private fun ScenarioGrid(
     items: List<Item>,
+    gridState: LazyStaggeredGridState,
+    fastScrollerState: FastScrollerState,
     contentPadding: PaddingValues,
     onStartClick: (Item.ScenarioItem) -> Unit,
     onExpandCollapseClick: (Item.ScenarioItem) -> Unit,
@@ -268,7 +298,6 @@ private fun ScenarioGrid(
     onSortOrderClick: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val gridState = rememberLazyStaggeredGridState()
     // The touch target of the chips is taller than them
     val listTopPadding = if (items.firstOrNull() is Item.SortItem) KlickrTheme.spacing.xs else KlickrTheme.spacing.s
 
@@ -329,7 +358,34 @@ private fun ScenarioGrid(
                 }
             }
         }
+
+        FastScroller(
+            state = fastScrollerState,
+            label = { index -> scenarioSectionLabel(items, index.coerceAtLeast(firstScenarioIndex)) },
+            modifier = Modifier.padding(
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding(),
+            ),
+        )
     }
+}
+
+/** @return the section of the scenario at [index], null if the list isn't sorted. */
+@Composable
+private fun scenarioSectionLabel(items: List<Item>, index: Int): String? {
+    val sortItem = items.firstOrNull() as? Item.SortItem ?: return null
+    val scenarioItem = items.getOrNull(index) as? Item.ScenarioItem ?: return null
+    val locale = LocalConfiguration.current.locales[0]
+
+    return scenarioSectionText(
+        getScenarioSection(
+            sortType = sortItem.sortType,
+            item = scenarioItem,
+            now = System.currentTimeMillis(),
+            timeZone = TimeZone.getDefault(),
+            locale = locale,
+        )
+    )
 }
 
 @Composable
@@ -359,6 +415,10 @@ private class HideOnScrollConnection : NestedScrollConnection {
 
     var isVisible by mutableStateOf(true)
         private set
+
+    fun show() {
+        isVisible = true
+    }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (available.y < -1f) isVisible = false

@@ -148,17 +148,18 @@ internal fun getLastUsed(timestamp: Long, now: Long, timeZone: TimeZone): LastUs
 }
 
 /** @return the number of midnights between two timestamps, as a day doesn't always last 24 hours. */
-internal fun getDaysBetween(start: Long, end: Long, timeZone: TimeZone): Int =
-    ((getStartOfDay(end, timeZone) - getStartOfDay(start, timeZone)) / MILLIS_PER_DAY.toDouble()).roundToInt()
+internal fun getDaysBetween(start: Long, end: Long, timeZone: TimeZone): Int {
+    val elapsedMs = getStartOfDay(end, timeZone).timeInMillis - getStartOfDay(start, timeZone).timeInMillis
+    return (elapsedMs / MILLIS_PER_DAY.toDouble()).roundToInt()
+}
 
-private fun getStartOfDay(timestamp: Long, timeZone: TimeZone): Long =
-    Calendar.getInstance(timeZone).run {
+internal fun getStartOfDay(timestamp: Long, timeZone: TimeZone): Calendar =
+    Calendar.getInstance(timeZone).apply {
         timeInMillis = timestamp
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
-        timeInMillis
     }
 
 internal data class DurationParts(val hours: Int, val minutes: Int)

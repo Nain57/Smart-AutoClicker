@@ -53,6 +53,15 @@
     <string name="item_scenario_last_used_last_week">Last week</string>
     <string name="item_scenario_last_used_last_month">Last month</string>
     <string name="item_scenario_last_used_over_a_year">Over a year ago</string>
+    <string name="item_scenario_section_today">Today</string>
+    <string name="item_scenario_section_this_week">This week</string>
+    <string name="item_scenario_section_this_month">This month</string>
+    <string name="item_scenario_section_older">Older</string>
+    <string name="item_scenario_section_never">Never</string>
+    <!-- Number of runs of the scenarios, from %1$s to %2$s -->
+    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
+    <!-- Number of runs of the scenarios, %1$s or more -->
+    <string name="item_scenario_section_runs_min">%1$s+</string>
     <plurals name="item_scenario_run_count">
         <item quantity="one">%1$s run</item>
         <item quantity="other">%1$s runs</item>
