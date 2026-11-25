@@ -55,6 +55,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
  * @param buttonChecked null for a simple action button. Otherwise, the button is a toggle and the input is
  * disabled while it is checked.
  * @param showButton false to hide the button.
+ * @param buttonEnabled false to grey out the button. The input isn't affected.
  */
 @Composable
 fun TextInputWithButtonField(
@@ -66,6 +67,7 @@ fun TextInputWithButtonField(
     buttonContentDescription: String? = null,
     buttonChecked: Boolean? = null,
     showButton: Boolean = true,
+    buttonEnabled: Boolean = true,
     isError: Boolean = false,
     errorText: String? = null,
     helperText: String? = null,
@@ -98,7 +100,7 @@ fun TextInputWithButtonField(
                     .height(OutlinedTextFieldDefaults.MinHeight),
                 contentAlignment = Alignment.Center,
             ) {
-                InputButton(buttonIcon, buttonContentDescription, buttonChecked, onButtonClick)
+                InputButton(buttonIcon, buttonContentDescription, buttonChecked, buttonEnabled, onButtonClick)
             }
         }
     }
@@ -119,6 +121,7 @@ fun TextInputWithButtonField(
     buttonContentDescription: String? = null,
     buttonChecked: Boolean? = null,
     showButton: Boolean = true,
+    buttonEnabled: Boolean = true,
     isError: Boolean = false,
     errorText: String? = null,
     helperText: String? = null,
@@ -136,6 +139,7 @@ fun TextInputWithButtonField(
         buttonContentDescription = buttonContentDescription,
         buttonChecked = buttonChecked,
         showButton = showButton,
+        buttonEnabled = buttonEnabled,
         isError = isError,
         errorText = errorText,
         helperText = helperText,
@@ -150,6 +154,7 @@ private fun InputButton(
     @DrawableRes icon: Int,
     contentDescription: String?,
     checked: Boolean?,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     if (checked == null) {
@@ -158,6 +163,7 @@ private fun InputButton(
             contentDescription = contentDescription,
             onClick = onClick,
             style = IconButtonStyle.Outlined,
+            enabled = enabled,
         )
     } else {
         CheckableIconButton(
@@ -165,6 +171,7 @@ private fun InputButton(
             contentDescription = contentDescription,
             checked = checked,
             onCheckedChange = { onClick() },
+            enabled = enabled,
         )
     }
 }
@@ -196,6 +203,15 @@ private fun TextInputWithButtonFieldPreview() {
                     onButtonClick = { isInfinite = !isInfinite },
                     buttonChecked = isInfinite,
                     keyboardOptions = DefaultKeyboardOptions.copy(keyboardType = KeyboardType.Number),
+                )
+
+                TextInputWithButtonField(
+                    value = "Value",
+                    onValueChange = {},
+                    label = "Disabled button",
+                    buttonIcon = R.drawable.ds_ic_search,
+                    onButtonClick = {},
+                    buttonEnabled = false,
                 )
 
                 TextInputWithButtonField(

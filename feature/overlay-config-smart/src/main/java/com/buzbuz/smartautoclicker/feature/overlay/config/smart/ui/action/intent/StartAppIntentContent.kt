@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.Fiel
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationIcon
 
 /** The content of the [IntentDialog] for an intent starting an application. */
 @Composable

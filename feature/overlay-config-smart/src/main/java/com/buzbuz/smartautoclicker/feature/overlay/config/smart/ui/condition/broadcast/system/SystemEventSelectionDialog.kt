@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,26 +25,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -62,6 +54,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestina
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.toShortActionName
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.selection.SelectableListItem
 
 /**
  * Selects an event sent by the Android system. Push it over the current dialog, as the user goes back to it right after
@@ -191,59 +184,14 @@ private fun SystemEventList(
             itemsIndexed(group.events, key = { _, event -> event }) { index, event ->
                 Column {
                     if (index > 0) HorizontalDivider()
-                    SystemEventListItem(
-                        event = event,
+                    SelectableListItem(
+                        title = stringResource(event.nameRes),
                         isSelected = event == selectedEvent,
                         onClick = { onEventClicked(event) },
+                        description = event.action.toShortActionName(),
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SystemEventListItem(
-    event: SystemBroadcast,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val contentColor =
-        if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-        else MaterialTheme.colorScheme.onSurface
-    val descriptionColor =
-        if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-        else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = KlickrTheme.dimensions.itemHeightBig)
-            .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(event.nameRes),
-                style = KlickrTheme.typography.listItemTitle,
-                color = contentColor,
-            )
-            Text(
-                text = event.action.toShortActionName(),
-                style = MaterialTheme.typography.bodySmall,
-                color = descriptionColor,
-            )
-        }
-
-        if (isSelected) {
-            Icon(
-                painter = painterResource(R.drawable.ds_ic_confirm),
-                contentDescription = null,
-                tint = contentColor,
-            )
         }
     }
 }

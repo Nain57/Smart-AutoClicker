@@ -22,6 +22,8 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetLauncherApplicationsInfoUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationSelectionUiState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationSelectionViewModel
 
 import io.mockk.coEvery
 import io.mockk.coVerify

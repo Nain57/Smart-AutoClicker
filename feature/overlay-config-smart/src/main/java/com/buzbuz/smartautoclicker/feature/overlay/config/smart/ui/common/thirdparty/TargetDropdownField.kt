@@ -56,7 +56,7 @@ import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppS
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.ThirdPartyAppState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.ApplicationIcon
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationIcon
 
 /** Selects the target of an intent action or the source of a broadcast condition. */
 @OptIn(ExperimentalMaterial3Api::class)

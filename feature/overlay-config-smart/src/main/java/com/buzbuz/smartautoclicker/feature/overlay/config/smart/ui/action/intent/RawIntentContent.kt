@@ -45,6 +45,7 @@ internal fun RawIntentContent(
     onComponentNameChanged: (String) -> Unit,
     onComponentNameSearchClicked: () -> Unit,
     onExtraClicked: (IntentExtra<out Any>) -> Unit,
+    onAddExtraClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isActivity = !uiState.sendingType.isBroadcast
@@ -98,6 +99,7 @@ internal fun RawIntentContent(
         IntentExtrasCard(
             extras = uiState.extras,
             onExtraClicked = onExtraClicked,
+            onAddExtraClicked = onAddExtraClicked,
         )
     }
 }
@@ -125,6 +127,7 @@ private fun RawIntentContentPreview() {
                 onComponentNameChanged = {},
                 onComponentNameSearchClicked = {},
                 onExtraClicked = {},
+                onAddExtraClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
             )
         }

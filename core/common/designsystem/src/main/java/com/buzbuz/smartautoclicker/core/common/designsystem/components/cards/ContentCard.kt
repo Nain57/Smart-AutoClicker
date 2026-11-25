@@ -20,16 +20,22 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.R
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.TitleIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SliderField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -41,6 +47,7 @@ enum class CardStyle { Elevated, Filled, Outlined }
  * Card grouping some content, with an optional [title] above it.
  * Clickable when [onClick] is set.
  *
+ * @param titleAction displayed at the end of the [title], usually a [TitleIconButton]. Ignored without title.
  * @param contentPadding padding around the title and the content. Use [NoCardPadding] for edge to edge content.
  * @param border border drawn around the card, replacing the default one of the [CardStyle.Outlined] style.
  */
@@ -48,6 +55,7 @@ enum class CardStyle { Elevated, Filled, Outlined }
 fun ContentCard(
     modifier: Modifier = Modifier,
     title: String? = null,
+    titleAction: (@Composable () -> Unit)? = null,
     style: CardStyle = CardStyle.Elevated,
     onClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = CardDefaultPadding,
@@ -57,11 +65,7 @@ fun ContentCard(
     val cardContent: @Composable ColumnScope.() -> Unit = {
         Column(modifier = Modifier.fillMaxWidth().padding(contentPadding)) {
             if (title != null) {
-                Text(
-                    text = title,
-                    modifier = Modifier.padding(bottom = KlickrTheme.spacing.m),
-                    style = KlickrTheme.typography.cardTitle,
-                )
+                CardTitle(title, titleAction)
             }
             content()
         }
@@ -107,6 +111,33 @@ fun ContentCard(
     }
 }
 
+@Composable
+private fun CardTitle(title: String, action: (@Composable () -> Unit)?) {
+    if (action == null) {
+        Text(
+            text = title,
+            modifier = Modifier.padding(bottom = KlickrTheme.spacing.m),
+            style = KlickrTheme.typography.cardTitle,
+        )
+        return
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = KlickrTheme.spacing.m)
+            .height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = KlickrTheme.typography.cardTitle,
+        )
+        action()
+    }
+}
+
 val NoCardPadding: PaddingValues = PaddingValues()
 
 private val CardDefaultPadding: PaddingValues
@@ -125,6 +156,15 @@ private fun ContentCardPreview() {
                     SliderField(title = "Slider field", value = 4f, onValueChange = {}, valueRange = 0f..20f)
                 }
                 ContentCard(modifier = Modifier.fillMaxWidth(), title = "Filled card", style = CardStyle.Filled) {
+                    Text("Card content")
+                }
+                ContentCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = "Card with a title action",
+                    titleAction = {
+                        TitleIconButton(icon = R.drawable.ds_ic_add, contentDescription = null, onClick = {})
+                    },
+                ) {
                     Text("Card content")
                 }
                 ContentCard(modifier = Modifier.fillMaxWidth(), style = CardStyle.Outlined, onClick = {}) {

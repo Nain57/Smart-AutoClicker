@@ -30,7 +30,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.thi
  * State of the [ThirdPartyAppContent].
  *
  * @param problem what prevents the app from being used, null if there is nothing to display.
- * @param messageGroups the messages the user can pick from, null if they can only be typed.
+ * @param messageGroups the messages the user can pick from, empty if they can only be typed.
  * @param klickrAction the Klick'r action to set in the app, null if it doesn't need it or if the message is invalid.
  * @param installedPackage the package of the app to open, null if it isn't installed.
  */
@@ -41,7 +41,7 @@ data class ThirdPartyAppUiState(
     val problem: ThirdPartyAppStatus?,
     val message: String,
     val messageError: Boolean,
-    val messageGroups: List<ThirdPartyMessageGroup>?,
+    val messageGroups: List<ThirdPartyMessageGroup>,
     val klickrAction: String?,
     val installedPackage: String?,
 )
@@ -94,7 +94,7 @@ private fun ThirdPartyConnector.toUiState(
     message: String,
     isMessageValid: Boolean,
     problem: ThirdPartyAppStatus?,
-    messageGroups: List<ThirdPartyMessageGroup>?,
+    messageGroups: List<ThirdPartyMessageGroup>,
     installedPackage: String?,
 ): ThirdPartyAppUiState =
     ThirdPartyAppUiState(
@@ -117,5 +117,5 @@ private fun List<ThirdPartyMessage>.toGroups(): List<ThirdPartyMessageGroup> =
         .map { (group, messages) -> ThirdPartyMessageGroup(group, messages.map { it.name }) }
         .sortedBy { group -> group.name != null }
 
-private fun List<String>.toSingleGroup(): List<ThirdPartyMessageGroup>? =
-    if (isEmpty()) null else listOf(ThirdPartyMessageGroup(name = null, messages = this))
+private fun List<String>.toSingleGroup(): List<ThirdPartyMessageGroup> =
+    if (isEmpty()) emptyList() else listOf(ThirdPartyMessageGroup(name = null, messages = this))

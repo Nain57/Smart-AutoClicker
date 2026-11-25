@@ -45,9 +45,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.FabColumn
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.PrimaryFab
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -70,7 +68,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starte
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.copyToClipboard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.ListBottomPaddingWithFab
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.message.pushThirdPartyMessageSelection
 
 /**
  * The configuration of the edited intent action. The action edition must be started before pushing it, and this
@@ -103,6 +101,8 @@ internal fun IntentScreen(
         backStack.push(ExtraConfigDestination, displayOverCurrent = true)
     }
 
+    val onAddExtraClicked = dropUnlessResumed { pushExtraConfig(viewModel.createNewExtra()) }
+
     BackHandler(onBack = onDismiss)
 
     LaunchedEffect(viewModel) {
@@ -123,7 +123,6 @@ internal fun IntentScreen(
         onSaveClicked = dropUnlessResumed { close(viewModel::saveAction) },
         onDeleteClicked = dropUnlessResumed { close(viewModel::deleteAction) },
         onDismissClicked = dropUnlessResumed(block = onDismiss),
-        onAddExtraClicked = dropUnlessResumed { pushExtraConfig(viewModel.createNewExtra()) },
     ) { content ->
         when (content) {
             is IntentContentUiState.StartApp -> StartAppIntentContent(
@@ -168,15 +167,20 @@ internal fun IntentScreen(
                     )
                 },
                 onExtraClicked = pushExtraConfig,
+                onAddExtraClicked = onAddExtraClicked,
             )
 
             is IntentContentUiState.App -> ThirdPartyAppIntentContent(
                 uiState = content,
                 onMessageChanged = viewModel::setAppMessage,
+                onPickMessageClicked = dropUnlessResumed {
+                    backStack.pushThirdPartyMessageSelection(content.app, viewModel::setAppMessage)
+                },
                 onFixClicked = { status -> backStack.pushThirdPartyAppFix(context, content.app.app, status) },
                 onCopyClicked = context::copyToClipboard,
                 onOpenAppClicked = { packageName -> backStack.pushThirdPartyApp(context, packageName) },
                 onExtraClicked = pushExtraConfig,
+                onAddExtraClicked = onAddExtraClicked,
             )
         }
     }
@@ -194,12 +198,9 @@ internal fun IntentDialog(
     onSaveClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
     onDismissClicked: () -> Unit,
-    onAddExtraClicked: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (uiState: IntentContentUiState) -> Unit,
 ) {
-    val hasExtras = uiState != null && uiState.content !is IntentContentUiState.StartApp
-
     DialogScaffold(
         title = stringResource(R.string.dialog_title_intent),
         onDismissClick = onDismissClicked,
@@ -220,17 +221,6 @@ internal fun IntentDialog(
                 enabled = uiState?.canBeSaved == true,
             )
         },
-        floatingActionButton = {
-            if (hasExtras) {
-                FabColumn {
-                    PrimaryFab(
-                        icon = R.drawable.ds_ic_add,
-                        contentDescription = stringResource(R.string.content_desc_add_button),
-                        onClick = onAddExtraClicked,
-                    )
-                }
-            }
-        },
     ) {
         if (uiState == null) {
             Box(modifier = Modifier.fillMaxWidth().padding(KlickrTheme.spacing.xxl)) {
@@ -242,12 +232,7 @@ internal fun IntentDialog(
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(
-                    start = KlickrTheme.spacing.l,
-                    end = KlickrTheme.spacing.l,
-                    top = KlickrTheme.spacing.xl,
-                    bottom = if (hasExtras) ListBottomPaddingWithFab else KlickrTheme.spacing.xl,
-                ),
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
         ) {
             TextInputField(
@@ -291,7 +276,6 @@ private fun IntentDialogPreview() {
             onSaveClicked = {},
             onDeleteClicked = {},
             onDismissClicked = {},
-            onAddExtraClicked = {},
         ) { content ->
             if (content is IntentContentUiState.StartApp) {
                 StartAppIntentContent(uiState = content, onApplicationClicked = {})

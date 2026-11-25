@@ -325,7 +325,7 @@ class BroadcastReceivedConditionViewModelTest {
     fun `messages already received from the app can be picked`() = runTest {
         createViewModel(appCondition("door_open"))
         collectUiState()
-        assertNull((uiState().content as BroadcastContentUiState.App).app.messageGroups)
+        assertTrue((uiState().content as BroadcastContentUiState.App).app.messageGroups.isEmpty())
 
         receivedMessagesFlow.value = mapOf(APP to listOf("door_close", "door_open"))
 

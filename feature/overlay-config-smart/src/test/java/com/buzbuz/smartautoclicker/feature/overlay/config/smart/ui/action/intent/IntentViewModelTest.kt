@@ -512,7 +512,7 @@ class IntentViewModelTest {
     fun `messages already sent to the app can be picked`() = runTest {
         createViewModel(intent(target = APP_TARGET, appMessage = "Morning"))
         collectUiState()
-        assertNull(content<IntentContentUiState.App>().app.messageGroups)
+        assertTrue(content<IntentContentUiState.App>().app.messageGroups.isEmpty())
 
         sentMessagesFlow.value = mapOf(APP to listOf("Evening", "Morning"))
 

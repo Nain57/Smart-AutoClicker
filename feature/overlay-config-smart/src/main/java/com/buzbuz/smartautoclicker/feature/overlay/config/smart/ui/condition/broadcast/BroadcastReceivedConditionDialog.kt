@@ -64,8 +64,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starte
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyAppFix
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppContent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.copyToClipboard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.message.pushThirdPartyMessageSelection
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.broadcast.system.SystemEventSelectionDestination
 
 /**
@@ -126,6 +128,9 @@ internal fun BroadcastReceivedConditionScreen(
         },
         onIntentActionChanged = viewModel::setIntentAction,
         onAppMessageChanged = viewModel::setAppMessage,
+        onPickAppMessageClicked = { app ->
+            backStack.pushThirdPartyMessageSelection(app, viewModel::setAppMessage)
+        },
         onAppFixClicked = { app, status -> backStack.pushThirdPartyAppFix(context, app, status) },
         onCopyClicked = context::copyToClipboard,
         onOpenAppClicked = { packageName -> backStack.pushThirdPartyApp(context, packageName) },
@@ -145,6 +150,7 @@ internal fun BroadcastReceivedConditionDialog(
     onSystemEventClicked: () -> Unit,
     onIntentActionChanged: (String) -> Unit,
     onAppMessageChanged: (String) -> Unit,
+    onPickAppMessageClicked: (ThirdPartyAppUiState) -> Unit,
     onAppFixClicked: (ThirdPartyApp, ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
     onOpenAppClicked: (packageName: String) -> Unit,
@@ -219,6 +225,7 @@ internal fun BroadcastReceivedConditionDialog(
                     is BroadcastContentUiState.App -> ThirdPartyAppContent(
                         uiState = content.app,
                         onMessageChanged = onAppMessageChanged,
+                        onPickMessageClicked = dropUnlessResumed { onPickAppMessageClicked(content.app) },
                         onFixClicked = { status -> onAppFixClicked(content.app.app, status) },
                         onCopyClicked = onCopyClicked,
                         onOpenAppClicked = onOpenAppClicked,
@@ -258,6 +265,7 @@ private fun BroadcastReceivedConditionDialogPreview() {
             onSystemEventClicked = {},
             onIntentActionChanged = {},
             onAppMessageChanged = {},
+            onPickAppMessageClicked = {},
             onAppFixClicked = { _, _ -> },
             onCopyClicked = {},
             onOpenAppClicked = {},

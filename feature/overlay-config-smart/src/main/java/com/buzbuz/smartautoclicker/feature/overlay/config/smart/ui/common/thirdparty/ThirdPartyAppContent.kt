@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatter
 internal fun ThirdPartyAppContent(
     uiState: ThirdPartyAppUiState,
     onMessageChanged: (String) -> Unit,
+    onPickMessageClicked: () -> Unit,
     onFixClicked: (ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
     onOpenAppClicked: (packageName: String) -> Unit,
@@ -58,7 +59,8 @@ internal fun ThirdPartyAppContent(
             label = stringResource(uiState.texts.messageLabelRes),
             rule = stringResource(uiState.texts.messageRuleRes),
             isError = uiState.messageError,
-            messageGroups = uiState.messageGroups,
+            canPickMessage = uiState.messageGroups.isNotEmpty(),
+            onPickMessageClicked = onPickMessageClicked,
         )
 
         if (uiState.klickrAction != null) {
@@ -81,6 +83,7 @@ private fun ThirdPartyAppContentPreview() {
             ThirdPartyAppContent(
                 uiState = previewThirdPartyAppUiState,
                 onMessageChanged = {},
+                onPickMessageClicked = {},
                 onFixClicked = {},
                 onCopyClicked = {},
                 onOpenAppClicked = {},
@@ -97,7 +100,7 @@ internal val previewThirdPartyAppUiState = ThirdPartyAppUiState(
     problem = ThirdPartyAppStatus.NotInstalled("com.example.app"),
     message = "door_open",
     messageError = false,
-    messageGroups = null,
+    messageGroups = emptyList(),
     klickrAction = "com.buzbuz.smartautoclicker.event.door_open",
     installedPackage = null,
 )

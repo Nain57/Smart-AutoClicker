@@ -414,6 +414,8 @@
 
     <string name="third_party_event_message_label">Event name</string>
     <string name="third_party_event_message_rule">Letters, digits and _ only</string>
+    <string name="search_view_hint_third_party_message">Search by name</string>
+    <string name="message_empty_third_party_message">Nothing found</string>
     <string name="third_party_open_app_button">Open %1$s</string>
 
     <string name="third_party_tasker_name" translatable="false">Tasker</string>

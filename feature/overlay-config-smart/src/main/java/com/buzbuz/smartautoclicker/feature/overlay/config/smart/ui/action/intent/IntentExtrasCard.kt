@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.TitleIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
@@ -40,12 +41,20 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 internal fun IntentExtrasCard(
     extras: List<IntentExtraItem>,
     onExtraClicked: (IntentExtra<out Any>) -> Unit,
+    onAddExtraClicked: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
 ) {
     ContentCard(
         modifier = modifier.fillMaxWidth(),
         title = stringResource(R.string.field_intent_extra_title),
+        titleAction = {
+            TitleIconButton(
+                icon = R.drawable.ds_ic_add,
+                contentDescription = stringResource(R.string.content_desc_add_button),
+                onClick = onAddExtraClicked,
+            )
+        },
     ) {
         if (description != null) ExtrasText(description)
         if (extras.isEmpty()) ExtrasText(stringResource(R.string.field_intent_extras_desc_empty))
@@ -82,6 +91,7 @@ private fun IntentExtrasCardPreview() {
             IntentExtrasCard(
                 extras = listOf(previewIntentExtraItem.copy(nameInApp = "%extra_text")),
                 onExtraClicked = {},
+                onAddExtraClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
                 description = "Sent as task variables",
             )

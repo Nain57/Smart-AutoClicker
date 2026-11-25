@@ -14,11 +14,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
+package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.message
 
-import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyMessageGroup
 
-/** State of the [ApplicationSelectionDialog]. The applications are sorted by name. */
-data class ApplicationSelectionUiState(
-    val applications: List<AndroidApplicationInfo>,
+/**
+ * State of the [ThirdPartyMessageSelectionDialog].
+ *
+ * @param groups the messages found, by group.
+ * @param selectedMessage the message when the dialog is opened.
+ */
+data class ThirdPartyMessageSelectionUiState(
+    val groups: List<ThirdPartyMessageGroup>,
+    val selectedMessage: String,
 )

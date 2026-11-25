@@ -158,8 +158,15 @@ class ThirdPartyAppUiStateTest {
     fun `invalid used messages can not be picked`() {
         val connector = TestThirdPartyConnector(APP)
 
-        assertNull(connector.toSendingUiState("event", state = null, listOf("", "door open")).messageGroups)
-        assertNull(connector.toReceptionUiState("event", state = null, listOf("", "door open")).messageGroups)
+        assertTrue(connector.toSendingUiState("event", state = null, listOf("", "door open")).messageGroups.isEmpty())
+        assertTrue(connector.toReceptionUiState("event", state = null, listOf("", "door open")).messageGroups.isEmpty())
+    }
+
+    @Test
+    fun `there is no message to pick when the app has none`() {
+        val state = ThirdPartyAppState(ThirdPartyAppStatus.Ready, null, messages = emptyList())
+
+        assertTrue(TestThirdPartyConnector(APP).toSendingUiState("event", state).messageGroups.isEmpty())
     }
 
     @Test
@@ -177,9 +184,10 @@ class ThirdPartyAppUiStateTest {
     fun `messages of the app can only be picked for sending`() {
         val state = ThirdPartyAppState(ThirdPartyAppStatus.Ready, null, listOf(ThirdPartyMessage("Alone", null)))
 
-        assertNull(TestThirdPartyConnector(APP).toReceptionUiState("event", state).messageGroups)
-        assertNull(
-            TestThirdPartyConnector(APP).toSendingUiState("event", state(ThirdPartyAppStatus.Ready)).messageGroups
+        assertTrue(TestThirdPartyConnector(APP).toReceptionUiState("event", state).messageGroups.isEmpty())
+        assertTrue(
+            TestThirdPartyConnector(APP)
+                .toSendingUiState("event", state(ThirdPartyAppStatus.Ready)).messageGroups.isEmpty()
         )
     }
 

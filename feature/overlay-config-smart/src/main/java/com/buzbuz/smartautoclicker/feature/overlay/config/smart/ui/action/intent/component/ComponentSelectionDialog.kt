@@ -31,8 +31,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.ApplicationSelectionDialog
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.ApplicationSelectionViewModel
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationSelectionDialog
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.applications.ApplicationSelectionViewModel
 
 /**
  * Selects an activity visible on the Android launcher. Push it over the current dialog, as the user goes back to it

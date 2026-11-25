@@ -36,10 +36,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdp
 internal fun ThirdPartyAppIntentContent(
     uiState: IntentContentUiState.App,
     onMessageChanged: (String) -> Unit,
+    onPickMessageClicked: () -> Unit,
     onFixClicked: (ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
     onOpenAppClicked: (packageName: String) -> Unit,
     onExtraClicked: (IntentExtra<out Any>) -> Unit,
+    onAddExtraClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -49,6 +51,7 @@ internal fun ThirdPartyAppIntentContent(
         ThirdPartyAppContent(
             uiState = uiState.app,
             onMessageChanged = onMessageChanged,
+            onPickMessageClicked = onPickMessageClicked,
             onFixClicked = onFixClicked,
             onCopyClicked = onCopyClicked,
             onOpenAppClicked = onOpenAppClicked,
@@ -57,6 +60,7 @@ internal fun ThirdPartyAppIntentContent(
         IntentExtrasCard(
             extras = uiState.extras,
             onExtraClicked = onExtraClicked,
+            onAddExtraClicked = onAddExtraClicked,
             description = uiState.app.texts.extrasDescriptionRes?.let { stringResource(it) },
         )
     }
@@ -73,10 +77,12 @@ private fun ThirdPartyAppIntentContentPreview() {
                     extras = listOf(previewIntentExtraItem),
                 ),
                 onMessageChanged = {},
+                onPickMessageClicked = {},
                 onFixClicked = {},
                 onCopyClicked = {},
                 onOpenAppClicked = {},
                 onExtraClicked = {},
+                onAddExtraClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
             )
         }
