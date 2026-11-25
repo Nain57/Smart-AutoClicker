@@ -91,6 +91,21 @@ class GetThirdPartyAppsStateUseCaseTest {
     }
 
     @Test
+    fun `installed package is provided`() = runTest {
+        thirdPartyRepository.getConnector(APP).testPackage = PACKAGE_NAME
+
+        useCase.refresh(withMessages = false)
+        assertEquals(PACKAGE_NAME, state().packageName)
+
+        useCase.refresh(withMessages = true)
+        assertEquals(PACKAGE_NAME, state().packageName)
+
+        thirdPartyRepository.getConnector(APP).testPackage = null
+        useCase.refresh(withMessages = false)
+        assertNull(state().packageName)
+    }
+
+    @Test
     fun `there is no icon for a package that is not visible any more`() = runTest {
         thirdPartyRepository.getConnector(APP).testPackage = PACKAGE_NAME
 

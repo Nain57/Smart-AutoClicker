@@ -37,6 +37,7 @@ internal fun ThirdPartyAppContent(
     onMessageChanged: (String) -> Unit,
     onFixClicked: (ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
+    onOpenAppClicked: (packageName: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -60,12 +61,13 @@ internal fun ThirdPartyAppContent(
             messageGroups = uiState.messageGroups,
         )
 
-        val instructionRes = uiState.texts.actionInstructionRes
-        if (instructionRes != null && uiState.klickrAction != null) {
+        if (uiState.klickrAction != null) {
             KlickrActionCard(
-                instructionHtml = stringResource(instructionRes),
+                stepsHtml = uiState.texts.actionStepsRes.map { stepRes -> stringResource(stepRes) },
                 action = uiState.klickrAction,
+                appName = stringResource(uiState.nameRes),
                 onCopyClicked = { onCopyClicked(uiState.klickrAction) },
+                onOpenAppClicked = uiState.installedPackage?.let { packageName -> { onOpenAppClicked(packageName) } },
             )
         }
     }
@@ -81,6 +83,7 @@ private fun ThirdPartyAppContentPreview() {
                 onMessageChanged = {},
                 onFixClicked = {},
                 onCopyClicked = {},
+                onOpenAppClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
             )
         }
@@ -96,4 +99,5 @@ internal val previewThirdPartyAppUiState = ThirdPartyAppUiState(
     messageError = false,
     messageGroups = null,
     klickrAction = "com.buzbuz.smartautoclicker.event.door_open",
+    installedPackage = null,
 )

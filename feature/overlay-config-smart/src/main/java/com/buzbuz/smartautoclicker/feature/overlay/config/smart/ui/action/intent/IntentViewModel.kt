@@ -41,6 +41,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.a
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.updateEditedAction
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetUsedThirdPartyMessagesUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toSendingUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.getEventConfigPreferences
@@ -72,6 +73,7 @@ class IntentViewModel @Inject constructor(
     private val thirdPartyRepository: ThirdPartyRepository,
     private val getThirdPartyAppsState: GetThirdPartyAppsStateUseCase,
     getActivityApplicationInfo: GetActivityApplicationInfoUseCase,
+    getUsedThirdPartyMessages: GetUsedThirdPartyMessagesUseCase,
 ) : ViewModel() {
 
     /** Event configuration shared preferences, keeping the last saved target for the next intents. */
@@ -92,6 +94,11 @@ class IntentViewModel @Inject constructor(
         .distinctUntilChanged()
         .mapLatest { componentName -> componentName?.let { getActivityApplicationInfo(it) } }
 
+    /** The messages already sent to the third party apps, the dialog doesn't wait for them. */
+    private val sentMessages: StateFlow<Map<ThirdPartyApp, List<String>>> =
+        getUsedThirdPartyMessages.getSentMessages()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     /** Tells if the user is currently editing an action. If that's not the case, dialog should be closed. */
     val isEditingAction: Flow<Boolean> = editAction.isEditingAction
 
@@ -101,7 +108,8 @@ class IntentViewModel @Inject constructor(
             editAction.editedActionState,
             application,
             getThirdPartyAppsState(),
-        ) { state, application, appsState -> state.toUiState(application, appsState) }
+            sentMessages,
+        ) { state, application, appsState, sentMessages -> state.toUiState(application, appsState, sentMessages) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The user can install or set up a third party app while the dialog is opened. */
@@ -212,6 +220,7 @@ class IntentViewModel @Inject constructor(
     private fun EditedElementState<Action>.toUiState(
         application: AndroidApplicationInfo?,
         appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
+        sentMessages: Map<ThirdPartyApp, List<String>>,
     ): IntentUiState? {
         val intent = value as? Intent ?: return null
 
@@ -224,15 +233,18 @@ class IntentViewModel @Inject constructor(
                 appsState = appsState,
                 keptTargets = setOfNotNull(initialTarget, intent.target),
             ),
-            content = intent.toContentUiState(application, appsState),
+            content = intent.toContentUiState(application, appsState, sentMessages),
         )
     }
 
     private fun Intent.toContentUiState(
         application: AndroidApplicationInfo?,
         appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
+        sentMessages: Map<ThirdPartyApp, List<String>>,
     ): IntentContentUiState {
-        target.app?.let { app -> return toAppUiState(thirdPartyRepository.getConnector(app), appsState[app]) }
+        target.app?.let { app ->
+            return toAppUiState(thirdPartyRepository.getConnector(app), appsState[app], sentMessages[app].orEmpty())
+        }
 
         return if (target == IntentTarget.START_APP) IntentContentUiState.StartApp(
             application = application,
@@ -248,9 +260,13 @@ class IntentViewModel @Inject constructor(
         )
     }
 
-    private fun Intent.toAppUiState(connector: ThirdPartyConnector, state: ThirdPartyAppState?) =
+    private fun Intent.toAppUiState(
+        connector: ThirdPartyConnector,
+        state: ThirdPartyAppState?,
+        usedMessages: List<String>,
+    ) =
         IntentContentUiState.App(
-            app = connector.toSendingUiState(appMessage, state),
+            app = connector.toSendingUiState(appMessage, state, usedMessages),
             extras = extras.toItems(connector.getExtraNames(extras.orEmpty().mapNotNull { it.key }).orEmpty()),
         )
 

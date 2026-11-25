@@ -60,6 +60,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDest
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyApp
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyAppFix
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyAppContent
@@ -127,6 +128,7 @@ internal fun BroadcastReceivedConditionScreen(
         onAppMessageChanged = viewModel::setAppMessage,
         onAppFixClicked = { app, status -> backStack.pushThirdPartyAppFix(context, app, status) },
         onCopyClicked = context::copyToClipboard,
+        onOpenAppClicked = { packageName -> backStack.pushThirdPartyApp(context, packageName) },
         onClearWhenVerifiedChanged = viewModel::setClearWhenVerified,
     )
 }
@@ -145,6 +147,7 @@ internal fun BroadcastReceivedConditionDialog(
     onAppMessageChanged: (String) -> Unit,
     onAppFixClicked: (ThirdPartyApp, ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
+    onOpenAppClicked: (packageName: String) -> Unit,
     onClearWhenVerifiedChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -218,6 +221,7 @@ internal fun BroadcastReceivedConditionDialog(
                         onMessageChanged = onAppMessageChanged,
                         onFixClicked = { status -> onAppFixClicked(content.app.app, status) },
                         onCopyClicked = onCopyClicked,
+                        onOpenAppClicked = onOpenAppClicked,
                     )
                 }
             }
@@ -256,6 +260,7 @@ private fun BroadcastReceivedConditionDialogPreview() {
             onAppMessageChanged = {},
             onAppFixClicked = { _, _ -> },
             onCopyClicked = {},
+            onOpenAppClicked = {},
             onClearWhenVerifiedChanged = {},
         )
     }

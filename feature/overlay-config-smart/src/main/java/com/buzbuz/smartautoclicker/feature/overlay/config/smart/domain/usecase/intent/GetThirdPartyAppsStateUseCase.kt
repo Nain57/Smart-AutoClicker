@@ -65,17 +65,18 @@ class GetThirdPartyAppsStateUseCase @Inject constructor(
 
     private suspend fun refresh(connector: ThirdPartyConnector, withMessages: Boolean) {
         val status = connector.getStatus()
-        val icon = withContext(ioDispatcher) { connector.getInstalledPackage()?.let(::getApplicationIcon) }
+        val packageName = withContext(ioDispatcher) { connector.getInstalledPackage() }
+        val icon = withContext(ioDispatcher) { packageName?.let(::getApplicationIcon) }
         appsState.update { states ->
             val messages = states[connector.app]?.messages
-            states + (connector.app to ThirdPartyAppState(status, icon, messages))
+            states + (connector.app to ThirdPartyAppState(status, icon, messages, packageName))
         }
 
         if (!withMessages) return
 
         val messages = connector.getAvailableMessages()
         appsState.update { states ->
-            states + (connector.app to ThirdPartyAppState(status, icon, messages))
+            states + (connector.app to ThirdPartyAppState(status, icon, messages, packageName))
         }
     }
 

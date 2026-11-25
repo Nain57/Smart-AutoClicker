@@ -52,6 +52,13 @@ internal fun OverlayBackStack.pushNotificationPermissionRequest(context: Context
     ActivityStarterDestination(intent = RequestNotificationPermissionActivity.getStartIntent(context))
 )
 
+/** Open a third party app. Does nothing if it has no activity to start. */
+@MainThread
+internal fun OverlayBackStack.pushThirdPartyApp(context: Context, packageName: String) {
+    val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return
+    push(ActivityStarterDestination(intent = intent))
+}
+
 /** Push what allows the user to fix the status of a third party app. */
 @MainThread
 internal fun OverlayBackStack.pushThirdPartyAppFix(

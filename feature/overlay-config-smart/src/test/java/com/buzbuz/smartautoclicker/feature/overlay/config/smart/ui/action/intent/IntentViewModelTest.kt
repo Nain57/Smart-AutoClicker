@@ -25,6 +25,7 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyMessage
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
@@ -39,6 +40,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEd
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.EditActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetActivityApplicationInfoUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetUsedThirdPartyMessagesUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyMessageGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getIntentTargetItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toSendingUiState
@@ -91,6 +93,10 @@ class IntentViewModelTest {
     private val mockContext: Context = mockk(relaxed = true)
 
     private val thirdPartyRepository = TestThirdPartyRepository()
+    private val sentMessagesFlow = MutableStateFlow<Map<ThirdPartyApp, List<String>>>(emptyMap())
+    private val mockGetUsedThirdPartyMessages: GetUsedThirdPartyMessagesUseCase = mockk {
+        every { getSentMessages() } returns sentMessagesFlow
+    }
 
     private lateinit var viewModel: IntentViewModel
 
@@ -502,6 +508,20 @@ class IntentViewModelTest {
         verify(exactly = 0) { mockPreferences.edit() }
     }
 
+    @Test
+    fun `messages already sent to the app can be picked`() = runTest {
+        createViewModel(intent(target = APP_TARGET, appMessage = "Morning"))
+        collectUiState()
+        assertNull(content<IntentContentUiState.App>().app.messageGroups)
+
+        sentMessagesFlow.value = mapOf(APP to listOf("Evening", "Morning"))
+
+        assertEquals(
+            listOf(ThirdPartyMessageGroup(null, listOf("Evening", "Morning"))),
+            content<IntentContentUiState.App>().app.messageGroups,
+        )
+    }
+
     private fun createViewModel(editedAction: Action?, canBeSaved: Boolean = false) {
         editedActionStateFlow.value = EditedElementState(editedAction, hasChanged = false, canBeSaved = canBeSaved)
         viewModel = IntentViewModel(
@@ -515,6 +535,7 @@ class IntentViewModelTest {
                 thirdPartyRepository = thirdPartyRepository,
             ),
             getActivityApplicationInfo = mockGetActivityApplicationInfo,
+            getUsedThirdPartyMessages = mockGetUsedThirdPartyMessages,
         )
     }
 

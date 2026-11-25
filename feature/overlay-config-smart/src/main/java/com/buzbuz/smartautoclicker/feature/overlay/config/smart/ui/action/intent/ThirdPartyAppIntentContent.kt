@@ -38,6 +38,7 @@ internal fun ThirdPartyAppIntentContent(
     onMessageChanged: (String) -> Unit,
     onFixClicked: (ThirdPartyAppStatus) -> Unit,
     onCopyClicked: (String) -> Unit,
+    onOpenAppClicked: (packageName: String) -> Unit,
     onExtraClicked: (IntentExtra<out Any>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -50,6 +51,7 @@ internal fun ThirdPartyAppIntentContent(
             onMessageChanged = onMessageChanged,
             onFixClicked = onFixClicked,
             onCopyClicked = onCopyClicked,
+            onOpenAppClicked = onOpenAppClicked,
         )
 
         IntentExtrasCard(
@@ -73,6 +75,7 @@ private fun ThirdPartyAppIntentContentPreview() {
                 onMessageChanged = {},
                 onFixClicked = {},
                 onCopyClicked = {},
+                onOpenAppClicked = {},
                 onExtraClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
             )

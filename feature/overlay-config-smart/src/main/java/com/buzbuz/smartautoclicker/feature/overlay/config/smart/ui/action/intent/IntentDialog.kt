@@ -65,6 +65,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.intent.flags.FlagsSelectionDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.intent.IntentActionsSelectionDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyApp
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushThirdPartyAppFix
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.TargetDropdownField
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.copyToClipboard
@@ -174,6 +175,7 @@ internal fun IntentScreen(
                 onMessageChanged = viewModel::setAppMessage,
                 onFixClicked = { status -> backStack.pushThirdPartyAppFix(context, content.app.app, status) },
                 onCopyClicked = context::copyToClipboard,
+                onOpenAppClicked = { packageName -> backStack.pushThirdPartyApp(context, packageName) },
                 onExtraClicked = pushExtraConfig,
             )
         }

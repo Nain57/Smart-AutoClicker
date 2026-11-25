@@ -26,9 +26,11 @@ import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyMess
  *
  * @param icon the icon of the app, null if it isn't installed.
  * @param messages the messages the user can pick from to send one, null if they can only be typed.
+ * @param packageName the package of the app, null if it isn't installed.
  */
 data class ThirdPartyAppState(
     val status: ThirdPartyAppStatus,
     val icon: Drawable? = null,
     val messages: List<ThirdPartyMessage>? = null,
+    val packageName: String? = null,
 )

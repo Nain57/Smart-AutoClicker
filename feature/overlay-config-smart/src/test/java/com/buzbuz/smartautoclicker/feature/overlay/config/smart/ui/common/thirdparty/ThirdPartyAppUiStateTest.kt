@@ -99,7 +99,7 @@ class ThirdPartyAppUiStateTest {
             ).forEach { uiState ->
                 assertFalse(uiState.messageError)
                 assertEquals(
-                    if (uiState.texts.actionInstructionRes != null) "com.test.receive.door_open" else null,
+                    if (uiState.texts.actionStepsRes.isNotEmpty()) "com.test.receive.door_open" else null,
                     uiState.klickrAction,
                 )
             }
@@ -130,7 +130,51 @@ class ThirdPartyAppUiStateTest {
     }
 
     @Test
-    fun `messages can only be picked for sending`() {
+    fun `used messages can be picked when the app has none`() {
+        val connector = TestThirdPartyConnector(APP)
+        val usedMessages = listOf("door_close", "door_open")
+        val expected = listOf(ThirdPartyMessageGroup(null, usedMessages))
+
+        assertEquals(expected, connector.toSendingUiState("event", state = null, usedMessages).messageGroups)
+        assertEquals(expected, connector.toReceptionUiState("event", state = null, usedMessages).messageGroups)
+    }
+
+    @Test
+    fun `messages of the app replace the used ones for sending`() {
+        val state = ThirdPartyAppState(ThirdPartyAppStatus.Ready, null, listOf(ThirdPartyMessage("Alone", null)))
+        val connector = TestThirdPartyConnector(APP)
+
+        assertEquals(
+            listOf(ThirdPartyMessageGroup(null, listOf("Alone"))),
+            connector.toSendingUiState("event", state, listOf("used")).messageGroups,
+        )
+        assertEquals(
+            listOf(ThirdPartyMessageGroup(null, listOf("used"))),
+            connector.toReceptionUiState("event", state, listOf("used")).messageGroups,
+        )
+    }
+
+    @Test
+    fun `invalid used messages can not be picked`() {
+        val connector = TestThirdPartyConnector(APP)
+
+        assertNull(connector.toSendingUiState("event", state = null, listOf("", "door open")).messageGroups)
+        assertNull(connector.toReceptionUiState("event", state = null, listOf("", "door open")).messageGroups)
+    }
+
+    @Test
+    fun `app can be opened when installed`() {
+        val connector = TestThirdPartyConnector(APP)
+        val state = ThirdPartyAppState(ThirdPartyAppStatus.Ready, packageName = "com.example.app")
+
+        assertEquals("com.example.app", connector.toSendingUiState("event", state).installedPackage)
+        assertEquals("com.example.app", connector.toReceptionUiState("event", state).installedPackage)
+        assertNull(connector.toSendingUiState("event", state(notInstalled)).installedPackage)
+        assertNull(connector.toReceptionUiState("event", state = null).installedPackage)
+    }
+
+    @Test
+    fun `messages of the app can only be picked for sending`() {
         val state = ThirdPartyAppState(ThirdPartyAppStatus.Ready, null, listOf(ThirdPartyMessage("Alone", null)))
 
         assertNull(TestThirdPartyConnector(APP).toReceptionUiState("event", state).messageGroups)

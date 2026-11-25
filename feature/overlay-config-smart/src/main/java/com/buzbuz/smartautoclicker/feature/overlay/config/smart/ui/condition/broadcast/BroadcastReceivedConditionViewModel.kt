@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.int
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.updateEditedCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetUsedThirdPartyMessagesUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toReceptionUiState
 
@@ -50,6 +51,7 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
     private val editTriggerCondition: EditTriggerConditionUseCase,
     private val thirdPartyRepository: ThirdPartyRepository,
     private val getThirdPartyAppsState: GetThirdPartyAppsStateUseCase,
+    getUsedThirdPartyMessages: GetUsedThirdPartyMessagesUseCase,
 ) : ViewModel() {
 
     /** The source when the edition started, always listed even if its app isn't installed. */
@@ -61,13 +63,22 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
         .map { it.hasChanged }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** The messages already received from the third party apps, the dialog doesn't wait for them. */
+    private val receivedMessages: StateFlow<Map<ThirdPartyApp, List<String>>> =
+        getUsedThirdPartyMessages.getReceivedMessages()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     /** Tells if the user is currently editing a condition. If that's not the case, dialog should be closed. */
     val isEditingCondition: Flow<Boolean> = editTriggerCondition.isEditingCondition
 
     /** Null while loading. */
     val uiState: StateFlow<BroadcastReceivedConditionUiState?> =
-        combine(editTriggerCondition.editedConditionState, getThirdPartyAppsState()) { state, appsState ->
-            state.toUiState(appsState)
+        combine(
+            editTriggerCondition.editedConditionState,
+            getThirdPartyAppsState(),
+            receivedMessages,
+        ) { state, appsState, receivedMessages ->
+            state.toUiState(appsState, receivedMessages)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The user can install a third party app while the dialog is opened. */
@@ -134,6 +145,7 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
 
     private fun EditedElementState<TriggerCondition>.toUiState(
         appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
+        receivedMessages: Map<ThirdPartyApp, List<String>>,
     ): BroadcastReceivedConditionUiState? {
         val condition = value as? TriggerCondition.OnBroadcastReceived ?: return null
 
@@ -146,17 +158,20 @@ class BroadcastReceivedConditionViewModel @Inject constructor(
                 appsState = appsState,
                 keptSources = setOfNotNull(initialSource, condition.source),
             ),
-            content = condition.toContentUiState(appsState),
+            content = condition.toContentUiState(appsState, receivedMessages),
             clearWhenVerified = condition.clearWhenVerified,
         )
     }
 
     private fun TriggerCondition.OnBroadcastReceived.toContentUiState(
         appsState: Map<ThirdPartyApp, ThirdPartyAppState>,
+        receivedMessages: Map<ThirdPartyApp, List<String>>,
     ): BroadcastContentUiState {
         source.app?.let { app ->
             val connector = thirdPartyRepository.getConnector(app)
-            return BroadcastContentUiState.App(connector.toReceptionUiState(appMessage, appsState[app]))
+            return BroadcastContentUiState.App(
+                connector.toReceptionUiState(appMessage, appsState[app], receivedMessages[app].orEmpty())
+            )
         }
 
         return if (source == BroadcastSource.SYSTEM) BroadcastContentUiState.System(

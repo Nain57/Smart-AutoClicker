@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.br
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
@@ -26,6 +27,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.Edi
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.EditTriggerConditionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetThirdPartyAppsStateUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent.GetUsedThirdPartyMessagesUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyMessageGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.getBroadcastSourceItems
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty.toReceptionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestThirdPartyRepository
@@ -64,6 +67,10 @@ class BroadcastReceivedConditionViewModelTest {
     private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
 
     private val thirdPartyRepository = TestThirdPartyRepository()
+    private val receivedMessagesFlow = MutableStateFlow<Map<ThirdPartyApp, List<String>>>(emptyMap())
+    private val mockGetUsedThirdPartyMessages: GetUsedThirdPartyMessagesUseCase = mockk {
+        every { getReceivedMessages() } returns receivedMessagesFlow
+    }
 
     private lateinit var viewModel: BroadcastReceivedConditionViewModel
 
@@ -314,6 +321,20 @@ class BroadcastReceivedConditionViewModelTest {
         }
     }
 
+    @Test
+    fun `messages already received from the app can be picked`() = runTest {
+        createViewModel(appCondition("door_open"))
+        collectUiState()
+        assertNull((uiState().content as BroadcastContentUiState.App).app.messageGroups)
+
+        receivedMessagesFlow.value = mapOf(APP to listOf("door_close", "door_open"))
+
+        assertEquals(
+            listOf(ThirdPartyMessageGroup(null, listOf("door_close", "door_open"))),
+            (uiState().content as BroadcastContentUiState.App).app.messageGroups,
+        )
+    }
+
     private fun createViewModel(editedCondition: TriggerCondition?, canBeSaved: Boolean = false) {
         editedConditionStateFlow.value =
             EditedElementState(editedCondition, hasChanged = false, canBeSaved = canBeSaved)
@@ -325,6 +346,7 @@ class BroadcastReceivedConditionViewModelTest {
                 ioDispatcher = UnconfinedTestDispatcher(),
                 thirdPartyRepository = thirdPartyRepository,
             ),
+            getUsedThirdPartyMessages = mockGetUsedThirdPartyMessages,
         )
     }
 

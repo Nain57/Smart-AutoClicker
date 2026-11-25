@@ -414,6 +414,7 @@
 
     <string name="third_party_event_message_label">Event name</string>
     <string name="third_party_event_message_rule">Letters, digits and _ only</string>
+    <string name="third_party_open_app_button">Open %1$s</string>
 
     <string name="third_party_tasker_name" translatable="false">Tasker</string>
     <string name="third_party_tasker_sending_desc">Run a Tasker task</string>
@@ -421,13 +422,18 @@
     <string name="third_party_tasker_sending_message_rule">The name of the task in Tasker</string>
     <string name="third_party_tasker_sending_extras_desc">Sent as task variables</string>
     <string name="third_party_tasker_reception_desc">Receive a Klick\'r event sent by a task</string>
-    <string name="third_party_tasker_reception_action_instruction">In Tasker, add a &lt;b>Send Intent&lt;/b> action to your task, target &lt;b>Broadcast Receiver&lt;/b>, with this action:</string>
+    <string name="third_party_tasker_reception_step_1">In Tasker, add a &lt;b>Send Intent&lt;/b> action to your task</string>
+    <string name="third_party_tasker_reception_step_2">Set its target to &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">Copy this, and paste it as its action:</string>
 
     <string name="third_party_macrodroid_name" translatable="false">MacroDroid</string>
     <string name="third_party_macrodroid_sending_desc">Send a Klick\'r event to a macro</string>
-    <string name="third_party_macrodroid_sending_action_instruction">In MacroDroid, add an &lt;b>Intent Received&lt;/b> trigger to your macro, with this action:</string>
+    <string name="third_party_macrodroid_sending_step_1">In MacroDroid, add an &lt;b>Intent Received&lt;/b> trigger to your macro</string>
+    <string name="third_party_macrodroid_sending_step_2">Copy this, and paste it as its action:</string>
     <string name="third_party_macrodroid_reception_desc">Receive a Klick\'r event sent by a macro</string>
-    <string name="third_party_macrodroid_reception_action_instruction">In MacroDroid, add a &lt;b>Send Intent&lt;/b> action to your macro, target &lt;b>Broadcast&lt;/b>, with this action:</string>
+    <string name="third_party_macrodroid_reception_step_1">In MacroDroid, add a &lt;b>Send Intent&lt;/b> action to your macro</string>
+    <string name="third_party_macrodroid_reception_step_2">Set its target to &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">Copy this, and paste it as its action:</string>
 
     <string name="content_desc_third_party_message_picker">Pick from the list</string>
     <string name="content_desc_third_party_copy_action">Copy the action</string>

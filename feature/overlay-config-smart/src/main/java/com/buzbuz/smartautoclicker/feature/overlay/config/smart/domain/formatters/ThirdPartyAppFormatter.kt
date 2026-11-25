@@ -16,38 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters
 
-import androidx.annotation.StringRes
-
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.thirdparty.ThirdPartyAppTexts
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.thirdparty.ThirdPartyDirectionTexts
 
-/**
- * The texts of a third party app.
- *
- * @param nameRes the name of the app. It can't be read from the device when the app isn't installed.
- * @param sending the texts displayed to send a message to the app.
- * @param reception the texts displayed to receive a message from the app.
- */
-data class ThirdPartyAppTexts(
-    @param:StringRes val nameRes: Int,
-    val sending: ThirdPartyDirectionTexts,
-    val reception: ThirdPartyDirectionTexts,
-)
-
-/**
- * @param descriptionRes what is done with the app.
- * @param messageLabelRes the name of the message for the app.
- * @param messageRuleRes the rule to follow for the message to be valid.
- * @param actionInstructionRes where to set the Klick'r action in the app, as HTML. Null if the app doesn't need it.
- * @param extrasDescriptionRes what the extras become in the app, null if they are received as they are.
- */
-data class ThirdPartyDirectionTexts(
-    @param:StringRes val descriptionRes: Int,
-    @param:StringRes val messageLabelRes: Int,
-    @param:StringRes val messageRuleRes: Int,
-    @param:StringRes val actionInstructionRes: Int? = null,
-    @param:StringRes val extrasDescriptionRes: Int? = null,
-)
 
 /** The only place depending on a given third party app: everything else must get what it displays from here. */
 internal fun ThirdPartyApp.getTexts(): ThirdPartyAppTexts = when (this) {
@@ -63,7 +36,11 @@ internal fun ThirdPartyApp.getTexts(): ThirdPartyAppTexts = when (this) {
             descriptionRes = R.string.third_party_tasker_reception_desc,
             messageLabelRes = R.string.third_party_event_message_label,
             messageRuleRes = R.string.third_party_event_message_rule,
-            actionInstructionRes = R.string.third_party_tasker_reception_action_instruction,
+            actionStepsRes = listOf(
+                R.string.third_party_tasker_reception_step_1,
+                R.string.third_party_tasker_reception_step_2,
+                R.string.third_party_tasker_reception_step_3,
+            ),
         ),
     )
 
@@ -73,13 +50,20 @@ internal fun ThirdPartyApp.getTexts(): ThirdPartyAppTexts = when (this) {
             descriptionRes = R.string.third_party_macrodroid_sending_desc,
             messageLabelRes = R.string.third_party_event_message_label,
             messageRuleRes = R.string.third_party_event_message_rule,
-            actionInstructionRes = R.string.third_party_macrodroid_sending_action_instruction,
+            actionStepsRes = listOf(
+                R.string.third_party_macrodroid_sending_step_1,
+                R.string.third_party_macrodroid_sending_step_2,
+            ),
         ),
         reception = ThirdPartyDirectionTexts(
             descriptionRes = R.string.third_party_macrodroid_reception_desc,
             messageLabelRes = R.string.third_party_event_message_label,
             messageRuleRes = R.string.third_party_event_message_rule,
-            actionInstructionRes = R.string.third_party_macrodroid_reception_action_instruction,
+            actionStepsRes = listOf(
+                R.string.third_party_macrodroid_reception_step_1,
+                R.string.third_party_macrodroid_reception_step_2,
+                R.string.third_party_macrodroid_reception_step_3,
+            ),
         ),
     )
 }

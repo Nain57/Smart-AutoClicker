@@ -17,10 +17,12 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.thirdparty
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,21 +43,23 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 /**
  * The Klick'r action to set in a third party app.
- * @param instructionHtml tells where to set the action in the app.
+ *
+ * @param stepsHtml how to set the action in the app. The action is set in the last step.
+ * @param onOpenAppClicked called when the user wants to open the app, null if it can't be.
  */
 @Composable
 internal fun KlickrActionCard(
-    instructionHtml: String,
+    stepsHtml: List<String>,
     action: String,
+    appName: String,
     onCopyClicked: () -> Unit,
+    onOpenAppClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ContentCard(modifier = modifier.fillMaxWidth(), style = CardStyle.Outlined) {
-        Text(
-            text = remember(instructionHtml) { AnnotatedString.fromHtml(instructionHtml) },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
+            stepsHtml.forEachIndexed { index, stepHtml -> KlickrActionStep(index + 1, stepHtml) }
+        }
 
         Row(
             modifier = Modifier.padding(top = KlickrTheme.spacing.s),
@@ -74,6 +78,34 @@ internal fun KlickrActionCard(
                 onClick = onCopyClicked,
             )
         }
+
+        if (onOpenAppClicked != null) {
+            OutlinedButton(
+                onClick = onOpenAppClicked,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(top = KlickrTheme.spacing.s),
+            ) {
+                Text(text = stringResource(R.string.third_party_open_app_button, appName))
+            }
+        }
+    }
+}
+
+@Composable
+private fun KlickrActionStep(number: Int, stepHtml: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
+        Text(
+            text = "$number.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = remember(stepHtml) { AnnotatedString.fromHtml(stepHtml) },
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -83,9 +115,15 @@ private fun KlickrActionCardPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
             KlickrActionCard(
-                instructionHtml = stringResource(R.string.third_party_macrodroid_reception_action_instruction),
+                stepsHtml = listOf(
+                    stringResource(R.string.third_party_macrodroid_reception_step_1),
+                    stringResource(R.string.third_party_macrodroid_reception_step_2),
+                    stringResource(R.string.third_party_macrodroid_reception_step_3),
+                ),
                 action = "com.buzbuz.smartautoclicker.event.door_open",
+                appName = stringResource(R.string.third_party_macrodroid_name),
                 onCopyClicked = {},
+                onOpenAppClicked = {},
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
             )
         }

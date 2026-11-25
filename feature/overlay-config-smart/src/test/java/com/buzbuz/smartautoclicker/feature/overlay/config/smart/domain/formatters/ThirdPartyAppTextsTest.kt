@@ -45,14 +45,12 @@ class ThirdPartyAppTextsTest {
                 texts.sending.descriptionRes,
                 texts.sending.messageLabelRes,
                 texts.sending.messageRuleRes,
-                texts.sending.actionInstructionRes,
                 texts.sending.extrasDescriptionRes,
                 texts.reception.descriptionRes,
                 texts.reception.messageLabelRes,
                 texts.reception.messageRuleRes,
-                texts.reception.actionInstructionRes,
                 texts.reception.extrasDescriptionRes,
-            )
+            ) + texts.sending.actionStepsRes + texts.reception.actionStepsRes
             textsRes.forEach { textRes -> assertTrue("$app", context.getString(textRes).isNotBlank()) }
         }
     }

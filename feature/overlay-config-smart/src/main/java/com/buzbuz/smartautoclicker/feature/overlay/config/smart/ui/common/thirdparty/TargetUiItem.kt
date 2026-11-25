@@ -26,9 +26,9 @@ import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppS
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.ThirdPartyDirectionTexts
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getTexts
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.intent.ThirdPartyAppState
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.thirdparty.ThirdPartyDirectionTexts
 
 /**
  * Item of the [TargetDropdownField].
