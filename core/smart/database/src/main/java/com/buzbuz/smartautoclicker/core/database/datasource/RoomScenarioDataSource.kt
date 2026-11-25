@@ -237,6 +237,11 @@ internal class RoomScenarioDataSource @Inject constructor(
         }
     }
 
+    override suspend fun renameScenario(scenarioId: Long, name: String) {
+        Log.d(TAG, "Rename scenario in the database: $scenarioId")
+        database.scenarioDao().updateName(scenarioId, name)
+    }
+
     override suspend fun markAsUsed(scenarioDbId: Long) {
         database.scenarioDao().let { scenarioDao ->
             val previousStats = scenarioDao.getScenarioStats(scenarioDbId)

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.qstile.data
+package com.buzbuz.smartautoclicker.core.settings.engine.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
@@ -24,19 +24,21 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import com.buzbuz.smartautoclicker.core.base.PreferencesDataStore
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class QsTileConfigDataSource @Inject internal constructor(
+internal class TileScenarioDataSource @Inject constructor(
     @ApplicationContext context: Context,
-    @Dispatcher(IO) ioDispatcher: CoroutineDispatcher
+    @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
 ) {
 
     private companion object {
@@ -51,18 +53,20 @@ class QsTileConfigDataSource @Inject internal constructor(
     private val dataStore: PreferencesDataStore =
         PreferencesDataStore(context, ioDispatcher, PREFERENCES_FILE_NAME)
 
-    internal fun getQSTileScenarioInfo(): Flow<QSTileScenarioInfo?> =
-        dataStore.data.map { preferences ->
-            val scenarioDbId = preferences[KEY_SCENARIO_DATABASE_ID]
-            val isSmartScenario = preferences[KEY_IS_SMART_SCENARIO]
+    fun getTileScenario(): Flow<TileScenario?> =
+        dataStore.data
+            .map { preferences ->
+                val scenarioDbId = preferences[KEY_SCENARIO_DATABASE_ID]
+                val isSmartScenario = preferences[KEY_IS_SMART_SCENARIO]
 
-            if (scenarioDbId == null || isSmartScenario == null) null
-            else QSTileScenarioInfo(scenarioDbId, isSmartScenario)
-        }
+                if (scenarioDbId == null || isSmartScenario == null) null
+                else TileScenario(scenarioDbId, isSmartScenario)
+            }
+            .distinctUntilChanged()
 
-    internal suspend fun putQSTileScenarioInfo(scenarioInfo: QSTileScenarioInfo) =
+    suspend fun setTileScenario(scenario: TileScenario) =
         dataStore.edit { preferences ->
-            preferences[KEY_SCENARIO_DATABASE_ID] = scenarioInfo.id
-            preferences[KEY_IS_SMART_SCENARIO] = scenarioInfo.isSmart
+            preferences[KEY_SCENARIO_DATABASE_ID] = scenario.id
+            preferences[KEY_IS_SMART_SCENARIO] = scenario.isSmart
         }
 }

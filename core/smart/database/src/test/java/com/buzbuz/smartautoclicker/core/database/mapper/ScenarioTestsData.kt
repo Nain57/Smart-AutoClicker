@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 internal object ScenarioTestsData {
@@ -44,7 +45,8 @@ internal object ScenarioTestsData {
         keepScreenOn: Boolean = false,
         eventCount: Int = 0,
         stats: ScenarioStats? = null,
-    ) = Scenario(id.asIdentifier(), name, detectionQuality, randomize, keepScreenOn, 0.0, eventCount, stats)
+        eventGroups: List<EventGroupSummary> = emptyList(),
+    ) = Scenario(id.asIdentifier(), name, detectionQuality, randomize, keepScreenOn, 0.0, eventCount, stats, eventGroups)
 
     fun defaultStats(): ScenarioStats =
         ScenarioStats(lastStartTimestampMs=0, startCount=0)

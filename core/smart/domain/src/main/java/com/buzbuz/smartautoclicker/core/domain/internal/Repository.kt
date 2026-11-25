@@ -134,6 +134,9 @@ internal class Repository @Inject internal constructor(
     override suspend fun updateScenario(scenario: Scenario, eventGroups: List<EventGroup>, counters: List<Counter>): Boolean =
         dataSource.updateScenario(scenario, eventGroups, counters, ::clearRemovedConditionsBitmaps)
 
+    override suspend fun renameScenario(scenarioId: Long, name: String): Unit =
+        dataSource.renameScenario(scenarioId, name)
+
     override suspend fun migrateLegacyImageConditions(): Boolean {
         val legacyConditions = dataSource.getLegacyImageConditions()
         Log.i(TAG, "Migrating ${legacyConditions.size} image conditions...")

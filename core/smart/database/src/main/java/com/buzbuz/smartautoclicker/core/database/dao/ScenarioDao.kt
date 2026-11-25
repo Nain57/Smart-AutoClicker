@@ -88,6 +88,15 @@ internal interface ScenarioDao {
     suspend fun update(scenarioEntity: ScenarioEntity)
 
     /**
+     * Update the name of a scenario, without changing its other values nor its content.
+     *
+     * @param scenarioId the identifier of the scenario to be renamed.
+     * @param name the new name of the scenario.
+     */
+    @Query("UPDATE scenario_table SET name=:name WHERE id=:scenarioId")
+    suspend fun updateName(scenarioId: Long, name: String)
+
+    /**
      * Delete the provided click scenario from the database.
      *
      * Any associated entity will be removed from the database due to the [androidx.room.ForeignKey.CASCADE]

@@ -105,6 +105,9 @@ interface ScenarioDataSource {
         onImageConditionsRemoved: suspend (List<String>) -> Unit,
     ): Boolean
 
+    /** Change the name of a scenario, without changing its content. */
+    suspend fun renameScenario(scenarioId: Long, name: String)
+
     suspend fun markAsUsed(scenarioDbId: Long)
 
     suspend fun getLegacyImageConditions(): List<LegacyImageCondition>

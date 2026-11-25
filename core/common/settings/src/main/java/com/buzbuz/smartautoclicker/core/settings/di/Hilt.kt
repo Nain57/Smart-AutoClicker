@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.settings.engine.data.ScenarioSortSettingsDataSource
 import com.buzbuz.smartautoclicker.core.settings.engine.data.SettingsDataSource
+import com.buzbuz.smartautoclicker.core.settings.engine.data.TileScenarioDataSource
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.engine.SettingsRepositoryImpl
 
@@ -40,5 +41,7 @@ object SettingsHiltModule {
         @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
         dataSource: SettingsDataSource,
         scenarioSortSettingsDatasource: ScenarioSortSettingsDataSource,
-    ): SettingsRepository = SettingsRepositoryImpl(ioDispatcher, dataSource, scenarioSortSettingsDatasource)
+        tileScenarioDataSource: TileScenarioDataSource,
+    ): SettingsRepository =
+        SettingsRepositoryImpl(ioDispatcher, dataSource, scenarioSortSettingsDatasource, tileScenarioDataSource)
 }

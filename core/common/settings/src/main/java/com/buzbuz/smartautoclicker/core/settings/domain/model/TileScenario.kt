@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,9 +14,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.qstile.data
+package com.buzbuz.smartautoclicker.core.settings.domain.model
 
-internal data class QSTileScenarioInfo(
+/**
+ * The scenario started and stopped by the quick settings tile.
+ *
+ * @param id the database identifier of the scenario, in the database selected by [isSmart]. The scenario might not
+ * exist anymore.
+ * @param isSmart true for a smart scenario, false for a dumb one.
+ */
+data class TileScenario(
     val id: Long,
     val isSmart: Boolean,
 )

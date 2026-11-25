@@ -131,6 +131,13 @@ class RepositoryTests {
     }
 
     @Test
+    fun renameScenario() = runTest {
+        repository.renameScenario(SCENARIO_ID, COPY_NAME)
+
+        coVerify(exactly = 1) { mockDataSource.renameScenario(SCENARIO_ID, COPY_NAME) }
+    }
+
+    @Test
     fun legacyConditionsCount() = runTest {
         legacyConditionsFlow.value = listOf(newLegacyCondition(id = 1), newLegacyCondition(id = 2))
 

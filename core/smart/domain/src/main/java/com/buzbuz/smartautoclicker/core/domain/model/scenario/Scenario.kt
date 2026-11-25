@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.domain.model.scenario
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 
 /**
  * Scenario of events.
@@ -30,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
  * @param randomize tells if the actions values should be randomized a bit.
  * @param computeRate the maximum amount of event loop per seconds. If 0.0, limit is disabled.
  * @param eventCount the number of events in this scenario. Default value is 0.
+ * @param eventGroups the summaries of the event groups in this scenario, ordered by priority. Default value is empty.
  */
 data class Scenario(
     override val id: Identifier,
@@ -40,4 +42,5 @@ data class Scenario(
     val computeRate: Double = 0.0,
     val eventCount: Int = 0,
     val stats: ScenarioStats? = null,
+    val eventGroups: List<EventGroupSummary> = emptyList(),
 ): Identifiable

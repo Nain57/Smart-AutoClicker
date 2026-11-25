@@ -57,6 +57,10 @@ class DumbRepository @Inject constructor(
         dumbScenarioDataSource.updateDumbScenario(scenario)
     }
 
+    override suspend fun renameDumbScenario(scenarioId: Long, name: String) {
+        dumbScenarioDataSource.renameDumbScenario(scenarioId, name)
+    }
+
     override suspend fun deleteDumbScenario(scenario: DumbScenario) {
         dumbScenarioDataSource.deleteDumbScenario(scenario)
     }

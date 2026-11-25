@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupWithEvents
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioWithEvents
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,11 +51,11 @@ class ScenarioMapperTests {
             ScenarioTestsData.getNewScenarioEntity(),
             listOf(
                 EventGroupWithEvents(
-                    group = EventTestsData.getNewEventGroupEntity(id = 1L),
+                    group = EventTestsData.getNewEventGroupEntity(id = 1L, name = "Last", priority = 1),
                     events = listOf(EventTestsData.getNewEventEntity(id = 1L, groupId = 1L)),
                 ),
                 EventGroupWithEvents(
-                    group = EventTestsData.getNewEventGroupEntity(id = 2L),
+                    group = EventTestsData.getNewEventGroupEntity(id = 2L, name = "First", priority = 0),
                     events = listOf(
                         EventTestsData.getNewEventEntity(id = 2L, groupId = 2L),
                         EventTestsData.getNewEventEntity(id = 3L, groupId = 2L),
@@ -68,6 +69,10 @@ class ScenarioMapperTests {
             ScenarioTestsData.SCENARIO_NAME,
             eventCount = 3,
             stats = ScenarioTestsData.defaultStats(),
+            eventGroups = listOf(
+                EventGroupSummary(id = 2L.asIdentifier(), name = "First", eventCount = 2),
+                EventGroupSummary(id = 1L.asIdentifier(), name = "Last", eventCount = 1),
+            ),
         )
 
         assertEquals(expectedScenario, scenarioWithEvents)

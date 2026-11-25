@@ -28,9 +28,9 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.DumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
+import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
+import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.feature.qstile.R
-import com.buzbuz.smartautoclicker.feature.qstile.data.QSTileScenarioInfo
-import com.buzbuz.smartautoclicker.feature.qstile.data.QsTileConfigDataSource
 import com.buzbuz.smartautoclicker.feature.qstile.ui.QSTileService
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,7 +49,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -63,7 +62,7 @@ class QSTileRepository @Inject constructor(
     private val dumbEngine: DumbEngine,
     private val smartRepository: SmartRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
-    private val qsTileConfigDataSource: QsTileConfigDataSource,
+    private val settingsRepository: SettingsRepository,
 ) {
 
     private val coroutineScopeIo: CoroutineScope =
@@ -71,7 +70,7 @@ class QSTileRepository @Inject constructor(
 
     private var qsTileActionHandler: QSTileActionHandler? = null
 
-    private val tileDisplayInfo: Flow<QSTileDisplayInfo> = qsTileConfigDataSource.getQSTileScenarioInfo()
+    private val tileDisplayInfo: Flow<QSTileDisplayInfo> = settingsRepository.tileScenario
         .flatMapLatest { scenarioInfo ->
             scenarioInfo ?: return@flatMapLatest flowOf(context.getTileDisplayInfo(false, null, null, null))
 
@@ -107,9 +106,7 @@ class QSTileRepository @Inject constructor(
     }
 
     fun setTileScenario(scenarioId: Long, isSmart: Boolean) {
-        coroutineScopeIo.launch {
-            qsTileConfigDataSource.putQSTileScenarioInfo(QSTileScenarioInfo(scenarioId, isSmart))
-        }
+        settingsRepository.setTileScenario(TileScenario(id = scenarioId, isSmart = isSmart))
     }
 
     fun setTileActionHandler(actionHandler: QSTileActionHandler) {

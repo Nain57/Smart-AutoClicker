@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
 import kotlinx.coroutines.flow.first
@@ -112,6 +113,44 @@ class RoomScenarioDataSourceTests {
         insertTwoGroups()
 
         assertEquals(3, dataSource.getScenario(scenario.id.databaseId)!!.eventCount)
+    }
+
+    @Test
+    fun scenarios_eventGroupsOrderedByPriority() = runTest {
+        insertTwoGroups()
+        val (group1, group2) = dataSource.getEventGroups(scenario.id.databaseId)
+
+        dataSource.updateScenario(
+            scenario = scenario,
+            eventGroups = listOf(group1.copy(priority = 1), group2.copy(priority = 0)),
+            counters = emptyList(),
+            onImageConditionsRemoved = {},
+        )
+
+        assertEquals(
+            listOf(
+                EventGroupSummary(id = group2.id, name = "Group 2", eventCount = 2),
+                EventGroupSummary(id = group1.id, name = "Group 1", eventCount = 1),
+            ),
+            dataSource.scenarios().first().single().eventGroups,
+        )
+    }
+
+    @Test
+    fun renameScenario_onlyNameChanged() = runTest {
+        insertTwoGroups()
+        dataSource.markAsUsed(scenario.id.databaseId)
+        val otherId = dataSource.addScenario(
+            Scenario(id = Identifier(tempId = 2L), name = "Other", detectionQuality = 1200)
+        )
+        val initialScenario = dataSource.getScenario(scenario.id.databaseId)!!
+        val initialGroups = dataSource.getEventGroups(scenario.id.databaseId)
+
+        dataSource.renameScenario(scenario.id.databaseId, "Renamed")
+
+        assertEquals(initialScenario.copy(name = "Renamed"), dataSource.getScenario(scenario.id.databaseId))
+        assertEquals(initialGroups, dataSource.getEventGroups(scenario.id.databaseId))
+        assertEquals("Other", dataSource.getScenario(otherId)!!.name)
     }
 
     @Test

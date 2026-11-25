@@ -138,6 +138,12 @@ class DumbScenarioDataSource @Inject constructor(
         updateDumbScenarioActions(scenarioEntity.id, scenario.dumbActions)
     }
 
+    suspend fun renameDumbScenario(scenarioDbId: Long, name: String) {
+        Log.d(TAG, "Rename dumb scenario $scenarioDbId")
+
+        dumbScenarioDao.updateDumbScenarioName(scenarioDbId, name)
+    }
+
     private suspend fun updateDumbScenarioActions(scenarioDbId: Long, actions: List<DumbAction>) {
         val updater = DatabaseListUpdater<DumbAction, DumbActionEntity>()
         updater.refreshUpdateValues(

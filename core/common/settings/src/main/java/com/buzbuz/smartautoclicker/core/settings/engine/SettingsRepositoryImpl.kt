@@ -21,8 +21,10 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.core.settings.engine.data.ScenarioSortSettingsDataSource
 import com.buzbuz.smartautoclicker.core.settings.engine.data.SettingsDataSource
+import com.buzbuz.smartautoclicker.core.settings.engine.data.TileScenarioDataSource
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +44,7 @@ internal class SettingsRepositoryImpl @Inject constructor(
     @Dispatcher(HiltCoroutineDispatchers.IO) ioDispatcher: CoroutineDispatcher,
     private val dataSource: SettingsDataSource,
     private val scenarioSortSettingsDatasource: ScenarioSortSettingsDataSource,
+    private val tileScenarioDataSource: TileScenarioDataSource,
 ) : SettingsRepository {
 
     private val coroutineScope: CoroutineScope = CoroutineScope(ioDispatcher + SupervisorJob())
@@ -71,6 +74,8 @@ internal class SettingsRepositoryImpl @Inject constructor(
     override val showOnLockScreenFlow: Flow<Boolean> = _showOnLockScreenFlow
 
     override val scenarioSortSettings: Flow<ScenarioSortSettings> = scenarioSortSettingsDatasource.getSortConfig()
+
+    override val tileScenario: Flow<TileScenario?> = tileScenarioDataSource.getTileScenario()
 
 
 
@@ -144,5 +149,10 @@ internal class SettingsRepositoryImpl @Inject constructor(
 
     override fun setScenarioSortShowSmart(show: Boolean) {
         coroutineScope.launch { scenarioSortSettingsDatasource.setShowSmart(show) }
+    }
+
+
+    override fun setTileScenario(scenario: TileScenario) {
+        coroutineScope.launch { tileScenarioDataSource.setTileScenario(scenario) }
     }
 }

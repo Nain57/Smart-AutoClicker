@@ -83,6 +83,15 @@ interface DumbScenarioDao {
     suspend fun updateDumbScenario(dumbScenario: DumbScenarioEntity)
 
     /**
+     * Update the name of a dumb scenario, without changing its other values nor its actions.
+     *
+     * @param dumbScenarioId the identifier of the scenario to be renamed.
+     * @param name the new name of the scenario.
+     */
+    @Query("UPDATE dumb_scenario_table SET name=:name WHERE id=:dumbScenarioId")
+    suspend fun updateDumbScenarioName(dumbScenarioId: Long, name: String)
+
+    /**
      * Delete the provided click scenario from the database.
      *
      * @param dumbScenarioId the identifier of the scenario to be deleted.

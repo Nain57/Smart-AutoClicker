@@ -19,9 +19,11 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.entity.EventGroupWithEvents
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioStatsEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioWithEvents
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
@@ -45,6 +47,9 @@ internal fun ScenarioWithEvents.toDomain(asDomain: Boolean = false) = Scenario(
     keepScreenOn = scenario.keepScreenOn,
     eventCount = eventGroups.sumOf { group -> group.events.size },
     stats = stats.toDomain(),
+    eventGroups = eventGroups
+        .sortedBy { groupWithEvents -> groupWithEvents.group.priority }
+        .map { groupWithEvents -> groupWithEvents.toSummary(asDomain) },
 )
 
 /** @return the scenario for this entity. */
@@ -65,6 +70,12 @@ private fun ScenarioEntity.toDomain(cleanIds: Boolean = false) = Scenario(
     randomize = randomize,
     keepScreenOn = keepScreenOn,
     computeRate = computeRate,
+)
+
+private fun EventGroupWithEvents.toSummary(asDomain: Boolean) = EventGroupSummary(
+    id = Identifier(id = group.id, asTemporary = asDomain),
+    name = group.name,
+    eventCount = events.size,
 )
 
 private fun ScenarioStatsEntity?.toDomain() =

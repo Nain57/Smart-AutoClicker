@@ -92,6 +92,15 @@ interface SmartRepository {
     suspend fun updateScenario(scenario: Scenario, eventGroups: List<EventGroup>, counters: List<Counter>): Boolean
 
     /**
+     * Rename a scenario, without changing its content.
+     * Does nothing if the scenario can't be found.
+     *
+     * @param scenarioId the identifier of the scenario to rename.
+     * @param name the new name of the scenario.
+     */
+    suspend fun renameScenario(scenarioId: Long, name: String)
+
+    /**
      * Delete a scenario.
      * This will delete all of its actions and conditions as well. All associated bitmaps will be removed in unused.
      *
