@@ -40,8 +40,7 @@
     </plurals>
     <string name="item_desc_dumb_scenario">一般自動點擊體驗。\n於螢幕上設定點擊與手勢即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">於 %1$s 後停止</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">無最長持續時間</string>
-    <string name="item_desc_dumb_scenario_repeat_count">重複 %1$d 次</string>
+    <string name="item_desc_dumb_scenario_repeat_count">重複 %1$s 次</string>
     <string name="item_desc_dumb_scenario_repeat_infinite">無限重複</string>
     <string name="item_desc_smart_scenario">運用影像辨識建立複雜使用情境。</string>
     <string name="item_desc_smart_scenario_pro_mode">須觀看廣告或購買專業版</string>
@@ -52,7 +51,6 @@
     <string name="button_text_create_scenario">建立情境</string>
     <string name="content_desc_add_scenario">建立新情境</string>
     <string name="default_scenario_name">預設名稱</string>
-    <string name="message_empty_image_events_scenario_list">尚無影像事件</string>
     <string name="field_show_scenario_filters_ui_title">顯示情境篩選</string>
     <string name="field_show_scenario_filters_ui_desc">於情境清單畫面顯示或隱藏篩選器。</string>
     <string name="field_legacy_action_ui_title">經典操作介面</string>

@@ -46,8 +46,7 @@
     </plurals>
     <string name="item_desc_dumb_scenario">La experiencia normal de clic automático.\nSimplemente coloque clics y gestos en la pantalla.</string>
     <string name="item_desc_dumb_scenario_max_duration">Detener después de %1$s</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">Sin duración máxima</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Repetir %1$d veces</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Repetir %1$s veces</string>
     <string name="item_desc_dumb_scenario_repeat_infinite">repetición infinita</string>
     <string name="item_desc_smart_scenario">Utilice la detección de imágenes para crear casos de uso complejos.</string>
     <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo profesional</string>
@@ -58,7 +57,6 @@
     <string name="button_text_create_scenario">Crear un guión</string>
     <string name="content_desc_add_scenario">Crear un nuevo guión</string>
     <string name="default_scenario_name">Nombre predeterminado</string>
-    <string name="message_empty_image_events_scenario_list">Sin eventos de imagen</string>
     <string name="field_show_scenario_filters_ui_title">Mostrar filtros de escenarios</string>
     <string name="field_show_scenario_filters_ui_desc">Muestra u oculta los filtros en la pantalla de lista de escenarios.</string>
     <string name="field_legacy_action_ui_title">IU de acción heredada</string>

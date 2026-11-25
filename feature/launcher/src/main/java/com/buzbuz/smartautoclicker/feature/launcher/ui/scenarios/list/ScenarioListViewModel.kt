@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
-import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -25,18 +24,19 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioBackupSelection
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.isEmpty
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.isSelected
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.toggleAllScenarioSelectionForBackup
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.toggleScenarioSelectionForBackup
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioList
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioListUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 
@@ -56,7 +56,6 @@ import javax.inject.Inject
 class ScenarioListViewModel @Inject constructor(
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     filteredScenarioListUseCase: FilteredScenarioListUseCase,
-    private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
     private val settingsRepository: SettingsRepository,
     private val smartRepository: SmartRepository,
     private val dumbRepository: IDumbRepository,
@@ -65,8 +64,8 @@ class ScenarioListViewModel @Inject constructor(
     /** Current state type of the ui. */
     private val uiStateType = MutableStateFlow(ScenarioListUiState.Type.SELECTION)
 
-    /** Set of scenario with their items expanded. */
-    private val expandedItems = MutableStateFlow(ScenarioExpandedSelection())
+    /** The expanded state chosen by the user for each item key, overriding the default one. */
+    private val expandedOverrides = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     /** Set of scenario identifier selected for a backup. */
     private val selectedForBackup = MutableStateFlow(ScenarioBackupSelection())
 
@@ -80,14 +79,14 @@ class ScenarioListViewModel @Inject constructor(
         uiStateType,
         filteredScenarioListUseCase(searchQuery),
         selectedForBackup,
-        expandedItems,
-    ) { stateType, items, backupSelection, expanded ->
+        expandedOverrides,
+    ) { stateType, scenarioList, backupSelection, expanded ->
         ListContent(
             type = stateType,
-            items = items,
+            isSearchAvailable = scenarioList.items.isNotEmpty(),
             displayedItems =
-                if (stateType != ScenarioListUiState.Type.EXPORT) items.updateExpanded(expanded)
-                else items.filterForBackupSelection(backupSelection),
+                if (stateType != ScenarioListUiState.Type.EXPORT) scenarioList.toExpandableItems(expanded)
+                else scenarioList.toBackupSelectionItems(backupSelection),
             canExport = !backupSelection.isEmpty(),
         )
     }
@@ -100,7 +99,7 @@ class ScenarioListViewModel @Inject constructor(
     ) { content, currentDialog, needsMigration ->
         ScenarioListUiState(
             type = content.type,
-            isSearchAvailable = content.items.isNotEmpty(),
+            isSearchAvailable = content.isSearchAvailable,
             canExport = content.canExport,
             listContent = content.displayedItems,
             dialog = currentDialog,
@@ -200,7 +199,7 @@ class ScenarioListViewModel @Inject constructor(
      * Toggle the selected for backup state of a scenario.
      * @param scenario the scenario to be toggled.
      */
-    fun toggleScenarioSelectionForBackup(scenario: ScenarioListUiState.Item) {
+    fun toggleScenarioSelectionForBackup(scenario: Item.ScenarioItem) {
         selectedForBackup.value.toggleScenarioSelectionForBackup(scenario)?.let {
             selectedForBackup.value = it
         }
@@ -213,32 +212,13 @@ class ScenarioListViewModel @Inject constructor(
         )
     }
 
-    fun expandCollapseItem(item: ScenarioListUiState.Item) {
-        if (item !is ScenarioListUiState.Item.ScenarioItem.Valid) return
-
-        expandedItems.value = expandedItems.value.let { oldSelection ->
-            when (item) {
-                is ScenarioListUiState.Item.ScenarioItem.Valid.Smart -> {
-                    oldSelection.copy(
-                        smartSelection = oldSelection.smartSelection
-                            .toMutableSet()
-                            .toggleExpandedSelection(item.getScenarioId())
-                    )
-                }
-
-                is ScenarioListUiState.Item.ScenarioItem.Valid.Dumb -> {
-                    oldSelection.copy(
-                        dumbSelection = oldSelection.dumbSelection
-                            .toMutableSet()
-                            .toggleExpandedSelection(item.getScenarioId())
-                    )
-                }
-            }
-        }
+    /** Expand or collapse the details of a scenario. */
+    fun expandCollapseItem(item: Item.ScenarioItem) {
+        expandedOverrides.update { overrides -> overrides + (item.key to !item.expanded) }
     }
 
     /** Ask the user to confirm the deletion of a scenario. */
-    fun requestScenarioDeletion(item: ScenarioListUiState.Item.ScenarioItem) {
+    fun requestScenarioDeletion(item: Item.ScenarioItem) {
         dialog.value = ScenarioListUiState.Dialog.DeleteScenario(item)
     }
 
@@ -262,10 +242,6 @@ class ScenarioListViewModel @Inject constructor(
         dialog.value = null
     }
 
-    /** @return the bitmap of the condition, or null if it can't be loaded. */
-    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
-        getImageConditionBitmap(condition)
-
     /**
      * Change the ui state type.
      * @param state the new state.
@@ -279,57 +255,36 @@ class ScenarioListViewModel @Inject constructor(
     }
 
     private fun getScenarioValidForBackupCount(): Int =
-        uiState.value?.listContent?.count { item -> item is ScenarioListUiState.Item.ScenarioItem.Valid } ?: 0
+        uiState.value?.listContent?.count { item -> item is Item.ScenarioItem && !item.isEmpty } ?: 0
 
-    private fun List<ScenarioListUiState.Item>.filterForBackupSelection(
-        backupSelection: ScenarioBackupSelection,
-    ) : List<ScenarioListUiState.Item> = mapNotNull { item ->
-        when (item) {
-            is ScenarioListUiState.Item.SortItem -> item
-            is ScenarioListUiState.Item.ScenarioItem.Valid.Dumb -> item.copy(
-                showExportCheckbox = true,
-                checkedForExport = backupSelection.dumbSelection.contains(item.scenario.id.databaseId)
-            )
-            is ScenarioListUiState.Item.ScenarioItem.Valid.Smart -> item.copy(
-                showExportCheckbox = true,
-                checkedForExport = backupSelection.smartSelection.contains(item.scenario.id.databaseId)
-            )
-            else -> null
+    /** A scenario alone is expanded by default, to show that the rows can be. */
+    private fun FilteredScenarioList.toExpandableItems(overrides: Map<String, Boolean>): List<Item> =
+        items.map { item ->
+            when (item) {
+                is Item.ScenarioItem.Dumb -> item.copy(expanded = overrides[item.key] ?: (totalCount == 1))
+                is Item.ScenarioItem.Smart -> item.copy(expanded = overrides[item.key] ?: (totalCount == 1))
+                else -> item
+            }
         }
-    }
 
-    private fun List<ScenarioListUiState.Item>.updateExpanded(
-        expanded: ScenarioExpandedSelection,
-    ) : List<ScenarioListUiState.Item> = map { item ->
-        when (item) {
-            is ScenarioListUiState.Item.ScenarioItem.Valid.Dumb ->
-                item.copy(expanded = expanded.dumbSelection.contains(item.getScenarioId()))
-            is ScenarioListUiState.Item.ScenarioItem.Valid.Smart ->
-                item.copy(expanded = expanded.smartSelection.contains(item.getScenarioId()))
-            else -> item
+    private fun FilteredScenarioList.toBackupSelectionItems(selection: ScenarioBackupSelection): List<Item> {
+        val (scenarios, headers) = items.partition { item -> item is Item.ScenarioItem }
+
+        return headers + Item.BackupHint + scenarios.mapNotNull { item ->
+            when {
+                item is Item.ScenarioItem.Dumb && !item.isEmpty ->
+                    item.copy(backupSelection = selection.isSelected(item))
+                item is Item.ScenarioItem.Smart && !item.isEmpty ->
+                    item.copy(backupSelection = selection.isSelected(item))
+                else -> null
+            }
         }
-    }
-
-    private fun MutableSet<Long>.toggleExpandedSelection(id: Long): MutableSet<Long> {
-        if (!contains(id)) add(id)
-        else remove(id)
-
-        return this
     }
 }
 
-data class ScenarioExpandedSelection(
-    val dumbSelection: Set<Long> = mutableSetOf(),
-    val smartSelection: Set<Long> = mutableSetOf(),
-)
-
-/**
- * @param items all items of the list.
- * @param displayedItems the items displayed for the current type.
- */
 private data class ListContent(
     val type: ScenarioListUiState.Type,
-    val items: List<ScenarioListUiState.Item>,
-    val displayedItems: List<ScenarioListUiState.Item>,
+    val isSearchAvailable: Boolean,
+    val displayedItems: List<Item>,
     val canExport: Boolean,
 )

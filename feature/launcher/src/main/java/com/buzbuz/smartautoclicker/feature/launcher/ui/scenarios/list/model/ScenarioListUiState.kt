@@ -16,13 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 
-import androidx.annotation.DrawableRes
-
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
 
 /**
  * Ui State for the [com.buzbuz.smartautoclicker.feature.launcher.scenarios.list.ScenarioListScreen].
@@ -67,88 +65,76 @@ data class ScenarioListUiState(
 
     sealed class Item {
 
+        /** Unique identifier of the item in the list, stable across its updates. */
+        abstract val key: String
+
         data class SortItem(
             val sortType: ScenarioSortType,
             val smartVisible: Boolean,
             val dumbVisible: Boolean,
             val changeOrderChecked: Boolean,
-        ): Item()
+        ) : Item() {
+            override val key: String = "sort"
+        }
 
-        sealed class ScenarioItem(val displayName: String): Item() {
+        /** Tells the user how to select the scenarios to backup. */
+        data object BackupHint : Item() {
+            override val key: String = "backup_hint"
+        }
+
+        sealed class ScenarioItem : Item() {
 
             abstract val scenario: Identifiable
+            abstract val displayName: String
+            /** Timestamp of the last start of the scenario, 0 if it was never started. */
             abstract val lastStartTimestamp: Long
             abstract val startCount: Long
+            /** True if the details of the scenario are displayed. */
+            abstract val expanded: Boolean
+            /** True if this is the scenario of the Quick Settings tile. */
+            abstract val isTileScenario: Boolean
+            /** True if the scenario has no content yet, it can't be part of a backup. */
+            abstract val isEmpty: Boolean
+            /** True if selected for the backup, false if not. Null when the user isn't selecting scenarios to backup. */
+            abstract val backupSelection: Boolean?
 
-            sealed class Empty(displayName: String) : ScenarioItem(displayName) {
-                data class Dumb(
-                    override val scenario: DumbScenario,
-                    override val lastStartTimestamp: Long,
-                    override val startCount: Long,
-                ) : Empty(displayName = scenario.name)
-
-                data class Smart(
-                    override val scenario: Scenario,
-                    override val lastStartTimestamp: Long,
-                    override val startCount: Long,
-                ) : Empty(displayName = scenario.name)
+            /** @param groups the event groups of the scenario, ordered by priority. */
+            data class Smart(
+                override val scenario: Scenario,
+                override val lastStartTimestamp: Long,
+                override val startCount: Long,
+                override val expanded: Boolean = false,
+                override val isTileScenario: Boolean = false,
+                override val backupSelection: Boolean? = null,
+                val groups: List<EventGroupSummary>,
+                val eventCount: Int,
+            ) : ScenarioItem() {
+                override val key: String = "smart/${scenario.id.databaseId}"
+                override val displayName: String = scenario.name
+                override val isEmpty: Boolean = eventCount == 0
             }
 
-            sealed class Valid(displayName: String) : ScenarioItem(displayName) {
-
-                abstract val showExportCheckbox: Boolean
-                abstract val checkedForExport: Boolean
-                abstract val expanded: Boolean
-
-                abstract fun getScenarioId(): Long
-
-                data class Dumb(
-                    override val scenario: DumbScenario,
-                    override val showExportCheckbox: Boolean = false,
-                    override val checkedForExport: Boolean = false,
-                    override val expanded: Boolean = false,
-                    override val lastStartTimestamp: Long,
-                    override val startCount: Long,
-                    val clickCount: Int,
-                    val gestureCount: Int,
-                    val pauseCount: Int,
-                    val repeatText: String,
-                    val maxDurationText: String,
-                ) : Valid(displayName = scenario.name) {
-                    override fun getScenarioId(): Long = scenario.id.databaseId
-                }
-
-                data class Smart(
-                    override val scenario: Scenario,
-                    override val showExportCheckbox: Boolean = false,
-                    override val checkedForExport: Boolean = false,
-                    override val expanded: Boolean = false,
-                    override val lastStartTimestamp: Long,
-                    override val startCount: Long,
-                    val eventsItems: List<EventItem>,
-                    val eventCount: Int,
-                    val detectionQuality: Int,
-                ) : Valid(displayName = scenario.name) {
-
-                    override fun getScenarioId(): Long = scenario.id.databaseId
-
-                    /** @param visualization the visualization of the event, null if it has no conditions. */
-                    data class EventItem(
-                        val id: Long,
-                        val eventName: String,
-                        val actionsCount: Int,
-                        val conditionsCount: Int,
-                        val visualization: EventVisualization?,
-                    )
-
-                    /** How an event is represented in its card. */
-                    sealed interface EventVisualization {
-                        /** The event has at least one screen condition: the first one is displayed. */
-                        data class Screen(val condition: ScreenConditionVisualization) : EventVisualization
-                        /** The event only has trigger conditions: the type icon of the first one is displayed. */
-                        data class Trigger(@param:DrawableRes val icon: Int) : EventVisualization
-                    }
-                }
+            /**
+             * @param repeatCount the number of times the actions are executed, null if infinite.
+             * @param maxDurationMin the maximum duration of the scenario in minutes, null if infinite.
+             */
+            data class Dumb(
+                override val scenario: DumbScenario,
+                override val lastStartTimestamp: Long,
+                override val startCount: Long,
+                override val expanded: Boolean = false,
+                override val isTileScenario: Boolean = false,
+                override val backupSelection: Boolean? = null,
+                val clickCount: Int,
+                val swipeCount: Int,
+                val pauseCount: Int,
+                val repeatCount: Int?,
+                val maxDurationMin: Int?,
+            ) : ScenarioItem() {
+                override val key: String = "dumb/${scenario.id.databaseId}"
+                override val displayName: String = scenario.name
+                val actionCount: Int = clickCount + swipeCount + pauseCount
+                override val isEmpty: Boolean = actionCount == 0
             }
         }
     }

@@ -27,35 +27,95 @@
     <string name="menu_item_title_settings">Settings</string>
     <string name="item_scenario_filter_by_name">Name</string>
     <string name="item_scenario_filter_by_recent">Recent</string>
-    <string name="item_scenario_filter_by_most_used">Uses</string>
+    <string name="item_scenario_filter_by_most_used">Most used</string>
     <string name="item_scenario_last_used_never">Never used</string>
     <plurals name="item_scenario_last_used_minutes">
-        <item quantity="one">%1$d min. ago</item>
-        <item quantity="other">%1$d min. ago</item>
+        <item quantity="one">%1$d min ago</item>
+        <item quantity="other">%1$d min ago</item>
     </plurals>
     <plurals name="item_scenario_last_used_hours">
-        <item quantity="one">%1$d hour ago</item>
-        <item quantity="other">%1$d hours ago</item>
+        <item quantity="one">%1$d h ago</item>
+        <item quantity="other">%1$d h ago</item>
     </plurals>
     <plurals name="item_scenario_last_used_days">
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">Yesterday</string>
+    <string name="item_scenario_last_used_last_week">Last week</string>
+    <string name="item_scenario_last_used_last_month">Last month</string>
+    <string name="item_scenario_last_used_over_a_year">Over a year ago</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="one">%1$s run</item>
+        <item quantity="other">%1$s runs</item>
+    </plurals>
+    <plurals name="item_scenario_event_count">
+        <item quantity="one">%1$s event</item>
+        <item quantity="other">%1$s events</item>
+    </plurals>
+    <plurals name="item_scenario_group_count">
+        <item quantity="one">%1$s group</item>
+        <item quantity="other">%1$s groups</item>
+    </plurals>
+    <plurals name="item_scenario_action_count">
+        <item quantity="one">%1$s action</item>
+        <item quantity="other">%1$s actions</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="one">%1$s click</item>
+        <item quantity="other">%1$s clicks</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="one">%1$s swipe</item>
+        <item quantity="other">%1$s swipes</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="one">%1$s pause</item>
+        <item quantity="other">%1$s pauses</item>
+    </plurals>
+    <!-- %1$s is item_scenario_event_count, %2$s is item_scenario_group_count -->
+    <string name="item_scenario_summary_smart">%1$s in %2$s</string>
+    <!-- %1$s is item_scenario_action_count, %2$s is item_desc_dumb_scenario_repeat_count or _infinite -->
+    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="item_scenario_summary_smart_empty">No events yet</string>
+    <string name="item_scenario_summary_dumb_empty">No actions yet</string>
+    <string name="item_scenario_duration_minutes">%1$s min</string>
+    <string name="item_scenario_duration_hours">%1$s h</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s h %2$s min</string>
     <string name="item_desc_dumb_scenario">The regular auto clicker experience.\nSimply place clicks and gestures on the screen.</string>
-    <string name="item_desc_dumb_scenario_max_duration">Stop after %1$s</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">No max duration</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Repeat %1$d times</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Infinite repeat</string>
+    <string name="item_desc_dumb_scenario_max_duration">Stops after %1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Repeat ×%1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">Infinite</string>
     <string name="item_desc_smart_scenario">Use image detection to create complex use cases.</string>
     <string name="item_desc_smart_scenario_pro_mode">Requires to watch an ad or buy pro mode</string>
     <string name="item_title_dumb_scenario">Simple</string>
     <string name="item_title_smart_scenario">Smart</string>
     <string name="message_empty_scenario_list">Create your first scenario and start automatizing tasks on your phone</string>
+    <string name="message_scenario_smart_empty">Start it to create your first event.</string>
+    <string name="message_scenario_dumb_empty">Start it to create your first action.</string>
+    <string name="message_backup_select_scenarios">Select the scenarios to include in the backup.</string>
     <string name="message_delete_scenario">This will delete %1$s. Are you sure ?</string>
     <string name="button_text_create_scenario">Create a scenario</string>
+    <string name="button_scenario_rename">Rename</string>
+    <string name="button_scenario_copy">Copy</string>
+    <string name="button_scenario_tile">Tile</string>
+    <string name="button_scenario_delete">Delete</string>
+    <string name="content_desc_start_scenario">Start %1$s</string>
+    <string name="content_desc_show_scenario_details">Show details</string>
+    <string name="content_desc_hide_scenario_details">Hide details</string>
+    <string name="content_desc_tile_scenario">Quick Settings tile</string>
+    <string name="content_desc_sort_order_default">Default order</string>
+    <string name="content_desc_sort_order_reversed">Reversed order</string>
     <string name="content_desc_add_scenario">Create a new scenario</string>
     <string name="default_scenario_name">Default name</string>
-    <string name="message_empty_image_events_scenario_list">No image events</string>
     <string name="field_show_scenario_filters_ui_title">Show Scenarios filters</string>
     <string name="field_show_scenario_filters_ui_desc">Display or hide the filters in the scenario list screen.</string>
     <string name="field_legacy_action_ui_title">Legacy Action UI</string>

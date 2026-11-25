@@ -92,11 +92,17 @@ fun ScenarioNavHost(
                 onCopyScenario = { item ->
                     navController.navigate(
                         ScenarioCopyRoute(
-                            scenarioId = item.getScenarioId(),
-                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Valid.Smart,
+                            scenarioId = item.scenario.id.databaseId,
+                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Smart,
                             defaultName = item.displayName,
                         )
                     )
+                },
+                onRenameScenario = {
+                    // TODO: open the rename dialog
+                },
+                onTileClicked = {
+                    // TODO: open the Quick Settings tile dialog
                 },
                 onBackupRequested = { request -> navController.navigate(request.toRoute()) },
                 onConditionMigrationRequired = {

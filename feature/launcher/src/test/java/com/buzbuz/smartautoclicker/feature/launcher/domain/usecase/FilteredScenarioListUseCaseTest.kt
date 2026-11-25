@@ -16,29 +16,25 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
-import android.content.Context
-import android.graphics.Color
-import android.graphics.Rect
+import android.app.Application
+import android.graphics.Point
+import android.os.Build
+
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
-import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 
@@ -48,12 +44,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.Q], application = Application::class)
 class FilteredScenarioListUseCaseTest {
 
     private val dumbScenariosFlow = MutableStateFlow<List<DumbScenario>>(emptyList())
@@ -61,8 +63,8 @@ class FilteredScenarioListUseCaseTest {
     private val sortSettingsFlow = MutableStateFlow(DEFAULT_SORT_SETTINGS)
     private val filterUiEnabledFlow = MutableStateFlow(false)
     private val searchQueryFlow = MutableStateFlow<String?>(null)
+    private val tileScenarioFlow = MutableStateFlow<TileScenario?>(null)
 
-    private val mockContext: Context = mockk(relaxed = true)
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockSmartRepository: SmartRepository = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk()
@@ -75,8 +77,8 @@ class FilteredScenarioListUseCaseTest {
         every { mockSmartRepository.scenarios } returns smartScenariosFlow
         every { mockSettingsRepository.scenarioSortSettings } returns sortSettingsFlow
         every { mockSettingsRepository.isFilterScenarioUiEnabledFlow } returns filterUiEnabledFlow
+        every { mockSettingsRepository.tileScenario } returns tileScenarioFlow
         useCase = FilteredScenarioListUseCase(
-            context = mockContext,
             dumbRepository = mockDumbRepository,
             settingsRepository = mockSettingsRepository,
             smartRepository = mockSmartRepository,
@@ -91,7 +93,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = emptyList()
         smartScenariosFlow.value = emptyList()
 
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.isEmpty())
     }
@@ -102,7 +104,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Bravo"))
         smartScenariosFlow.value = listOf(smartScenario(id = 2, name = "Alpha"))
 
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertEquals(2, result.size)
         assertTrue(result.none { it is ScenarioListUiState.Item.SortItem })
@@ -117,7 +119,7 @@ class FilteredScenarioListUseCaseTest {
         filterUiEnabledFlow.value = true
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha"))
 
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.first() is ScenarioListUiState.Item.SortItem)
     }
@@ -128,7 +130,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = emptyList()
         smartScenariosFlow.value = emptyList()
 
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.none { it is ScenarioListUiState.Item.SortItem })
     }
@@ -144,7 +146,7 @@ class FilteredScenarioListUseCaseTest {
             showDumbScenario = false,
         )
 
-        val sortItem = useCase(searchQueryFlow).first()
+        val sortItem = items()
             .filterIsInstance<ScenarioListUiState.Item.SortItem>().first()
 
         assertEquals(ScenarioSortType.RECENT, sortItem.sortType)
@@ -164,7 +166,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 2, name = "Smart"))
 
-        val scenarios = scenarioItems(useCase(searchQueryFlow).first())
+        val scenarios = scenarioItems(items())
 
         assertTrue(scenarios.all { it.scenario is DumbScenario })
     }
@@ -176,7 +178,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 2, name = "Smart"))
 
-        val scenarios = scenarioItems(useCase(searchQueryFlow).first())
+        val scenarios = scenarioItems(items())
 
         assertTrue(scenarios.all { it.scenario is Scenario })
     }
@@ -188,7 +190,7 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 2, name = "Smart"))
 
-        val scenarios = scenarioItems(useCase(searchQueryFlow).first())
+        val scenarios = scenarioItems(items())
 
         assertTrue(scenarios.isEmpty())
     }
@@ -207,7 +209,7 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Bravo"),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("Alpha", "Bravo", "Charlie"), names)
     }
@@ -222,9 +224,22 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Bravo"),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("Charlie", "Bravo", "Alpha"), names)
+    }
+
+    @Test
+    fun `sort by NAME ignores the case`() = runTest {
+        filterUiEnabledFlow.value = true
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Zebra"), smartScenario(id = 2, name = "banana"))
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "apple"), dumbScenario(id = 2, name = "Cherry"))
+
+        sortSettingsFlow.value = DEFAULT_SORT_SETTINGS.copy(type = ScenarioSortType.NAME, inverted = false)
+        assertEquals(listOf("apple", "banana", "Cherry", "Zebra"), scenarioItems(items()).map { it.displayName })
+
+        sortSettingsFlow.value = DEFAULT_SORT_SETTINGS.copy(type = ScenarioSortType.NAME, inverted = true)
+        assertEquals(listOf("Zebra", "Cherry", "banana", "apple"), scenarioItems(items()).map { it.displayName })
     }
 
     // endregion
@@ -241,7 +256,7 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Mid", lastStart = 200L),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("New", "Mid", "Old"), names)
     }
@@ -256,7 +271,7 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Mid", lastStart = 200L),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("Old", "Mid", "New"), names)
     }
@@ -275,7 +290,7 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Normal", startCount = 10L),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("Popular", "Normal", "Rare"), names)
     }
@@ -290,7 +305,7 @@ class FilteredScenarioListUseCaseTest {
             smartScenario(id = 3, name = "Normal", startCount = 10L),
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
 
         assertEquals(listOf("Rare", "Normal", "Popular"), names)
     }
@@ -320,7 +335,7 @@ class FilteredScenarioListUseCaseTest {
             showDumbScenario = true,
         )
 
-        val names = scenarioItems(useCase(searchQueryFlow).first()).map { it.displayName }
+        val names = scenarioItems(items()).map { it.displayName }
         assertEquals(listOf("New", "Old"), names)
     }
 
@@ -338,7 +353,7 @@ class FilteredScenarioListUseCaseTest {
         )
 
         searchQueryFlow.value = "alpha"
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.none { it is ScenarioListUiState.Item.SortItem })
         val names = scenarioItems(result).map { it.displayName }
@@ -352,7 +367,7 @@ class FilteredScenarioListUseCaseTest {
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha"))
 
         searchQueryFlow.value = "alpha"
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.none { it is ScenarioListUiState.Item.SortItem })
         assertEquals(1, scenarioItems(result).size)
@@ -365,75 +380,170 @@ class FilteredScenarioListUseCaseTest {
 
         searchQueryFlow.value = "alpha"
         searchQueryFlow.value = null
-        val result = useCase(searchQueryFlow).first()
+        val result = items()
 
         assertTrue(result.any { it is ScenarioListUiState.Item.SortItem })
     }
 
     // endregion
 
-    // region smart scenario events
+    // region total count
 
     @Test
-    fun `smart scenario events are flattened from all groups, in group order`() = runTest {
-        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 3))
-        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
-            eventGroup(id = 10, event(id = 100), event(id = 101)),
-            eventGroup(id = 11, event(id = 110)),
-        )
+    fun `total count includes the scenarios hidden by the filters`() = runTest {
+        filterUiEnabledFlow.value = true
+        sortSettingsFlow.value = DEFAULT_SORT_SETTINGS.copy(showDumbScenario = false)
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
 
-        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+        val result = useCase(searchQueryFlow).first()
 
-        assertEquals(listOf(100L, 101L, 110L), item.eventsItems.map { it.id })
-        assertEquals(3, item.eventCount)
+        assertEquals(2, result.totalCount)
+        assertEquals(1, scenarioItems(result.items).size)
     }
 
     @Test
-    fun `event with a screen condition is visualized with its first screen condition`() = runTest {
-        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
-        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
-            eventGroup(id = 10, event(id = 100, timerCondition(id = 1, eventId = 100), colorCondition(id = 2, eventId = 100))),
-        )
+    fun `total count includes the scenarios not matching the search`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha"), smartScenario(id = 2, name = "Beta"))
+        searchQueryFlow.value = "alpha"
 
-        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+        val result = useCase(searchQueryFlow).first()
 
-        assertEquals(
-            EventVisualization.Screen(ScreenConditionVisualization.Color(Color.RED)),
-            item.eventsItems.single().visualization,
-        )
+        assertEquals(2, result.totalCount)
+        assertEquals(1, result.items.size)
+    }
+
+    // endregion
+
+    // region tile scenario
+
+    @Test
+    fun `no tile scenario`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
+
+        assertTrue(scenarioItems(items()).none { it.isTileScenario })
     }
 
     @Test
-    fun `event with only trigger conditions is visualized with its first condition type icon`() = runTest {
-        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
-        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(
-            eventGroup(id = 10, event(id = 100, timerCondition(id = 1, eventId = 100))),
-        )
+    fun `tile scenario matches the id and the type of the scenario`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"), smartScenario(id = 2, name = "Other"))
 
-        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+        tileScenarioFlow.value = TileScenario(id = 1, isSmart = true)
+        assertEquals(listOf("smart/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
 
-        assertEquals(
-            EventVisualization.Trigger(R.drawable.ic_condition_timer_reached),
-            item.eventsItems.single().visualization,
-        )
+        tileScenarioFlow.value = TileScenario(id = 1, isSmart = false)
+        assertEquals(listOf("dumb/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
     }
 
     @Test
-    fun `event without conditions has no visualization`() = runTest {
-        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 1))
-        coEvery { mockSmartRepository.getEventGroups(1) } returns listOf(eventGroup(id = 10, event(id = 100)))
+    fun `tile scenario that has been deleted matches no scenario`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
+        tileScenarioFlow.value = TileScenario(id = 42, isSmart = true)
 
-        val item = useCase(searchQueryFlow).first().single() as ScenarioListUiState.Item.ScenarioItem.Valid.Smart
+        assertTrue(scenarioItems(items()).none { it.isTileScenario })
+    }
 
-        assertNull(item.eventsItems.single().visualization)
+    // endregion
+
+    // region scenario content
+
+    @Test
+    fun `smart scenario content is its groups, in order, including the empty ones`() = runTest {
+        val groups = listOf(group(id = 10, eventCount = 2), group(id = 11, eventCount = 0))
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha", eventCount = 2, groups = groups))
+
+        val item = items().single() as ScenarioItem.Smart
+
+        assertEquals(groups, item.groups)
+        assertEquals(2, item.eventCount)
+        assertFalse(item.isEmpty)
+    }
+
+    @Test
+    fun `smart scenario without events is empty, even with a group`() = runTest {
+        smartScenariosFlow.value = listOf(
+            smartScenario(id = 1, name = "Alpha", eventCount = 0, groups = listOf(group(id = 10, eventCount = 0))),
+        )
+
+        assertTrue((items().single() as ScenarioItem).isEmpty)
+    }
+
+    @Test
+    fun `dumb scenario content is the count of each action type`() = runTest {
+        dumbScenariosFlow.value = listOf(
+            dumbScenario(
+                id = 1,
+                name = "Dumb",
+                actions = listOf(
+                    dumbClick(id = 1),
+                    dumbGesture(id = 2),
+                    dumbClick(id = 3),
+                    dumbPause(id = 4),
+                    dumbClick(id = 5),
+                ),
+            ),
+        )
+
+        val item = items().single() as ScenarioItem.Dumb
+
+        assertEquals(3, item.clickCount)
+        assertEquals(1, item.swipeCount)
+        assertEquals(1, item.pauseCount)
+        assertEquals(5, item.actionCount)
+        assertFalse(item.isEmpty)
+    }
+
+    @Test
+    fun `dumb scenario without actions is empty`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
+
+        assertTrue((items().single() as ScenarioItem).isEmpty)
+    }
+
+    @Test
+    fun `dumb scenario limits are null when infinite`() = runTest {
+        dumbScenariosFlow.value = listOf(
+            dumbScenario(id = 1, name = "Dumb", repeatCount = 10, maxDurationMin = 5)
+                .copy(isRepeatInfinite = true, isDurationInfinite = true),
+        )
+
+        val item = items().single() as ScenarioItem.Dumb
+
+        assertNull(item.repeatCount)
+        assertNull(item.maxDurationMin)
+    }
+
+    @Test
+    fun `dumb scenario limits are kept when finite`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb", repeatCount = 10, maxDurationMin = 5))
+
+        val item = items().single() as ScenarioItem.Dumb
+
+        assertEquals(10, item.repeatCount)
+        assertEquals(5, item.maxDurationMin)
+    }
+
+    @Test
+    fun `scenario without stats was never started`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Alpha").copy(stats = null))
+
+        val item = items().single() as ScenarioItem
+
+        assertEquals(0L, item.lastStartTimestamp)
+        assertEquals(0L, item.startCount)
     }
 
     // endregion
 
     // region helpers
 
-    private fun scenarioItems(items: List<ScenarioListUiState.Item>): List<ScenarioListUiState.Item.ScenarioItem> =
-        items.filterIsInstance<ScenarioListUiState.Item.ScenarioItem>()
+    private suspend fun items(): List<ScenarioListUiState.Item> =
+        useCase(searchQueryFlow).first().items
+
+    private fun scenarioItems(items: List<ScenarioListUiState.Item>): List<ScenarioItem> =
+        items.filterIsInstance<ScenarioItem>()
 
     private fun smartScenario(
         id: Long,
@@ -441,69 +551,68 @@ class FilteredScenarioListUseCaseTest {
         lastStart: Long = 0L,
         startCount: Long = 0L,
         eventCount: Int = 0,
-    ): Scenario = mockk(relaxed = true) {
-        every { this@mockk.id } returns Identifier(databaseId = id)
-        every { this@mockk.name } returns name
-        every { this@mockk.eventCount } returns eventCount
-        every { stats } returns ScenarioStats(lastStartTimestampMs = lastStart, startCount = startCount)
-    }
+        groups: List<EventGroupSummary> = emptyList(),
+    ): Scenario =
+        Scenario(
+            id = Identifier(databaseId = id),
+            name = name,
+            detectionQuality = 1200,
+            eventCount = eventCount,
+            stats = ScenarioStats(lastStartTimestampMs = lastStart, startCount = startCount),
+            eventGroups = groups,
+        )
 
     private fun dumbScenario(
         id: Long,
         name: String,
-        lastStart: Long = 0L,
-        startCount: Long = 0L,
-    ): DumbScenario = mockk(relaxed = true) {
-        every { this@mockk.id } returns Identifier(databaseId = id)
-        every { this@mockk.name } returns name
-        every { dumbActions } returns emptyList()
-        every { stats } returns ScenarioStats(lastStartTimestampMs = lastStart, startCount = startCount)
-    }
+        actions: List<DumbAction> = emptyList(),
+        repeatCount: Int = 1,
+        maxDurationMin: Int = 1,
+    ): DumbScenario =
+        DumbScenario(
+            id = Identifier(databaseId = id),
+            name = name,
+            dumbActions = actions,
+            repeatCount = repeatCount,
+            isRepeatInfinite = false,
+            maxDurationMin = maxDurationMin,
+            isDurationInfinite = false,
+            randomize = false,
+        )
 
-    private fun eventGroup(id: Long, vararg events: Event): EventGroup =
-        EventGroup(
+    private fun dumbClick(id: Long): DumbAction.DumbClick =
+        DumbAction.DumbClick(
             id = Identifier(databaseId = id),
             scenarioId = Identifier(databaseId = 1),
-            name = "Group $id",
-            enabledOnStart = true,
-            priority = 0,
-            events = events.toList(),
+            name = "Click $id",
+            repeatCount = 1,
+            isRepeatInfinite = false,
+            repeatDelayMs = 0,
+            position = Point(1, 1),
+            pressDurationMs = 1,
         )
 
-    private fun event(id: Long, vararg conditions: Condition): Event =
-        Event(
+    private fun dumbGesture(id: Long): DumbAction.DumbGesture =
+        DumbAction.DumbGesture(
             id = Identifier(databaseId = id),
-            groupId = Identifier(databaseId = 10),
-            name = "Event $id",
-            enabledOnStart = true,
-            actions = emptyList(),
-            conditions = conditions.toList(),
-            keepDetecting = false,
-            cooldownMs = 0L,
-            priority = 0,
+            scenarioId = Identifier(databaseId = 1),
+            name = "Gesture $id",
+            repeatCount = 1,
+            isRepeatInfinite = false,
+            repeatDelayMs = 0,
+            fingers = emptyList(),
         )
 
-    private fun colorCondition(id: Long, eventId: Long): ScreenCondition.Color =
-        ScreenCondition.Color(
+    private fun dumbPause(id: Long): DumbAction.DumbPause =
+        DumbAction.DumbPause(
             id = Identifier(databaseId = id),
-            eventId = Identifier(databaseId = eventId),
-            name = "Color $id",
-            threshold = 0,
-            shouldBeDetected = true,
-            priority = 0,
-            color = Color.RED,
-            detectionArea = mockk<Rect>(),
+            scenarioId = Identifier(databaseId = 1),
+            name = "Pause $id",
+            pauseDurationMs = 1,
         )
 
-    private fun timerCondition(id: Long, eventId: Long): TriggerCondition.OnTimerReached =
-        TriggerCondition.OnTimerReached(
-            id = Identifier(databaseId = id),
-            eventId = Identifier(databaseId = eventId),
-            name = "Timer $id",
-            priority = 0,
-            durationMs = 1000L,
-            restartWhenReached = false,
-        )
+    private fun group(id: Long, eventCount: Int): EventGroupSummary =
+        EventGroupSummary(id = Identifier(databaseId = id), name = "Group $id", eventCount = eventCount)
 
     // endregion
 

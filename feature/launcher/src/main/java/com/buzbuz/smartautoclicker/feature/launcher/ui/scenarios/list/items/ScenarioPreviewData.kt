@@ -16,112 +16,123 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items
 
-import android.graphics.Color
-
-import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventVisualization
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 /** Sample items for the previews of the scenario list. */
 
-internal fun previewSortItem(): ScenarioListUiState.Item.SortItem =
-    ScenarioListUiState.Item.SortItem(
-        sortType = ScenarioSortType.RECENT,
+internal fun previewSortItem(
+    sortType: ScenarioSortType = ScenarioSortType.RECENT,
+    dumbVisible: Boolean = true,
+    isReversed: Boolean = false,
+): Item.SortItem =
+    Item.SortItem(
+        sortType = sortType,
         smartVisible = true,
-        dumbVisible = false,
-        changeOrderChecked = true,
+        dumbVisible = dumbVisible,
+        changeOrderChecked = isReversed,
     )
 
-internal fun previewDumbScenario(id: Long, name: String): DumbScenario =
-    DumbScenario(
-        id = Identifier(databaseId = id),
-        name = name,
-        repeatCount = 1,
-        isRepeatInfinite = false,
-        maxDurationMin = 1,
-        isDurationInfinite = true,
-        randomize = false,
-    )
-
-internal fun previewSmartScenario(id: Long, name: String): Scenario =
-    Scenario(
-        id = Identifier(databaseId = id),
-        name = name,
-        detectionQuality = 1200,
-    )
-
-internal fun previewEmptyScenarioItem(id: Long, name: String): ScenarioListUiState.Item.ScenarioItem.Empty =
-    ScenarioListUiState.Item.ScenarioItem.Empty.Smart(
-        scenario = previewSmartScenario(id, name),
-        lastStartTimestamp = 0,
-        startCount = 0,
-    )
-
-internal fun previewDumbScenarioItem(
-    id: Long,
-    name: String,
-    expanded: Boolean = false,
-    showExportCheckbox: Boolean = false,
-): ScenarioListUiState.Item.ScenarioItem.Valid.Dumb =
-    ScenarioListUiState.Item.ScenarioItem.Valid.Dumb(
-        scenario = previewDumbScenario(id, name),
-        expanded = expanded,
-        showExportCheckbox = showExportCheckbox,
-        lastStartTimestamp = 0,
-        startCount = 12,
-        clickCount = 4,
-        gestureCount = 2,
-        pauseCount = 1,
-        repeatText = "Repeat 3 times",
-        maxDurationText = "No duration limit",
-    )
-
+/** @param lastStart the time elapsed since the last start, null if the scenario was never started. */
 internal fun previewSmartScenarioItem(
     id: Long,
-    name: String,
+    name: String = "Daily login rewards",
+    groups: List<EventGroupSummary> = previewEventGroups(
+        "Login" to 4,
+        "Daily chest" to 6,
+        "Close popups" to 4,
+        "Mail rewards" to 3,
+        "Arena" to 3,
+        "Guild check-in" to 2,
+    ),
+    lastStart: Duration? = 2.hours,
+    startCount: Long = 128,
     expanded: Boolean = false,
-    showExportCheckbox: Boolean = false,
-    checkedForExport: Boolean = false,
-): ScenarioListUiState.Item.ScenarioItem.Valid.Smart =
-    ScenarioListUiState.Item.ScenarioItem.Valid.Smart(
-        scenario = previewSmartScenario(id, name),
+    isTileScenario: Boolean = false,
+    backupSelection: Boolean? = null,
+): ScenarioItem.Smart =
+    ScenarioItem.Smart(
+        scenario = Scenario(id = Identifier(databaseId = id), name = name, detectionQuality = 1200),
+        lastStartTimestamp = lastStart.toTimestamp(),
+        startCount = startCount,
         expanded = expanded,
-        showExportCheckbox = showExportCheckbox,
-        checkedForExport = checkedForExport,
-        lastStartTimestamp = 0,
-        startCount = 4444,
-        eventsItems = listOf(
-            previewEventItem(
-                id = 1,
-                name = "Click on reward",
-                EventVisualization.Screen(ScreenConditionVisualization.Text("Reward")),
-            ),
-            previewEventItem(
-                id = 2,
-                name = "Wait for red",
-                EventVisualization.Screen(ScreenConditionVisualization.Color(Color.RED)),
-            ),
-            previewEventItem(id = 3, name = "On timer", EventVisualization.Trigger(R.drawable.ic_trigger_event)),
-            previewEventItem(id = 4, name = "No conditions", null),
-        ),
-        eventCount = 4,
-        detectionQuality = 1865,
+        isTileScenario = isTileScenario,
+        backupSelection = backupSelection,
+        groups = groups,
+        eventCount = groups.sumOf { group -> group.eventCount },
     )
 
-internal fun previewEventItem(
-    id: Long,
-    name: String,
-    visualization: EventVisualization?,
-): ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem =
-    ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem(
+internal fun previewEmptySmartScenarioItem(id: Long, expanded: Boolean = false): ScenarioItem.Smart =
+    previewSmartScenarioItem(
         id = id,
-        eventName = name,
-        actionsCount = 4,
-        conditionsCount = if (visualization == null) 0 else 2,
-        visualization = visualization,
+        name = "New scenario",
+        groups = emptyList(),
+        lastStart = null,
+        startCount = 0,
+        expanded = expanded,
     )
+
+/** @param lastStart the time elapsed since the last start, null if the scenario was never started. */
+internal fun previewDumbScenarioItem(
+    id: Long,
+    name: String = "Cookie clicker burst",
+    clickCount: Int = 8,
+    swipeCount: Int = 3,
+    pauseCount: Int = 1,
+    repeatCount: Int? = 10,
+    maxDurationMin: Int? = 10,
+    lastStart: Duration? = 1.days,
+    startCount: Long = 1042,
+    expanded: Boolean = false,
+    backupSelection: Boolean? = null,
+): ScenarioItem.Dumb =
+    ScenarioItem.Dumb(
+        scenario = DumbScenario(
+            id = Identifier(databaseId = id),
+            name = name,
+            repeatCount = repeatCount ?: 1,
+            isRepeatInfinite = repeatCount == null,
+            maxDurationMin = maxDurationMin ?: 1,
+            isDurationInfinite = maxDurationMin == null,
+            randomize = false,
+        ),
+        lastStartTimestamp = lastStart.toTimestamp(),
+        startCount = startCount,
+        expanded = expanded,
+        backupSelection = backupSelection,
+        clickCount = clickCount,
+        swipeCount = swipeCount,
+        pauseCount = pauseCount,
+        repeatCount = repeatCount,
+        maxDurationMin = maxDurationMin,
+    )
+
+internal fun previewEmptyDumbScenarioItem(id: Long, expanded: Boolean = false): ScenarioItem.Dumb =
+    previewDumbScenarioItem(
+        id = id,
+        name = "New scenario",
+        clickCount = 0,
+        swipeCount = 0,
+        pauseCount = 0,
+        lastStart = null,
+        startCount = 0,
+        expanded = expanded,
+    )
+
+/** @param groups the name of each group, with its event count. */
+internal fun previewEventGroups(vararg groups: Pair<String, Int>): List<EventGroupSummary> =
+    groups.mapIndexed { index, (name, eventCount) ->
+        EventGroupSummary(id = Identifier(databaseId = index + 1L), name = name, eventCount = eventCount)
+    }
+
+private fun Duration?.toTimestamp(): Long =
+    if (this == null) 0 else System.currentTimeMillis() - inWholeMilliseconds

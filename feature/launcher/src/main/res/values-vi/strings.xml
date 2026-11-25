@@ -40,8 +40,7 @@
     </plurals>
     <string name="item_desc_dumb_scenario">Trải nghiệm clicker tự động thông thường.\nChỉ cần đặt các lần nhấp và cử chỉ trên màn hình.</string>
     <string name="item_desc_dumb_scenario_max_duration">Dừng sau %1$s</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">Không có thời lượng tối đa</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Lặp lại %1$d lần</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Lặp lại %1$s lần</string>
     <string name="item_desc_dumb_scenario_repeat_infinite">Lặp lại vô hạn</string>
     <string name="item_desc_smart_scenario">Sử dụng tính năng phát hiện hình ảnh để tạo các trường hợp sử dụng phức tạp.</string>
     <string name="item_desc_smart_scenario_pro_mode">Yêu cầu xem quảng cáo hoặc mua chế độ chuyên nghiệp</string>
@@ -52,7 +51,6 @@
     <string name="button_text_create_scenario">Tạo một kịch bản</string>
     <string name="content_desc_add_scenario">Tạo một kịch bản mới</string>
     <string name="default_scenario_name">Chưa đặt tên</string>
-    <string name="message_empty_image_events_scenario_list">Không có Sự kiện hình ảnh</string>
     <string name="field_show_scenario_filters_ui_title">Hiển thị bộ lọc kịch bản</string>
     <string name="field_show_scenario_filters_ui_desc">Hiển thị hoặc ẩn các bộ lọc trong màn hình danh sách kịch bản.</string>
     <string name="field_legacy_action_ui_title">Giao diện người dùng hành động kế thừa</string>

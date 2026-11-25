@@ -16,19 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
-import android.graphics.Bitmap
-
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
-import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
-import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioList
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioListUseCase
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
@@ -57,7 +54,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -69,9 +65,10 @@ class ScenarioListViewModelTest {
 
     private val listItemsFlow = MutableStateFlow<List<Item>>(emptyList())
     private val legacyConditionsCountFlow = MutableStateFlow(0)
+    /** The number of scenarios hidden by the filters. */
+    private var hiddenScenarioCount = 0
 
     private val mockFilteredScenarioListUseCase: FilteredScenarioListUseCase = mockk()
-    private val mockGetImageConditionBitmap: GetImageConditionBitmapUseCase = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk(relaxed = true)
     private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
@@ -85,8 +82,12 @@ class ScenarioListViewModelTest {
         // Mimics the search of the use case: a null query means no search.
         every { mockFilteredScenarioListUseCase(any()) } answers {
             combine(listItemsFlow, firstArg<Flow<String?>>()) { items, query ->
-                if (query == null) items
-                else items.filter { it is Item.ScenarioItem && it.displayName.contains(query, ignoreCase = true) }
+                FilteredScenarioList(
+                    items =
+                        if (query == null) items
+                        else items.filter { it is Item.ScenarioItem && it.displayName.contains(query, true) },
+                    totalCount = hiddenScenarioCount + items.count { it is Item.ScenarioItem },
+                )
             }
         }
         every { mockSmartRepository.legacyConditionsCount } returns legacyConditionsCountFlow
@@ -96,7 +97,6 @@ class ScenarioListViewModelTest {
         viewModel = ScenarioListViewModel(
             ioDispatcher = testDispatcher,
             filteredScenarioListUseCase = mockFilteredScenarioListUseCase,
-            getImageConditionBitmap = mockGetImageConditionBitmap,
             settingsRepository = mockSettingsRepository,
             smartRepository = mockSmartRepository,
             dumbRepository = mockDumbRepository,
@@ -118,11 +118,11 @@ class ScenarioListViewModelTest {
     @Test
     fun `initial state is selection without dialog`() = runTest {
         collectUiState()
-        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1))
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1), dumbItem(id = 2))
 
         val state = currentState()
         assertEquals(ScenarioListUiState.Type.SELECTION, state.type)
-        assertEquals(listOf(SORT_ITEM, smartItem(id = 1)), state.listContent)
+        assertEquals(listOf(SORT_ITEM, smartItem(id = 1), dumbItem(id = 2)), state.listContent)
         assertNull(state.dialog)
         assertFalse(state.canExport)
     }
@@ -198,7 +198,7 @@ class ScenarioListViewModelTest {
     @Test
     fun `stopSearch restores the selection list`() = runTest {
         collectUiState()
-        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1, name = "Alpha"))
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1, name = "Alpha"), dumbItem(id = 2))
 
         viewModel.startSearch()
         viewModel.updateSearchQuery("zzz")
@@ -206,7 +206,7 @@ class ScenarioListViewModelTest {
 
         val state = currentState()
         assertEquals(ScenarioListUiState.Type.SELECTION, state.type)
-        assertEquals(listOf(SORT_ITEM, smartItem(id = 1, name = "Alpha")), state.listContent)
+        assertEquals(listOf(SORT_ITEM, smartItem(id = 1, name = "Alpha"), dumbItem(id = 2)), state.listContent)
     }
 
     // endregion
@@ -214,18 +214,77 @@ class ScenarioListViewModelTest {
     // region expand/collapse
 
     @Test
-    fun `expandCollapseItem toggles the expanded state of a smart scenario`() = runTest {
+    fun `scenario alone is expanded by default`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1))
+
+        assertEquals(listOf("smart/1"), expandedKeys())
+    }
+
+    @Test
+    fun `empty scenario alone is expanded by default`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(emptySmartItem(id = 1))
+
+        assertEquals(listOf("smart/1"), expandedKeys())
+    }
+
+    @Test
+    fun `two scenarios are collapsed by default`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 1))
+
+        assertEquals(emptyList<String>(), expandedKeys())
+    }
+
+    @Test
+    fun `scenario alone because of the filters is collapsed by default`() = runTest {
+        hiddenScenarioCount = 1
+        collectUiState()
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1))
+
+        assertEquals(emptyList<String>(), expandedKeys())
+    }
+
+    @Test
+    fun `scenario alone because of the search is collapsed by default`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1, name = "Alpha"), smartItem(id = 2, name = "Bravo"))
+
+        viewModel.startSearch()
+        viewModel.updateSearchQuery("alpha")
+
+        assertEquals(1, currentState().listContent.size)
+        assertEquals(emptyList<String>(), expandedKeys())
+    }
+
+    @Test
+    fun `default expansion follows the number of scenarios`() = runTest {
+        collectUiState()
+
+        listItemsFlow.value = listOf(smartItem(id = 1))
+        assertEquals(listOf("smart/1"), expandedKeys())
+
+        listItemsFlow.value = listOf(smartItem(id = 1), smartItem(id = 2))
+        assertEquals(emptyList<String>(), expandedKeys())
+
+        listItemsFlow.value = listOf(smartItem(id = 2))
+        assertEquals(listOf("smart/2"), expandedKeys())
+    }
+
+    @Test
+    fun `expandCollapseItem toggles the expanded state of a scenario`() = runTest {
         collectUiState()
         listItemsFlow.value = listOf(smartItem(id = 1), smartItem(id = 2))
 
-        viewModel.expandCollapseItem(smartItem(id = 1))
-        assertEquals(
-            listOf(smartItem(id = 1).copy(expanded = true), smartItem(id = 2)),
-            currentState().listContent,
-        )
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
+        assertEquals(listOf("smart/1"), expandedKeys())
 
-        viewModel.expandCollapseItem(smartItem(id = 1))
-        assertEquals(listOf(smartItem(id = 1), smartItem(id = 2)), currentState().listContent)
+        viewModel.expandCollapseItem(scenarioItem("smart/2"))
+        assertEquals(listOf("smart/1", "smart/2"), expandedKeys())
+
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
+        assertEquals(listOf("smart/2"), expandedKeys())
     }
 
     @Test
@@ -233,22 +292,48 @@ class ScenarioListViewModelTest {
         collectUiState()
         listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 1))
 
-        viewModel.expandCollapseItem(dumbItem(id = 1))
+        viewModel.expandCollapseItem(scenarioItem("dumb/1"))
 
-        assertEquals(
-            listOf(smartItem(id = 1), dumbItem(id = 1).copy(expanded = true)),
-            currentState().listContent,
-        )
+        assertEquals(listOf("dumb/1"), expandedKeys())
     }
 
     @Test
-    fun `expandCollapseItem ignores empty scenarios`() = runTest {
+    fun `expandCollapseItem expands empty scenarios`() = runTest {
         collectUiState()
-        listItemsFlow.value = listOf(emptySmartItem(id = 1))
+        listItemsFlow.value = listOf(emptySmartItem(id = 1), smartItem(id = 2))
 
-        viewModel.expandCollapseItem(emptySmartItem(id = 1))
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
 
-        assertEquals(listOf(emptySmartItem(id = 1)), currentState().listContent)
+        assertEquals(listOf("smart/1"), expandedKeys())
+    }
+
+    @Test
+    fun `expandCollapseItem overrides the default state, whatever the number of scenarios`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1))
+
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
+        assertEquals(emptyList<String>(), expandedKeys())
+
+        listItemsFlow.value = listOf(smartItem(id = 1), smartItem(id = 2))
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
+        assertEquals(listOf("smart/1"), expandedKeys())
+
+        listItemsFlow.value = listOf(smartItem(id = 1))
+        assertEquals(listOf("smart/1"), expandedKeys())
+    }
+
+    @Test
+    fun `expanded state is restored after the backup selection`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1), smartItem(id = 2))
+        viewModel.expandCollapseItem(scenarioItem("smart/1"))
+
+        viewModel.onExportSelected()
+        assertEquals(emptyList<String>(), expandedKeys())
+
+        viewModel.cancelExport()
+        assertEquals(listOf("smart/1"), expandedKeys())
     }
 
     // endregion
@@ -284,7 +369,7 @@ class ScenarioListViewModelTest {
     }
 
     @Test
-    fun `onExportSelected shows only valid scenarios with their export checkbox`() = runTest {
+    fun `onExportSelected shows the hint and only the non empty scenarios`() = runTest {
         collectUiState()
         listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1), emptySmartItem(id = 2), dumbItem(id = 3))
         viewModel.onImportExportClicked()
@@ -297,10 +382,24 @@ class ScenarioListViewModelTest {
         assertEquals(
             listOf(
                 SORT_ITEM,
-                smartItem(id = 1).copy(showExportCheckbox = true),
-                dumbItem(id = 3).copy(showExportCheckbox = true),
+                Item.BackupHint,
+                smartItem(id = 1).copy(backupSelection = false),
+                dumbItem(id = 3).copy(backupSelection = false),
             ),
             state.listContent,
+        )
+    }
+
+    @Test
+    fun `onExportSelected shows the hint first when the filters are disabled`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1))
+
+        viewModel.onExportSelected()
+
+        assertEquals(
+            listOf(Item.BackupHint, smartItem(id = 1).copy(backupSelection = false)),
+            currentState().listContent,
         )
     }
 
@@ -316,11 +415,23 @@ class ScenarioListViewModelTest {
         assertTrue(state.canExport)
         assertEquals(
             listOf(
-                smartItem(id = 1).copy(showExportCheckbox = true, checkedForExport = true),
-                dumbItem(id = 2).copy(showExportCheckbox = true),
+                Item.BackupHint,
+                smartItem(id = 1).copy(backupSelection = true),
+                dumbItem(id = 2).copy(backupSelection = false),
             ),
             state.listContent,
         )
+    }
+
+    @Test
+    fun `toggleScenarioSelectionForBackup ignores the empty scenarios`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(emptySmartItem(id = 1), dumbItem(id = 2))
+        viewModel.onExportSelected()
+
+        viewModel.toggleScenarioSelectionForBackup(emptySmartItem(id = 1))
+
+        assertFalse(currentState().canExport)
     }
 
     @Test
@@ -330,10 +441,10 @@ class ScenarioListViewModelTest {
         viewModel.onExportSelected()
 
         viewModel.toggleAllScenarioSelectionForBackup()
-        assertTrue(currentState().listContent.all { (it as Item.ScenarioItem.Valid).checkedForExport })
+        assertTrue(scenarioItems().all { it.backupSelection == true })
 
         viewModel.toggleAllScenarioSelectionForBackup()
-        assertTrue(currentState().listContent.none { (it as Item.ScenarioItem.Valid).checkedForExport })
+        assertTrue(scenarioItems().all { it.backupSelection == false })
         assertFalse(currentState().canExport)
     }
 
@@ -449,15 +560,6 @@ class ScenarioListViewModelTest {
         verify(exactly = 1) { mockSettingsRepository.setScenarioSortShowDumb(true) }
     }
 
-    @Test
-    fun `getConditionBitmap loads the bitmap with the use case`() = runTest {
-        val condition: ScreenCondition.Image = mockk()
-        val bitmap: Bitmap = mockk()
-        coEvery { mockGetImageConditionBitmap(condition) } returns bitmap
-
-        assertSame(bitmap, viewModel.getConditionBitmap(condition))
-    }
-
     // endregion
 
     // region helpers
@@ -469,29 +571,32 @@ class ScenarioListViewModelTest {
     private fun currentState(): ScenarioListUiState =
         requireNotNull(viewModel.uiState.value)
 
-    private fun smartItem(id: Long, name: String = "Smart $id"): Item.ScenarioItem.Valid.Smart =
-        Item.ScenarioItem.Valid.Smart(
-            scenario = Scenario(id = Identifier(databaseId = id), name = name, detectionQuality = 1200, eventCount = 1),
+    private fun scenarioItems(): List<Item.ScenarioItem> =
+        currentState().listContent.filterIsInstance<Item.ScenarioItem>()
+
+    private fun scenarioItem(key: String): Item.ScenarioItem =
+        scenarioItems().first { it.key == key }
+
+    private fun expandedKeys(): List<String> =
+        scenarioItems().filter { it.expanded }.map { it.key }
+
+    private fun smartItem(id: Long, name: String = "Smart $id"): Item.ScenarioItem.Smart =
+        Item.ScenarioItem.Smart(
+            scenario = Scenario(id = Identifier(databaseId = id), name = name, detectionQuality = 1200),
             lastStartTimestamp = 0,
             startCount = 0,
-            eventsItems = emptyList(),
-            eventCount = 0,
-            detectionQuality = 1200,
+            groups = listOf(EventGroupSummary(id = Identifier(databaseId = 1), name = "Group", eventCount = 1)),
+            eventCount = 1,
         )
 
-    private fun emptySmartItem(id: Long): Item.ScenarioItem.Empty.Smart =
-        Item.ScenarioItem.Empty.Smart(
-            scenario = Scenario(id = Identifier(databaseId = id), name = "Empty $id", detectionQuality = 1200),
-            lastStartTimestamp = 0,
-            startCount = 0,
-        )
+    private fun emptySmartItem(id: Long): Item.ScenarioItem.Smart =
+        smartItem(id = id, name = "Empty $id").copy(groups = emptyList(), eventCount = 0)
 
-    private fun dumbItem(id: Long, name: String = "Dumb $id"): Item.ScenarioItem.Valid.Dumb =
-        Item.ScenarioItem.Valid.Dumb(
+    private fun dumbItem(id: Long, name: String = "Dumb $id"): Item.ScenarioItem.Dumb =
+        Item.ScenarioItem.Dumb(
             scenario = DumbScenario(
                 id = Identifier(databaseId = id),
                 name = name,
-                dumbActions = listOf(DUMB_ACTION),
                 repeatCount = 1,
                 isRepeatInfinite = false,
                 maxDurationMin = 1,
@@ -501,10 +606,10 @@ class ScenarioListViewModelTest {
             lastStartTimestamp = 0,
             startCount = 0,
             clickCount = 1,
-            gestureCount = 0,
+            swipeCount = 0,
             pauseCount = 0,
-            repeatText = "",
-            maxDurationText = "",
+            repeatCount = 1,
+            maxDurationMin = null,
         )
 
     // endregion
@@ -516,6 +621,3 @@ private val SORT_ITEM = Item.SortItem(
     dumbVisible = true,
     changeOrderChecked = false,
 )
-
-/** Dumb actions can't be created in local tests, they contain a [android.graphics.Point]. */
-private val DUMB_ACTION: DumbAction = mockk()

@@ -49,8 +49,7 @@
     </plurals>
     <string name="item_desc_dumb_scenario">Звичайний досвід автоклікера.\nПросто розміщуйте натискання та жести на екрані.</string>
     <string name="item_desc_dumb_scenario_max_duration">Зупинити через %1$s</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">Без максимальної тривалості</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Повторити %1$d разів</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Повторити %1$s разів</string>
     <string name="item_desc_dumb_scenario_repeat_infinite">Нескінченне повторення</string>
     <string name="item_desc_smart_scenario">Використовуйте виявлення зображень для створення складних випадків використання.</string>
     <string name="item_desc_smart_scenario_pro_mode">Потрібно переглянути рекламу або купити про-режим</string>
@@ -61,7 +60,6 @@
     <string name="button_text_create_scenario">Створити сценарій</string>
     <string name="content_desc_add_scenario">Створити новий сценарій</string>
     <string name="default_scenario_name">Назва за замовчуванням</string>
-    <string name="message_empty_image_events_scenario_list">Немає подій зображень</string>
     <string name="field_show_scenario_filters_ui_title">Показувати фільтри сценаріїв</string>
     <string name="field_show_scenario_filters_ui_desc">Відображати або приховувати фільтри на екрані списку сценаріїв.</string>
     <string name="field_legacy_action_ui_title">Застарілий інтерфейс дій</string>

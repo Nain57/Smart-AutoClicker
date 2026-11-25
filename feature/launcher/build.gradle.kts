@@ -52,6 +52,4 @@ dependencies {
     implementation(project(":core:dumb"))
     implementation(project(":core:smart:domain"))
     implementation(project(":core:smart:processing"))
-
-    implementation(project(":feature:overlay-config-smart"))
 }

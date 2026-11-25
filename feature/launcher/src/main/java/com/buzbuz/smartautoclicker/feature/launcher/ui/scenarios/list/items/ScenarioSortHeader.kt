@@ -16,36 +16,55 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items
 
-import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 
-import com.buzbuz.smartautoclicker.feature.launcher.R
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.CheckableIconButton
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtonItem
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.SegmentedButtons
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
+import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 
-/** Header of the scenario list, sorting and filtering its scenarios. */
+/** Header of the scenario list, filtering and sorting its scenarios: `[smart] [dumb]     [sort type] [order]`. */
 @Composable
 internal fun ScenarioSortHeader(
     item: ScenarioListUiState.Item.SortItem,
@@ -55,45 +74,38 @@ internal fun ScenarioSortHeader(
     onSortOrderClick: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sortTypes = ScenarioSortType.entries
-
-    Column(
-        modifier = modifier.padding(vertical = KlickrTheme.spacing.s),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        SegmentedButtons(
-            items = sortTypes.map { type ->
-                SegmentedButtonItem(text = stringResource(type.titleRes), icon = type.iconRes)
-            },
-            selectedIndex = sortTypes.indexOf(item.sortType),
-            onSelectionChange = { index -> index?.let { onSortTypeClick(sortTypes[it]) } },
-        )
-
-        Row(
-            modifier = Modifier.padding(top = KlickrTheme.spacing.s),
+        FlowRow(
+            modifier = Modifier.padding(end = KlickrTheme.spacing.s),
             horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             ScenarioTypeChip(
                 text = stringResource(R.string.item_title_smart_scenario),
-                icon = R.drawable.ic_smart,
                 selected = item.smartVisible,
                 onClick = { onSmartChipClick(!item.smartVisible) },
             )
             ScenarioTypeChip(
                 text = stringResource(R.string.item_title_dumb_scenario),
-                icon = R.drawable.ic_dumb,
                 selected = item.dumbVisible,
                 onClick = { onDumbChipClick(!item.dumbVisible) },
             )
+        }
 
-            Spacer(Modifier.width(KlickrTheme.spacing.l))
-
-            CheckableIconButton(
-                icon = R.drawable.ic_sort_order,
-                contentDescription = null,
-                checked = item.changeOrderChecked,
-                onCheckedChange = onSortOrderClick,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SortTypeChip(
+                sortType = item.sortType,
+                onSortTypeClick = onSortTypeClick,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            SortOrderButton(
+                isReversed = item.changeOrderChecked,
+                onClick = { onSortOrderClick(!item.changeOrderChecked) },
             )
         }
     }
@@ -102,22 +114,125 @@ internal fun ScenarioSortHeader(
 @Composable
 private fun ScenarioTypeChip(
     text: String,
-    @DrawableRes icon: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val selectedIcon = @Composable {
+        Icon(
+            painter = painterResource(R.drawable.ds_ic_confirm),
+            contentDescription = null,
+            modifier = Modifier.size(FilterChipDefaults.IconSize),
+        )
+    }
+
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(text) },
-        leadingIcon = {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-        },
+        label = { ChipLabel(text) },
+        leadingIcon = if (selected) selectedIcon else null,
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outline,
+        ),
     )
+}
+
+/** Displays the current sort type, and opens a menu to change it. */
+@Composable
+private fun SortTypeChip(
+    sortType: ScenarioSortType,
+    onSortTypeClick: (ScenarioSortType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isMenuShown by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        AssistChip(
+            onClick = { isMenuShown = true },
+            label = { ChipLabel(stringResource(sortType.titleRes)) },
+            modifier = Modifier.semantics { role = Role.DropdownList },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_sort),
+                    contentDescription = null,
+                    modifier = Modifier.size(AssistChipDefaults.IconSize),
+                )
+            },
+            colors = AssistChipDefaults.assistChipColors(
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                leadingIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+            border = AssistChipDefaults.assistChipBorder(
+                enabled = true,
+                borderColor = MaterialTheme.colorScheme.outline,
+            ),
+        )
+
+        DropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {
+            ScenarioSortType.entries.forEach { type ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(type.titleRes)) },
+                    onClick = {
+                        isMenuShown = false
+                        onSortTypeClick(type)
+                    },
+                    leadingIcon = { Icon(painter = painterResource(type.iconRes), contentDescription = null) },
+                    trailingIcon = {
+                        if (type == sortType) {
+                            Icon(painter = painterResource(R.drawable.ds_ic_confirm), contentDescription = null)
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortOrderButton(isReversed: Boolean, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = Modifier
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .size(width = OrderButtonWidth, height = KlickrTheme.dimensions.minTouchTarget),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = OrderButtonWidth, height = OrderButtonHeight)
+                .clip(OrderButtonShape)
+                .background(if (isReversed) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                .border(OrderButtonBorder, MaterialTheme.colorScheme.outline, OrderButtonShape)
+                .indication(interactionSource, ripple()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(
+                    if (isReversed) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward
+                ),
+                contentDescription = stringResource(
+                    if (isReversed) R.string.content_desc_sort_order_reversed
+                    else R.string.content_desc_sort_order_default
+                ),
+                modifier = Modifier.size(OrderButtonIconSize),
+                tint =
+                    if (isReversed) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChipLabel(text: String) {
+    Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 private val ScenarioSortType.titleRes: Int
@@ -134,19 +249,33 @@ private val ScenarioSortType.iconRes: Int
         ScenarioSortType.MOST_USED -> R.drawable.ic_most_used
     }
 
+private val OrderButtonWidth = 40.dp
+private val OrderButtonHeight = 32.dp
+private val OrderButtonIconSize = 18.dp
+private val OrderButtonBorder = 1.dp
+private val OrderButtonShape = RoundedCornerShape(8.dp)
+
 @ComponentPreviews
 @Composable
 private fun ScenarioSortHeaderPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            ScenarioSortHeader(
-                item = previewSortItem(),
-                onSortTypeClick = {},
-                onSmartChipClick = {},
-                onDumbChipClick = {},
-                onSortOrderClick = {},
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l)) {
+                val items = listOf(
+                    previewSortItem(),
+                    previewSortItem(sortType = ScenarioSortType.MOST_USED, dumbVisible = false, isReversed = true),
+                )
+                items.forEach { item ->
+                    ScenarioSortHeader(
+                        item = item,
+                        onSortTypeClick = {},
+                        onSmartChipClick = {},
+                        onDumbChipClick = {},
+                        onSortOrderClick = {},
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
         }
     }
 }

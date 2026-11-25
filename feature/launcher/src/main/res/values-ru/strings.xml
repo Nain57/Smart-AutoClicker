@@ -49,8 +49,7 @@
     </plurals>
     <string name="item_desc_dumb_scenario">Классический автокликер.\nПросто разместите на экране нажатия и жесты.</string>
     <string name="item_desc_dumb_scenario_max_duration">Остановиться после %1$s</string>
-    <string name="item_desc_dumb_scenario_max_duration_infinite">Неограниченная длительность</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Повторить %1$d раз</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Повторить %1$s раз</string>
     <string name="item_desc_dumb_scenario_repeat_infinite">Повторять бесконечно</string>
     <string name="item_desc_smart_scenario">Используется обнаружение изображений для создания сложных ситуаций.\nНекоторые функции платные.</string>
     <string name="item_desc_smart_scenario_pro_mode">Используется обнаружение изображений для создания сложных ситуаций.</string>
@@ -61,7 +60,6 @@
     <string name="button_text_create_scenario">Создать сценарий</string>
     <string name="content_desc_add_scenario">Создать новый сценарий</string>
     <string name="default_scenario_name">Стандартное название</string>
-    <string name="message_empty_image_events_scenario_list">Снимковых событий нет</string>
     <string name="field_show_scenario_filters_ui_title">Показать фильтры сценариев</string>
     <string name="field_show_scenario_filters_ui_desc">Отобразите или скройте фильтры на экране списка сценариев.</string>
     <string name="field_legacy_action_ui_title">Устаревший пользовательский интерфейс действий</string>
