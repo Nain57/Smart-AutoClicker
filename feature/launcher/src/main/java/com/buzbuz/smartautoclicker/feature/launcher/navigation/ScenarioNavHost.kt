@@ -56,6 +56,8 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.ScenarioLi
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.ConditionsMigrationScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameRoute
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.SettingsScreen
 
 import kotlinx.serialization.Serializable
@@ -98,8 +100,14 @@ fun ScenarioNavHost(
                         )
                     )
                 },
-                onRenameScenario = {
-                    // TODO: open the rename dialog
+                onRenameScenario = { item ->
+                    navController.navigate(
+                        ScenarioRenameRoute(
+                            scenarioId = item.scenario.id.databaseId,
+                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Smart,
+                            currentName = item.displayName,
+                        )
+                    )
                 },
                 onTileClicked = {
                     // TODO: open the Quick Settings tile dialog
@@ -126,6 +134,11 @@ fun ScenarioNavHost(
         dialog<ScenarioCopyRoute>(dialogProperties = AlertDialogProperties) {
             ScenarioCopyScreen(
                 onDismiss = { navController.popBackStack<ScenarioCopyRoute>(inclusive = true) },
+            )
+        }
+        dialog<ScenarioRenameRoute>(dialogProperties = AlertDialogProperties) {
+            ScenarioRenameScreen(
+                onDismiss = { navController.popBackStack<ScenarioRenameRoute>(inclusive = true) },
             )
         }
         dialog<ConditionsMigrationRoute>(dialogProperties = BlockingAlertDialogProperties) {

@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy
 
-/** State of the [ScenarioCopyDialog]. */
+/** State of the [ScenarioCopyScreen]. */
 data class ScenarioCopyUiState(
     val name: String,
     val nameError: Boolean,
