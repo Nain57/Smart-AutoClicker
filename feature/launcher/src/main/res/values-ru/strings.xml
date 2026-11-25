@@ -27,19 +27,19 @@
     <string name="menu_item_title_settings">Настройки</string>
     <string name="item_scenario_filter_by_name">Имя</string>
     <string name="item_scenario_filter_by_recent">Недавний</string>
-    <string name="item_scenario_filter_by_most_used">Использования</string>
+    <string name="item_scenario_filter_by_most_used">Самые частые</string>
     <string name="item_scenario_last_used_never">Никогда не использовался</string>
     <plurals name="item_scenario_last_used_minutes">
-        <item quantity="one">%1$d мин. назад</item>
-        <item quantity="few">%1$d мин. назад</item>
-        <item quantity="many">%1$d мин. назад</item>
-        <item quantity="other">%1$d мин. назад</item>
+        <item quantity="one">%1$d мин назад</item>
+        <item quantity="few">%1$d мин назад</item>
+        <item quantity="many">%1$d мин назад</item>
+        <item quantity="other">%1$d мин назад</item>
     </plurals>
     <plurals name="item_scenario_last_used_hours">
-        <item quantity="one">%1$d час назад</item>
-        <item quantity="few">%1$d часа назад</item>
-        <item quantity="many">%1$d часов назад</item>
-        <item quantity="other">%1$d часа назад</item>
+        <item quantity="one">%1$d ч назад</item>
+        <item quantity="few">%1$d ч назад</item>
+        <item quantity="many">%1$d ч назад</item>
+        <item quantity="other">%1$d ч назад</item>
     </plurals>
     <plurals name="item_scenario_last_used_days">
         <item quantity="one">%1$d день назад</item>
@@ -47,17 +47,102 @@
         <item quantity="many">%1$d дней назад</item>
         <item quantity="other">%1$d дня назад</item>
     </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="one">%1$d неделю назад</item>
+        <item quantity="few">%1$d недели назад</item>
+        <item quantity="many">%1$d недель назад</item>
+        <item quantity="other">%1$d недели назад</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="one">%1$d месяц назад</item>
+        <item quantity="few">%1$d месяца назад</item>
+        <item quantity="many">%1$d месяцев назад</item>
+        <item quantity="other">%1$d месяца назад</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">Вчера</string>
+    <string name="item_scenario_last_used_last_week">На прошлой неделе</string>
+    <string name="item_scenario_last_used_last_month">В прошлом месяце</string>
+    <string name="item_scenario_last_used_over_a_year">Больше года назад</string>
+    <string name="item_scenario_section_today">Сегодня</string>
+    <string name="item_scenario_section_this_week">На этой неделе</string>
+    <string name="item_scenario_section_this_month">В этом месяце</string>
+    <string name="item_scenario_section_older">Ранее</string>
+    <string name="item_scenario_section_never">Никогда</string>
+    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="item_scenario_section_runs_min">%1$s+</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="one">%1$s запуск</item>
+        <item quantity="few">%1$s запуска</item>
+        <item quantity="many">%1$s запусков</item>
+        <item quantity="other">%1$s запуска</item>
+    </plurals>
+    <plurals name="item_scenario_event_count">
+        <item quantity="one">%1$s событие</item>
+        <item quantity="few">%1$s события</item>
+        <item quantity="many">%1$s событий</item>
+        <item quantity="other">%1$s события</item>
+    </plurals>
+    <plurals name="item_scenario_group_count">
+        <item quantity="one">%1$s группе</item>
+        <item quantity="few">%1$s группах</item>
+        <item quantity="many">%1$s группах</item>
+        <item quantity="other">%1$s группах</item>
+    </plurals>
+    <plurals name="item_scenario_action_count">
+        <item quantity="one">%1$s действие</item>
+        <item quantity="few">%1$s действия</item>
+        <item quantity="many">%1$s действий</item>
+        <item quantity="other">%1$s действия</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="one">%1$s нажатие</item>
+        <item quantity="few">%1$s нажатия</item>
+        <item quantity="many">%1$s нажатий</item>
+        <item quantity="other">%1$s нажатия</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="one">%1$s свайп</item>
+        <item quantity="few">%1$s свайпа</item>
+        <item quantity="many">%1$s свайпов</item>
+        <item quantity="other">%1$s свайпа</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="one">%1$s пауза</item>
+        <item quantity="few">%1$s паузы</item>
+        <item quantity="many">%1$s пауз</item>
+        <item quantity="other">%1$s паузы</item>
+    </plurals>
+    <string name="item_scenario_summary_smart">%1$s в %2$s</string>
+    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="item_scenario_summary_smart_empty">Пока нет событий</string>
+    <string name="item_scenario_summary_dumb_empty">Пока нет действий</string>
+    <string name="item_scenario_duration_minutes">%1$s мин</string>
+    <string name="item_scenario_duration_hours">%1$s ч</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s ч %2$s мин</string>
     <string name="item_desc_dumb_scenario">Классический автокликер.\nПросто разместите на экране нажатия и жесты.</string>
-    <string name="item_desc_dumb_scenario_max_duration">Остановиться после %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Повторить %1$s раз</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Повторять бесконечно</string>
+    <string name="item_desc_dumb_scenario_max_duration">Остановка через %1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Повтор ×%1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">Бесконечно</string>
     <string name="item_desc_smart_scenario">Используется обнаружение изображений для создания сложных ситуаций.\nНекоторые функции платные.</string>
     <string name="item_desc_smart_scenario_pro_mode">Используется обнаружение изображений для создания сложных ситуаций.</string>
     <string name="item_title_dumb_scenario">Простой</string>
     <string name="item_title_smart_scenario">Умный</string>
     <string name="message_empty_scenario_list">Создайте свой первый сценарий и начните автоматизацию задач на своём устройстве.</string>
+    <string name="message_scenario_smart_empty">Запустите его, чтобы создать первое событие.</string>
+    <string name="message_scenario_dumb_empty">Запустите его, чтобы создать первое действие.</string>
+    <string name="message_backup_select_scenarios">Выберите сценарии для резервной копии.</string>
     <string name="message_delete_scenario">Сценарий %1$s будет удалён. Продолжить?</string>
     <string name="button_text_create_scenario">Создать сценарий</string>
+    <string name="button_scenario_rename">Новое имя</string>
+    <string name="button_scenario_copy">Копировать</string>
+    <string name="button_scenario_tile">Плитка</string>
+    <string name="button_scenario_delete">Удалить</string>
+    <string name="content_desc_start_scenario">Запустить %1$s</string>
+    <string name="content_desc_show_scenario_details">Показать подробности</string>
+    <string name="content_desc_hide_scenario_details">Скрыть подробности</string>
+    <string name="content_desc_tile_scenario">Плитка быстрых настроек</string>
+    <string name="content_desc_sort_order_default">Порядок по умолчанию</string>
+    <string name="content_desc_sort_order_reversed">Обратный порядок</string>
     <string name="content_desc_add_scenario">Создать новый сценарий</string>
     <string name="default_scenario_name">Стандартное название</string>
     <string name="field_show_scenario_filters_ui_title">Показать фильтры сценариев</string>
@@ -80,6 +165,8 @@
     <string name="button_import">Импортировать</string>
     <string name="button_export">Экспортировать</string>
     <string name="dialog_title_delete_scenario">Удаление сценария</string>
+    <string name="dialog_title_copy_scenario">Копирование сценария</string>
+    <string name="dialog_title_rename_scenario">Переименование сценария</string>
     <string name="dialog_condition_migration_title">Миграция</string>
     <string name="message_condition_migration_desc">Формат изображений Klick\'r изменился, и ваш сценарий необходимо обновить.         Это может занять несколько минут в зависимости от количества условий для миграции.</string>
     <string name="message_condition_migration_count">%1$d Изображение Условия для миграции.</string>

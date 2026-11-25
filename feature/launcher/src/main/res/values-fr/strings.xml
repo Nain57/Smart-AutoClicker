@@ -27,34 +27,110 @@
     <string name="menu_item_title_settings">Settings</string>
     <string name="item_scenario_filter_by_name">Nom</string>
     <string name="item_scenario_filter_by_recent">Récent</string>
-    <string name="item_scenario_filter_by_most_used">Utilisations</string>
+    <string name="item_scenario_filter_by_most_used">Plus utilisés</string>
     <string name="item_scenario_last_used_never">Jamais utilisé</string>
     <plurals name="item_scenario_last_used_minutes">
-        <item quantity="one">il y a %1$d min.</item>
-        <item quantity="many">il y a %1$d min.</item>
-        <item quantity="other">il y a %1$d min.</item>
+        <item quantity="one">Il y a %1$d min</item>
+        <item quantity="many">Il y a %1$d min</item>
+        <item quantity="other">Il y a %1$d min</item>
     </plurals>
     <plurals name="item_scenario_last_used_hours">
-        <item quantity="one">il y a %1$d heure</item>
-        <item quantity="many">il y a %1$d heures</item>
-        <item quantity="other">il y a %1$d heures</item>
+        <item quantity="one">Il y a %1$d h</item>
+        <item quantity="many">Il y a %1$d h</item>
+        <item quantity="other">Il y a %1$d h</item>
     </plurals>
     <plurals name="item_scenario_last_used_days">
-        <item quantity="one">il y a %1$d jour</item>
-        <item quantity="many">il y a %1$d jours</item>
-        <item quantity="other">il y a %1$d jours</item>
+        <item quantity="one">Il y a %1$d jour</item>
+        <item quantity="many">Il y a %1$d jours</item>
+        <item quantity="other">Il y a %1$d jours</item>
     </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="one">Il y a %1$d semaine</item>
+        <item quantity="many">Il y a %1$d semaines</item>
+        <item quantity="other">Il y a %1$d semaines</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="one">Il y a %1$d mois</item>
+        <item quantity="many">Il y a %1$d mois</item>
+        <item quantity="other">Il y a %1$d mois</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">Hier</string>
+    <string name="item_scenario_last_used_last_week">La semaine dernière</string>
+    <string name="item_scenario_last_used_last_month">Le mois dernier</string>
+    <string name="item_scenario_last_used_over_a_year">Il y a plus d\'un an</string>
+    <string name="item_scenario_section_today">Aujourd\'hui</string>
+    <string name="item_scenario_section_this_week">Cette semaine</string>
+    <string name="item_scenario_section_this_month">Ce mois-ci</string>
+    <string name="item_scenario_section_older">Plus ancien</string>
+    <string name="item_scenario_section_never">Jamais</string>
+    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="item_scenario_section_runs_min">%1$s+</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="one">%1$s exécution</item>
+        <item quantity="many">%1$s d\'exécutions</item>
+        <item quantity="other">%1$s exécutions</item>
+    </plurals>
+    <plurals name="item_scenario_event_count">
+        <item quantity="one">%1$s évènement</item>
+        <item quantity="many">%1$s d\'évènements</item>
+        <item quantity="other">%1$s évènements</item>
+    </plurals>
+    <plurals name="item_scenario_group_count">
+        <item quantity="one">%1$s groupe</item>
+        <item quantity="many">%1$s de groupes</item>
+        <item quantity="other">%1$s groupes</item>
+    </plurals>
+    <plurals name="item_scenario_action_count">
+        <item quantity="one">%1$s action</item>
+        <item quantity="many">%1$s d\'actions</item>
+        <item quantity="other">%1$s actions</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="one">%1$s clic</item>
+        <item quantity="many">%1$s de clics</item>
+        <item quantity="other">%1$s clics</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="one">%1$s balayage</item>
+        <item quantity="many">%1$s de balayages</item>
+        <item quantity="other">%1$s balayages</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="one">%1$s pause</item>
+        <item quantity="many">%1$s de pauses</item>
+        <item quantity="other">%1$s pauses</item>
+    </plurals>
+    <string name="item_scenario_summary_smart">%1$s dans %2$s</string>
+    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="item_scenario_summary_smart_empty">Aucun évènement</string>
+    <string name="item_scenario_summary_dumb_empty">Aucune action</string>
+    <string name="item_scenario_duration_minutes">%1$s min</string>
+    <string name="item_scenario_duration_hours">%1$s h</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s h %2$s min</string>
     <string name="item_desc_dumb_scenario">L\'expérience commune des auto-clickers.\nPlacez simplement des clics et des gestes sur l\'écran.</string>
-    <string name="item_desc_dumb_scenario_max_duration">Arrêter après %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Répéter %1$s fois</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Répéter à l\'infini</string>
+    <string name="item_desc_dumb_scenario_max_duration">S\'arrête après %1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_count">Répéter ×%1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">Infini</string>
     <string name="item_desc_smart_scenario">Utilise la détéction d\'image pour créer des scénarios complexes.</string>
     <string name="item_desc_smart_scenario_pro_mode">Nécessite de regarder une publicité ou d\'acheter le mode pro</string>
     <string name="item_title_dumb_scenario">Simple</string>
     <string name="item_title_smart_scenario">Intelligente</string>
     <string name="message_empty_scenario_list">Créez votre premier scénario et commencez à automatiser des tâches dès maintenant</string>
+    <string name="message_scenario_smart_empty">Démarrez-le pour créer votre premier évènement.</string>
+    <string name="message_scenario_dumb_empty">Démarrez-le pour créer votre première action.</string>
+    <string name="message_backup_select_scenarios">Sélectionnez les scénarios à inclure dans la sauvegarde.</string>
     <string name="message_delete_scenario">Le scénario %1$s va être supprimé. Êtes vous sûr ?</string>
     <string name="button_text_create_scenario">Créer un scénario</string>
+    <string name="button_scenario_rename">Renommer</string>
+    <string name="button_scenario_copy">Copier</string>
+    <string name="button_scenario_tile">Tuile</string>
+    <string name="button_scenario_delete">Supprimer</string>
+    <string name="content_desc_start_scenario">Démarrer %1$s</string>
+    <string name="content_desc_show_scenario_details">Afficher les détails</string>
+    <string name="content_desc_hide_scenario_details">Masquer les détails</string>
+    <string name="content_desc_tile_scenario">Tuile des réglages rapides</string>
+    <string name="content_desc_sort_order_default">Ordre par défaut</string>
+    <string name="content_desc_sort_order_reversed">Ordre inversé</string>
     <string name="content_desc_add_scenario">Créer un nouveau scénario</string>
     <string name="default_scenario_name">Nom par défaut</string>
     <string name="field_show_scenario_filters_ui_title">Afficher les filtres</string>
@@ -77,6 +153,8 @@
     <string name="button_import">Importer</string>
     <string name="button_export">Exporter</string>
     <string name="dialog_title_delete_scenario">Supprimer le scénario</string>
+    <string name="dialog_title_copy_scenario">Copier le scénario</string>
+    <string name="dialog_title_rename_scenario">Renommer le scénario</string>
     <string name="dialog_condition_migration_title">Migration</string>
     <string name="message_condition_migration_desc">Le format des images Klick\'r a changé et votre scénario doit être mis à jour. Cela peut prendre quelques minutes selon le nombre de conditions à migrer.</string>
     <string name="message_condition_migration_count">%1$d Conditions d\'image à migrer.</string>

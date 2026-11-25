@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,21 +43,26 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -95,6 +102,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import java.util.TimeZone
 import kotlin.time.Duration.Companion.days
 
@@ -199,18 +207,37 @@ internal fun ScenarioList(
     val gridState = rememberLazyStaggeredGridState()
     val fastScrollerState = rememberFastScrollerState(gridState)
 
-    // The fast scroller isn't a nested scroll: without it, what a swipe has hidden stays so at the top of the list
-    LaunchedEffect(fastScrollerState, scrollBehavior.state) {
-        snapshotFlow { fastScrollerState.isDragged }.drop(1).collectLatest { isDragged ->
-            if (isDragged || gridState.canScrollBackward) return@collectLatest
+    val coroutineScope = rememberCoroutineScope()
 
-            fabScrollConnection.show()
-            scrollBehavior.state.contentOffset = 0f
-            animate(initialValue = scrollBehavior.state.heightOffset, targetValue = 0f) { heightOffset, _ ->
-                scrollBehavior.state.heightOffset = heightOffset
-            }
+    // Only a nested scroll shows again what a swipe has hidden
+    suspend fun showBars() {
+        fabScrollConnection.show()
+        scrollBehavior.state.contentOffset = 0f
+        animate(initialValue = scrollBehavior.state.heightOffset, targetValue = 0f) { heightOffset, _ ->
+            scrollBehavior.state.heightOffset = heightOffset
         }
     }
+
+    LaunchedEffect(fastScrollerState, scrollBehavior.state) {
+        snapshotFlow { fastScrollerState.isDragged }.drop(1).collectLatest { isDragged ->
+            if (!isDragged && !gridState.canScrollBackward) showBars()
+        }
+    }
+
+    FirstItemChangedEffect(
+        items = uiState?.listContent,
+        gridState = gridState,
+        onSortRowShown = {
+            coroutineScope.launch {
+                // The grid ignores requestScrollToItem if it is scrolled with its first item still visible
+                if (gridState.canScrollBackward) {
+                    withFrameNanos {}
+                    gridState.scrollToItem(0)
+                }
+                showBars()
+            }
+        },
+    )
 
     Scaffold(
         modifier = modifier
@@ -279,6 +306,33 @@ internal fun ScenarioList(
     }
 }
 
+/**
+ * Stays at the top of the list when its first item changes, and notifies when the sort row comes back (search closed).
+ * By default, the grid keeps its first visible row in place and the items inserted above it can't be seen.
+ */
+@Composable
+private fun FirstItemChangedEffect(
+    items: List<Item>?,
+    gridState: LazyStaggeredGridState,
+    onSortRowShown: () -> Unit,
+) {
+    val previousItems = remember { Ref<List<Item>>() }
+
+    SideEffect {
+        val previous = previousItems.value
+        previousItems.value = items
+
+        // Nothing to do once loaded: the scroll position might have been restored
+        if (previous == null || items == null) return@SideEffect
+
+        val firstItem = items.firstOrNull()
+        if (firstItem?.key == previous.firstOrNull()?.key) return@SideEffect
+
+        if (!gridState.canScrollBackward) gridState.requestScrollToItem(0)
+        if (firstItem is Item.SortItem) onSortRowShown()
+    }
+}
+
 @Composable
 private fun ScenarioGrid(
     items: List<Item>,
@@ -301,7 +355,16 @@ private fun ScenarioGrid(
     // The touch target of the chips is taller than them
     val listTopPadding = if (items.firstOrNull() is Item.SortItem) KlickrTheme.spacing.xs else KlickrTheme.spacing.s
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val layoutDirection = LocalLayoutDirection.current
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(
+                start = contentPadding.calculateStartPadding(layoutDirection),
+                end = contentPadding.calculateEndPadding(layoutDirection),
+            )
+    ) {
         val columnCount = getColumnCount(maxWidth - KlickrTheme.spacing.l * 2)
         val firstScenarioIndex = items.indexOfFirst { item -> item is Item.ScenarioItem }
         val firstRows = getFirstRows(firstScenarioIndex, columnCount)

@@ -27,7 +27,7 @@
     <string name="menu_item_title_settings">設定</string>
     <string name="item_scenario_filter_by_name">名前</string>
     <string name="item_scenario_filter_by_recent">最近使用</string>
-    <string name="item_scenario_filter_by_most_used">使用数</string>
+    <string name="item_scenario_filter_by_most_used">よく使う</string>
     <string name="item_scenario_last_used_never">一度も使用されていません</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="other">%1$d 分前</item>
@@ -38,17 +38,75 @@
     <plurals name="item_scenario_last_used_days">
         <item quantity="other">%1$d 日前</item>
     </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="other">%1$d 週間前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="other">%1$d か月前</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">昨日</string>
+    <string name="item_scenario_last_used_last_week">先週</string>
+    <string name="item_scenario_last_used_last_month">先月</string>
+    <string name="item_scenario_last_used_over_a_year">1 年以上前</string>
+    <string name="item_scenario_section_today">今日</string>
+    <string name="item_scenario_section_this_week">今週</string>
+    <string name="item_scenario_section_this_month">今月</string>
+    <string name="item_scenario_section_older">それ以前</string>
+    <string name="item_scenario_section_never">未使用</string>
+    <string name="item_scenario_section_runs_range">%1$s～%2$s 回</string>
+    <string name="item_scenario_section_runs_min">%1$s 回以上</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="other">%1$s 回実行</item>
+    </plurals>
+    <plurals name="item_scenario_event_count">
+        <item quantity="other">%1$s 件のイベント</item>
+    </plurals>
+    <plurals name="item_scenario_group_count">
+        <item quantity="other">%1$s 個のグループ</item>
+    </plurals>
+    <plurals name="item_scenario_action_count">
+        <item quantity="other">%1$s 個のアクション</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="other">%1$s 回のタップ</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="other">%1$s 回のスワイプ</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="other">%1$s 回の待機</item>
+    </plurals>
+    <string name="item_scenario_summary_smart">%2$s・%1$s</string>
+    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="item_scenario_summary_smart_empty">イベントはまだありません</string>
+    <string name="item_scenario_summary_dumb_empty">アクションはまだありません</string>
+    <string name="item_scenario_duration_minutes">%1$s 分</string>
+    <string name="item_scenario_duration_hours">%1$s 時間</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s 時間 %2$s 分</string>
     <string name="item_desc_dumb_scenario">一般的な自動タップの使い方です。\n画面上にタップおよびジェスチャーを配置します。</string>
-    <string name="item_desc_dumb_scenario_max_duration">%1$s 後に停止</string>
-    <string name="item_desc_dumb_scenario_repeat_count">%1$s 回繰り返す</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">無限に繰り返す</string>
+    <string name="item_desc_dumb_scenario_max_duration">%1$s後に停止</string>
+    <string name="item_desc_dumb_scenario_repeat_count">繰り返し ×%1$s</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">無限</string>
     <string name="item_desc_smart_scenario">画像検出により、複雑な用途を作成できます。</string>
     <string name="item_desc_smart_scenario_pro_mode">広告の視聴またはプロ版の購入が必要です</string>
     <string name="item_title_dumb_scenario">シンプル</string>
     <string name="item_title_smart_scenario">スマート</string>
     <string name="message_empty_scenario_list">最初のシナリオを作成し、端末上の作業を自動化しましょう</string>
+    <string name="message_scenario_smart_empty">開始して最初のイベントを作成してください。</string>
+    <string name="message_scenario_dumb_empty">開始して最初のアクションを作成してください。</string>
+    <string name="message_backup_select_scenarios">バックアップに含めるシナリオを選択してください。</string>
     <string name="message_delete_scenario">「%1$s」を削除します。よろしいですか。</string>
     <string name="button_text_create_scenario">シナリオを作成</string>
+    <string name="button_scenario_rename">名前を変更</string>
+    <string name="button_scenario_copy">コピー</string>
+    <string name="button_scenario_tile">タイル</string>
+    <string name="button_scenario_delete">削除</string>
+    <string name="content_desc_start_scenario">%1$s を開始</string>
+    <string name="content_desc_show_scenario_details">詳細を表示</string>
+    <string name="content_desc_hide_scenario_details">詳細を非表示</string>
+    <string name="content_desc_tile_scenario">クイック設定タイル</string>
+    <string name="content_desc_sort_order_default">既定の順序</string>
+    <string name="content_desc_sort_order_reversed">逆順</string>
     <string name="content_desc_add_scenario">新しいシナリオを作成します</string>
     <string name="default_scenario_name">既定の名前</string>
     <string name="field_show_scenario_filters_ui_title">シナリオのフィルターを表示</string>
@@ -71,6 +129,8 @@
     <string name="button_import">インポート</string>
     <string name="button_export">エクスポート</string>
     <string name="dialog_title_delete_scenario">シナリオの削除</string>
+    <string name="dialog_title_copy_scenario">シナリオのコピー</string>
+    <string name="dialog_title_rename_scenario">シナリオ名の変更</string>
     <string name="dialog_condition_migration_title">移行</string>
     <string name="message_condition_migration_desc">Klick\'r の画像形式が変更されたため、シナリオの更新が必要です。移行する条件の数により、数分かかる場合があります。</string>
     <string name="message_condition_migration_count">移行対象の画像条件：%1$d 件</string>
