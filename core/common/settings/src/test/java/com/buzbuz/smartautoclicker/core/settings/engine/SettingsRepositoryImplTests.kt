@@ -16,10 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.settings.engine
 
-import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.core.settings.engine.data.ScenarioSortSettingsDataSource
 import com.buzbuz.smartautoclicker.core.settings.engine.data.SettingsDataSource
-import com.buzbuz.smartautoclicker.core.settings.engine.data.TileScenarioDataSource
 
 import io.mockk.coVerify
 import io.mockk.every
@@ -32,7 +30,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -43,11 +40,9 @@ class SettingsRepositoryImplTests {
 
     private val showOnLockScreenFlow = MutableStateFlow(false)
     private val inputBlockWorkaroundFlow = MutableStateFlow(false)
-    private val tileScenarioFlow = MutableStateFlow<TileScenario?>(null)
 
     private val mockDataSource: SettingsDataSource = mockk(relaxed = true)
     private val mockSortDataSource: ScenarioSortSettingsDataSource = mockk()
-    private val mockTileScenarioDataSource: TileScenarioDataSource = mockk(relaxed = true)
 
     private lateinit var repository: SettingsRepositoryImpl
 
@@ -60,13 +55,11 @@ class SettingsRepositoryImplTests {
         every { mockDataSource.isInputBlockWorkaroundEnabled() } returns inputBlockWorkaroundFlow
         every { mockDataSource.showOnLockScreen() } returns showOnLockScreenFlow
         every { mockSortDataSource.getSortConfig() } returns emptyFlow()
-        every { mockTileScenarioDataSource.getTileScenario() } returns tileScenarioFlow
 
         repository = SettingsRepositoryImpl(
             ioDispatcher = UnconfinedTestDispatcher(),
             dataSource = mockDataSource,
             scenarioSortSettingsDatasource = mockSortDataSource,
-            tileScenarioDataSource = mockTileScenarioDataSource,
         )
     }
 
@@ -102,21 +95,5 @@ class SettingsRepositoryImplTests {
 
         coVerify(exactly = 1) { mockDataSource.toggleShowOnLockScreen() }
         coVerify(exactly = 0) { mockDataSource.toggleInputBlockWorkaround() }
-    }
-
-    @Test
-    fun `tileScenario reflects data source value`() = runTest {
-        val scenario = TileScenario(id = 12L, isSmart = true)
-        tileScenarioFlow.value = scenario
-
-        assertEquals(scenario, repository.tileScenario.first())
-    }
-
-    @Test
-    fun `setTileScenario updates data source`() {
-        val scenario = TileScenario(id = 12L, isSmart = false)
-        repository.setTileScenario(scenario)
-
-        coVerify(exactly = 1) { mockTileScenarioDataSource.setTileScenario(scenario) }
     }
 }

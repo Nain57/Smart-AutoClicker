@@ -22,6 +22,8 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.ScenarioStats
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -31,7 +33,6 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
@@ -63,11 +64,12 @@ class FilteredScenarioListUseCaseTest {
     private val sortSettingsFlow = MutableStateFlow(DEFAULT_SORT_SETTINGS)
     private val filterUiEnabledFlow = MutableStateFlow(false)
     private val searchQueryFlow = MutableStateFlow<String?>(null)
-    private val tileScenarioFlow = MutableStateFlow<TileScenario?>(null)
+    private val tileBindingsFlow = MutableStateFlow<List<TileBinding>>(emptyList())
 
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockSmartRepository: SmartRepository = mockk()
     private val mockSettingsRepository: SettingsRepository = mockk()
+    private val mockQSTileRepository: QSTileRepository = mockk()
 
     private lateinit var useCase: FilteredScenarioListUseCase
 
@@ -77,11 +79,12 @@ class FilteredScenarioListUseCaseTest {
         every { mockSmartRepository.scenarios } returns smartScenariosFlow
         every { mockSettingsRepository.scenarioSortSettings } returns sortSettingsFlow
         every { mockSettingsRepository.isFilterScenarioUiEnabledFlow } returns filterUiEnabledFlow
-        every { mockSettingsRepository.tileScenario } returns tileScenarioFlow
+        every { mockQSTileRepository.tileBindings } returns tileBindingsFlow
         useCase = FilteredScenarioListUseCase(
             dumbRepository = mockDumbRepository,
             settingsRepository = mockSettingsRepository,
             smartRepository = mockSmartRepository,
+            qsTileRepository = mockQSTileRepository,
         )
     }
 
@@ -430,19 +433,34 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"), smartScenario(id = 2, name = "Other"))
 
-        tileScenarioFlow.value = TileScenario(id = 1, isSmart = true)
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 1, isSmart = true))
         assertEquals(listOf("smart/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
 
-        tileScenarioFlow.value = TileScenario(id = 1, isSmart = false)
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 1, isSmart = false))
         assertEquals(listOf("dumb/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
     }
 
     @Test
     fun `tile scenario that has been deleted matches no scenario`() = runTest {
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
-        tileScenarioFlow.value = TileScenario(id = 42, isSmart = true)
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 42, isSmart = true))
 
         assertTrue(scenarioItems(items()).none { it.isTileScenario })
+    }
+
+    @Test
+    fun `every scenario bound to a tile is a tile scenario`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"), dumbScenario(id = 2, name = "Free"))
+        smartScenariosFlow.value = listOf(smartScenario(id = 3, name = "Smart"))
+        tileBindingsFlow.value = listOf(
+            tileBinding(slot = 1, scenarioId = 3, isSmart = true),
+            tileBinding(slot = 4, scenarioId = 1, isSmart = false),
+        )
+
+        assertEquals(
+            setOf("smart/3", "dumb/1"),
+            scenarioItems(items()).filter { it.isTileScenario }.map { it.key }.toSet(),
+        )
     }
 
     // endregion
@@ -610,6 +628,9 @@ class FilteredScenarioListUseCaseTest {
             name = "Pause $id",
             pauseDurationMs = 1,
         )
+
+    private fun tileBinding(slot: Int, scenarioId: Long, isSmart: Boolean): TileBinding =
+        TileBinding(slot = slot, scenarioId = scenarioId, isSmart = isSmart, autoStart = false, hideOverlay = false)
 
     private fun group(id: Long, eventCount: Int): EventGroupSummary =
         EventGroupSummary(id = Identifier(databaseId = id), name = "Group $id", eventCount = eventCount)

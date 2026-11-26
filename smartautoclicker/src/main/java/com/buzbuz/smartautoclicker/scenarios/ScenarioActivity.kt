@@ -80,7 +80,6 @@ class ScenarioActivity : AppCompatActivity() {
             }
         }
 
-        scenarioViewModel.stopScenario()
         scenarioViewModel.requestUserConsentIfNeeded(this)
 
         mediaProjectionRequest.registerForActivityResult(this)
@@ -89,6 +88,13 @@ class ScenarioActivity : AppCompatActivity() {
         findViewById<View>(android.R.id.content).delayDrawUntil {
             scenarioViewModel.userConsentState.value != UserConsentState.UNKNOWN
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        // Not in onResume: it is also called once the Quick Settings tile has started a scenario over this activity
+        scenarioViewModel.stopScenario()
     }
 
     override fun onResume() {

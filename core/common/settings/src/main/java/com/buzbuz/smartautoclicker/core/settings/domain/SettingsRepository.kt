@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.settings.domain
 
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import kotlinx.coroutines.flow.Flow
 
 /** Keep track of the app user settings. */
@@ -59,9 +58,4 @@ interface SettingsRepository {
     fun setScenarioSortOrder(invertSortOrder: Boolean)
     fun setScenarioSortShowDumb(show: Boolean)
     fun setScenarioSortShowSmart(show: Boolean)
-
-
-    /** The scenario of the quick settings tile, null if none was ever set. */
-    val tileScenario: Flow<TileScenario?>
-    fun setTileScenario(scenario: TileScenario)
 }

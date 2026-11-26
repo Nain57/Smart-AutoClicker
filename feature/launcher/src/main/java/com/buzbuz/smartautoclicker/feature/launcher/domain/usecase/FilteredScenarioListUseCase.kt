@@ -16,6 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.domain.usecase
 
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -24,7 +26,6 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
-import com.buzbuz.smartautoclicker.core.settings.domain.model.TileScenario
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
@@ -45,6 +46,7 @@ class FilteredScenarioListUseCase @Inject constructor(
     dumbRepository: IDumbRepository,
     private val settingsRepository: SettingsRepository,
     smartRepository: SmartRepository,
+    qsTileRepository: QSTileRepository,
 ) {
 
     /** Dumb & Smart scenario together. */
@@ -52,9 +54,9 @@ class FilteredScenarioListUseCase @Inject constructor(
         combine(
             dumbRepository.dumbScenarios,
             smartRepository.scenarios,
-            settingsRepository.tileScenario,
-        ) { dumbList, smartList, tileScenario ->
-            dumbList.map { it.toItem(tileScenario) } + smartList.map { it.toItem(tileScenario) }
+            qsTileRepository.tileBindings,
+        ) { dumbList, smartList, tileBindings ->
+            dumbList.map { it.toItem(tileBindings) } + smartList.map { it.toItem(tileBindings) }
         }
 
     /** Flow upon the list of Dumb & Smart scenarios, filtered with the search query and ordered with the sort config */
@@ -83,22 +85,22 @@ class FilteredScenarioListUseCase @Inject constructor(
             changeOrderChecked = inverted,
         )
 
-    private fun Scenario.toItem(tileScenario: TileScenario?): ScenarioItem.Smart =
+    private fun Scenario.toItem(tileBindings: List<TileBinding>): ScenarioItem.Smart =
         ScenarioItem.Smart(
             scenario = this,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
             startCount = stats?.startCount ?: 0,
-            isTileScenario = tileScenario == TileScenario(id = id.databaseId, isSmart = true),
+            isTileScenario = tileBindings.any { it.isSmart && it.scenarioId == id.databaseId },
             groups = eventGroups,
             eventCount = eventCount,
         )
 
-    private fun DumbScenario.toItem(tileScenario: TileScenario?): ScenarioItem.Dumb =
+    private fun DumbScenario.toItem(tileBindings: List<TileBinding>): ScenarioItem.Dumb =
         ScenarioItem.Dumb(
             scenario = this,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
             startCount = stats?.startCount ?: 0,
-            isTileScenario = tileScenario == TileScenario(id = id.databaseId, isSmart = false),
+            isTileScenario = tileBindings.any { !it.isSmart && it.scenarioId == id.databaseId },
             clickCount = dumbActions.count { it is DumbAction.DumbClick },
             swipeCount = dumbActions.count { it is DumbAction.DumbGesture },
             pauseCount = dumbActions.count { it is DumbAction.DumbPause },

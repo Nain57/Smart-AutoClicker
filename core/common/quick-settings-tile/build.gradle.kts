@@ -14,16 +14,22 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.settings.domain.model
+plugins {
+    alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidUnitTest)
+    alias(libs.plugins.buzbuz.flavour)
+    alias(libs.plugins.buzbuz.hilt)
+}
 
-/**
- * The scenario started and stopped by the quick settings tile.
- *
- * @param id the database identifier of the scenario, in the database selected by [isSmart]. The scenario might not
- * exist anymore.
- * @param isSmart true for a smart scenario, false for a dumb one.
- */
-data class TileScenario(
-    val id: Long,
-    val isSmart: Boolean,
-)
+android {
+    namespace = "com.buzbuz.smartautoclicker.core.common.qstile"
+}
+
+dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.datastore)
+
+    implementation(project(":core:common:base"))
+    implementation(project(":core:dumb"))
+    implementation(project(":core:smart:domain"))
+}

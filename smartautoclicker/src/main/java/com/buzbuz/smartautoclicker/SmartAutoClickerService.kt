@@ -36,6 +36,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMonitor
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileActionHandler
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.core.common.navigation.getReviewNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.review.ReviewRepository
@@ -48,8 +50,6 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileActionHandler
-import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.LocalService
 
@@ -132,7 +132,7 @@ class SmartAutoClickerService : AccessibilityService() {
                 settingsRepository = settingsRepository,
                 debuggingRepository = debuggingRepository,
                 tutorialRepository = tutorialRepository,
-                onStart = ::onLocalServiceStarted,
+                onStart = { _, _, serviceNotification -> onLocalServiceStarted(serviceNotification) },
                 onStop = ::onLocalServiceStopped,
             )
         )
@@ -150,7 +150,7 @@ class SmartAutoClickerService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    private fun onLocalServiceStarted(scenarioId: Long, isSmart: Boolean, serviceNotification: Notification?) {
+    private fun onLocalServiceStarted(serviceNotification: Notification?) {
         reviewRepository.onUserSessionStarted()
         qualityMetricsMonitor.onServiceForegroundStart()
 
@@ -160,7 +160,6 @@ class SmartAutoClickerService : AccessibilityService() {
         requestFilterKeyEvents(true)
 
         displayConfigManager.startMonitoring(this)
-        tileRepository.setTileScenario(scenarioId = scenarioId, isSmart = isSmart)
     }
 
     private fun onLocalServiceStopped() {
@@ -169,7 +168,7 @@ class SmartAutoClickerService : AccessibilityService() {
         actionExecutor.resetState()
 
         // Starting the review task over one of our activities (e.g. ScenarioActivity stopping the scenario in its
-        // onCreate) can desync the activity lifecycle with the system, leading to a crash.
+        // onStart) can desync the activity lifecycle with the system, leading to a crash.
         if (reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
             Log.i(TAG, "User is candidate for review")
             getReviewNavigator().startReviewActivity(this)
