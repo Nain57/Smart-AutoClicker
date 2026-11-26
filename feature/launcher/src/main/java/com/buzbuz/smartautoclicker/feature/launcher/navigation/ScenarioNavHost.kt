@@ -58,6 +58,8 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.ConditionsMigrationScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile.ScenarioTileRoute
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile.ScenarioTileScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.SettingsScreen
 
 import kotlinx.serialization.Serializable
@@ -109,8 +111,14 @@ fun ScenarioNavHost(
                         )
                     )
                 },
-                onTileClicked = {
-                    // TODO: open the Quick Settings tile dialog
+                onTileClicked = { item ->
+                    navController.navigate(
+                        ScenarioTileRoute(
+                            scenarioId = item.scenario.id.databaseId,
+                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Smart,
+                            scenarioName = item.displayName,
+                        )
+                    )
                 },
                 onBackupRequested = { request -> navController.navigate(request.toRoute()) },
                 onConditionMigrationRequired = {
@@ -139,6 +147,11 @@ fun ScenarioNavHost(
         dialog<ScenarioRenameRoute>(dialogProperties = AlertDialogProperties) {
             ScenarioRenameScreen(
                 onDismiss = { navController.popBackStack<ScenarioRenameRoute>(inclusive = true) },
+            )
+        }
+        dialog<ScenarioTileRoute>(dialogProperties = AlertDialogProperties) {
+            ScenarioTileScreen(
+                onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
             )
         }
         dialog<ConditionsMigrationRoute>(dialogProperties = BlockingAlertDialogProperties) {

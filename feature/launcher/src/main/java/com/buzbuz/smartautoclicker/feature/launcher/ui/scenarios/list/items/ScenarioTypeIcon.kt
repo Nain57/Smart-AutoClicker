@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
@@ -47,13 +50,13 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
  * Icon for the type of a scenario, dashed when it is empty.
  *
  * @param rowColor the color behind the icon, used for the ring around the badge.
- * @param showTileBadge true to show the badge of the Quick Settings tile scenario.
+ * @param tileSlot the Quick Settings tile slot shown in a badge, null for no badge.
  */
 @Composable
 internal fun ScenarioTypeIcon(
     item: ScenarioItem,
     rowColor: Color,
-    showTileBadge: Boolean,
+    tileSlot: Int?,
     modifier: Modifier = Modifier,
 ) {
     val isSmart = item is ScenarioItem.Smart
@@ -82,8 +85,9 @@ internal fun ScenarioTypeIcon(
             },
         )
 
-        if (showTileBadge) {
+        if (tileSlot != null) {
             TileBadge(
+                slot = tileSlot,
                 rowColor = rowColor,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -94,20 +98,23 @@ internal fun ScenarioTypeIcon(
 }
 
 @Composable
-private fun TileBadge(rowColor: Color, modifier: Modifier = Modifier) {
+private fun TileBadge(slot: Int, rowColor: Color, modifier: Modifier = Modifier) {
+    val contentDescription = stringResource(R.string.content_desc_tile_slot, slot)
+
     Box(
         modifier = modifier
             .background(rowColor, CircleShape)
             .padding(BadgeRingWidth)
             .size(BadgeSize)
-            .background(MaterialTheme.colorScheme.primary, CircleShape),
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
+            .clearAndSetSemantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_toggle_on),
-            contentDescription = stringResource(R.string.content_desc_tile_scenario),
-            modifier = Modifier.size(BadgeIconSize),
-            tint = MaterialTheme.colorScheme.onPrimary,
+        Text(
+            text = slot.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimary,
+            maxLines = 1,
         )
     }
 }
@@ -131,7 +138,6 @@ private val IconSize = 22.dp
 private val BadgeSize = 20.dp
 private val BadgeRingWidth = 2.dp
 private val BadgeOffset = 5.dp
-private val BadgeIconSize = 13.dp
 private val DashedStrokeWidth = 1.5.dp
 private val DashLength = 3.dp
 
@@ -154,7 +160,7 @@ private fun ScenarioTypeIconPreview() {
                     ScenarioTypeIcon(
                         item = item,
                         rowColor = MaterialTheme.colorScheme.surface,
-                        showTileBadge = index % 2 == 0,
+                        tileSlot = if (index % 2 == 0) index + 1 else null,
                     )
                 }
             }

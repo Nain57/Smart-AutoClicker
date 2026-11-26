@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -31,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
  * @param listContent the content of the scenario list.
  * @param dialog the dialog displayed above the list, null if there is none.
  * @param needsConditionMigration true if the legacy image conditions must be migrated.
+ * @param unboundTile the tile binding just removed by the user, that can still be restored. Null if there is none.
  */
 data class ScenarioListUiState(
     val type: Type,
@@ -39,6 +41,7 @@ data class ScenarioListUiState(
     val listContent: List<Item>,
     val dialog: Dialog?,
     val needsConditionMigration: Boolean,
+    val unboundTile: TileBinding? = null,
 ) {
 
     /** True when there is no scenario at all, the user can only create one. */
@@ -91,8 +94,8 @@ data class ScenarioListUiState(
             abstract val startCount: Long
             /** True if the details of the scenario are displayed. */
             abstract val expanded: Boolean
-            /** True if this is the scenario of the Quick Settings tile. */
-            abstract val isTileScenario: Boolean
+            /** The Quick Settings tile slot bound to this scenario, null if there is none. */
+            abstract val tileSlot: Int?
             /** True if the scenario has no content yet, it can't be part of a backup. */
             abstract val isEmpty: Boolean
             /** True if selected for the backup, false if not. Null when the user isn't selecting scenarios to backup. */
@@ -104,7 +107,7 @@ data class ScenarioListUiState(
                 override val lastStartTimestamp: Long,
                 override val startCount: Long,
                 override val expanded: Boolean = false,
-                override val isTileScenario: Boolean = false,
+                override val tileSlot: Int? = null,
                 override val backupSelection: Boolean? = null,
                 val groups: List<EventGroupSummary>,
                 val eventCount: Int,
@@ -123,7 +126,7 @@ data class ScenarioListUiState(
                 override val lastStartTimestamp: Long,
                 override val startCount: Long,
                 override val expanded: Boolean = false,
-                override val isTileScenario: Boolean = false,
+                override val tileSlot: Int? = null,
                 override val backupSelection: Boolean? = null,
                 val clickCount: Int,
                 val swipeCount: Int,

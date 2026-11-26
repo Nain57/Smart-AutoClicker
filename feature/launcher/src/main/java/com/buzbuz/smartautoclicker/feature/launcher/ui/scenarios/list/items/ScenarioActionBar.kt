@@ -55,7 +55,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.R
 /**
  * Actions on a scenario: `rename | copy | tile | delete`.
  *
- * @param isTileScenario true if this is the scenario of the Quick Settings tile.
+ * @param isTileScenario true if this scenario is bound to a Quick Settings tile.
  */
 @Composable
 internal fun ScenarioActionBar(

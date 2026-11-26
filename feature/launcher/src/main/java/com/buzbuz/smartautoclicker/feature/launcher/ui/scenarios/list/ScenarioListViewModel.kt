@@ -21,6 +21,8 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioBackupSelection
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
@@ -59,6 +61,7 @@ class ScenarioListViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val smartRepository: SmartRepository,
     private val dumbRepository: IDumbRepository,
+    private val qsTileRepository: QSTileRepository,
 ) : ViewModel() {
 
     /** Current state type of the ui. */
@@ -74,6 +77,9 @@ class ScenarioListViewModel @Inject constructor(
 
     /** The dialog currently displayed. Null if there is none. */
     private val dialog = MutableStateFlow<ScenarioListUiState.Dialog?>(null)
+
+    /** The binding removed by the user, kept until the removal message is closed so it can be restored. */
+    private val unboundTile = MutableStateFlow<TileBinding?>(null)
 
     private val listContent = combine(
         uiStateType,
@@ -96,7 +102,8 @@ class ScenarioListViewModel @Inject constructor(
         listContent,
         dialog,
         smartRepository.legacyConditionsCount.map { it != 0 },
-    ) { content, currentDialog, needsMigration ->
+        unboundTile,
+    ) { content, currentDialog, needsMigration, removedTile ->
         ScenarioListUiState(
             type = content.type,
             isSearchAvailable = content.isSearchAvailable,
@@ -104,6 +111,7 @@ class ScenarioListViewModel @Inject constructor(
             listContent = content.displayedItems,
             dialog = currentDialog,
             needsConditionMigration = needsMigration,
+            unboundTile = removedTile,
         )
     }.stateIn(
         viewModelScope,
@@ -217,6 +225,32 @@ class ScenarioListViewModel @Inject constructor(
         expandedOverrides.update { overrides -> overrides + (item.key to !item.expanded) }
     }
 
+    /** Remove the Quick Settings tile binding of a scenario. It can be restored with [undoTileUnbind]. */
+    fun unbindTile(item: Item.ScenarioItem) {
+        val slot = item.tileSlot ?: return
+
+        viewModelScope.launch(ioDispatcher) {
+            val binding = qsTileRepository.getTileBinding(slot) ?: return@launch
+            if (!binding.isBindingOf(item)) return@launch
+
+            qsTileRepository.unbindTile(slot)
+            unboundTile.value = binding
+        }
+    }
+
+    /** Restore the tile binding removed by [unbindTile], with its options. */
+    fun undoTileUnbind(binding: TileBinding) {
+        if (!unboundTile.compareAndSet(binding, null)) return
+        viewModelScope.launch(ioDispatcher) {
+            qsTileRepository.bindTile(binding)
+        }
+    }
+
+    /** The removal message of [binding] is closed, it can no longer be restored. */
+    fun dismissTileUnbind(binding: TileBinding) {
+        unboundTile.compareAndSet(binding, null)
+    }
+
     /** Ask the user to confirm the deletion of a scenario. */
     fun requestScenarioDeletion(item: Item.ScenarioItem) {
         dialog.value = ScenarioListUiState.Dialog.DeleteScenario(item)
@@ -230,8 +264,12 @@ class ScenarioListViewModel @Inject constructor(
         val deleteDialog = dialog.value as? ScenarioListUiState.Dialog.DeleteScenario ?: return
         dismissDialog()
 
+        val item = deleteDialog.item
+        unboundTile.value?.let { binding -> if (binding.isBindingOf(item)) unboundTile.value = null }
+
         viewModelScope.launch(ioDispatcher) {
-            when (val scenario = deleteDialog.item.scenario) {
+            qsTileRepository.unbindScenarioTile(item.scenario.id.databaseId, item is Item.ScenarioItem.Smart)
+            when (val scenario = item.scenario) {
                 is DumbScenario -> dumbRepository.deleteDumbScenario(scenario)
                 is Scenario -> smartRepository.deleteScenario(scenario.id)
             }
@@ -281,6 +319,9 @@ class ScenarioListViewModel @Inject constructor(
         }
     }
 }
+
+private fun TileBinding.isBindingOf(item: Item.ScenarioItem): Boolean =
+    scenarioId == item.scenario.id.databaseId && isSmart == (item is Item.ScenarioItem.Smart)
 
 private data class ListContent(
     val type: ScenarioListUiState.Type,

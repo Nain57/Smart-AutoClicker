@@ -93,7 +93,7 @@ internal fun ScenarioDetails(
         }
 
         ScenarioActionBar(
-            isTileScenario = item.isTileScenario,
+            isTileScenario = item.tileSlot != null,
             onRenameClick = onRenameClick,
             onCopyClick = onCopyClick,
             onTileClick = onTileClick,
@@ -203,7 +203,7 @@ private fun ScenarioDetailsPreview() {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column {
                 val items = listOf(
-                    previewSmartScenarioItem(id = 1, isTileScenario = true),
+                    previewSmartScenarioItem(id = 1, tileSlot = 1),
                     previewDumbScenarioItem(id = 2),
                     previewEmptySmartScenarioItem(id = 3),
                     previewEmptyDumbScenarioItem(id = 4),

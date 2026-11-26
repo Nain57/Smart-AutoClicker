@@ -101,7 +101,7 @@ private fun ScenarioRowPreview() {
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 val items = listOf(
-                    previewSmartScenarioItem(id = 1, isTileScenario = true, expanded = true),
+                    previewSmartScenarioItem(id = 1, tileSlot = 1, expanded = true),
                     previewDumbScenarioItem(id = 2),
                     previewDumbScenarioItem(id = 3, expanded = true),
                     previewEmptySmartScenarioItem(id = 4, expanded = true),

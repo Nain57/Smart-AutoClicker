@@ -57,7 +57,7 @@ internal fun previewSmartScenarioItem(
     lastStart: Duration? = 2.hours,
     startCount: Long = 128,
     expanded: Boolean = false,
-    isTileScenario: Boolean = false,
+    tileSlot: Int? = null,
     backupSelection: Boolean? = null,
 ): ScenarioItem.Smart =
     ScenarioItem.Smart(
@@ -65,7 +65,7 @@ internal fun previewSmartScenarioItem(
         lastStartTimestamp = lastStart.toTimestamp(),
         startCount = startCount,
         expanded = expanded,
-        isTileScenario = isTileScenario,
+        tileSlot = tileSlot,
         backupSelection = backupSelection,
         groups = groups,
         eventCount = groups.sumOf { group -> group.eventCount },
@@ -93,6 +93,7 @@ internal fun previewDumbScenarioItem(
     lastStart: Duration? = 1.days,
     startCount: Long = 1042,
     expanded: Boolean = false,
+    tileSlot: Int? = null,
     backupSelection: Boolean? = null,
 ): ScenarioItem.Dumb =
     ScenarioItem.Dumb(
@@ -108,6 +109,7 @@ internal fun previewDumbScenarioItem(
         lastStartTimestamp = lastStart.toTimestamp(),
         startCount = startCount,
         expanded = expanded,
+        tileSlot = tileSlot,
         backupSelection = backupSelection,
         clickCount = clickCount,
         swipeCount = swipeCount,

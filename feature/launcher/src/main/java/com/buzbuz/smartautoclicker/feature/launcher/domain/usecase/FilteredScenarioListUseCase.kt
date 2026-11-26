@@ -90,7 +90,7 @@ class FilteredScenarioListUseCase @Inject constructor(
             scenario = this,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
             startCount = stats?.startCount ?: 0,
-            isTileScenario = tileBindings.any { it.isSmart && it.scenarioId == id.databaseId },
+            tileSlot = tileBindings.find { it.isSmart && it.scenarioId == id.databaseId }?.slot,
             groups = eventGroups,
             eventCount = eventCount,
         )
@@ -100,7 +100,7 @@ class FilteredScenarioListUseCase @Inject constructor(
             scenario = this,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
             startCount = stats?.startCount ?: 0,
-            isTileScenario = tileBindings.any { !it.isSmart && it.scenarioId == id.databaseId },
+            tileSlot = tileBindings.find { !it.isSmart && it.scenarioId == id.databaseId }?.slot,
             clickCount = dumbActions.count { it is DumbAction.DumbClick },
             swipeCount = dumbActions.count { it is DumbAction.DumbGesture },
             pauseCount = dumbActions.count { it is DumbAction.DumbPause },

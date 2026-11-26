@@ -103,7 +103,7 @@ internal fun ScenarioRowHeader(
         ScenarioTypeIcon(
             item = item,
             rowColor = rowColor,
-            showTileBadge = item.isTileScenario && backupSelection == null,
+            tileSlot = item.tileSlot.takeIf { backupSelection == null },
         )
         Spacer(Modifier.width(14.dp))
         ScenarioTexts(item = item, modifier = Modifier.weight(1f))
@@ -235,11 +235,11 @@ private fun ScenarioRowHeaderPreview() {
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             Column {
                 val items = listOf(
-                    previewSmartScenarioItem(id = 1, isTileScenario = true, expanded = true),
+                    previewSmartScenarioItem(id = 1, tileSlot = 1, expanded = true),
                     previewDumbScenarioItem(id = 2),
                     previewEmptySmartScenarioItem(id = 3),
                     previewEmptyDumbScenarioItem(id = 4),
-                    previewSmartScenarioItem(id = 5, isTileScenario = true, backupSelection = true),
+                    previewSmartScenarioItem(id = 5, tileSlot = 1, backupSelection = true),
                     previewDumbScenarioItem(id = 6, backupSelection = false),
                 )
                 items.forEach { item ->

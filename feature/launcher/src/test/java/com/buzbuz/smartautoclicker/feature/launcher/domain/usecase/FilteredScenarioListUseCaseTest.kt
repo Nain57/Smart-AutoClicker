@@ -425,19 +425,19 @@ class FilteredScenarioListUseCaseTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
 
-        assertTrue(scenarioItems(items()).none { it.isTileScenario })
+        assertTrue(scenarioItems(items()).all { it.tileSlot == null })
     }
 
     @Test
-    fun `tile scenario matches the id and the type of the scenario`() = runTest {
+    fun `tile slot matches the id and the type of the scenario`() = runTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"))
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"), smartScenario(id = 2, name = "Other"))
 
-        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 1, isSmart = true))
-        assertEquals(listOf("smart/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
+        tileBindingsFlow.value = listOf(tileBinding(slot = 2, scenarioId = 1, isSmart = true))
+        assertEquals(mapOf("smart/1" to 2), tileSlots(items()))
 
-        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 1, isSmart = false))
-        assertEquals(listOf("dumb/1"), scenarioItems(items()).filter { it.isTileScenario }.map { it.key })
+        tileBindingsFlow.value = listOf(tileBinding(slot = 3, scenarioId = 1, isSmart = false))
+        assertEquals(mapOf("dumb/1" to 3), tileSlots(items()))
     }
 
     @Test
@@ -445,11 +445,11 @@ class FilteredScenarioListUseCaseTest {
         smartScenariosFlow.value = listOf(smartScenario(id = 1, name = "Smart"))
         tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = 42, isSmart = true))
 
-        assertTrue(scenarioItems(items()).none { it.isTileScenario })
+        assertTrue(scenarioItems(items()).all { it.tileSlot == null })
     }
 
     @Test
-    fun `every scenario bound to a tile is a tile scenario`() = runTest {
+    fun `every scenario bound to a tile has its slot`() = runTest {
         dumbScenariosFlow.value = listOf(dumbScenario(id = 1, name = "Dumb"), dumbScenario(id = 2, name = "Free"))
         smartScenariosFlow.value = listOf(smartScenario(id = 3, name = "Smart"))
         tileBindingsFlow.value = listOf(
@@ -457,11 +457,11 @@ class FilteredScenarioListUseCaseTest {
             tileBinding(slot = 4, scenarioId = 1, isSmart = false),
         )
 
-        assertEquals(
-            setOf("smart/3", "dumb/1"),
-            scenarioItems(items()).filter { it.isTileScenario }.map { it.key }.toSet(),
-        )
+        assertEquals(mapOf("smart/3" to 1, "dumb/1" to 4), tileSlots(items()))
     }
+
+    private fun tileSlots(items: List<ScenarioListUiState.Item>): Map<String, Int> =
+        scenarioItems(items).mapNotNull { item -> item.tileSlot?.let { item.key to it } }.toMap()
 
     // endregion
 
