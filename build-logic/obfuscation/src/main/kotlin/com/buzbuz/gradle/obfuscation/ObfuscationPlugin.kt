@@ -30,6 +30,8 @@ import com.buzbuz.gradle.obfuscation.tasks.registerRandomizeComponentTask
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.Task
+import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.io.File
 import kotlin.random.Random
@@ -67,11 +69,17 @@ class ObfuscationPlugin : Plugin<Project> {
     }
 
     private fun onConfigure() {
-        // Delete the build folder if we randomize
-        if (configPluginExtension.randomize) {
+        // Delete the build folder if we randomize, or if the previous build was randomized: Hilt doesn't remove the
+        // components generated for the previous random application class.
+        val randomizedBuildMarker = target.layout.buildDirectory.file(RANDOMIZED_BUILD_MARKER_FILE_NAME).get().asFile
+        if (configPluginExtension.randomize || randomizedBuildMarker.exists()) {
             target.layout.buildDirectory.asFileTree.files.forEach { buildFile ->
                 buildFile.delete()
             }
+        }
+        if (configPluginExtension.randomize) {
+            randomizedBuildMarker.parentFile.mkdirs()
+            randomizedBuildMarker.createNewFile()
         }
 
         // Generate the randomized application id, if needed
@@ -95,27 +103,37 @@ class ObfuscationPlugin : Plugin<Project> {
 
         val randomizeApplicationTask = target.registerRandomizeApplicationTask(obfuscatedApplication)
         val cleanupApplicationTask = target.registerCleanupTask(obfuscatedApplication)
-
-        target.tasks.withType(KotlinCompile::class.java).configureEach {
-            finalizedBy(cleanupApplicationTask)
-        }
+        target.hookRandomization(randomizeApplicationTask, cleanupApplicationTask)
 
         obfuscatedComponents.forEach { component ->
-            target.logger.info("Randomizing ${component.originalClassName}")
+            target.logger.info("Randomizing ${component.originalClassName} in ${component.module.path}")
 
-            // Hook the task into the build lifecycle
-            val randomizeComponentsTask = target.registerRandomizeComponentTask(component)
-            randomizeComponentsTask.dependsOn(randomizeApplicationTask)
-            target.tasks.withType(KotlinCompile::class.java).configureEach {
-                dependsOn(randomizeComponentsTask)
-            }
-
-            // Hook cleanupComponentsTask to run after the `mergeProjectDex` task
-            val cleanupComponentsTask = target.registerCleanupTask(component)
-            target.tasks.first { task -> task.name.startsWith("package") }
-                .finalizedBy(cleanupComponentsTask)
+            val randomizeComponentTask = target.registerRandomizeComponentTask(component)
+            randomizeComponentTask.dependsOn(randomizeApplicationTask)
+            val cleanupComponentTask = target.registerCleanupTask(component)
+            component.module.hookRandomization(randomizeComponentTask, cleanupComponentTask)
         }
     }
+
+    /**
+     * Runs [randomizeTask] before any task of this project reading its sources, and [cleanupTask] once they are done.
+     * KSP (Hilt) tasks are not [KotlinCompile] tasks and must see the randomized file too. Lazy, so it also works for a
+     * project that is not evaluated yet.
+     */
+    private fun Project.hookRandomization(randomizeTask: TaskProvider<Task>, cleanupTask: TaskProvider<Task>) {
+        tasks.matching { task -> task.name == "preBuild" || task.isSourceCompilation() }.configureEach {
+            dependsOn(randomizeTask)
+        }
+        tasks.matching { task -> task.isSourceCompilation() }.configureEach {
+            finalizedBy(cleanupTask)
+        }
+        cleanupTask.configure {
+            mustRunAfter(tasks.matching { task -> task.isSourceCompilation() || task.name.startsWith("lint") })
+        }
+    }
+
+    private fun Task.isSourceCompilation(): Boolean =
+        this is KotlinCompile || name.startsWith("ksp")
 
     private fun generateApplicationId(shouldRandomize: Boolean, regularApplicationId: String): String =
         if (shouldRandomize) random.nextApplicationId()
@@ -166,5 +184,6 @@ class ObfuscationPlugin : Plugin<Project> {
     private companion object {
         private const val MANIFEST_PLACEHOLDER_APP_NAME = "appName"
         private const val COMPONENT_CONFIG_FILE_NAME = "ComponentConfig.kt"
+        private const val RANDOMIZED_BUILD_MARKER_FILE_NAME = "obfuscation/randomized"
     }
 }

@@ -52,25 +52,29 @@ internal fun Project.registerCleanupTask(obfuscatedComponent: ObfuscatedComponen
         group = TASK_GROUP
         description = "Removes the randomized Android component files after compilation."
 
-        doLast { obfuscatedComponent.cleanup(this@registerCleanupTask) }
+        doLast { obfuscatedComponent.cleanup() }
     }
 
-private fun ObfuscatedComponent.cleanup(target: Project) {
+private fun ObfuscatedComponent.cleanup() {
     val file = File(randomizedFilePath)
     if (!file.exists()) return
 
     file.delete()
-    file.deletePackageFolderIfLast(target)
+    file.deletePackageFolderIfLast(randomizedPackageRootPath)
 }
 
 private fun File.deletePackageFolderIfLast(target: Project) {
-    if (parentFile.listFiles()?.isEmpty() == false) return
-
     val sourceFolderPath = target.layout.projectDirectory.toString()
     val randomizedPackagePath = target.getExtraActualApplicationId()
         .split('.').first()
 
-    val packageFolder = File("$sourceFolderPath/src/main/java/$randomizedPackagePath")
+    deletePackageFolderIfLast("$sourceFolderPath/src/main/java/$randomizedPackagePath")
+}
+
+private fun File.deletePackageFolderIfLast(packageRootPath: String) {
+    if (parentFile.listFiles()?.isEmpty() == false) return
+
+    val packageFolder = File(packageRootPath)
     if (packageFolder.exists()) {
         packageFolder.deleteRecursively()
     }

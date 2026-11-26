@@ -27,6 +27,7 @@ import kotlin.random.Random
 
 
 internal data class ObfuscatedComponent(
+    val module: Project,
     val originalComponentName: String,
     val originalPackageName: String,
     val originalFlattenComponentName: String,
@@ -34,6 +35,7 @@ internal data class ObfuscatedComponent(
     val originalFilePath: String,
     val randomizedClassName: String,
     val randomizedFlattenComponentName: String,
+    val randomizedPackageRootPath: String,
     val randomizedFileDirectoryPath: String,
     val randomizedFilePath: String,
     val manifestPlaceholderKey: String,
@@ -41,10 +43,13 @@ internal data class ObfuscatedComponent(
 )
 
 internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Random): ObfuscatedComponent {
+    val componentModule = module?.let(target::project) ?: target
+    val sourceFolderPath = "${componentModule.sourceFolderPath()}/src/main/java"
+
     val originalPackagePath = name.substringBeforeLast('.').replace('.', '/')
     val originalPackageName = name.substringBeforeLast('.')
     val originalClassName = name.substringAfterLast('.')
-    val originalFilePath = "${target.sourceFolderPath()}/src/main/java/$originalPackagePath/$originalClassName.kt"
+    val originalFilePath = "$sourceFolderPath/$originalPackagePath/$originalClassName.kt"
 
     val originalAppId = target.getExtraOriginalApplicationId()
     val originalRelativeClassName = name.removePrefix(originalAppId)
@@ -52,7 +57,8 @@ internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Ra
 
     val randomizedAppId = target.getExtraActualApplicationId()
     val randomizedPackagePath = randomizedAppId.replace('.', '/')
-    val randomizedFileDirectoryPath = "${target.sourceFolderPath()}/src/main/java/$randomizedPackagePath"
+    val randomizedPackageRootPath = "$sourceFolderPath/${randomizedPackagePath.substringBefore('/')}"
+    val randomizedFileDirectoryPath = "$sourceFolderPath/$randomizedPackagePath"
 
     val randomClassName = random.nextString(10).uppercaseFirstChar()
     val randomFilePath = "$randomizedFileDirectoryPath/$randomClassName.kt"
@@ -62,6 +68,7 @@ internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Ra
     val placeholderValue = "$randomizedAppId.$randomClassName"
 
     return ObfuscatedComponent(
+        module = componentModule,
         originalComponentName = name,
         originalPackageName = originalPackageName,
         originalFlattenComponentName = originalFlattenComponentName,
@@ -69,6 +76,7 @@ internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Ra
         originalFilePath = originalFilePath,
         randomizedClassName = randomClassName,
         randomizedFlattenComponentName = randomizedFlattenComponentName,
+        randomizedPackageRootPath = randomizedPackageRootPath,
         randomizedFileDirectoryPath = randomizedFileDirectoryPath,
         randomizedFilePath = randomFilePath,
         manifestPlaceholderKey = placeholderKey,

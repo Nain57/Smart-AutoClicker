@@ -16,6 +16,31 @@
  */
 package com.buzbuz.gradle.obfuscation.extensions
 
+/**
+ * An exposed Android component (activity, service...) whose class name is randomized when the build is randomized.
+ *
+ * The name of the object is the fully qualified class name of the component, and its source must be
+ * `<module>/src/main/java/<package path>/<ClassName>.kt`.
+ *
+ * When randomizing, that file is copied into a package named after the random application id, with a random class
+ * name. Its package declaration is replaced and every whole word equal to the class name is replaced by the random one.
+ * The file must therefore:
+ * - declare only this class (one class per file),
+ * - import explicitly everything it uses from its original package, including the module `R` class, as the copy
+ *   lives in another package,
+ * - use the class name only as its own identifier (not as part of another symbol, string or comment meant to stay).
+ *
+ * The component must be declared in the manifest of its module with `android:name="${placeholder}"`, where
+ * `placeholder` is the class name with a lowercase first char (`MyService` -> `myService`). The application module
+ * resolves the placeholder when merging the manifests, and exposes the actual component name in the generated
+ * `ComponentConfig` under the same name.
+ */
 abstract class ObfuscatedComponentNamedObject {
     abstract val name: String
+
+    /**
+     * Gradle path of the module containing the component source (e.g. `":feature:quick-settings-tile"`).
+     * Null (default) for a component in the module applying the obfuscation plugin.
+     */
+    var module: String? = null
 }
