@@ -38,16 +38,20 @@ import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
  * Starts the scenario of the Quick Settings tile: requests the missing permissions and the screen capture, if needed.
  * There is no content, only the permission screens and dialogs, displayed over the translucent activity.
  *
- * @param onFinished closes the launcher, once the scenario is started or can't be.
+ * @param onScenarioStarted closes the launcher and the other activities of the application, once the scenario is
+ * started.
+ * @param onFinished closes the launcher, when the scenario can't be started.
  */
 @Composable
 internal fun QSTileLauncherScreen(
+    onScenarioStarted: () -> Unit,
     onFinished: () -> Unit,
     viewModel: QSTileLauncherViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current as? ComponentActivity
     val context = LocalContext.current
+    val currentOnScenarioStarted by rememberUpdatedState(onScenarioStarted)
     val currentOnFinished by rememberUpdatedState(onFinished)
 
     val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -72,6 +76,7 @@ internal fun QSTileLauncherScreen(
                 currentOnFinished()
             }
 
+            QSTileLauncherUiState.ScenarioStarted -> currentOnScenarioStarted()
             QSTileLauncherUiState.Finished -> currentOnFinished()
 
             QSTileLauncherUiState.WaitingMediaProjection,

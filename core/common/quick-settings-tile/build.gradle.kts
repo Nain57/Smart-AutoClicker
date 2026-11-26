@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.datastore)
 
+    implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:tutorial"))

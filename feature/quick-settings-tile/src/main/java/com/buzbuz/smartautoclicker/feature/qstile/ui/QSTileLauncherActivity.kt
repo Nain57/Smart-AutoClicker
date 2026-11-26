@@ -22,13 +22,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 
+import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class QSTileLauncherActivity : ComponentActivity() {
+
+    @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
 
     companion object {
 
@@ -43,9 +47,18 @@ class QSTileLauncherActivity : ComponentActivity() {
 
         setContent {
             KlickrTheme {
-                QSTileLauncherScreen(onFinished = ::finish)
+                QSTileLauncherScreen(
+                    onScenarioStarted = ::onScenarioStarted,
+                    onFinished = ::finish,
+                )
                 PermissionDialogHost()
             }
         }
+    }
+
+    /** The scenario would play over the application screens otherwise. */
+    private fun onScenarioStarted() {
+        activityLifecycleTracker.finishActivities(except = this)
+        finish()
     }
 }

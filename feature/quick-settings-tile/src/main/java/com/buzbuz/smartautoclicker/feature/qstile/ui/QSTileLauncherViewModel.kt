@@ -26,6 +26,7 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
@@ -91,13 +92,13 @@ internal class QSTileLauncherViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            withContext(ioDispatcher) {
-                val binding = getTileBinding()?.takeIf { it.isSmart } ?: return@withContext
-                smartRepository.getScenario(binding.scenarioId)?.let { scenario ->
-                    qsTileRepository.startSmartScenario(resultCode, data, scenario)
-                }
+            val isStarted = withContext(ioDispatcher) {
+                val binding = getTileBinding()?.takeIf { it.isSmart } ?: return@withContext false
+                val scenario = smartRepository.getScenario(binding.scenarioId) ?: return@withContext false
+                qsTileRepository.startSmartScenario(resultCode, data, scenario, binding.toStartOptions())
+                true
             }
-            _uiState.value = QSTileLauncherUiState.Finished
+            _uiState.value = if (isStarted) QSTileLauncherUiState.ScenarioStarted else QSTileLauncherUiState.Finished
         }
     }
 
@@ -123,16 +124,21 @@ internal class QSTileLauncherViewModel @Inject constructor(
             }
 
             Log.i(TAG, "All permissions are granted, start scenario")
-            withContext(ioDispatcher) {
-                dumbRepository.getDumbScenario(binding.scenarioId)?.let(qsTileRepository::startDumbScenario)
+            val isStarted = withContext(ioDispatcher) {
+                val scenario = dumbRepository.getDumbScenario(binding.scenarioId) ?: return@withContext false
+                qsTileRepository.startDumbScenario(scenario, binding.toStartOptions())
+                true
             }
-            _uiState.value = QSTileLauncherUiState.Finished
+            _uiState.value = if (isStarted) QSTileLauncherUiState.ScenarioStarted else QSTileLauncherUiState.Finished
         }
     }
 
     /** Read on each step: the binding may have changed since the tile was clicked. */
     private suspend fun getTileBinding(): TileBinding? =
         slot?.let { qsTileRepository.getTileBinding(it) }
+
+    private fun TileBinding.toStartOptions(): ScenarioStartOptions =
+        ScenarioStartOptions(autoStart = autoStart, hideOverlay = autoStart && hideOverlay)
 }
 
 internal const val EXTRA_TILE_SLOT =

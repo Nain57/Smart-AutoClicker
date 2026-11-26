@@ -22,6 +22,7 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
 
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -65,8 +66,8 @@ class QSTileLauncherViewModelTest {
     private var tileBinding: TileBinding? = binding(isSmart = false)
 
     private val mockQsTileRepository: QSTileRepository = mockk {
-        every { startDumbScenario(any()) } returns Unit
-        every { startSmartScenario(any(), any(), any()) } returns Unit
+        every { startDumbScenario(any(), any()) } returns Unit
+        every { startSmartScenario(any(), any(), any(), any()) } returns Unit
         coEvery { getTileBinding(any()) } answers { tileBinding?.takeIf { it.slot == firstArg<Int>() } }
     }
     private val mockRequestServicePermissions: RequestServicePermissionsUseCase = mockk()
@@ -126,7 +127,7 @@ class QSTileLauncherViewModelTest {
 
         onAllGranted.captured()
 
-        verify(exactly = 0) { mockQsTileRepository.startDumbScenario(any()) }
+        verify(exactly = 0) { mockQsTileRepository.startDumbScenario(any(), any()) }
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
@@ -171,8 +172,49 @@ class QSTileLauncherViewModelTest {
 
         onAllGranted.captured()
 
-        verify { mockQsTileRepository.startDumbScenario(scenario) }
-        assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
+        verify { mockQsTileRepository.startDumbScenario(scenario, ScenarioStartOptions()) }
+        assertEquals(QSTileLauncherUiState.ScenarioStarted, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `dumb scenario is started with the tile options`() {
+        val scenario: DumbScenario = mockk()
+        coEvery { mockDumbRepository.getDumbScenario(SCENARIO_ID) } returns scenario
+        tileBinding = binding(isSmart = false, autoStart = true, hideOverlay = true)
+        val viewModel = createViewModel()
+        viewModel.startPermissionFlow(mockk())
+
+        onAllGranted.captured()
+
+        verify {
+            mockQsTileRepository.startDumbScenario(scenario, ScenarioStartOptions(autoStart = true, hideOverlay = true))
+        }
+    }
+
+    @Test
+    fun `dumb scenario is started with auto start only`() {
+        val scenario: DumbScenario = mockk()
+        coEvery { mockDumbRepository.getDumbScenario(SCENARIO_ID) } returns scenario
+        tileBinding = binding(isSmart = false, autoStart = true, hideOverlay = false)
+        val viewModel = createViewModel()
+        viewModel.startPermissionFlow(mockk())
+
+        onAllGranted.captured()
+
+        verify { mockQsTileRepository.startDumbScenario(scenario, ScenarioStartOptions(autoStart = true)) }
+    }
+
+    @Test
+    fun `overlay is not hidden without auto start`() {
+        val scenario: DumbScenario = mockk()
+        coEvery { mockDumbRepository.getDumbScenario(SCENARIO_ID) } returns scenario
+        tileBinding = binding(isSmart = false, autoStart = false, hideOverlay = true)
+        val viewModel = createViewModel()
+        viewModel.startPermissionFlow(mockk())
+
+        onAllGranted.captured()
+
+        verify { mockQsTileRepository.startDumbScenario(scenario, ScenarioStartOptions()) }
     }
 
     @Test
@@ -183,7 +225,7 @@ class QSTileLauncherViewModelTest {
 
         onAllGranted.captured()
 
-        verify(exactly = 0) { mockQsTileRepository.startDumbScenario(any()) }
+        verify(exactly = 0) { mockQsTileRepository.startDumbScenario(any(), any()) }
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
@@ -218,8 +260,31 @@ class QSTileLauncherViewModelTest {
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, projectionData)
 
-        verify { mockQsTileRepository.startSmartScenario(Activity.RESULT_OK, projectionData, scenario) }
-        assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
+        verify {
+            mockQsTileRepository.startSmartScenario(Activity.RESULT_OK, projectionData, scenario, ScenarioStartOptions())
+        }
+        assertEquals(QSTileLauncherUiState.ScenarioStarted, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `smart scenario is started with the tile options`() {
+        val scenario: Scenario = mockk()
+        val projectionData: Intent = mockk()
+        coEvery { mockSmartRepository.getScenario(SCENARIO_ID) } returns scenario
+        tileBinding = binding(isSmart = true, autoStart = true, hideOverlay = true)
+        val viewModel = createViewModel()
+
+        viewModel.onMediaProjectionResult(Activity.RESULT_OK, projectionData)
+
+        verify {
+            mockQsTileRepository.startSmartScenario(
+                Activity.RESULT_OK,
+                projectionData,
+                scenario,
+                ScenarioStartOptions(autoStart = true, hideOverlay = true),
+            )
+        }
+        assertEquals(QSTileLauncherUiState.ScenarioStarted, viewModel.uiState.value)
     }
 
     @Test
@@ -230,7 +295,7 @@ class QSTileLauncherViewModelTest {
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, mockk())
 
-        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any()) }
+        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any(), any()) }
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
@@ -241,7 +306,7 @@ class QSTileLauncherViewModelTest {
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, mockk())
 
-        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any()) }
+        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any(), any()) }
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
@@ -251,7 +316,7 @@ class QSTileLauncherViewModelTest {
 
         viewModel.onMediaProjectionResult(Activity.RESULT_CANCELED, mockk())
 
-        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any()) }
+        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any(), any()) }
         assertEquals(QSTileLauncherUiState.MediaProjectionDenied, viewModel.uiState.value)
     }
 
@@ -283,8 +348,14 @@ class QSTileLauncherViewModelTest {
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
-    private fun binding(isSmart: Boolean): TileBinding =
-        TileBinding(slot = SLOT, scenarioId = SCENARIO_ID, isSmart = isSmart, autoStart = false, hideOverlay = false)
+    private fun binding(isSmart: Boolean, autoStart: Boolean = false, hideOverlay: Boolean = false): TileBinding =
+        TileBinding(
+            slot = SLOT,
+            scenarioId = SCENARIO_ID,
+            isSmart = isSmart,
+            autoStart = autoStart,
+            hideOverlay = hideOverlay,
+        )
 }
 
 private const val SLOT = 2

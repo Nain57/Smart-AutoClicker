@@ -18,12 +18,13 @@ package com.buzbuz.smartautoclicker.core.common.qstile.domain
 
 import android.content.Intent
 
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 
 interface QSTileActionHandler {
     fun isRunning(): Boolean
-    fun startDumbScenario(dumbScenario: DumbScenario)
-    fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario)
+    fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions)
+    fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario, options: ScenarioStartOptions)
     fun stop()
 }

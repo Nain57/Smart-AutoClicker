@@ -22,6 +22,7 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.qstile.data.TileBindingsDataSource
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileSlotState
@@ -170,7 +171,7 @@ class QSTileRepositoryTests {
     fun `actions without handler do nothing`() {
         assertFalse(repository.isAccessibilityServiceStarted())
 
-        repository.startDumbScenario(mockk())
+        repository.startDumbScenario(mockk(), ScenarioStartOptions())
         repository.stopScenarios()
     }
 
@@ -180,16 +181,17 @@ class QSTileRepositoryTests {
         val dumbScenario: DumbScenario = mockk()
         val smartScenario: Scenario = mockk()
         val intent = Intent()
+        val options = ScenarioStartOptions(autoStart = true, hideOverlay = true)
         every { handler.isRunning() } returns true
         repository.setTileActionHandler(handler)
 
         assertTrue(repository.isAccessibilityServiceStarted())
-        repository.startDumbScenario(dumbScenario)
-        repository.startSmartScenario(1, intent, smartScenario)
+        repository.startDumbScenario(dumbScenario, options)
+        repository.startSmartScenario(1, intent, smartScenario, options)
         repository.stopScenarios()
 
-        verify(exactly = 1) { handler.startDumbScenario(dumbScenario) }
-        verify(exactly = 1) { handler.startSmartScenario(1, intent, smartScenario) }
+        verify(exactly = 1) { handler.startDumbScenario(dumbScenario, options) }
+        verify(exactly = 1) { handler.startSmartScenario(1, intent, smartScenario, options) }
         verify(exactly = 1) { handler.stop() }
     }
 

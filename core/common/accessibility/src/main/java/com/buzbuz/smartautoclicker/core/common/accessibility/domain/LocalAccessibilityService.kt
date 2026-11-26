@@ -22,8 +22,13 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 
 interface LocalAccessibilityService {
 
-    fun startDumbScenario(dumbScenario: DumbScenario)
-    fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario)
+    fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions = ScenarioStartOptions())
+    fun startSmartScenario(
+        resultCode: Int,
+        data: Intent,
+        scenario: Scenario,
+        options: ScenarioStartOptions = ScenarioStartOptions(),
+    )
     fun stopScenario()
     fun release()
 

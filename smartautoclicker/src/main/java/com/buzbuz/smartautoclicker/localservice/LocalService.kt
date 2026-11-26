@@ -24,6 +24,7 @@ import android.view.KeyEvent
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
@@ -49,9 +50,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -68,7 +68,7 @@ class LocalService(
     private val tutorialRepository: TutorialRepository,
     private val revenueRepository: IRevenueRepository,
     private val debuggingRepository: DebuggingRepository,
-    private val onStart: (scenarioId: Long, isSmart: Boolean, foregroundNotification: Notification?) -> Unit,
+    private val onStart: (foregroundNotification: Notification?) -> Unit,
     private val onStop: () -> Unit,
 ) : LocalAccessibilityService {
 
@@ -76,8 +76,8 @@ class LocalService(
     private val serviceScope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     /** Coroutine job for the delayed start of engine & ui. */
     private var startJob: Job? = null
-    /** Coroutine job for the paywall result upon start from notification. */
-    private var paywallResultJob: Job? = null
+    /** Coroutine job applying the [ScenarioStartOptions] once the scenario is loaded. */
+    private var startOptionsJob: Job? = null
 
     /** Controls the notifications for the foreground service. */
     private val notificationController: ServiceNotificationController by lazy {
@@ -111,10 +111,10 @@ class LocalService(
         }.launchIn(serviceScope)
     }
 
-    override fun startDumbScenario(dumbScenario: DumbScenario) {
+    override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
         if (state.isStarted) return
         state = LocalServiceState(isStarted = true, isSmartLoaded = false)
-        onStart(dumbScenario.id.databaseId, false, null)
+        onStart(null)
 
         startJob = serviceScope.launch {
             delay(500.milliseconds)
@@ -123,6 +123,18 @@ class LocalService(
             dumbEngine.init(dumbScenario)
 
             dumbMainMenuLauncher.showMainMenu { stopScenario() }
+
+            if (options.autoStart) {
+                dumbEngine.startDumbScenario()
+                if (options.hideOverlay) hideMenu()
+            }
+        }
+
+        if (options.autoStart && options.hideOverlay) {
+            startOptionsJob = serviceScope.launch {
+                startJob?.join()
+                stopWhenHiddenDumbScenarioEnds()
+            }
         }
     }
 
@@ -139,14 +151,13 @@ class LocalService(
      * @param data the data intent provided by the screen capture intent activity result callback
      * [android.app.Activity.onActivityResult]
      * @param scenario the identifier of the scenario of clicks to be used for detection.
+     * @param options the options applied once the scenario is loaded.
      */
-    override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
+    override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario, options: ScenarioStartOptions) {
         if (isStarted) return
         state = LocalServiceState(isStarted = true, isSmartLoaded = true)
 
         onStart(
-            scenario.id.databaseId,
-            true,
             notificationController.createNotification(
                 context = context,
                 scenarioName = scenario.name,
@@ -170,11 +181,21 @@ class LocalService(
                 data = data,
             )
         }
+
+        if (options.autoStart) {
+            startOptionsJob = serviceScope.launch {
+                startJob?.join()
+                autoStartSmartScenario(options.hideOverlay)
+            }
+        }
     }
 
     override fun stopScenario() {
         if (!isStarted) return
         state = LocalServiceState(isStarted = false, isSmartLoaded = false)
+
+        startOptionsJob?.cancel()
+        startOptionsJob = null
 
         serviceScope.launch {
             startJob?.join()
@@ -202,8 +223,7 @@ class LocalService(
     private fun play() {
         serviceScope.launch {
             if (state.isSmartLoaded && !smartProcessingRepository.isRunning()) {
-                if (shouldStartPaywall()) startPaywall()
-                else startSmartScenario()
+                startSmartDetection()
             } else if (!state.isSmartLoaded && !dumbEngine.isRunning.value) {
                 dumbEngine.startDumbScenario()
             }
@@ -223,27 +243,45 @@ class LocalService(
         revenueRepository.userBillingState.value == UserBillingState.AD_REQUESTED &&
                 !tutorialRepository.isTutorialStarted()
 
-    private fun startPaywall() {
-        context.getRevenueNavigator().startPaywallActivity(context)
-
-        paywallResultJob = revenueRepository.paywallFinished
-            .take(1)
-            .onEach {
-                if (revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED) startSmartScenario()
-                paywallResultJob = null
-            }
-            .launchIn(serviceScope)
+    /** A hidden dumb overlay has no notification: once the scenario has ended, there is nothing left to show. */
+    private suspend fun stopWhenHiddenDumbScenarioEnds() {
+        dumbEngine.isRunning.first { it }
+        dumbEngine.isRunning.first { !it }
+        if (overlayWindowsController.isSuspended.value) stopScenario()
     }
 
-    private fun startSmartScenario() {
-        serviceScope.launch {
-            smartProcessingRepository.startDetection(
-                context = context,
-                autoStopDuration = revenueRepository.consumeTrial(),
-                liveDebugging = debuggingRepository.isDebugViewEnabled(),
-                generateReport = debuggingRepository.isDebugReportEnabled(),
-            )
-        }
+    private suspend fun autoStartSmartScenario(hideOverlay: Boolean) {
+        // The screen record is started asynchronously, and the detection can only be started once it is recording.
+        if (smartProcessingRepository.detectionState.first() != DetectionState.RECORDING) return
+        if (!startSmartDetection()) return
+
+        if (hideOverlay && smartProcessingRepository.detectionState.first() == DetectionState.DETECTING) hideMenu()
+    }
+
+    /** @return false if the detection was not started because the user refused the paywall. */
+    private suspend fun startSmartDetection(): Boolean {
+        if (shouldStartPaywall() && !showPaywall()) return false
+
+        smartProcessingRepository.startDetection(
+            context = context,
+            autoStopDuration = revenueRepository.consumeTrial(),
+            liveDebugging = debuggingRepository.isDebugViewEnabled(),
+            generateReport = debuggingRepository.isDebugReportEnabled(),
+        )
+        return true
+    }
+
+    /** @return true if the detection can be started once the paywall is closed. */
+    private suspend fun showPaywall(): Boolean {
+        val wasSuspended = overlayWindowsController.isSuspended.value
+        // The overlays would be displayed over the paywall
+        overlayWindowsController.setSuspended(true)
+
+        context.getRevenueNavigator().startPaywallActivity(context)
+        revenueRepository.paywallFinished.first()
+
+        overlayWindowsController.setSuspended(wasSuspended)
+        return revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED
     }
 
     private fun hideMenu() {

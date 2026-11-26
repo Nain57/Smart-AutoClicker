@@ -34,6 +34,9 @@ internal sealed interface QSTileLauncherUiState {
     /** The device can't display the screen capture permission screen. */
     data object UnsupportedDevice : QSTileLauncherUiState
 
+    /** The scenario is started: the other activities of the application must be closed with the launcher. */
+    data object ScenarioStarted : QSTileLauncherUiState
+
     /** Nothing left to do, the launcher can be closed. */
     data object Finished : QSTileLauncherUiState
 }

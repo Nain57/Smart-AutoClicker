@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
+    implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:designsystem"))

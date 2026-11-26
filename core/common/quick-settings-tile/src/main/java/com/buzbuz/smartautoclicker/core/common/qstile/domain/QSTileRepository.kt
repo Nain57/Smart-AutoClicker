@@ -22,6 +22,7 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.qstile.data.TileBindingsDataSource
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileSlotState
@@ -136,12 +137,12 @@ class QSTileRepository @Inject internal constructor(
     fun isAccessibilityServiceStarted(): Boolean =
         qsTileActionHandler?.isRunning() ?: false
 
-    fun startDumbScenario(scenario: DumbScenario) {
-        qsTileActionHandler?.startDumbScenario(scenario)
+    fun startDumbScenario(scenario: DumbScenario, options: ScenarioStartOptions) {
+        qsTileActionHandler?.startDumbScenario(scenario, options)
     }
 
-    fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
-        qsTileActionHandler?.startSmartScenario(resultCode, data, scenario)
+    fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario, options: ScenarioStartOptions) {
+        qsTileActionHandler?.startSmartScenario(resultCode, data, scenario, options)
     }
 
     fun stopScenarios() {

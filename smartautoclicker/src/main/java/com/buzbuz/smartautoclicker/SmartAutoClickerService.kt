@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.base.notifications.NotificationIds
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
@@ -106,11 +107,16 @@ class SmartAutoClickerService : AccessibilityService() {
         tileRepository.setTileActionHandler(
             object : QSTileActionHandler {
                 override fun isRunning(): Boolean = localServiceConnection.isServiceStarted()
-                override fun startDumbScenario(dumbScenario: DumbScenario) {
-                    localServiceConnection.getLocalService()?.startDumbScenario(dumbScenario)
+                override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
+                    localServiceConnection.getLocalService()?.startDumbScenario(dumbScenario, options)
                 }
-                override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
-                    localServiceConnection.getLocalService()?.startSmartScenario(resultCode, data, scenario)
+                override fun startSmartScenario(
+                    resultCode: Int,
+                    data: Intent,
+                    scenario: Scenario,
+                    options: ScenarioStartOptions,
+                ) {
+                    localServiceConnection.getLocalService()?.startSmartScenario(resultCode, data, scenario, options)
                 }
                 override fun stop() {
                     localServiceConnection.getLocalService()?.stopScenario()
@@ -132,7 +138,7 @@ class SmartAutoClickerService : AccessibilityService() {
                 settingsRepository = settingsRepository,
                 debuggingRepository = debuggingRepository,
                 tutorialRepository = tutorialRepository,
-                onStart = { _, _, serviceNotification -> onLocalServiceStarted(serviceNotification) },
+                onStart = ::onLocalServiceStarted,
                 onStop = ::onLocalServiceStopped,
             )
         )
