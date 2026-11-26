@@ -128,7 +128,6 @@
     <string name="content_desc_start_scenario">Iniciar %1$s</string>
     <string name="content_desc_show_scenario_details">Mostrar detalhes</string>
     <string name="content_desc_hide_scenario_details">Ocultar detalhes</string>
-    <string name="content_desc_tile_scenario">Bloco das configurações rápidas</string>
     <string name="content_desc_sort_order_default">Ordem padrão</string>
     <string name="content_desc_sort_order_reversed">Ordem inversa</string>
     <string name="content_desc_add_scenario">Criar um novo cenário</string>
@@ -163,6 +162,18 @@
     <string name="button_condition_migration_start">Migrar</string>
     <string name="button_condition_migration_running">Migração</string>
     <string name="button_condition_migration_finished">OK</string>
+    <string name="dialog_title_scenario_tile">Bloco das configurações rápidas</string>
+    <string name="message_scenario_tile">Inicie %1$s a partir de um bloco das configurações rápidas.</string>
+    <string name="message_scenario_tile_add_hint">Depois, adicione-o nas configurações rápidas: abra-as, toque em Editar e arraste o bloco com o nome do cenário.</string>
+    <string name="item_title_tile_slot">Bloco %1$d</string>
+    <string name="item_desc_tile_slot_free">Livre</string>
+    <string name="field_tile_auto_start_title">Início automático</string>
+    <string name="field_tile_auto_start_desc">Iniciar o cenário assim que ele for carregado.</string>
+    <string name="field_tile_hide_overlay_title">Ocultar a sobreposição</string>
+    <string name="field_tile_hide_overlay_desc">Ocultar o menu flutuante quando o cenário estiver em execução. Toque no bloco novamente para pará-lo.</string>
+    <string name="message_tile_removed">Bloco %1$d removido</string>
+    <string name="button_undo">Desfazer</string>
+    <string name="content_desc_tile_slot">Bloco das configurações rápidas %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

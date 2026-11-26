@@ -140,7 +140,6 @@
     <string name="content_desc_start_scenario">Запустить %1$s</string>
     <string name="content_desc_show_scenario_details">Показать подробности</string>
     <string name="content_desc_hide_scenario_details">Скрыть подробности</string>
-    <string name="content_desc_tile_scenario">Плитка быстрых настроек</string>
     <string name="content_desc_sort_order_default">Порядок по умолчанию</string>
     <string name="content_desc_sort_order_reversed">Обратный порядок</string>
     <string name="content_desc_add_scenario">Создать новый сценарий</string>
@@ -175,6 +174,18 @@
     <string name="button_condition_migration_start">Мигрировать</string>
     <string name="button_condition_migration_running">Миграция</string>
     <string name="button_condition_migration_finished">ХОРОШО</string>
+    <string name="dialog_title_scenario_tile">Плитка быстрых настроек</string>
+    <string name="message_scenario_tile">Запускайте %1$s с плитки быстрых настроек.</string>
+    <string name="message_scenario_tile_add_hint">Затем добавьте её в быстрые настройки: откройте их, нажмите «Изменить» и перетащите плитку с названием сценария.</string>
+    <string name="item_title_tile_slot">Плитка %1$d</string>
+    <string name="item_desc_tile_slot_free">Свободна</string>
+    <string name="field_tile_auto_start_title">Автозапуск</string>
+    <string name="field_tile_auto_start_desc">Запускать сценарий сразу после загрузки.</string>
+    <string name="field_tile_hide_overlay_title">Скрывать наложение</string>
+    <string name="field_tile_hide_overlay_desc">Скрывать плавающее меню после запуска сценария. Нажмите на плитку ещё раз, чтобы остановить его.</string>
+    <string name="message_tile_removed">Плитка %1$d удалена</string>
+    <string name="button_undo">Отменить</string>
+    <string name="content_desc_tile_slot">Плитка быстрых настроек %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

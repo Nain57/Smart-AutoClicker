@@ -128,7 +128,6 @@
     <string name="content_desc_start_scenario">Iniciar %1$s</string>
     <string name="content_desc_show_scenario_details">Mostrar detalles</string>
     <string name="content_desc_hide_scenario_details">Ocultar detalles</string>
-    <string name="content_desc_tile_scenario">Mosaico de ajustes rápidos</string>
     <string name="content_desc_sort_order_default">Orden predeterminado</string>
     <string name="content_desc_sort_order_reversed">Orden inverso</string>
     <string name="content_desc_add_scenario">Crear un nuevo guión</string>
@@ -163,6 +162,18 @@
     <string name="button_condition_migration_start">Emigrar</string>
     <string name="button_condition_migration_running">Migrar</string>
     <string name="button_condition_migration_finished">DE ACUERDO</string>
+    <string name="dialog_title_scenario_tile">Mosaico de ajustes rápidos</string>
+    <string name="message_scenario_tile">Inicia %1$s desde un mosaico de los ajustes rápidos.</string>
+    <string name="message_scenario_tile_add_hint">Después, añádelo en los ajustes rápidos: ábrelos, toca Editar y arrastra el mosaico con el nombre del escenario.</string>
+    <string name="item_title_tile_slot">Mosaico %1$d</string>
+    <string name="item_desc_tile_slot_free">Libre</string>
+    <string name="field_tile_auto_start_title">Inicio automático</string>
+    <string name="field_tile_auto_start_desc">Iniciar el escenario en cuanto se cargue.</string>
+    <string name="field_tile_hide_overlay_title">Ocultar la superposición</string>
+    <string name="field_tile_hide_overlay_desc">Ocultar el menú flotante cuando el escenario esté en ejecución. Toca el mosaico de nuevo para detenerlo.</string>
+    <string name="message_tile_removed">Mosaico %1$d eliminado</string>
+    <string name="button_undo">Deshacer</string>
+    <string name="content_desc_tile_slot">Mosaico de ajustes rápidos %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

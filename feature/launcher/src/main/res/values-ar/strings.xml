@@ -164,7 +164,6 @@
     <string name="content_desc_start_scenario">تشغيل %1$s</string>
     <string name="content_desc_show_scenario_details">عرض التفاصيل</string>
     <string name="content_desc_hide_scenario_details">إخفاء التفاصيل</string>
-    <string name="content_desc_tile_scenario">مربّع الإعدادات السريعة</string>
     <string name="content_desc_sort_order_default">الترتيب الافتراضي</string>
     <string name="content_desc_sort_order_reversed">الترتيب العكسي</string>
     <string name="content_desc_add_scenario">إنشاء سيناريو جديد</string>
@@ -199,6 +198,18 @@
     <string name="button_condition_migration_start">ترحيل</string>
     <string name="button_condition_migration_running">جارٍ الترحيل</string>
     <string name="button_condition_migration_finished">حسناً</string>
+    <string name="dialog_title_scenario_tile">مربّع الإعدادات السريعة</string>
+    <string name="message_scenario_tile">شغّل %1$s من مربّع في الإعدادات السريعة.</string>
+    <string name="message_scenario_tile_add_hint">ثم أضِفه إلى لوحة الإعدادات السريعة: افتحها، وانقر على تعديل، واسحب المربّع الذي يحمل اسم السيناريو.</string>
+    <string name="item_title_tile_slot">المربّع %1$d</string>
+    <string name="item_desc_tile_slot_free">متاح</string>
+    <string name="field_tile_auto_start_title">بدء تلقائي</string>
+    <string name="field_tile_auto_start_desc">بدء تشغيل السيناريو بمجرد تحميله.</string>
+    <string name="field_tile_hide_overlay_title">إخفاء التراكب</string>
+    <string name="field_tile_hide_overlay_desc">إخفاء القائمة العائمة بمجرد تشغيل السيناريو. انقر على المربّع مرة أخرى لإيقافه.</string>
+    <string name="message_tile_removed">تمت إزالة المربّع %1$d</string>
+    <string name="button_undo">تراجع</string>
+    <string name="content_desc_tile_slot">مربّع الإعدادات السريعة %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

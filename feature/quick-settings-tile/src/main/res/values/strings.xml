@@ -16,11 +16,8 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Start Klick\'r</string>
-    <string name="tile_label_stop_scenario">Stop Klick\'r</string>
-    <string name="tile_subtext_unavailable">No Scenario defined</string>
-    <string name="qs_tile_slot_1_label">Klick\'r 1</string>
-    <string name="qs_tile_slot_2_label">Klick\'r 2</string>
-    <string name="qs_tile_slot_3_label">Klick\'r 3</string>
-    <string name="qs_tile_slot_4_label">Klick\'r 4</string>
+    <string name="qs_tile_slot_1_label" translatable="false">Klick\'r 1</string>
+    <string name="qs_tile_slot_2_label" translatable="false">Klick\'r 2</string>
+    <string name="qs_tile_slot_3_label" translatable="false">Klick\'r 3</string>
+    <string name="qs_tile_slot_4_label" translatable="false">Klick\'r 4</string>
 </resources>

@@ -128,7 +128,6 @@
     <string name="content_desc_start_scenario">Avvia %1$s</string>
     <string name="content_desc_show_scenario_details">Mostra dettagli</string>
     <string name="content_desc_hide_scenario_details">Nascondi dettagli</string>
-    <string name="content_desc_tile_scenario">Riquadro delle impostazioni rapide</string>
     <string name="content_desc_sort_order_default">Ordine predefinito</string>
     <string name="content_desc_sort_order_reversed">Ordine inverso</string>
     <string name="content_desc_add_scenario">Crea un nuovo scenario</string>
@@ -163,6 +162,18 @@
     <string name="button_condition_migration_start">Migrare</string>
     <string name="button_condition_migration_running">Migrazione</string>
     <string name="button_condition_migration_finished">OK</string>
+    <string name="dialog_title_scenario_tile">Riquadro delle impostazioni rapide</string>
+    <string name="message_scenario_tile">Avvia %1$s da un riquadro delle impostazioni rapide.</string>
+    <string name="message_scenario_tile_add_hint">Poi aggiungilo nelle impostazioni rapide: aprile, tocca Modifica e trascina il riquadro con il nome dello scenario.</string>
+    <string name="item_title_tile_slot">Riquadro %1$d</string>
+    <string name="item_desc_tile_slot_free">Libero</string>
+    <string name="field_tile_auto_start_title">Avvio automatico</string>
+    <string name="field_tile_auto_start_desc">Avvia lo scenario non appena viene caricato.</string>
+    <string name="field_tile_hide_overlay_title">Nascondi la sovrapposizione</string>
+    <string name="field_tile_hide_overlay_desc">Nascondi il menù fluttuante quando lo scenario è in esecuzione. Tocca di nuovo il riquadro per fermarlo.</string>
+    <string name="message_tile_removed">Riquadro %1$d rimosso</string>
+    <string name="button_undo">Annulla</string>
+    <string name="content_desc_tile_slot">Riquadro delle impostazioni rapide %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

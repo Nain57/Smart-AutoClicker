@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-* Copyright (C) 2024 Kevin Buzeau
+* Copyright (C) 2026 Kevin Buzeau
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -16,7 +16,8 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Démarrer Klick\'r</string>
-    <string name="tile_label_stop_scenario">Stop Klick\'r</string>
-    <string name="tile_subtext_unavailable">Aucun Scenario défini</string>
+    <string name="qs_tile_subtitle_ready">Nhấn để bắt đầu</string>
+    <string name="qs_tile_subtitle_running">Đang chạy</string>
+    <string name="qs_tile_subtitle_other_scenario_running">Một kịch bản khác đang chạy</string>
+    <string name="qs_tile_subtitle_tutorial_running">Đang trong hướng dẫn</string>
 </resources>

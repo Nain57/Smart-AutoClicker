@@ -140,7 +140,6 @@
     <string name="content_desc_start_scenario">Запустити %1$s</string>
     <string name="content_desc_show_scenario_details">Показати деталі</string>
     <string name="content_desc_hide_scenario_details">Сховати деталі</string>
-    <string name="content_desc_tile_scenario">Плитка швидких налаштувань</string>
     <string name="content_desc_sort_order_default">Порядок за замовчуванням</string>
     <string name="content_desc_sort_order_reversed">Зворотний порядок</string>
     <string name="content_desc_add_scenario">Створити новий сценарій</string>
@@ -175,6 +174,18 @@
     <string name="button_condition_migration_start">Мігрувати</string>
     <string name="button_condition_migration_running">Міграція</string>
     <string name="button_condition_migration_finished">Добре</string>
+    <string name="dialog_title_scenario_tile">Плитка швидких налаштувань</string>
+    <string name="message_scenario_tile">Запускайте %1$s з плитки швидких налаштувань.</string>
+    <string name="message_scenario_tile_add_hint">Потім додайте її до швидких налаштувань: відкрийте їх, натисніть «Редагувати» й перетягніть плитку з назвою сценарію.</string>
+    <string name="item_title_tile_slot">Плитка %1$d</string>
+    <string name="item_desc_tile_slot_free">Вільна</string>
+    <string name="field_tile_auto_start_title">Автозапуск</string>
+    <string name="field_tile_auto_start_desc">Запускати сценарій одразу після завантаження.</string>
+    <string name="field_tile_hide_overlay_title">Приховувати накладання</string>
+    <string name="field_tile_hide_overlay_desc">Приховувати плаваюче меню після запуску сценарію. Натисніть плитку ще раз, щоб зупинити його.</string>
+    <string name="message_tile_removed">Плитку %1$d видалено</string>
+    <string name="button_undo">Скасувати</string>
+    <string name="content_desc_tile_slot">Плитка швидких налаштувань %1$d</string>
 
     <!--
       - Titles for the dialogs displayed from the activity.

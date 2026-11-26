@@ -104,7 +104,6 @@
     <string name="content_desc_start_scenario">启动 %1$s</string>
     <string name="content_desc_show_scenario_details">显示详情</string>
     <string name="content_desc_hide_scenario_details">隐藏详情</string>
-    <string name="content_desc_tile_scenario">快捷设置磁贴</string>
     <string name="content_desc_sort_order_default">默认顺序</string>
     <string name="content_desc_sort_order_reversed">倒序</string>
     <string name="content_desc_add_scenario">新建场景</string>
@@ -139,6 +138,18 @@
     <string name="button_condition_migration_start">开始迁移</string>
     <string name="button_condition_migration_running">正在迁移</string>
     <string name="button_condition_migration_finished">确定</string>
+    <string name="dialog_title_scenario_tile">快捷设置磁贴</string>
+    <string name="message_scenario_tile">从快捷设置面板的磁贴启动「%1$s」。</string>
+    <string name="message_scenario_tile_add_hint">然后将其添加到快捷设置面板：打开面板，点按「编辑」，再拖动带有场景名称的磁贴。</string>
+    <string name="item_title_tile_slot">磁贴 %1$d</string>
+    <string name="item_desc_tile_slot_free">空闲</string>
+    <string name="field_tile_auto_start_title">自动开始</string>
+    <string name="field_tile_auto_start_desc">场景加载后立即开始运行。</string>
+    <string name="field_tile_hide_overlay_title">隐藏叠加层</string>
+    <string name="field_tile_hide_overlay_desc">场景开始运行后隐藏悬浮菜单。再次点按磁贴即可停止。</string>
+    <string name="message_tile_removed">已移除磁贴 %1$d</string>
+    <string name="button_undo">撤销</string>
+    <string name="content_desc_tile_slot">快捷设置磁贴 %1$d</string>
 
     <string name="dialog_title_create_backup">创建备份</string>
     <string name="dialog_title_import_backup">导入备份</string>

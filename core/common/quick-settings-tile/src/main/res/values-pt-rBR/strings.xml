@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-* Copyright (C) 2024 Kevin Buzeau
+* Copyright (C) 2026 Kevin Buzeau
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -16,7 +16,8 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Запустить Klick\'r</string>
-    <string name="tile_label_stop_scenario">Остановить Klick\'r</string>
-    <string name="tile_subtext_unavailable">Сценарий не был определён</string>
+    <string name="qs_tile_subtitle_ready">Toque para iniciar</string>
+    <string name="qs_tile_subtitle_running">Em execução</string>
+    <string name="qs_tile_subtitle_other_scenario_running">Outro cenário está em execução</string>
+    <string name="qs_tile_subtitle_tutorial_running">Tutorial em andamento</string>
 </resources>
