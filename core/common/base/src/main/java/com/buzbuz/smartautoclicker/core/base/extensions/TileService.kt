@@ -28,7 +28,8 @@ fun TileService.startActivityAndCollapseCompat(intent: Intent) {
                 this,
                 0,
                 intent,
-                PendingIntent.FLAG_IMMUTABLE,
+                // Several tiles use intents only differing by their extras: update the extras of the existing one.
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         )
     } else {

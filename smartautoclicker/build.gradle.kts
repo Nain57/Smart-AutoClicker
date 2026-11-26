@@ -38,6 +38,10 @@ obfuscationConfig {
     obfuscatedComponents {
         create("com.buzbuz.smartautoclicker.scenarios.ScenarioActivity")
         create("com.buzbuz.smartautoclicker.SmartAutoClickerService")
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot1Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot2Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot3Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot4Service") { module = ":feature:quick-settings-tile" }
     }
 
     setup(

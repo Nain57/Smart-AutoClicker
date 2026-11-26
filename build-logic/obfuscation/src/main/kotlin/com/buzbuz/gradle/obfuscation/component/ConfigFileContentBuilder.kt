@@ -36,7 +36,8 @@ internal class ConfigFileContentBuilder {
             package ${appId!!}
             
             import android.content.ComponentName
-            
+            import android.content.Context
+
             object ComponentConfig {
         """.trimIndent()
 
@@ -51,13 +52,13 @@ internal class ConfigFileContentBuilder {
 
 
     private fun createComponentConstVal(obfuscatedComponent: ObfuscatedComponent): String = with(obfuscatedComponent) {
-        val variableName = originalClassName.replaceFirstChar { it.lowercase() }
-        val flattenComponentName =
-            if (isRandomized == true) randomizedFlattenComponentName
-            else originalFlattenComponentName
+        val functionName = originalClassName.replaceFirstChar { it.lowercase() }
+        val className =
+            if (isRandomized == true) randomizedComponentName
+            else originalComponentName
 
-        return "    val $variableName = ComponentName.unflattenFromString(\"$flattenComponentName\") \n" +
-                "            ?: throw IllegalStateException(\"Invalid component name for $variableName\")"
+        // The package is taken from the context: the application id can have a suffix (debug builds) unknown here.
+        return "    fun $functionName(context: Context): ComponentName = ComponentName(context, \"$className\")"
     }
 
     private fun createAppIdConstVal(appId: String): String =

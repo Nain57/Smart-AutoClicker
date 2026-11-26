@@ -32,8 +32,8 @@ package com.buzbuz.gradle.obfuscation.extensions
  *
  * The component must be declared in the manifest of its module with `android:name="${placeholder}"`, where
  * `placeholder` is the class name with a lowercase first char (`MyService` -> `myService`). The application module
- * resolves the placeholder when merging the manifests, and exposes the actual component name in the generated
- * `ComponentConfig` under the same name.
+ * resolves the placeholder when merging the manifests, and the generated `ComponentConfig` exposes the actual
+ * component name with a function of the same name (`myService(context)`), built with the running package.
  */
 abstract class ObfuscatedComponentNamedObject {
     abstract val name: String

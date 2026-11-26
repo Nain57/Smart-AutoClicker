@@ -48,11 +48,9 @@ class AppComponentsManager @Inject constructor() : AppComponentsProvider {
     override val scenarioActivityComponentName: ComponentName
         get() = _scenarioActivityComponentName
 
+    private lateinit var _tutorialActivityComponentName: ComponentName
     override val tutorialActivityComponentName: ComponentName
-        get() = ComponentName(
-            "com.buzbuz.smartautoclicker",
-            "com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialActivity",
-        )
+        get() = _tutorialActivityComponentName
 
     private var _tileServiceComponentNames: List<ComponentName> = emptyList()
     override val tileServiceComponentNames: List<ComponentName>
@@ -64,6 +62,10 @@ class AppComponentsManager @Inject constructor() : AppComponentsProvider {
 
     fun registerScenarioActivity(componentName: ComponentName) {
         _scenarioActivityComponentName = componentName
+    }
+
+    fun registerTutorialActivity(componentName: ComponentName) {
+        _tutorialActivityComponentName = componentName
     }
 
     fun registerSmartAutoClickerService(componentName: ComponentName) {

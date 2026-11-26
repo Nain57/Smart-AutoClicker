@@ -18,7 +18,6 @@ package com.buzbuz.gradle.obfuscation.component
 
 import com.buzbuz.gradle.obfuscation.extensions.ObfuscatedComponentNamedObject
 import com.buzbuz.gradle.obfuscation.getExtraActualApplicationId
-import com.buzbuz.gradle.obfuscation.getExtraOriginalApplicationId
 import com.buzbuz.gradle.obfuscation.nextString
 import com.buzbuz.gradle.obfuscation.sourceFolderPath
 import org.gradle.api.Project
@@ -30,11 +29,10 @@ internal data class ObfuscatedComponent(
     val module: Project,
     val originalComponentName: String,
     val originalPackageName: String,
-    val originalFlattenComponentName: String,
     val originalClassName: String,
     val originalFilePath: String,
     val randomizedClassName: String,
-    val randomizedFlattenComponentName: String,
+    val randomizedComponentName: String,
     val randomizedPackageRootPath: String,
     val randomizedFileDirectoryPath: String,
     val randomizedFilePath: String,
@@ -51,10 +49,6 @@ internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Ra
     val originalClassName = name.substringAfterLast('.')
     val originalFilePath = "$sourceFolderPath/$originalPackagePath/$originalClassName.kt"
 
-    val originalAppId = target.getExtraOriginalApplicationId()
-    val originalRelativeClassName = name.removePrefix(originalAppId)
-    val originalFlattenComponentName = "$originalAppId/$originalRelativeClassName"
-
     val randomizedAppId = target.getExtraActualApplicationId()
     val randomizedPackagePath = randomizedAppId.replace('.', '/')
     val randomizedPackageRootPath = "$sourceFolderPath/${randomizedPackagePath.substringBefore('/')}"
@@ -62,25 +56,23 @@ internal fun ObfuscatedComponentNamedObject.toDomain(target: Project, random: Ra
 
     val randomClassName = random.nextString(10).uppercaseFirstChar()
     val randomFilePath = "$randomizedFileDirectoryPath/$randomClassName.kt"
-    val randomizedFlattenComponentName = "$randomizedAppId/.$randomClassName"
+    val randomizedComponentName = "$randomizedAppId.$randomClassName"
 
     val placeholderKey = originalClassName.replaceFirstChar { it.lowercase() }
-    val placeholderValue = "$randomizedAppId.$randomClassName"
 
     return ObfuscatedComponent(
         module = componentModule,
         originalComponentName = name,
         originalPackageName = originalPackageName,
-        originalFlattenComponentName = originalFlattenComponentName,
         originalClassName = originalClassName,
         originalFilePath = originalFilePath,
         randomizedClassName = randomClassName,
-        randomizedFlattenComponentName = randomizedFlattenComponentName,
+        randomizedComponentName = randomizedComponentName,
         randomizedPackageRootPath = randomizedPackageRootPath,
         randomizedFileDirectoryPath = randomizedFileDirectoryPath,
         randomizedFilePath = randomFilePath,
         manifestPlaceholderKey = placeholderKey,
-        manifestPlaceholderValue = placeholderValue,
+        manifestPlaceholderValue = randomizedComponentName,
     )
 }
 

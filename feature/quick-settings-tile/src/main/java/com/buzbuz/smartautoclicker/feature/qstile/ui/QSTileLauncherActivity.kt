@@ -32,11 +32,10 @@ class QSTileLauncherActivity : ComponentActivity() {
 
     companion object {
 
-        fun getStartIntent(context: Context, scenarioId: Long, isSmartScenario: Boolean): Intent =
+        fun getStartIntent(context: Context, slot: Int): Intent =
             Intent(context, QSTileLauncherActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(EXTRA_SCENARIO_ID, scenarioId)
-                .putExtra(EXTRA_IS_SMART_SCENARIO, isSmartScenario)
+                .putExtra(EXTRA_TILE_SLOT, slot)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

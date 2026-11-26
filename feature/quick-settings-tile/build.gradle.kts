@@ -24,6 +24,10 @@ plugins {
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.qstile"
+
+    // The unit test manifest merge can't resolve the obfuscated components placeholders: they are only provided by
+    // the app module.
+    testOptions.unitTests.isIncludeAndroidResources = false
 }
 
 dependencies {
@@ -34,6 +38,7 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:navigation"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:settings"))

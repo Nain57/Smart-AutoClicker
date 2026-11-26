@@ -30,6 +30,9 @@ dependencies {
     implementation(libs.androidx.datastore)
 
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:navigation"))
+    implementation(project(":core:common:tutorial"))
     implementation(project(":core:dumb"))
     implementation(project(":core:smart:domain"))
+    implementation(project(":core:smart:processing"))
 }

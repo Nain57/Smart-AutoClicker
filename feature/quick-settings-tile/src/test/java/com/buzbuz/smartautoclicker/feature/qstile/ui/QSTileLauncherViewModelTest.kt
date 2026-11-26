@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 
 import io.mockk.coEvery
 import io.mockk.every
@@ -61,9 +62,12 @@ class QSTileLauncherViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
+    private var tileBinding: TileBinding? = binding(isSmart = false)
+
     private val mockQsTileRepository: QSTileRepository = mockk {
         every { startDumbScenario(any()) } returns Unit
         every { startSmartScenario(any(), any(), any()) } returns Unit
+        coEvery { getTileBinding(any()) } answers { tileBinding?.takeIf { it.slot == firstArg<Int>() } }
     }
     private val mockRequestServicePermissions: RequestServicePermissionsUseCase = mockk()
     private val mockSmartRepository: SmartRepository = mockk()
@@ -86,13 +90,10 @@ class QSTileLauncherViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(scenarioId: Long? = SCENARIO_ID, isSmart: Boolean? = false) =
+    private fun createViewModel(slot: Int? = SLOT) =
         QSTileLauncherViewModel(
             savedStateHandle = SavedStateHandle(
-                buildMap {
-                    scenarioId?.let { put(EXTRA_SCENARIO_ID, it) }
-                    isSmart?.let { put(EXTRA_IS_SMART_SCENARIO, it) }
-                }
+                buildMap { slot?.let { put(EXTRA_TILE_SLOT, it) } }
             ),
             ioDispatcher = testDispatcher,
             qsTileRepository = mockQsTileRepository,
@@ -108,18 +109,25 @@ class QSTileLauncherViewModelTest {
     }
 
     @Test
-    fun `finished without scenario id`() {
-        assertEquals(QSTileLauncherUiState.Finished, createViewModel(scenarioId = null).uiState.value)
+    fun `finished without slot`() {
+        assertEquals(QSTileLauncherUiState.Finished, createViewModel(slot = null).uiState.value)
     }
 
     @Test
-    fun `finished with an invalid scenario id`() {
-        assertEquals(QSTileLauncherUiState.Finished, createViewModel(scenarioId = -1L).uiState.value)
+    fun `finished with an invalid slot`() {
+        assertEquals(QSTileLauncherUiState.Finished, createViewModel(slot = 0).uiState.value)
     }
 
     @Test
-    fun `finished without scenario type`() {
-        assertEquals(QSTileLauncherUiState.Finished, createViewModel(isSmart = null).uiState.value)
+    fun `finished when the slot is no longer bound once permissions are granted`() {
+        tileBinding = null
+        val viewModel = createViewModel()
+        viewModel.startPermissionFlow(mockk())
+
+        onAllGranted.captured()
+
+        verify(exactly = 0) { mockQsTileRepository.startDumbScenario(any()) }
+        assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
 
     @Test
@@ -158,7 +166,7 @@ class QSTileLauncherViewModelTest {
     fun `dumb scenario is started once permissions are granted`() {
         val scenario: DumbScenario = mockk()
         coEvery { mockDumbRepository.getDumbScenario(SCENARIO_ID) } returns scenario
-        val viewModel = createViewModel(isSmart = false)
+        val viewModel = createViewModel()
         viewModel.startPermissionFlow(mockk())
 
         onAllGranted.captured()
@@ -170,7 +178,7 @@ class QSTileLauncherViewModelTest {
     @Test
     fun `finished when the dumb scenario doesn't exist`() {
         coEvery { mockDumbRepository.getDumbScenario(SCENARIO_ID) } returns null
-        val viewModel = createViewModel(isSmart = false)
+        val viewModel = createViewModel()
         viewModel.startPermissionFlow(mockk())
 
         onAllGranted.captured()
@@ -182,7 +190,8 @@ class QSTileLauncherViewModelTest {
     @Test
     fun `media projection is requested for smart scenario once permissions are granted`() {
         every { mockSettingsRepository.isEntireScreenCaptureForced() } returns true
-        val viewModel = createViewModel(isSmart = true)
+        tileBinding = binding(isSmart = true)
+        val viewModel = createViewModel()
         viewModel.startPermissionFlow(mockk())
 
         onAllGranted.captured()
@@ -192,7 +201,7 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `waiting for media projection once requested`() {
-        val viewModel = createViewModel(isSmart = true)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionRequested()
 
@@ -204,7 +213,8 @@ class QSTileLauncherViewModelTest {
         val scenario: Scenario = mockk()
         val projectionData: Intent = mockk()
         coEvery { mockSmartRepository.getScenario(SCENARIO_ID) } returns scenario
-        val viewModel = createViewModel(isSmart = true)
+        tileBinding = binding(isSmart = true)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, projectionData)
 
@@ -215,7 +225,19 @@ class QSTileLauncherViewModelTest {
     @Test
     fun `finished when the smart scenario doesn't exist`() {
         coEvery { mockSmartRepository.getScenario(SCENARIO_ID) } returns null
-        val viewModel = createViewModel(isSmart = true)
+        tileBinding = binding(isSmart = true)
+        val viewModel = createViewModel()
+
+        viewModel.onMediaProjectionResult(Activity.RESULT_OK, mockk())
+
+        verify(exactly = 0) { mockQsTileRepository.startSmartScenario(any(), any(), any()) }
+        assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `smart scenario is not started when the slot was rebound to a dumb scenario`() {
+        tileBinding = binding(isSmart = false)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, mockk())
 
@@ -225,7 +247,7 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `media projection denied when canceled`() {
-        val viewModel = createViewModel(isSmart = true)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionResult(Activity.RESULT_CANCELED, mockk())
 
@@ -235,7 +257,7 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `media projection denied without result data`() {
-        val viewModel = createViewModel(isSmart = true)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionResult(Activity.RESULT_OK, null)
 
@@ -244,7 +266,7 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `unsupported device when media projection is unavailable`() {
-        val viewModel = createViewModel(isSmart = true)
+        val viewModel = createViewModel()
 
         viewModel.onMediaProjectionUnavailable()
 
@@ -253,13 +275,17 @@ class QSTileLauncherViewModelTest {
 
     @Test
     fun `finished once the unsupported device dialog is dismissed`() {
-        val viewModel = createViewModel(isSmart = true)
+        val viewModel = createViewModel()
         viewModel.onMediaProjectionUnavailable()
 
         viewModel.onUnsupportedDeviceDialogDismissed()
 
         assertEquals(QSTileLauncherUiState.Finished, viewModel.uiState.value)
     }
+
+    private fun binding(isSmart: Boolean): TileBinding =
+        TileBinding(slot = SLOT, scenarioId = SCENARIO_ID, isSmart = isSmart, autoStart = false, hideOverlay = false)
 }
 
+private const val SLOT = 2
 private const val SCENARIO_ID = 42L

@@ -19,6 +19,82 @@
 
     <application>
 
+        <service
+            android:name="${qSTileSlot1Service}"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/qs_tile_slot_1_label"
+            android:icon="@drawable/ic_action_click"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+
+        </service>
+
+        <service
+            android:name="${qSTileSlot2Service}"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/qs_tile_slot_2_label"
+            android:icon="@drawable/ic_action_click"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+
+        </service>
+
+        <service
+            android:name="${qSTileSlot3Service}"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/qs_tile_slot_3_label"
+            android:icon="@drawable/ic_action_click"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+
+        </service>
+
+        <service
+            android:name="${qSTileSlot4Service}"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/qs_tile_slot_4_label"
+            android:icon="@drawable/ic_action_click"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+
+        </service>
+
         <activity
             android:name=".ui.QSTileLauncherActivity"
             android:theme="@style/AppTheme.TranslucentActivity"

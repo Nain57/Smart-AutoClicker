@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -53,15 +54,14 @@ internal class QSTileLauncherViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    private val scenarioId: Long? = savedStateHandle.get<Long>(EXTRA_SCENARIO_ID)?.takeIf { it != -1L }
-    private val isSmartScenario: Boolean? = savedStateHandle[EXTRA_IS_SMART_SCENARIO]
+    private val slot: Int? = savedStateHandle.get<Int>(EXTRA_TILE_SLOT)?.takeIf { it > 0 }
 
     private val _uiState: MutableStateFlow<QSTileLauncherUiState> = MutableStateFlow(
-        if (scenarioId == null || isSmartScenario == null) {
+        if (slot == null) {
             Log.e(TAG, "Invalid start parameter, finish activity")
             QSTileLauncherUiState.Finished
         } else {
-            Log.i(TAG, "Start scenario from tile...")
+            Log.i(TAG, "Start scenario from tile $slot...")
             QSTileLauncherUiState.RequestPermissions
         }
     )
@@ -85,7 +85,6 @@ internal class QSTileLauncherViewModel @Inject constructor(
     }
 
     fun onMediaProjectionResult(resultCode: Int, data: Intent?) {
-        val id = scenarioId ?: return
         if (resultCode != Activity.RESULT_OK || data == null) {
             _uiState.value = QSTileLauncherUiState.MediaProjectionDenied
             return
@@ -93,7 +92,8 @@ internal class QSTileLauncherViewModel @Inject constructor(
 
         viewModelScope.launch {
             withContext(ioDispatcher) {
-                smartRepository.getScenario(id)?.let { scenario ->
+                val binding = getTileBinding()?.takeIf { it.isSmart } ?: return@withContext
+                smartRepository.getScenario(binding.scenarioId)?.let { scenario ->
                     qsTileRepository.startSmartScenario(resultCode, data, scenario)
                 }
             }
@@ -106,29 +106,36 @@ internal class QSTileLauncherViewModel @Inject constructor(
     }
 
     private fun onAllPermissionsGranted() {
-        val id = scenarioId ?: return
-
-        if (isSmartScenario == true) {
-            Log.i(TAG, "All permissions are granted, request media projection")
-            _uiState.value = QSTileLauncherUiState.RequestMediaProjection(
-                forceEntireScreen = settingsRepository.isEntireScreenCaptureForced(),
-            )
-            return
-        }
-
-        Log.i(TAG, "All permissions are granted, start scenario")
         viewModelScope.launch {
+            val binding = withContext(ioDispatcher) { getTileBinding() }
+            if (binding == null) {
+                Log.e(TAG, "Tile $slot is not bound, finish activity")
+                _uiState.value = QSTileLauncherUiState.Finished
+                return@launch
+            }
+
+            if (binding.isSmart) {
+                Log.i(TAG, "All permissions are granted, request media projection")
+                _uiState.value = QSTileLauncherUiState.RequestMediaProjection(
+                    forceEntireScreen = settingsRepository.isEntireScreenCaptureForced(),
+                )
+                return@launch
+            }
+
+            Log.i(TAG, "All permissions are granted, start scenario")
             withContext(ioDispatcher) {
-                dumbRepository.getDumbScenario(id)?.let(qsTileRepository::startDumbScenario)
+                dumbRepository.getDumbScenario(binding.scenarioId)?.let(qsTileRepository::startDumbScenario)
             }
             _uiState.value = QSTileLauncherUiState.Finished
         }
     }
+
+    /** Read on each step: the binding may have changed since the tile was clicked. */
+    private suspend fun getTileBinding(): TileBinding? =
+        slot?.let { qsTileRepository.getTileBinding(it) }
 }
 
-internal const val EXTRA_SCENARIO_ID =
-    "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_SCENARIO_ID"
-internal const val EXTRA_IS_SMART_SCENARIO =
-    "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_IS_SMART_SCENARIO"
+internal const val EXTRA_TILE_SLOT =
+    "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_TILE_SLOT"
 
 private const val TAG = "QSTileLauncherViewModel"
