@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile
+package com.buzbuz.smartautoclicker.feature.qstile.ui.binding
 
 import android.app.Application
 import android.content.ComponentName
@@ -86,6 +86,7 @@ class ScenarioTileViewModelTest {
         every { mockQSTileRepository.slotCount } returns SLOT_COUNT
         every { mockQSTileRepository.tileBindings } returns tileBindingsFlow
         coEvery { mockQSTileRepository.bindTile(any()) } just runs
+        coEvery { mockQSTileRepository.unbindScenarioTile(any(), any()) } just runs
         every { mockAppComponentsProvider.tileServiceComponentNames } returns tileServices
         every { mockSmartRepository.scenarios } returns smartScenariosFlow
         every { mockDumbRepository.dumbScenarios } returns dumbScenariosFlow
@@ -116,7 +117,10 @@ class ScenarioTileViewModelTest {
         assertFalse(state.hideOverlay)
         assertFalse(state.hideOverlayEnabled)
         assertTrue(state.canBeConfirmed)
+        assertFalse(state.deleteVisible)
+        assertFalse(state.canBeDeleted)
         assertNull(state.boundTile)
+        assertFalse(state.isUnbound)
     }
 
     @Test
@@ -336,6 +340,125 @@ class ScenarioTileViewModelTest {
         assertEquals(BoundTile(slot = 1, componentName = null), currentState().boundTile)
     }
 
+    // region already bound
+
+    @Test
+    fun `scenario already bound selects its slot with its options and shows delete`() = runTest {
+        smartScenariosFlow.value = listOf(smartScenario(id = SCENARIO_ID))
+        tileBindingsFlow.value = listOf(
+            tileBinding(slot = 3, scenarioId = SCENARIO_ID, isSmart = true, autoStart = true, hideOverlay = true),
+        )
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        val state = currentState()
+        assertEquals(3, state.selectedSlot)
+        assertTrue(state.autoStart)
+        assertTrue(state.hideOverlay)
+        assertTrue(state.deleteVisible)
+        assertTrue(state.canBeDeleted)
+    }
+
+    @Test
+    fun `binding of another scenario with the same id doesn't show delete`() = runTest {
+        dumbScenariosFlow.value = listOf(dumbScenario(id = SCENARIO_ID))
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = SCENARIO_ID, isSmart = false))
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        val state = currentState()
+        assertEquals(2, state.selectedSlot)
+        assertFalse(state.deleteVisible)
+        assertFalse(state.canBeDeleted)
+    }
+
+    @Test
+    fun `delete stays visible after the binding changes`() = runTest {
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = SCENARIO_ID, isSmart = true))
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        tileBindingsFlow.value = emptyList()
+
+        assertTrue(currentState().deleteVisible)
+    }
+
+    @Test
+    fun `delete isn't shown when the scenario gets bound after opening`() = runTest {
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = SCENARIO_ID, isSmart = true))
+
+        assertFalse(currentState().deleteVisible)
+    }
+
+    @Test
+    fun `delete unbinds the scenario tile and closes`() = runTest {
+        tileBindingsFlow.value = listOf(tileBinding(slot = 2, scenarioId = SCENARIO_ID, isSmart = false))
+        createViewModel(isSmart = false)
+        collectUiState()
+
+        viewModel.delete()
+
+        coVerify(exactly = 1) { mockQSTileRepository.unbindScenarioTile(SCENARIO_ID, false) }
+        assertTrue(currentState().isUnbound)
+        assertNull(currentState().boundTile)
+    }
+
+    @Test
+    fun `delete without binding on opening does nothing`() = runTest {
+        createViewModel()
+        collectUiState()
+
+        viewModel.delete()
+
+        coVerify(exactly = 0) { mockQSTileRepository.unbindScenarioTile(any(), any()) }
+        assertFalse(currentState().isUnbound)
+    }
+
+    @Test
+    fun `scenario can't be bound or deleted while it is deleted`() = runTest {
+        val unbind = CompletableDeferred<Unit>()
+        coEvery { mockQSTileRepository.unbindScenarioTile(any(), any()) } coAnswers { unbind.await() }
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = SCENARIO_ID, isSmart = true))
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        viewModel.delete()
+        val deletingState = currentState()
+        viewModel.delete()
+        viewModel.confirm()
+
+        assertFalse(deletingState.canBeDeleted)
+        assertFalse(deletingState.canBeConfirmed)
+        assertTrue(deletingState.deleteVisible)
+        assertFalse(deletingState.isUnbound)
+        coVerify(exactly = 1) { mockQSTileRepository.unbindScenarioTile(any(), any()) }
+        coVerify(exactly = 0) { mockQSTileRepository.bindTile(any()) }
+
+        unbind.complete(Unit)
+        assertTrue(currentState().isUnbound)
+    }
+
+    @Test
+    fun `scenario can't be deleted while it is bound`() = runTest {
+        val bind = CompletableDeferred<Unit>()
+        coEvery { mockQSTileRepository.bindTile(any()) } coAnswers { bind.await() }
+        tileBindingsFlow.value = listOf(tileBinding(slot = 1, scenarioId = SCENARIO_ID, isSmart = true))
+        createViewModel(isSmart = true)
+        collectUiState()
+
+        viewModel.confirm()
+        viewModel.delete()
+
+        assertFalse(currentState().canBeDeleted)
+        coVerify(exactly = 0) { mockQSTileRepository.unbindScenarioTile(any(), any()) }
+        bind.complete(Unit)
+    }
+
+    // endregion
+
     private fun createViewModel(isSmart: Boolean = true) {
         viewModel = ScenarioTileViewModel(
             savedStateHandle = SavedStateHandle(
@@ -378,8 +501,9 @@ class ScenarioTileViewModelTest {
         scenarioId: Long,
         isSmart: Boolean,
         autoStart: Boolean = false,
+        hideOverlay: Boolean = false,
     ): TileBinding =
-        TileBinding(slot, scenarioId, isSmart, autoStart, hideOverlay = false)
+        TileBinding(slot, scenarioId, isSmart, autoStart, hideOverlay)
 }
 
 private const val SLOT_COUNT = 4

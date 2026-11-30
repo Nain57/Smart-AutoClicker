@@ -22,7 +22,7 @@
       - Allowed characters can be small due to save/delete/close buttons.
       -->
     <string name="dialog_overlay_title_dumb_action_type">Tipo de acción</string>
-    <string name="dialog_overlay_title_dumb_scenario_config">Guión</string>
+    <string name="dialog_overlay_title_dumb_scenario_config">Escenario</string>
 
     <!--
       - Text for menu items.

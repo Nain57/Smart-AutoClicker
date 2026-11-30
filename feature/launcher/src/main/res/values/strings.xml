@@ -155,17 +155,6 @@
     <string name="button_condition_migration_start">Migrate</string>
     <string name="button_condition_migration_running">Migrating</string>
     <string name="button_condition_migration_finished">OK</string>
-    <string name="dialog_title_scenario_tile">Quick Settings tile</string>
-    <string name="message_scenario_tile">Start %1$s from a tile of the Quick Settings panel.</string>
-    <string name="message_scenario_tile_add_hint">Then add it in the Quick Settings panel: open it, tap Edit and drag the tile with the scenario name.</string>
-    <string name="item_title_tile_slot">Tile %1$d</string>
-    <string name="item_desc_tile_slot_free">Free</string>
-    <string name="field_tile_auto_start_title">Auto-start</string>
-    <string name="field_tile_auto_start_desc">Start playing the scenario as soon as it is loaded.</string>
-    <string name="field_tile_hide_overlay_title">Hide overlay</string>
-    <string name="field_tile_hide_overlay_desc">Hide the floating menu once the scenario is playing. Tap the tile again to stop it.</string>
-    <string name="message_tile_removed">Tile %1$d removed</string>
-    <string name="button_undo">Undo</string>
     <string name="content_desc_tile_slot">Quick Settings tile %1$d</string>
 
     <!--

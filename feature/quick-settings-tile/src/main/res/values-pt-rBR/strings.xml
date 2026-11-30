@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2024 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="dialog_title_scenario_tile">Bloco das configurações rápidas</string>
+    <string name="message_scenario_tile">Inicie %1$s a partir de um bloco das configurações rápidas.</string>
+    <string name="message_scenario_tile_add_hint">Depois, adicione-o nas configurações rápidas: abra-as, toque em Editar e arraste o bloco com o nome do cenário.</string>
+    <string name="item_title_tile_slot">Bloco %1$d</string>
+    <string name="item_desc_tile_slot_free">Livre</string>
+    <string name="field_tile_auto_start_title">Início automático</string>
+    <string name="field_tile_auto_start_desc">Iniciar o cenário assim que ele for carregado.</string>
+    <string name="field_tile_hide_overlay_title">Ocultar a sobreposição</string>
+    <string name="field_tile_hide_overlay_desc">Ocultar o menu flutuante quando o cenário estiver em execução. Toque no bloco novamente para pará-lo.</string>
+</resources>

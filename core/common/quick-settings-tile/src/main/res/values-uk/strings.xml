@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">Виконується</string>
     <string name="qs_tile_subtitle_other_scenario_running">Виконується інший сценарій</string>
     <string name="qs_tile_subtitle_tutorial_running">Навчання триває</string>
+    <string name="qs_tile_subtitle_unbound">Немає сценарію</string>
 </resources>

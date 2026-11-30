@@ -133,6 +133,7 @@ class QSTileComponentsSyncTests {
         componentStates[tileServices[2]] = PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 
         componentsSync.start()
+        testScheduler.advanceUntilIdle()
 
         verifyEnabledSetting(slot = 3, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
     }
@@ -146,7 +147,27 @@ class QSTileComponentsSyncTests {
         testScheduler.advanceUntilIdle()
 
         tileBindingsFlow.value = emptyList()
+        testScheduler.advanceUntilIdle()
         verifyEnabledSetting(slot = 1, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+    }
+
+    @Test
+    fun `unbound tile is updated before its component is disabled`() {
+        tileBindingsFlow.value = listOf(binding(slot = 1))
+        componentsSync.start()
+        testScheduler.advanceUntilIdle()
+        clearMocks(mockPackageManager, answers = false)
+        clearMocks(BaseQSTileService.Companion, answers = false)
+
+        tileBindingsFlow.value = emptyList()
+
+        verify(exactly = 1) { BaseQSTileService.requestTileUpdate(mockContext, tileServices[0]) }
+        testScheduler.advanceTimeBy(COMPONENT_UNBOUND_UPDATE_DELAY.inWholeMilliseconds - 1)
+        verify(exactly = 0) { mockPackageManager.setComponentEnabledSetting(any(), any(), any()) }
+
+        testScheduler.advanceTimeBy(2)
+        verifyEnabledSetting(slot = 1, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        verify(exactly = 1) { BaseQSTileService.requestTileUpdate(any(), any()) }
     }
 
     @Test

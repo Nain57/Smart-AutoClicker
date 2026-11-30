@@ -162,17 +162,6 @@
     <string name="button_condition_migration_start">Migrer</string>
     <string name="button_condition_migration_running">Migration</string>
     <string name="button_condition_migration_finished">OK</string>
-    <string name="dialog_title_scenario_tile">Tuile des réglages rapides</string>
-    <string name="message_scenario_tile">Démarrez %1$s depuis une tuile des réglages rapides.</string>
-    <string name="message_scenario_tile_add_hint">Ajoutez-la ensuite dans les réglages rapides : ouvrez-les, appuyez sur Modifier et faites glisser la tuile portant le nom du scénario.</string>
-    <string name="item_title_tile_slot">Tuile %1$d</string>
-    <string name="item_desc_tile_slot_free">Libre</string>
-    <string name="field_tile_auto_start_title">Démarrage automatique</string>
-    <string name="field_tile_auto_start_desc">Démarrer le scénario dès qu\'il est chargé.</string>
-    <string name="field_tile_hide_overlay_title">Masquer la superposition</string>
-    <string name="field_tile_hide_overlay_desc">Masquer le menu flottant une fois le scénario démarré. Appuyez de nouveau sur la tuile pour l\'arrêter.</string>
-    <string name="message_tile_removed">Tuile %1$d supprimée</string>
-    <string name="button_undo">Annuler</string>
     <string name="content_desc_tile_slot">Tuile des réglages rapides %1$d</string>
 
     <!--

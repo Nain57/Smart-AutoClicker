@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2024 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="dialog_title_scenario_tile">快速設定方塊</string>
+    <string name="message_scenario_tile">從快速設定面板的方塊啟動「%1$s」。</string>
+    <string name="message_scenario_tile_add_hint">接著將其新增至快速設定面板：開啟面板，輕觸「編輯」，再拖曳帶有情境名稱的方塊。</string>
+    <string name="item_title_tile_slot">方塊 %1$d</string>
+    <string name="item_desc_tile_slot_free">空閒</string>
+    <string name="field_tile_auto_start_title">自動開始</string>
+    <string name="field_tile_auto_start_desc">情境載入後立即開始執行。</string>
+    <string name="field_tile_hide_overlay_title">隱藏覆蓋層</string>
+    <string name="field_tile_hide_overlay_desc">情境開始執行後隱藏懸浮選單。再次輕觸方塊即可停止。</string>
+</resources>

@@ -76,6 +76,13 @@ class QSTileComponentsSync @Inject internal constructor(
                 // The state only triggers the tile updates: its initial value is Unbound, even for a bound slot.
                 combine(isBound, qsTileRepository.slotState(slot), ::Pair).collect { (bound, _) ->
                     if (bound != isEnabled) {
+                        // Some SystemUI versions (API 30) keep the tile of a disabled component in the panel, frozen in
+                        // its last state: let the tile show itself as unbound before disabling it.
+                        if (!bound) {
+                            BaseQSTileService.requestTileUpdate(context, componentName)
+                            delay(COMPONENT_UNBOUND_UPDATE_DELAY)
+                        }
+
                         context.packageManager.setComponentEnabled(componentName, bound)
                         isEnabled = bound
 
@@ -107,5 +114,7 @@ class QSTileComponentsSync @Inject internal constructor(
 
 /** The package change broadcast is sent 1s after the change, let SystemUI handle it. */
 internal val COMPONENT_ENABLED_SETTLE_DELAY: Duration = 3.seconds
+/** Time given to SystemUI to bind the tile service and read its unbound state. */
+internal val COMPONENT_UNBOUND_UPDATE_DELAY: Duration = 1.seconds
 
 private const val TAG = "QSTileComponentsSync"

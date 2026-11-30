@@ -17,12 +17,10 @@
 package com.buzbuz.smartautoclicker.application
 
 import android.app.Application
-import android.content.ComponentName
 import com.buzbuz.smartautoclicker.ComponentConfig
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsManager
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.common.qstile.QSTileComponentsSync
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialActivity
 import com.google.android.material.color.DynamicColors
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -44,7 +42,6 @@ class SmartAutoClickerApplication : Application() {
             registerOriginalAppId(componentConfig.ORIGINAL_APP_ID)
             registerSmartAutoClickerService(componentConfig.smartAutoClickerService(context))
             registerScenarioActivity(componentConfig.scenarioActivity(context))
-            registerTutorialActivity(ComponentName(context, TutorialActivity::class.java))
             registerTileServices(
                 listOf(
                     componentConfig.qSTileSlot1Service(context),

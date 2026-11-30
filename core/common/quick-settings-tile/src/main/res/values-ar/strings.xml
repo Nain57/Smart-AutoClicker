@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">قيد التشغيل</string>
     <string name="qs_tile_subtitle_other_scenario_running">يتم تشغيل سيناريو آخر</string>
     <string name="qs_tile_subtitle_tutorial_running">الدرس التعليمي قيد التقدم</string>
+    <string name="qs_tile_subtitle_unbound">لا يوجد سيناريو</string>
 </resources>

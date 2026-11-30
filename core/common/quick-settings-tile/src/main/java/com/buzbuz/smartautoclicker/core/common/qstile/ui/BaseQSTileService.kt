@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.common.qstile.ui
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -139,7 +140,7 @@ abstract class BaseQSTileService(private val slot: Int) : TileService() {
             is TileSlotState.Ready -> slotState.scenarioName
             is TileSlotState.Running -> slotState.scenarioName
             is TileSlotState.Unavailable -> slotState.scenarioName
-            TileSlotState.Unbound -> null
+            TileSlotState.Unbound -> loadManifestLabel()
         }
         if (scenarioName != null) tile.label = scenarioName
 
@@ -153,12 +154,27 @@ abstract class BaseQSTileService(private val slot: Int) : TileService() {
                     UnavailableReason.TUTORIAL_RUNNING ->
                         getString(R.string.qs_tile_subtitle_tutorial_running)
                 }
-                TileSlotState.Unbound -> null
+                TileSlotState.Unbound -> getString(R.string.qs_tile_subtitle_unbound)
             }
         }
 
         tile.updateTile()
     }
+
+    private fun loadManifestLabel(): CharSequence? =
+        try {
+            val componentName = ComponentName(this, this::class.java)
+            val serviceInfo =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    packageManager.getServiceInfo(componentName, PackageManager.ComponentInfoFlags.of(0))
+                else
+                    @Suppress("DEPRECATION") packageManager.getServiceInfo(componentName, 0)
+
+            serviceInfo.loadLabel(packageManager)
+        } catch (ex: PackageManager.NameNotFoundException) {
+            Log.w(TAG, "Can't load the manifest label of slot $slot", ex)
+            null
+        }
 }
 
 private const val TAG = "BaseQSTileService"

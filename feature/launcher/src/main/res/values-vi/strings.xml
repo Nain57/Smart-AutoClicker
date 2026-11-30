@@ -138,17 +138,6 @@
     <string name="button_condition_migration_start">Di chuyển</string>
     <string name="button_condition_migration_running">Đang di chuyển</string>
     <string name="button_condition_migration_finished">OK</string>
-    <string name="dialog_title_scenario_tile">Ô Cài đặt nhanh</string>
-    <string name="message_scenario_tile">Khởi động %1$s từ một ô trong Cài đặt nhanh.</string>
-    <string name="message_scenario_tile_add_hint">Sau đó, thêm ô vào Cài đặt nhanh: mở bảng này, nhấn Chỉnh sửa và kéo ô có tên kịch bản.</string>
-    <string name="item_title_tile_slot">Ô nhanh %1$d</string>
-    <string name="item_desc_tile_slot_free">Trống</string>
-    <string name="field_tile_auto_start_title">Tự động khởi động</string>
-    <string name="field_tile_auto_start_desc">Chạy kịch bản ngay khi được tải.</string>
-    <string name="field_tile_hide_overlay_title">Ẩn lớp phủ</string>
-    <string name="field_tile_hide_overlay_desc">Ẩn menu nổi khi kịch bản đang chạy. Nhấn lại vào ô nhanh để dừng.</string>
-    <string name="message_tile_removed">Đã xóa ô nhanh %1$d</string>
-    <string name="button_undo">Hoàn tác</string>
     <string name="content_desc_tile_slot">Ô Cài đặt nhanh %1$d</string>
 
     <string name="dialog_title_create_backup">Tạo bản sao lưu</string>

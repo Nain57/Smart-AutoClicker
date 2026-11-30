@@ -138,17 +138,6 @@
     <string name="button_condition_migration_start">移行する</string>
     <string name="button_condition_migration_running">移行中</string>
     <string name="button_condition_migration_finished">OK</string>
-    <string name="dialog_title_scenario_tile">クイック設定タイル</string>
-    <string name="message_scenario_tile">クイック設定のタイルから「%1$s」を開始します。</string>
-    <string name="message_scenario_tile_add_hint">次に、クイック設定パネルを開いて [編集] をタップし、シナリオ名のタイルをドラッグして追加します。</string>
-    <string name="item_title_tile_slot">タイル %1$d</string>
-    <string name="item_desc_tile_slot_free">空き</string>
-    <string name="field_tile_auto_start_title">自動開始</string>
-    <string name="field_tile_auto_start_desc">シナリオを読み込んだらすぐに実行します。</string>
-    <string name="field_tile_hide_overlay_title">オーバーレイを非表示</string>
-    <string name="field_tile_hide_overlay_desc">シナリオの実行が始まったらフローティング メニューを非表示にします。停止するにはもう一度タイルをタップします。</string>
-    <string name="message_tile_removed">タイル %1$d を削除しました</string>
-    <string name="button_undo">元に戻す</string>
     <string name="content_desc_tile_slot">クイック設定タイル %1$d</string>
 
     <string name="dialog_title_create_backup">バックアップの作成</string>

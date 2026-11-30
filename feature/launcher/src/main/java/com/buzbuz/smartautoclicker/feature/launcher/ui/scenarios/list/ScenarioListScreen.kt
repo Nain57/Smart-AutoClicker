@@ -40,10 +40,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +79,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.Fa
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.getScenarioSection
 import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.scenarioSectionText
@@ -129,14 +124,7 @@ fun ScenarioListScreen(
     viewModel: ScenarioListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    TileUnboundSnackbarEffect(
-        unboundTile = uiState?.unboundTile,
-        snackbarHostState = snackbarHostState,
-        onUndo = viewModel::undoTileUnbind,
-        onDismissed = viewModel::dismissTileUnbind,
-    )
     val currentOnConditionMigrationRequired by rememberUpdatedState(onConditionMigrationRequired)
 
     val needsConditionMigration = uiState?.needsConditionMigration == true
@@ -163,13 +151,12 @@ fun ScenarioListScreen(
         onBackupSelectionClick = viewModel::toggleScenarioSelectionForBackup,
         onRenameClick = onRenameScenario,
         onCopyClick = onCopyScenario,
-        onTileClick = { item -> if (item.tileSlot == null) onTileClicked(item) else viewModel.unbindTile(item) },
+        onTileClick = { item -> onTileClicked(item) },
         onDeleteClick = viewModel::requestScenarioDeletion,
         onSortTypeClick = viewModel::updateSortType,
         onSmartChipClick = viewModel::updateSmartVisible,
         onDumbChipClick = viewModel::updateDumbVisible,
         onSortOrderClick = viewModel::updateSortOrder,
-        snackbarHostState = snackbarHostState,
     )
 
     when (val dialog = uiState?.dialog) {
@@ -215,7 +202,6 @@ internal fun ScenarioList(
     onDumbChipClick: (Boolean) -> Unit,
     onSortOrderClick: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val fabScrollConnection = remember { HideOnScrollConnection() }
@@ -259,7 +245,6 @@ internal fun ScenarioList(
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .nestedScroll(fabScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             ScenarioListTopBar(
                 type = uiState?.type ?: ScenarioListUiState.Type.SELECTION,
@@ -318,34 +303,6 @@ internal fun ScenarioList(
                 onDumbChipClick = onDumbChipClick,
                 onSortOrderClick = onSortOrderClick,
             )
-        }
-    }
-}
-
-/** Tells the user that a tile was removed, letting them restore it. A new removal replaces the message. */
-@Composable
-private fun TileUnboundSnackbarEffect(
-    unboundTile: TileBinding?,
-    snackbarHostState: SnackbarHostState,
-    onUndo: (TileBinding) -> Unit,
-    onDismissed: (TileBinding) -> Unit,
-) {
-    val message = unboundTile?.let { stringResource(R.string.message_tile_removed, it.slot) }
-    val undoLabel = stringResource(R.string.button_undo)
-    val currentOnUndo by rememberUpdatedState(onUndo)
-    val currentOnDismissed by rememberUpdatedState(onDismissed)
-
-    LaunchedEffect(unboundTile) {
-        if (unboundTile == null || message == null) return@LaunchedEffect
-
-        val result = snackbarHostState.showSnackbar(
-            message = message,
-            actionLabel = undoLabel,
-            duration = SnackbarDuration.Long,
-        )
-        when (result) {
-            SnackbarResult.ActionPerformed -> currentOnUndo(unboundTile)
-            SnackbarResult.Dismissed -> currentOnDismissed(unboundTile)
         }
     }
 }

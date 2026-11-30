@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model
 
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
-import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -32,7 +31,6 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
  * @param listContent the content of the scenario list.
  * @param dialog the dialog displayed above the list, null if there is none.
  * @param needsConditionMigration true if the legacy image conditions must be migrated.
- * @param unboundTile the tile binding just removed by the user, that can still be restored. Null if there is none.
  */
 data class ScenarioListUiState(
     val type: Type,
@@ -41,7 +39,6 @@ data class ScenarioListUiState(
     val listContent: List<Item>,
     val dialog: Dialog?,
     val needsConditionMigration: Boolean,
-    val unboundTile: TileBinding? = null,
 ) {
 
     /** True when there is no scenario at all, the user can only create one. */

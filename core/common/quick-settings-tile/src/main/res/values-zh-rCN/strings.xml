@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">运行中</string>
     <string name="qs_tile_subtitle_other_scenario_running">另一个场景正在运行</string>
     <string name="qs_tile_subtitle_tutorial_running">教程进行中</string>
+    <string name="qs_tile_subtitle_unbound">无场景</string>
 </resources>

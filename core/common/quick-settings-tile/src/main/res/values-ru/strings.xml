@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">Выполняется</string>
     <string name="qs_tile_subtitle_other_scenario_running">Выполняется другой сценарий</string>
     <string name="qs_tile_subtitle_tutorial_running">Руководство запущено</string>
+    <string name="qs_tile_subtitle_unbound">Нет сценария</string>
 </resources>

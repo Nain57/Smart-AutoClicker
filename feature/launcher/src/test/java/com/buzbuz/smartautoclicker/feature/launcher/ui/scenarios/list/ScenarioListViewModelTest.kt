@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
-import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -96,9 +95,6 @@ class ScenarioListViewModelTest {
         every { mockSmartRepository.legacyConditionsCount } returns legacyConditionsCountFlow
         coEvery { mockSmartRepository.deleteScenario(any()) } just runs
         coEvery { mockDumbRepository.deleteDumbScenario(any()) } just runs
-        coEvery { mockQSTileRepository.getTileBinding(any()) } returns null
-        coEvery { mockQSTileRepository.bindTile(any()) } just runs
-        coEvery { mockQSTileRepository.unbindTile(any()) } just runs
         coEvery { mockQSTileRepository.unbindScenarioTile(any(), any()) } just runs
 
         viewModel = ScenarioListViewModel(
@@ -563,99 +559,6 @@ class ScenarioListViewModelTest {
     }
 
     @Test
-    fun `confirmScenarioDeletion drops the pending undo of its tile`() = runTest {
-        collectUiState()
-        val binding = tileBinding(slot = 2, scenarioId = 1, isSmart = true)
-        coEvery { mockQSTileRepository.getTileBinding(2) } returns binding
-        viewModel.unbindTile(smartItem(id = 1).copy(tileSlot = 2))
-
-        viewModel.requestScenarioDeletion(smartItem(id = 1))
-        viewModel.confirmScenarioDeletion()
-
-        assertNull(currentState().unboundTile)
-    }
-
-    // endregion
-
-    // region tile
-
-    @Test
-    fun `unbindTile unbinds the slot and keeps the binding for the undo`() = runTest {
-        collectUiState()
-        val binding = tileBinding(slot = 3, scenarioId = 1, isSmart = true, autoStart = true, hideOverlay = true)
-        coEvery { mockQSTileRepository.getTileBinding(3) } returns binding
-
-        viewModel.unbindTile(smartItem(id = 1).copy(tileSlot = 3))
-
-        coVerify(exactly = 1) { mockQSTileRepository.unbindTile(3) }
-        assertEquals(binding, currentState().unboundTile)
-    }
-
-    @Test
-    fun `unbindTile without tile slot does nothing`() = runTest {
-        collectUiState()
-
-        viewModel.unbindTile(smartItem(id = 1))
-
-        coVerify(exactly = 0) { mockQSTileRepository.unbindTile(any()) }
-        assertNull(currentState().unboundTile)
-    }
-
-    @Test
-    fun `unbindTile of a slot bound to another scenario does nothing`() = runTest {
-        collectUiState()
-        coEvery { mockQSTileRepository.getTileBinding(1) } returns tileBinding(slot = 1, scenarioId = 1, isSmart = false)
-
-        viewModel.unbindTile(smartItem(id = 1).copy(tileSlot = 1))
-
-        coVerify(exactly = 0) { mockQSTileRepository.unbindTile(any()) }
-        assertNull(currentState().unboundTile)
-    }
-
-    @Test
-    fun `undoTileUnbind restores the binding with its options`() = runTest {
-        collectUiState()
-        val binding = tileBinding(slot = 2, scenarioId = 4, isSmart = false, autoStart = true, hideOverlay = true)
-        coEvery { mockQSTileRepository.getTileBinding(2) } returns binding
-        viewModel.unbindTile(dumbItem(id = 4).copy(tileSlot = 2))
-
-        viewModel.undoTileUnbind(binding)
-
-        coVerify(exactly = 1) { mockQSTileRepository.bindTile(binding) }
-        assertNull(currentState().unboundTile)
-    }
-
-    @Test
-    fun `undoTileUnbind of a replaced removal does nothing`() = runTest {
-        collectUiState()
-        val first = tileBinding(slot = 1, scenarioId = 1, isSmart = true)
-        val second = tileBinding(slot = 2, scenarioId = 2, isSmart = true)
-        coEvery { mockQSTileRepository.getTileBinding(1) } returns first
-        coEvery { mockQSTileRepository.getTileBinding(2) } returns second
-        viewModel.unbindTile(smartItem(id = 1).copy(tileSlot = 1))
-        viewModel.unbindTile(smartItem(id = 2).copy(tileSlot = 2))
-
-        viewModel.undoTileUnbind(first)
-
-        coVerify(exactly = 0) { mockQSTileRepository.bindTile(any()) }
-        assertEquals(second, currentState().unboundTile)
-    }
-
-    @Test
-    fun `dismissTileUnbind keeps the tile unbound`() = runTest {
-        collectUiState()
-        val binding = tileBinding(slot = 1, scenarioId = 1, isSmart = true)
-        coEvery { mockQSTileRepository.getTileBinding(1) } returns binding
-        viewModel.unbindTile(smartItem(id = 1).copy(tileSlot = 1))
-
-        viewModel.dismissTileUnbind(binding)
-        viewModel.undoTileUnbind(binding)
-
-        assertNull(currentState().unboundTile)
-        coVerify(exactly = 0) { mockQSTileRepository.bindTile(any()) }
-    }
-
-    @Test
     fun `dismissDialog removes the dialog`() = runTest {
         collectUiState()
         viewModel.requestScenarioDeletion(smartItem(id = 1))
@@ -710,15 +613,6 @@ class ScenarioListViewModelTest {
             groups = listOf(EventGroupSummary(id = Identifier(databaseId = 1), name = "Group", eventCount = 1)),
             eventCount = 1,
         )
-
-    private fun tileBinding(
-        slot: Int,
-        scenarioId: Long,
-        isSmart: Boolean,
-        autoStart: Boolean = false,
-        hideOverlay: Boolean = false,
-    ): TileBinding =
-        TileBinding(slot, scenarioId, isSmart, autoStart, hideOverlay)
 
     private fun emptySmartItem(id: Long): Item.ScenarioItem.Smart =
         smartItem(id = id, name = "Empty $id").copy(groups = emptyList(), eventCount = 0)

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2024 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="dialog_title_scenario_tile">Плитка быстрых настроек</string>
+    <string name="message_scenario_tile">Запускайте %1$s с плитки быстрых настроек.</string>
+    <string name="message_scenario_tile_add_hint">Затем добавьте её в быстрые настройки: откройте их, нажмите «Изменить» и перетащите плитку с названием сценария.</string>
+    <string name="item_title_tile_slot">Плитка %1$d</string>
+    <string name="item_desc_tile_slot_free">Свободна</string>
+    <string name="field_tile_auto_start_title">Автозапуск</string>
+    <string name="field_tile_auto_start_desc">Запускать сценарий сразу после загрузки.</string>
+    <string name="field_tile_hide_overlay_title">Скрывать наложение</string>
+    <string name="field_tile_hide_overlay_desc">Скрывать плавающее меню после запуска сценария. Нажмите на плитку ещё раз, чтобы остановить его.</string>
+</resources>

@@ -138,17 +138,6 @@
     <string name="button_condition_migration_start">開始移轉</string>
     <string name="button_condition_migration_running">正在移轉</string>
     <string name="button_condition_migration_finished">確定</string>
-    <string name="dialog_title_scenario_tile">快速設定方塊</string>
-    <string name="message_scenario_tile">從快速設定面板的方塊啟動「%1$s」。</string>
-    <string name="message_scenario_tile_add_hint">接著將其新增至快速設定面板：開啟面板，輕觸「編輯」，再拖曳帶有情境名稱的方塊。</string>
-    <string name="item_title_tile_slot">方塊 %1$d</string>
-    <string name="item_desc_tile_slot_free">空閒</string>
-    <string name="field_tile_auto_start_title">自動開始</string>
-    <string name="field_tile_auto_start_desc">情境載入後立即開始執行。</string>
-    <string name="field_tile_hide_overlay_title">隱藏覆蓋層</string>
-    <string name="field_tile_hide_overlay_desc">情境開始執行後隱藏懸浮選單。再次輕觸方塊即可停止。</string>
-    <string name="message_tile_removed">已移除方塊 %1$d</string>
-    <string name="button_undo">復原</string>
     <string name="content_desc_tile_slot">快速設定方塊 %1$d</string>
 
     <string name="dialog_title_create_backup">建立備份</string>

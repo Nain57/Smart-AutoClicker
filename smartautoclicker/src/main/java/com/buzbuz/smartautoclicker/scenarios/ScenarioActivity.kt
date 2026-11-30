@@ -41,6 +41,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioNavHost
+import com.buzbuz.smartautoclicker.feature.qstile.navigation.navigateToScenarioTile
+import com.buzbuz.smartautoclicker.feature.qstile.navigation.scenarioTileSheet
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -73,6 +75,10 @@ class ScenarioActivity : AppCompatActivity() {
                 ScenarioNavHost(
                     onStartScenario = ::startScenario,
                     onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
+                    onScenarioTileClicked = { scenarioId, isSmart, scenarioName ->
+                        navigateToScenarioTile(scenarioId, isSmart, scenarioName)
+                    },
+                    externalDestinations = { navController -> scenarioTileSheet(navController) },
                 )
                 PermissionDialogHost()
                 AccessibilityTroubleshootingDialogHost()

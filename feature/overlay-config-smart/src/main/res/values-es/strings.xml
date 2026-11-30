@@ -117,7 +117,7 @@
 
     <!-- Dialog Scenario =========================================================================================== -->
 
-    <string name="dialog_title_scenario_config">Guión</string>
+    <string name="dialog_title_scenario_config">Escenario</string>
 
     <string name="message_empty_screen_event_title">¡Sin eventos de pantalla!</string>
     <string name="message_empty_screen_event_desc">Un evento de pantalla contiene un conjunto de acciones ejecutadas cuando se detecta una condición específica en la pantalla.\nNecesita al menos una pantalla o evento desencadenante en su escenario para ejecutarlo.</string>

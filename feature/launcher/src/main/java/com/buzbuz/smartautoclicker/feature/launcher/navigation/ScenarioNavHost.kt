@@ -16,36 +16,17 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogProperties
 
 import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupScreen
@@ -58,8 +39,6 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.ConditionsMigrationScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameScreen
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile.ScenarioTileRoute
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile.ScenarioTileScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.SettingsScreen
 
 import kotlinx.serialization.Serializable
@@ -80,11 +59,17 @@ internal data object SettingsRoute
  * Screens of the [com.buzbuz.smartautoclicker.scenarios.ScenarioActivity].
  * The navigation to the screens that are not migrated to Compose yet, or that are outside of this graph, is
  * delegated to the caller.
+ *
+ * @param onScenarioTileClicked navigates to the screen binding a scenario to a Quick Settings tile, added to the graph
+ * by [externalDestinations].
+ * @param externalDestinations the destinations of the graph provided by other feature modules.
  */
 @Composable
 fun ScenarioNavHost(
     onStartScenario: (scenario: Identifiable) -> Unit,
     onTutorialsClicked: () -> Unit,
+    onScenarioTileClicked: NavController.(scenarioId: Long, isSmart: Boolean, scenarioName: String) -> Unit,
+    externalDestinations: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val navController = rememberNavController()
 
@@ -112,12 +97,10 @@ fun ScenarioNavHost(
                     )
                 },
                 onTileClicked = { item ->
-                    navController.navigate(
-                        ScenarioTileRoute(
-                            scenarioId = item.scenario.id.databaseId,
-                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Smart,
-                            scenarioName = item.displayName,
-                        )
+                    navController.onScenarioTileClicked(
+                        item.scenario.id.databaseId,
+                        item is ScenarioListUiState.Item.ScenarioItem.Smart,
+                        item.displayName,
                     )
                 },
                 onBackupRequested = { request -> navController.navigate(request.toRoute()) },
@@ -133,7 +116,7 @@ fun ScenarioNavHost(
             SettingsScreen(onNavigateUp = { navController.popBackStack<SettingsRoute>(inclusive = true) })
         }
         dialog<ScenarioCreationRoute>(dialogProperties = SheetDialogProperties) {
-            SheetContainer {
+            SheetDialogContainer {
                 ScenarioCreationScreen(
                     onDismiss = { navController.popBackStack<ScenarioCreationRoute>(inclusive = true) },
                 )
@@ -149,11 +132,6 @@ fun ScenarioNavHost(
                 onDismiss = { navController.popBackStack<ScenarioRenameRoute>(inclusive = true) },
             )
         }
-        dialog<ScenarioTileRoute>(dialogProperties = AlertDialogProperties) {
-            ScenarioTileScreen(
-                onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
-            )
-        }
         dialog<ConditionsMigrationRoute>(dialogProperties = BlockingAlertDialogProperties) {
             ConditionsMigrationScreen(
                 onDismiss = { navController.popBackStack<ConditionsMigrationRoute>(inclusive = true) },
@@ -164,6 +142,7 @@ fun ScenarioNavHost(
                 onDismiss = { navController.popBackStack<BackupRoute>(inclusive = true) },
             )
         }
+        externalDestinations(navController)
     }
 }
 
@@ -177,50 +156,8 @@ private fun BackupRequest.toRoute(): BackupRoute =
         )
     }
 
-/**
- * Container of the dialog destinations displayed as a bottom sheet, with the same values as the overlay sheets.
- * As the View based dialogs, touching outside of the sheet doesn't dismiss it.
- */
-@Composable
-private fun SheetContainer(content: @Composable () -> Unit) {
-    val visibleState = remember { MutableTransitionState(false).apply { targetState = true } }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout)),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        AnimatedVisibility(
-            visibleState = visibleState,
-            enter = slideInVertically(tween(SHEET_SHOW_DURATION_MS, easing = LinearOutSlowInEasing)) { it },
-        ) {
-            Surface(
-                modifier = Modifier
-                    .widthIn(max = SheetMaxWidth)
-                    .fillMaxWidth(),
-                shape = SheetShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            ) {
-                // The sheet background goes behind the navigation bar, not its content
-                Box(modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))) {
-                    content()
-                }
-            }
-        }
-    }
-}
-
-/** Full screen window, the [SheetContainer] handles the position and the insets. */
-private val SheetDialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-
 /** As the View based dialogs, touching outside of the alert doesn't dismiss it. */
 private val AlertDialogProperties = DialogProperties(dismissOnClickOutside = false)
 
 /** Alert that can only be closed with its own buttons. */
 private val BlockingAlertDialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
-
-/** Same shape as Widget.Material3.BottomSheet.Modal, wider to use more of the screen in landscape. */
-private val SheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-private val SheetMaxWidth = 800.dp
-private const val SHEET_SHOW_DURATION_MS = 250

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.tile
+package com.buzbuz.smartautoclicker.feature.qstile.ui.binding
 
 import android.app.StatusBarManager
 import android.content.ComponentName
@@ -25,7 +25,7 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 
-import com.buzbuz.smartautoclicker.feature.launcher.R
+import com.buzbuz.smartautoclicker.feature.qstile.R
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -70,6 +70,6 @@ private fun PackageManager.isComponentEnabled(componentName: ComponentName): Boo
 private val COMPONENT_ENABLED_TIMEOUT = 2.seconds
 private val COMPONENT_ENABLED_POLL_DELAY = 50.milliseconds
 /** The package change broadcast is sent 1s after the change. */
-private val SYSTEM_UI_PACKAGE_CHANGE_DELAY = 1500.milliseconds
+private val SYSTEM_UI_PACKAGE_CHANGE_DELAY = 1000.milliseconds
 
 private const val TAG = "AddTileRequest"

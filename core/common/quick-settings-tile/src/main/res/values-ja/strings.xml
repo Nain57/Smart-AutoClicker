@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">実行中</string>
     <string name="qs_tile_subtitle_other_scenario_running">別のシナリオを実行中</string>
     <string name="qs_tile_subtitle_tutorial_running">チュートリアル実行中</string>
+    <string name="qs_tile_subtitle_unbound">シナリオなし</string>
 </resources>

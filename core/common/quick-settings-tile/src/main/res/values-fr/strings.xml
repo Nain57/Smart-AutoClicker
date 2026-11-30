@@ -20,4 +20,5 @@
     <string name="qs_tile_subtitle_running">En cours</string>
     <string name="qs_tile_subtitle_other_scenario_running">Un autre scénario est en cours</string>
     <string name="qs_tile_subtitle_tutorial_running">Tutoriel en cours</string>
+    <string name="qs_tile_subtitle_unbound">Aucun scénario</string>
 </resources>

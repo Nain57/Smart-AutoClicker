@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2024 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="dialog_title_scenario_tile">Mosaico de ajustes rápidos</string>
+    <string name="message_scenario_tile">Inicia %1$s desde un mosaico de los ajustes rápidos.</string>
+    <string name="message_scenario_tile_add_hint">Después, añádelo en los ajustes rápidos: ábrelos, toca Editar y arrastra el mosaico con el nombre del escenario.</string>
+    <string name="item_title_tile_slot">Mosaico %1$d</string>
+    <string name="item_desc_tile_slot_free">Libre</string>
+    <string name="field_tile_auto_start_title">Inicio automático</string>
+    <string name="field_tile_auto_start_desc">Iniciar el escenario en cuanto se cargue.</string>
+    <string name="field_tile_hide_overlay_title">Ocultar la superposición</string>
+    <string name="field_tile_hide_overlay_desc">Ocultar el menú flotante cuando el escenario esté en ejecución. Toca el mosaico de nuevo para detenerlo.</string>
+</resources>

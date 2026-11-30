@@ -19,7 +19,7 @@
 
     <string name="activity_scenario_title">Escenarios</string>
     <string name="activity_settings_title">Ajustes</string>
-    <string name="dialog_title_add_scenario">Nuevo guión</string>
+    <string name="dialog_title_add_scenario">Nuevo escenario</string>
     <string name="menu_item_title_export">Exportar</string>
     <string name="menu_item_title_select_all">Seleccionar todo</string>
     <string name="menu_item_title_cancel">Cancelar</string>
@@ -115,12 +115,12 @@
     <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo profesional</string>
     <string name="item_title_dumb_scenario">Simple</string>
     <string name="item_title_smart_scenario">Elegante</string>
-    <string name="message_empty_scenario_list">Crea tu primer guión y empieza a automatizar tareas en tu teléfono</string>
+    <string name="message_empty_scenario_list">Crea tu primer escenario y empieza a automatizar tareas en tu teléfono</string>
     <string name="message_scenario_smart_empty">Inícialo para crear tu primer evento.</string>
     <string name="message_scenario_dumb_empty">Inícialo para crear tu primera acción.</string>
-    <string name="message_backup_select_scenarios">Selecciona los guiones que quieres incluir en la copia de seguridad.</string>
+    <string name="message_backup_select_scenarios">Selecciona los escenarios que quieres incluir en la copia de seguridad.</string>
     <string name="message_delete_scenario">Esto eliminará %1$s. Estás seguro ?</string>
-    <string name="button_text_create_scenario">Crear un guión</string>
+    <string name="button_text_create_scenario">Crear un escenario</string>
     <string name="button_scenario_rename">Renombrar</string>
     <string name="button_scenario_copy">Copiar</string>
     <string name="button_scenario_tile">Mosaico</string>
@@ -130,7 +130,7 @@
     <string name="content_desc_hide_scenario_details">Ocultar detalles</string>
     <string name="content_desc_sort_order_default">Orden predeterminado</string>
     <string name="content_desc_sort_order_reversed">Orden inverso</string>
-    <string name="content_desc_add_scenario">Crear un nuevo guión</string>
+    <string name="content_desc_add_scenario">Crear un nuevo escenario</string>
     <string name="default_scenario_name">Nombre predeterminado</string>
     <string name="field_show_scenario_filters_ui_title">Mostrar filtros de escenarios</string>
     <string name="field_show_scenario_filters_ui_desc">Muestra u oculta los filtros en la pantalla de lista de escenarios.</string>
@@ -151,9 +151,9 @@
     <string name="message_backup">Crea o importa un archivo zip de escenarios</string>
     <string name="button_import">Importar</string>
     <string name="button_export">Exportar</string>
-    <string name="dialog_title_delete_scenario">Eliminar guión</string>
-    <string name="dialog_title_copy_scenario">Copiar guión</string>
-    <string name="dialog_title_rename_scenario">Renombrar guión</string>
+    <string name="dialog_title_delete_scenario">Eliminar escenario</string>
+    <string name="dialog_title_copy_scenario">Copiar escenario</string>
+    <string name="dialog_title_rename_scenario">Renombrar escenario</string>
     <string name="dialog_condition_migration_title">Migración</string>
     <string name="message_condition_migration_desc">El formato de las imágenes de Klick\'r ha cambiado y es necesario actualizar su escenario.         Esto puede tardar unos minutos dependiendo de la cantidad de condiciones para migrar.</string>
     <string name="message_condition_migration_count">%1$d Imagen Condiciones para migrar.</string>
@@ -162,17 +162,6 @@
     <string name="button_condition_migration_start">Emigrar</string>
     <string name="button_condition_migration_running">Migrar</string>
     <string name="button_condition_migration_finished">DE ACUERDO</string>
-    <string name="dialog_title_scenario_tile">Mosaico de ajustes rápidos</string>
-    <string name="message_scenario_tile">Inicia %1$s desde un mosaico de los ajustes rápidos.</string>
-    <string name="message_scenario_tile_add_hint">Después, añádelo en los ajustes rápidos: ábrelos, toca Editar y arrastra el mosaico con el nombre del escenario.</string>
-    <string name="item_title_tile_slot">Mosaico %1$d</string>
-    <string name="item_desc_tile_slot_free">Libre</string>
-    <string name="field_tile_auto_start_title">Inicio automático</string>
-    <string name="field_tile_auto_start_desc">Iniciar el escenario en cuanto se cargue.</string>
-    <string name="field_tile_hide_overlay_title">Ocultar la superposición</string>
-    <string name="field_tile_hide_overlay_desc">Ocultar el menú flotante cuando el escenario esté en ejecución. Toca el mosaico de nuevo para detenerlo.</string>
-    <string name="message_tile_removed">Mosaico %1$d eliminado</string>
-    <string name="button_undo">Deshacer</string>
     <string name="content_desc_tile_slot">Mosaico de ajustes rápidos %1$d</string>
 
     <!--
@@ -200,8 +189,8 @@
     <string name="message_backup_create_error">Se ha producido un error y se ha cancelado la exportación de la copia de seguridad</string>
     <string name="message_backup_import_progress">Importando copia de seguridad: %1$d</string>
     <string name="message_backup_import_verification">Verificación de datos</string>
-    <string name="message_backup_import_completed">Importación completada\n%1$d guión importado</string>
-    <string name="message_backup_import_completed_with_error">Importación completada\n%1$d guiones importados\n%2$d errores</string>
+    <string name="message_backup_import_completed">Importación completada\n%1$d escenario importado</string>
+    <string name="message_backup_import_completed_with_error">Importación completada\n%1$d escenarios importados\n%2$d errores</string>
     <string name="message_backup_import_error">Se ha producido un error y se ha cancelado la importación de la copia de seguridad</string>
     <string name="message_backup_import_compatibility">"Algunos de los escenarios importados se generaron desde un dispositivo con una pantalla diferente, lo que podría causar problemas con las coordenadas de detección y acción.\n\nPara solucionarlo, debes tomar nuevas capturas de pantalla para tus condiciones y actualizar las posiciones de clic/gesto."</string>
     <string name="message_backup_error_no_zip_app">"No se encontró ninguna aplicación en el dispositivo para manejar la carga/guardado de un archivo ZIP."</string>
