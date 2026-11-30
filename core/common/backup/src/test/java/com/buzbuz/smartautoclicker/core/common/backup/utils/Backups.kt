@@ -16,13 +16,13 @@
  */
 package com.buzbuz.smartautoclicker.core.common.backup.utils
 
-import com.buzbuz.smartautoclicker.core.common.backup.data.BackupProgress
-import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
-import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
+import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioDecodeResult
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -74,31 +74,6 @@ internal fun zipStreamOnEntry(name: String, content: ByteArray): ZipInputStream 
     return ZipInputStream(ByteArrayInputStream(zipContent)).apply { nextEntry }
 }
 
-/** Records all calls to a [BackupProgress]. */
-internal class ProgressRecorder {
-
-    val progressValues: MutableList<Pair<Int?, Int?>> = mutableListOf()
-    var completed: Completed? = null
-        private set
-    var errorCount: Int = 0
-        private set
-    var verificationCount: Int = 0
-        private set
-
-    val backupProgress: BackupProgress = BackupProgress(
-        onProgressChanged = { current, max -> progressValues.add(current to max) },
-        onCompleted = { dumbs, smarts, failureCount, compatWarning ->
-            // Data sources provides their live lists, copy them to keep them through a reset
-            completed = Completed(dumbs.toList(), smarts.toList(), failureCount, compatWarning)
-        },
-        onError = { errorCount++ },
-        onVerification = { verificationCount++ },
-    )
-
-    data class Completed(
-        val dumbScenarios: List<DumbScenarioWithActions>,
-        val smartScenarios: List<SmartBackupScenario>,
-        val failureCount: Int,
-        val compatWarning: Boolean,
-    )
-}
+/** Decodes a scenario, or returns null if it isn't [ScenarioDecodeResult.Decoded]. */
+internal fun <T> ScenarioBackupSerializer<T>.deserialize(jsonStream: InputStream): T? =
+    (decode(jsonStream) as? ScenarioDecodeResult.Decoded)?.backup

@@ -23,6 +23,8 @@ import androidx.navigation.compose.composable
 
 import com.buzbuz.smartautoclicker.feature.backup.ui.export.ExportScreen
 import com.buzbuz.smartautoclicker.feature.backup.ui.home.BackupHomeScreen
+import com.buzbuz.smartautoclicker.feature.backup.ui.importing.ImportScreen
+import com.buzbuz.smartautoclicker.feature.backup.ui.importing.rememberBackupFilePicker
 
 import kotlinx.serialization.Serializable
 
@@ -33,24 +35,37 @@ data object BackupHomeRoute
 @Serializable
 internal data object ExportRoute
 
+/** @param fileUri the backup file chosen by the user, provided by the DocumentProvider. */
+@Serializable
+internal data class ImportRoute(val fileUri: String)
+
 /** Open the backup home screen, added to the graph by [backupGraph]. */
 fun NavController.navigateToBackup() {
     navigate(BackupHomeRoute)
 }
 
-/** Add the backup screens (home, export) to the graph of [navController]. */
+/** Add the backup screens (home, export, import) to the graph of [navController]. */
 fun NavGraphBuilder.backupGraph(navController: NavController) {
     composable<BackupHomeRoute> {
+        val pickBackupFile = rememberBackupFilePicker { fileUri ->
+            navController.navigate(ImportRoute(fileUri.toString()))
+        }
+
         BackupHomeScreen(
             onNavigateUp = dropUnlessResumed { navController.popBackStack<BackupHomeRoute>(inclusive = true) },
             onExportClick = dropUnlessResumed { navController.navigate(ExportRoute) },
-            // TODO Phase 4: open the import flow
-            onImportClick = {},
+            onImportClick = dropUnlessResumed(block = pickBackupFile),
         )
     }
     composable<ExportRoute> {
         ExportScreen(
             onClose = { navController.popBackStack<ExportRoute>(inclusive = true) },
+        )
+    }
+    composable<ImportRoute> {
+        ImportScreen(
+            onNavigateUp = { navController.popBackStack<ImportRoute>(inclusive = true) },
+            onImportFinished = { navController.popBackStack<BackupHomeRoute>(inclusive = true) },
         )
     }
 }

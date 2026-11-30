@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioDecodeResult
+import com.buzbuz.smartautoclicker.core.common.backup.utils.deserialize
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DUMB_DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionType

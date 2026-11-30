@@ -39,15 +39,6 @@ internal interface ScenarioBackupSerializer<T> {
      */
     fun decode(jsonStream: InputStream): ScenarioDecodeResult<T>
 
-    /**
-     * Deserialize a scenario.
-     *
-     * @param jsonStream the stream to deserialize from.
-     *
-     * @return the scenario backup deserialized from the json, or null if it can't be read.
-     */
-    fun deserialize(jsonStream: InputStream): T? =
-        (decode(jsonStream) as? ScenarioDecodeResult.Decoded)?.backup
 }
 
 /** Result of the decoding of a scenario backup json. */

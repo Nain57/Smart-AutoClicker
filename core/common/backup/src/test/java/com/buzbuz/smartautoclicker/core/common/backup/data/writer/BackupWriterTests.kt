@@ -22,7 +22,6 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
-import com.buzbuz.smartautoclicker.core.common.backup.data.BackupEngine
 import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbScenarioSerializer
 import com.buzbuz.smartautoclicker.core.common.backup.data.file.BackupFileInfoReader
 import com.buzbuz.smartautoclicker.core.common.backup.data.smart.ScenarioSerializer
@@ -32,11 +31,11 @@ import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemSta
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportProgress
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportStep
 import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBackupCodec
-import com.buzbuz.smartautoclicker.core.common.backup.utils.ProgressRecorder
 import com.buzbuz.smartautoclicker.core.common.backup.utils.TEST_CONDITION_CONTENT
 import com.buzbuz.smartautoclicker.core.common.backup.utils.TEST_SCREEN_SIZE
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
 import com.buzbuz.smartautoclicker.core.common.backup.utils.createBackupReader
+import com.buzbuz.smartautoclicker.core.common.backup.utils.deserialize
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.common.backup.utils.event
 import com.buzbuz.smartautoclicker.core.common.backup.utils.imageCondition
@@ -188,17 +187,6 @@ class BackupWriterTests {
         val items = createBackupReader(contentResolver, codec).readContent(zipUri).items
 
         assertEquals(List(3) { BackupItemStatus.IMPORTABLE }, items.map { it.status })
-    }
-
-    @Test
-    fun write_thenRead_withTheLegacyEngine() = runTest {
-        writer.write(zipUri, listOf(DUMB_2), listOf(SMART_2, SMART_3), TEST_SCREEN_SIZE).toList()
-        val importDir = tempFolder.newFolder("import")
-        val recorder = ProgressRecorder()
-
-        BackupEngine(importDir, contentResolver, codec).loadBackup(zipUri, TEST_SCREEN_SIZE, recorder.backupProgress)
-
-        assertEquals(ProgressRecorder.Completed(listOf(DUMB_2), listOf(SMART_2, SMART_3), 0, false), recorder.completed)
     }
 
     @Test

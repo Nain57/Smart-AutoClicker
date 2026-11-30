@@ -122,85 +122,6 @@ class BackupRepositoryTests {
     }
 
     @Test
-    fun createScenarioBackup() = runTest {
-        val states = repository.createScenarioBackup(
-            zipFileUri = zipUri,
-            dumbScenarios = listOf(DUMB_SCENARIO.scenario.id),
-            smartScenarios = listOf(SMART_SCENARIO.scenarioId),
-            screenSize = SCREEN_SIZE,
-        ).toList()
-
-        assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = false), states.last())
-        assertEquals(List(3) { Backup.Loading(it, 2) }, states.dropLast(1))
-    }
-
-    @Test
-    fun createScenarioBackup_unknownScenarios_areSkipped() = runTest {
-        val states = repository.createScenarioBackup(
-            zipFileUri = zipUri,
-            dumbScenarios = listOf(DUMB_SCENARIO.scenario.id, 99L),
-            smartScenarios = listOf(98L),
-            screenSize = SCREEN_SIZE,
-        ).toList()
-
-        assertEquals(Backup.Completed(successCount = 1, failureCount = 0, compatWarning = false), states.last())
-    }
-
-    @Test
-    fun createScenarioBackup_error() = runTest {
-        every { contentResolver.openOutputStream(zipUri, "wt") } throws FileNotFoundException()
-
-        val states = repository.createScenarioBackup(
-            zipFileUri = zipUri,
-            dumbScenarios = listOf(DUMB_SCENARIO.scenario.id),
-            smartScenarios = emptyList(),
-            screenSize = SCREEN_SIZE,
-        ).toList()
-
-        assertEquals(Backup.Error, states.last())
-    }
-
-    @Test
-    fun restoreScenarioBackup() = runTest {
-        createBackup()
-
-        val states = repository.restoreScenarioBackup(zipUri, SCREEN_SIZE).toList()
-
-        assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = false), states.last())
-        assertEquals(Backup.Verification, states[states.lastIndex - 1])
-        coVerify(exactly = 1) { dumbRepository.addDumbScenarioCopy(DUMB_SCENARIO, DUMB_SCENARIO.scenario.name) }
-        coVerify(exactly = 1) { smartRepository.addScenarioCopy(SMART_SCENARIO.content) }
-    }
-
-    @Test
-    fun restoreScenarioBackup_differentScreenSize() = runTest {
-        createBackup()
-
-        val states = repository.restoreScenarioBackup(zipUri, Point(1440, 3200)).toList()
-
-        assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = true), states.last())
-    }
-
-    @Test
-    fun restoreScenarioBackup_insertionFailures() = runTest {
-        createBackup()
-        coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>(), any()) } returns null
-
-        val states = repository.restoreScenarioBackup(zipUri, SCREEN_SIZE).toList()
-
-        assertEquals(Backup.Completed(successCount = 1, failureCount = 1, compatWarning = false), states.last())
-    }
-
-    @Test
-    fun restoreScenarioBackup_error() = runTest {
-        every { contentResolver.openInputStream(zipUri) } throws FileNotFoundException()
-
-        val states = repository.restoreScenarioBackup(zipUri, SCREEN_SIZE).toList()
-
-        assertEquals(Backup.Error, states.last())
-    }
-
-    @Test
     fun exportScenarios() = runTest {
         val states = repository.exportScenarios(
             zipFileUri = zipUri,
@@ -276,12 +197,4 @@ class BackupRepositoryTests {
         assertEquals(BackupFileInfo(zipUri, "backup.zip", null, null, null), repository.getBackupFileInfo(zipUri))
     }
 
-    private suspend fun createBackup() {
-        repository.createScenarioBackup(
-            zipFileUri = zipUri,
-            dumbScenarios = listOf(DUMB_SCENARIO.scenario.id),
-            smartScenarios = listOf(SMART_SCENARIO.scenarioId),
-            screenSize = SCREEN_SIZE,
-        ).toList()
-    }
 }

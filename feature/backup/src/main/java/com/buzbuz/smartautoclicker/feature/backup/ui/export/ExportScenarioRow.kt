@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.backup.domain.ExportableScenario
+import com.buzbuz.smartautoclicker.feature.backup.ui.common.backupListRowShape
 
 /**
  * A scenario that can be selected for the export: `[type avatar] name and summary [checkbox]`.
@@ -68,7 +67,7 @@ internal fun ExportScenarioRow(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = rowShape(isFirst, isLast),
+        shape = backupListRowShape(isFirst, isLast),
         color = rowColor,
     ) {
         Row(
@@ -117,17 +116,7 @@ private fun scenarioSummaryText(scenario: ExportableScenario): String =
         is ExportableScenario.Dumb -> dumbScenarioSummaryText(scenario.actionCount, scenario.repeatCount)
     }
 
-private fun rowShape(isFirst: Boolean, isLast: Boolean): Shape =
-    RoundedCornerShape(
-        topStart = if (isFirst) OuterCornerRadius else InnerCornerRadius,
-        topEnd = if (isFirst) OuterCornerRadius else InnerCornerRadius,
-        bottomStart = if (isLast) OuterCornerRadius else InnerCornerRadius,
-        bottomEnd = if (isLast) OuterCornerRadius else InnerCornerRadius,
-    )
-
 private val RowMinHeight = 72.dp
-private val OuterCornerRadius = 20.dp
-private val InnerCornerRadius = 4.dp
 
 @ComponentPreviews
 @Composable

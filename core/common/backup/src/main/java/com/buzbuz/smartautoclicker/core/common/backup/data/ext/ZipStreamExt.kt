@@ -17,7 +17,6 @@
 package com.buzbuz.smartautoclicker.core.common.backup.data.ext
 
 import java.io.File
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
@@ -29,13 +28,3 @@ internal fun ZipOutputStream.writeEntryFile(entry: File) {
         input.copyTo(this)
     }
 }
-
-/**
- * Read a file into from this zip stream.
- * @param output the file to put the content into.
- */
-internal fun ZipInputStream.readAndCopyEntryFile(output: File) =
-    output.outputStream().use { outputStream ->
-        copyTo(outputStream)
-    }
-    

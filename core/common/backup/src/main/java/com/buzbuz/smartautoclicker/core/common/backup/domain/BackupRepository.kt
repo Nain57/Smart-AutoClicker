@@ -24,8 +24,6 @@ import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbDatabase
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
-import com.buzbuz.smartautoclicker.core.common.backup.data.BackupEngine
-import com.buzbuz.smartautoclicker.core.common.backup.data.BackupProgress
 import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbScenarioSerializer
 import com.buzbuz.smartautoclicker.core.common.backup.data.file.BackupFileInfoReader
 import com.buzbuz.smartautoclicker.core.common.backup.data.importer.BackupImporter
@@ -43,10 +41,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import java.io.File
@@ -57,19 +53,13 @@ import javax.inject.Singleton
 class BackupRepository @Inject constructor(
     @ApplicationContext context: Context,
     private val dumbDatabase: DumbDatabase,
-    private val dumbRepository: IDumbRepository,
+    dumbRepository: IDumbRepository,
     private val smartBackupCodec: SmartScenarioBackupCodec,
-    private val smartRepository: SmartRepository,
+    smartRepository: SmartRepository,
     importedScenariosHolder: ImportedScenariosHolder,
 ) {
 
     private val appDataDir: File = context.filesDir
-
-    private val backupEngine: BackupEngine = BackupEngine(
-        appDataDir = appDataDir,
-        contentResolver = context.contentResolver,
-        smartBackupCodec = smartBackupCodec,
-    )
 
     private val fileInfoReader = BackupFileInfoReader(context.contentResolver)
     private val smartSerializer = ScenarioSerializer(smartBackupCodec)
@@ -166,98 +156,6 @@ class BackupRepository @Inject constructor(
      */
     suspend fun getBackupFileInfo(zipFileUri: Uri): BackupFileInfo =
         withContext(Dispatchers.IO) { fileInfoReader.read(zipFileUri) }
-
-    /**
-     * Legacy export, replaced by [exportScenarios]. To be removed with the old backup UI.
-     * Create a backup of the provided scenario into the provided file.
-     *
-     * @param zipFileUri the uri of the file to write the backup into. Must be retrieved using the DocumentProvider.
-     * @param dumbScenarios the dumb scenarios to backup.
-     * @param smartScenarios the smart scenarios to backup.
-     * @param screenSize the size of this device screen.
-     *
-     * @return a flow on the backup creation progress.
-     */
-    fun createScenarioBackup(
-        zipFileUri: Uri,
-        dumbScenarios: List<Long>,
-        smartScenarios: List<Long>,
-        screenSize: Point,
-    ) = channelFlow {
-        launch {
-            backupEngine.createBackup(
-                zipFileUri = zipFileUri,
-                dumbScenarios = dumbScenarios.mapNotNull {
-                    dumbDatabase.dumbScenarioDao().getDumbScenariosWithAction(it)
-                },
-                smartScenarios = smartScenarios.mapNotNull {
-                    smartBackupCodec.getBackupScenario(it)
-                },
-                screenSize = screenSize,
-                progress = BackupProgress(
-                    onError = { send(Backup.Error) },
-                    onProgressChanged = { current, max -> send(Backup.Loading(current, max)) },
-                    onCompleted = { dumbs, smarts, failureCount, compatWarning ->
-                        send(Backup.Completed(
-                            successCount = dumbs.size + smarts.size,
-                            failureCount = failureCount,
-                            compatWarning = compatWarning,
-                        ))
-                    }
-                )
-            )
-        }
-    }
-
-    /**
-     * Legacy import, replaced by [readBackup] and [importScenarios]. To be removed with the old backup UI.
-     * Restore a backup of scenarios from the provided file.
-     *
-     * @param zipFileUri the uri of the file to read the backup from. Must be retrieved using the DocumentProvider.
-     * @param screenSize the size of this device screen.
-     *
-     * @return a flow on the backup import progress.
-     */
-    fun restoreScenarioBackup(zipFileUri: Uri, screenSize: Point) = channelFlow {
-        launch {
-            backupEngine.loadBackup(
-                zipFileUri,
-                screenSize,
-                BackupProgress(
-                    onError = { send(Backup.Error) },
-                    onProgressChanged = { current, max -> send(Backup.Loading(current, max)) },
-                    onVerification = { send(Backup.Verification) },
-                    onCompleted = { dumbs, smarts, failureCount, compatWarning ->
-                        var totalFailures = failureCount
-
-                        val dumbsSnapshot = dumbs.toList()
-                        val dumbsSuccess = dumbsSnapshot.toMutableList()
-                        dumbsSnapshot.forEach { completeScenario ->
-                            if (dumbRepository.addDumbScenarioCopy(completeScenario, completeScenario.scenario.name) == null) {
-                                dumbsSuccess.remove(completeScenario)
-                                totalFailures++
-                            }
-                        }
-
-                        val smartsSnapshot = smarts.toList()
-                        val smartsSuccess = smartsSnapshot.toMutableList()
-                        smartsSnapshot.forEach { smartScenario ->
-                            if (smartRepository.addScenarioCopy(smartScenario.content) == null) {
-                                smartsSuccess.remove(smartScenario)
-                                totalFailures++
-                            }
-                        }
-
-                        send(Backup.Completed(
-                            successCount = dumbsSuccess.size + smartsSuccess.size,
-                            failureCount = totalFailures,
-                            compatWarning = compatWarning,
-                        ))
-                    }
-                )
-            )
-        }
-    }
 }
 
 /** Allowance for the size of a scenario json in a backup, used by the export size estimation. */

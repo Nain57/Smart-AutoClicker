@@ -69,7 +69,68 @@
     <string name="backup_file_location_root">Storage root</string>
     <string name="backup_export_progress_desc">Export progress</string>
 
+    <!-- Import preview -->
+    <string name="backup_import_title">Import backup</string>
+    <string name="backup_import_change_file">Change</string>
+    <!-- %1$s is a date, as "28 Nov" -->
+    <string name="backup_file_created">Created %1$s</string>
+    <!-- %1$s and %2$s are details of a file, as "Created 28 Nov" and "21 MB" -->
+    <string name="backup_file_details">%1$s · %2$s</string>
+    <string name="backup_import_reading">Reading backup…</string>
+    <string name="backup_import_reading_desc">Reading progress</string>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">%1$s scenario found</item>
+        <item quantity="other">%1$s scenarios found</item>
+    </plurals>
+    <string name="backup_import_select_all">Select all</string>
+    <string name="backup_import_deselect_all">Deselect all</string>
+    <string name="backup_import_newer_version">Made with a newer Klick\'r version</string>
+    <string name="backup_import_damaged">This scenario can\'t be read</string>
+    <string name="backup_import_unnamed">Unnamed scenario</string>
+    <string name="backup_screen_size_mismatch">Different screen size</string>
+    <!-- %1$s is the name of the scenario -->
+    <string name="backup_import_rename_desc">Rename %1$s</string>
+    <string name="backup_import_rename_hint">Tap the pencil to change a scenario\'s name before it is imported.</string>
+    <!-- %1$s is the number of selected scenarios, %2$s the number of scenarios in the backup -->
+    <string name="backup_import_selected_count">%1$s of %2$s selected</string>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">%1$s can\'t be imported</item>
+        <item quantity="other">%1$s can\'t be imported</item>
+    </plurals>
+    <string name="backup_import_button">Import</string>
+    <string name="backup_import_empty">No scenario found in this backup.</string>
+    <string name="backup_import_rename_title">Rename scenario</string>
+    <string name="backup_import_rename_label">Scenario name</string>
+    <string name="backup_import_rename_error">The name can\'t be empty.</string>
+    <string name="backup_choose_another_file">Choose another file</string>
+    <string name="backup_error_no_zip_picker_app">No application found on the device to open a zip file.</string>
+
+    <!-- Import progress -->
+    <string name="backup_import_running">Importing…</string>
+    <string name="backup_import_progress_desc">Import progress</string>
+    <!-- %1$s is the name of the scenario being imported, %2$s the position of that scenario ("2 of 3 scenarios") -->
+    <string name="backup_import_current">%1$s · %2$s</string>
+    <!-- %1$s is the position of the scenario being imported, %2$s the number of scenarios to import -->
+    <string name="backup_import_scenario_position">%1$s of %2$s scenarios</string>
+    <!-- %1$s is the number of images copied, %2$s the number of images to copy -->
+    <string name="backup_import_step_images">Copying condition images · %1$s of %2$s</string>
+    <!-- %1$s is the number of images copied, %2$s the same number -->
+    <string name="backup_import_done_images">%1$s of %2$s condition images copied</string>
+    <string name="backup_import_status_waiting">Waiting</string>
+    <string name="backup_import_status_importing">Importing…</string>
+    <string name="backup_import_status_imported">Imported</string>
+    <string name="backup_import_status_failed">Not imported</string>
+    <string name="backup_keep_open_import">Keep Klick\'r open until the import is finished.</string>
+    <string name="backup_import_success">Import completed</string>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">%1$s scenario imported</item>
+        <item quantity="other">%1$s scenarios imported</item>
+    </plurals>
+    <string name="backup_screen_size_warning">Some scenarios were created on a device with a different screen size. Check the position of their conditions and actions before using them.</string>
+
     <!-- Errors -->
+    <string name="backup_import_read_error_title">This backup can\'t be opened</string>
+    <string name="backup_import_error_title">Import failed</string>
     <string name="backup_export_error_title">Export failed</string>
     <string name="backup_error_unreadable">The file can\'t be read.</string>
     <string name="backup_error_not_a_backup">This file is not a Klick\'r backup.</string>

@@ -29,7 +29,6 @@ import com.buzbuz.smartautoclicker.core.common.backup.data.base.scenarioJsonEntr
 import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbScenarioBackup
 import com.buzbuz.smartautoclicker.core.common.backup.data.file.BackupFileInfoReader
 import com.buzbuz.smartautoclicker.core.common.backup.data.model.DecodedScenario
-import com.buzbuz.smartautoclicker.core.common.backup.data.smart.hasDifferentScreenSize
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupContent
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItem
@@ -247,9 +246,13 @@ internal class BackupReader(
 }
 
 /** Backups from old versions may not contain the screen size: it is unknown, not different. */
-private fun isScreenSizeMismatch(backupWidth: Int, backupHeight: Int, screenSize: Point): Boolean =
-    backupWidth > 0 && backupHeight > 0 &&
-            hasDifferentScreenSize(screenSize.x, screenSize.y, backupWidth, backupHeight)
+private fun isScreenSizeMismatch(backupWidth: Int, backupHeight: Int, screenSize: Point): Boolean {
+    if (backupWidth <= 0 || backupHeight <= 0) return false
+
+    val sameOrientation = screenSize.x == backupWidth && screenSize.y == backupHeight
+    val rotatedOrientation = screenSize.x == backupHeight && screenSize.y == backupWidth
+    return !sameOrientation && !rotatedOrientation
+}
 
 private fun String.isPlainFileName(): Boolean =
     isNotEmpty() && this != "." && this != ".." && !contains('/') && !contains('\\')

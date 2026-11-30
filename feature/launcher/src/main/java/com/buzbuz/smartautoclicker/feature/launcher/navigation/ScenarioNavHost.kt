@@ -29,8 +29,6 @@ import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogProperties
 
-import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupRoute
-import com.buzbuz.smartautoclicker.feature.launcher.ui.backup.BackupScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.creation.ScenarioCreationScreen
@@ -145,11 +143,6 @@ fun ScenarioNavHost(
         dialog<ConditionsMigrationRoute>(dialogProperties = BlockingAlertDialogProperties) {
             ConditionsMigrationScreen(
                 onDismiss = { navController.popBackStack<ConditionsMigrationRoute>(inclusive = true) },
-            )
-        }
-        dialog<BackupRoute>(dialogProperties = BlockingAlertDialogProperties) {
-            BackupScreen(
-                onDismiss = { navController.popBackStack<BackupRoute>(inclusive = true) },
             )
         }
         externalDestinations(navController)
