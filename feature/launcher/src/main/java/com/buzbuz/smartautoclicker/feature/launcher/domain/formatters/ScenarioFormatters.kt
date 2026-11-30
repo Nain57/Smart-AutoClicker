@@ -16,16 +16,17 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.domain.formatters
 
-import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.dumbScenarioSummaryText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.smartScenarioSummaryText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.countText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.numberText
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
-import java.text.NumberFormat
 import java.util.Calendar
 import java.util.TimeZone
 import kotlin.math.roundToInt
@@ -34,43 +35,14 @@ import kotlin.math.roundToInt
 @Composable
 internal fun scenarioSummaryText(item: ScenarioItem): String =
     when (item) {
-        is ScenarioItem.Smart ->
-            if (item.isEmpty) stringResource(R.string.item_scenario_summary_smart_empty)
-            else stringResource(
-                R.string.item_scenario_summary_smart,
-                countText(R.plurals.item_scenario_event_count, item.eventCount.toLong()),
-                countText(R.plurals.item_scenario_group_count, item.groups.size.toLong()),
-            )
-
-        is ScenarioItem.Dumb ->
-            if (item.isEmpty) stringResource(R.string.item_scenario_summary_dumb_empty)
-            else stringResource(
-                R.string.item_scenario_summary_dumb,
-                countText(R.plurals.item_scenario_action_count, item.actionCount.toLong()),
-                repeatText(item.repeatCount),
-            )
+        is ScenarioItem.Smart -> smartScenarioSummaryText(eventCount = item.eventCount, groupCount = item.groups.size)
+        is ScenarioItem.Dumb -> dumbScenarioSummaryText(actionCount = item.actionCount, repeatCount = item.repeatCount)
     }
-
-/** @param count the number of repetitions, null if infinite. */
-@Composable
-private fun repeatText(count: Int?): String =
-    if (count == null) stringResource(R.string.item_desc_dumb_scenario_repeat_infinite)
-    else stringResource(R.string.item_desc_dumb_scenario_repeat_count, numberText(count.toLong()))
 
 /** The number of times the scenario has been started. */
 @Composable
 internal fun runCountText(count: Long): String =
     countText(R.plurals.item_scenario_run_count, count)
-
-/** @param plurals the resource to format, with the text of the count as only argument. */
-@Composable
-internal fun countText(@PluralsRes plurals: Int, count: Long): String =
-    pluralStringResource(plurals, count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), numberText(count))
-
-/** The [number] with the digits and the grouping of the current locale. */
-@Composable
-internal fun numberText(number: Long): String =
-    NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(number)
 
 /** When the scenario stops by itself. */
 @Composable

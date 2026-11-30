@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">إلغاء</string>
     <string name="menu_item_title_search">بحث</string>
     <string name="menu_item_title_settings">الإعدادات</string>
-    <string name="item_scenario_filter_by_name">الاسم</string>
-    <string name="item_scenario_filter_by_recent">الأحدث</string>
-    <string name="item_scenario_filter_by_most_used">الأكثر استخدامًا</string>
     <string name="item_scenario_last_used_never">لم يُستخدم قط</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="zero">منذ %1$d دقيقة</item>
@@ -88,30 +85,6 @@
         <item quantity="many">%1$s مرة تشغيل</item>
         <item quantity="other">%1$s مرة تشغيل</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="zero">%1$s حدث</item>
-        <item quantity="one">حدث واحد</item>
-        <item quantity="two">حدثان</item>
-        <item quantity="few">%1$s أحداث</item>
-        <item quantity="many">%1$s حدثًا</item>
-        <item quantity="other">%1$s حدث</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="zero">%1$s مجموعة</item>
-        <item quantity="one">مجموعة واحدة</item>
-        <item quantity="two">مجموعتين</item>
-        <item quantity="few">%1$s مجموعات</item>
-        <item quantity="many">%1$s مجموعة</item>
-        <item quantity="other">%1$s مجموعة</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="zero">%1$s إجراء</item>
-        <item quantity="one">إجراء واحد</item>
-        <item quantity="two">إجراءان</item>
-        <item quantity="few">%1$s إجراءات</item>
-        <item quantity="many">%1$s إجراءً</item>
-        <item quantity="other">%1$s إجراء</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="zero">%1$s نقرة</item>
         <item quantity="one">نقرة واحدة</item>
@@ -136,21 +109,13 @@
         <item quantity="many">%1$s فترة انتظار</item>
         <item quantity="other">%1$s فترة انتظار</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%1$s في %2$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">لا توجد أحداث بعد</string>
-    <string name="item_scenario_summary_dumb_empty">لا توجد إجراءات بعد</string>
     <string name="item_scenario_duration_minutes">%1$s د</string>
     <string name="item_scenario_duration_hours">%1$s س</string>
     <string name="item_scenario_duration_hours_minutes">%1$s س %2$s د</string>
     <string name="item_desc_dumb_scenario">تجربة النقر التلقائي العادية.\nقم ببساطة بوضع النقرات والإيماءات على الشاشة.</string>
     <string name="item_desc_dumb_scenario_max_duration">يتوقف بعد %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">تكرار ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">غير محدود</string>
     <string name="item_desc_smart_scenario">استخدم اكتشاف الصور لإنشاء سيناريوهات معقدة.</string>
     <string name="item_desc_smart_scenario_pro_mode">يتطلب مشاهدة إعلان أو شراء وضع Pro</string>
-    <string name="item_title_dumb_scenario">بسيط</string>
-    <string name="item_title_smart_scenario">ذكي</string>
     <string name="message_empty_scenario_list">أنشئ أول سيناريو لك وابدأ بأتمتة المهام على هاتفك</string>
     <string name="message_scenario_smart_empty">ابدأ تشغيله لإنشاء أول حدث لك.</string>
     <string name="message_scenario_dumb_empty">ابدأ تشغيله لإنشاء أول إجراء لك.</string>
@@ -164,8 +129,6 @@
     <string name="content_desc_start_scenario">تشغيل %1$s</string>
     <string name="content_desc_show_scenario_details">عرض التفاصيل</string>
     <string name="content_desc_hide_scenario_details">إخفاء التفاصيل</string>
-    <string name="content_desc_sort_order_default">الترتيب الافتراضي</string>
-    <string name="content_desc_sort_order_reversed">الترتيب العكسي</string>
     <string name="content_desc_add_scenario">إنشاء سيناريو جديد</string>
     <string name="default_scenario_name">الاسم الافتراضي</string>
     <string name="field_show_scenario_filters_ui_title">عرض فلاتر السيناريو</string>

@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.domain.formatters
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.numberText
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem

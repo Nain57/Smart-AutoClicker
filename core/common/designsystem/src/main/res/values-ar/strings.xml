@@ -21,4 +21,42 @@
     <string name="ds_dropdown_label_time_unit_min">دقيقة</string>
     <string name="ds_dropdown_label_time_unit_h">ح</string>
     <string name="ds_dropdown_label_time_unit">وحدة الوقت</string>
+
+    <string name="ds_scenario_type_smart">ذكي</string>
+    <string name="ds_scenario_type_dumb">بسيط</string>
+    <string name="ds_scenario_sort_by_name">الاسم</string>
+    <string name="ds_scenario_sort_by_recent">الأحدث</string>
+    <string name="ds_scenario_sort_by_most_used">الأكثر استخدامًا</string>
+    <string name="ds_content_desc_sort_order_default">الترتيب الافتراضي</string>
+    <string name="ds_content_desc_sort_order_reversed">الترتيب العكسي</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="zero">%1$s حدث</item>
+        <item quantity="one">حدث واحد</item>
+        <item quantity="two">حدثان</item>
+        <item quantity="few">%1$s أحداث</item>
+        <item quantity="many">%1$s حدثًا</item>
+        <item quantity="other">%1$s حدث</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="zero">%1$s مجموعة</item>
+        <item quantity="one">مجموعة واحدة</item>
+        <item quantity="two">مجموعتين</item>
+        <item quantity="few">%1$s مجموعات</item>
+        <item quantity="many">%1$s مجموعة</item>
+        <item quantity="other">%1$s مجموعة</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="zero">%1$s إجراء</item>
+        <item quantity="one">إجراء واحد</item>
+        <item quantity="two">إجراءان</item>
+        <item quantity="few">%1$s إجراءات</item>
+        <item quantity="many">%1$s إجراءً</item>
+        <item quantity="other">%1$s إجراء</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%1$s في %2$s</string>
+    <string name="ds_scenario_summary_smart_empty">لا توجد أحداث بعد</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">لا توجد إجراءات بعد</string>
+    <string name="ds_scenario_repeat_count">تكرار ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">غير محدود</string>
 </resources>

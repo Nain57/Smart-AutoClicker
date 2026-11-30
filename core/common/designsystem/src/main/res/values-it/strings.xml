@@ -21,4 +21,33 @@
     <string name="ds_dropdown_label_time_unit_min">min</string>
     <string name="ds_dropdown_label_time_unit_h">h</string>
     <string name="ds_dropdown_label_time_unit">Unità di tempo</string>
+
+    <string name="ds_scenario_type_smart">Intelligente</string>
+    <string name="ds_scenario_type_dumb">Semplice</string>
+    <string name="ds_scenario_sort_by_name">Nome</string>
+    <string name="ds_scenario_sort_by_recent">Recente</string>
+    <string name="ds_scenario_sort_by_most_used">Più usati</string>
+    <string name="ds_content_desc_sort_order_default">Ordine predefinito</string>
+    <string name="ds_content_desc_sort_order_reversed">Ordine inverso</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="one">%1$s evento</item>
+        <item quantity="many">%1$s di eventi</item>
+        <item quantity="other">%1$s eventi</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="one">%1$s gruppo</item>
+        <item quantity="many">%1$s di gruppi</item>
+        <item quantity="other">%1$s gruppi</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="one">%1$s azione</item>
+        <item quantity="many">%1$s di azioni</item>
+        <item quantity="other">%1$s azioni</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%1$s in %2$s</string>
+    <string name="ds_scenario_summary_smart_empty">Nessun evento</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">Nessuna azione</string>
+    <string name="ds_scenario_repeat_count">Ripeti ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">Infinito</string>
 </resources>

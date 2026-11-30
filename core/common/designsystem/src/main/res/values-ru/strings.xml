@@ -21,4 +21,36 @@
     <string name="ds_dropdown_label_time_unit_min">мин</string>
     <string name="ds_dropdown_label_time_unit_h">ч</string>
     <string name="ds_dropdown_label_time_unit">Единица времени</string>
+
+    <string name="ds_scenario_type_smart">Умный</string>
+    <string name="ds_scenario_type_dumb">Простой</string>
+    <string name="ds_scenario_sort_by_name">Имя</string>
+    <string name="ds_scenario_sort_by_recent">Недавний</string>
+    <string name="ds_scenario_sort_by_most_used">Самые частые</string>
+    <string name="ds_content_desc_sort_order_default">Порядок по умолчанию</string>
+    <string name="ds_content_desc_sort_order_reversed">Обратный порядок</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="one">%1$s событие</item>
+        <item quantity="few">%1$s события</item>
+        <item quantity="many">%1$s событий</item>
+        <item quantity="other">%1$s события</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="one">%1$s группе</item>
+        <item quantity="few">%1$s группах</item>
+        <item quantity="many">%1$s группах</item>
+        <item quantity="other">%1$s группах</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="one">%1$s действие</item>
+        <item quantity="few">%1$s действия</item>
+        <item quantity="many">%1$s действий</item>
+        <item quantity="other">%1$s действия</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%1$s в %2$s</string>
+    <string name="ds_scenario_summary_smart_empty">Пока нет событий</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">Пока нет действий</string>
+    <string name="ds_scenario_repeat_count">Повтор ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">Бесконечно</string>
 </resources>

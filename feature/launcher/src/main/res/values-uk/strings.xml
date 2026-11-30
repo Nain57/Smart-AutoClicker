@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">Скасувати</string>
     <string name="menu_item_title_search">Пошук</string>
     <string name="menu_item_title_settings">Налаштування</string>
-    <string name="item_scenario_filter_by_name">Назва</string>
-    <string name="item_scenario_filter_by_recent">Останні</string>
-    <string name="item_scenario_filter_by_most_used">Найчастіші</string>
     <string name="item_scenario_last_used_never">Ніколи не використовувався</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="one">%1$d хв тому</item>
@@ -76,24 +73,6 @@
         <item quantity="many">%1$s запусків</item>
         <item quantity="other">%1$s запуску</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="one">%1$s подія</item>
-        <item quantity="few">%1$s події</item>
-        <item quantity="many">%1$s подій</item>
-        <item quantity="other">%1$s події</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="one">%1$s групі</item>
-        <item quantity="few">%1$s групах</item>
-        <item quantity="many">%1$s групах</item>
-        <item quantity="other">%1$s групах</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="one">%1$s дія</item>
-        <item quantity="few">%1$s дії</item>
-        <item quantity="many">%1$s дій</item>
-        <item quantity="other">%1$s дії</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="one">%1$s клік</item>
         <item quantity="few">%1$s кліки</item>
@@ -112,21 +91,13 @@
         <item quantity="many">%1$s пауз</item>
         <item quantity="other">%1$s паузи</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%1$s у %2$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">Подій ще немає</string>
-    <string name="item_scenario_summary_dumb_empty">Дій ще немає</string>
     <string name="item_scenario_duration_minutes">%1$s хв</string>
     <string name="item_scenario_duration_hours">%1$s год</string>
     <string name="item_scenario_duration_hours_minutes">%1$s год %2$s хв</string>
     <string name="item_desc_dumb_scenario">Звичайний досвід автоклікера.\nПросто розміщуйте натискання та жести на екрані.</string>
     <string name="item_desc_dumb_scenario_max_duration">Зупинка через %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Повтор ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Нескінченно</string>
     <string name="item_desc_smart_scenario">Використовуйте виявлення зображень для створення складних випадків використання.</string>
     <string name="item_desc_smart_scenario_pro_mode">Потрібно переглянути рекламу або купити про-режим</string>
-    <string name="item_title_dumb_scenario">Простий</string>
-    <string name="item_title_smart_scenario">Розумний</string>
     <string name="message_empty_scenario_list">Створіть свій перший сценарій і почніть автоматизувати завдання на своєму телефоні</string>
     <string name="message_scenario_smart_empty">Запустіть його, щоб створити першу подію.</string>
     <string name="message_scenario_dumb_empty">Запустіть його, щоб створити першу дію.</string>
@@ -140,8 +111,6 @@
     <string name="content_desc_start_scenario">Запустити %1$s</string>
     <string name="content_desc_show_scenario_details">Показати деталі</string>
     <string name="content_desc_hide_scenario_details">Сховати деталі</string>
-    <string name="content_desc_sort_order_default">Порядок за замовчуванням</string>
-    <string name="content_desc_sort_order_reversed">Зворотний порядок</string>
     <string name="content_desc_add_scenario">Створити новий сценарій</string>
     <string name="default_scenario_name">Назва за замовчуванням</string>
     <string name="field_show_scenario_filters_ui_title">Показувати фільтри сценаріїв</string>

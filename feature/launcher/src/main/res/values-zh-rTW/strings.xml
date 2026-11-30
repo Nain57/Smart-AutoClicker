@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">取消</string>
     <string name="menu_item_title_search">搜尋</string>
     <string name="menu_item_title_settings">設定</string>
-    <string name="item_scenario_filter_by_name">名稱</string>
-    <string name="item_scenario_filter_by_recent">最近使用</string>
-    <string name="item_scenario_filter_by_most_used">最常使用</string>
     <string name="item_scenario_last_used_never">從未使用</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="other">%1$d 分鐘前</item>
@@ -58,15 +55,6 @@
     <plurals name="item_scenario_run_count">
         <item quantity="other">執行 %1$s 次</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="other">%1$s 個事件</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="other">%1$s 個群組</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="other">%1$s 個動作</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="other">%1$s 次點擊</item>
     </plurals>
@@ -76,21 +64,13 @@
     <plurals name="item_scenario_pause_count">
         <item quantity="other">%1$s 次等待</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%2$s，%1$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">尚無事件</string>
-    <string name="item_scenario_summary_dumb_empty">尚無動作</string>
     <string name="item_scenario_duration_minutes">%1$s 分鐘</string>
     <string name="item_scenario_duration_hours">%1$s 小時</string>
     <string name="item_scenario_duration_hours_minutes">%1$s 小時 %2$s 分鐘</string>
     <string name="item_desc_dumb_scenario">一般自動點擊體驗。\n於螢幕上設定點擊與手勢即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s後停止</string>
-    <string name="item_desc_dumb_scenario_repeat_count">重複 ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">無限重複</string>
     <string name="item_desc_smart_scenario">運用影像辨識建立複雜使用情境。</string>
     <string name="item_desc_smart_scenario_pro_mode">須觀看廣告或購買專業版</string>
-    <string name="item_title_dumb_scenario">簡易</string>
-    <string name="item_title_smart_scenario">智慧</string>
     <string name="message_empty_scenario_list">請建立第一個情境，開始於手機上自動化工作</string>
     <string name="message_scenario_smart_empty">啟動它以建立您的第一個事件。</string>
     <string name="message_scenario_dumb_empty">啟動它以建立您的第一個動作。</string>
@@ -104,8 +84,6 @@
     <string name="content_desc_start_scenario">啟動 %1$s</string>
     <string name="content_desc_show_scenario_details">顯示詳細資料</string>
     <string name="content_desc_hide_scenario_details">隱藏詳細資料</string>
-    <string name="content_desc_sort_order_default">預設順序</string>
-    <string name="content_desc_sort_order_reversed">反向順序</string>
     <string name="content_desc_add_scenario">建立新情境</string>
     <string name="default_scenario_name">預設名稱</string>
     <string name="field_show_scenario_filters_ui_title">顯示情境篩選</string>

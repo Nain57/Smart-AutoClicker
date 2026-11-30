@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">Hủy bỏ</string>
     <string name="menu_item_title_search">Tìm kiếm</string>
     <string name="menu_item_title_settings">Cài đặt</string>
-    <string name="item_scenario_filter_by_name">Tên</string>
-    <string name="item_scenario_filter_by_recent">Gần đây</string>
-    <string name="item_scenario_filter_by_most_used">Dùng nhiều nhất</string>
     <string name="item_scenario_last_used_never">Chưa bao giờ sử dụng</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="other">%1$d phút trước</item>
@@ -58,15 +55,6 @@
     <plurals name="item_scenario_run_count">
         <item quantity="other">%1$s lần chạy</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="other">%1$s sự kiện</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="other">%1$s nhóm</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="other">%1$s hành động</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="other">%1$s lần nhấp</item>
     </plurals>
@@ -76,21 +64,13 @@
     <plurals name="item_scenario_pause_count">
         <item quantity="other">%1$s lần chờ</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%1$s trong %2$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">Chưa có sự kiện nào</string>
-    <string name="item_scenario_summary_dumb_empty">Chưa có hành động nào</string>
     <string name="item_scenario_duration_minutes">%1$s phút</string>
     <string name="item_scenario_duration_hours">%1$s giờ</string>
     <string name="item_scenario_duration_hours_minutes">%1$s giờ %2$s phút</string>
     <string name="item_desc_dumb_scenario">Trải nghiệm clicker tự động thông thường.\nChỉ cần đặt các lần nhấp và cử chỉ trên màn hình.</string>
     <string name="item_desc_dumb_scenario_max_duration">Dừng sau %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Lặp lại ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Vô hạn</string>
     <string name="item_desc_smart_scenario">Sử dụng tính năng phát hiện hình ảnh để tạo các trường hợp sử dụng phức tạp.</string>
     <string name="item_desc_smart_scenario_pro_mode">Yêu cầu xem quảng cáo hoặc mua chế độ chuyên nghiệp</string>
-    <string name="item_title_dumb_scenario">Đơn giản</string>
-    <string name="item_title_smart_scenario">Thông minh</string>
     <string name="message_empty_scenario_list">Tạo kịch bản đầu tiên của bạn và bắt đầu tự động hóa các tác vụ trên điện thoại của bạn</string>
     <string name="message_scenario_smart_empty">Khởi động để tạo sự kiện đầu tiên của bạn.</string>
     <string name="message_scenario_dumb_empty">Khởi động để tạo hành động đầu tiên của bạn.</string>
@@ -104,8 +84,6 @@
     <string name="content_desc_start_scenario">Khởi động %1$s</string>
     <string name="content_desc_show_scenario_details">Hiện chi tiết</string>
     <string name="content_desc_hide_scenario_details">Ẩn chi tiết</string>
-    <string name="content_desc_sort_order_default">Thứ tự mặc định</string>
-    <string name="content_desc_sort_order_reversed">Thứ tự đảo ngược</string>
     <string name="content_desc_add_scenario">Tạo một kịch bản mới</string>
     <string name="default_scenario_name">Chưa đặt tên</string>
     <string name="field_show_scenario_filters_ui_title">Hiển thị bộ lọc kịch bản</string>

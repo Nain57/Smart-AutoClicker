@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">Cancelar</string>
     <string name="menu_item_title_search">Buscar</string>
     <string name="menu_item_title_settings">Ajustes</string>
-    <string name="item_scenario_filter_by_name">Nombre</string>
-    <string name="item_scenario_filter_by_recent">Reciente</string>
-    <string name="item_scenario_filter_by_most_used">Más usados</string>
     <string name="item_scenario_last_used_never">Nunca usado</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="one">Hace %1$d min</item>
@@ -70,21 +67,6 @@
         <item quantity="many">%1$s de ejecuciones</item>
         <item quantity="other">%1$s ejecuciones</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="one">%1$s evento</item>
-        <item quantity="many">%1$s de eventos</item>
-        <item quantity="other">%1$s eventos</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="one">%1$s grupo</item>
-        <item quantity="many">%1$s de grupos</item>
-        <item quantity="other">%1$s grupos</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="one">%1$s acción</item>
-        <item quantity="many">%1$s de acciones</item>
-        <item quantity="other">%1$s acciones</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="one">%1$s clic</item>
         <item quantity="many">%1$s de clics</item>
@@ -100,21 +82,13 @@
         <item quantity="many">%1$s de esperas</item>
         <item quantity="other">%1$s esperas</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%1$s en %2$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">Sin eventos</string>
-    <string name="item_scenario_summary_dumb_empty">Sin acciones</string>
     <string name="item_scenario_duration_minutes">%1$s min</string>
     <string name="item_scenario_duration_hours">%1$s h</string>
     <string name="item_scenario_duration_hours_minutes">%1$s h %2$s min</string>
     <string name="item_desc_dumb_scenario">La experiencia normal de clic automático.\nSimplemente coloque clics y gestos en la pantalla.</string>
     <string name="item_desc_dumb_scenario_max_duration">Se detiene después de %1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_count">Repetir ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">Infinito</string>
     <string name="item_desc_smart_scenario">Utilice la detección de imágenes para crear casos de uso complejos.</string>
     <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo profesional</string>
-    <string name="item_title_dumb_scenario">Simple</string>
-    <string name="item_title_smart_scenario">Elegante</string>
     <string name="message_empty_scenario_list">Crea tu primer escenario y empieza a automatizar tareas en tu teléfono</string>
     <string name="message_scenario_smart_empty">Inícialo para crear tu primer evento.</string>
     <string name="message_scenario_dumb_empty">Inícialo para crear tu primera acción.</string>
@@ -128,8 +102,6 @@
     <string name="content_desc_start_scenario">Iniciar %1$s</string>
     <string name="content_desc_show_scenario_details">Mostrar detalles</string>
     <string name="content_desc_hide_scenario_details">Ocultar detalles</string>
-    <string name="content_desc_sort_order_default">Orden predeterminado</string>
-    <string name="content_desc_sort_order_reversed">Orden inverso</string>
     <string name="content_desc_add_scenario">Crear un nuevo escenario</string>
     <string name="default_scenario_name">Nombre predeterminado</string>
     <string name="field_show_scenario_filters_ui_title">Mostrar filtros de escenarios</string>

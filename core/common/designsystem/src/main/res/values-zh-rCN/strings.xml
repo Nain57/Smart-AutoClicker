@@ -21,4 +21,27 @@
     <string name="ds_dropdown_label_time_unit_min">分</string>
     <string name="ds_dropdown_label_time_unit_h">时</string>
     <string name="ds_dropdown_label_time_unit">时间单位</string>
+
+    <string name="ds_scenario_type_smart">智能</string>
+    <string name="ds_scenario_type_dumb">简单</string>
+    <string name="ds_scenario_sort_by_name">名称</string>
+    <string name="ds_scenario_sort_by_recent">最近使用</string>
+    <string name="ds_scenario_sort_by_most_used">最常用</string>
+    <string name="ds_content_desc_sort_order_default">默认顺序</string>
+    <string name="ds_content_desc_sort_order_reversed">倒序</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="other">%1$s 个事件</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="other">%1$s 个分组</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="other">%1$s 个操作</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%2$s，%1$s</string>
+    <string name="ds_scenario_summary_smart_empty">尚无事件</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">尚无操作</string>
+    <string name="ds_scenario_repeat_count">重复 ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">无限重复</string>
 </resources>

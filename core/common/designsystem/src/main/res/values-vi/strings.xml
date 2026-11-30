@@ -21,4 +21,27 @@
     <string name="ds_dropdown_label_time_unit_min">phút</string>
     <string name="ds_dropdown_label_time_unit_h">giờ</string>
     <string name="ds_dropdown_label_time_unit">Đơn vị thời gian</string>
+
+    <string name="ds_scenario_type_smart">Thông minh</string>
+    <string name="ds_scenario_type_dumb">Đơn giản</string>
+    <string name="ds_scenario_sort_by_name">Tên</string>
+    <string name="ds_scenario_sort_by_recent">Gần đây</string>
+    <string name="ds_scenario_sort_by_most_used">Dùng nhiều nhất</string>
+    <string name="ds_content_desc_sort_order_default">Thứ tự mặc định</string>
+    <string name="ds_content_desc_sort_order_reversed">Thứ tự đảo ngược</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="other">%1$s sự kiện</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="other">%1$s nhóm</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="other">%1$s hành động</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%1$s trong %2$s</string>
+    <string name="ds_scenario_summary_smart_empty">Chưa có sự kiện nào</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">Chưa có hành động nào</string>
+    <string name="ds_scenario_repeat_count">Lặp lại ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">Vô hạn</string>
 </resources>

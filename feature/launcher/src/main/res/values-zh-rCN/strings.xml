@@ -25,9 +25,6 @@
     <string name="menu_item_title_cancel">取消</string>
     <string name="menu_item_title_search">搜索</string>
     <string name="menu_item_title_settings">设置</string>
-    <string name="item_scenario_filter_by_name">名称</string>
-    <string name="item_scenario_filter_by_recent">最近使用</string>
-    <string name="item_scenario_filter_by_most_used">最常用</string>
     <string name="item_scenario_last_used_never">从未使用</string>
     <plurals name="item_scenario_last_used_minutes">
         <item quantity="other">%1$d 分钟前</item>
@@ -58,15 +55,6 @@
     <plurals name="item_scenario_run_count">
         <item quantity="other">运行 %1$s 次</item>
     </plurals>
-    <plurals name="item_scenario_event_count">
-        <item quantity="other">%1$s 个事件</item>
-    </plurals>
-    <plurals name="item_scenario_group_count">
-        <item quantity="other">%1$s 个分组</item>
-    </plurals>
-    <plurals name="item_scenario_action_count">
-        <item quantity="other">%1$s 个操作</item>
-    </plurals>
     <plurals name="item_scenario_click_count">
         <item quantity="other">%1$s 次点击</item>
     </plurals>
@@ -76,21 +64,13 @@
     <plurals name="item_scenario_pause_count">
         <item quantity="other">%1$s 次等待</item>
     </plurals>
-    <string name="item_scenario_summary_smart">%2$s，%1$s</string>
-    <string name="item_scenario_summary_dumb">%1$s · %2$s</string>
-    <string name="item_scenario_summary_smart_empty">尚无事件</string>
-    <string name="item_scenario_summary_dumb_empty">尚无操作</string>
     <string name="item_scenario_duration_minutes">%1$s 分钟</string>
     <string name="item_scenario_duration_hours">%1$s 小时</string>
     <string name="item_scenario_duration_hours_minutes">%1$s 小时 %2$s 分钟</string>
     <string name="item_desc_dumb_scenario">常规自动点击体验。\n在屏幕上放置点击与手势即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s后停止</string>
-    <string name="item_desc_dumb_scenario_repeat_count">重复 ×%1$s</string>
-    <string name="item_desc_dumb_scenario_repeat_infinite">无限重复</string>
     <string name="item_desc_smart_scenario">使用图像识别创建复杂用例。</string>
     <string name="item_desc_smart_scenario_pro_mode">需观看广告或购买专业版</string>
-    <string name="item_title_dumb_scenario">简单</string>
-    <string name="item_title_smart_scenario">智能</string>
     <string name="message_empty_scenario_list">请创建首个场景，开始在手机上自动化任务</string>
     <string name="message_scenario_smart_empty">启动它以创建您的第一个事件。</string>
     <string name="message_scenario_dumb_empty">启动它以创建您的第一个操作。</string>
@@ -104,8 +84,6 @@
     <string name="content_desc_start_scenario">启动 %1$s</string>
     <string name="content_desc_show_scenario_details">显示详情</string>
     <string name="content_desc_hide_scenario_details">隐藏详情</string>
-    <string name="content_desc_sort_order_default">默认顺序</string>
-    <string name="content_desc_sort_order_reversed">倒序</string>
     <string name="content_desc_add_scenario">新建场景</string>
     <string name="default_scenario_name">默认名称</string>
     <string name="field_show_scenario_filters_ui_title">显示场景筛选</string>
