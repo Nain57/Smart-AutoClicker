@@ -43,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_COUNT_MIN_VALUE
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MAX_MS
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.REPEAT_DELAY_MIN_MS
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioDecodeResult
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -69,44 +70,64 @@ internal class DumbScenarioSerializer : ScenarioBackupSerializer<DumbScenarioBac
     }
 
     /**
-     * Deserialize a dumb scenario.
-     * Depending of the detected version, either kotlin or compat serialization will be used.
+     * Decode a dumb scenario.
+     * Depending of the detected version, either kotlin or compat serialization will be used. A scenario from a newer
+     * version is never decoded.
      *
-     * @param json the stream to deserialize from.
+     * @param jsonStream the stream to decode from.
      *
-     * @return the scenario backup deserialized from the json.
+     * @return the result of the decoding.
      */
-    override fun deserialize(json: InputStream): DumbScenarioBackup? {
+    override fun decode(jsonStream: InputStream): ScenarioDecodeResult<DumbScenarioBackup> {
         Log.d(TAG, "Deserializing dumb scenario")
 
-        val jsonBackup = Json.parseToJsonElement(json.readBytes().toString(Charsets.UTF_8)).jsonObject
-        val version = jsonBackup.getInt("version", true) ?: -1
+        val jsonBackup = try {
+            Json.parseToJsonElement(jsonStream.readBytes().toString(Charsets.UTF_8)).jsonObject
+        } catch (ex: IllegalArgumentException) {
+            Log.w(TAG, "Can't parse dumb scenario json.", ex)
+            return ScenarioDecodeResult.Damaged(scenarioName = null)
+        }
 
-        val scenario = when {
-            version < 1 -> {
-                Log.w(TAG, "Can't deserialize dumb scenario, invalid version.")
-                null
+        val version = jsonBackup.getInt("version", true) ?: -1
+        val scenarioName = jsonBackup.getJsonObject("dumbScenario")?.getJsonObject("scenario")?.getString("name")
+
+        if (version > DUMB_DATABASE_VERSION) {
+            Log.w(TAG, "Can't deserialize dumb scenario, version $version is newer than $DUMB_DATABASE_VERSION.")
+            return ScenarioDecodeResult.NewerVersion(version, scenarioName)
+        }
+
+        val scenario = try {
+            when {
+                version < 1 -> {
+                    Log.w(TAG, "Can't deserialize dumb scenario, invalid version.")
+                    null
+                }
+                version == DUMB_DATABASE_VERSION -> {
+                    Log.d(TAG, "Current version, use standard serialization.")
+                    Json.decodeFromJsonElement<DumbScenarioBackup>(jsonBackup).dumbScenario
+                }
+                else -> {
+                    Log.d(TAG, "$version is an older version, use compat serialization.")
+                    jsonBackup.deserializeCompleteDumbScenarioCompat()
+                }
             }
-            version == DUMB_DATABASE_VERSION -> {
-                Log.d(TAG, "Current version, use standard serialization.")
-                Json.decodeFromJsonElement<DumbScenarioBackup>(jsonBackup).dumbScenario
-            }
-            else -> {
-                Log.d(TAG, "$version is not the current version, use compat serialization.")
-                jsonBackup.deserializeCompleteDumbScenarioCompat()
-            }
+        } catch (ex: RuntimeException) {
+            Log.w(TAG, "Can't deserialize dumb scenario.", ex)
+            null
         }
 
         if (scenario == null) {
             Log.w(TAG, "Can't deserialize dumb scenario.")
-            return null
+            return ScenarioDecodeResult.Damaged(scenarioName)
         }
 
-        return DumbScenarioBackup(
-            version = version,
-            screenWidth = jsonBackup.getInt("screenWidth") ?: 0,
-            screenHeight = jsonBackup.getInt("screenHeight") ?: 0,
-            dumbScenario = scenario,
+        return ScenarioDecodeResult.Decoded(
+            DumbScenarioBackup(
+                version = version,
+                screenWidth = jsonBackup.getInt("screenWidth") ?: 0,
+                screenHeight = jsonBackup.getInt("screenHeight") ?: 0,
+                dumbScenario = scenario,
+            )
         )
     }
 

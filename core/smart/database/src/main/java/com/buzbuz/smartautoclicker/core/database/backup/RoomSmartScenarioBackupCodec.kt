@@ -21,11 +21,13 @@ import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.base.extensions.getInt
 import com.buzbuz.smartautoclicker.core.base.extensions.getJsonObject
+import com.buzbuz.smartautoclicker.core.base.extensions.getString
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
 import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
 import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -73,33 +75,47 @@ internal class RoomSmartScenarioBackupCodec @Inject constructor(
         )
     }
 
-    override fun decode(inputStream: InputStream): SmartScenarioBackup? {
+    override fun decode(inputStream: InputStream): SmartScenarioBackupDecodeResult {
         Log.d(TAG, "Deserializing smart scenario")
 
-        val jsonBackup = json.parseToJsonElement(inputStream.readBytes().toString(Charsets.UTF_8)).jsonObject
+        val jsonBackup = try {
+            json.parseToJsonElement(inputStream.readBytes().toString(Charsets.UTF_8)).jsonObject
+        } catch (ex: IllegalArgumentException) {
+            Log.w(TAG, "Can't parse scenario json.", ex)
+            return SmartScenarioBackupDecodeResult.Unreadable(scenarioName = null)
+        }
+
         val version = jsonBackup.getInt("version", true) ?: -1
+        val jsonScenario = jsonBackup.getJsonObject("scenario", true)
+        val scenarioName = jsonScenario?.getJsonObject("scenario")?.getString("name")
 
-        val scenario = jsonBackup.getJsonObject("scenario", true)?.let { scenario ->
-            DeserializerFactory.create(context, version)?.deserializeCompleteScenario(scenario)
-        }
-        if (scenario == null) {
-            Log.w(TAG, "Can't deserialize scenario.")
-            return null
+        if (version > DATABASE_VERSION) {
+            Log.w(TAG, "Can't deserialize scenario, version $version is newer than $DATABASE_VERSION.")
+            return SmartScenarioBackupDecodeResult.NewerVersion(version, scenarioName)
         }
 
-        val backupScenario = EntitySmartBackupScenario(scenario)
-        try {
-            backupScenario.content
+        val backupScenario = try {
+            jsonScenario
+                ?.let { DeserializerFactory.create(context, version)?.deserializeCompleteScenario(it) }
+                ?.let(::EntitySmartBackupScenario)
+                ?.also { it.content }
         } catch (ex: RuntimeException) {
-            Log.w(TAG, "Can't convert deserialized scenario.", ex)
-            return null
+            Log.w(TAG, "Can't deserialize scenario.", ex)
+            null
         }
 
-        return SmartScenarioBackup(
-            version = version,
-            screenWidth = jsonBackup.getInt("screenWidth") ?: 0,
-            screenHeight = jsonBackup.getInt("screenHeight") ?: 0,
-            scenario = backupScenario,
+        if (backupScenario == null) {
+            Log.w(TAG, "Can't deserialize scenario.")
+            return SmartScenarioBackupDecodeResult.Unreadable(scenarioName)
+        }
+
+        return SmartScenarioBackupDecodeResult.Decoded(
+            SmartScenarioBackup(
+                version = version,
+                screenWidth = jsonBackup.getInt("screenWidth") ?: 0,
+                screenHeight = jsonBackup.getInt("screenHeight") ?: 0,
+                scenario = backupScenario,
+            )
         )
     }
 }

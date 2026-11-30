@@ -24,9 +24,21 @@ import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemStatus
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupReadResult
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportProgress
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportProgress
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportSelection
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.backup.utils.FakeSmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.common.backup.utils.conditionFileName
+import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbKey
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
+import com.buzbuz.smartautoclicker.core.common.backup.utils.mockNoFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.utils.readZipEntries
+import com.buzbuz.smartautoclicker.core.common.backup.utils.smartKey
 import com.buzbuz.smartautoclicker.core.common.backup.utils.smartScenario
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
@@ -44,6 +56,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -77,8 +90,10 @@ class BackupRepositoryTests {
     private val dumbRepository: IDumbRepository = mockk()
     private val smartBackupCodec = FakeSmartScenarioBackupCodec(listOf(SMART_SCENARIO))
     private val smartRepository: SmartRepository = mockk()
+    private val importedScenariosHolder = ImportedScenariosHolder()
 
     private lateinit var zipFile: File
+    private lateinit var appDataDir: File
     private lateinit var repository: BackupRepository
 
     @Before
@@ -86,20 +101,24 @@ class BackupRepositoryTests {
         zipFile = File(tempFolder.root, "backup.zip")
         val appDataDir = tempFolder.newFolder("appData")
         File(appDataDir, conditionFileName(1L)).writeBytes(byteArrayOf(1, 2, 3))
+        this.appDataDir = appDataDir
 
         every { context.filesDir } returns appDataDir
         every { context.contentResolver } returns contentResolver
         every { contentResolver.openOutputStream(zipUri, "wt") } answers { zipFile.outputStream() }
         every { contentResolver.openInputStream(zipUri) } answers { zipFile.inputStream() }
+        contentResolver.mockNoFileInfo()
 
         every { dumbDatabase.dumbScenarioDao() } returns dumbScenarioDao
         coEvery { dumbScenarioDao.getDumbScenariosWithAction(any()) } returns null
         coEvery { dumbScenarioDao.getDumbScenariosWithAction(DUMB_SCENARIO.scenario.id) } returns DUMB_SCENARIO
 
-        coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>()) } returns 10L
+        coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>(), any()) } returns 10L
         coEvery { smartRepository.addScenarioCopy(any<ScenarioContent>()) } returns 20L
 
-        repository = BackupRepository(context, dumbDatabase, dumbRepository, smartBackupCodec, smartRepository)
+        repository = BackupRepository(
+            context, dumbDatabase, dumbRepository, smartBackupCodec, smartRepository, importedScenariosHolder,
+        )
     }
 
     @Test
@@ -149,7 +168,7 @@ class BackupRepositoryTests {
 
         assertEquals(Backup.Completed(successCount = 2, failureCount = 0, compatWarning = false), states.last())
         assertEquals(Backup.Verification, states[states.lastIndex - 1])
-        coVerify(exactly = 1) { dumbRepository.addDumbScenarioCopy(DUMB_SCENARIO) }
+        coVerify(exactly = 1) { dumbRepository.addDumbScenarioCopy(DUMB_SCENARIO, DUMB_SCENARIO.scenario.name) }
         coVerify(exactly = 1) { smartRepository.addScenarioCopy(SMART_SCENARIO.content) }
     }
 
@@ -165,7 +184,7 @@ class BackupRepositoryTests {
     @Test
     fun restoreScenarioBackup_insertionFailures() = runTest {
         createBackup()
-        coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>()) } returns null
+        coEvery { dumbRepository.addDumbScenarioCopy(any<DumbScenarioWithActions>(), any()) } returns null
 
         val states = repository.restoreScenarioBackup(zipUri, SCREEN_SIZE).toList()
 
@@ -179,6 +198,82 @@ class BackupRepositoryTests {
         val states = repository.restoreScenarioBackup(zipUri, SCREEN_SIZE).toList()
 
         assertEquals(Backup.Error, states.last())
+    }
+
+    @Test
+    fun exportScenarios() = runTest {
+        val states = repository.exportScenarios(
+            zipFileUri = zipUri,
+            dumbScenarioIds = listOf(DUMB_SCENARIO.scenario.id, 99L),
+            smartScenarioIds = listOf(SMART_SCENARIO.scenarioId, 98L),
+            screenSize = SCREEN_SIZE,
+        ).toList()
+
+        assertEquals(
+            ExportProgress.Done(BackupFileInfo(zipUri, "backup.zip", null, null, null), scenarioCount = 2),
+            states.last(),
+        )
+        assertEquals(
+            setOf("dumb-1/", "dumb-1/1.json", "2/", "2/2.json", "2/${conditionFileName(1L)}"),
+            zipFile.readZipEntries().keys,
+        )
+    }
+
+    @Test
+    fun exportThenImport_twoPasses() = runTest {
+        repository.exportScenarios(
+            zipUri, listOf(DUMB_SCENARIO.scenario.id), listOf(SMART_SCENARIO.scenarioId), SCREEN_SIZE,
+        ).toList()
+        // Import on another device: the condition file isn't there yet
+        File(appDataDir, conditionFileName(1L)).delete()
+
+        val readResult = repository.readBackup(zipUri, SCREEN_SIZE) as BackupReadResult.Success
+        assertTrue(appDataDir.list()!!.isEmpty())
+        assertEquals(
+            listOf(dumbKey(1L), smartKey(2L)),
+            readResult.content.items.filter { it.status == BackupItemStatus.IMPORTABLE }.map { it.key },
+        )
+
+        val states = repository.importScenarios(
+            zipFileUri = zipUri,
+            content = readResult.content,
+            selection = ImportSelection(setOf(smartKey(2L), dumbKey(1L)), mapOf(dumbKey(1L) to "Renamed")),
+        ).toList()
+
+        assertEquals(
+            ImportProgress.Done(mapOf(dumbKey(1L) to 10L, smartKey(2L) to 20L), emptySet(), emptySet()),
+            states.last(),
+        )
+        assertTrue(File(appDataDir, conditionFileName(1L)).exists())
+        coVerify(exactly = 1) { dumbRepository.addDumbScenarioCopy(DUMB_SCENARIO, "Renamed") }
+        coVerify(exactly = 1) { smartRepository.addScenarioCopy(SMART_SCENARIO.content) }
+        assertEquals(
+            setOf(ScenarioKey(ScenarioKey.Type.DUMB, 10L), ScenarioKey(ScenarioKey.Type.SMART, 20L)),
+            importedScenariosHolder.importedScenarios.value,
+        )
+    }
+
+    @Test
+    fun readBackup_error() = runTest {
+        every { contentResolver.openInputStream(zipUri) } throws FileNotFoundException()
+
+        assertEquals(BackupReadResult.Error(BackupError.UNREADABLE), repository.readBackup(zipUri, SCREEN_SIZE))
+    }
+
+    @Test
+    fun estimateExportSize() = runTest {
+        val size = repository.estimateExportSize(
+            dumbScenarioIds = listOf(DUMB_SCENARIO.scenario.id),
+            smartScenarioIds = listOf(SMART_SCENARIO.scenarioId),
+        )
+
+        // Condition file is 3 bytes, plus 4KB per scenario
+        assertEquals(3L + 2 * 4 * 1024L, size)
+    }
+
+    @Test
+    fun getBackupFileInfo() = runTest {
+        assertEquals(BackupFileInfo(zipUri, "backup.zip", null, null, null), repository.getBackupFileInfo(zipUri))
     }
 
     private suspend fun createBackup() {

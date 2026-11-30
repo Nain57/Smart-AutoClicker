@@ -30,12 +30,32 @@ internal interface ScenarioBackupSerializer<T> {
     fun serialize(scenarioBackup: T, outputStream: OutputStream)
 
     /**
+     * Decode a scenario.
+     * A scenario from a newer version or a damaged one is reported in the result, it never throws for those.
+     *
+     * @param jsonStream the stream to decode from.
+     *
+     * @return the result of the decoding.
+     */
+    fun decode(jsonStream: InputStream): ScenarioDecodeResult<T>
+
+    /**
      * Deserialize a scenario.
-     * Depending of the detected version, either kotlin or compat serialization will be used.
      *
      * @param jsonStream the stream to deserialize from.
      *
-     * @return the scenario backup deserialized from the json.
+     * @return the scenario backup deserialized from the json, or null if it can't be read.
      */
-    fun deserialize(jsonStream: InputStream): T?
+    fun deserialize(jsonStream: InputStream): T? =
+        (decode(jsonStream) as? ScenarioDecodeResult.Decoded)?.backup
+}
+
+/** Result of the decoding of a scenario backup json. */
+internal sealed interface ScenarioDecodeResult<out T> {
+
+    data class Decoded<T>(val backup: T) : ScenarioDecodeResult<T>
+
+    data class NewerVersion(val version: Int, val scenarioName: String?) : ScenarioDecodeResult<Nothing>
+
+    data class Damaged(val scenarioName: String?) : ScenarioDecodeResult<Nothing>
 }

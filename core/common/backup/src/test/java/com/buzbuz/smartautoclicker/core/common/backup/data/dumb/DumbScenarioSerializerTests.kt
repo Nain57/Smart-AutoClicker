@@ -21,6 +21,7 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
+import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioDecodeResult
 import com.buzbuz.smartautoclicker.core.common.backup.utils.dumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DUMB_DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbActionType
@@ -90,6 +91,52 @@ class DumbScenarioSerializerTests {
     @Test
     fun deserialize_invalidVersion() {
         assertNull(serializer.deserialize(compatBackup(version = 0) { }.toString().byteInputStream()))
+    }
+
+    @Test
+    fun decode_newerVersion_isNotDecoded() {
+        val json = compatBackup(version = DUMB_DATABASE_VERSION + 1) { }
+
+        assertEquals(
+            ScenarioDecodeResult.NewerVersion(DUMB_DATABASE_VERSION + 1, "Scenario"),
+            serializer.decode(json.toString().byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_newerVersion_unknownContent() {
+        val json = """{ "version": ${DUMB_DATABASE_VERSION + 1}, "dumbScenario": [] }"""
+
+        assertEquals(
+            ScenarioDecodeResult.NewerVersion(DUMB_DATABASE_VERSION + 1, scenarioName = null),
+            serializer.decode(json.byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_notAJson_isDamaged() {
+        assertEquals(
+            ScenarioDecodeResult.Damaged(scenarioName = null),
+            serializer.decode("not a json".byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_invalidCurrentVersionContent_isDamaged() {
+        val json = compatBackup(version = DUMB_DATABASE_VERSION) { }
+
+        assertEquals(
+            ScenarioDecodeResult.Damaged(scenarioName = "Scenario"),
+            serializer.decode(json.toString().byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_invalidVersion_isDamaged() {
+        assertEquals(
+            ScenarioDecodeResult.Damaged(scenarioName = "Scenario"),
+            serializer.decode(compatBackup(version = 0) { }.toString().byteInputStream()),
+        )
     }
 
     @Test

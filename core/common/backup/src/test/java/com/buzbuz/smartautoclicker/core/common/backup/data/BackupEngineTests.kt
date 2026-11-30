@@ -279,14 +279,14 @@ class BackupEngineTests {
     }
 
     @Test
-    fun loadBackup_invalidJson() = runTest {
+    fun loadBackup_invalidJson_isFailure() = runTest {
         zipFile.writeZip(mapOf("2/2.json" to "not a json".toByteArray()))
         val recorder = ProgressRecorder()
 
         importEngine.loadBackup(zipUri, SCREEN_SIZE, recorder.backupProgress)
 
-        assertEquals(1, recorder.errorCount)
-        assertNull(recorder.completed)
+        assertEquals(0, recorder.errorCount)
+        assertEquals(ProgressRecorder.Completed(emptyList(), emptyList(), 1, false), recorder.completed)
     }
 
     @Test

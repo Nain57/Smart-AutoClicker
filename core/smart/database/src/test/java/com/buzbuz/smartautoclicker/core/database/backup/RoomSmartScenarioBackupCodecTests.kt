@@ -37,6 +37,8 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
+import com.buzbuz.smartautoclicker.core.domain.model.backup.backupOrNull
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 
 import io.mockk.coEvery
@@ -153,42 +155,90 @@ class RoomSmartScenarioBackupCodecTests {
         val outputStream = ByteArrayOutputStream()
         codec.encode(backupOf(SCENARIO), outputStream)
 
-        assertDecodedBackup(codec.decode(outputStream.toByteArray().inputStream()))
+        assertDecodedBackup(codec.decode(outputStream.toByteArray().inputStream()).backupOrNull())
     }
 
     @Test
     fun decode_unknownKeys_areIgnored() {
         val json = JsonObject(BACKUP_JSON.toJsonObject() + ("unknownKey" to Json.encodeToJsonElement("value")))
 
-        assertDecodedBackup(codec.decode(json.toString().byteInputStream()))
+        assertDecodedBackup(codec.decode(json.toString().byteInputStream()).backupOrNull())
     }
 
     @Test
     fun decode_missingScenario() {
         val json = JsonObject(BACKUP_JSON.toJsonObject().filterKeys { it != "scenario" })
 
-        assertNull(codec.decode(json.toString().byteInputStream()))
+        assertEquals(
+            SmartScenarioBackupDecodeResult.Unreadable(scenarioName = null),
+            codec.decode(json.toString().byteInputStream()),
+        )
     }
 
     @Test
     fun decode_missingVersion() {
         val json = JsonObject(BACKUP_JSON.toJsonObject().filterKeys { it != "version" })
 
-        assertNull(codec.decode(json.toString().byteInputStream()))
+        assertEquals(
+            SmartScenarioBackupDecodeResult.Unreadable(scenarioName = SCENARIO.scenario.name),
+            codec.decode(json.toString().byteInputStream()),
+        )
     }
 
     @Test
-    fun decode_unsupportedVersion() {
+    fun decode_newerVersion() {
         val json = BACKUP_JSON.copy(version = DATABASE_VERSION + 1).toJsonObject()
 
-        assertNull(codec.decode(json.toString().byteInputStream()))
+        assertEquals(
+            SmartScenarioBackupDecodeResult.NewerVersion(DATABASE_VERSION + 1, SCENARIO.scenario.name),
+            codec.decode(json.toString().byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_newerVersion_unknownContent() {
+        val json = """{ "version": ${DATABASE_VERSION + 1}, "scenario": { "newField": [1, 2] } }"""
+
+        assertEquals(
+            SmartScenarioBackupDecodeResult.NewerVersion(DATABASE_VERSION + 1, scenarioName = null),
+            codec.decode(json.byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_notAJson() {
+        assertEquals(
+            SmartScenarioBackupDecodeResult.Unreadable(scenarioName = null),
+            codec.decode("not a json".byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_notAJsonObject() {
+        assertEquals(
+            SmartScenarioBackupDecodeResult.Unreadable(scenarioName = null),
+            codec.decode("[1, 2]".byteInputStream()),
+        )
+    }
+
+    @Test
+    fun decode_invalidScenarioContent() {
+        val scenario = BACKUP_JSON.toJsonObject().getValue("scenario").jsonObject
+        val json = JsonObject(
+            BACKUP_JSON.toJsonObject() + ("scenario" to JsonObject(scenario.filterKeys { it != "eventGroups" }))
+        )
+
+        assertEquals(
+            SmartScenarioBackupDecodeResult.Unreadable(scenarioName = SCENARIO.scenario.name),
+            codec.decode(json.toString().byteInputStream()),
+        )
     }
 
     @Test
     fun decode_missingScreenSize_defaultsToZero() {
         val json = JsonObject(BACKUP_JSON.toJsonObject().filterKeys { it != "screenWidth" && it != "screenHeight" })
 
-        val result = codec.decode(json.toString().byteInputStream())
+        val result = codec.decode(json.toString().byteInputStream()).backupOrNull()
 
         assertNotNull(result)
         assertEquals(0, result!!.screenWidth)

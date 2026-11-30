@@ -47,8 +47,8 @@ class DumbRepository @Inject constructor(
         dumbScenarioDataSource.addDumbScenario(scenario)
     }
 
-    override suspend fun addDumbScenarioCopy(scenario: DumbScenarioWithActions): Long? =
-        dumbScenarioDataSource.addDumbScenarioCopy(scenario)
+    override suspend fun addDumbScenarioCopy(scenario: DumbScenarioWithActions, copyName: String): Long? =
+        dumbScenarioDataSource.addDumbScenarioCopy(scenario, copyName)
 
     override suspend fun addDumbScenarioCopy(scenarioId: Long, copyName: String): Boolean =
         dumbScenarioDataSource.addDumbScenarioCopy(scenarioId, copyName) != null

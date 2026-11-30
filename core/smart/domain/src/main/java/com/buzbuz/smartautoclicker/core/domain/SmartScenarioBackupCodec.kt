@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.domain
 
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -51,8 +52,11 @@ interface SmartScenarioBackupCodec {
     /**
      * Read a backup.
      *
+     * A backup from a newer version is never decoded, and a damaged backup never throws: both are reported in the
+     * result. Only the errors of the [inputStream] itself are thrown.
+     *
      * @param inputStream the stream to read the backup from.
-     * @return the backup, or null if it can't be read.
+     * @return the result of the decoding.
      */
-    fun decode(inputStream: InputStream): SmartScenarioBackup?
+    fun decode(inputStream: InputStream): SmartScenarioBackupDecodeResult
 }

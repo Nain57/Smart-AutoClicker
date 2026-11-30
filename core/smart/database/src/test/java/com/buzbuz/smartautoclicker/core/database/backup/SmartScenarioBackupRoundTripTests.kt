@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.database.DATABASE_VERSION
 import com.buzbuz.smartautoclicker.core.database.datasource.RoomScenarioDataSource
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.backupOrNull
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
@@ -219,7 +220,7 @@ class SmartScenarioBackupRoundTripTests {
         val outputStream = ByteArrayOutputStream()
         codec.encode(SmartScenarioBackup(DATABASE_VERSION, SCREEN_WIDTH, SCREEN_HEIGHT, backupScenario), outputStream)
 
-        return checkNotNull(codec.decode(outputStream.toByteArray().inputStream()))
+        return checkNotNull(codec.decode(outputStream.toByteArray().inputStream()).backupOrNull())
     }
 
     private fun List<EventGroup>.toggleEventOf(eventName: String): ToggleEvent =

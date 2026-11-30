@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.common.backup.data.base
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_JSON
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_EXTENSION
 import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_PREFIX
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
@@ -84,3 +85,33 @@ internal const val CONDITION_BACKUP_MATCH_REGEX =
 internal const val LEGACY_CONDITION_BACKUP_MATCH_REGEX =
     """[0-9]+/$CONDITION_FILE_PREFIX-?[0-9]+"""
 
+
+private val SMART_SCENARIO_JSON_ENTRY_REGEX = """([0-9]+)/[0-9]+\$SCENARIO_BACKUP_FILE_EXTENSION""".toRegex()
+private val DUMB_SCENARIO_JSON_ENTRY_REGEX =
+    """$DUMB_SCENARIO_BACKUP_FILE_PREFIX([0-9]+)/[0-9]+\$SCENARIO_BACKUP_FILE_EXTENSION""".toRegex()
+private val CONDITION_ENTRY_REGEX = CONDITION_BACKUP_MATCH_REGEX.toRegex()
+private val LEGACY_CONDITION_ENTRY_REGEX = LEGACY_CONDITION_BACKUP_MATCH_REGEX.toRegex()
+
+/** @return the key of the scenario if this entry name is a scenario json, null if not. */
+internal fun scenarioJsonEntryKey(entryName: String): ScenarioKey? {
+    SMART_SCENARIO_JSON_ENTRY_REGEX.matchEntire(entryName)?.let { match ->
+        return match.groupValues[1].toLongOrNull()?.let { ScenarioKey(ScenarioKey.Type.SMART, it) }
+    }
+    DUMB_SCENARIO_JSON_ENTRY_REGEX.matchEntire(entryName)?.let { match ->
+        return match.groupValues[1].toLongOrNull()?.let { ScenarioKey(ScenarioKey.Type.DUMB, it) }
+    }
+    return null
+}
+
+internal fun isConditionImageEntry(entryName: String): Boolean =
+    entryName.matches(CONDITION_ENTRY_REGEX) || entryName.matches(LEGACY_CONDITION_ENTRY_REGEX)
+
+/** Get the name of the backup folder containing all backup files for the scenario with this key. */
+internal fun ScenarioKey.backupFolderName(): String = when (type) {
+    ScenarioKey.Type.SMART -> "$id"
+    ScenarioKey.Type.DUMB -> "$DUMB_SCENARIO_BACKUP_FILE_PREFIX$id"
+}
+
+/** Get the name of the backup file containing the data of the scenario with this key. */
+internal fun ScenarioKey.scenarioBackupFileName(): String =
+    "$id$SCENARIO_BACKUP_FILE_EXTENSION"

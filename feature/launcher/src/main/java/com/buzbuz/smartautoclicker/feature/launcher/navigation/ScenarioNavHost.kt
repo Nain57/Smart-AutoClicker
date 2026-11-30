@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
@@ -73,7 +74,15 @@ fun ScenarioNavHost(
 ) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = ScenarioListRoute) {
+    // Same horizontal slide as the system Activity transitions, used by the screens outside of this graph
+    NavHost(
+        navController = navController,
+        startDestination = ScenarioListRoute,
+        enterTransition = { slideIntoContainer(SlideDirection.Start) },
+        exitTransition = { slideOutOfContainer(SlideDirection.Start) },
+        popEnterTransition = { slideIntoContainer(SlideDirection.End) },
+        popExitTransition = { slideOutOfContainer(SlideDirection.End) },
+    ) {
         composable<ScenarioListRoute> {
             ScenarioListScreen(
                 onStartScenario = { onStartScenario(it.scenario) },

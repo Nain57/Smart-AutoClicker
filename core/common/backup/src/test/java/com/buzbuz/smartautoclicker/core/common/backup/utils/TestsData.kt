@@ -21,6 +21,7 @@ import android.graphics.Rect
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
 import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
@@ -194,11 +195,19 @@ internal class FakeSmartScenarioBackupCodec(
         outputStream.write("$ENCODED_PREFIX${encodedBackups.lastIndex}".toByteArray())
     }
 
-    override fun decode(inputStream: InputStream): SmartScenarioBackup? {
+    override fun decode(inputStream: InputStream): SmartScenarioBackupDecodeResult {
         val content = inputStream.readBytes().toString(Charsets.UTF_8)
-        if (!content.startsWith(ENCODED_PREFIX)) throw IllegalArgumentException("Invalid backup: $content")
+        if (content.startsWith(NEWER_PREFIX)) {
+            return SmartScenarioBackupDecodeResult.NewerVersion(version + 1, content.removePrefix(NEWER_PREFIX))
+        }
 
-        return encodedBackups.getOrNull(content.removePrefix(ENCODED_PREFIX).toInt())
+        val backup = content.takeIf { it.startsWith(ENCODED_PREFIX) }
+            ?.removePrefix(ENCODED_PREFIX)
+            ?.toIntOrNull()
+            ?.let(encodedBackups::getOrNull)
+            ?: return SmartScenarioBackupDecodeResult.Unreadable(scenarioName = null)
+
+        return SmartScenarioBackupDecodeResult.Decoded(backup)
     }
 
     /** @return the encoded content of the provided backup, as written in a backup file. */
@@ -208,7 +217,12 @@ internal class FakeSmartScenarioBackupCodec(
             outputStream.toByteArray()
         }
 
+    /** @return the content of a backup made by a newer version of the application. */
+    fun newerVersionBytes(scenarioName: String): ByteArray =
+        "$NEWER_PREFIX$scenarioName".toByteArray()
+
     private companion object {
         const val ENCODED_PREFIX = "fake-smart-backup:"
+        const val NEWER_PREFIX = "fake-newer-smart-backup:"
     }
 }

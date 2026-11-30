@@ -75,7 +75,7 @@ internal fun ScenarioTypeIcon(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(if (isSmart) R.drawable.ic_smart else R.drawable.ic_dumb),
+            painter = painterResource(if (isSmart) R.drawable.ic_scenario_smart else R.drawable.ic_scenario_dumb),
             contentDescription = null,
             modifier = Modifier.size(IconSize),
             tint = when {

@@ -38,6 +38,6 @@ enum class ScenarioType(
     @param:StringRes val description: Int,
     @param:DrawableRes val icon: Int,
 ) {
-    DUMB(R.string.item_title_dumb_scenario, R.string.item_desc_dumb_scenario, R.drawable.ic_dumb),
-    SMART(R.string.item_title_smart_scenario, R.string.item_desc_smart_scenario, R.drawable.ic_smart),
+    DUMB(R.string.item_title_dumb_scenario, R.string.item_desc_dumb_scenario, R.drawable.ic_scenario_dumb),
+    SMART(R.string.item_title_smart_scenario, R.string.item_desc_smart_scenario, R.drawable.ic_scenario_smart),
 }

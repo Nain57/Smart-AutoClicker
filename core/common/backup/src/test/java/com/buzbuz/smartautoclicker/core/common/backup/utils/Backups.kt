@@ -27,11 +27,14 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-/** Writes a zip file containing the provided entries. A null content creates a directory entry. */
-internal fun File.writeZip(entries: Map<String, ByteArray?>) {
+/**
+ * Writes a zip file containing the provided entries, in the map order. A null content creates a directory entry.
+ * @param entryTimeMs the modification time of all entries, the current time if null.
+ */
+internal fun File.writeZip(entries: Map<String, ByteArray?>, entryTimeMs: Long? = null) {
     ZipOutputStream(outputStream()).use { zipStream ->
         entries.forEach { (name, content) ->
-            zipStream.putNextEntry(ZipEntry(name))
+            zipStream.putNextEntry(ZipEntry(name).apply { entryTimeMs?.let { time = it } })
             content?.let(zipStream::write)
         }
     }
@@ -40,6 +43,10 @@ internal fun File.writeZip(entries: Map<String, ByteArray?>) {
 /** Reads all entries of this zip file, mapped to their content. Directory entries are mapped to an empty array. */
 internal fun File.readZipEntries(): Map<String, ByteArray> =
     ZipInputStream(inputStream()).use { it.readEntries() }
+
+/** Reads the entry names of this zip file, in the zip order. */
+internal fun File.readZipEntryNames(): List<String> =
+    ZipInputStream(inputStream()).use { zipStream -> generateSequence { zipStream.nextEntry }.map { it.name }.toList() }
 
 internal fun ByteArray.readZipEntries(): Map<String, ByteArray> =
     ZipInputStream(ByteArrayInputStream(this)).use { it.readEntries() }

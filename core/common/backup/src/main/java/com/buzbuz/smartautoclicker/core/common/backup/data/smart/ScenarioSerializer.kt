@@ -17,7 +17,9 @@
 package com.buzbuz.smartautoclicker.core.common.backup.data.smart
 
 import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioBackupSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.data.base.ScenarioDecodeResult
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
 import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
 
 import java.io.InputStream
@@ -31,6 +33,11 @@ internal class ScenarioSerializer(
     override fun serialize(scenarioBackup: SmartScenarioBackup, outputStream: OutputStream) =
         codec.encode(scenarioBackup, outputStream)
 
-    override fun deserialize(jsonStream: InputStream): SmartScenarioBackup? =
-        codec.decode(jsonStream)
+    override fun decode(jsonStream: InputStream): ScenarioDecodeResult<SmartScenarioBackup> =
+        when (val result = codec.decode(jsonStream)) {
+            is SmartScenarioBackupDecodeResult.Decoded -> ScenarioDecodeResult.Decoded(result.backup)
+            is SmartScenarioBackupDecodeResult.NewerVersion ->
+                ScenarioDecodeResult.NewerVersion(result.version, result.scenarioName)
+            is SmartScenarioBackupDecodeResult.Unreadable -> ScenarioDecodeResult.Damaged(result.scenarioName)
+        }
 }

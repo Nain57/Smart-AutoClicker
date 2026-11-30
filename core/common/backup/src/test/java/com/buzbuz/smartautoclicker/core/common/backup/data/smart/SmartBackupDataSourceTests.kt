@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.common.backup.utils.zipInMemory
 import com.buzbuz.smartautoclicker.core.common.backup.utils.zipStreamOnEntry
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.backupOrNull
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -125,7 +126,7 @@ class SmartBackupDataSourceTests {
         assertArrayEquals(CONDITION_FILE_CONTENT, entries.getValue("5/${conditionFileName(1L)}"))
         assertEquals(
             SmartScenarioBackup(codec.version, SCREEN_SIZE.x, SCREEN_SIZE.y, scenario),
-            codec.decode(entries.getValue("5/5.json").inputStream()),
+            codec.decode(entries.getValue("5/5.json").inputStream()).backupOrNull(),
         )
     }
 
