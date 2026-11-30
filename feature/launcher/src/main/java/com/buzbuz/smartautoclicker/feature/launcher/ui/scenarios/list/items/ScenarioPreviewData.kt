@@ -58,7 +58,6 @@ internal fun previewSmartScenarioItem(
     startCount: Long = 128,
     expanded: Boolean = false,
     tileSlot: Int? = null,
-    backupSelection: Boolean? = null,
 ): ScenarioItem.Smart =
     ScenarioItem.Smart(
         scenario = Scenario(id = Identifier(databaseId = id), name = name, detectionQuality = 1200),
@@ -66,7 +65,6 @@ internal fun previewSmartScenarioItem(
         startCount = startCount,
         expanded = expanded,
         tileSlot = tileSlot,
-        backupSelection = backupSelection,
         groups = groups,
         eventCount = groups.sumOf { group -> group.eventCount },
     )
@@ -94,7 +92,6 @@ internal fun previewDumbScenarioItem(
     startCount: Long = 1042,
     expanded: Boolean = false,
     tileSlot: Int? = null,
-    backupSelection: Boolean? = null,
 ): ScenarioItem.Dumb =
     ScenarioItem.Dumb(
         scenario = DumbScenario(
@@ -110,7 +107,6 @@ internal fun previewDumbScenarioItem(
         startCount = startCount,
         expanded = expanded,
         tileSlot = tileSlot,
-        backupSelection = backupSelection,
         clickCount = clickCount,
         swipeCount = swipeCount,
         pauseCount = pauseCount,

@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
  *
  * @param type the current ui type.
  * @param isSearchAvailable true if the user can search for a scenario.
- * @param canExport true if at least one scenario is selected for the export.
  * @param listContent the content of the scenario list.
  * @param dialog the dialog displayed above the list, null if there is none.
  * @param needsConditionMigration true if the legacy image conditions must be migrated.
@@ -35,7 +34,6 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 data class ScenarioListUiState(
     val type: Type,
     val isSearchAvailable: Boolean,
-    val canExport: Boolean,
     val listContent: List<Item>,
     val dialog: Dialog?,
     val needsConditionMigration: Boolean,
@@ -51,16 +49,12 @@ data class ScenarioListUiState(
         SELECTION,
         /** The user is searching for a scenario. */
         SEARCH,
-        /** The user is selecting the scenarios to export. */
-        EXPORT,
     }
 
     /** The dialogs displayed by the ScenarioListScreen. */
     sealed class Dialog {
         /** Ask the user to confirm the deletion of [item]. */
         data class DeleteScenario(val item: Item.ScenarioItem) : Dialog()
-        /** Let the user choose between importing and exporting scenarios. */
-        data object ImportExport : Dialog()
     }
 
     sealed class Item {
@@ -77,11 +71,6 @@ data class ScenarioListUiState(
             override val key: String = "sort"
         }
 
-        /** Tells the user how to select the scenarios to backup. */
-        data object BackupHint : Item() {
-            override val key: String = "backup_hint"
-        }
-
         sealed class ScenarioItem : Item() {
 
             abstract val scenario: Identifiable
@@ -95,8 +84,6 @@ data class ScenarioListUiState(
             abstract val tileSlot: Int?
             /** True if the scenario has no content yet, it can't be part of a backup. */
             abstract val isEmpty: Boolean
-            /** True if selected for the backup, false if not. Null when the user isn't selecting scenarios to backup. */
-            abstract val backupSelection: Boolean?
 
             /** @param groups the event groups of the scenario, ordered by priority. */
             data class Smart(
@@ -105,7 +92,6 @@ data class ScenarioListUiState(
                 override val startCount: Long,
                 override val expanded: Boolean = false,
                 override val tileSlot: Int? = null,
-                override val backupSelection: Boolean? = null,
                 val groups: List<EventGroupSummary>,
                 val eventCount: Int,
             ) : ScenarioItem() {
@@ -124,7 +110,6 @@ data class ScenarioListUiState(
                 override val startCount: Long,
                 override val expanded: Boolean = false,
                 override val tileSlot: Int? = null,
-                override val backupSelection: Boolean? = null,
                 val clickCount: Int,
                 val swipeCount: Int,
                 val pauseCount: Int,
@@ -138,13 +123,4 @@ data class ScenarioListUiState(
             }
         }
     }
-}
-
-/** A request for the backup of scenarios, handled by the backup dialog. */
-sealed class BackupRequest {
-    data object Import : BackupRequest()
-    data class Export(
-        val smartScenarioIds: Collection<Long>,
-        val dumbScenarioIds: Collection<Long>,
-    ) : BackupRequest()
 }

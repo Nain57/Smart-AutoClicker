@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioList
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioListUseCase
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 
@@ -128,7 +127,6 @@ class ScenarioListViewModelTest {
         assertEquals(ScenarioListUiState.Type.SELECTION, state.type)
         assertEquals(listOf(SORT_ITEM, smartItem(id = 1), dumbItem(id = 2)), state.listContent)
         assertNull(state.dialog)
-        assertFalse(state.canExport)
     }
 
     @Test
@@ -325,170 +323,6 @@ class ScenarioListViewModelTest {
 
         listItemsFlow.value = listOf(smartItem(id = 1))
         assertEquals(listOf("smart/1"), expandedKeys())
-    }
-
-    @Test
-    fun `expanded state is restored after the backup selection`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1), smartItem(id = 2))
-        viewModel.expandCollapseItem(scenarioItem("smart/1"))
-
-        viewModel.onExportSelected()
-        assertEquals(emptyList<String>(), expandedKeys())
-
-        viewModel.cancelExport()
-        assertEquals(listOf("smart/1"), expandedKeys())
-    }
-
-    // endregion
-
-    // region import/export
-
-    @Test
-    fun `onImportExportClicked without valid scenario requests an import`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(emptySmartItem(id = 1))
-
-        assertEquals(BackupRequest.Import, viewModel.onImportExportClicked())
-        assertNull(currentState().dialog)
-    }
-
-    @Test
-    fun `onImportExportClicked with valid scenarios shows the import export dialog`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1))
-
-        assertNull(viewModel.onImportExportClicked())
-        assertEquals(ScenarioListUiState.Dialog.ImportExport, currentState().dialog)
-    }
-
-    @Test
-    fun `onImportSelected requests an import and dismisses the dialog`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1))
-        viewModel.onImportExportClicked()
-
-        assertEquals(BackupRequest.Import, viewModel.onImportSelected())
-        assertNull(currentState().dialog)
-    }
-
-    @Test
-    fun `onExportSelected shows the hint and only the non empty scenarios`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1), emptySmartItem(id = 2), dumbItem(id = 3))
-        viewModel.onImportExportClicked()
-
-        viewModel.onExportSelected()
-
-        val state = currentState()
-        assertEquals(ScenarioListUiState.Type.EXPORT, state.type)
-        assertNull(state.dialog)
-        assertEquals(
-            listOf(
-                SORT_ITEM,
-                Item.BackupHint,
-                smartItem(id = 1).copy(backupSelection = false),
-                dumbItem(id = 3).copy(backupSelection = false),
-            ),
-            state.listContent,
-        )
-    }
-
-    @Test
-    fun `onExportSelected shows the hint first when the filters are disabled`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1))
-
-        viewModel.onExportSelected()
-
-        assertEquals(
-            listOf(Item.BackupHint, smartItem(id = 1).copy(backupSelection = false)),
-            currentState().listContent,
-        )
-    }
-
-    @Test
-    fun `toggleScenarioSelectionForBackup checks the scenario and allows the export`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 2))
-        viewModel.onExportSelected()
-
-        viewModel.toggleScenarioSelectionForBackup(smartItem(id = 1))
-
-        val state = currentState()
-        assertTrue(state.canExport)
-        assertEquals(
-            listOf(
-                Item.BackupHint,
-                smartItem(id = 1).copy(backupSelection = true),
-                dumbItem(id = 2).copy(backupSelection = false),
-            ),
-            state.listContent,
-        )
-    }
-
-    @Test
-    fun `toggleScenarioSelectionForBackup ignores the empty scenarios`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(emptySmartItem(id = 1), dumbItem(id = 2))
-        viewModel.onExportSelected()
-
-        viewModel.toggleScenarioSelectionForBackup(emptySmartItem(id = 1))
-
-        assertFalse(currentState().canExport)
-    }
-
-    @Test
-    fun `toggleAllScenarioSelectionForBackup selects then unselects all scenarios`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 2))
-        viewModel.onExportSelected()
-
-        viewModel.toggleAllScenarioSelectionForBackup()
-        assertTrue(scenarioItems().all { it.backupSelection == true })
-
-        viewModel.toggleAllScenarioSelectionForBackup()
-        assertTrue(scenarioItems().all { it.backupSelection == false })
-        assertFalse(currentState().canExport)
-    }
-
-    @Test
-    fun `onImportExportClicked while exporting requests the export of the selection`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 2), smartItem(id = 3))
-        viewModel.onExportSelected()
-        viewModel.toggleScenarioSelectionForBackup(smartItem(id = 1))
-        viewModel.toggleScenarioSelectionForBackup(dumbItem(id = 2))
-
-        val request = viewModel.onImportExportClicked()
-
-        assertEquals(BackupRequest.Export(smartScenarioIds = listOf(1L), dumbScenarioIds = listOf(2L)), request)
-        val state = currentState()
-        assertEquals(ScenarioListUiState.Type.SELECTION, state.type)
-        assertFalse(state.canExport)
-    }
-
-    @Test
-    fun `onImportExportClicked while exporting without selection does nothing`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1))
-        viewModel.onExportSelected()
-
-        assertNull(viewModel.onImportExportClicked())
-        assertEquals(ScenarioListUiState.Type.EXPORT, currentState().type)
-    }
-
-    @Test
-    fun `cancelExport restores the selection and clears the backup selection`() = runTest {
-        collectUiState()
-        listItemsFlow.value = listOf(smartItem(id = 1))
-        viewModel.onExportSelected()
-        viewModel.toggleScenarioSelectionForBackup(smartItem(id = 1))
-
-        viewModel.cancelExport()
-        viewModel.onExportSelected()
-
-        assertFalse(currentState().canExport)
     }
 
     // endregion

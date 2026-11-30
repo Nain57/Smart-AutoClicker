@@ -59,13 +59,10 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 internal fun ScenarioListTopBar(
     type: ScenarioListUiState.Type,
     isSearchAvailable: Boolean,
-    canExport: Boolean,
     onSearchClick: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onCloseSearchClick: () -> Unit,
-    onImportExportClick: () -> Unit,
-    onCancelExportClick: () -> Unit,
-    onSelectAllClick: () -> Unit,
+    onBackupClick: () -> Unit,
     onTutorialsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -86,51 +83,28 @@ internal fun ScenarioListTopBar(
         modifier = modifier,
         scrollBehavior = scrollBehavior,
     ) {
-        when (type) {
-            ScenarioListUiState.Type.EXPORT -> {
-                ActionIconButton(
-                    icon = R.drawable.ds_ic_cancel,
-                    contentDescription = stringResource(R.string.menu_item_title_cancel),
-                    onClick = onCancelExportClick,
-                )
-                ActionIconButton(
-                    icon = R.drawable.ic_select_all,
-                    contentDescription = stringResource(R.string.menu_item_title_select_all),
-                    onClick = onSelectAllClick,
-                )
-                ActionIconButton(
-                    icon = R.drawable.ic_load,
-                    contentDescription = stringResource(R.string.menu_item_title_export),
-                    onClick = onImportExportClick,
-                    enabled = canExport,
-                )
-            }
-
-            else -> {
-                if (isSearchAvailable) {
-                    ActionIconButton(
-                        icon = R.drawable.ds_ic_search,
-                        contentDescription = stringResource(R.string.menu_item_title_search),
-                        onClick = onSearchClick,
-                    )
-                }
-                ActionIconButton(
-                    icon = R.drawable.ic_load,
-                    contentDescription = stringResource(R.string.dialog_title_backup),
-                    onClick = onImportExportClick,
-                )
-                ActionIconButton(
-                    icon = R.drawable.ic_tutorials,
-                    contentDescription = stringResource(R.string.dialog_title_tutorial),
-                    onClick = onTutorialsClick,
-                )
-                ActionIconButton(
-                    icon = R.drawable.ds_ic_settings_filled,
-                    contentDescription = stringResource(R.string.menu_item_title_settings),
-                    onClick = onSettingsClick,
-                )
-            }
+        if (isSearchAvailable) {
+            ActionIconButton(
+                icon = R.drawable.ds_ic_search,
+                contentDescription = stringResource(R.string.menu_item_title_search),
+                onClick = onSearchClick,
+            )
         }
+        ActionIconButton(
+            icon = R.drawable.ic_load,
+            contentDescription = stringResource(R.string.dialog_title_backup),
+            onClick = onBackupClick,
+        )
+        ActionIconButton(
+            icon = R.drawable.ic_tutorials,
+            contentDescription = stringResource(R.string.dialog_title_tutorial),
+            onClick = onTutorialsClick,
+        )
+        ActionIconButton(
+            icon = R.drawable.ds_ic_settings_filled,
+            contentDescription = stringResource(R.string.menu_item_title_settings),
+            onClick = onSettingsClick,
+        )
     }
 }
 
@@ -196,13 +170,10 @@ private fun ScenarioListTopBarPreview() {
                     ScenarioListTopBar(
                         type = type,
                         isSearchAvailable = true,
-                        canExport = false,
                         onSearchClick = {},
                         onSearchQueryChange = {},
                         onCloseSearchClick = {},
-                        onImportExportClick = {},
-                        onCancelExportClick = {},
-                        onSelectAllClick = {},
+                        onBackupClick = {},
                         onTutorialsClick = {},
                         onSettingsClick = {},
                     )

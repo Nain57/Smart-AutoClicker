@@ -83,9 +83,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.getScenarioSection
 import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.scenarioSectionText
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.dialogs.DeleteScenarioDialog
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.dialogs.ImportExportDialog
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.GridCell
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioBackupHint
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioRow
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioRowPosition
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioSortHeader
@@ -96,7 +94,6 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.prev
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewEventGroups
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewSmartScenarioItem
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewSortItem
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 
@@ -117,7 +114,7 @@ fun ScenarioListScreen(
     onCopyScenario: (Item.ScenarioItem) -> Unit,
     onRenameScenario: (Item.ScenarioItem) -> Unit,
     onTileClicked: (Item.ScenarioItem) -> Unit,
-    onBackupRequested: (BackupRequest) -> Unit,
+    onBackupClicked: () -> Unit,
     onConditionMigrationRequired: () -> Unit,
     onTutorialsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
@@ -133,22 +130,18 @@ fun ScenarioListScreen(
     }
 
     BackHandler(enabled = uiState?.type == ScenarioListUiState.Type.SEARCH, onBack = viewModel::stopSearch)
-    BackHandler(enabled = uiState?.type == ScenarioListUiState.Type.EXPORT, onBack = viewModel::cancelExport)
 
     ScenarioList(
         uiState = uiState,
         onSearchClick = viewModel::startSearch,
         onSearchQueryChange = viewModel::updateSearchQuery,
         onCloseSearchClick = viewModel::stopSearch,
-        onImportExportClick = { viewModel.onImportExportClicked()?.let(onBackupRequested) },
-        onCancelExportClick = viewModel::cancelExport,
-        onSelectAllClick = viewModel::toggleAllScenarioSelectionForBackup,
+        onBackupClick = dropUnlessResumed(block = onBackupClicked),
         onTutorialsClick = dropUnlessResumed(block = onTutorialsClicked),
         onSettingsClick = dropUnlessResumed(block = onSettingsClicked),
         onCreateClick = dropUnlessResumed(block = onCreateScenario),
         onStartClick = onStartScenario,
         onExpandCollapseClick = viewModel::expandCollapseItem,
-        onBackupSelectionClick = viewModel::toggleScenarioSelectionForBackup,
         onRenameClick = onRenameScenario,
         onCopyClick = onCopyScenario,
         onTileClick = { item -> onTileClicked(item) },
@@ -166,12 +159,6 @@ fun ScenarioListScreen(
             onDismiss = viewModel::dismissDialog,
         )
 
-        ScenarioListUiState.Dialog.ImportExport -> ImportExportDialog(
-            onImportClick = { onBackupRequested(viewModel.onImportSelected()) },
-            onExportClick = viewModel::onExportSelected,
-            onDismiss = viewModel::dismissDialog,
-        )
-
         null -> Unit
     }
 }
@@ -184,15 +171,12 @@ internal fun ScenarioList(
     onSearchClick: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onCloseSearchClick: () -> Unit,
-    onImportExportClick: () -> Unit,
-    onCancelExportClick: () -> Unit,
-    onSelectAllClick: () -> Unit,
+    onBackupClick: () -> Unit,
     onTutorialsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onCreateClick: () -> Unit,
     onStartClick: (Item.ScenarioItem) -> Unit,
     onExpandCollapseClick: (Item.ScenarioItem) -> Unit,
-    onBackupSelectionClick: (Item.ScenarioItem) -> Unit,
     onRenameClick: (Item.ScenarioItem) -> Unit,
     onCopyClick: (Item.ScenarioItem) -> Unit,
     onTileClick: (Item.ScenarioItem) -> Unit,
@@ -249,13 +233,10 @@ internal fun ScenarioList(
             ScenarioListTopBar(
                 type = uiState?.type ?: ScenarioListUiState.Type.SELECTION,
                 isSearchAvailable = uiState?.isSearchAvailable == true,
-                canExport = uiState?.canExport == true,
                 onSearchClick = onSearchClick,
                 onSearchQueryChange = onSearchQueryChange,
                 onCloseSearchClick = onCloseSearchClick,
-                onImportExportClick = onImportExportClick,
-                onCancelExportClick = onCancelExportClick,
-                onSelectAllClick = onSelectAllClick,
+                onBackupClick = onBackupClick,
                 onTutorialsClick = onTutorialsClick,
                 onSettingsClick = onSettingsClick,
                 scrollBehavior = scrollBehavior,
@@ -293,7 +274,6 @@ internal fun ScenarioList(
                 contentPadding = contentPadding,
                 onStartClick = onStartClick,
                 onExpandCollapseClick = onExpandCollapseClick,
-                onBackupSelectionClick = onBackupSelectionClick,
                 onRenameClick = onRenameClick,
                 onCopyClick = onCopyClick,
                 onTileClick = onTileClick,
@@ -342,7 +322,6 @@ private fun ScenarioGrid(
     contentPadding: PaddingValues,
     onStartClick: (Item.ScenarioItem) -> Unit,
     onExpandCollapseClick: (Item.ScenarioItem) -> Unit,
-    onBackupSelectionClick: (Item.ScenarioItem) -> Unit,
     onRenameClick: (Item.ScenarioItem) -> Unit,
     onCopyClick: (Item.ScenarioItem) -> Unit,
     onTileClick: (Item.ScenarioItem) -> Unit,
@@ -405,14 +384,11 @@ private fun ScenarioGrid(
                         modifier = itemModifier,
                     )
 
-                    Item.BackupHint -> ScenarioBackupHint(modifier = itemModifier)
-
                     is Item.ScenarioItem -> ScenarioRow(
                         item = item,
                         position = ScenarioRowPosition(isFirst = index in firstRows, isLast = index in lastRows),
                         onStartClick = dropUnlessResumed { onStartClick(item) },
                         onExpandCollapseClick = { onExpandCollapseClick(item) },
-                        onBackupSelectionClick = { onBackupSelectionClick(item) },
                         onRenameClick = dropUnlessResumed { onRenameClick(item) },
                         onCopyClick = dropUnlessResumed { onCopyClick(item) },
                         onTileClick = dropUnlessResumed { onTileClick(item) },
@@ -535,21 +511,6 @@ private class ScenarioListPreviewProvider : PreviewParameterProvider<ScenarioLis
             previewSortItem(),
             previewSmartScenarioItem(id = 1, tileSlot = 1, expanded = true),
         ),
-        previewUiState(
-            previewSortItem(isReversed = true),
-            Item.BackupHint,
-            previewSmartScenarioItem(id = 1, tileSlot = 1, backupSelection = true),
-            previewDumbScenarioItem(id = 2, backupSelection = false),
-            previewSmartScenarioItem(
-                id = 3,
-                name = "Dungeon farming — event week (x2 drops)",
-                groups = previewEventGroups("Dungeon" to 3),
-                lastStart = null,
-                startCount = 0,
-                backupSelection = true,
-            ),
-            type = ScenarioListUiState.Type.EXPORT,
-        ),
     )
 
     private fun previewUiState(
@@ -559,7 +520,6 @@ private class ScenarioListPreviewProvider : PreviewParameterProvider<ScenarioLis
         ScenarioListUiState(
             type = type,
             isSearchAvailable = true,
-            canExport = type == ScenarioListUiState.Type.EXPORT,
             listContent = items.toList(),
             dialog = null,
             needsConditionMigration = false,
@@ -577,15 +537,12 @@ private fun ScenarioListPreview(
             onSearchClick = {},
             onSearchQueryChange = {},
             onCloseSearchClick = {},
-            onImportExportClick = {},
-            onCancelExportClick = {},
-            onSelectAllClick = {},
+            onBackupClick = {},
             onTutorialsClick = {},
             onSettingsClick = {},
             onCreateClick = {},
             onStartClick = {},
             onExpandCollapseClick = {},
-            onBackupSelectionClick = {},
             onRenameClick = {},
             onCopyClick = {},
             onTileClick = {},

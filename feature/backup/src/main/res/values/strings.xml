@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Backup home -->
+    <string name="backup_home_title">Backup</string>
+    <string name="backup_home_intro">Save your scenarios to a .zip backup, or load scenarios from one.</string>
+    <string name="backup_home_export_title">Export scenarios</string>
+    <string name="backup_home_export_desc">Pick the scenarios to save, then choose where the file goes.</string>
+    <string name="backup_home_export_button">Choose scenarios</string>
+    <string name="backup_home_import_title">Import scenarios</string>
+    <string name="backup_home_import_desc">Open a Klick\'r backup, review its content, then add it to your list.</string>
+    <string name="backup_home_import_button">Select a backup file</string>
+    <string name="backup_home_size_note">Condition images are included, so smart scenarios can make large backups.</string>
+
+    <!-- Export selection -->
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">%1$s selected</item>
+        <item quantity="other">%1$s selected</item>
+    </plurals>
+    <string name="backup_export_select_all">Select all</string>
+    <string name="backup_export_deselect_all">Deselect all</string>
+    <string name="backup_export_cancel_selection">Cancel selection</string>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s scenario</item>
+        <item quantity="other">%1$s scenarios</item>
+    </plurals>
+    <!-- %1$s is a file size, as "14 MB" -->
+    <string name="backup_export_size_estimate">About %1$s</string>
+    <string name="backup_export_button">Export</string>
+    <string name="backup_export_empty">No scenario can be exported yet: empty scenarios are not included in backups.</string>
+    <string name="backup_export_empty_filtered">No scenario matches the filters.</string>
+    <string name="backup_error_no_zip_app">No application found on the device to save a zip file.</string>
+
+    <!-- Export progress -->
+    <string name="backup_export_title">Export</string>
+    <string name="backup_export_running">Exporting…</string>
+    <!-- %1$s is the number of scenarios written, %2$s the number of scenarios to write -->
+    <string name="backup_export_step_scenarios">Writing scenarios · %1$s of %2$s</string>
+    <!-- %1$s is the number of images packed, %2$s the number of images to pack -->
+    <string name="backup_export_step_images">Packing condition images · %1$s of %2$s</string>
+    <!-- %1$s is the number of scenarios written, %2$s the same number -->
+    <string name="backup_export_done_scenarios">%1$s of %2$s scenarios written</string>
+    <!-- %1$s is the number of images packed, %2$s the same number -->
+    <string name="backup_export_done_images">%1$s of %2$s condition images packed</string>
+    <!-- %1$s is a number of scenarios ("3 scenarios"), %2$s a file size ("14 MB") -->
+    <string name="backup_export_summary">%1$s · %2$s</string>
+    <string name="backup_keep_open_export">Keep Klick\'r open until the export is finished.</string>
+    <string name="backup_export_success">Backup saved</string>
+    <string name="backup_share">Share</string>
+    <string name="backup_done">Done</string>
+    <string name="backup_try_again">Try again</string>
+    <string name="backup_close">Close</string>
+    <string name="backup_file_location_root">Storage root</string>
+    <string name="backup_export_progress_desc">Export progress</string>
+
+    <!-- Errors -->
+    <string name="backup_export_error_title">Export failed</string>
+    <string name="backup_error_unreadable">The file can\'t be read.</string>
+    <string name="backup_error_not_a_backup">This file is not a Klick\'r backup.</string>
+    <string name="backup_error_write_failed">The file can\'t be written.</string>
+    <string name="backup_error_no_space">There is not enough space to write the file.</string>
+    <string name="backup_error_permission_lost">Klick\'r can no longer access the file.</string>
+
+</resources>

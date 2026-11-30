@@ -197,6 +197,7 @@ dependencies {
     implementation(project(":core:smart:domain"))
     implementation(project(":core:smart:processing"))
 
+    implementation(project(":feature:backup"))
     implementation(project(":feature:launcher"))
     implementation(project(":feature:notifications"))
     implementation(project(":feature:quick-settings-tile"))

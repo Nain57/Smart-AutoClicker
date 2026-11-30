@@ -35,7 +35,6 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCo
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.creation.ScenarioCreationScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.ScenarioListScreen
-import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.BackupRequest
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.ConditionsMigrationScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameRoute
@@ -63,6 +62,7 @@ internal data object SettingsRoute
  *
  * @param onScenarioTileClicked navigates to the screen binding a scenario to a Quick Settings tile, added to the graph
  * by [externalDestinations].
+ * @param onBackupClicked navigates to the backup screen, added to the graph by [externalDestinations].
  * @param externalDestinations the destinations of the graph provided by other feature modules.
  */
 @Composable
@@ -70,6 +70,7 @@ fun ScenarioNavHost(
     onStartScenario: (scenario: Identifiable) -> Unit,
     onTutorialsClicked: () -> Unit,
     onScenarioTileClicked: NavController.(scenarioId: Long, isSmart: Boolean, scenarioName: String) -> Unit,
+    onBackupClicked: NavController.() -> Unit,
     externalDestinations: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val navController = rememberNavController()
@@ -112,7 +113,7 @@ fun ScenarioNavHost(
                         item.displayName,
                     )
                 },
-                onBackupRequested = { request -> navController.navigate(request.toRoute()) },
+                onBackupClicked = { navController.onBackupClicked() },
                 onConditionMigrationRequired = {
                     // The list requests it again when the Activity is recreated, the dialog is already shown
                     navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
@@ -154,16 +155,6 @@ fun ScenarioNavHost(
         externalDestinations(navController)
     }
 }
-
-private fun BackupRequest.toRoute(): BackupRoute =
-    when (this) {
-        BackupRequest.Import -> BackupRoute(isImport = true)
-        is BackupRequest.Export -> BackupRoute(
-            isImport = false,
-            smartScenarioIds = smartScenarioIds.toList(),
-            dumbScenarioIds = dumbScenarioIds.toList(),
-        )
-    }
 
 /** As the View based dialogs, touching outside of the alert doesn't dismiss it. */
 private val AlertDialogProperties = DialogProperties(dismissOnClickOutside = false)

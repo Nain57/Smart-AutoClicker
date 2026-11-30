@@ -36,8 +36,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 /**
  * Row of a scenario in the grouped list, with its details when expanded.
  *
- * Only its header starts the scenario. When the user is selecting the scenarios to backup, the row can't be expanded
- * and clicking on it toggles its selection.
+ * Only its header starts the scenario.
  *
  * @param position the position of the row in its column.
  */
@@ -47,20 +46,15 @@ internal fun ScenarioRow(
     position: ScenarioRowPosition,
     onStartClick: () -> Unit,
     onExpandCollapseClick: () -> Unit,
-    onBackupSelectionClick: () -> Unit,
     onRenameClick: () -> Unit,
     onCopyClick: () -> Unit,
     onTileClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isExpanded = item.expanded && item.backupSelection == null
     val rowColor by animateColorAsState(
-        when {
-            item.backupSelection == true -> MaterialTheme.colorScheme.secondaryContainer
-            isExpanded -> MaterialTheme.colorScheme.surfaceContainerHigh
-            else -> MaterialTheme.colorScheme.surfaceContainer
-        }
+        if (item.expanded) MaterialTheme.colorScheme.surfaceContainerHigh
+        else MaterialTheme.colorScheme.surfaceContainer
     )
 
     Surface(
@@ -75,10 +69,9 @@ internal fun ScenarioRow(
                 rowColor = rowColor,
                 onStartClick = onStartClick,
                 onExpandCollapseClick = onExpandCollapseClick,
-                onBackupSelectionClick = onBackupSelectionClick,
             )
 
-            AnimatedVisibility(visible = isExpanded) {
+            AnimatedVisibility(visible = item.expanded) {
                 ScenarioDetails(
                     item = item,
                     onRenameClick = onRenameClick,
@@ -105,8 +98,6 @@ private fun ScenarioRowPreview() {
                     previewDumbScenarioItem(id = 2),
                     previewDumbScenarioItem(id = 3, expanded = true),
                     previewEmptySmartScenarioItem(id = 4, expanded = true),
-                    previewSmartScenarioItem(id = 5, backupSelection = true),
-                    previewDumbScenarioItem(id = 6, backupSelection = false),
                 )
                 items.forEachIndexed { index, item ->
                     ScenarioRow(
@@ -114,7 +105,6 @@ private fun ScenarioRowPreview() {
                         position = ScenarioRowPosition(isFirst = index == 0, isLast = index == items.lastIndex),
                         onStartClick = {},
                         onExpandCollapseClick = {},
-                        onBackupSelectionClick = {},
                         onRenameClick = {},
                         onCopyClick = {},
                         onTileClick = {},

@@ -67,6 +67,7 @@ include(":core:smart:domain")
 include(":core:smart:processing")
 
 include(":feature:overlay-config-dumb")
+include(":feature:backup")
 include(":feature:launcher")
 include(":feature:notifications")
 include(":feature:quick-settings-tile")

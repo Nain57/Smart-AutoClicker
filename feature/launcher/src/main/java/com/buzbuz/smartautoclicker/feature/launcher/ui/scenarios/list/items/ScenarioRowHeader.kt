@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,8 +27,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +58,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 /**
  * Always visible part of a scenario: `[type icon] name, summary and statistics [expand/collapse]`.
  *
- * Clicking on it starts the scenario, or toggles its checkbox when the user is selecting the scenarios to backup.
+ * Clicking on it starts the scenario.
  *
  * @param rowColor the color behind the header.
  */
@@ -71,26 +68,16 @@ internal fun ScenarioRowHeader(
     rowColor: Color,
     onStartClick: () -> Unit,
     onExpandCollapseClick: () -> Unit,
-    onBackupSelectionClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val backupSelection = item.backupSelection
-    val clickModifier =
-        if (backupSelection != null) Modifier.toggleable(
-            value = backupSelection,
-            role = Role.Checkbox,
-            onValueChange = { onBackupSelectionClick() },
-        )
-        else Modifier.clickable(
-            onClickLabel = stringResource(R.string.content_desc_start_scenario, item.displayName),
-            role = Role.Button,
-            onClick = onStartClick,
-        )
-
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(clickModifier)
+            .clickable(
+                onClickLabel = stringResource(R.string.content_desc_start_scenario, item.displayName),
+                role = Role.Button,
+                onClick = onStartClick,
+            )
             .heightIn(min = HeaderMinHeight)
             .padding(
                 start = KlickrTheme.spacing.l,
@@ -103,32 +90,20 @@ internal fun ScenarioRowHeader(
         ScenarioTypeIcon(
             item = item,
             rowColor = rowColor,
-            tileSlot = item.tileSlot.takeIf { backupSelection == null },
+            tileSlot = item.tileSlot,
         )
         Spacer(Modifier.width(14.dp))
         ScenarioTexts(item = item, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(KlickrTheme.spacing.s))
 
-        if (backupSelection != null) {
-            Box(
-                modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget),
-                contentAlignment = Alignment.Center,
-            ) {
-                Checkbox(checked = backupSelection, onCheckedChange = null)
-            }
-        } else {
-            ExpandCollapseButton(expanded = item.expanded, onClick = onExpandCollapseClick)
-        }
+        ExpandCollapseButton(expanded = item.expanded, onClick = onExpandCollapseClick)
     }
 }
 
 @Composable
 private fun ScenarioTexts(item: ScenarioItem, modifier: Modifier = Modifier) {
-    // The surface colors can be unreadable on a selected row with a high contrast dynamic theme
-    val colors = MaterialTheme.colorScheme
-    val isSelected = item.backupSelection == true
-    val nameColor = if (isSelected) colors.onSecondaryContainer else colors.onSurface
-    val detailsColor = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant
+    val nameColor = MaterialTheme.colorScheme.onSurface
+    val detailsColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
         SingleLineText(
@@ -239,8 +214,6 @@ private fun ScenarioRowHeaderPreview() {
                     previewDumbScenarioItem(id = 2),
                     previewEmptySmartScenarioItem(id = 3),
                     previewEmptyDumbScenarioItem(id = 4),
-                    previewSmartScenarioItem(id = 5, tileSlot = 1, backupSelection = true),
-                    previewDumbScenarioItem(id = 6, backupSelection = false),
                 )
                 items.forEach { item ->
                     ScenarioRowHeader(
@@ -248,7 +221,6 @@ private fun ScenarioRowHeaderPreview() {
                         rowColor = MaterialTheme.colorScheme.surfaceContainer,
                         onStartClick = {},
                         onExpandCollapseClick = {},
-                        onBackupSelectionClick = {},
                     )
                 }
             }

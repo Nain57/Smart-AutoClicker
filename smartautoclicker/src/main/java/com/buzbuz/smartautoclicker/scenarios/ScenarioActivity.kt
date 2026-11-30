@@ -40,6 +40,8 @@ import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.feature.backup.navigation.backupGraph
+import com.buzbuz.smartautoclicker.feature.backup.navigation.navigateToBackup
 import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioNavHost
 import com.buzbuz.smartautoclicker.feature.qstile.navigation.navigateToScenarioTile
 import com.buzbuz.smartautoclicker.feature.qstile.navigation.scenarioTileSheet
@@ -78,7 +80,11 @@ class ScenarioActivity : AppCompatActivity() {
                     onScenarioTileClicked = { scenarioId, isSmart, scenarioName ->
                         navigateToScenarioTile(scenarioId, isSmart, scenarioName)
                     },
-                    externalDestinations = { navController -> scenarioTileSheet(navController) },
+                    onBackupClicked = { navigateToBackup() },
+                    externalDestinations = { navController ->
+                        scenarioTileSheet(navController)
+                        backupGraph(navController)
+                    },
                 )
                 PermissionDialogHost()
                 AccessibilityTroubleshootingDialogHost()
