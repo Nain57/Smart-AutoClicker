@@ -23,7 +23,6 @@ import android.os.Build
 import android.util.Log
 
 import androidx.core.app.NotificationManagerCompat
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
@@ -40,7 +39,6 @@ import com.buzbuz.smartautoclicker.feature.notifications.ui.newServiceNotificati
 class ServiceNotificationController(
     context: Context,
     private val settingsRepository: SettingsRepository,
-    private val appComponentsProvider: AppComponentsProvider,
     listener: ServiceNotificationListener,
 ) {
 
@@ -78,7 +76,6 @@ class ServiceNotificationController(
             ?: context.newServiceNotificationBuilder(
                 channelId = SERVICE_CHANNEL_ID,
                 initialState = notificationState!!,
-                appComponentsProvider = appComponentsProvider,
                 forceLegacy = forceLegacyNotification,
             )
         notificationBuilder = builder
@@ -103,15 +100,30 @@ class ServiceNotificationController(
         )
     }
 
+    /**
+     * Change the scenario name, for a scenario switch.
+     *
+     * @return the updated notification, to be given to the service when the switch changes its foreground state.
+     * Null if there is no notification.
+     */
+    fun updateScenarioName(context: Context, scenarioName: String): Notification? {
+        val state = notificationState ?: return null
+
+        updateNotificationState(context, state.copy(scenarioName = scenarioName))
+        return notificationBuilder?.build()
+    }
+
+    /** The state is kept even if the notification can't be posted: a later post must not show a stale one. */
     @SuppressLint("MissingPermission")
     private fun updateNotificationState(context: Context, state: ServiceNotificationState) {
         val builder = notificationBuilder ?: return
-        if (!PermissionPostNotification().checkIfGranted(context)) return
 
         Log.i(TAG, "Updating notification: $state")
 
         notificationState = state
         builder.updateState(context, state)
+
+        if (!PermissionPostNotification().checkIfGranted(context)) return
         notificationManager.notify(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, builder.build())
     }
 

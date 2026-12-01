@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.notifications.ui
 import android.app.Notification
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.feature.notifications.R
 import com.buzbuz.smartautoclicker.core.ui.utils.notificationIconResId
 import com.buzbuz.smartautoclicker.feature.notifications.model.ServiceNotificationAction
@@ -30,13 +29,11 @@ internal class LegacyNotificationBuilder(
     context: Context,
     channelId: String,
     initialState: ServiceNotificationState,
-    private val appComponentsProvider: AppComponentsProvider,
 ) : ServiceNotificationBuilder(context, channelId) {
 
     init {
-        setContentTitle(context.getString(R.string.notification_title, initialState.scenarioName))
         setContentText(context.getString(R.string.notification_message))
-        setContentIntent(ServiceNotificationAction.Scenarios.getPendingIntent(context, appComponentsProvider))
+        setContentIntent(ServiceNotificationAction.Scenarios.getPendingIntent(context))
         setSmallIcon(notificationIconResId())
         setCategory(Notification.CATEGORY_SERVICE)
         setOngoing(true)
@@ -46,6 +43,7 @@ internal class LegacyNotificationBuilder(
     }
 
     override fun updateState(context: Context, state: ServiceNotificationState) {
+        setContentTitle(context.getString(R.string.notification_title, state.scenarioName))
         clearActions()
 
         addServiceNotificationAction(
@@ -66,7 +64,7 @@ internal class LegacyNotificationBuilder(
         addAction(
             action.iconRes,
             context.getString(action.textRes),
-            action.getPendingIntent(context, appComponentsProvider),
+            action.getPendingIntent(context),
         )
 }
 

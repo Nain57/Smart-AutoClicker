@@ -86,7 +86,7 @@ class MainMenuModelTest {
         every { isLiveDebugging } returns flowOf(false)
     }
     private val mockMainMenuLauncher: SmartMainMenuLauncher = mockk {
-        every { mediaProjectionLost } returns MutableSharedFlow()
+        every { overMainMenuClosed } returns MutableSharedFlow()
     }
 
     private lateinit var viewModel: MainMenuModel

@@ -58,6 +58,13 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibilityservice" />
         </service>
 
+        <activity
+            android:name=".localservice.projection.MediaProjectionConsentActivity"
+            android:theme="@style/AppTheme.TranslucentActivity"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

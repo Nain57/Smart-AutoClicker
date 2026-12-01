@@ -23,6 +23,7 @@ interface ServiceNotificationListener {
     fun onPause(): Unit?
     fun onShow(): Unit?
     fun onHide(): Unit?
+    fun onShowScenarios(): Unit?
     fun onStop(): Unit?
 }
 
@@ -33,5 +34,5 @@ internal fun ServiceNotificationListener.notifyAction(action: ServiceNotificatio
         ServiceNotificationAction.Show -> onShow()
         ServiceNotificationAction.Hide -> onHide()
         ServiceNotificationAction.Stop -> onStop()
-        ServiceNotificationAction.Scenarios -> Unit
+        ServiceNotificationAction.Scenarios -> onShowScenarios()
     }

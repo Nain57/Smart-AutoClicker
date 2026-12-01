@@ -25,7 +25,6 @@ import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.feature.notifications.R
 import com.buzbuz.smartautoclicker.core.ui.utils.notificationIconResId
 import com.buzbuz.smartautoclicker.feature.notifications.model.ServiceNotificationAction
@@ -36,7 +35,6 @@ internal class CustomLayoutNotificationBuilder(
     context: Context,
     channelId: String,
     initialState: ServiceNotificationState,
-    private val appComponentsProvider: AppComponentsProvider,
 ) : ServiceNotificationBuilder(context, channelId) {
 
     init {
@@ -121,7 +119,7 @@ internal class CustomLayoutNotificationBuilder(
 
     private fun RemoteViews.addClickAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
         setContentDescription(viewId, context.getString(action.contentDescRes))
-        setOnClickPendingIntent(viewId, action.getPendingIntent(context, appComponentsProvider))
+        setOnClickPendingIntent(viewId, action.getPendingIntent(context))
     }
 }
 

@@ -72,6 +72,10 @@ class EditionRepository @Inject constructor(
     /** Tells if the user is currently editing a scenario. */
     val isEditingScenario: Flow<Boolean> = scenarioEditor.editedScenario
         .map { it?.id != null }
+    /** @return true if a scenario edition is in progress. */
+    fun isEditionRunning(): Boolean =
+        scenarioEditor.editedScenario.value != null
+
     /** Tells if the user is currently editing an event group. */
     val isEditingEventGroup: Flow<Boolean> = scenarioEditor.editedEventGroup
         .map { it?.id != null }

@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu
 import androidx.annotation.MainThread
 
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.domain.DumbEditionRepository
 
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,11 +28,27 @@ import javax.inject.Singleton
 @Singleton
 class DumbMainMenuLauncher @Inject internal constructor(
     private val backStack: OverlayBackStack,
+    private val dumbEditionRepository: DumbEditionRepository,
 ) {
 
     /** @param onStopClicked called when the user stops the scenario from the menu. */
     @MainThread
     fun showMainMenu(onStopClicked: () -> Unit) {
         backStack.push(DumbMainMenuDestination(onStopClicked))
+    }
+
+    /** @return true if the user is editing the scenario: closing the overlays above the main menu loses changes. */
+    @MainThread
+    fun isEditingScenario(): Boolean =
+        dumbEditionRepository.editedDumbScenario.value != null
+
+    /**
+     * Go back to the main menu, closing everything above it and cancelling the current scenario edition, if any. Nothing
+     * is done if the main menu is not displayed.
+     */
+    @MainThread
+    fun closeOverMainMenu() {
+        val isEditing = isEditingScenario()
+        if (backStack.popUpTo { it is DumbMainMenuDestination } && isEditing) dumbEditionRepository.stopEdition()
     }
 }

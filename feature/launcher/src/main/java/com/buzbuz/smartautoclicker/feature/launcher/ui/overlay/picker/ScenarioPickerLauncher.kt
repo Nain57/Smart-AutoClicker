@@ -43,4 +43,9 @@ class ScenarioPickerLauncher @Inject internal constructor(
     fun show(currentScenario: ScenarioRef, onPicked: (ScenarioRef) -> Unit, onDismissed: () -> Unit) {
         backStack.push(ScenarioPickerDestination(currentScenario, onPicked, onDismissed))
     }
+
+    /** @return true if the picker is the top destination of the overlay back stack. */
+    @MainThread
+    fun isShown(): Boolean =
+        backStack.topDestination.value is ScenarioPickerDestination
 }

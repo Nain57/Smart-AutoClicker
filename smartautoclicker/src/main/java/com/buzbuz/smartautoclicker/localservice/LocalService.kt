@@ -22,7 +22,7 @@ import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.view.KeyEvent
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
+import com.buzbuz.smartautoclicker.core.base.ScenarioRef
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
@@ -32,17 +32,21 @@ import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
+import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,14 +66,19 @@ class LocalService(
     private val overlayBackStack: OverlayBackStack,
     private val smartMainMenuLauncher: SmartMainMenuLauncher,
     private val dumbMainMenuLauncher: DumbMainMenuLauncher,
-    private val appComponentsProvider: AppComponentsProvider,
+    scenarioPickerLauncher: ScenarioPickerLauncher,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val dumbEngine: DumbEngine,
+    smartRepository: SmartRepository,
+    dumbRepository: IDumbRepository,
+    mediaProjectionConsentRequester: MediaProjectionConsentRequester,
     private val tutorialRepository: TutorialRepository,
     private val revenueRepository: IRevenueRepository,
     private val debuggingRepository: DebuggingRepository,
     private val onStart: (notification: Notification, isForeground: Boolean) -> Unit,
+    private val onForegroundChanged: (notification: Notification, isForeground: Boolean) -> Unit,
+    private val onCollapseNotificationShade: () -> Unit,
     private val onStop: () -> Unit,
 ) : LocalAccessibilityService {
 
@@ -86,23 +95,45 @@ class LocalService(
     private val notificationController: ServiceNotificationController by lazy {
         ServiceNotificationController(
             context = context,
-            appComponentsProvider = appComponentsProvider,
             settingsRepository = settingsRepository,
             listener = object : ServiceNotificationListener {
                 override fun onPlay() = play()
                 override fun onPause()= pause()
                 override fun onShow() = showMenu()
                 override fun onHide() = hideMenu()
+                override fun onShowScenarios() = showScenarios()
                 override fun onStop() = stopScenario()
             }
         )
     }
 
-    /** State of this LocalService. */
-    private var state: LocalServiceState = LocalServiceState(isStarted = false, isSmartLoaded = false)
+    /** Switches the loaded scenario from the notification, and tells which one is loaded. */
+    private val scenarioSwitcher: ScenarioSwitcher = ScenarioSwitcher(
+        scope = serviceScope,
+        overlayBackStack = overlayBackStack,
+        overlayWindowsController = overlayWindowsController,
+        smartMainMenuLauncher = smartMainMenuLauncher,
+        dumbMainMenuLauncher = dumbMainMenuLauncher,
+        scenarioPickerLauncher = scenarioPickerLauncher,
+        smartProcessingRepository = smartProcessingRepository,
+        dumbEngine = dumbEngine,
+        smartRepository = smartRepository,
+        dumbRepository = dumbRepository,
+        requestMediaProjectionConsent = { mediaProjectionConsentRequester.request(context) },
+        listener = object : ScenarioSwitcher.Listener {
+            override fun onScenarioSwitched(scenarioName: String, isSmart: Boolean, isTypeChanged: Boolean) {
+                updateSwitchedScenarioNotification(scenarioName, isSmart, isTypeChanged)
+            }
+            override fun onStopClicked() = stopScenario()
+        },
+    )
+
     /** True if the overlay is started, false if not. */
-    internal val isStarted: Boolean
-        get() = state.isStarted
+    internal var isStarted: Boolean = false
+        private set
+
+    private val isSmartLoaded: Boolean
+        get() = scenarioSwitcher.loadedScenario is ScenarioRef.Smart
 
     init {
         val isRunning = combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
@@ -115,8 +146,9 @@ class LocalService(
     }
 
     override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
-        if (state.isStarted) return
-        state = LocalServiceState(isStarted = true, isSmartLoaded = false)
+        if (isStarted) return
+        isStarted = true
+        scenarioSwitcher.onScenarioLoaded(ScenarioRef.Dumb(dumbScenario.id.databaseId))
         onStart(
             notificationController.createNotification(
                 context = context,
@@ -166,7 +198,8 @@ class LocalService(
      */
     override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario, options: ScenarioStartOptions) {
         if (isStarted) return
-        state = LocalServiceState(isStarted = true, isSmartLoaded = true)
+        isStarted = true
+        scenarioSwitcher.onScenarioLoaded(ScenarioRef.Smart(scenario.id.databaseId))
 
         onStart(
             notificationController.createNotification(
@@ -204,7 +237,8 @@ class LocalService(
 
     override fun stopScenario() {
         if (!isStarted) return
-        state = LocalServiceState(isStarted = false, isSmartLoaded = false)
+        isStarted = false
+        scenarioSwitcher.release()
 
         startOptionsJob?.cancel()
         startOptionsJob = null
@@ -248,21 +282,34 @@ class LocalService(
 
     private fun play() {
         serviceScope.launch {
-            if (state.isSmartLoaded && !smartProcessingRepository.isRunning()) {
+            if (isSmartLoaded && !smartProcessingRepository.isRunning()) {
                 startSmartDetection()
-            } else if (!state.isSmartLoaded && !dumbEngine.isRunning.value) {
+            } else if (!isSmartLoaded && !dumbEngine.isRunning.value) {
                 dumbEngine.startDumbScenario()
             }
         }
     }
 
     private fun pause() {
-        serviceScope.launch {
-            when {
-                dumbEngine.isRunning.value -> dumbEngine.stopDumbScenario()
-                smartProcessingRepository.isRunning() -> smartProcessingRepository.stopDetection()
-            }
-        }
+        scenarioSwitcher.pause()
+    }
+
+    private fun showScenarios() {
+        if (!isStarted) return
+
+        onCollapseNotificationShade()
+        // The tutorial scenario can't be switched
+        if (tutorialRepository.isTutorialStarted()) return
+        // The start options apply to the scenario they were given with
+        startOptionsJob?.cancel()
+        startOptionsJob = null
+
+        scenarioSwitcher.showScenarioPicker()
+    }
+
+    private fun updateSwitchedScenarioNotification(scenarioName: String, isSmart: Boolean, isTypeChanged: Boolean) {
+        val notification = notificationController.updateScenarioName(context, scenarioName) ?: return
+        if (isTypeChanged) onForegroundChanged(notification, isSmart)
     }
 
     private fun shouldStartPaywall(): Boolean =
@@ -320,8 +367,3 @@ class LocalService(
         overlayWindowsController.setSuspended(false)
     }
 }
-
-private data class LocalServiceState(
-    val isStarted: Boolean,
-    val isSmartLoaded: Boolean
-)

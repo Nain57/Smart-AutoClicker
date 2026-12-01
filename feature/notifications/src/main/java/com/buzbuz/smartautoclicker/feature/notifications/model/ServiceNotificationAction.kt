@@ -17,11 +17,9 @@
 package com.buzbuz.smartautoclicker.feature.notifications.model
 
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.feature.notifications.R
 
 
@@ -68,17 +66,13 @@ internal sealed class ServiceNotificationAction {
     }
 }
 
-internal sealed class NotificationActionPendingIntent {
-    data class Broadcast(val action: String) : NotificationActionPendingIntent()
-    data class Activity(val componentName: ComponentName) : NotificationActionPendingIntent()
-}
-
 internal fun getAllActionsBroadcastIntentFilter(): IntentFilter =
     IntentFilter().apply {
         addAction(ServiceNotificationAction.Play.getBroadcastAction())
         addAction(ServiceNotificationAction.Pause.getBroadcastAction())
         addAction(ServiceNotificationAction.Show.getBroadcastAction())
         addAction(ServiceNotificationAction.Hide.getBroadcastAction())
+        addAction(ServiceNotificationAction.Scenarios.getBroadcastAction())
         addAction(ServiceNotificationAction.Stop.getBroadcastAction())
     }
 
@@ -88,34 +82,13 @@ internal fun Intent.toServiceNotificationAction(): ServiceNotificationAction? =
         ServiceNotificationAction.Pause.getBroadcastAction() -> ServiceNotificationAction.Pause
         ServiceNotificationAction.Show.getBroadcastAction() -> ServiceNotificationAction.Show
         ServiceNotificationAction.Hide.getBroadcastAction() -> ServiceNotificationAction.Hide
+        ServiceNotificationAction.Scenarios.getBroadcastAction() -> ServiceNotificationAction.Scenarios
         ServiceNotificationAction.Stop.getBroadcastAction() -> ServiceNotificationAction.Stop
         else -> null
     }
 
-internal fun ServiceNotificationAction.getPendingIntent(context: Context, appComponentsProvider: AppComponentsProvider): PendingIntent =
-    when (val intent = getIntent(appComponentsProvider)) {
-        is NotificationActionPendingIntent.Activity ->
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent.makeMainActivity(intent.componentName),
-                PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        is NotificationActionPendingIntent.Broadcast ->
-            PendingIntent.getBroadcast(context, 0, Intent(intent.action), PendingIntent.FLAG_IMMUTABLE)
-    }
-
-
-private fun ServiceNotificationAction.getIntent(appComponentsProvider: AppComponentsProvider): NotificationActionPendingIntent =
-    when (this) {
-        ServiceNotificationAction.Play -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Pause -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Show -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Hide -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Stop -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Scenarios -> NotificationActionPendingIntent.Activity(appComponentsProvider.scenarioActivityComponentName)
-    }
+internal fun ServiceNotificationAction.getPendingIntent(context: Context): PendingIntent =
+    PendingIntent.getBroadcast(context, 0, Intent(getBroadcastAction()), PendingIntent.FLAG_IMMUTABLE)
 
 private fun ServiceNotificationAction.getBroadcastAction(): String =
     when (this) {
@@ -123,6 +96,6 @@ private fun ServiceNotificationAction.getBroadcastAction(): String =
         ServiceNotificationAction.Pause -> "com.buzbuz.smartautoclicker.PAUSE"
         ServiceNotificationAction.Show -> "com.buzbuz.smartautoclicker.SHOW"
         ServiceNotificationAction.Hide -> "com.buzbuz.smartautoclicker.HIDE"
+        ServiceNotificationAction.Scenarios -> "com.buzbuz.smartautoclicker.SCENARIOS"
         ServiceNotificationAction.Stop -> "com.buzbuz.smartautoclicker.STOP"
-        ServiceNotificationAction.Scenarios -> throw IllegalArgumentException("This action doesn't use broadcasts")
     }

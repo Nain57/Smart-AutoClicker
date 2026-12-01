@@ -20,6 +20,7 @@ import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -27,7 +28,6 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.core.app.NotificationManagerCompat
 
 import com.buzbuz.smartautoclicker.core.base.Dumpable
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.extensions.requestFilterKeyEvents
 import com.buzbuz.smartautoclicker.core.base.extensions.startForegroundMediaProjectionServiceCompat
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
@@ -48,15 +48,19 @@ import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.review.ReviewRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.LocalService
+import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
 
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.FileDescriptor
@@ -86,9 +90,13 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var overlayBackStack: OverlayBackStack
     @Inject lateinit var smartMainMenuLauncher: SmartMainMenuLauncher
     @Inject lateinit var dumbMainMenuLauncher: DumbMainMenuLauncher
+    @Inject lateinit var scenarioPickerLauncher: ScenarioPickerLauncher
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
+    @Inject lateinit var smartRepository: SmartRepository
+    @Inject lateinit var dumbRepository: IDumbRepository
+    @Inject lateinit var mediaProjectionConsentRequester: MediaProjectionConsentRequester
     @Inject lateinit var bitmapManager: BitmapRepository
     @Inject lateinit var qualityRepository: QualityRepository
     @Inject lateinit var qualityMetricsMonitor: QualityMetricsMonitor
@@ -96,7 +104,6 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var revenueRepository: IRevenueRepository
     @Inject lateinit var tileRepository: QSTileRepository
     @Inject lateinit var reviewRepository: ReviewRepository
-    @Inject lateinit var appComponentsProvider: AppComponentsProvider
     @Inject lateinit var actionExecutor: AndroidActionExecutor
     @Inject lateinit var debuggingRepository: DebuggingRepository
     @Inject lateinit var tutorialRepository: TutorialRepository
@@ -138,14 +145,19 @@ class SmartAutoClickerService : AccessibilityService() {
                 overlayBackStack = overlayBackStack,
                 smartMainMenuLauncher = smartMainMenuLauncher,
                 dumbMainMenuLauncher = dumbMainMenuLauncher,
-                appComponentsProvider = appComponentsProvider,
+                scenarioPickerLauncher = scenarioPickerLauncher,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,
+                smartRepository = smartRepository,
+                dumbRepository = dumbRepository,
+                mediaProjectionConsentRequester = mediaProjectionConsentRequester,
                 revenueRepository = revenueRepository,
                 settingsRepository = settingsRepository,
                 debuggingRepository = debuggingRepository,
                 tutorialRepository = tutorialRepository,
                 onStart = ::onLocalServiceStarted,
+                onForegroundChanged = ::onLocalServiceForegroundChanged,
+                onCollapseNotificationShade = ::collapseNotificationShade,
                 onStop = ::onLocalServiceStopped,
             )
         )
@@ -168,11 +180,7 @@ class SmartAutoClickerService : AccessibilityService() {
         reviewRepository.onUserSessionStarted()
         qualityMetricsMonitor.onServiceForegroundStart()
 
-        if (isForeground) {
-            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, serviceNotification)
-        } else {
-            postServiceNotification(serviceNotification)
-        }
+        startServiceNotification(serviceNotification, isForeground)
         requestFilterKeyEvents(true)
 
         displayConfigManager.startMonitoring(this)
@@ -197,6 +205,29 @@ class SmartAutoClickerService : AccessibilityService() {
 
         displayConfigManager.stopMonitoring()
         bitmapManager.clearCache()
+    }
+
+    /** The loaded scenario type has changed: only a smart scenario has a projection to justify the foreground. */
+    private fun onLocalServiceForegroundChanged(serviceNotification: Notification, isForeground: Boolean) {
+        if (!isForeground) stopForeground(STOP_FOREGROUND_DETACH)
+        startServiceNotification(serviceNotification, isForeground)
+    }
+
+    private fun startServiceNotification(serviceNotification: Notification, isForeground: Boolean) {
+        if (isForeground) {
+            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, serviceNotification)
+        } else {
+            postServiceNotification(serviceNotification)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun collapseNotificationShade() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        } else {
+            sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS))
+        }
     }
 
     @SuppressLint("MissingPermission")

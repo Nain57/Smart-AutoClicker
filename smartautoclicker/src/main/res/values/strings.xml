@@ -35,4 +35,11 @@
       -->
     <string name="toast_denied_foreground_permission">User denied foreground service permission</string>
 
+    <!--
+      - Overlay alert shown when the scenario list is opened from the notification during a scenario edition.
+      -->
+    <string name="dialog_title_discard_changes">Discard changes?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">The scenario being edited has unsaved changes. They will be lost if you open the scenario list.</string>
+    <string name="dialog_button_discard">Discard</string>
+
 </resources>

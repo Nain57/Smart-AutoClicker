@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu
 import androidx.annotation.MainThread
 
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -30,11 +31,12 @@ import javax.inject.Singleton
 @Singleton
 class SmartMainMenuLauncher @Inject internal constructor(
     private val backStack: OverlayBackStack,
+    private val editionRepository: EditionRepository,
 ) {
 
-    private val _mediaProjectionLost: MutableSharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
-    /** Emits when the overlays above the main menu have been closed because the media projection was lost. */
-    internal val mediaProjectionLost: SharedFlow<Unit> = _mediaProjectionLost
+    private val _overMainMenuClosed: MutableSharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
+    /** Emits when the overlays above the main menu have been closed: the edition they were doing must be cancelled. */
+    internal val overMainMenuClosed: SharedFlow<Unit> = _overMainMenuClosed
 
     /** @param onStopClicked called when the user stops the scenario from the menu. */
     @MainThread
@@ -42,9 +44,24 @@ class SmartMainMenuLauncher @Inject internal constructor(
         backStack.push(MainMenuDestination(onStopClicked))
     }
 
+    /** @return true if the user is editing the scenario: closing the overlays above the main menu loses changes. */
+    @MainThread
+    fun isEditingScenario(): Boolean =
+        editionRepository.isEditionRunning()
+
+    /**
+     * Go back to the main menu, closing everything above it and cancelling the current scenario edition, if any. Nothing
+     * is done if the main menu is not displayed.
+     */
+    @MainThread
+    fun closeOverMainMenu() {
+        val isEditing = isEditingScenario()
+        if (backStack.popUpTo { it is MainMenuDestination } && isEditing) _overMainMenuClosed.tryEmit(Unit)
+    }
+
     /** Go back to the main menu, cancelling the current scenario edition. Nothing is done if it is not displayed. */
     @MainThread
     fun onMediaProjectionLost() {
-        if (backStack.popUpTo { it is MainMenuDestination }) _mediaProjectionLost.tryEmit(Unit)
+        closeOverMainMenu()
     }
 }

@@ -80,7 +80,7 @@ class MainMenuModel @Inject constructor(
 
     init {
         // The dialogs over the menu are closed by the launcher, the edition they were doing must be cancelled
-        mainMenuLauncher.mediaProjectionLost
+        mainMenuLauncher.overMainMenuClosed
             .onEach { cancelScenarioChanges() }
             .launchIn(viewModelScope)
     }
