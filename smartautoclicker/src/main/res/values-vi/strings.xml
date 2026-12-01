@@ -21,4 +21,8 @@
     <string name="menu_item_title_import">Nhập</string>
     <string name="toast_denied_foreground_permission">Người dùng bị từ chối quyền sử dụng dịch vụ trên nền trước</string>
 
+    <string name="dialog_title_discard_changes">Bỏ các thay đổi?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">Kịch bản đang chỉnh sửa có thay đổi chưa lưu. Các thay đổi này sẽ bị mất nếu bạn mở danh sách kịch bản.</string>
+    <string name="dialog_button_discard">Bỏ</string>
+
 </resources>

@@ -33,4 +33,8 @@
       -->
     <string name="toast_denied_foreground_permission">L\'utente ha negato l\'autorizzazione al servizio in primo piano</string>
 
+    <string name="dialog_title_discard_changes">Eliminare le modifiche?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">Lo scenario in modifica ha modifiche non salvate. Andranno perse se apri l\'elenco degli scenari.</string>
+    <string name="dialog_button_discard">Elimina</string>
+
 </resources>

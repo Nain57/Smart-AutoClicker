@@ -24,6 +24,16 @@
     <string name="notification_button_show">Показати</string>
     <string name="notification_button_hide">Сховати</string>
     <string name="notification_button_stop">Стоп</string>
-    <string name="notification_button_config">Налаштування</string>
+    <string name="notification_button_scenarios">Сценарії</string>
+
+    <string name="notification_status_stopped">Зупинено</string>
+    <string name="notification_status_running">Запущено</string>
+
+    <string name="notification_content_desc_play">Запустити</string>
+    <string name="notification_content_desc_pause">Пауза</string>
+    <string name="notification_content_desc_show">Показати меню</string>
+    <string name="notification_content_desc_hide">Сховати меню</string>
+    <string name="notification_content_desc_scenarios">Відкрити список сценаріїв</string>
+    <string name="notification_content_desc_stop">Зупинити сценарій і закрити накладання</string>
 
 </resources>

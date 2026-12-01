@@ -33,4 +33,8 @@
       -->
     <string name="toast_denied_foreground_permission">L\'utilisateur a refusé l\'autorisation de service au premier plan</string>
 
+    <string name="dialog_title_discard_changes">Ignorer les modifications ?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">Le scénario en cours de modification contient des modifications non enregistrées. Elles seront perdues si vous ouvrez la liste des scénarios.</string>
+    <string name="dialog_button_discard">Ignorer</string>
+
 </resources>

@@ -33,4 +33,8 @@
       -->
     <string name="toast_denied_foreground_permission">Разрешение на работу в фоновом режиме отклонено пользователем</string>
 
+    <string name="dialog_title_discard_changes">Сбросить изменения?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">В редактируемом сценарии есть несохранённые изменения. Они будут потеряны, если открыть список сценариев.</string>
+    <string name="dialog_button_discard">Сбросить</string>
+
 </resources>

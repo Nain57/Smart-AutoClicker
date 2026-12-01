@@ -31,4 +31,8 @@
       -->
     <string name="toast_denied_foreground_permission">رفض المستخدم إذن خدمة المقدمة في الواجهة</string>
 
+    <string name="dialog_title_discard_changes">تجاهل التغييرات؟</string>
+    <string name="dialog_message_discard_changes_scenario_switch">السيناريو قيد التعديل يحتوي على تغييرات غير محفوظة. ستُفقد إذا فتحت قائمة السيناريوهات.</string>
+    <string name="dialog_button_discard">تجاهل</string>
+
 </resources>

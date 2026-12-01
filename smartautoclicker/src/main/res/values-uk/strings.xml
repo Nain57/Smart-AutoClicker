@@ -32,4 +32,8 @@
       -->
     <string name="toast_denied_foreground_permission">Користувач відхилив дозвіл на службу переднього плану</string>
 
+    <string name="dialog_title_discard_changes">Відкинути зміни?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">У сценарії, що редагується, є незбережені зміни. Їх буде втрачено, якщо відкрити список сценаріїв.</string>
+    <string name="dialog_button_discard">Відкинути</string>
+
 </resources>

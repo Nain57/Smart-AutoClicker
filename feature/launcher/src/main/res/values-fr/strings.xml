@@ -130,4 +130,9 @@
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">Tuile des réglages rapides %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Rechercher des scénarios</string>
+    <string name="content_desc_pick_scenario">Sélectionner %1$s</string>
+    <string name="content_desc_current_scenario">Scénario actuel</string>
+
 </resources>

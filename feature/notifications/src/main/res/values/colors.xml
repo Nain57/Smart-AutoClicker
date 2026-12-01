@@ -16,11 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <color name="notification_text_color">@color/md_theme_light_onSurface</color>
-    <color name="notification_icon_color">@color/md_theme_light_onSurface</color>
-    <color name="notification_icon_color_secondary">@color/md_theme_dark_onSurface</color>
-    <color name="notification_button_background_filled">@color/md_theme_light_primary</color>
-    <color name="notification_button_background_outlined">@color/md_theme_light_background</color>
     <color name="notification_text_primary">@color/md_theme_light_onSurface</color>
     <color name="notification_text_secondary">@color/md_theme_light_onSurfaceVariant</color>
     <color name="notification_accent">@color/md_theme_light_primary</color>

@@ -41,7 +41,6 @@ class SmartAutoClickerApplication : Application() {
         appComponentsManager.apply {
             registerOriginalAppId(componentConfig.ORIGINAL_APP_ID)
             registerSmartAutoClickerService(componentConfig.smartAutoClickerService(context))
-            registerScenarioActivity(componentConfig.scenarioActivity(context))
             registerTileServices(
                 listOf(
                     componentConfig.qSTileSlot1Service(context),

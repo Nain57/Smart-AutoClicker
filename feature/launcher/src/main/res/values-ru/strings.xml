@@ -139,4 +139,9 @@
     <string name="button_condition_migration_finished">ХОРОШО</string>
     <string name="content_desc_tile_slot">Плитка быстрых настроек %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Поиск сценариев</string>
+    <string name="content_desc_pick_scenario">Выбрать %1$s</string>
+    <string name="content_desc_current_scenario">Текущий сценарий</string>
+
 </resources>

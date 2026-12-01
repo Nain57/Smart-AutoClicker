@@ -7,5 +7,15 @@
     <string name="notification_button_show">显示</string>
     <string name="notification_button_hide">隐藏</string>
     <string name="notification_button_stop">停止</string>
-    <string name="notification_button_config">配置</string>
+    <string name="notification_button_scenarios">场景</string>
+
+    <string name="notification_status_stopped">已停止</string>
+    <string name="notification_status_running">运行中</string>
+
+    <string name="notification_content_desc_play">开始</string>
+    <string name="notification_content_desc_pause">暂停</string>
+    <string name="notification_content_desc_show">显示菜单</string>
+    <string name="notification_content_desc_hide">隐藏菜单</string>
+    <string name="notification_content_desc_scenarios">打开场景列表</string>
+    <string name="notification_content_desc_stop">停止场景并关闭叠加层</string>
 </resources>

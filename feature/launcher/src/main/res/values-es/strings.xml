@@ -130,4 +130,9 @@
     <string name="button_condition_migration_finished">DE ACUERDO</string>
     <string name="content_desc_tile_slot">Mosaico de ajustes rápidos %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Buscar escenarios</string>
+    <string name="content_desc_pick_scenario">Seleccionar %1$s</string>
+    <string name="content_desc_current_scenario">Escenario actual</string>
+
 </resources>

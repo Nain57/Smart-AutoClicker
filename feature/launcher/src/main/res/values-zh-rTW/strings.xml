@@ -112,4 +112,9 @@
     <string name="button_condition_migration_finished">確定</string>
     <string name="content_desc_tile_slot">快速設定方塊 %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">搜尋情境</string>
+    <string name="content_desc_pick_scenario">選擇 %1$s</string>
+    <string name="content_desc_current_scenario">目前情境</string>
+
 </resources>

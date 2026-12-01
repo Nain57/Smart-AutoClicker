@@ -101,105 +101,43 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <ImageButton
             android:id="@+id/button_show_hide"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:paddingHorizontal="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:background="@drawable/background_pill_tonal"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_notification_visible_off"
+            tools:ignore="ContentDescription" />
 
-            <ImageView
-                android:id="@+id/image_show_hide"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:scaleType="fitCenter"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_notification_visible_off"
-                tools:ignore="ContentDescription" />
-
-            <TextView
-                android:id="@+id/text_show_hide"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/notification_tonal_content"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:importantForAccessibility="no"
-                android:text="@string/notification_button_hide" />
-
-        </LinearLayout>
-
-        <LinearLayout
+        <ImageButton
             android:id="@+id/button_scenarios"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:paddingHorizontal="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:background="@drawable/background_pill_tonal"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_notification_scenarios"
+            tools:ignore="ContentDescription" />
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:scaleType="fitCenter"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_notification_scenarios"
-                tools:ignore="ContentDescription" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/notification_tonal_content"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:importantForAccessibility="no"
-                android:text="@string/notification_button_scenarios" />
-
-        </LinearLayout>
-
-        <LinearLayout
+        <ImageButton
             android:id="@+id/button_stop"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:paddingHorizontal="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
             android:background="@drawable/background_pill_error"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:scaleType="fitCenter"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_notification_stop_error"
-                tools:ignore="ContentDescription" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/notification_error_content"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:importantForAccessibility="no"
-                android:text="@string/notification_button_stop" />
-
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_notification_stop_error"
+            tools:ignore="ContentDescription" />
 
     </LinearLayout>
 

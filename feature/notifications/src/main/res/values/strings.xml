@@ -26,7 +26,6 @@
     <string name="notification_button_show">Show</string>
     <string name="notification_button_hide">Hide</string>
     <string name="notification_button_stop">Stop</string>
-    <string name="notification_button_config">Config</string>
     <string name="notification_button_scenarios">Scenarios</string>
 
     <string name="notification_status_stopped">Stopped</string>

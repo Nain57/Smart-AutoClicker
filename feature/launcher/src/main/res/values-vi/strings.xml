@@ -112,4 +112,9 @@
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">Ô Cài đặt nhanh %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Tìm kịch bản</string>
+    <string name="content_desc_pick_scenario">Chọn %1$s</string>
+    <string name="content_desc_current_scenario">Kịch bản hiện tại</string>
+
 </resources>

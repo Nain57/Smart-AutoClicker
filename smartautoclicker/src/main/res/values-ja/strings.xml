@@ -23,4 +23,8 @@
 
     <string name="toast_denied_foreground_permission">フォアグラウンド サービスの権限が拒否されました</string>
 
+    <string name="dialog_title_discard_changes">変更を破棄しますか？</string>
+    <string name="dialog_message_discard_changes_scenario_switch">編集中のシナリオに保存されていない変更があります。シナリオ一覧を開くと、変更は失われます。</string>
+    <string name="dialog_button_discard">破棄</string>
+
 </resources>

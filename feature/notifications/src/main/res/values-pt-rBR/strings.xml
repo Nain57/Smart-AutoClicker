@@ -19,11 +19,21 @@
 
     <string name="notification_title">Cenário: %1$s</string>
     <string name="notification_message">Pressione para alterar o cenário</string>
-    <string name="notification_button_play">Jogar</string>
+    <string name="notification_button_play">Iniciar</string>
     <string name="notification_button_pause">Pausa</string>
     <string name="notification_button_show">Mostrar</string>
-    <string name="notification_button_hide">Esconder</string>
+    <string name="notification_button_hide">Ocultar</string>
     <string name="notification_button_stop">Parar</string>
-    <string name="notification_button_config">Configuração</string>
+    <string name="notification_button_scenarios">Cenários</string>
+
+    <string name="notification_status_stopped">Parado</string>
+    <string name="notification_status_running">Em execução</string>
+
+    <string name="notification_content_desc_play">Iniciar</string>
+    <string name="notification_content_desc_pause">Pausar</string>
+    <string name="notification_content_desc_show">Mostrar menu</string>
+    <string name="notification_content_desc_hide">Ocultar menu</string>
+    <string name="notification_content_desc_scenarios">Abrir a lista de cenários</string>
+    <string name="notification_content_desc_stop">Parar o cenário e fechar a sobreposição</string>
 
 </resources>

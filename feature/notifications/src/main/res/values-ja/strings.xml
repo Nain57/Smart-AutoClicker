@@ -7,5 +7,15 @@
     <string name="notification_button_show">表示</string>
     <string name="notification_button_hide">非表示</string>
     <string name="notification_button_stop">停止</string>
-    <string name="notification_button_config">設定</string>
+    <string name="notification_button_scenarios">シナリオ</string>
+
+    <string name="notification_status_stopped">停止中</string>
+    <string name="notification_status_running">実行中</string>
+
+    <string name="notification_content_desc_play">再生</string>
+    <string name="notification_content_desc_pause">一時停止</string>
+    <string name="notification_content_desc_show">メニューを表示</string>
+    <string name="notification_content_desc_hide">メニューを非表示</string>
+    <string name="notification_content_desc_scenarios">シナリオ一覧を開く</string>
+    <string name="notification_content_desc_stop">シナリオを停止してオーバーレイを閉じる</string>
 </resources>

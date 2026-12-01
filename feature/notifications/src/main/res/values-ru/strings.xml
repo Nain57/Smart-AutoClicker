@@ -19,11 +19,21 @@
 
     <string name="notification_title">Сценарий: %1$s</string>
     <string name="notification_message">Нажмите, чтобы изменить сценарий</string>
-    <string name="notification_button_play">Играть</string>
+    <string name="notification_button_play">Запустить</string>
     <string name="notification_button_pause">Пауза</string>
-    <string name="notification_button_show">Показывать</string>
-    <string name="notification_button_hide">Скрывать</string>
-    <string name="notification_button_stop">Останавливаться</string>
-    <string name="notification_button_config">Конфигурация</string>
+    <string name="notification_button_show">Показать</string>
+    <string name="notification_button_hide">Скрыть</string>
+    <string name="notification_button_stop">Стоп</string>
+    <string name="notification_button_scenarios">Сценарии</string>
+
+    <string name="notification_status_stopped">Остановлен</string>
+    <string name="notification_status_running">Запущен</string>
+
+    <string name="notification_content_desc_play">Запустить</string>
+    <string name="notification_content_desc_pause">Пауза</string>
+    <string name="notification_content_desc_show">Показать меню</string>
+    <string name="notification_content_desc_hide">Скрыть меню</string>
+    <string name="notification_content_desc_scenarios">Открыть список сценариев</string>
+    <string name="notification_content_desc_stop">Остановить сценарий и закрыть наложение</string>
 
 </resources>

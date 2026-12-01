@@ -25,7 +25,6 @@ interface AppComponentsProvider {
     val originalAppId: String
 
     val klickrServiceComponentName: ComponentName
-    val scenarioActivityComponentName: ComponentName
 
     /** The Quick Settings tile services, index 0 being the slot 1. Empty until they are registered. */
     val tileServiceComponentNames: List<ComponentName>
@@ -43,20 +42,12 @@ class AppComponentsManager @Inject constructor() : AppComponentsProvider {
     override val klickrServiceComponentName: ComponentName
         get() = _klickrServiceComponentName
 
-    private lateinit var _scenarioActivityComponentName: ComponentName
-    override val scenarioActivityComponentName: ComponentName
-        get() = _scenarioActivityComponentName
-
     private var _tileServiceComponentNames: List<ComponentName> = emptyList()
     override val tileServiceComponentNames: List<ComponentName>
         get() = _tileServiceComponentNames
 
     fun registerOriginalAppId(appId: String) {
         _originalAppId = appId
-    }
-
-    fun registerScenarioActivity(componentName: ComponentName) {
-        _scenarioActivityComponentName = componentName
     }
 
     fun registerSmartAutoClickerService(componentName: ComponentName) {

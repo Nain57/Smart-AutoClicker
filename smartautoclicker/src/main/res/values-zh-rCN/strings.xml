@@ -23,4 +23,8 @@
 
     <string name="toast_denied_foreground_permission">用户已拒绝前台服务权限</string>
 
+    <string name="dialog_title_discard_changes">放弃更改？</string>
+    <string name="dialog_message_discard_changes_scenario_switch">正在编辑的场景有未保存的更改。如果打开场景列表，这些更改将会丢失。</string>
+    <string name="dialog_button_discard">放弃</string>
+
 </resources>

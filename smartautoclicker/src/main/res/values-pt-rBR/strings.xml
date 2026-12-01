@@ -33,4 +33,8 @@
       -->
     <string name="toast_denied_foreground_permission">Permissão de serviço em primeiro plano negada pelo usuário</string>
 
+    <string name="dialog_title_discard_changes">Descartar alterações?</string>
+    <string name="dialog_message_discard_changes_scenario_switch">O cenário em edição tem alterações não salvas. Elas serão perdidas se você abrir a lista de cenários.</string>
+    <string name="dialog_button_discard">Descartar</string>
+
 </resources>

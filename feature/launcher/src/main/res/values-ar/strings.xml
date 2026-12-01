@@ -157,4 +157,9 @@
     <string name="button_condition_migration_finished">حسناً</string>
     <string name="content_desc_tile_slot">مربّع الإعدادات السريعة %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">البحث في السيناريوهات</string>
+    <string name="content_desc_pick_scenario">تحديد %1$s</string>
+    <string name="content_desc_current_scenario">السيناريو الحالي</string>
+
 </resources>

@@ -24,6 +24,16 @@
     <string name="notification_button_show">Afficher</string>
     <string name="notification_button_hide">Masquer</string>
     <string name="notification_button_stop">Stop</string>
-    <string name="notification_button_config">Config</string>
+    <string name="notification_button_scenarios">Scénarios</string>
+
+    <string name="notification_status_stopped">Arrêté</string>
+    <string name="notification_status_running">En cours</string>
+
+    <string name="notification_content_desc_play">Démarrer</string>
+    <string name="notification_content_desc_pause">Pause</string>
+    <string name="notification_content_desc_show">Afficher le menu</string>
+    <string name="notification_content_desc_hide">Masquer le menu</string>
+    <string name="notification_content_desc_scenarios">Ouvrir la liste des scénarios</string>
+    <string name="notification_content_desc_stop">Arrêter le scénario et fermer la superposition</string>
 
 </resources>

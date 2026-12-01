@@ -112,4 +112,9 @@
     <string name="button_condition_migration_finished">确定</string>
     <string name="content_desc_tile_slot">快捷设置磁贴 %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">搜索场景</string>
+    <string name="content_desc_pick_scenario">选择 %1$s</string>
+    <string name="content_desc_current_scenario">当前场景</string>
+
 </resources>

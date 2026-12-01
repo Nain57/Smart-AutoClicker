@@ -103,12 +103,8 @@ internal class CustomLayoutNotificationBuilder(
 
             addIconAction(context, R.id.button_play_pause, state.playPauseAction())
 
-            val showHideAction = state.showHideAction()
-            setImageViewResource(R.id.image_show_hide, showHideAction.iconRes)
-            setTextViewText(R.id.text_show_hide, context.getString(showHideAction.textRes))
-            addClickAction(context, R.id.button_show_hide, showHideAction)
-
-            addClickAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            addIconAction(context, R.id.button_show_hide, state.showHideAction())
+            addIconAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
             addClickAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
 

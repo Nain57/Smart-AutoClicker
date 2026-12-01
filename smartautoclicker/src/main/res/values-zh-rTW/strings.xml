@@ -23,4 +23,8 @@
 
     <string name="toast_denied_foreground_permission">使用者已拒絕前景服務權限</string>
 
+    <string name="dialog_title_discard_changes">捨棄變更？</string>
+    <string name="dialog_message_discard_changes_scenario_switch">正在編輯的情境有未儲存的變更。如果開啟情境清單，這些變更將會遺失。</string>
+    <string name="dialog_button_discard">捨棄</string>
+
 </resources>

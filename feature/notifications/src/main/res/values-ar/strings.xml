@@ -19,11 +19,21 @@
 
     <string name="notification_title">السيناريو: %1$s</string>
     <string name="notification_message">اضغط لتغيير السيناريو</string>
-    <string name="notification_button_play">يلعب</string>
-    <string name="notification_button_pause">يوقف</string>
-    <string name="notification_button_show">يعرض</string>
-    <string name="notification_button_hide">يخفي</string>
-    <string name="notification_button_stop">قف</string>
-    <string name="notification_button_config">التكوين</string>
+    <string name="notification_button_play">تشغيل</string>
+    <string name="notification_button_pause">إيقاف مؤقت</string>
+    <string name="notification_button_show">إظهار</string>
+    <string name="notification_button_hide">إخفاء</string>
+    <string name="notification_button_stop">إيقاف</string>
+    <string name="notification_button_scenarios">السيناريوهات</string>
+
+    <string name="notification_status_stopped">متوقف</string>
+    <string name="notification_status_running">قيد التشغيل</string>
+
+    <string name="notification_content_desc_play">تشغيل</string>
+    <string name="notification_content_desc_pause">إيقاف مؤقت</string>
+    <string name="notification_content_desc_show">إظهار القائمة</string>
+    <string name="notification_content_desc_hide">إخفاء القائمة</string>
+    <string name="notification_content_desc_scenarios">فتح قائمة السيناريوهات</string>
+    <string name="notification_content_desc_stop">إيقاف السيناريو وإغلاق التراكب</string>
 
 </resources>
