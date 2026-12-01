@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Backup</string>
+    <string name="backup_home_intro">Salve seus cenários em um backup .zip ou carregue cenários de um backup.</string>
+    <string name="backup_home_export_title">Exportar cenários</string>
+    <string name="backup_home_export_desc">Escolha os cenários a salvar e depois onde o arquivo será salvo.</string>
+    <string name="backup_home_export_button">Escolher cenários</string>
+    <string name="backup_home_import_title">Importar cenários</string>
+    <string name="backup_home_import_desc">Abra um backup do Klick\'r, revise o conteúdo e adicione-o à sua lista.</string>
+    <string name="backup_home_import_button">Selecionar um arquivo de backup</string>
+    <string name="backup_home_size_note">As imagens das condições são incluídas, então cenários inteligentes podem gerar backups grandes.</string>
+    <string name="backup_export_select_all">Selecionar tudo</string>
+    <string name="backup_export_deselect_all">Desmarcar tudo</string>
+    <string name="backup_export_cancel_selection">Cancelar seleção</string>
+    <string name="backup_export_size_estimate">Cerca de %1$s</string>
+    <string name="backup_export_button">Exportar</string>
+    <string name="backup_export_empty">Nenhum cenário pode ser exportado ainda: cenários vazios não são incluídos nos backups.</string>
+    <string name="backup_export_empty_filtered">Nenhum cenário corresponde aos filtros.</string>
+    <string name="backup_error_no_zip_app">Nenhum aplicativo encontrado no dispositivo para salvar um arquivo zip.</string>
+    <string name="backup_export_title">Exportar</string>
+    <string name="backup_export_running">Exportando…</string>
+    <string name="backup_export_step_scenarios">Gravando cenários · %1$s de %2$s</string>
+    <string name="backup_export_step_images">Compactando imagens das condições · %1$s de %2$s</string>
+    <string name="backup_export_done_scenarios">%1$s de %2$s cenários gravados</string>
+    <string name="backup_export_done_images">%1$s de %2$s imagens das condições compactadas</string>
+    <string name="backup_keep_open_export">Mantenha o Klick\'r aberto até o fim da exportação.</string>
+    <string name="backup_export_success">Backup salvo</string>
+    <string name="backup_share">Compartilhar</string>
+    <string name="backup_done">Concluído</string>
+    <string name="backup_try_again">Tentar novamente</string>
+    <string name="backup_close">Fechar</string>
+    <string name="backup_file_location_root">Raiz do armazenamento</string>
+    <string name="backup_export_progress_desc">Progresso da exportação</string>
+    <string name="backup_import_title">Importar backup</string>
+    <string name="backup_import_change_file">Alterar</string>
+    <string name="backup_file_created">Criado em %1$s</string>
+    <string name="backup_import_reading">Lendo o backup…</string>
+    <string name="backup_import_reading_desc">Progresso da leitura</string>
+    <string name="backup_import_select_all">Selecionar tudo</string>
+    <string name="backup_import_deselect_all">Desmarcar tudo</string>
+    <string name="backup_import_newer_version">Criado com uma versão mais recente do Klick\'r</string>
+    <string name="backup_import_damaged">Este cenário não pode ser lido</string>
+    <string name="backup_import_unnamed">Cenário sem nome</string>
+    <string name="backup_screen_size_mismatch">Tamanho de tela diferente</string>
+    <string name="backup_import_rename_desc">Renomear %1$s</string>
+    <string name="backup_import_rename_hint">Toque no lápis para alterar o nome de um cenário antes de importá-lo.</string>
+    <string name="backup_import_selected_count">%1$s de %2$s selecionados</string>
+    <string name="backup_import_button">Importar</string>
+    <string name="backup_import_empty">Nenhum cenário encontrado neste backup.</string>
+    <string name="backup_import_rename_title">Renomear cenário</string>
+    <string name="backup_import_rename_label">Nome do cenário</string>
+    <string name="backup_import_rename_error">O nome não pode ficar vazio.</string>
+    <string name="backup_choose_another_file">Escolher outro arquivo</string>
+    <string name="backup_error_no_zip_picker_app">Nenhum aplicativo encontrado no dispositivo para abrir um arquivo zip.</string>
+    <string name="backup_import_running">Importando…</string>
+    <string name="backup_import_progress_desc">Progresso da importação</string>
+    <string name="backup_import_scenario_position">%1$s de %2$s cenários</string>
+    <string name="backup_import_step_images">Copiando imagens das condições · %1$s de %2$s</string>
+    <string name="backup_import_done_images">%1$s de %2$s imagens das condições copiadas</string>
+    <string name="backup_import_status_waiting">Aguardando</string>
+    <string name="backup_import_status_importing">Importando…</string>
+    <string name="backup_import_status_imported">Importado</string>
+    <string name="backup_import_status_failed">Não importado</string>
+    <string name="backup_keep_open_import">Mantenha o Klick\'r aberto até o fim da importação.</string>
+    <string name="backup_import_success">Importação concluída</string>
+    <string name="backup_screen_size_warning">Alguns cenários foram criados em um dispositivo com um tamanho de tela diferente. Verifique a posição das condições e ações antes de usá-los.</string>
+    <string name="backup_import_read_error_title">Não é possível abrir este backup</string>
+    <string name="backup_import_error_title">Falha na importação</string>
+    <string name="backup_export_error_title">Falha na exportação</string>
+    <string name="backup_error_unreadable">O arquivo não pode ser lido.</string>
+    <string name="backup_error_not_a_backup">Este arquivo não é um backup do Klick\'r.</string>
+    <string name="backup_error_write_failed">O arquivo não pode ser gravado.</string>
+    <string name="backup_error_no_space">Não há espaço suficiente para gravar o arquivo.</string>
+    <string name="backup_error_permission_lost">O Klick\'r não pode mais acessar o arquivo.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">%1$s selecionado</item>
+        <item quantity="many">%1$s selecionados</item>
+        <item quantity="other">%1$s selecionados</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s cenário</item>
+        <item quantity="many">%1$s de cenários</item>
+        <item quantity="other">%1$s cenários</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">%1$s cenário encontrado</item>
+        <item quantity="many">%1$s de cenários encontrados</item>
+        <item quantity="other">%1$s cenários encontrados</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">%1$s não pode ser importado</item>
+        <item quantity="many">%1$s não podem ser importados</item>
+        <item quantity="other">%1$s não podem ser importados</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">%1$s cenário importado</item>
+        <item quantity="many">%1$s de cenários importados</item>
+        <item quantity="other">%1$s cenários importados</item>
+    </plurals>
+</resources>

@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">时</string>
     <string name="ds_dropdown_label_time_unit">时间单位</string>
 
+    <string name="ds_content_desc_clear_text">清除文本</string>
+    <string name="ds_content_desc_close_dialog">关闭</string>
+    <string name="ds_content_desc_navigate_up">向上导航</string>
+    <string name="ds_content_desc_search">搜索</string>
+    <string name="ds_content_desc_close_search">关闭搜索</string>
+
     <string name="ds_scenario_type_smart">智能</string>
     <string name="ds_scenario_type_dumb">简单</string>
     <string name="ds_scenario_sort_by_name">名称</string>

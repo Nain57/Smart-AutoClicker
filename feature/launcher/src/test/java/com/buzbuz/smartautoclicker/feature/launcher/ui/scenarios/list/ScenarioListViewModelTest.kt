@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.backup.domain.ImportedScenariosHolder
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
@@ -65,6 +67,7 @@ class ScenarioListViewModelTest {
 
     private val listItemsFlow = MutableStateFlow<List<Item>>(emptyList())
     private val legacyConditionsCountFlow = MutableStateFlow(0)
+    private val importedScenariosFlow = MutableStateFlow<Set<ScenarioKey>>(emptySet())
     /** The number of scenarios hidden by the filters. */
     private var hiddenScenarioCount = 0
 
@@ -73,6 +76,7 @@ class ScenarioListViewModelTest {
     private val mockSmartRepository: SmartRepository = mockk()
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockQSTileRepository: QSTileRepository = mockk()
+    private val mockImportedScenariosHolder: ImportedScenariosHolder = mockk()
 
     private lateinit var viewModel: ScenarioListViewModel
 
@@ -95,6 +99,8 @@ class ScenarioListViewModelTest {
         coEvery { mockSmartRepository.deleteScenario(any()) } just runs
         coEvery { mockDumbRepository.deleteDumbScenario(any()) } just runs
         coEvery { mockQSTileRepository.unbindScenarioTile(any(), any()) } just runs
+        every { mockImportedScenariosHolder.importedScenarios } returns importedScenariosFlow
+        every { mockImportedScenariosHolder.clear() } answers { importedScenariosFlow.value = emptySet() }
 
         viewModel = ScenarioListViewModel(
             ioDispatcher = testDispatcher,
@@ -103,6 +109,7 @@ class ScenarioListViewModelTest {
             smartRepository = mockSmartRepository,
             dumbRepository = mockDumbRepository,
             qsTileRepository = mockQSTileRepository,
+            importedScenariosHolder = mockImportedScenariosHolder,
         )
     }
 
@@ -327,6 +334,53 @@ class ScenarioListViewModelTest {
 
     // endregion
 
+    // region import highlight
+
+    @Test
+    fun `no scenario is highlighted without import`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1), dumbItem(id = 2))
+
+        assertEquals(emptyList<String>(), highlightedKeys())
+    }
+
+    @Test
+    fun `imported scenarios are highlighted`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(SORT_ITEM, smartItem(id = 1), smartItem(id = 2), dumbItem(id = 3))
+
+        importedScenariosFlow.value = setOf(
+            ScenarioKey(ScenarioKey.Type.SMART, 2),
+            ScenarioKey(ScenarioKey.Type.DUMB, 3),
+        )
+
+        assertEquals(listOf("smart/2", "dumb/3"), highlightedKeys())
+    }
+
+    @Test
+    fun `import highlight distinguishes dumb and smart scenarios with the same id`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1), dumbItem(id = 1))
+
+        importedScenariosFlow.value = setOf(ScenarioKey(ScenarioKey.Type.DUMB, 1))
+
+        assertEquals(listOf("dumb/1"), highlightedKeys())
+    }
+
+    @Test
+    fun `clearImportHighlight clears the holder and the highlight`() = runTest {
+        collectUiState()
+        listItemsFlow.value = listOf(smartItem(id = 1))
+        importedScenariosFlow.value = setOf(ScenarioKey(ScenarioKey.Type.SMART, 1))
+
+        viewModel.clearImportHighlight()
+
+        verify { mockImportedScenariosHolder.clear() }
+        assertEquals(emptyList<String>(), highlightedKeys())
+    }
+
+    // endregion
+
     // region deletion
 
     @Test
@@ -438,6 +492,9 @@ class ScenarioListViewModelTest {
 
     private fun expandedKeys(): List<String> =
         scenarioItems().filter { it.expanded }.map { it.key }
+
+    private fun highlightedKeys(): List<String> =
+        scenarioItems().filter { it.highlighted }.map { it.key }
 
     private fun smartItem(id: Long, name: String = "Smart $id"): Item.ScenarioItem.Smart =
         Item.ScenarioItem.Smart(

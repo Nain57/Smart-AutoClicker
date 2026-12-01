@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Sao lưu</string>
+    <string name="backup_home_intro">Lưu các kịch bản vào bản sao lưu .zip hoặc tải kịch bản từ bản sao lưu.</string>
+    <string name="backup_home_export_title">Xuất kịch bản</string>
+    <string name="backup_home_export_desc">Chọn các kịch bản cần lưu, sau đó chọn nơi lưu tập tin.</string>
+    <string name="backup_home_export_button">Chọn kịch bản</string>
+    <string name="backup_home_import_title">Nhập kịch bản</string>
+    <string name="backup_home_import_desc">Mở bản sao lưu Klick\'r, xem lại nội dung rồi thêm vào danh sách của bạn.</string>
+    <string name="backup_home_import_button">Chọn tập tin sao lưu</string>
+    <string name="backup_home_size_note">Hình ảnh điều kiện được bao gồm, nên kịch bản thông minh có thể tạo bản sao lưu lớn.</string>
+    <string name="backup_export_select_all">Chọn tất cả</string>
+    <string name="backup_export_deselect_all">Bỏ chọn tất cả</string>
+    <string name="backup_export_cancel_selection">Hủy chọn</string>
+    <string name="backup_export_size_estimate">Khoảng %1$s</string>
+    <string name="backup_export_button">Xuất</string>
+    <string name="backup_export_empty">Chưa có kịch bản nào có thể xuất: kịch bản trống không được đưa vào bản sao lưu.</string>
+    <string name="backup_export_empty_filtered">Không có kịch bản nào khớp với bộ lọc.</string>
+    <string name="backup_error_no_zip_app">Không tìm thấy ứng dụng nào trên thiết bị để lưu tập tin zip.</string>
+    <string name="backup_export_title">Xuất</string>
+    <string name="backup_export_running">Đang xuất…</string>
+    <string name="backup_export_step_scenarios">Đang ghi kịch bản · %1$s / %2$s</string>
+    <string name="backup_export_step_images">Đang đóng gói hình ảnh điều kiện · %1$s / %2$s</string>
+    <string name="backup_export_done_scenarios">Đã ghi %1$s / %2$s kịch bản</string>
+    <string name="backup_export_done_images">Đã đóng gói %1$s / %2$s hình ảnh điều kiện</string>
+    <string name="backup_keep_open_export">Hãy giữ Klick\'r mở cho đến khi xuất xong.</string>
+    <string name="backup_export_success">Đã lưu bản sao lưu</string>
+    <string name="backup_share">Chia sẻ</string>
+    <string name="backup_done">Xong</string>
+    <string name="backup_try_again">Thử lại</string>
+    <string name="backup_close">Đóng</string>
+    <string name="backup_file_location_root">Thư mục gốc bộ nhớ</string>
+    <string name="backup_export_progress_desc">Tiến trình xuất</string>
+    <string name="backup_import_title">Nhập bản sao lưu</string>
+    <string name="backup_import_change_file">Thay đổi</string>
+    <string name="backup_file_created">Tạo ngày %1$s</string>
+    <string name="backup_import_reading">Đang đọc bản sao lưu…</string>
+    <string name="backup_import_reading_desc">Tiến trình đọc</string>
+    <string name="backup_import_select_all">Chọn tất cả</string>
+    <string name="backup_import_deselect_all">Bỏ chọn tất cả</string>
+    <string name="backup_import_newer_version">Được tạo bằng phiên bản Klick\'r mới hơn</string>
+    <string name="backup_import_damaged">Không thể đọc kịch bản này</string>
+    <string name="backup_import_unnamed">Kịch bản không tên</string>
+    <string name="backup_screen_size_mismatch">Kích thước màn hình khác</string>
+    <string name="backup_import_rename_desc">Đổi tên %1$s</string>
+    <string name="backup_import_rename_hint">Nhấn vào bút chì để đổi tên kịch bản trước khi nhập.</string>
+    <string name="backup_import_selected_count">Đã chọn %1$s / %2$s</string>
+    <string name="backup_import_button">Nhập</string>
+    <string name="backup_import_empty">Không tìm thấy kịch bản nào trong bản sao lưu này.</string>
+    <string name="backup_import_rename_title">Đổi tên kịch bản</string>
+    <string name="backup_import_rename_label">Tên kịch bản</string>
+    <string name="backup_import_rename_error">Tên không được để trống.</string>
+    <string name="backup_choose_another_file">Chọn tập tin khác</string>
+    <string name="backup_error_no_zip_picker_app">Không tìm thấy ứng dụng nào trên thiết bị để mở tập tin zip.</string>
+    <string name="backup_import_running">Đang nhập…</string>
+    <string name="backup_import_progress_desc">Tiến trình nhập</string>
+    <string name="backup_import_scenario_position">%1$s / %2$s kịch bản</string>
+    <string name="backup_import_step_images">Đang sao chép hình ảnh điều kiện · %1$s / %2$s</string>
+    <string name="backup_import_done_images">Đã sao chép %1$s / %2$s hình ảnh điều kiện</string>
+    <string name="backup_import_status_waiting">Đang chờ</string>
+    <string name="backup_import_status_importing">Đang nhập…</string>
+    <string name="backup_import_status_imported">Đã nhập</string>
+    <string name="backup_import_status_failed">Chưa nhập</string>
+    <string name="backup_keep_open_import">Hãy giữ Klick\'r mở cho đến khi nhập xong.</string>
+    <string name="backup_import_success">Đã nhập xong</string>
+    <string name="backup_screen_size_warning">Một số kịch bản được tạo trên thiết bị có kích thước màn hình khác. Hãy kiểm tra vị trí các điều kiện và hành động của chúng trước khi sử dụng.</string>
+    <string name="backup_import_read_error_title">Không thể mở bản sao lưu này</string>
+    <string name="backup_import_error_title">Nhập không thành công</string>
+    <string name="backup_export_error_title">Xuất không thành công</string>
+    <string name="backup_error_unreadable">Không thể đọc tập tin.</string>
+    <string name="backup_error_not_a_backup">Tập tin này không phải là bản sao lưu Klick\'r.</string>
+    <string name="backup_error_write_failed">Không thể ghi tập tin.</string>
+    <string name="backup_error_no_space">Không đủ dung lượng để ghi tập tin.</string>
+    <string name="backup_error_permission_lost">Klick\'r không còn quyền truy cập tập tin.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="other">Đã chọn %1$s</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="other">%1$s kịch bản</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="other">Tìm thấy %1$s kịch bản</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="other">%1$s không thể nhập</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="other">Đã nhập %1$s kịch bản</item>
+    </plurals>
+</resources>

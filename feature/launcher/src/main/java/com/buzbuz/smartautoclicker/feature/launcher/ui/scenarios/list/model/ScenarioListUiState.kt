@@ -84,6 +84,8 @@ data class ScenarioListUiState(
             abstract val tileSlot: Int?
             /** True if the scenario has no content yet, it can't be part of a backup. */
             abstract val isEmpty: Boolean
+            /** True if the scenario was inserted by the last backup import. */
+            abstract val highlighted: Boolean
 
             /** @param groups the event groups of the scenario, ordered by priority. */
             data class Smart(
@@ -92,6 +94,7 @@ data class ScenarioListUiState(
                 override val startCount: Long,
                 override val expanded: Boolean = false,
                 override val tileSlot: Int? = null,
+                override val highlighted: Boolean = false,
                 val groups: List<EventGroupSummary>,
                 val eventCount: Int,
             ) : ScenarioItem() {
@@ -110,6 +113,7 @@ data class ScenarioListUiState(
                 override val startCount: Long,
                 override val expanded: Boolean = false,
                 override val tileSlot: Int? = null,
+                override val highlighted: Boolean = false,
                 val clickCount: Int,
                 val swipeCount: Int,
                 val pauseCount: Int,

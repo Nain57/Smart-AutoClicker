@@ -59,7 +59,7 @@
     <!-- %1$s is the number of images packed, %2$s the same number -->
     <string name="backup_export_done_images">%1$s of %2$s condition images packed</string>
     <!-- %1$s is a number of scenarios ("3 scenarios"), %2$s a file size ("14 MB") -->
-    <string name="backup_export_summary">%1$s · %2$s</string>
+    <string name="backup_export_summary" translatable="false">%1$s · %2$s</string>
     <string name="backup_keep_open_export">Keep Klick\'r open until the export is finished.</string>
     <string name="backup_export_success">Backup saved</string>
     <string name="backup_share">Share</string>
@@ -75,7 +75,7 @@
     <!-- %1$s is a date, as "28 Nov" -->
     <string name="backup_file_created">Created %1$s</string>
     <!-- %1$s and %2$s are details of a file, as "Created 28 Nov" and "21 MB" -->
-    <string name="backup_file_details">%1$s · %2$s</string>
+    <string name="backup_file_details" translatable="false">%1$s · %2$s</string>
     <string name="backup_import_reading">Reading backup…</string>
     <string name="backup_import_reading_desc">Reading progress</string>
     <plurals name="backup_import_found_count">
@@ -109,7 +109,7 @@
     <string name="backup_import_running">Importing…</string>
     <string name="backup_import_progress_desc">Import progress</string>
     <!-- %1$s is the name of the scenario being imported, %2$s the position of that scenario ("2 of 3 scenarios") -->
-    <string name="backup_import_current">%1$s · %2$s</string>
+    <string name="backup_import_current" translatable="false">%1$s · %2$s</string>
     <!-- %1$s is the position of the scenario being imported, %2$s the number of scenarios to import -->
     <string name="backup_import_scenario_position">%1$s of %2$s scenarios</string>
     <!-- %1$s is the number of images copied, %2$s the number of images to copy -->

@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">г</string>
     <string name="ds_dropdown_label_time_unit">Одиниця часу</string>
 
+    <string name="ds_content_desc_clear_text">Очистити текст</string>
+    <string name="ds_content_desc_close_dialog">Закрити</string>
+    <string name="ds_content_desc_navigate_up">Перейти вгору</string>
+    <string name="ds_content_desc_search">Пошук</string>
+    <string name="ds_content_desc_close_search">Закрити пошук</string>
+
     <string name="ds_scenario_type_smart">Розумний</string>
     <string name="ds_scenario_type_dumb">Простий</string>
     <string name="ds_scenario_sort_by_name">Назва</string>

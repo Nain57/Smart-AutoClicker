@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Резервная копия</string>
+    <string name="backup_home_intro">Сохраните сценарии в резервную копию .zip или загрузите сценарии из неё.</string>
+    <string name="backup_home_export_title">Экспорт сценариев</string>
+    <string name="backup_home_export_desc">Выберите сценарии для сохранения, затем место для файла.</string>
+    <string name="backup_home_export_button">Выбрать сценарии</string>
+    <string name="backup_home_import_title">Импорт сценариев</string>
+    <string name="backup_home_import_desc">Откройте резервную копию Klick\'r, проверьте её содержимое и добавьте его в свой список.</string>
+    <string name="backup_home_import_button">Выбрать файл резервной копии</string>
+    <string name="backup_home_size_note">Изображения условий включаются в копию, поэтому умные сценарии могут занимать много места.</string>
+    <string name="backup_export_select_all">Выбрать все</string>
+    <string name="backup_export_deselect_all">Снять выбор со всех</string>
+    <string name="backup_export_cancel_selection">Отменить выбор</string>
+    <string name="backup_export_size_estimate">Около %1$s</string>
+    <string name="backup_export_button">Экспортировать</string>
+    <string name="backup_export_empty">Пока нечего экспортировать: пустые сценарии не включаются в резервные копии.</string>
+    <string name="backup_export_empty_filtered">Нет сценариев, соответствующих фильтрам.</string>
+    <string name="backup_error_no_zip_app">На устройстве не найдено приложения для сохранения zip-файла.</string>
+    <string name="backup_export_title">Экспорт</string>
+    <string name="backup_export_running">Экспорт…</string>
+    <string name="backup_export_step_scenarios">Запись сценариев · %1$s из %2$s</string>
+    <string name="backup_export_step_images">Упаковка изображений условий · %1$s из %2$s</string>
+    <string name="backup_export_done_scenarios">Записано сценариев: %1$s из %2$s</string>
+    <string name="backup_export_done_images">Упаковано изображений условий: %1$s из %2$s</string>
+    <string name="backup_keep_open_export">Не закрывайте Klick\'r до завершения экспорта.</string>
+    <string name="backup_export_success">Резервная копия сохранена</string>
+    <string name="backup_share">Поделиться</string>
+    <string name="backup_done">Готово</string>
+    <string name="backup_try_again">Повторить</string>
+    <string name="backup_close">Закрыть</string>
+    <string name="backup_file_location_root">Корень хранилища</string>
+    <string name="backup_export_progress_desc">Ход экспорта</string>
+    <string name="backup_import_title">Импорт резервной копии</string>
+    <string name="backup_import_change_file">Изменить</string>
+    <string name="backup_file_created">Создана %1$s</string>
+    <string name="backup_import_reading">Чтение резервной копии…</string>
+    <string name="backup_import_reading_desc">Ход чтения</string>
+    <string name="backup_import_select_all">Выбрать все</string>
+    <string name="backup_import_deselect_all">Снять выбор со всех</string>
+    <string name="backup_import_newer_version">Создан в более новой версии Klick\'r</string>
+    <string name="backup_import_damaged">Этот сценарий невозможно прочитать</string>
+    <string name="backup_import_unnamed">Сценарий без названия</string>
+    <string name="backup_screen_size_mismatch">Другой размер экрана</string>
+    <string name="backup_import_rename_desc">Переименовать %1$s</string>
+    <string name="backup_import_rename_hint">Нажмите на карандаш, чтобы изменить название сценария перед импортом.</string>
+    <string name="backup_import_selected_count">Выбрано: %1$s из %2$s</string>
+    <string name="backup_import_button">Импортировать</string>
+    <string name="backup_import_empty">В этой резервной копии не найдено сценариев.</string>
+    <string name="backup_import_rename_title">Переименование сценария</string>
+    <string name="backup_import_rename_label">Название сценария</string>
+    <string name="backup_import_rename_error">Название не может быть пустым.</string>
+    <string name="backup_choose_another_file">Выбрать другой файл</string>
+    <string name="backup_error_no_zip_picker_app">На устройстве не найдено приложения для открытия zip-файла.</string>
+    <string name="backup_import_running">Импорт…</string>
+    <string name="backup_import_progress_desc">Ход импорта</string>
+    <string name="backup_import_scenario_position">Сценарий %1$s из %2$s</string>
+    <string name="backup_import_step_images">Копирование изображений условий · %1$s из %2$s</string>
+    <string name="backup_import_done_images">Скопировано изображений условий: %1$s из %2$s</string>
+    <string name="backup_import_status_waiting">Ожидание</string>
+    <string name="backup_import_status_importing">Импорт…</string>
+    <string name="backup_import_status_imported">Импортирован</string>
+    <string name="backup_import_status_failed">Не импортирован</string>
+    <string name="backup_keep_open_import">Не закрывайте Klick\'r до завершения импорта.</string>
+    <string name="backup_import_success">Импорт завершён</string>
+    <string name="backup_screen_size_warning">Некоторые сценарии были созданы на устройстве с другим размером экрана. Проверьте расположение их условий и действий перед использованием.</string>
+    <string name="backup_import_read_error_title">Не удаётся открыть эту резервную копию</string>
+    <string name="backup_import_error_title">Ошибка импорта</string>
+    <string name="backup_export_error_title">Ошибка экспорта</string>
+    <string name="backup_error_unreadable">Не удаётся прочитать файл.</string>
+    <string name="backup_error_not_a_backup">Этот файл не является резервной копией Klick\'r.</string>
+    <string name="backup_error_write_failed">Не удаётся записать файл.</string>
+    <string name="backup_error_no_space">Недостаточно места для записи файла.</string>
+    <string name="backup_error_permission_lost">Klick\'r больше не имеет доступа к файлу.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">Выбрано: %1$s</item>
+        <item quantity="few">Выбрано: %1$s</item>
+        <item quantity="many">Выбрано: %1$s</item>
+        <item quantity="other">Выбрано: %1$s</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s сценарий</item>
+        <item quantity="few">%1$s сценария</item>
+        <item quantity="many">%1$s сценариев</item>
+        <item quantity="other">%1$s сценария</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">Найдено сценариев: %1$s</item>
+        <item quantity="few">Найдено сценариев: %1$s</item>
+        <item quantity="many">Найдено сценариев: %1$s</item>
+        <item quantity="other">Найдено сценариев: %1$s</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">Нельзя импортировать: %1$s</item>
+        <item quantity="few">Нельзя импортировать: %1$s</item>
+        <item quantity="many">Нельзя импортировать: %1$s</item>
+        <item quantity="other">Нельзя импортировать: %1$s</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">Импортировано сценариев: %1$s</item>
+        <item quantity="few">Импортировано сценариев: %1$s</item>
+        <item quantity="many">Импортировано сценариев: %1$s</item>
+        <item quantity="other">Импортировано сценариев: %1$s</item>
+    </plurals>
+</resources>

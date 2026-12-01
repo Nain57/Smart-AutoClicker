@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">h</string>
     <string name="ds_dropdown_label_time_unit">Unité de temps</string>
 
+    <string name="ds_content_desc_clear_text">Effacer le texte</string>
+    <string name="ds_content_desc_close_dialog">Fermer</string>
+    <string name="ds_content_desc_navigate_up">Revenir en arrière</string>
+    <string name="ds_content_desc_search">Rechercher</string>
+    <string name="ds_content_desc_close_search">Fermer la recherche</string>
+
     <string name="ds_scenario_type_smart">Intelligente</string>
     <string name="ds_scenario_type_dumb">Simple</string>
     <string name="ds_scenario_sort_by_name">Nom</string>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">备份</string>
+    <string name="backup_home_intro">将场景保存到 .zip 备份中，或从备份中加载场景。</string>
+    <string name="backup_home_export_title">导出场景</string>
+    <string name="backup_home_export_desc">选择要保存的场景，然后选择文件的保存位置。</string>
+    <string name="backup_home_export_button">选择场景</string>
+    <string name="backup_home_import_title">导入场景</string>
+    <string name="backup_home_import_desc">打开 Klick\'r 备份，检查其内容，然后添加到列表中。</string>
+    <string name="backup_home_import_button">选择备份文件</string>
+    <string name="backup_home_size_note">备份包含条件图像，因此智能场景的备份可能较大。</string>
+    <string name="backup_export_select_all">全选</string>
+    <string name="backup_export_deselect_all">取消全选</string>
+    <string name="backup_export_cancel_selection">取消选择</string>
+    <string name="backup_export_size_estimate">约 %1$s</string>
+    <string name="backup_export_button">导出</string>
+    <string name="backup_export_empty">暂无可导出的场景：空场景不会包含在备份中。</string>
+    <string name="backup_export_empty_filtered">没有符合筛选条件的场景。</string>
+    <string name="backup_error_no_zip_app">设备上未找到可保存 Zip 文件的应用。</string>
+    <string name="backup_export_title">导出</string>
+    <string name="backup_export_running">正在导出…</string>
+    <string name="backup_export_step_scenarios">正在写入场景 · %1$s / %2$s</string>
+    <string name="backup_export_step_images">正在打包条件图像 · %1$s / %2$s</string>
+    <string name="backup_export_done_scenarios">已写入 %1$s / %2$s 个场景</string>
+    <string name="backup_export_done_images">已打包 %1$s / %2$s 张条件图像</string>
+    <string name="backup_keep_open_export">导出完成前请保持 Klick\'r 打开。</string>
+    <string name="backup_export_success">备份已保存</string>
+    <string name="backup_share">分享</string>
+    <string name="backup_done">完成</string>
+    <string name="backup_try_again">重试</string>
+    <string name="backup_close">关闭</string>
+    <string name="backup_file_location_root">存储根目录</string>
+    <string name="backup_export_progress_desc">导出进度</string>
+    <string name="backup_import_title">导入备份</string>
+    <string name="backup_import_change_file">更改</string>
+    <string name="backup_file_created">创建于 %1$s</string>
+    <string name="backup_import_reading">正在读取备份…</string>
+    <string name="backup_import_reading_desc">读取进度</string>
+    <string name="backup_import_select_all">全选</string>
+    <string name="backup_import_deselect_all">取消全选</string>
+    <string name="backup_import_newer_version">由更新版本的 Klick\'r 创建</string>
+    <string name="backup_import_damaged">无法读取此场景</string>
+    <string name="backup_import_unnamed">未命名场景</string>
+    <string name="backup_screen_size_mismatch">屏幕尺寸不同</string>
+    <string name="backup_import_rename_desc">重命名 %1$s</string>
+    <string name="backup_import_rename_hint">导入前点按铅笔图标即可更改场景名称。</string>
+    <string name="backup_import_selected_count">已选择 %1$s / %2$s</string>
+    <string name="backup_import_button">导入</string>
+    <string name="backup_import_empty">此备份中未找到场景。</string>
+    <string name="backup_import_rename_title">重命名场景</string>
+    <string name="backup_import_rename_label">场景名称</string>
+    <string name="backup_import_rename_error">名称不能为空。</string>
+    <string name="backup_choose_another_file">选择其他文件</string>
+    <string name="backup_error_no_zip_picker_app">设备上未找到可打开 Zip 文件的应用。</string>
+    <string name="backup_import_running">正在导入…</string>
+    <string name="backup_import_progress_desc">导入进度</string>
+    <string name="backup_import_scenario_position">第 %1$s / %2$s 个场景</string>
+    <string name="backup_import_step_images">正在复制条件图像 · %1$s / %2$s</string>
+    <string name="backup_import_done_images">已复制 %1$s / %2$s 张条件图像</string>
+    <string name="backup_import_status_waiting">等待中</string>
+    <string name="backup_import_status_importing">正在导入…</string>
+    <string name="backup_import_status_imported">已导入</string>
+    <string name="backup_import_status_failed">未导入</string>
+    <string name="backup_keep_open_import">导入完成前请保持 Klick\'r 打开。</string>
+    <string name="backup_import_success">导入完成</string>
+    <string name="backup_screen_size_warning">部分场景是在屏幕尺寸不同的设备上创建的。使用前请检查其条件和操作的位置。</string>
+    <string name="backup_import_read_error_title">无法打开此备份</string>
+    <string name="backup_import_error_title">导入失败</string>
+    <string name="backup_export_error_title">导出失败</string>
+    <string name="backup_error_unreadable">无法读取该文件。</string>
+    <string name="backup_error_not_a_backup">此文件不是 Klick\'r 备份。</string>
+    <string name="backup_error_write_failed">无法写入该文件。</string>
+    <string name="backup_error_no_space">空间不足，无法写入文件。</string>
+    <string name="backup_error_permission_lost">Klick\'r 已无法访问该文件。</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="other">已选择 %1$s 个</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="other">%1$s 个场景</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="other">找到 %1$s 个场景</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="other">%1$s 个无法导入</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="other">已导入 %1$s 个场景</item>
+    </plurals>
+</resources>

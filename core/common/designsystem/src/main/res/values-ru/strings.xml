@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">ч</string>
     <string name="ds_dropdown_label_time_unit">Единица времени</string>
 
+    <string name="ds_content_desc_clear_text">Очистить текст</string>
+    <string name="ds_content_desc_close_dialog">Закрыть</string>
+    <string name="ds_content_desc_navigate_up">Перейти вверх</string>
+    <string name="ds_content_desc_search">Поиск</string>
+    <string name="ds_content_desc_close_search">Закрыть поиск</string>
+
     <string name="ds_scenario_type_smart">Умный</string>
     <string name="ds_scenario_type_dumb">Простой</string>
     <string name="ds_scenario_sort_by_name">Имя</string>

@@ -20,8 +20,6 @@
     <string name="activity_scenario_title">シナリオ</string>
     <string name="activity_settings_title">設定</string>
     <string name="dialog_title_add_scenario">新規シナリオ</string>
-    <string name="menu_item_title_export">エクスポート</string>
-    <string name="menu_item_title_select_all">すべて選択</string>
     <string name="menu_item_title_cancel">キャンセル</string>
     <string name="menu_item_title_search">検索</string>
     <string name="menu_item_title_settings">設定</string>
@@ -74,7 +72,6 @@
     <string name="message_empty_scenario_list">最初のシナリオを作成し、端末上の作業を自動化しましょう</string>
     <string name="message_scenario_smart_empty">開始して最初のイベントを作成してください。</string>
     <string name="message_scenario_dumb_empty">開始して最初のアクションを作成してください。</string>
-    <string name="message_backup_select_scenarios">バックアップに含めるシナリオを選択してください。</string>
     <string name="message_delete_scenario">「%1$s」を削除します。よろしいですか。</string>
     <string name="button_text_create_scenario">シナリオを作成</string>
     <string name="button_scenario_rename">名前を変更</string>
@@ -102,9 +99,6 @@
     <string name="field_remove_ads">広告を削除</string>
     <string name="field_troubleshooting">トラブルシューティング</string>
     <string name="dialog_title_backup">バックアップ</string>
-    <string name="message_backup">シナリオの zip アーカイブを作成または読み込みます</string>
-    <string name="button_import">インポート</string>
-    <string name="button_export">エクスポート</string>
     <string name="dialog_title_delete_scenario">シナリオの削除</string>
     <string name="dialog_title_copy_scenario">シナリオのコピー</string>
     <string name="dialog_title_rename_scenario">シナリオ名の変更</string>
@@ -117,21 +111,5 @@
     <string name="button_condition_migration_running">移行中</string>
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">クイック設定タイル %1$d</string>
-
-    <string name="dialog_title_create_backup">バックアップの作成</string>
-    <string name="dialog_title_import_backup">バックアップのインポート</string>
-    <string name="item_title_backup_create_select_file">出力ファイルを選択</string>
-    <string name="item_title_backup_import_select_file">バックアップ ファイルを選択</string>
-    <string name="message_backup_create_progress">バックアップを作成中：%1$d／%2$d</string>
-    <string name="message_backup_create_completed">バックアップが完了しました</string>
-    <string name="message_backup_create_error">エラーが発生し、バックアップのエクスポートは中止されました</string>
-    <string name="message_backup_import_progress">バックアップをインポート中：%1$d</string>
-    <string name="message_backup_import_verification">データの検証</string>
-    <string name="message_backup_import_completed">インポートが完了しました\nシナリオを %1$d 件インポートしました</string>
-    <string name="message_backup_import_completed_with_error">インポートが完了しました\nシナリオを %1$d 件インポート\nエラー %2$d 件</string>
-    <string name="message_backup_import_error">エラーが発生し、バックアップのインポートは中止されました</string>
-    <string name="message_backup_import_compatibility">インポートしたシナリオの一部は画面サイズの異なる端末で作成されたため、検出や操作座標に影響する場合があります。\n\n条件のスクリーンショットを取り直し、タップ／ジェスチャーの位置を更新してください。</string>
-    <string name="message_backup_error_no_zip_app">Zip ファイルの保存／読み込みを行えるアプリが見つかりません。</string>
-    <string name="content_desc_backup_state">バックアップの状態</string>
 
 </resources>

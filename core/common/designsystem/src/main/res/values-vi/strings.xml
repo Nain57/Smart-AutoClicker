@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">giờ</string>
     <string name="ds_dropdown_label_time_unit">Đơn vị thời gian</string>
 
+    <string name="ds_content_desc_clear_text">Xóa văn bản</string>
+    <string name="ds_content_desc_close_dialog">Đóng</string>
+    <string name="ds_content_desc_navigate_up">Điều hướng lên</string>
+    <string name="ds_content_desc_search">Tìm kiếm</string>
+    <string name="ds_content_desc_close_search">Đóng tìm kiếm</string>
+
     <string name="ds_scenario_type_smart">Thông minh</string>
     <string name="ds_scenario_type_dumb">Đơn giản</string>
     <string name="ds_scenario_sort_by_name">Tên</string>

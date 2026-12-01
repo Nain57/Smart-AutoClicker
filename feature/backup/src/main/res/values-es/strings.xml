@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Copia de seguridad</string>
+    <string name="backup_home_intro">Guarda tus escenarios en una copia de seguridad .zip o carga escenarios desde una.</string>
+    <string name="backup_home_export_title">Exportar escenarios</string>
+    <string name="backup_home_export_desc">Elige los escenarios que quieres guardar y luego dónde se guarda el archivo.</string>
+    <string name="backup_home_export_button">Elegir escenarios</string>
+    <string name="backup_home_import_title">Importar escenarios</string>
+    <string name="backup_home_import_desc">Abre una copia de seguridad de Klick\'r, revisa su contenido y añádelo a tu lista.</string>
+    <string name="backup_home_import_button">Seleccionar un archivo de copia de seguridad</string>
+    <string name="backup_home_size_note">Se incluyen las imágenes de las condiciones, por lo que los escenarios inteligentes pueden generar copias grandes.</string>
+    <string name="backup_export_select_all">Seleccionar todo</string>
+    <string name="backup_export_deselect_all">Deseleccionar todo</string>
+    <string name="backup_export_cancel_selection">Cancelar selección</string>
+    <string name="backup_export_size_estimate">Aprox. %1$s</string>
+    <string name="backup_export_button">Exportar</string>
+    <string name="backup_export_empty">Todavía no se puede exportar ningún escenario: los escenarios vacíos no se incluyen en las copias de seguridad.</string>
+    <string name="backup_export_empty_filtered">Ningún escenario coincide con los filtros.</string>
+    <string name="backup_error_no_zip_app">No se encontró ninguna aplicación en el dispositivo para guardar un archivo zip.</string>
+    <string name="backup_export_title">Exportar</string>
+    <string name="backup_export_running">Exportando…</string>
+    <string name="backup_export_step_scenarios">Escribiendo escenarios · %1$s de %2$s</string>
+    <string name="backup_export_step_images">Empaquetando imágenes de condiciones · %1$s de %2$s</string>
+    <string name="backup_export_done_scenarios">%1$s de %2$s escenarios escritos</string>
+    <string name="backup_export_done_images">%1$s de %2$s imágenes de condiciones empaquetadas</string>
+    <string name="backup_keep_open_export">Mantén Klick\'r abierto hasta que termine la exportación.</string>
+    <string name="backup_export_success">Copia de seguridad guardada</string>
+    <string name="backup_share">Compartir</string>
+    <string name="backup_done">Listo</string>
+    <string name="backup_try_again">Reintentar</string>
+    <string name="backup_close">Cerrar</string>
+    <string name="backup_file_location_root">Raíz del almacenamiento</string>
+    <string name="backup_export_progress_desc">Progreso de la exportación</string>
+    <string name="backup_import_title">Importar copia de seguridad</string>
+    <string name="backup_import_change_file">Cambiar</string>
+    <string name="backup_file_created">Creada el %1$s</string>
+    <string name="backup_import_reading">Leyendo la copia de seguridad…</string>
+    <string name="backup_import_reading_desc">Progreso de la lectura</string>
+    <string name="backup_import_select_all">Seleccionar todo</string>
+    <string name="backup_import_deselect_all">Deseleccionar todo</string>
+    <string name="backup_import_newer_version">Creado con una versión más reciente de Klick\'r</string>
+    <string name="backup_import_damaged">Este escenario no se puede leer</string>
+    <string name="backup_import_unnamed">Escenario sin nombre</string>
+    <string name="backup_screen_size_mismatch">Tamaño de pantalla diferente</string>
+    <string name="backup_import_rename_desc">Renombrar %1$s</string>
+    <string name="backup_import_rename_hint">Toca el lápiz para cambiar el nombre de un escenario antes de importarlo.</string>
+    <string name="backup_import_selected_count">%1$s de %2$s seleccionados</string>
+    <string name="backup_import_button">Importar</string>
+    <string name="backup_import_empty">No se encontró ningún escenario en esta copia de seguridad.</string>
+    <string name="backup_import_rename_title">Renombrar escenario</string>
+    <string name="backup_import_rename_label">Nombre del escenario</string>
+    <string name="backup_import_rename_error">El nombre no puede estar vacío.</string>
+    <string name="backup_choose_another_file">Elegir otro archivo</string>
+    <string name="backup_error_no_zip_picker_app">No se encontró ninguna aplicación en el dispositivo para abrir un archivo zip.</string>
+    <string name="backup_import_running">Importando…</string>
+    <string name="backup_import_progress_desc">Progreso de la importación</string>
+    <string name="backup_import_scenario_position">%1$s de %2$s escenarios</string>
+    <string name="backup_import_step_images">Copiando imágenes de condiciones · %1$s de %2$s</string>
+    <string name="backup_import_done_images">%1$s de %2$s imágenes de condiciones copiadas</string>
+    <string name="backup_import_status_waiting">En espera</string>
+    <string name="backup_import_status_importing">Importando…</string>
+    <string name="backup_import_status_imported">Importado</string>
+    <string name="backup_import_status_failed">No importado</string>
+    <string name="backup_keep_open_import">Mantén Klick\'r abierto hasta que termine la importación.</string>
+    <string name="backup_import_success">Importación completada</string>
+    <string name="backup_screen_size_warning">Algunos escenarios se crearon en un dispositivo con un tamaño de pantalla diferente. Comprueba la posición de sus condiciones y acciones antes de usarlos.</string>
+    <string name="backup_import_read_error_title">No se puede abrir esta copia de seguridad</string>
+    <string name="backup_import_error_title">Error en la importación</string>
+    <string name="backup_export_error_title">Error en la exportación</string>
+    <string name="backup_error_unreadable">No se puede leer el archivo.</string>
+    <string name="backup_error_not_a_backup">Este archivo no es una copia de seguridad de Klick\'r.</string>
+    <string name="backup_error_write_failed">No se puede escribir el archivo.</string>
+    <string name="backup_error_no_space">No hay suficiente espacio para escribir el archivo.</string>
+    <string name="backup_error_permission_lost">Klick\'r ya no puede acceder al archivo.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">%1$s seleccionado</item>
+        <item quantity="many">%1$s seleccionados</item>
+        <item quantity="other">%1$s seleccionados</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s escenario</item>
+        <item quantity="many">%1$s de escenarios</item>
+        <item quantity="other">%1$s escenarios</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">%1$s escenario encontrado</item>
+        <item quantity="many">%1$s de escenarios encontrados</item>
+        <item quantity="other">%1$s escenarios encontrados</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">%1$s no se puede importar</item>
+        <item quantity="many">%1$s no se pueden importar</item>
+        <item quantity="other">%1$s no se pueden importar</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">%1$s escenario importado</item>
+        <item quantity="many">%1$s de escenarios importados</item>
+        <item quantity="other">%1$s escenarios importados</item>
+    </plurals>
+</resources>

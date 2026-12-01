@@ -43,42 +43,6 @@ class ScenarioBackupFilesTests {
     }
 
     @Test
-    fun dumbScenarioRegex_matchesBackupPath() {
-        val scenario = dumbScenario(id = 42L)
-        val regex = DUMB_SCENARIO_BACKUP_MATCH_REGEX.toRegex()
-
-        assertTrue("${scenario.backupFolderName()}/${scenario.scenarioBackupFileName()}".matches(regex))
-    }
-
-    @Test
-    fun dumbScenarioRegex_doesNotMatchOtherFiles() {
-        val regex = DUMB_SCENARIO_BACKUP_MATCH_REGEX.toRegex()
-
-        assertFalse("42/42.json".matches(regex))
-        assertFalse("dumb-42/".matches(regex))
-        assertFalse("dumb-42/42.png".matches(regex))
-        assertFalse("dumb-abc/42.json".matches(regex))
-    }
-
-    @Test
-    fun smartScenarioRegex_matchesBackupPath() {
-        val scenario = smartScenario(id = 42L)
-        val regex = SMART_SCENARIO_BACKUP_MATCH_REGEX.toRegex()
-
-        assertTrue("${scenario.backupFolderName()}/${scenario.scenarioBackupFileName()}".matches(regex))
-    }
-
-    @Test
-    fun smartScenarioRegex_doesNotMatchOtherFiles() {
-        val regex = SMART_SCENARIO_BACKUP_MATCH_REGEX.toRegex()
-
-        assertFalse("dumb-42/42.json".matches(regex))
-        assertFalse("42/".matches(regex))
-        assertFalse("42/Condition_12.png".matches(regex))
-        assertFalse("42.json".matches(regex))
-    }
-
-    @Test
     fun conditionRegex_matchesConditionFiles() {
         val regex = CONDITION_BACKUP_MATCH_REGEX.toRegex()
 

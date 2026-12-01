@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">バックアップ</string>
+    <string name="backup_home_intro">シナリオを .zip バックアップに保存するか、バックアップからシナリオを読み込みます。</string>
+    <string name="backup_home_export_title">シナリオのエクスポート</string>
+    <string name="backup_home_export_desc">保存するシナリオを選び、ファイルの保存先を選択します。</string>
+    <string name="backup_home_export_button">シナリオを選択</string>
+    <string name="backup_home_import_title">シナリオのインポート</string>
+    <string name="backup_home_import_desc">Klick\'r のバックアップを開き、内容を確認してからリストに追加します。</string>
+    <string name="backup_home_import_button">バックアップ ファイルを選択</string>
+    <string name="backup_home_size_note">条件の画像も含まれるため、スマート シナリオのバックアップは大きくなることがあります。</string>
+    <string name="backup_export_select_all">すべて選択</string>
+    <string name="backup_export_deselect_all">すべて選択解除</string>
+    <string name="backup_export_cancel_selection">選択をキャンセル</string>
+    <string name="backup_export_size_estimate">約 %1$s</string>
+    <string name="backup_export_button">エクスポート</string>
+    <string name="backup_export_empty">エクスポートできるシナリオはまだありません。空のシナリオはバックアップに含まれません。</string>
+    <string name="backup_export_empty_filtered">フィルタに一致するシナリオはありません。</string>
+    <string name="backup_error_no_zip_app">Zip ファイルを保存できるアプリが見つかりません。</string>
+    <string name="backup_export_title">エクスポート</string>
+    <string name="backup_export_running">エクスポート中…</string>
+    <string name="backup_export_step_scenarios">シナリオを書き込み中 · %1$s / %2$s</string>
+    <string name="backup_export_step_images">条件画像をパック中 · %1$s / %2$s</string>
+    <string name="backup_export_done_scenarios">%1$s / %2$s 件のシナリオを書き込みました</string>
+    <string name="backup_export_done_images">%1$s / %2$s 件の条件画像をパックしました</string>
+    <string name="backup_keep_open_export">エクスポートが終わるまで Klick\'r を開いたままにしてください。</string>
+    <string name="backup_export_success">バックアップを保存しました</string>
+    <string name="backup_share">共有</string>
+    <string name="backup_done">完了</string>
+    <string name="backup_try_again">再試行</string>
+    <string name="backup_close">閉じる</string>
+    <string name="backup_file_location_root">ストレージのルート</string>
+    <string name="backup_export_progress_desc">エクスポートの進行状況</string>
+    <string name="backup_import_title">バックアップのインポート</string>
+    <string name="backup_import_change_file">変更</string>
+    <string name="backup_file_created">作成日 %1$s</string>
+    <string name="backup_import_reading">バックアップを読み込み中…</string>
+    <string name="backup_import_reading_desc">読み込みの進行状況</string>
+    <string name="backup_import_select_all">すべて選択</string>
+    <string name="backup_import_deselect_all">すべて選択解除</string>
+    <string name="backup_import_newer_version">新しいバージョンの Klick\'r で作成されています</string>
+    <string name="backup_import_damaged">このシナリオは読み込めません</string>
+    <string name="backup_import_unnamed">名前のないシナリオ</string>
+    <string name="backup_screen_size_mismatch">画面サイズが異なります</string>
+    <string name="backup_import_rename_desc">%1$s の名前を変更</string>
+    <string name="backup_import_rename_hint">インポートする前に鉛筆をタップするとシナリオ名を変更できます。</string>
+    <string name="backup_import_selected_count">%2$s 件中 %1$s 件を選択</string>
+    <string name="backup_import_button">インポート</string>
+    <string name="backup_import_empty">このバックアップにはシナリオがありません。</string>
+    <string name="backup_import_rename_title">シナリオ名の変更</string>
+    <string name="backup_import_rename_label">シナリオ名</string>
+    <string name="backup_import_rename_error">名前を入力してください。</string>
+    <string name="backup_choose_another_file">別のファイルを選択</string>
+    <string name="backup_error_no_zip_picker_app">Zip ファイルを開けるアプリが見つかりません。</string>
+    <string name="backup_import_running">インポート中…</string>
+    <string name="backup_import_progress_desc">インポートの進行状況</string>
+    <string name="backup_import_scenario_position">%1$s / %2$s 件のシナリオ</string>
+    <string name="backup_import_step_images">条件画像をコピー中 · %1$s / %2$s</string>
+    <string name="backup_import_done_images">%1$s / %2$s 件の条件画像をコピーしました</string>
+    <string name="backup_import_status_waiting">待機中</string>
+    <string name="backup_import_status_importing">インポート中…</string>
+    <string name="backup_import_status_imported">インポート済み</string>
+    <string name="backup_import_status_failed">インポートされませんでした</string>
+    <string name="backup_keep_open_import">インポートが終わるまで Klick\'r を開いたままにしてください。</string>
+    <string name="backup_import_success">インポートが完了しました</string>
+    <string name="backup_screen_size_warning">一部のシナリオは画面サイズの異なる端末で作成されました。使用する前に条件と操作の位置を確認してください。</string>
+    <string name="backup_import_read_error_title">このバックアップを開けません</string>
+    <string name="backup_import_error_title">インポートに失敗しました</string>
+    <string name="backup_export_error_title">エクスポートに失敗しました</string>
+    <string name="backup_error_unreadable">ファイルを読み込めません。</string>
+    <string name="backup_error_not_a_backup">このファイルは Klick\'r のバックアップではありません。</string>
+    <string name="backup_error_write_failed">ファイルに書き込めません。</string>
+    <string name="backup_error_no_space">ファイルを書き込むための空き容量が足りません。</string>
+    <string name="backup_error_permission_lost">Klick\'r はファイルにアクセスできなくなりました。</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="other">%1$s 件を選択</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="other">%1$s 件のシナリオ</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="other">%1$s 件のシナリオが見つかりました</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="other">%1$s 件はインポートできません</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="other">%1$s 件のシナリオをインポートしました</item>
+    </plurals>
+</resources>

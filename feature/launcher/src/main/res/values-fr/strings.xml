@@ -20,8 +20,6 @@
     <string name="activity_scenario_title">Scénarios</string>
     <string name="activity_settings_title">Paramètres</string>
     <string name="dialog_title_add_scenario">Nouveau scénario</string>
-    <string name="menu_item_title_export">Exporter</string>
-    <string name="menu_item_title_select_all">Tout sélectionner</string>
     <string name="menu_item_title_cancel">Annuler</string>
     <string name="menu_item_title_search">Rechercher</string>
     <string name="menu_item_title_settings">Settings</string>
@@ -92,7 +90,6 @@
     <string name="message_empty_scenario_list">Créez votre premier scénario et commencez à automatiser des tâches dès maintenant</string>
     <string name="message_scenario_smart_empty">Démarrez-le pour créer votre premier évènement.</string>
     <string name="message_scenario_dumb_empty">Démarrez-le pour créer votre première action.</string>
-    <string name="message_backup_select_scenarios">Sélectionnez les scénarios à inclure dans la sauvegarde.</string>
     <string name="message_delete_scenario">Le scénario %1$s va être supprimé. Êtes vous sûr ?</string>
     <string name="button_text_create_scenario">Créer un scénario</string>
     <string name="button_scenario_rename">Renommer</string>
@@ -120,9 +117,6 @@
     <string name="field_remove_ads">Supprimer les publicités</string>
     <string name="field_troubleshooting">Dépannage</string>
     <string name="dialog_title_backup">Sauvegarde</string>
-    <string name="message_backup">Créez ou importez une archive zip de scénarios</string>
-    <string name="button_import">Importer</string>
-    <string name="button_export">Exporter</string>
     <string name="dialog_title_delete_scenario">Supprimer le scénario</string>
     <string name="dialog_title_copy_scenario">Copier le scénario</string>
     <string name="dialog_title_rename_scenario">Renommer le scénario</string>
@@ -135,41 +129,5 @@
     <string name="button_condition_migration_running">Migration</string>
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">Tuile des réglages rapides %1$d</string>
-
-    <!--
-      - Titles for the dialogs displayed from the activity.
-      - Regular Android dialog title characters size.
-      -->
-    <string name="dialog_title_create_backup">Créer une sauvegarde</string>
-    <string name="dialog_title_import_backup">Importer une sauvegarde</string>
-
-    <!--
-      - Text for items in a list or vertical layout.
-      -  * Title should be short and concise.
-      -  * Desc can have more space to describe the title
-      -->
-    <string name="item_title_backup_create_select_file">Choisir l\'emplacement de sauvegarde</string>
-    <string name="item_title_backup_import_select_file">Choisir le fichier de sauvegarde</string>
-
-    <!--
-      - Messages.
-      - Views handles any length here, so no limitations.
-      -->
-    <string name="message_backup_create_progress">Sauvegarde: %1$d/%2$d</string>
-    <string name="message_backup_create_completed">Sauvegarde effectuée</string>
-    <string name="message_backup_create_error">Une erreur est survenue et la sauvegarde a été annulée</string>
-    <string name="message_backup_import_progress">Import de la sauvegarde: %1$d</string>
-    <string name="message_backup_import_verification">Vérification des données</string>
-    <string name="message_backup_import_completed">Import effectué: %1$d scénarios importés</string>
-    <string name="message_backup_import_completed_with_error">Import effectué, des erreurs ont survenues:\n%1$d scénarios importés\n%2$d erreurs</string>
-    <string name="message_backup_import_error">Une erreur est survenue et l\'import a été annulée</string>
-    <string name="message_backup_import_compatibility">Certains scénarios ont été généré par un téléphone avec un écran différent, ce qui peut causer des problèmes avec la détection et les coordonées des actions.\n\nPour régler le problème, vous devez refaire les screenshots de vos conditions et mettre à jour les coordonées de vos actions.</string>
-    <string name="message_backup_error_no_zip_app">Aucune application trouvée pour sauvegarder/charger un fichier zip.</string>
-
-    <!--
-      - Content description texts.
-      - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
-      -->
-    <string name="content_desc_backup_state">L\'état du backup</string>
 
 </resources>

@@ -20,8 +20,6 @@
     <string name="activity_scenario_title">场景</string>
     <string name="activity_settings_title">设置</string>
     <string name="dialog_title_add_scenario">新建场景</string>
-    <string name="menu_item_title_export">导出</string>
-    <string name="menu_item_title_select_all">全选</string>
     <string name="menu_item_title_cancel">取消</string>
     <string name="menu_item_title_search">搜索</string>
     <string name="menu_item_title_settings">设置</string>
@@ -74,7 +72,6 @@
     <string name="message_empty_scenario_list">请创建首个场景，开始在手机上自动化任务</string>
     <string name="message_scenario_smart_empty">启动它以创建您的第一个事件。</string>
     <string name="message_scenario_dumb_empty">启动它以创建您的第一个操作。</string>
-    <string name="message_backup_select_scenarios">选择要包含在备份中的场景。</string>
     <string name="message_delete_scenario">将删除「%1$s」。是否确认？</string>
     <string name="button_text_create_scenario">创建场景</string>
     <string name="button_scenario_rename">重命名</string>
@@ -102,9 +99,6 @@
     <string name="field_remove_ads">移除广告</string>
     <string name="field_troubleshooting">疑难解答</string>
     <string name="dialog_title_backup">备份</string>
-    <string name="message_backup">创建或导入场景的 zip 压缩包</string>
-    <string name="button_import">导入</string>
-    <string name="button_export">导出</string>
     <string name="dialog_title_delete_scenario">删除场景</string>
     <string name="dialog_title_copy_scenario">复制场景</string>
     <string name="dialog_title_rename_scenario">重命名场景</string>
@@ -117,21 +111,5 @@
     <string name="button_condition_migration_running">正在迁移</string>
     <string name="button_condition_migration_finished">确定</string>
     <string name="content_desc_tile_slot">快捷设置磁贴 %1$d</string>
-
-    <string name="dialog_title_create_backup">创建备份</string>
-    <string name="dialog_title_import_backup">导入备份</string>
-    <string name="item_title_backup_create_select_file">选择输出文件</string>
-    <string name="item_title_backup_import_select_file">选择备份文件</string>
-    <string name="message_backup_create_progress">正在创建备份：%1$d／%2$d</string>
-    <string name="message_backup_create_completed">备份已完成</string>
-    <string name="message_backup_create_error">发生错误，已取消备份导出</string>
-    <string name="message_backup_import_progress">正在导入备份：%1$d</string>
-    <string name="message_backup_import_verification">数据校验</string>
-    <string name="message_backup_import_completed">导入已完成\n已导入 %1$d 个场景</string>
-    <string name="message_backup_import_completed_with_error">导入已完成\n已导入 %1$d 个场景\n错误 %2$d 项</string>
-    <string name="message_backup_import_error">发生错误，已取消备份导入</string>
-    <string name="message_backup_import_compatibility">部分导入的场景来自屏幕规格不同的设备，可能影响检测与操作坐标。\n\n请重新截取条件图像，并更新点击／手势位置。</string>
-    <string name="message_backup_error_no_zip_app">设备上未找到可处理 Zip 文件保存／读取的应用。</string>
-    <string name="content_desc_backup_state">备份状态</string>
 
 </resources>

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.colors.selectedRowContainer
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
 /**
@@ -53,8 +54,11 @@ internal fun ScenarioRow(
     modifier: Modifier = Modifier,
 ) {
     val rowColor by animateColorAsState(
-        if (item.expanded) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.surfaceContainer
+        when {
+            item.highlighted -> MaterialTheme.colorScheme.selectedRowContainer
+            item.expanded -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.surfaceContainer
+        }
     )
 
     Surface(
@@ -95,7 +99,7 @@ private fun ScenarioRowPreview() {
             ) {
                 val items = listOf(
                     previewSmartScenarioItem(id = 1, tileSlot = 1, expanded = true),
-                    previewDumbScenarioItem(id = 2),
+                    previewDumbScenarioItem(id = 2, highlighted = true),
                     previewDumbScenarioItem(id = 3, expanded = true),
                     previewEmptySmartScenarioItem(id = 4, expanded = true),
                 )

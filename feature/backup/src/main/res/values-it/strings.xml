@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Backup</string>
+    <string name="backup_home_intro">Salva i tuoi scenari in un backup .zip o carica scenari da un backup.</string>
+    <string name="backup_home_export_title">Esporta scenari</string>
+    <string name="backup_home_export_desc">Scegli gli scenari da salvare, poi dove salvare il file.</string>
+    <string name="backup_home_export_button">Scegli gli scenari</string>
+    <string name="backup_home_import_title">Importa scenari</string>
+    <string name="backup_home_import_desc">Apri un backup di Klick\'r, controlla il contenuto e aggiungilo al tuo elenco.</string>
+    <string name="backup_home_import_button">Seleziona un file di backup</string>
+    <string name="backup_home_size_note">Le immagini delle condizioni sono incluse, quindi gli scenari intelligenti possono generare backup di grandi dimensioni.</string>
+    <string name="backup_export_select_all">Seleziona tutto</string>
+    <string name="backup_export_deselect_all">Deseleziona tutto</string>
+    <string name="backup_export_cancel_selection">Annulla selezione</string>
+    <string name="backup_export_size_estimate">Circa %1$s</string>
+    <string name="backup_export_button">Esporta</string>
+    <string name="backup_export_empty">Nessuno scenario può ancora essere esportato: gli scenari vuoti non sono inclusi nei backup.</string>
+    <string name="backup_export_empty_filtered">Nessuno scenario corrisponde ai filtri.</string>
+    <string name="backup_error_no_zip_app">Nessuna applicazione trovata sul dispositivo per salvare un file zip.</string>
+    <string name="backup_export_title">Esporta</string>
+    <string name="backup_export_running">Esportazione…</string>
+    <string name="backup_export_step_scenarios">Scrittura degli scenari · %1$s di %2$s</string>
+    <string name="backup_export_step_images">Compressione delle immagini delle condizioni · %1$s di %2$s</string>
+    <string name="backup_export_done_scenarios">%1$s di %2$s scenari scritti</string>
+    <string name="backup_export_done_images">%1$s di %2$s immagini delle condizioni compresse</string>
+    <string name="backup_keep_open_export">Tieni Klick\'r aperto fino al termine dell\'esportazione.</string>
+    <string name="backup_export_success">Backup salvato</string>
+    <string name="backup_share">Condividi</string>
+    <string name="backup_done">Fatto</string>
+    <string name="backup_try_again">Riprova</string>
+    <string name="backup_close">Chiudi</string>
+    <string name="backup_file_location_root">Radice della memoria</string>
+    <string name="backup_export_progress_desc">Avanzamento dell\'esportazione</string>
+    <string name="backup_import_title">Importa backup</string>
+    <string name="backup_import_change_file">Cambia</string>
+    <string name="backup_file_created">Creato il %1$s</string>
+    <string name="backup_import_reading">Lettura del backup…</string>
+    <string name="backup_import_reading_desc">Avanzamento della lettura</string>
+    <string name="backup_import_select_all">Seleziona tutto</string>
+    <string name="backup_import_deselect_all">Deseleziona tutto</string>
+    <string name="backup_import_newer_version">Creato con una versione più recente di Klick\'r</string>
+    <string name="backup_import_damaged">Questo scenario non può essere letto</string>
+    <string name="backup_import_unnamed">Scenario senza nome</string>
+    <string name="backup_screen_size_mismatch">Dimensione dello schermo diversa</string>
+    <string name="backup_import_rename_desc">Rinomina %1$s</string>
+    <string name="backup_import_rename_hint">Tocca la matita per cambiare il nome di uno scenario prima di importarlo.</string>
+    <string name="backup_import_selected_count">%1$s di %2$s selezionati</string>
+    <string name="backup_import_button">Importa</string>
+    <string name="backup_import_empty">Nessuno scenario trovato in questo backup.</string>
+    <string name="backup_import_rename_title">Rinomina scenario</string>
+    <string name="backup_import_rename_label">Nome dello scenario</string>
+    <string name="backup_import_rename_error">Il nome non può essere vuoto.</string>
+    <string name="backup_choose_another_file">Scegli un altro file</string>
+    <string name="backup_error_no_zip_picker_app">Nessuna applicazione trovata sul dispositivo per aprire un file zip.</string>
+    <string name="backup_import_running">Importazione…</string>
+    <string name="backup_import_progress_desc">Avanzamento dell\'importazione</string>
+    <string name="backup_import_scenario_position">%1$s di %2$s scenari</string>
+    <string name="backup_import_step_images">Copia delle immagini delle condizioni · %1$s di %2$s</string>
+    <string name="backup_import_done_images">%1$s di %2$s immagini delle condizioni copiate</string>
+    <string name="backup_import_status_waiting">In attesa</string>
+    <string name="backup_import_status_importing">Importazione…</string>
+    <string name="backup_import_status_imported">Importato</string>
+    <string name="backup_import_status_failed">Non importato</string>
+    <string name="backup_keep_open_import">Tieni Klick\'r aperto fino al termine dell\'importazione.</string>
+    <string name="backup_import_success">Importazione completata</string>
+    <string name="backup_screen_size_warning">Alcuni scenari sono stati creati su un dispositivo con una dimensione dello schermo diversa. Controlla la posizione delle loro condizioni e azioni prima di usarli.</string>
+    <string name="backup_import_read_error_title">Impossibile aprire questo backup</string>
+    <string name="backup_import_error_title">Importazione non riuscita</string>
+    <string name="backup_export_error_title">Esportazione non riuscita</string>
+    <string name="backup_error_unreadable">Il file non può essere letto.</string>
+    <string name="backup_error_not_a_backup">Questo file non è un backup di Klick\'r.</string>
+    <string name="backup_error_write_failed">Il file non può essere scritto.</string>
+    <string name="backup_error_no_space">Spazio insufficiente per scrivere il file.</string>
+    <string name="backup_error_permission_lost">Klick\'r non può più accedere al file.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">%1$s selezionato</item>
+        <item quantity="many">%1$s selezionati</item>
+        <item quantity="other">%1$s selezionati</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s scenario</item>
+        <item quantity="many">%1$s di scenari</item>
+        <item quantity="other">%1$s scenari</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">%1$s scenario trovato</item>
+        <item quantity="many">%1$s di scenari trovati</item>
+        <item quantity="other">%1$s scenari trovati</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">%1$s non può essere importato</item>
+        <item quantity="many">%1$s non possono essere importati</item>
+        <item quantity="other">%1$s non possono essere importati</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">%1$s scenario importato</item>
+        <item quantity="many">%1$s di scenari importati</item>
+        <item quantity="other">%1$s scenari importati</item>
+    </plurals>
+</resources>

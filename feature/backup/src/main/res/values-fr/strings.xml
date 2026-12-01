@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Sauvegarde</string>
+    <string name="backup_home_intro">Enregistrez vos scénarios dans une sauvegarde .zip, ou chargez des scénarios depuis l\'une d\'elles.</string>
+    <string name="backup_home_export_title">Exporter des scénarios</string>
+    <string name="backup_home_export_desc">Choisissez les scénarios à enregistrer, puis l\'emplacement du fichier.</string>
+    <string name="backup_home_export_button">Choisir les scénarios</string>
+    <string name="backup_home_import_title">Importer des scénarios</string>
+    <string name="backup_home_import_desc">Ouvrez une sauvegarde Klick\'r, vérifiez son contenu, puis ajoutez-le à votre liste.</string>
+    <string name="backup_home_import_button">Choisir un fichier de sauvegarde</string>
+    <string name="backup_home_size_note">Les images des conditions sont incluses : les scénarios intelligents peuvent produire des sauvegardes volumineuses.</string>
+    <string name="backup_export_select_all">Tout sélectionner</string>
+    <string name="backup_export_deselect_all">Tout désélectionner</string>
+    <string name="backup_export_cancel_selection">Annuler la sélection</string>
+    <string name="backup_export_size_estimate">Environ %1$s</string>
+    <string name="backup_export_button">Exporter</string>
+    <string name="backup_export_empty">Aucun scénario ne peut encore être exporté : les scénarios vides ne sont pas inclus dans les sauvegardes.</string>
+    <string name="backup_export_empty_filtered">Aucun scénario ne correspond aux filtres.</string>
+    <string name="backup_error_no_zip_app">Aucune application trouvée sur l\'appareil pour enregistrer un fichier zip.</string>
+    <string name="backup_export_title">Exporter</string>
+    <string name="backup_export_running">Exportation…</string>
+    <string name="backup_export_step_scenarios">Écriture des scénarios · %1$s sur %2$s</string>
+    <string name="backup_export_step_images">Ajout des images des conditions · %1$s sur %2$s</string>
+    <string name="backup_export_done_scenarios">%1$s sur %2$s scénarios écrits</string>
+    <string name="backup_export_done_images">%1$s sur %2$s images de conditions ajoutées</string>
+    <string name="backup_keep_open_export">Gardez Klick\'r ouvert jusqu\'à la fin de l\'exportation.</string>
+    <string name="backup_export_success">Sauvegarde enregistrée</string>
+    <string name="backup_share">Partager</string>
+    <string name="backup_done">Terminé</string>
+    <string name="backup_try_again">Réessayer</string>
+    <string name="backup_close">Fermer</string>
+    <string name="backup_file_location_root">Racine du stockage</string>
+    <string name="backup_export_progress_desc">Progression de l\'exportation</string>
+    <string name="backup_import_title">Importer une sauvegarde</string>
+    <string name="backup_import_change_file">Changer</string>
+    <string name="backup_file_created">Créée le %1$s</string>
+    <string name="backup_import_reading">Lecture de la sauvegarde…</string>
+    <string name="backup_import_reading_desc">Progression de la lecture</string>
+    <string name="backup_import_select_all">Tout sélectionner</string>
+    <string name="backup_import_deselect_all">Tout désélectionner</string>
+    <string name="backup_import_newer_version">Créé avec une version plus récente de Klick\'r</string>
+    <string name="backup_import_damaged">Ce scénario ne peut pas être lu</string>
+    <string name="backup_import_unnamed">Scénario sans nom</string>
+    <string name="backup_screen_size_mismatch">Taille d\'écran différente</string>
+    <string name="backup_import_rename_desc">Renommer %1$s</string>
+    <string name="backup_import_rename_hint">Touchez le crayon pour changer le nom d\'un scénario avant son importation.</string>
+    <string name="backup_import_selected_count">%1$s sur %2$s sélectionnés</string>
+    <string name="backup_import_button">Importer</string>
+    <string name="backup_import_empty">Aucun scénario trouvé dans cette sauvegarde.</string>
+    <string name="backup_import_rename_title">Renommer le scénario</string>
+    <string name="backup_import_rename_label">Nom du scénario</string>
+    <string name="backup_import_rename_error">Le nom ne peut pas être vide.</string>
+    <string name="backup_choose_another_file">Choisir un autre fichier</string>
+    <string name="backup_error_no_zip_picker_app">Aucune application trouvée sur l\'appareil pour ouvrir un fichier zip.</string>
+    <string name="backup_import_running">Importation…</string>
+    <string name="backup_import_progress_desc">Progression de l\'importation</string>
+    <string name="backup_import_scenario_position">%1$s sur %2$s scénarios</string>
+    <string name="backup_import_step_images">Copie des images des conditions · %1$s sur %2$s</string>
+    <string name="backup_import_done_images">%1$s sur %2$s images de conditions copiées</string>
+    <string name="backup_import_status_waiting">En attente</string>
+    <string name="backup_import_status_importing">Importation…</string>
+    <string name="backup_import_status_imported">Importé</string>
+    <string name="backup_import_status_failed">Non importé</string>
+    <string name="backup_keep_open_import">Gardez Klick\'r ouvert jusqu\'à la fin de l\'importation.</string>
+    <string name="backup_import_success">Importation terminée</string>
+    <string name="backup_screen_size_warning">Certains scénarios ont été créés sur un appareil avec une taille d\'écran différente. Vérifiez la position de leurs conditions et actions avant de les utiliser.</string>
+    <string name="backup_import_read_error_title">Impossible d\'ouvrir cette sauvegarde</string>
+    <string name="backup_import_error_title">Échec de l\'importation</string>
+    <string name="backup_export_error_title">Échec de l\'exportation</string>
+    <string name="backup_error_unreadable">Le fichier ne peut pas être lu.</string>
+    <string name="backup_error_not_a_backup">Ce fichier n\'est pas une sauvegarde Klick\'r.</string>
+    <string name="backup_error_write_failed">Le fichier ne peut pas être écrit.</string>
+    <string name="backup_error_no_space">Il n\'y a pas assez d\'espace pour écrire le fichier.</string>
+    <string name="backup_error_permission_lost">Klick\'r n\'a plus accès au fichier.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">%1$s sélectionné</item>
+        <item quantity="many">%1$s sélectionnés</item>
+        <item quantity="other">%1$s sélectionnés</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s scénario</item>
+        <item quantity="many">%1$s de scénarios</item>
+        <item quantity="other">%1$s scénarios</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">%1$s scénario trouvé</item>
+        <item quantity="many">%1$s de scénarios trouvés</item>
+        <item quantity="other">%1$s scénarios trouvés</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">%1$s ne peut pas être importé</item>
+        <item quantity="many">%1$s ne peuvent pas être importés</item>
+        <item quantity="other">%1$s ne peuvent pas être importés</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">%1$s scénario importé</item>
+        <item quantity="many">%1$s de scénarios importés</item>
+        <item quantity="other">%1$s scénarios importés</item>
+    </plurals>
+</resources>

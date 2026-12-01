@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">Резервна копія</string>
+    <string name="backup_home_intro">Збережіть сценарії в резервну копію .zip або завантажте сценарії з неї.</string>
+    <string name="backup_home_export_title">Експорт сценаріїв</string>
+    <string name="backup_home_export_desc">Виберіть сценарії для збереження, потім місце для файлу.</string>
+    <string name="backup_home_export_button">Вибрати сценарії</string>
+    <string name="backup_home_import_title">Імпорт сценаріїв</string>
+    <string name="backup_home_import_desc">Відкрийте резервну копію Klick\'r, перевірте її вміст і додайте його до свого списку.</string>
+    <string name="backup_home_import_button">Вибрати файл резервної копії</string>
+    <string name="backup_home_size_note">Зображення умов включаються в копію, тому розумні сценарії можуть займати багато місця.</string>
+    <string name="backup_export_select_all">Вибрати все</string>
+    <string name="backup_export_deselect_all">Зняти вибір з усіх</string>
+    <string name="backup_export_cancel_selection">Скасувати вибір</string>
+    <string name="backup_export_size_estimate">Близько %1$s</string>
+    <string name="backup_export_button">Експортувати</string>
+    <string name="backup_export_empty">Поки нічого експортувати: порожні сценарії не включаються в резервні копії.</string>
+    <string name="backup_export_empty_filtered">Немає сценаріїв, що відповідають фільтрам.</string>
+    <string name="backup_error_no_zip_app">На пристрої не знайдено програми для збереження zip-файлу.</string>
+    <string name="backup_export_title">Експорт</string>
+    <string name="backup_export_running">Експорт…</string>
+    <string name="backup_export_step_scenarios">Запис сценаріїв · %1$s з %2$s</string>
+    <string name="backup_export_step_images">Пакування зображень умов · %1$s з %2$s</string>
+    <string name="backup_export_done_scenarios">Записано сценаріїв: %1$s з %2$s</string>
+    <string name="backup_export_done_images">Запаковано зображень умов: %1$s з %2$s</string>
+    <string name="backup_keep_open_export">Не закривайте Klick\'r до завершення експорту.</string>
+    <string name="backup_export_success">Резервну копію збережено</string>
+    <string name="backup_share">Поділитися</string>
+    <string name="backup_done">Готово</string>
+    <string name="backup_try_again">Повторити</string>
+    <string name="backup_close">Закрити</string>
+    <string name="backup_file_location_root">Корінь сховища</string>
+    <string name="backup_export_progress_desc">Перебіг експорту</string>
+    <string name="backup_import_title">Імпорт резервної копії</string>
+    <string name="backup_import_change_file">Змінити</string>
+    <string name="backup_file_created">Створено %1$s</string>
+    <string name="backup_import_reading">Читання резервної копії…</string>
+    <string name="backup_import_reading_desc">Перебіг читання</string>
+    <string name="backup_import_select_all">Вибрати все</string>
+    <string name="backup_import_deselect_all">Зняти вибір з усіх</string>
+    <string name="backup_import_newer_version">Створено в новішій версії Klick\'r</string>
+    <string name="backup_import_damaged">Цей сценарій неможливо прочитати</string>
+    <string name="backup_import_unnamed">Сценарій без назви</string>
+    <string name="backup_screen_size_mismatch">Інший розмір екрана</string>
+    <string name="backup_import_rename_desc">Перейменувати %1$s</string>
+    <string name="backup_import_rename_hint">Торкніться олівця, щоб змінити назву сценарію перед імпортом.</string>
+    <string name="backup_import_selected_count">Вибрано: %1$s з %2$s</string>
+    <string name="backup_import_button">Імпортувати</string>
+    <string name="backup_import_empty">У цій резервній копії не знайдено сценаріїв.</string>
+    <string name="backup_import_rename_title">Перейменувати сценарій</string>
+    <string name="backup_import_rename_label">Назва сценарію</string>
+    <string name="backup_import_rename_error">Назва не може бути порожньою.</string>
+    <string name="backup_choose_another_file">Вибрати інший файл</string>
+    <string name="backup_error_no_zip_picker_app">На пристрої не знайдено програми для відкриття zip-файлу.</string>
+    <string name="backup_import_running">Імпорт…</string>
+    <string name="backup_import_progress_desc">Перебіг імпорту</string>
+    <string name="backup_import_scenario_position">Сценарій %1$s з %2$s</string>
+    <string name="backup_import_step_images">Копіювання зображень умов · %1$s з %2$s</string>
+    <string name="backup_import_done_images">Скопійовано зображень умов: %1$s з %2$s</string>
+    <string name="backup_import_status_waiting">Очікування</string>
+    <string name="backup_import_status_importing">Імпорт…</string>
+    <string name="backup_import_status_imported">Імпортовано</string>
+    <string name="backup_import_status_failed">Не імпортовано</string>
+    <string name="backup_keep_open_import">Не закривайте Klick\'r до завершення імпорту.</string>
+    <string name="backup_import_success">Імпорт завершено</string>
+    <string name="backup_screen_size_warning">Деякі сценарії були створені на пристрої з іншим розміром екрана. Перевірте розташування їхніх умов і дій перед використанням.</string>
+    <string name="backup_import_read_error_title">Не вдається відкрити цю резервну копію</string>
+    <string name="backup_import_error_title">Помилка імпорту</string>
+    <string name="backup_export_error_title">Помилка експорту</string>
+    <string name="backup_error_unreadable">Не вдається прочитати файл.</string>
+    <string name="backup_error_not_a_backup">Цей файл не є резервною копією Klick\'r.</string>
+    <string name="backup_error_write_failed">Не вдається записати файл.</string>
+    <string name="backup_error_no_space">Недостатньо місця для запису файлу.</string>
+    <string name="backup_error_permission_lost">Klick\'r більше не має доступу до файлу.</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="one">Вибрано: %1$s</item>
+        <item quantity="few">Вибрано: %1$s</item>
+        <item quantity="many">Вибрано: %1$s</item>
+        <item quantity="other">Вибрано: %1$s</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="one">%1$s сценарій</item>
+        <item quantity="few">%1$s сценарії</item>
+        <item quantity="many">%1$s сценаріїв</item>
+        <item quantity="other">%1$s сценарію</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="one">Знайдено сценаріїв: %1$s</item>
+        <item quantity="few">Знайдено сценаріїв: %1$s</item>
+        <item quantity="many">Знайдено сценаріїв: %1$s</item>
+        <item quantity="other">Знайдено сценаріїв: %1$s</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="one">Не можна імпортувати: %1$s</item>
+        <item quantity="few">Не можна імпортувати: %1$s</item>
+        <item quantity="many">Не можна імпортувати: %1$s</item>
+        <item quantity="other">Не можна імпортувати: %1$s</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="one">Імпортовано сценаріїв: %1$s</item>
+        <item quantity="few">Імпортовано сценаріїв: %1$s</item>
+        <item quantity="many">Імпортовано сценаріїв: %1$s</item>
+        <item quantity="other">Імпортовано сценаріїв: %1$s</item>
+    </plurals>
+</resources>

@@ -21,6 +21,8 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.backup.domain.ImportedScenariosHolder
+import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
@@ -55,6 +57,7 @@ class ScenarioListViewModel @Inject constructor(
     private val smartRepository: SmartRepository,
     private val dumbRepository: IDumbRepository,
     private val qsTileRepository: QSTileRepository,
+    private val importedScenariosHolder: ImportedScenariosHolder,
 ) : ViewModel() {
 
     /** Current state type of the ui. */
@@ -73,11 +76,12 @@ class ScenarioListViewModel @Inject constructor(
         uiStateType,
         filteredScenarioListUseCase(searchQuery),
         expandedOverrides,
-    ) { stateType, scenarioList, expanded ->
+        importedScenariosHolder.importedScenarios.map { keys -> keys.mapTo(HashSet()) { it.toItemKey() } },
+    ) { stateType, scenarioList, expanded, importedKeys ->
         ListContent(
             type = stateType,
             isSearchAvailable = scenarioList.items.isNotEmpty(),
-            displayedItems = scenarioList.toExpandableItems(expanded),
+            displayedItems = scenarioList.toDisplayedItems(expanded, importedKeys),
         )
     }
 
@@ -168,6 +172,11 @@ class ScenarioListViewModel @Inject constructor(
         dialog.value = null
     }
 
+    /** Stop highlighting the scenarios inserted by the last backup import, once the user has left the list. */
+    fun clearImportHighlight() {
+        importedScenariosHolder.clear()
+    }
+
     /**
      * Change the ui state type.
      * @param state the new state.
@@ -177,15 +186,30 @@ class ScenarioListViewModel @Inject constructor(
     }
 
     /** A scenario alone is expanded by default, to show that the rows can be. */
-    private fun FilteredScenarioList.toExpandableItems(overrides: Map<String, Boolean>): List<Item> =
+    private fun FilteredScenarioList.toDisplayedItems(
+        overrides: Map<String, Boolean>,
+        importedKeys: Set<String>,
+    ): List<Item> =
         items.map { item ->
             when (item) {
-                is Item.ScenarioItem.Dumb -> item.copy(expanded = overrides[item.key] ?: (totalCount == 1))
-                is Item.ScenarioItem.Smart -> item.copy(expanded = overrides[item.key] ?: (totalCount == 1))
+                is Item.ScenarioItem.Dumb -> item.copy(
+                    expanded = overrides[item.key] ?: (totalCount == 1),
+                    highlighted = item.key in importedKeys,
+                )
+                is Item.ScenarioItem.Smart -> item.copy(
+                    expanded = overrides[item.key] ?: (totalCount == 1),
+                    highlighted = item.key in importedKeys,
+                )
                 else -> item
             }
         }
 }
+
+private fun ScenarioKey.toItemKey(): String =
+    when (type) {
+        ScenarioKey.Type.SMART -> "smart/$id"
+        ScenarioKey.Type.DUMB -> "dumb/$id"
+    }
 
 private data class ListContent(
     val type: ScenarioListUiState.Type,

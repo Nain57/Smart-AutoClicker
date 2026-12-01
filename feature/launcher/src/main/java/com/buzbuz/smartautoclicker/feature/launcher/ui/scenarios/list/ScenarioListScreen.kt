@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.scaleIn
@@ -69,6 +70,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
@@ -130,6 +133,11 @@ fun ScenarioListScreen(
     }
 
     BackHandler(enabled = uiState?.type == ScenarioListUiState.Type.SEARCH, onBack = viewModel::stopSearch)
+
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) viewModel.clearImportHighlight()
+    }
 
     ScenarioList(
         uiState = uiState,

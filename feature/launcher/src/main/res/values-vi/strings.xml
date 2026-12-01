@@ -20,8 +20,6 @@
     <string name="activity_scenario_title">Kịch bản</string>
     <string name="activity_settings_title">Cài đặt</string>
     <string name="dialog_title_add_scenario">Kịch bản mới</string>
-    <string name="menu_item_title_export">Xuất</string>
-    <string name="menu_item_title_select_all">Chọn tất cả</string>
     <string name="menu_item_title_cancel">Hủy bỏ</string>
     <string name="menu_item_title_search">Tìm kiếm</string>
     <string name="menu_item_title_settings">Cài đặt</string>
@@ -74,7 +72,6 @@
     <string name="message_empty_scenario_list">Tạo kịch bản đầu tiên của bạn và bắt đầu tự động hóa các tác vụ trên điện thoại của bạn</string>
     <string name="message_scenario_smart_empty">Khởi động để tạo sự kiện đầu tiên của bạn.</string>
     <string name="message_scenario_dumb_empty">Khởi động để tạo hành động đầu tiên của bạn.</string>
-    <string name="message_backup_select_scenarios">Chọn các kịch bản cần đưa vào bản sao lưu.</string>
     <string name="message_delete_scenario">Thao tác này sẽ xóa %1$s. Bạn có chắc không?</string>
     <string name="button_text_create_scenario">Tạo một kịch bản</string>
     <string name="button_scenario_rename">Đổi tên</string>
@@ -102,9 +99,6 @@
     <string name="field_remove_ads">Xóa quảng cáo</string>
     <string name="field_troubleshooting">Khắc phục sự cố</string>
     <string name="dialog_title_backup">Sao lưu</string>
-    <string name="message_backup">Tạo hoặc nhập kho lưu trữ zip của các kịch bản</string>
-    <string name="button_import">Nhập</string>
-    <string name="button_export">Xuất</string>
     <string name="dialog_title_delete_scenario">Xóa kịch bản</string>
     <string name="dialog_title_copy_scenario">Sao chép kịch bản</string>
     <string name="dialog_title_rename_scenario">Đổi tên kịch bản</string>
@@ -117,21 +111,5 @@
     <string name="button_condition_migration_running">Đang di chuyển</string>
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">Ô Cài đặt nhanh %1$d</string>
-
-    <string name="dialog_title_create_backup">Tạo bản sao lưu</string>
-    <string name="dialog_title_import_backup">Nhập bản sao lưu</string>
-    <string name="item_title_backup_create_select_file">Chọn tập tin đầu ra</string>
-    <string name="item_title_backup_import_select_file">Chọn tập tin sao lưu</string>
-    <string name="message_backup_create_progress">Đang tạo bản sao lưu: %1$d/%2$d</string>
-    <string name="message_backup_create_completed">Sao lưu hoàn tất</string>
-    <string name="message_backup_create_error">Đã xảy ra lỗi và quá trình xuất bản sao lưu đã bị hủy</string>
-    <string name="message_backup_import_progress">Đang nhập bản sao lưu: %1$d</string>
-    <string name="message_backup_import_verification">Xác minh dữ liệu</string>
-    <string name="message_backup_import_completed">Đã nhập xong\nĐã nhập %1$d kịch bản</string>
-    <string name="message_backup_import_completed_with_error">Đã nhập xong\nĐã nhập %1$d kịch bản\n%2$d lỗi</string>
-    <string name="message_backup_import_error">Đã xảy ra lỗi và quá trình nhập bản sao lưu đã bị hủy</string>
-    <string name="message_backup_import_compatibility">Một số kịch bản được nhập vào đã được tạo từ thiết bị có kích thước màn hình khác, điều này có thể gây ra lỗi nhận diện và lệch tọa độ hành động.\n\nĐể khắc phục, bạn cần chụp lại ảnh màn hình mới cho các điều kiện và cập nhật lại vị trí nhấp/cử chỉ của mình.</string>
-    <string name="message_backup_error_no_zip_app">Không tìm thấy ứng dụng nào trên thiết bị để xử lý việc lưu/tải tệp zip.</string>
-    <string name="content_desc_backup_state">Trạng thái sao lưu</string>
 
 </resources>

@@ -42,6 +42,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.smartScenarioSummaryText
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.colors.selectedRowContainer
 import com.buzbuz.smartautoclicker.feature.backup.domain.ExportableScenario
 import com.buzbuz.smartautoclicker.feature.backup.ui.common.backupListRowShape
 
@@ -61,9 +62,9 @@ internal fun ExportScenarioRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val rowColor by animateColorAsState(if (item.isSelected) colors.primaryContainer else colors.surfaceContainer)
-    val nameColor = if (item.isSelected) colors.onPrimaryContainer else colors.onSurface
-    val summaryColor = if (item.isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
+    val rowColor by animateColorAsState(if (item.isSelected) colors.selectedRowContainer else colors.surfaceContainer)
+    val nameColor = colors.onSurface
+    val summaryColor = colors.onSurfaceVariant
 
     Surface(
         modifier = modifier.fillMaxWidth(),

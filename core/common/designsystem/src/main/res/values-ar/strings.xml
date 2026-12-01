@@ -22,6 +22,12 @@
     <string name="ds_dropdown_label_time_unit_h">ح</string>
     <string name="ds_dropdown_label_time_unit">وحدة الوقت</string>
 
+    <string name="ds_content_desc_clear_text">مسح النص</string>
+    <string name="ds_content_desc_close_dialog">إغلاق</string>
+    <string name="ds_content_desc_navigate_up">التنقل للأعلى</string>
+    <string name="ds_content_desc_search">بحث</string>
+    <string name="ds_content_desc_close_search">إغلاق البحث</string>
+
     <string name="ds_scenario_type_smart">ذكي</string>
     <string name="ds_scenario_type_dumb">بسيط</string>
     <string name="ds_scenario_sort_by_name">الاسم</string>

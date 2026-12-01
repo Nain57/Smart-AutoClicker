@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="backup_home_title">備份</string>
+    <string name="backup_home_intro">將情境儲存至 .zip 備份，或從備份載入情境。</string>
+    <string name="backup_home_export_title">匯出情境</string>
+    <string name="backup_home_export_desc">選擇要儲存的情境，然後選擇檔案的儲存位置。</string>
+    <string name="backup_home_export_button">選擇情境</string>
+    <string name="backup_home_import_title">匯入情境</string>
+    <string name="backup_home_import_desc">開啟 Klick\'r 備份，檢查內容後再加入清單。</string>
+    <string name="backup_home_import_button">選擇備份檔案</string>
+    <string name="backup_home_size_note">備份包含條件影像，因此智慧情境的備份可能較大。</string>
+    <string name="backup_export_select_all">全選</string>
+    <string name="backup_export_deselect_all">取消全選</string>
+    <string name="backup_export_cancel_selection">取消選取</string>
+    <string name="backup_export_size_estimate">約 %1$s</string>
+    <string name="backup_export_button">匯出</string>
+    <string name="backup_export_empty">目前沒有可匯出的情境：空白情境不會包含在備份中。</string>
+    <string name="backup_export_empty_filtered">沒有符合篩選條件的情境。</string>
+    <string name="backup_error_no_zip_app">裝置上未找到可儲存 Zip 檔案的應用程式。</string>
+    <string name="backup_export_title">匯出</string>
+    <string name="backup_export_running">正在匯出…</string>
+    <string name="backup_export_step_scenarios">正在寫入情境 · %1$s / %2$s</string>
+    <string name="backup_export_step_images">正在封裝條件影像 · %1$s / %2$s</string>
+    <string name="backup_export_done_scenarios">已寫入 %1$s / %2$s 個情境</string>
+    <string name="backup_export_done_images">已封裝 %1$s / %2$s 張條件影像</string>
+    <string name="backup_keep_open_export">匯出完成前請保持 Klick\'r 開啟。</string>
+    <string name="backup_export_success">備份已儲存</string>
+    <string name="backup_share">分享</string>
+    <string name="backup_done">完成</string>
+    <string name="backup_try_again">重試</string>
+    <string name="backup_close">關閉</string>
+    <string name="backup_file_location_root">儲存空間根目錄</string>
+    <string name="backup_export_progress_desc">匯出進度</string>
+    <string name="backup_import_title">匯入備份</string>
+    <string name="backup_import_change_file">變更</string>
+    <string name="backup_file_created">建立於 %1$s</string>
+    <string name="backup_import_reading">正在讀取備份…</string>
+    <string name="backup_import_reading_desc">讀取進度</string>
+    <string name="backup_import_select_all">全選</string>
+    <string name="backup_import_deselect_all">取消全選</string>
+    <string name="backup_import_newer_version">由較新版本的 Klick\'r 建立</string>
+    <string name="backup_import_damaged">無法讀取此情境</string>
+    <string name="backup_import_unnamed">未命名情境</string>
+    <string name="backup_screen_size_mismatch">螢幕尺寸不同</string>
+    <string name="backup_import_rename_desc">重新命名 %1$s</string>
+    <string name="backup_import_rename_hint">匯入前輕觸鉛筆圖示即可變更情境名稱。</string>
+    <string name="backup_import_selected_count">已選取 %1$s / %2$s</string>
+    <string name="backup_import_button">匯入</string>
+    <string name="backup_import_empty">此備份中找不到情境。</string>
+    <string name="backup_import_rename_title">重新命名情境</string>
+    <string name="backup_import_rename_label">情境名稱</string>
+    <string name="backup_import_rename_error">名稱不能空白。</string>
+    <string name="backup_choose_another_file">選擇其他檔案</string>
+    <string name="backup_error_no_zip_picker_app">裝置上未找到可開啟 Zip 檔案的應用程式。</string>
+    <string name="backup_import_running">正在匯入…</string>
+    <string name="backup_import_progress_desc">匯入進度</string>
+    <string name="backup_import_scenario_position">第 %1$s / %2$s 個情境</string>
+    <string name="backup_import_step_images">正在複製條件影像 · %1$s / %2$s</string>
+    <string name="backup_import_done_images">已複製 %1$s / %2$s 張條件影像</string>
+    <string name="backup_import_status_waiting">等待中</string>
+    <string name="backup_import_status_importing">正在匯入…</string>
+    <string name="backup_import_status_imported">已匯入</string>
+    <string name="backup_import_status_failed">未匯入</string>
+    <string name="backup_keep_open_import">匯入完成前請保持 Klick\'r 開啟。</string>
+    <string name="backup_import_success">匯入完成</string>
+    <string name="backup_screen_size_warning">部分情境是在螢幕尺寸不同的裝置上建立的。使用前請檢查其條件與操作的位置。</string>
+    <string name="backup_import_read_error_title">無法開啟此備份</string>
+    <string name="backup_import_error_title">匯入失敗</string>
+    <string name="backup_export_error_title">匯出失敗</string>
+    <string name="backup_error_unreadable">無法讀取此檔案。</string>
+    <string name="backup_error_not_a_backup">此檔案不是 Klick\'r 備份。</string>
+    <string name="backup_error_write_failed">無法寫入此檔案。</string>
+    <string name="backup_error_no_space">空間不足，無法寫入檔案。</string>
+    <string name="backup_error_permission_lost">Klick\'r 已無法存取此檔案。</string>
+    <plurals name="backup_export_selected_count">
+        <item quantity="other">已選取 %1$s 個</item>
+    </plurals>
+    <plurals name="backup_scenario_count">
+        <item quantity="other">%1$s 個情境</item>
+    </plurals>
+    <plurals name="backup_import_found_count">
+        <item quantity="other">找到 %1$s 個情境</item>
+    </plurals>
+    <plurals name="backup_import_not_importable_count">
+        <item quantity="other">%1$s 個無法匯入</item>
+    </plurals>
+    <plurals name="backup_import_imported_count">
+        <item quantity="other">已匯入 %1$s 個情境</item>
+    </plurals>
+</resources>

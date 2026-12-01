@@ -23,7 +23,6 @@ import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DumbScenarioWithActions
 
-
 /** File extension for all scenario backup files. */
 private const val SCENARIO_BACKUP_FILE_EXTENSION = FILE_EXTENSION_JSON
 
@@ -37,8 +36,6 @@ private const val CONDITION_BACKUP_EXTENSION = CONDITION_FILE_EXTENSION
 /** Prefix for all files in a Dumb Scenario backup. */
 private const val DUMB_SCENARIO_BACKUP_FILE_PREFIX = "dumb-"
 
-
-
 /** Get the name of the backup folder containing all backup files for dumb scenario. */
 internal fun DumbScenarioWithActions.backupFolderName(): String =
     "$DUMB_SCENARIO_BACKUP_FILE_PREFIX${scenario.id}"
@@ -47,15 +44,6 @@ internal fun DumbScenarioWithActions.backupFolderName(): String =
 internal fun DumbScenarioWithActions.scenarioBackupFileName(): String =
     "${scenario.id}$SCENARIO_BACKUP_FILE_EXTENSION"
 
-/**
- * Regex matching a condition file into its folder in a backup archive.
- * Will match any file like "scenarioId/dumb-scenarioId.json".
- */
-internal const val DUMB_SCENARIO_BACKUP_MATCH_REGEX =
-    """$DUMB_SCENARIO_BACKUP_FILE_PREFIX[0-9]+/[0-9]+$SCENARIO_BACKUP_FILE_EXTENSION"""
-
-
-
 /** Get the name of the backup folder containing all backup files for smart scenario. */
 internal fun SmartBackupScenario.backupFolderName(): String =
     "$scenarioId"
@@ -63,13 +51,6 @@ internal fun SmartBackupScenario.backupFolderName(): String =
 /** Get the name of the backup file containing the smart scenario data. */
 internal fun SmartBackupScenario.scenarioBackupFileName(): String =
     "$scenarioId$SCENARIO_BACKUP_FILE_EXTENSION"
-
-/**
- * Regex matching a smart scenario json file from its folder in a backup archive.
- * Will match any file like "scenarioId/scenarioId.json".
- */
-internal const val SMART_SCENARIO_BACKUP_MATCH_REGEX =
-    """[0-9]+/[0-9]+$SCENARIO_BACKUP_FILE_EXTENSION"""
 
 /**
  * Regex matching a condition file into its folder in a backup archive.
@@ -84,7 +65,6 @@ internal const val CONDITION_BACKUP_MATCH_REGEX =
  */
 internal const val LEGACY_CONDITION_BACKUP_MATCH_REGEX =
     """[0-9]+/$CONDITION_FILE_PREFIX-?[0-9]+"""
-
 
 private val SMART_SCENARIO_JSON_ENTRY_REGEX = """([0-9]+)/[0-9]+\$SCENARIO_BACKUP_FILE_EXTENSION""".toRegex()
 private val DUMB_SCENARIO_JSON_ENTRY_REGEX =
