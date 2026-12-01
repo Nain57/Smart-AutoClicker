@@ -18,9 +18,12 @@ package com.buzbuz.smartautoclicker.feature.notifications.ui
 
 import android.app.Notification
 import android.content.Context
+import android.content.res.Configuration
 import android.widget.FrameLayout
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.feature.notifications.R
@@ -60,51 +63,92 @@ internal class CustomLayoutNotificationBuilder(
     }
 
     override fun updateState(context: Context, state: ServiceNotificationState) {
-        setCustomContentView(getCustomContentView(context, state))
-        setCustomBigContentView(getCustomBigContentView(context, state))
+        val themedContext = context.withNightMode(state.isNightMode)
+        setCustomContentView(getCustomContentView(themedContext, state))
+        setCustomBigContentView(getCustomBigContentView(themedContext, state))
     }
 
     private fun getCustomContentView(context: Context, state: ServiceNotificationState): RemoteViews =
         RemoteViews(context.packageName, R.layout.notification_service).apply {
+            setTextViewText(R.id.text_scenario_name, state.scenarioName)
             setTextViewText(
-                R.id.text_scenario_name,
-                context.getString(R.string.notification_title, "\n${state.scenarioName}")
+                R.id.text_status,
+                context.getString(
+                    R.string.notification_subtitle,
+                    context.getString(R.string.notification_service_channel_name),
+                    context.getString(state.statusTextRes()),
+                ),
             )
+            setTextColor(R.id.text_status, context.getColor(state.statusTextColorRes()))
 
-            addAction(
-                context,
-                R.id.button_play_pause,
-                if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play
-            )
-            addAction(
-                context,
+            addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+            addIconAction(context, R.id.button_show_hide, state.showHideAction())
+            setInt(
                 R.id.button_show_hide,
-                if (state.isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show
+                "setBackgroundResource",
+                if (state.isMenuVisible) R.drawable.background_icon_borderless else R.drawable.background_icon_tonal,
             )
+            addIconAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            addIconAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
 
     private fun getCustomBigContentView(context: Context, state: ServiceNotificationState): RemoteViews =
         RemoteViews(context.packageName, R.layout.notification_service_big).apply {
             setTextViewText(R.id.text_scenario_name, state.scenarioName)
+            setImageViewResource(
+                R.id.image_status_dot,
+                if (state.isScenarioRunning) R.drawable.ic_notification_status_dot_running
+                else R.drawable.ic_notification_status_dot_stopped,
+            )
+            setTextViewText(R.id.text_status, context.getString(state.statusTextRes()))
+            setTextColor(R.id.text_status, context.getColor(state.statusTextColorRes()))
 
-            addAction(
-                context,
-                R.id.button_play_pause,
-                if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play
-            )
-            addAction(
-                context,
-                R.id.button_show_hide,
-                if (state.isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show
-            )
-            addAction(context, R.id.button_config, ServiceNotificationAction.Config)
-            addAction(context, R.id.button_exit, ServiceNotificationAction.Stop)
+            addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+
+            val showHideAction = state.showHideAction()
+            setImageViewResource(R.id.image_show_hide, showHideAction.iconRes)
+            setTextViewText(R.id.text_show_hide, context.getString(showHideAction.textRes))
+            addClickAction(context, R.id.button_show_hide, showHideAction)
+
+            addClickAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            addClickAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
 
-    private fun RemoteViews.addAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
+    private fun RemoteViews.addIconAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
         setImageViewResource(viewId, action.iconRes)
+        addClickAction(context, viewId, action)
+    }
+
+    private fun RemoteViews.addClickAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
+        setContentDescription(viewId, context.getString(action.contentDescRes))
         setOnClickPendingIntent(viewId, action.getPendingIntent(context, appComponentsProvider))
     }
 }
 
+private fun ServiceNotificationState.playPauseAction(): ServiceNotificationAction =
+    if (isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play
 
+private fun ServiceNotificationState.showHideAction(): ServiceNotificationAction =
+    if (isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show
+
+@StringRes
+private fun ServiceNotificationState.statusTextRes(): Int =
+    if (isScenarioRunning) R.string.notification_status_running else R.string.notification_status_stopped
+
+@ColorRes
+private fun ServiceNotificationState.statusTextColorRes(): Int =
+    if (isScenarioRunning) R.color.notification_accent else R.color.notification_text_secondary
+
+/**
+ * The colours set from code are resolved in our process, while the layout ones are resolved by the system UI.
+ * Use the night mode the notification is built for, so both always agree.
+ */
+private fun Context.withNightMode(isNightMode: Boolean): Context {
+    val nightFlag = if (isNightMode) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    if (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == nightFlag) return this
+
+    val config = Configuration(resources.configuration).apply {
+        uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightFlag
+    }
+    return createConfigurationContext(config)
+}

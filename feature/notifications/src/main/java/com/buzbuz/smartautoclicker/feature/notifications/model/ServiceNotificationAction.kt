@@ -29,41 +29,42 @@ internal sealed class ServiceNotificationAction {
 
     abstract val textRes: Int
     abstract val iconRes: Int
+    abstract val contentDescRes: Int
 
     data object Play : ServiceNotificationAction() {
         override val textRes: Int = R.string.notification_button_play
         override val iconRes: Int = R.drawable.ic_notification_play_arrow
-
+        override val contentDescRes: Int = R.string.notification_content_desc_play
     }
 
     data object Pause : ServiceNotificationAction() {
         override val textRes: Int = R.string.notification_button_pause
         override val iconRes: Int = R.drawable.ic_notification_pause
-
+        override val contentDescRes: Int = R.string.notification_content_desc_pause
     }
 
     data object Show : ServiceNotificationAction() {
         override val textRes: Int = R.string.notification_button_show
-        override val iconRes: Int = R.drawable.ic_notification_visible_off
-
+        override val iconRes: Int = R.drawable.ic_notification_visible_on
+        override val contentDescRes: Int = R.string.notification_content_desc_show
     }
 
     data object Hide : ServiceNotificationAction() {
         override val textRes: Int = R.string.notification_button_hide
-        override val iconRes: Int = R.drawable.ic_notification_visible_on
-
+        override val iconRes: Int = R.drawable.ic_notification_visible_off
+        override val contentDescRes: Int = R.string.notification_content_desc_hide
     }
 
-    data object Config : ServiceNotificationAction() {
-        override val textRes: Int = R.string.notification_button_config
-        override val iconRes: Int = R.drawable.ic_notification_settings_filled
-
+    data object Scenarios : ServiceNotificationAction() {
+        override val textRes: Int = R.string.notification_button_scenarios
+        override val iconRes: Int = R.drawable.ic_notification_scenarios
+        override val contentDescRes: Int = R.string.notification_content_desc_scenarios
     }
 
     data object Stop : ServiceNotificationAction() {
         override val textRes: Int = R.string.notification_button_stop
-        override val iconRes: Int = R.drawable.ic_notification_cancel
-
+        override val iconRes: Int = R.drawable.ic_notification_stop
+        override val contentDescRes: Int = R.string.notification_content_desc_stop
     }
 }
 
@@ -113,7 +114,7 @@ private fun ServiceNotificationAction.getIntent(appComponentsProvider: AppCompon
         ServiceNotificationAction.Show -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
         ServiceNotificationAction.Hide -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
         ServiceNotificationAction.Stop -> NotificationActionPendingIntent.Broadcast(getBroadcastAction())
-        ServiceNotificationAction.Config -> NotificationActionPendingIntent.Activity(appComponentsProvider.scenarioActivityComponentName)
+        ServiceNotificationAction.Scenarios -> NotificationActionPendingIntent.Activity(appComponentsProvider.scenarioActivityComponentName)
     }
 
 private fun ServiceNotificationAction.getBroadcastAction(): String =
@@ -123,5 +124,5 @@ private fun ServiceNotificationAction.getBroadcastAction(): String =
         ServiceNotificationAction.Show -> "com.buzbuz.smartautoclicker.SHOW"
         ServiceNotificationAction.Hide -> "com.buzbuz.smartautoclicker.HIDE"
         ServiceNotificationAction.Stop -> "com.buzbuz.smartautoclicker.STOP"
-        ServiceNotificationAction.Config -> throw IllegalArgumentException("This action doesn't use broadcasts")
+        ServiceNotificationAction.Scenarios -> throw IllegalArgumentException("This action doesn't use broadcasts")
     }

@@ -27,5 +27,17 @@
     <string name="notification_button_hide">Hide</string>
     <string name="notification_button_stop">Stop</string>
     <string name="notification_button_config">Config</string>
+    <string name="notification_button_scenarios">Scenarios</string>
+
+    <string name="notification_status_stopped">Stopped</string>
+    <string name="notification_status_running">Running</string>
+    <string name="notification_subtitle" translatable="false">%1$s · %2$s</string>
+
+    <string name="notification_content_desc_play">Play</string>
+    <string name="notification_content_desc_pause">Pause</string>
+    <string name="notification_content_desc_show">Show menu</string>
+    <string name="notification_content_desc_hide">Hide menu</string>
+    <string name="notification_content_desc_scenarios">Open scenario list</string>
+    <string name="notification_content_desc_stop">Stop scenario and close overlay</string>
 
 </resources>

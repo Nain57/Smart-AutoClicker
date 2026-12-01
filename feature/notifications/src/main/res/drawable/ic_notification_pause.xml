@@ -20,8 +20,7 @@
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="128"
-    android:viewportHeight="128"
-    android:tint="?attr/colorControlNormal">
+    android:viewportHeight="128">
 
 
         <group
@@ -35,7 +34,7 @@
             <path
                 android:name="iconPath"
                 android:pathData="@string/path_pause"
-                android:fillColor="@color/notification_icon_color_secondary"
+                android:fillColor="@color/notification_on_accent"
                 android:strokeLineCap="butt"
                 android:strokeLineJoin="miter"
                 android:strokeMiterLimit="10"/>

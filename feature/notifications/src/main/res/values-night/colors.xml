@@ -21,4 +21,15 @@
     <color name="notification_icon_color_secondary">@color/md_theme_light_onSurface</color>
     <color name="notification_button_background_filled">@color/md_theme_dark_primary</color>
     <color name="notification_button_background_outlined">@color/md_theme_dark_secondary</color>
+    <color name="notification_text_primary">@color/md_theme_dark_onSurface</color>
+    <color name="notification_text_secondary">@color/md_theme_dark_onSurfaceVariant</color>
+    <color name="notification_accent">@color/md_theme_dark_primary</color>
+    <color name="notification_on_accent">@color/md_theme_dark_onPrimary</color>
+    <color name="notification_tonal_container">@color/md_theme_dark_secondaryContainer</color>
+    <color name="notification_tonal_content">@color/md_theme_dark_onSecondaryContainer</color>
+    <color name="notification_error_container">@color/md_theme_dark_errorContainer</color>
+    <color name="notification_error_content">@color/md_theme_dark_onErrorContainer</color>
+    <color name="notification_status_stopped">@color/md_theme_dark_outline</color>
+    <color name="notification_status_running">#4CD9A6</color>
+    <color name="notification_ripple">#33FFFFFF</color>
 </resources>

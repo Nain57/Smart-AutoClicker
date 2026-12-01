@@ -33,5 +33,5 @@ internal fun ServiceNotificationListener.notifyAction(action: ServiceNotificatio
         ServiceNotificationAction.Show -> onShow()
         ServiceNotificationAction.Hide -> onHide()
         ServiceNotificationAction.Stop -> onStop()
-        ServiceNotificationAction.Config -> Unit
+        ServiceNotificationAction.Scenarios -> Unit
     }
