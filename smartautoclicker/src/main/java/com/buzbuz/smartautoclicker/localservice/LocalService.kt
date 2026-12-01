@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessi
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
@@ -68,7 +69,7 @@ class LocalService(
     private val tutorialRepository: TutorialRepository,
     private val revenueRepository: IRevenueRepository,
     private val debuggingRepository: DebuggingRepository,
-    private val onStart: (foregroundNotification: Notification?) -> Unit,
+    private val onStart: (notification: Notification, isForeground: Boolean) -> Unit,
     private val onStop: () -> Unit,
 ) : LocalAccessibilityService {
 
@@ -78,6 +79,8 @@ class LocalService(
     private var startJob: Job? = null
     /** Coroutine job applying the [ScenarioStartOptions] once the scenario is loaded. */
     private var startOptionsJob: Job? = null
+    /** Coroutine job waiting for the start to complete before cleaning up the scenario. */
+    private var stopJob: Job? = null
 
     /** Controls the notifications for the foreground service. */
     private val notificationController: ServiceNotificationController by lazy {
@@ -114,7 +117,15 @@ class LocalService(
     override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
         if (state.isStarted) return
         state = LocalServiceState(isStarted = true, isSmartLoaded = false)
-        onStart(null)
+        onStart(
+            notificationController.createNotification(
+                context = context,
+                scenarioName = dumbScenario.name,
+                isRunning = false,
+                isMenuVisible = true,
+            ),
+            false,
+        )
 
         startJob = serviceScope.launch {
             delay(500.milliseconds)
@@ -163,7 +174,8 @@ class LocalService(
                 scenarioName = scenario.name,
                 isRunning = false,
                 isMenuVisible = true
-            )
+            ),
+            true,
         )
 
         startJob = serviceScope.launch {
@@ -197,22 +209,36 @@ class LocalService(
         startOptionsJob?.cancel()
         startOptionsJob = null
 
-        serviceScope.launch {
+        stopJob = serviceScope.launch {
             startJob?.join()
-            startJob = null
-
-            dumbEngine.release()
-            overlayBackStack.clear()
-            overlayWindowsController.stop()
-            smartProcessingRepository.stopScreenRecord()
-
-            onStop()
-            notificationController.destroyNotification()
+            cleanUpScenario()
         }
     }
 
     override fun release() {
+        stopScenario()
+
+        // Cancelling the scope would drop the pending cleanup, leaking the receivers and the overlay state.
+        if (stopJob?.isActive == true) {
+            stopJob?.cancel()
+            startJob?.cancel()
+            cleanUpScenario()
+        }
+
         serviceScope.cancel()
+    }
+
+    private fun cleanUpScenario() {
+        startJob = null
+        stopJob = null
+
+        dumbEngine.release()
+        overlayBackStack.clear()
+        overlayWindowsController.stop()
+        smartProcessingRepository.stopScreenRecord()
+
+        onStop()
+        notificationController.destroyNotification()
     }
 
     internal fun onKeyEvent(event: KeyEvent?): Boolean {
@@ -243,11 +269,13 @@ class LocalService(
         revenueRepository.userBillingState.value == UserBillingState.AD_REQUESTED &&
                 !tutorialRepository.isTutorialStarted()
 
-    /** A hidden dumb overlay has no notification: once the scenario has ended, there is nothing left to show. */
+    /** Without the notification, nothing can show a hidden dumb overlay again once its scenario has ended. */
     private suspend fun stopWhenHiddenDumbScenarioEnds() {
         dumbEngine.isRunning.first { it }
         dumbEngine.isRunning.first { !it }
-        if (overlayWindowsController.isSuspended.value) stopScenario()
+        if (overlayWindowsController.isSuspended.value && !PermissionPostNotification().checkIfGranted(context)) {
+            stopScenario()
+        }
     }
 
     private suspend fun autoStartSmartScenario(hideOverlay: Boolean) {

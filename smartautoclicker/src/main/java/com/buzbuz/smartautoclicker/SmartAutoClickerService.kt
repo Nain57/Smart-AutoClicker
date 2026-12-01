@@ -17,11 +17,14 @@
 package com.buzbuz.smartautoclicker
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Intent
 import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
+
+import androidx.core.app.NotificationManagerCompat
 
 import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
@@ -35,6 +38,7 @@ import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStar
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMonitor
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileActionHandler
@@ -98,8 +102,11 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var tutorialRepository: TutorialRepository
     @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
 
+    private var isUnbinding: Boolean = false
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        isUnbinding = false
 
         qualityMetricsMonitor.onServiceConnected()
         actionExecutor.init(this)
@@ -145,6 +152,7 @@ class SmartAutoClickerService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        isUnbinding = true
         localServiceConnection.getLocalService()?.apply {
             stopScenario()
             release()
@@ -156,12 +164,14 @@ class SmartAutoClickerService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    private fun onLocalServiceStarted(serviceNotification: Notification?) {
+    private fun onLocalServiceStarted(serviceNotification: Notification, isForeground: Boolean) {
         reviewRepository.onUserSessionStarted()
         qualityMetricsMonitor.onServiceForegroundStart()
 
-        serviceNotification?.let {
-            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, it)
+        if (isForeground) {
+            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, serviceNotification)
+        } else {
+            postServiceNotification(serviceNotification)
         }
         requestFilterKeyEvents(true)
 
@@ -175,16 +185,24 @@ class SmartAutoClickerService : AccessibilityService() {
 
         // Starting the review task over one of our activities (e.g. ScenarioActivity stopping the scenario in its
         // onStart) can desync the activity lifecycle with the system, leading to a crash.
-        if (reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
+        // A review prompt would show up right after the accessibility permission was removed.
+        if (!isUnbinding && reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
             Log.i(TAG, "User is candidate for review")
             getReviewNavigator().startReviewActivity(this)
         }
 
         requestFilterKeyEvents(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
+        NotificationManagerCompat.from(this).cancel(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID)
 
         displayConfigManager.stopMonitoring()
         bitmapManager.clearCache()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun postServiceNotification(notification: Notification) {
+        if (!PermissionPostNotification().checkIfGranted(this)) return
+        NotificationManagerCompat.from(this).notify(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, notification)
     }
 
     @Suppress("DEPRECATION")
