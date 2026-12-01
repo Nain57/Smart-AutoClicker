@@ -45,6 +45,7 @@ dependencies {
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
+    implementation(project(":core:common:overlays"))
     implementation(project(":core:common:quality"))
     implementation(project(":core:common:quick-settings-tile"))
     implementation(project(":core:common:revenue"))

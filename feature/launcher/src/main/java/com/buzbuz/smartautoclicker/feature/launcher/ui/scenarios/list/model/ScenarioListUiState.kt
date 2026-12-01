@@ -84,7 +84,7 @@ data class ScenarioListUiState(
             abstract val tileSlot: Int?
             /** True if the scenario has no content yet, it can't be part of a backup. */
             abstract val isEmpty: Boolean
-            /** True if the scenario was inserted by the last backup import. */
+            /** True if the row is highlighted: inserted by the last backup import, or current one in the picker. */
             abstract val highlighted: Boolean
 
             /** @param groups the event groups of the scenario, ordered by priority. */

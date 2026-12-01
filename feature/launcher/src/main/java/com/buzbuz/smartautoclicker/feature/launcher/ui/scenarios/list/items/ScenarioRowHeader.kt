@@ -56,27 +56,28 @@ import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.scenarioSu
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
 /**
- * Always visible part of a scenario: `[type icon] name, summary and statistics [expand/collapse]`.
- *
- * Clicking on it starts the scenario.
+ * Always visible part of a scenario: `[type icon] name, summary and statistics [trailing content]`.
  *
  * @param rowColor the color behind the header.
+ * @param onClickLabel the accessibility label of the click on the header.
+ * @param trailingContent displayed at the end of the header, such as an [ExpandCollapseButton].
  */
 @Composable
 internal fun ScenarioRowHeader(
     item: ScenarioItem,
     rowColor: Color,
-    onStartClick: () -> Unit,
-    onExpandCollapseClick: () -> Unit,
+    onClick: () -> Unit,
+    onClickLabel: String,
     modifier: Modifier = Modifier,
+    trailingContent: @Composable () -> Unit,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
-                onClickLabel = stringResource(R.string.content_desc_start_scenario, item.displayName),
+                onClickLabel = onClickLabel,
                 role = Role.Button,
-                onClick = onStartClick,
+                onClick = onClick,
             )
             .heightIn(min = HeaderMinHeight)
             .padding(
@@ -96,7 +97,7 @@ internal fun ScenarioRowHeader(
         ScenarioTexts(item = item, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(KlickrTheme.spacing.s))
 
-        ExpandCollapseButton(expanded = item.expanded, onClick = onExpandCollapseClick)
+        trailingContent()
     }
 }
 
@@ -176,7 +177,7 @@ private fun StatIcon(@DrawableRes icon: Int, color: Color) {
 }
 
 @Composable
-private fun ExpandCollapseButton(expanded: Boolean, onClick: () -> Unit) {
+internal fun ExpandCollapseButton(expanded: Boolean, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
         modifier = Modifier
@@ -219,9 +220,11 @@ private fun ScenarioRowHeaderPreview() {
                     ScenarioRowHeader(
                         item = item,
                         rowColor = MaterialTheme.colorScheme.surfaceContainer,
-                        onStartClick = {},
-                        onExpandCollapseClick = {},
-                    )
+                        onClick = {},
+                        onClickLabel = "",
+                    ) {
+                        ExpandCollapseButton(expanded = item.expanded, onClick = {})
+                    }
                 }
             }
         }

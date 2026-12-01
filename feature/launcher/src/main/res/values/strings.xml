@@ -123,4 +123,9 @@
     <string name="button_condition_migration_finished">OK</string>
     <string name="content_desc_tile_slot">Quick Settings tile %1$d</string>
 
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Search scenarios</string>
+    <string name="content_desc_pick_scenario">Select %1$s</string>
+    <string name="content_desc_current_scenario">Current scenario</string>
+
 </resources>

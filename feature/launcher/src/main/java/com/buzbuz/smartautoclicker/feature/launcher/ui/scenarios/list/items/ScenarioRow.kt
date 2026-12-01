@@ -27,11 +27,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.colors.selectedRowContainer
+import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
 /**
@@ -71,9 +73,11 @@ internal fun ScenarioRow(
             ScenarioRowHeader(
                 item = item,
                 rowColor = rowColor,
-                onStartClick = onStartClick,
-                onExpandCollapseClick = onExpandCollapseClick,
-            )
+                onClick = onStartClick,
+                onClickLabel = stringResource(R.string.content_desc_start_scenario, item.displayName),
+            ) {
+                ExpandCollapseButton(expanded = item.expanded, onClick = onExpandCollapseClick)
+            }
 
             AnimatedVisibility(visible = item.expanded) {
                 ScenarioDetails(
