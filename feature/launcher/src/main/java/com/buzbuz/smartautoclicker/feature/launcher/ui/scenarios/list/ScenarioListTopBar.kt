@@ -91,7 +91,7 @@ internal fun ScenarioListTopBar(
             )
         }
         ActionIconButton(
-            icon = R.drawable.ic_load,
+            icon = R.drawable.ic_backup,
             contentDescription = stringResource(R.string.dialog_title_backup),
             onClick = onBackupClick,
         )
