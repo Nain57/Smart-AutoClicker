@@ -122,10 +122,26 @@ class ScreenConditionsBriefViewModel @Inject constructor(
     fun getCondition(index: Int): Condition? =
         getEditedConditions()?.getOrNull(index)
 
-    /** Start the edition of [condition], one of the edited event or a newly created one, to configure it. */
+    /**
+     * Start the edition of [condition], one of the edited event or a newly created one, to configure it. A new one is
+     * inserted after the focused condition by its dialog.
+     */
     fun startConditionEdition(condition: Condition) {
-        editionRepository.startConditionEdition(condition)
+        val conditions = getEditedConditions()
+        if (conditions == null || conditions.any { it.id == condition.id }) {
+            editionRepository.startConditionEdition(condition)
+            return
+        }
+
+        editionRepository.startConditionEdition(condition, getNewConditionInsertionIndex(conditions))
     }
+
+    /** @return the index of a new condition, right after the focused one. Null if no event is edited. */
+    fun getNewConditionInsertionIndex(): Int? =
+        getEditedConditions()?.let(::getNewConditionInsertionIndex)
+
+    private fun getNewConditionInsertionIndex(conditions: List<Condition>): Int =
+        if (conditions.isEmpty()) 0 else focusedIndex.value.coerceIn(conditions.indices) + 1
 
     /** Move the condition at [from] to [to], keeping it focused. */
     fun moveCondition(from: Int, to: Int) {

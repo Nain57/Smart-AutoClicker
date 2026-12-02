@@ -242,6 +242,31 @@ class SmartActionsBriefViewModelTest {
     }
 
     @Test
+    fun `new action is inserted after the focused one and focused`() = runTest {
+        val actions = listOf(pause(id = 1), pause(id = 2), pause(id = 3))
+        val newClick = click(id = 5)
+        createViewModel(actions, initialFocusedIndex = 1)
+        collectUiState()
+
+        viewModel.startActionEdition(newClick)
+        verify { mockEditionRepository.startActionEdition(newClick, 2) }
+
+        actionsStateFlow.value = actionsState(listOf(actions[0], actions[1], newClick, actions[2]))
+        assertEquals(2, uiState().focusedIndex)
+        assertEquals(visualizationOf(newClick), uiState().visualization)
+    }
+
+    @Test
+    fun `new action is inserted first when there are no actions`() = runTest {
+        val newClick = click(id = 5)
+        createViewModel(emptyList())
+
+        viewModel.startActionEdition(newClick)
+
+        verify { mockEditionRepository.startActionEdition(newClick, 0) }
+    }
+
+    @Test
     fun `moved action stays focused`() = runTest {
         val actions = listOf(pause(id = 1), pause(id = 2), pause(id = 3))
         createViewModel(actions)
@@ -358,10 +383,10 @@ class SmartActionsBriefViewModelTest {
     }
 
     @Test
-    fun `recorded click is added as a new action`() = runTest {
+    fun `recorded click is added as a new action after the focused one`() = runTest {
         val newClick = click(id = 5)
         every { mockEditionRepository.editedItemsBuilder.createNewClick(context) } returns newClick
-        createViewModel(listOf(pause(id = 1)))
+        createViewModel(listOf(pause(id = 1), pause(id = 2), pause(id = 3)), initialFocusedIndex = 1)
         viewModel.startGestureCapture()
 
         viewModel.endGestureCapture(context, RECORDED_CLICK)
@@ -371,7 +396,7 @@ class SmartActionsBriefViewModelTest {
             pressDuration = RECORDED_CLICK.durationMs,
         )
         verifyOrder {
-            mockEditionRepository.startActionEdition(expectedClick)
+            mockEditionRepository.startActionEdition(expectedClick, 2)
             mockEditionRepository.upsertEditedAction()
         }
     }
@@ -385,7 +410,7 @@ class SmartActionsBriefViewModelTest {
                 listOf(Identifier(id = 100L), Identifier(id = 101L))
         every { mockEditionRepository.editedItemsBuilder.newMotionIdentifier() } returnsMany
                 (200L..210L).map { Identifier(id = it) }
-        every { mockEditionRepository.startActionEdition(capture(action)) } returns Unit
+        every { mockEditionRepository.startActionEdition(capture(action), 0) } returns Unit
         createViewModel(emptyList())
         viewModel.startGestureCapture()
 

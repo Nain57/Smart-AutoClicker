@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -99,6 +100,7 @@ internal fun BoxScope.ItemBriefPanel(
     pagerState: PagerState,
     emptyText: String,
     itemKey: (index: Int) -> Any,
+    onPagerMeasured: (pageCount: Int) -> Unit,
     onMovePreviousClicked: () -> Unit,
     onMoveNextClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
@@ -147,7 +149,7 @@ internal fun BoxScope.ItemBriefPanel(
 
                     VerticalPager(
                         state = pagerState,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().reportMeasuredPageCount(pagerState, onPagerMeasured),
                         pageSize = PageSize.Fixed(landscapeItemSize.height),
                         contentPadding = PaddingValues(
                             vertical = ((maxHeight - landscapeItemSize.height) / 2).coerceAtLeast(0.dp),
@@ -196,7 +198,7 @@ internal fun BoxScope.ItemBriefPanel(
 
                         HorizontalPager(
                             state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().reportMeasuredPageCount(pagerState, onPagerMeasured),
                             contentPadding = PaddingValues(horizontal = horizontalPadding),
                             pageSpacing = gaps?.size ?: KlickrTheme.spacing.m,
                             userScrollEnabled = false,
@@ -226,6 +228,17 @@ internal fun BoxScope.ItemBriefPanel(
         }
     }
 }
+
+/**
+ * Reports the page count the pager was measured with: its scroll bounds come from its last measure, an animated scroll
+ * started before it measures a new page count stops at the previous last page.
+ */
+private fun Modifier.reportMeasuredPageCount(pagerState: PagerState, onMeasured: (pageCount: Int) -> Unit): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        onMeasured(pagerState.pageCount)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
 
 /** A page of the panel. Clicking an unfocused item scrolls to it, instead of reaching the item content. */
 @Composable
@@ -434,6 +447,7 @@ private fun ItemBriefPanelPreview() {
                 pagerState = rememberPagerState(initialPage = 1) { 3 },
                 emptyText = "No items",
                 itemKey = { index -> index },
+                onPagerMeasured = {},
                 onMovePreviousClicked = {},
                 onMoveNextClicked = {},
                 onDeleteClicked = {},

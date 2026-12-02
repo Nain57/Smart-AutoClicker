@@ -39,11 +39,15 @@ internal class ConditionsEditor(
 ) {
 
     /**
-     * A new condition is joined to the previous ones with the operator of the last one, without parentheses: those
-     * it may have, such as from a copied condition, are meaningless at the end of the list.
+     * A new condition is added without parentheses: those it may have, such as from a copied condition, are
+     * meaningless at its new position. Inserted before a condition, it takes the operator of the connector it splits,
+     * staying at the level of that connector. Added at the end, it takes the operator of the last condition.
      */
-    override fun prepareNewItem(item: Condition, items: List<Condition>): Condition {
-        val newLink = ConditionLink(operator = items.lastOrNull()?.link?.operator ?: item.link.operator)
+    override fun prepareNewItem(item: Condition, items: List<Condition>, index: Int): Condition {
+        val operator = items.getOrNull(index)?.link?.operator
+            ?: items.lastOrNull()?.link?.operator
+            ?: item.link.operator
+        val newLink = ConditionLink(operator = operator)
         if (item.link == newLink) return item
 
         return item.copyWithLink(newLink)

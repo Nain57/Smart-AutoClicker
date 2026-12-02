@@ -75,10 +75,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.list
  *
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
+ * @param insertionIndex the index of the first copy in the event conditions, null to add them at the end.
  * @param onConditionsCopied called with the copied conditions, once they are added to the event and the dialog is
  * closed.
  */
 internal class ConditionCopyDestination(
+    val insertionIndex: Int? = null,
     val onConditionsCopied: (List<Condition>) -> Unit,
 ) : DialogDestination, TutorialMonitoredDestination {
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CONDITION_COPY
@@ -104,7 +106,7 @@ internal fun ConditionCopyScreen(
         onConditionClicked = viewModel::toggleCheckedForCopy,
         onCopyClicked = dropUnlessResumed {
             val saveAndClose: (List<Condition>) -> Unit = { conditions ->
-                viewModel.saveCopyConditions(conditions)
+                viewModel.saveCopyConditions(conditions, destination.insertionIndex)
                 close()
                 destination.onConditionsCopied(conditions)
             }

@@ -117,15 +117,20 @@ class ConditionCopyViewModel @Inject constructor(
     fun conditionsCopyShouldWarnUser(copyConditions: List<Condition>): Boolean =
         copyConditions.any { condition -> isConditionRelatedToUnreachableItemUseCase(condition) }
 
-    /** Add the copies to the edited event. */
-    fun saveCopyConditions(conditionCopies: List<Condition>) {
-        conditionCopies.forEach { condition ->
-            editionRepository.startConditionEdition(condition)
+    /**
+     * Add the copies to the edited event, in their order.
+     *
+     * @param insertionIndex the index of the first copy in the event conditions, null to add them at the end.
+     */
+    fun saveCopyConditions(conditionCopies: List<Condition>, insertionIndex: Int? = null) {
+        conditionCopies.forEachIndexed { index, condition ->
+            if (insertionIndex == null) editionRepository.startConditionEdition(condition)
+            else editionRepository.startConditionEdition(condition, insertionIndex + index)
             editionRepository.upsertEditedCondition()
         }
     }
 
-    /** The copy is added at the end of the conditions, the links of the original one are meaningless there. */
+    /** The links of the original condition are meaningless at the position of its copy. */
     private fun Condition.createCopy(): Condition =
         when (this) {
             is ScreenCondition -> editionRepository.editedItemsBuilder.createNewScreenConditionFrom(this)

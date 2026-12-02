@@ -140,6 +140,40 @@ class ConditionsEditorTest {
     }
 
     @Test
+    fun `inserted condition takes the operator of the connector it splits`() {
+        // (C1 OR C2) AND C3, inserting C4 after C2 gives (C1 OR C2) AND C4 AND C3
+        val c1 = testLinkedCondition(1L, opening = 1)
+        val c2 = testLinkedCondition(2L, operator = OR, closing = 1)
+        val c3 = testLinkedCondition(3L, operator = AND)
+        editor.startEdition(listOf(c1, c2, c3))
+
+        editor.startItemEdition(testLinkedCondition(4L, operator = OR, opening = 1, closing = 1), insertionIndex = 2)
+        editor.upsertEditedItem()
+
+        val conditions = editor.editedList.value!!
+        assertEquals(listOf(1L, 2L, 4L, 3L), conditions.map { it.id.databaseId })
+        assertEquals(listOf(c1.link, c2.link, ConditionLink(AND, 0, 0), c3.link), conditions.map { it.link })
+        assertTrue(conditions.isConditionExpressionValid())
+    }
+
+    @Test
+    fun `condition inserted inside parentheses stays in them`() {
+        // (C1 OR C2) AND C3, inserting C4 after C1 gives (C1 OR C4 OR C2) AND C3
+        val c1 = testLinkedCondition(1L, opening = 1)
+        val c2 = testLinkedCondition(2L, operator = OR, closing = 1)
+        val c3 = testLinkedCondition(3L, operator = AND)
+        editor.startEdition(listOf(c1, c2, c3))
+
+        editor.startItemEdition(testLinkedCondition(4L), insertionIndex = 1)
+        editor.upsertEditedItem()
+
+        val conditions = editor.editedList.value!!
+        assertEquals(listOf(1L, 4L, 2L, 3L), conditions.map { it.id.databaseId })
+        assertEquals(ConditionLink(OR, 0, 0), conditions[1].link)
+        assertTrue(conditions.isConditionExpressionValid())
+    }
+
+    @Test
     fun `first condition keeps its operator but not its parentheses`() {
         editor.startEdition(emptyList())
 

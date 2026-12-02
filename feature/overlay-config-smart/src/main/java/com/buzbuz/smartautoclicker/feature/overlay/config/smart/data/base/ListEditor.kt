@@ -67,6 +67,8 @@ internal open class ListEditor<Item , Parent>(
     private val referenceEditedItem: MutableStateFlow<Item?> = MutableStateFlow(null)
     private val _editedItem: MutableStateFlow<Item?> = MutableStateFlow(null)
     val editedItem: StateFlow<Item?> = _editedItem
+    /** The index of the edited item in the list if it is a new one, null to add it at the end. */
+    private var newItemInsertionIndex: Int? = null
     val editedItemState: Flow<EditedElementState<Item>> = combine(referenceEditedItem, _editedItem, parentItem) { ref, edit, parent ->
         val hasChanged =
             if (ref == null || edit == null) false
@@ -95,12 +97,23 @@ internal open class ListEditor<Item , Parent>(
     open fun startItemEdition(item: Item) {
         _editedList.value ?: return
 
+        newItemInsertionIndex = null
         referenceEditedItem.value = item
         _editedItem.value = item
     }
 
+    /**
+     * Start the edition of [item], inserted at [insertionIndex] by [upsertEditedItem] if it isn't in the list yet.
+     * An existing item keeps its position.
+     */
+    fun startItemEdition(item: Item, insertionIndex: Int) {
+        startItemEdition(item)
+        if (isItemEditionStarted()) newItemInsertionIndex = insertionIndex
+    }
+
     @CallSuper
     open fun stopItemEdition() {
+        newItemInsertionIndex = null
         referenceEditedItem.value = null
         _editedItem.value = null
     }
@@ -122,8 +135,12 @@ internal open class ListEditor<Item , Parent>(
         val newItems = _editedList.value?.toMutableList() ?: return
         val itemIndex = newItems.indexOfItem(newItem)
 
-        if (itemIndex == -1) newItems.add(prepareNewItem(newItem, newItems))
-        else newItems[itemIndex] = newItem
+        if (itemIndex == -1) {
+            val insertionIndex = newItemInsertionIndex?.coerceIn(0, newItems.size) ?: newItems.size
+            newItems.add(insertionIndex, prepareNewItem(newItem, newItems, insertionIndex))
+        } else {
+            newItems[itemIndex] = newItem
+        }
 
         updateList(newItems)
         stopItemEdition()
@@ -145,8 +162,8 @@ internal open class ListEditor<Item , Parent>(
         stopItemEdition()
     }
 
-    /** @return [item] as it should be added at the end of [items], the list before its addition. */
-    protected open fun prepareNewItem(item: Item, items: List<Item>): Item =
+    /** @return [item] as it should be added at [index] in [items], the list before its addition. */
+    protected open fun prepareNewItem(item: Item, items: List<Item>, index: Int): Item =
         item
 
     /** @return [items] without the item at [index], to be saved as the new list. */

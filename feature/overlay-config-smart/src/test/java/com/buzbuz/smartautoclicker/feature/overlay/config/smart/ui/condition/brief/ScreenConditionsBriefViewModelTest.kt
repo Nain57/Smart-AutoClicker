@@ -363,6 +363,17 @@ class ScreenConditionsBriefViewModelTest {
     }
 
     @Test
+    fun `new condition inserted in the middle is focused`() = runTest {
+        val conditions = listOf(colorCondition(id = 1), colorCondition(id = 2))
+        createViewModel(conditions)
+        collectUiState()
+
+        conditionsStateFlow.value = conditionsState(listOf(conditions[0], textCondition(id = 3), conditions[1]))
+
+        assertEquals(1, uiState().focusedIndex)
+    }
+
+    @Test
     fun `edited condition keeps the focus`() = runTest {
         val conditions = listOf(colorCondition(id = 1), colorCondition(id = 2))
         createViewModel(conditions)
@@ -409,11 +420,33 @@ class ScreenConditionsBriefViewModelTest {
     @Test
     fun `condition edition is started`() = runTest {
         val condition = imageCondition(detectionType = EXACT)
-        createViewModel(emptyList())
+        createViewModel(listOf(condition))
 
         viewModel.startConditionEdition(condition)
 
         verify { mockEditionRepository.startConditionEdition(condition) }
+    }
+
+    @Test
+    fun `new condition is inserted after the focused one`() = runTest {
+        val conditions = listOf(colorCondition(id = 1), colorCondition(id = 2), colorCondition(id = 3))
+        val newCondition = textCondition(id = 4)
+        createViewModel(conditions, initialFocusedIndex = 1)
+
+        viewModel.startConditionEdition(newCondition)
+
+        verify { mockEditionRepository.startConditionEdition(newCondition, 2) }
+        assertEquals(2, viewModel.getNewConditionInsertionIndex())
+    }
+
+    @Test
+    fun `new condition is inserted first when there are no conditions`() = runTest {
+        val newCondition = textCondition(id = 1)
+        createViewModel(emptyList())
+
+        viewModel.startConditionEdition(newCondition)
+
+        verify { mockEditionRepository.startConditionEdition(newCondition, 0) }
     }
 
     @Test

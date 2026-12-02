@@ -87,11 +87,7 @@ class SmartActionsBriefViewModel @Inject constructor(
     ) { editedActions, state, detectionState, isTutorialStarted, isCopyAvailable ->
         val actions = editedActions.actions
         val recordedActionIndex = actions.indexOfFirst { it.id == state.recordedActionId }
-        val focusedIndex = when {
-            actions.isEmpty() -> 0
-            recordedActionIndex != -1 -> recordedActionIndex
-            else -> state.focusedIndex.coerceIn(actions.indices)
-        }
+        val focusedIndex = state.getFocusedIndex(actions)
 
         // The recorded gesture is kept until its action is inserted, or the previous focused action would flash
         val isRecordedGestureDisplayed = state.isGestureCaptureStarted ||
@@ -117,9 +113,11 @@ class SmartActionsBriefViewModel @Inject constructor(
         val actions = editionRepository.editionState.getEditedEventActions<Action>()
         briefState.update { state ->
             val isRecordedActionInserted = actions?.any { it.id == state.recordedActionId } == true
+            val isNewActionInserted = actions?.any { it.id == state.newActionId } == true
             state.copy(
                 focusedIndex = index,
                 recordedActionId = if (isRecordedActionInserted) null else state.recordedActionId,
+                newActionId = if (isNewActionInserted) null else state.newActionId,
             )
         }
     }
@@ -137,10 +135,29 @@ class SmartActionsBriefViewModel @Inject constructor(
     fun getAction(index: Int): Action? =
         editionRepository.editionState.getEditedEventActions<Action>()?.getOrNull(index)
 
-    /** Start the edition of [action], before pushing its configuration dialog. */
+    /**
+     * Start the edition of [action], before pushing its configuration dialog. A new action, created or copied, is
+     * inserted after the focused one by its dialog, and focused.
+     */
     fun startActionEdition(action: Action) {
-        editionRepository.startActionEdition(action)
+        val actions = getEditedActions()
+        if (actions == null || actions.any { it.id == action.id }) {
+            briefState.update { it.copy(newActionId = null) }
+            editionRepository.startActionEdition(action)
+            return
+        }
+
+        val insertionIndex = getNewActionInsertionIndex(actions)
+        briefState.update { it.copy(newActionId = action.id) }
+        editionRepository.startActionEdition(action, insertionIndex)
     }
+
+    private fun getEditedActions(): List<Action>? =
+        editionRepository.editionState.getEditedEventActions<Action>()
+
+    /** @return the index of a new action, right after the focused one. */
+    private fun getNewActionInsertionIndex(actions: List<Action>): Int =
+        if (actions.isEmpty()) 0 else briefState.value.getFocusedIndex(actions) + 1
 
     /** Move the action at [from] to [to], keeping it focused. */
     fun moveAction(from: Int, to: Int) {
@@ -151,7 +168,7 @@ class SmartActionsBriefViewModel @Inject constructor(
 
         actions.add(to, actions.removeAt(from))
         editionRepository.updateActionsOrder(actions)
-        briefState.update { it.copy(focusedIndex = to, recordedActionId = null) }
+        briefState.update { it.copy(focusedIndex = to, recordedActionId = null, newActionId = null) }
     }
 
     fun deleteAction(index: Int) {
@@ -161,7 +178,7 @@ class SmartActionsBriefViewModel @Inject constructor(
             startActionEdition(action)
             deleteEditedAction()
         }
-        briefState.update { it.copy(recordedActionId = null) }
+        briefState.update { it.copy(recordedActionId = null, newActionId = null) }
     }
 
     /**
@@ -211,13 +228,14 @@ class SmartActionsBriefViewModel @Inject constructor(
         if (!briefState.value.isGestureCaptureStarted) return
 
         val action = gesture?.toAction(context)
+        val insertionIndex = getEditedActions()?.let(::getNewActionInsertionIndex)
         briefState.update { state ->
             state.copy(isGestureCaptureStarted = false, recordedGesture = gesture, recordedActionId = action?.id)
         }
 
         action ?: return
         editionRepository.apply {
-            startActionEdition(action)
+            if (insertionIndex == null) startActionEdition(action) else startActionEdition(action, insertionIndex)
             upsertEditedAction()
         }
     }
@@ -292,6 +310,21 @@ private data class BriefState(
     val recordedGesture: RecordedGesture? = null,
     /** Action created from the last recorded gesture, until the brief focuses it. */
     val recordedActionId: Identifier? = null,
+    /** Action created or copied from a dialog, until the brief focuses it. */
+    val newActionId: Identifier? = null,
 )
+
+/** @return the index of the focused action in [actions]: the new action once inserted, 0 if there is none. */
+private fun BriefState.getFocusedIndex(actions: List<Action>): Int {
+    if (actions.isEmpty()) return 0
+
+    val recordedActionIndex = actions.indexOfFirst { it.id == recordedActionId }
+    if (recordedActionIndex != -1) return recordedActionIndex
+
+    val newActionIndex = actions.indexOfFirst { it.id == newActionId }
+    if (newActionIndex != -1) return newActionIndex
+
+    return focusedIndex.coerceIn(actions.indices)
+}
 
 private val ACTION_TRY_DELAY = 500.milliseconds

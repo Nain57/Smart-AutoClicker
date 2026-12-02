@@ -317,6 +317,53 @@ class ListEditorTest {
     }
 
     @Test
+    fun `upsertEditedItem inserts new item at its insertion index`() {
+        editor.startEdition(listOf(item(1), item(2)))
+        val newItem = item(3)
+        editor.startItemEdition(newItem, insertionIndex = 1)
+
+        editor.upsertEditedItem()
+
+        assertEquals(listOf(item(1), newItem, item(2)), editor.editedList.value)
+    }
+
+    @Test
+    fun `upsertEditedItem appends new item when its insertion index is out of the list`() {
+        editor.startEdition(listOf(item(1)))
+        val newItem = item(2)
+        editor.startItemEdition(newItem, insertionIndex = 5)
+
+        editor.upsertEditedItem()
+
+        assertEquals(listOf(item(1), newItem), editor.editedList.value)
+    }
+
+    @Test
+    fun `upsertEditedItem keeps existing item position despite an insertion index`() {
+        editor.startEdition(listOf(item(1), item(2), item(3)))
+        val updated = item(3, name = "renamed")
+        editor.startItemEdition(item(3), insertionIndex = 0)
+        editor.updateEditedItem(updated)
+
+        editor.upsertEditedItem()
+
+        assertEquals(listOf(item(1), item(2), updated), editor.editedList.value)
+    }
+
+    @Test
+    fun `insertion index is not kept for the next item edition`() {
+        editor.startEdition(listOf(item(1), item(2)))
+        editor.startItemEdition(item(3), insertionIndex = 0)
+        editor.stopItemEdition()
+        val newItem = item(4)
+        editor.startItemEdition(newItem)
+
+        editor.upsertEditedItem()
+
+        assertEquals(listOf(item(1), item(2), newItem), editor.editedList.value)
+    }
+
+    @Test
     fun `upsertEditedItem replaces existing item with same id at same position`() {
         editor.startEdition(listOf(item(1), item(2), item(3)))
         editor.startItemEdition(item(2))

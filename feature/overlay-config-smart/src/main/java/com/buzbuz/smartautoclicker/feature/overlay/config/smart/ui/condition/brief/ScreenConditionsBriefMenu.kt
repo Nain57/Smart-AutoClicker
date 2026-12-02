@@ -127,7 +127,9 @@ internal fun ScreenConditionsBriefScreen(
                 startConditionEdition = viewModel::startConditionEdition,
             )
         },
-        onCopyClicked = dropUnlessResumed { backStack.pushConditionCopy(viewModel::startConditionEdition) },
+        onCopyClicked = dropUnlessResumed {
+            backStack.pushConditionCopy(viewModel.getNewConditionInsertionIndex(), viewModel::startConditionEdition)
+        },
         onToggleBriefVisibilityClicked = { isBriefVisible = !isBriefVisible },
         onHelpClicked = dropUnlessResumed { context.getTutorialNavigator().pushTip(backStack, Tip.SCREEN_CONDITION_BRIEF) },
     )
@@ -284,10 +286,14 @@ private fun OverlayBackStack.pushConditionConfig(
     }
 }
 
-/** Push the screen conditions copy, and open the configuration of the copied condition if there is a single one. */
-private fun OverlayBackStack.pushConditionCopy(startConditionEdition: (Condition) -> Unit) {
+/**
+ * Push the screen conditions copy, and open the configuration of the copied condition if there is a single one.
+ *
+ * @param insertionIndex the index of the first copy in the event conditions, null to add them at the end.
+ */
+private fun OverlayBackStack.pushConditionCopy(insertionIndex: Int?, startConditionEdition: (Condition) -> Unit) {
     push(
-        ConditionCopyDestination() { copiedConditions ->
+        ConditionCopyDestination(insertionIndex) { copiedConditions ->
             (copiedConditions.singleOrNull() as? ScreenCondition)?.let { condition ->
                 pushConditionConfig(condition, startConditionEdition)
             }

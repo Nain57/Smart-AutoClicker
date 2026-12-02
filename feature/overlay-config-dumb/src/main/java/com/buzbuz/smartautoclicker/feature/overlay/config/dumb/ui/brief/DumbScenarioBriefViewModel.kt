@@ -114,11 +114,15 @@ internal class DumbScenarioBriefViewModel @Inject constructor(
     /** Add [action] after the focused action, and focus it. */
     fun addNewDumbAction(action: DumbAction) {
         val actions = dumbEditionRepository.editedDumbScenario.value?.dumbActions ?: return
-        val insertionIndex = if (actions.isEmpty()) 0 else briefState.value.getFocusedIndex(actions) + 1
+        val insertionIndex = getNewActionInsertionIndex(actions)
 
         dumbEditionRepository.addNewDumbAction(action, insertionIndex)
         briefState.update { it.copy(focusedIndex = insertionIndex, recordedActionId = null) }
     }
+
+    /** @return the index of a new action, right after the focused one. */
+    private fun getNewActionInsertionIndex(actions: List<DumbAction>): Int =
+        if (actions.isEmpty()) 0 else briefState.value.getFocusedIndex(actions) + 1
 
     fun updateDumbAction(action: DumbAction) {
         dumbEditionRepository.updateDumbAction(action)
@@ -191,12 +195,14 @@ internal class DumbScenarioBriefViewModel @Inject constructor(
         if (!briefState.value.isGestureCaptureStarted) return
 
         val action = gesture?.toDumbAction(context)
+        val insertionIndex = dumbEditionRepository.editedDumbScenario.value?.dumbActions
+            ?.let(::getNewActionInsertionIndex)
         briefState.update { state ->
             state.copy(isGestureCaptureStarted = false, recordedGesture = gesture, recordedActionId = action?.id)
         }
 
         action ?: return
-        dumbEditionRepository.addNewDumbAction(action)
+        dumbEditionRepository.addNewDumbAction(action, insertionIndex)
     }
 
     fun cancelGestureCapture() {

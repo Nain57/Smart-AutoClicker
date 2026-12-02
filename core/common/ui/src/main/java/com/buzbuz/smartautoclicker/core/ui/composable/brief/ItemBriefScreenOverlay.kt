@@ -48,6 +48,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 import kotlin.time.Duration.Companion.seconds
@@ -95,6 +96,7 @@ fun ItemBriefScreenOverlay(
 ) {
     // The content of the ScreenOverlay is lost when the menu is hidden: the states are hoisted here
     val pagerState = rememberPagerState(initialPage = focusedIndex) { itemCount }
+    val measuredPageCount = remember { mutableIntStateOf(-1) }
     var isPanelVisible by remember { mutableStateOf(true) }
     var panelShowRequests by remember { mutableIntStateOf(0) }
     val showPanel: () -> Unit = {
@@ -137,6 +139,13 @@ fun ItemBriefScreenOverlay(
 
     LaunchedEffect(focusedIndex, itemCount) {
         if (focusedIndex !in 0 until itemCount || pagerState.settledPage == focusedIndex) return@LaunchedEffect
+
+        // The pager is not composed while the panel is hidden, and is measured in the ScreenOverlay window: its scroll
+        // bounds can still be the ones of the previous item count, stopping the scroll at the previous last item.
+        if (measuredPageCount.intValue != itemCount) {
+            showPanel()
+            snapshotFlow { measuredPageCount.intValue }.first { it == itemCount }
+        }
         pagerState.animateScrollToPage(focusedIndex)
     }
 
@@ -198,6 +207,7 @@ fun ItemBriefScreenOverlay(
                 pagerState = pagerState,
                 emptyText = emptyText,
                 itemKey = { index -> currentItemKey(index) },
+                onPagerMeasured = { pageCount -> measuredPageCount.intValue = pageCount },
                 onMovePreviousClicked = { panelAction { index -> onMoveClicked(index, index - 1) } },
                 onMoveNextClicked = { panelAction { index -> onMoveClicked(index, index + 1) } },
                 onDeleteClicked = { panelAction(onDeleteClicked) },

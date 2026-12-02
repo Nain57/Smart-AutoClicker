@@ -227,6 +227,9 @@ class EditionRepository @Inject constructor(
 
     fun startConditionEdition(condition: Condition) =
         scenarioEditor.currentEventEditor.value?.conditionsEditor?.startItemEdition(condition)
+    /** Start the edition of [condition], inserted at [insertionIndex] in the event conditions if it is a new one. */
+    fun startConditionEdition(condition: Condition, insertionIndex: Int) =
+        scenarioEditor.currentEventEditor.value?.conditionsEditor?.startItemEdition(condition, insertionIndex)
     fun updateEditedCondition(condition: Condition) =
         scenarioEditor.currentEventEditor.value?.conditionsEditor?.updateEditedItem(condition)
     fun upsertEditedCondition() =
@@ -241,6 +244,9 @@ class EditionRepository @Inject constructor(
 
     fun startActionEdition(action: Action) =
         scenarioEditor.currentEventEditor.value?.actionsEditor?.startItemEdition(action)
+    /** Start the edition of [action], inserted at [insertionIndex] in the event actions if it is a new one. */
+    fun startActionEdition(action: Action, insertionIndex: Int) =
+        scenarioEditor.currentEventEditor.value?.actionsEditor?.startItemEdition(action, insertionIndex)
     fun updateEditedAction(action: Action) =
         scenarioEditor.currentEventEditor.value?.actionsEditor?.updateEditedItem(action)
     fun upsertEditedAction() =

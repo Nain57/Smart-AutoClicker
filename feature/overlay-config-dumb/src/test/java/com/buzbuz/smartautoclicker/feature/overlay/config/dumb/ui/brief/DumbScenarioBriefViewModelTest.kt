@@ -346,8 +346,22 @@ class DumbScenarioBriefViewModelTest {
 
         viewModel.addNewDumbAction(newPause)
 
-        verify { mockDumbEditionRepository.addNewDumbAction(newPause, 3) }
-        assertEquals(3, uiState().focusedIndex)
+        verify { mockDumbEditionRepository.addNewDumbAction(newPause, 2) }
+        assertEquals(2, uiState().focusedIndex)
+    }
+
+    @Test
+    fun endGestureCapture_recordedClick_insertedAfterFocusedAndFocused() = runUiStateTest {
+        val recordedClick = testDumbClick(id = 10L, name = "Recorded")
+        every { mockActionsBuilder.createNewDumbClick(context, Point(10, 20)) } returns recordedClick
+        setActions(listOf(testDumbPause(id = 1L), testDumbPause(id = 2L), testDumbPause(id = 3L)))
+        viewModel.setFocusedIndex(1)
+
+        viewModel.startGestureCapture()
+        viewModel.endGestureCapture(context, RECORDED_CLICK)
+
+        verify { mockDumbEditionRepository.addNewDumbAction(recordedClick, 2) }
+        assertEquals(2, uiState().focusedIndex)
     }
 
     @Test
@@ -359,7 +373,7 @@ class DumbScenarioBriefViewModelTest {
         viewModel.startGestureCapture()
         viewModel.endGestureCapture(context, RECORDED_CLICK)
 
-        verify { mockDumbEditionRepository.addNewDumbAction(recordedClick, null) }
+        verify { mockDumbEditionRepository.addNewDumbAction(recordedClick, 1) }
         assertEquals(DumbScenarioBriefMode.IDLE, uiState().mode)
         assertEquals(1, uiState().focusedIndex)
         assertEquals(
@@ -392,7 +406,7 @@ class DumbScenarioBriefViewModelTest {
         )
 
         viewModel.endGestureCapture(context, RecordedGesture.Gesture(recordedFingers))
-        verify { mockDumbEditionRepository.addNewDumbAction(recordedGesture, null) }
+        verify { mockDumbEditionRepository.addNewDumbAction(recordedGesture, 0) }
     }
 
     @Test

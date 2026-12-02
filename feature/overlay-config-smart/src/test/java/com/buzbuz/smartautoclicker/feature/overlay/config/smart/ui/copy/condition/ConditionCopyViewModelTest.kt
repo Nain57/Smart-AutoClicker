@@ -371,6 +371,21 @@ class ConditionCopyViewModelTest {
     }
 
     @Test
+    fun `copies are inserted one after the other from the insertion index`() {
+        createViewModel()
+        val copies = listOf(timer(1L, "a"), timer(2L, "b"))
+
+        viewModel.saveCopyConditions(copies, insertionIndex = 2)
+
+        verifyOrder {
+            mockEditionRepository.startConditionEdition(copies[0], 2)
+            mockEditionRepository.upsertEditedCondition()
+            mockEditionRepository.startConditionEdition(copies[1], 3)
+            mockEditionRepository.upsertEditedCondition()
+        }
+    }
+
+    @Test
     fun `saving no copies doesn't touch the edition`() {
         createViewModel()
 
