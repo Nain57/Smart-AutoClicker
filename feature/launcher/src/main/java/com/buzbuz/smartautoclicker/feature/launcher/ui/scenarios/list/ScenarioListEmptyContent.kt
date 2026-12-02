@@ -74,7 +74,8 @@ internal fun ScenarioListEmptyContent(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    EmptyAnimation()
+                    // Weighted so the text is measured first and the animation shrinks into the remaining space.
+                    EmptyAnimation(modifier = Modifier.weight(1f, fill = false))
                     EmptyText(modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l))
                 }
             }
@@ -92,9 +93,9 @@ internal fun ScenarioListEmptyContent(
 }
 
 @Composable
-private fun EmptyAnimation() {
+private fun EmptyAnimation(modifier: Modifier = Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.lottie_empty))
-    LottieAnimation(composition = composition, iterations = LottieConstants.IterateForever)
+    LottieAnimation(composition = composition, modifier = modifier, iterations = LottieConstants.IterateForever)
 }
 
 @Composable
