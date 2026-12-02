@@ -32,7 +32,6 @@ internal class LegacyNotificationBuilder(
 ) : ServiceNotificationBuilder(context, channelId) {
 
     init {
-        setContentText(context.getString(R.string.notification_message))
         setContentIntent(ServiceNotificationAction.Scenarios.getPendingIntent(context))
         setSmallIcon(notificationIconResId())
         setCategory(Notification.CATEGORY_SERVICE)
@@ -44,12 +43,16 @@ internal class LegacyNotificationBuilder(
 
     override fun updateState(context: Context, state: ServiceNotificationState) {
         setContentTitle(context.getString(R.string.notification_title, state.scenarioName))
+        setContentText(context.getString(R.string.notification_message))
         clearActions()
 
-        addServiceNotificationAction(
-            context,
-            if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play,
-        )
+        // Regular notification actions can't be disabled
+        if (state.isPlayPauseEnabled) {
+            addServiceNotificationAction(
+                context,
+                if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play,
+            )
+        }
         addServiceNotificationAction(
             context,
             if (state.isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show,

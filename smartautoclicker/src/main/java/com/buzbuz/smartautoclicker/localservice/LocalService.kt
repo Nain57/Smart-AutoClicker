@@ -53,12 +53,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 class LocalService(
     private val context: Context,
@@ -84,7 +86,7 @@ class LocalService(
 
     /** Scope for this LocalService. */
     private val serviceScope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    /** Coroutine job for the delayed start of engine & ui. */
+    /** Coroutine job for the start of engine & ui. */
     private var startJob: Job? = null
     /** Coroutine job applying the [ScenarioStartOptions] once the scenario is loaded. */
     private var startOptionsJob: Job? = null
@@ -135,13 +137,24 @@ class LocalService(
     private val isSmartLoaded: Boolean
         get() = scenarioSwitcher.loadedScenario is ScenarioRef.Smart
 
+    /**
+     * True if the loaded scenario has something to play.
+     * Smart and dumb engines are never loaded at the same time, and the dumb one forgets its scenario once released.
+     */
+    private val isPlayable: StateFlow<Boolean> = combine(
+        dumbEngine.dumbScenario,
+        smartProcessingRepository.canStartDetection.onStart { emit(false) },
+    ) { dumbScenario, canStartDetection ->
+        dumbScenario?.isValid() ?: canStartDetection
+    }.stateIn(serviceScope, SharingStarted.Eagerly, false)
+
     init {
         val isRunning = combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
             dumbIsRunning || smartState == DetectionState.DETECTING
         }
 
-        combine(isRunning, overlayWindowsController.isSuspended) { running, isSuspended ->
-            notificationController.updateNotification(context, running, !isSuspended)
+        combine(isRunning, overlayWindowsController.isSuspended, isPlayable) { running, isSuspended, playable ->
+            notificationController.updateNotification(context, running, !isSuspended, playable)
         }.launchIn(serviceScope)
     }
 
@@ -155,13 +168,12 @@ class LocalService(
                 scenarioName = dumbScenario.name,
                 isRunning = false,
                 isMenuVisible = true,
+                isPlayable = isPlayable.value,
             ),
             false,
         )
 
         startJob = serviceScope.launch {
-            delay(500.milliseconds)
-
             overlayWindowsController.start(context)
             dumbEngine.init(dumbScenario)
 
@@ -206,7 +218,8 @@ class LocalService(
                 context = context,
                 scenarioName = scenario.name,
                 isRunning = false,
-                isMenuVisible = true
+                isMenuVisible = true,
+                isPlayable = isPlayable.value,
             ),
             true,
         )

@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textColor="@color/notification_text_secondary"
                     android:maxLines="1"
                     android:ellipsize="end"
@@ -101,43 +101,105 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <ImageButton
+        <LinearLayout
             android:id="@+id/button_show_hide"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingHorizontal="8dp"
             android:background="@drawable/background_pill_tonal"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_notification_visible_off"
-            tools:ignore="ContentDescription" />
+            android:gravity="center"
+            android:orientation="horizontal">
 
-        <ImageButton
+            <ImageView
+                android:id="@+id/image_show_hide"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_notification_visible_off"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:id="@+id/text_show_hide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/notification_tonal_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:text="@string/notification_button_hide" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/button_scenarios"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingHorizontal="8dp"
             android:background="@drawable/background_pill_tonal"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_notification_scenarios"
-            tools:ignore="ContentDescription" />
+            android:gravity="center"
+            android:orientation="horizontal">
 
-        <ImageButton
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_notification_scenarios"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/notification_tonal_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:text="@string/notification_button_scenarios" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/button_stop"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingHorizontal="8dp"
             android:background="@drawable/background_pill_error"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_notification_stop_error"
-            tools:ignore="ContentDescription" />
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_notification_stop_error"
+                tools:ignore="ContentDescription" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/notification_error_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:text="@string/notification_button_stop" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

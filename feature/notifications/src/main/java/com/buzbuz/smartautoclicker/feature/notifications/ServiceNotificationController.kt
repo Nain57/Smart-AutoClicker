@@ -30,7 +30,7 @@ import com.buzbuz.smartautoclicker.core.base.notifications.NotificationIds
 import com.buzbuz.smartautoclicker.feature.notifications.model.SERVICE_CHANNEL_ID
 import com.buzbuz.smartautoclicker.feature.notifications.model.ServiceNotificationState
 import com.buzbuz.smartautoclicker.feature.notifications.model.createKlickrServiceNotificationChannel
-import com.buzbuz.smartautoclicker.feature.notifications.receivers.NightModeReceiver
+import com.buzbuz.smartautoclicker.feature.notifications.receivers.ConfigurationReceiver
 import com.buzbuz.smartautoclicker.feature.notifications.receivers.NotificationActionsReceiver
 import com.buzbuz.smartautoclicker.feature.notifications.ui.ServiceNotificationBuilder
 import com.buzbuz.smartautoclicker.feature.notifications.ui.newServiceNotificationBuilder
@@ -46,28 +46,33 @@ class ServiceNotificationController(
         NotificationManagerCompat.from(context)
     private val notificationActionReceiver: NotificationActionsReceiver =
         NotificationActionsReceiver(listener::notifyAction)
-    private val nightModeReceiver: NightModeReceiver =
-        NightModeReceiver(::updateNotification)
+    private val configurationReceiver: ConfigurationReceiver =
+        ConfigurationReceiver(::updateNotification, ::onLocalesChanged)
 
     private var notificationState: ServiceNotificationState? = null
     private var notificationBuilder: ServiceNotificationBuilder? = null
 
 
-    fun createNotification(context: Context, scenarioName: String?, isRunning: Boolean, isMenuVisible: Boolean): Notification {
+    fun createNotification(
+        context: Context,
+        scenarioName: String?,
+        isRunning: Boolean,
+        isMenuVisible: Boolean,
+        isPlayable: Boolean,
+    ): Notification {
         Log.i(TAG, "Create notification")
 
-        nightModeReceiver.register(context)
+        configurationReceiver.register(context)
         notificationActionReceiver.register(context)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            notificationManager.createNotificationChannel(createKlickrServiceNotificationChannel(context))
-        }
+        createNotificationChannel(context)
 
         notificationState = ServiceNotificationState(
             scenarioName = scenarioName ?: "",
             isScenarioRunning = isRunning,
             isMenuVisible = isMenuVisible,
-            isNightMode = nightModeReceiver.isNightModeEnabled,
+            isPlayable = isPlayable,
+            isNightMode = configurationReceiver.isNightModeEnabled,
         )
 
         val forceLegacyNotification = settingsRepository.isLegacyNotificationUiEnabled()
@@ -82,12 +87,12 @@ class ServiceNotificationController(
         return builder.build()
     }
 
-    fun updateNotification(context: Context, isRunning: Boolean, isMenuVisible: Boolean) {
+    fun updateNotification(context: Context, isRunning: Boolean, isMenuVisible: Boolean, isPlayable: Boolean) {
         val state = notificationState ?: return
 
         updateNotificationState(
             context,
-            state.copy(isScenarioRunning = isRunning, isMenuVisible = isMenuVisible)
+            state.copy(isScenarioRunning = isRunning, isMenuVisible = isMenuVisible, isPlayable = isPlayable)
         )
     }
 
@@ -98,6 +103,14 @@ class ServiceNotificationController(
             context,
             state.copy(isNightMode = isNightModeEnabled)
         )
+    }
+
+    private fun onLocalesChanged(context: Context) {
+        val state = notificationState ?: return
+
+        // Creating an existing channel again updates its name
+        createNotificationChannel(context)
+        updateNotificationState(context, state.copy(isNightMode = configurationReceiver.isNightModeEnabled))
     }
 
     /**
@@ -127,8 +140,13 @@ class ServiceNotificationController(
         notificationManager.notify(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, builder.build())
     }
 
+    private fun createNotificationChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        notificationManager.createNotificationChannel(createKlickrServiceNotificationChannel(context))
+    }
+
     fun destroyNotification() {
-        nightModeReceiver.unregister()
+        configurationReceiver.unregister()
         notificationActionReceiver.unregister()
         notificationBuilder = null
 

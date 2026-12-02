@@ -79,7 +79,7 @@ internal class CustomLayoutNotificationBuilder(
             )
             setTextColor(R.id.text_status, context.getColor(state.statusTextColorRes()))
 
-            addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+            addPlayPauseAction(context, state)
             addIconAction(context, R.id.button_show_hide, state.showHideAction())
             setInt(
                 R.id.button_show_hide,
@@ -101,12 +101,25 @@ internal class CustomLayoutNotificationBuilder(
             setTextViewText(R.id.text_status, context.getString(state.statusTextRes()))
             setTextColor(R.id.text_status, context.getColor(state.statusTextColorRes()))
 
-            addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+            addPlayPauseAction(context, state)
 
-            addIconAction(context, R.id.button_show_hide, state.showHideAction())
-            addIconAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            val showHideAction = state.showHideAction()
+            setImageViewResource(R.id.image_show_hide, showHideAction.iconRes)
+            setTextViewText(R.id.text_show_hide, context.getString(showHideAction.textRes))
+            addClickAction(context, R.id.button_show_hide, showHideAction)
+
+            addClickAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
             addClickAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
+
+    private fun RemoteViews.addPlayPauseAction(context: Context, state: ServiceNotificationState) {
+        addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+
+        val isEnabled = state.isPlayPauseEnabled
+        setBoolean(R.id.button_play_pause, "setEnabled", isEnabled)
+        // View.setAlpha can't be used by RemoteViews before Android 12, the background reacts to the enabled state
+        setInt(R.id.button_play_pause, "setImageAlpha", if (isEnabled) ENABLED_IMAGE_ALPHA else DISABLED_IMAGE_ALPHA)
+    }
 
     private fun RemoteViews.addIconAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
         setImageViewResource(viewId, action.iconRes)
@@ -118,6 +131,10 @@ internal class CustomLayoutNotificationBuilder(
         setOnClickPendingIntent(viewId, action.getPendingIntent(context))
     }
 }
+
+private const val ENABLED_IMAGE_ALPHA = 255
+/** Material disabled content opacity: 38%. */
+private const val DISABLED_IMAGE_ALPHA = 97
 
 private fun ServiceNotificationState.playPauseAction(): ServiceNotificationAction =
     if (isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play
