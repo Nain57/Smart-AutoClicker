@@ -53,6 +53,8 @@ class QualityDataSource @Inject internal constructor(
             intPreferencesKey("accessibilityPermissionLossCount")
         val KEY_ACCESSIBILITY_SERVICE_TROUBLESHOOTING_DIALOG_COUNT: Preferences.Key<Int> =
             intPreferencesKey("accessibilityTroubleshootingDialogDisplayCount")
+        val KEY_LAST_PROCESS_EXIT_CHECK_TIME_MS: Preferences.Key<Long> =
+            longPreferencesKey("lastProcessExitCheckTimeMs")
     }
 
     private val dataStore: PreferencesDataStore =
@@ -65,6 +67,16 @@ class QualityDataSource @Inject internal constructor(
         dataStore.edit { preferences ->
             preferences.putQualityMetrics(transform(preferences.toQualityMetrics()))
         }
+    }
+
+    /** Stores [checkTimeMs] as the last process exit check time and returns the previous one, if any. */
+    internal suspend fun swapLastProcessExitCheckTimeMs(checkTimeMs: Long): Long? {
+        var previousCheckTimeMs: Long? = null
+        dataStore.edit { preferences ->
+            previousCheckTimeMs = preferences[KEY_LAST_PROCESS_EXIT_CHECK_TIME_MS]
+            preferences[KEY_LAST_PROCESS_EXIT_CHECK_TIME_MS] = checkTimeMs
+        }
+        return previousCheckTimeMs
     }
 
     private fun Preferences.toQualityMetrics(): QualityMetrics =

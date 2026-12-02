@@ -29,3 +29,7 @@ fun Exception.throwWithKeys(keys: Map<String, String>) {
 fun Exception.recordNonFatal() {
     Log.w("Exception", "Non fatal exception", this)
 }
+
+fun Exception.recordNonFatal(keys: Map<String, String>) {
+    Log.w("Exception", "Non fatal exception, keys=$keys", this)
+}
