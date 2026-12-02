@@ -84,6 +84,10 @@ import kotlin.math.absoluteValue
 /**
  * The panel of [ItemBriefScreenOverlay], showing one item at a time. Displayed at the bottom of the screen in portrait,
  * on its left in landscape.
+ *
+ * The pager does not handle the swipes itself: the ones on the items are handled by the screen wide scrollable of
+ * [ItemBriefScreenOverlay], as any other. A second scrollable on the same state would hand its fling over to the
+ * screen one through nested scroll, blocking the next swipes on the items until the pager settles.
  */
 @Composable
 internal fun BoxScope.ItemBriefPanel(
@@ -149,6 +153,7 @@ internal fun BoxScope.ItemBriefPanel(
                             vertical = ((maxHeight - landscapeItemSize.height) / 2).coerceAtLeast(0.dp),
                         ),
                         pageSpacing = gaps?.size ?: KlickrTheme.spacing.s,
+                        userScrollEnabled = false,
                         key = itemKey,
                     ) { page ->
                         ItemBriefPage(pagerState, page, Orientation.Vertical, fadeUnfocused = true, itemContent)
@@ -194,6 +199,7 @@ internal fun BoxScope.ItemBriefPanel(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = horizontalPadding),
                             pageSpacing = gaps?.size ?: KlickrTheme.spacing.m,
+                            userScrollEnabled = false,
                             key = itemKey,
                         ) { page ->
                             ItemBriefPage(
