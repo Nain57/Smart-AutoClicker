@@ -257,9 +257,13 @@
     <string name="field_event_state_desc_enabled">播放情境時，本事件將正常參與執行。</string>
     <string name="field_event_state_desc_disabled">播放情境時，本事件默認不執行，須由其他操作將其啟用後方可參與執行。</string>
 
-    <string name="field_event_keep_detecting_title">繼續執行</string>
-    <string name="field_event_keep_detecting_desc_enabled">觸發該事件後，繼續執行列表中的下一個事件</string>
-    <string name="field_event_keep_detecting_desc_disabled">觸發該事件後，從列表中的第一個事件重新開始執行</string>
+    <string name="field_event_execution_flow_title">執行後</string>
+    <string name="field_event_execution_flow_break_frame">中斷影格</string>
+    <string name="field_event_execution_flow_break_group">中斷群組</string>
+    <string name="field_event_execution_flow_continue">繼續</string>
+    <string name="field_event_execution_flow_desc_break_frame">觸發該事件後，從列表中的第一個事件重新開始執行</string>
+    <string name="field_event_execution_flow_desc_break_group">觸發該事件後，略過其所在群組的剩餘事件，繼續執行下一群組</string>
+    <string name="field_event_execution_flow_desc_continue">觸發該事件後，繼續執行列表中的下一個事件</string>
 
     <!-- Dropdown field for selecting the conditions operator -->
     <string name="field_operator_title">條件組合方式</string>

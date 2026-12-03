@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event
 import androidx.annotation.DrawableRes
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionUiItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.TriggerConditionUiItem
@@ -36,7 +37,7 @@ data class EventDialogUiState(
     val conditionExpression: ConditionExpressionUiState?,
     val actions: List<EventChildUiItem>,
     val conditions: List<EventConditionUiItem>,
-    val keepDetecting: Boolean,
+    val executionFlow: EventExecutionFlow,
     val cooldown: CooldownUiState,
     /** True if the event is complete and has screen conditions, allowing to try it on the screen. */
     val canTryEvent: Boolean,

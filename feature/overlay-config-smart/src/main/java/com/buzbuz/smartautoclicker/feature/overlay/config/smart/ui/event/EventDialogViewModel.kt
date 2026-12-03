@@ -126,13 +126,8 @@ class EventDialogViewModel @Inject constructor(
         updateEditedEvent { oldValue -> oldValue.copy(enabledOnStart = !oldValue.enabledOnStart) }
     }
 
-    fun toggleKeepDetectingState() {
-        updateEditedEvent { oldValue ->
-            val newFlow =
-                if (oldValue.executionFlow == EventExecutionFlow.CONTINUE) EventExecutionFlow.BREAK_FRAME
-                else EventExecutionFlow.CONTINUE
-            oldValue.copy(executionFlow = newFlow)
-        }
+    fun setExecutionFlow(flow: EventExecutionFlow) {
+        updateEditedEvent { oldValue -> oldValue.copy(executionFlow = flow) }
     }
 
     fun toggleCooldownState() {
@@ -191,7 +186,7 @@ class EventDialogViewModel @Inject constructor(
             conditionExpression = conditions.takeIf { it.isNotEmpty() }?.let(getConditionExpression::invoke),
             actions = actions.toChildrenUiItems(),
             conditions = conditions.map { condition -> condition.toUiItem() },
-            keepDetecting = executionFlow == EventExecutionFlow.CONTINUE,
+            executionFlow = executionFlow,
             cooldown = CooldownUiState(
                 isEnabled = cooldownMs > 0L,
                 value = unit.formatDuration(cooldownMs),

@@ -173,9 +173,13 @@
     <string name="field_event_state_desc_enabled">Это событие будет обрабатываться нормально при воспроизведении сценария</string>
     <string name="field_event_state_desc_disabled">Это событие должно быть включено действием для обработки при воспроизведении сценария</string>
 
-    <string name="field_event_keep_detecting_title">Продолжайте выполнять</string>
-    <string name="field_event_keep_detecting_desc_enabled">Когда это событие срабатывает, продолжите выполнение со следующего события в списке.</string>
-    <string name="field_event_keep_detecting_desc_disabled">Когда это событие срабатывает, перезапустите выполнение с первого события в списке.</string>
+    <string name="field_event_execution_flow_title">После выполнения</string>
+    <string name="field_event_execution_flow_break_frame">Прервать кадр</string>
+    <string name="field_event_execution_flow_break_group">Прервать группу</string>
+    <string name="field_event_execution_flow_continue">Продолжить</string>
+    <string name="field_event_execution_flow_desc_break_frame">Когда это событие срабатывает, выполнение перезапускается с первого события в списке</string>
+    <string name="field_event_execution_flow_desc_break_group">Когда это событие срабатывает, остальные события его группы пропускаются и выполнение продолжается со следующей группы</string>
+    <string name="field_event_execution_flow_desc_continue">Когда это событие срабатывает, выполнение продолжается со следующего события в списке</string>
 
     <string name="field_operator_title">Оператор</string>
     <string name="field_operator_desc_or">Для запуска действий должно быть выполнено только одно условие</string>

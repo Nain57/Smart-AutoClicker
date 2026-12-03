@@ -303,9 +303,13 @@
     <string name="field_event_state_desc_enabled">Cet évènement sera interprété normalement quand le scénario sera joué</string>
     <string name="field_event_state_desc_disabled">Cet évènement doit être activé par une action pour être interprété quand le scénario sera joué</string>
 
-    <string name="field_event_keep_detecting_title">Continuer l\'éxécution</string>
-    <string name="field_event_keep_detecting_desc_enabled">Quand cet évènement est déclenché, continuer l\'éxécution depuis l\'évènement suivant dans la liste</string>
-    <string name="field_event_keep_detecting_desc_disabled">Quand cet évènement est déclenché, recommencer l\'éxécution depuis le premier évènement dans la liste</string>
+    <string name="field_event_execution_flow_title">Après l\'exécution</string>
+    <string name="field_event_execution_flow_break_frame">Interrompre l\'image</string>
+    <string name="field_event_execution_flow_break_group">Interrompre le groupe</string>
+    <string name="field_event_execution_flow_continue">Continuer</string>
+    <string name="field_event_execution_flow_desc_break_frame">Quand cet évènement est déclenché, recommencer l\'exécution depuis le premier évènement dans la liste</string>
+    <string name="field_event_execution_flow_desc_break_group">Quand cet évènement est déclenché, ignorer le reste de son groupe et continuer avec le groupe suivant</string>
+    <string name="field_event_execution_flow_desc_continue">Quand cet évènement est déclenché, continuer l\'exécution depuis l\'évènement suivant dans la liste</string>
 
     <!-- Dropdown field for selecting the conditions operator -->
     <string name="field_operator_title">Conditions</string>

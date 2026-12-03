@@ -166,7 +166,7 @@ class EventDialogViewModelTest {
                         ),
                     ),
                 ),
-                keepDetecting = false,
+                executionFlow = EventExecutionFlow.BREAK_FRAME,
                 cooldown = CooldownUiState(isEnabled = false, value = "0", unit = TimeUnitDropdownItem.Milliseconds),
                 canTryEvent = true,
             ),
@@ -295,12 +295,16 @@ class EventDialogViewModelTest {
     }
 
     @Test
-    fun `toggle keep detecting inverts it`() = runTest {
+    fun `set execution flow updates the edited event and the ui state`() = runTest {
         createViewModel(event(conditions = listOf(timerCondition())))
+        collectUiState()
 
-        viewModel.toggleKeepDetectingState()
+        EventExecutionFlow.entries.forEach { flow ->
+            viewModel.setExecutionFlow(flow)
 
-        assertEquals(EventExecutionFlow.CONTINUE, editedEvent().executionFlow)
+            assertEquals(flow, editedEvent().executionFlow)
+            assertEquals(flow, uiState().executionFlow)
+        }
     }
 
     @Test

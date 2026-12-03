@@ -174,9 +174,13 @@
     <string name="field_event_state_desc_enabled">Ця подія буде оброблятися нормально при відтворенні сценарію</string>
     <string name="field_event_state_desc_disabled">Ця подія потребує увімкнення дією для обробки при відтворенні сценарію</string>
 
-    <string name="field_event_keep_detecting_title">Продовжувати виконання</string>
-    <string name="field_event_keep_detecting_desc_enabled">Коли ця подія спрацьовує, продовжити виконання з наступної події в списку</string>
-    <string name="field_event_keep_detecting_desc_disabled">Коли ця подія спрацьовує, перезапустити виконання з першої події в списку</string>
+    <string name="field_event_execution_flow_title">Після виконання</string>
+    <string name="field_event_execution_flow_break_frame">Перервати кадр</string>
+    <string name="field_event_execution_flow_break_group">Перервати групу</string>
+    <string name="field_event_execution_flow_continue">Продовжити</string>
+    <string name="field_event_execution_flow_desc_break_frame">Коли ця подія спрацьовує, виконання перезапускається з першої події в списку</string>
+    <string name="field_event_execution_flow_desc_break_group">Коли ця подія спрацьовує, решта подій її групи пропускається і виконання продовжується з наступної групи</string>
+    <string name="field_event_execution_flow_desc_continue">Коли ця подія спрацьовує, виконання продовжується з наступної події в списку</string>
 
     <string name="field_operator_title">Оператор</string>
     <string name="field_operator_desc_or">Лише одна умова повинна бути виконана для запуску дій</string>

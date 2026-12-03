@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -39,16 +41,19 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.P
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.VerticalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.TimeUnitDropdownItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.digits
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.TitleAndDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 
@@ -56,7 +61,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 internal fun EventStateCard(
     uiState: EventDialogUiState,
     onEnabledOnStartClicked: () -> Unit,
-    onKeepDetectingClicked: () -> Unit,
+    onExecutionFlowSelected: (EventExecutionFlow) -> Unit,
     onCooldownClicked: () -> Unit,
     onCooldownValueChanged: (String) -> Unit,
     onCooldownUnitSelected: (TimeUnitDropdownItem) -> Unit,
@@ -67,30 +72,18 @@ internal fun EventStateCard(
         title = stringResource(R.string.menu_item_title_state),
         color = R.color.event_state_color,
     ) {
+        InitialStateField(
+            enabledOnStart = uiState.enabledOnStart,
+            onEnabledOnStartClicked = onEnabledOnStartClicked,
+        )
+        HorizontalFieldDivider()
+        ExecutionFlowField(
+            executionFlow = uiState.executionFlow,
+            onExecutionFlowSelected = onExecutionFlowSelected,
+        )
+        HorizontalFieldDivider()
+
         if (isTwoPanes) {
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                InitialStateField(
-                    enabledOnStart = uiState.enabledOnStart,
-                    onEnabledOnStartClicked = onEnabledOnStartClicked,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = KlickrTheme.spacing.s),
-                )
-                VerticalFieldDivider()
-                KeepDetectingField(
-                    keepDetecting = uiState.keepDetecting,
-                    onKeepDetectingClicked = onKeepDetectingClicked,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = KlickrTheme.spacing.s),
-                )
-            }
-
-            HorizontalFieldDivider()
-
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically,
@@ -113,16 +106,6 @@ internal fun EventStateCard(
                 )
             }
         } else {
-            InitialStateField(
-                enabledOnStart = uiState.enabledOnStart,
-                onEnabledOnStartClicked = onEnabledOnStartClicked,
-            )
-            HorizontalFieldDivider()
-            KeepDetectingField(
-                keepDetecting = uiState.keepDetecting,
-                onKeepDetectingClicked = onKeepDetectingClicked,
-            )
-            HorizontalFieldDivider()
             CooldownSwitch(
                 isEnabled = uiState.cooldown.isEnabled,
                 onCooldownClicked = onCooldownClicked,
@@ -158,24 +141,54 @@ private fun InitialStateField(
 }
 
 @Composable
-private fun KeepDetectingField(
-    keepDetecting: Boolean,
-    onKeepDetectingClicked: () -> Unit,
+private fun ExecutionFlowField(
+    executionFlow: EventExecutionFlow,
+    onExecutionFlowSelected: (EventExecutionFlow) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SwitchField(
-        title = stringResource(R.string.field_event_keep_detecting_title),
-        checked = keepDetecting,
-        onCheckedChange = { onKeepDetectingClicked() },
-        modifier = modifier,
-        description = FieldDescription.Stable(
-            texts = listOf(
-                stringResource(R.string.field_event_keep_detecting_desc_disabled),
-                stringResource(R.string.field_event_keep_detecting_desc_enabled),
+    val selectedItem = executionFlow.toDropdownItem()
+    val fieldModifier = modifier
+        .fillMaxWidth()
+        .heightIn(min = KlickrTheme.dimensions.fieldMinHeight)
+        .padding(vertical = KlickrTheme.spacing.s)
+
+    val titleAndDescription = @Composable { titleModifier: Modifier ->
+        TitleAndDescription(
+            title = stringResource(R.string.field_event_execution_flow_title),
+            modifier = titleModifier,
+            description = FieldDescription.Stable(
+                texts = executionFlowDropdownItems.map { stringResource(it.description) },
+                selectedIndex = executionFlowDropdownItems.indexOf(selectedItem),
             ),
-            selectedIndex = if (keepDetecting) 1 else 0,
-        ),
-    )
+        )
+    }
+    val dropdown = @Composable { dropdownModifier: Modifier ->
+        DropdownField(
+            items = executionFlowDropdownItems,
+            selectedItem = selectedItem,
+            onItemSelected = { item -> onExecutionFlowSelected(item.executionFlow) },
+            modifier = dropdownModifier,
+        )
+    }
+
+    if (LocalDialogSizeClass.current.isTwoPanes) {
+        Row(
+            modifier = fieldModifier,
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            titleAndDescription(Modifier.weight(1f))
+            dropdown(Modifier.weight(1f))
+        }
+    } else {
+        Column(
+            modifier = fieldModifier,
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+        ) {
+            titleAndDescription(Modifier.fillMaxWidth())
+            dropdown(Modifier.fillMaxWidth())
+        }
+    }
 }
 
 @Composable
@@ -241,7 +254,7 @@ private fun EventStateCardPreview() {
                     EventStateCard(
                         uiState = previewEventDialogUiState(),
                         onEnabledOnStartClicked = {},
-                        onKeepDetectingClicked = {},
+                        onExecutionFlowSelected = {},
                         onCooldownClicked = {},
                         onCooldownValueChanged = {},
                         onCooldownUnitSelected = {},

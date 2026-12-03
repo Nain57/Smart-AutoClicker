@@ -99,9 +99,13 @@
     <string name="field_event_state_title">初期状態</string>
     <string name="field_event_state_desc_enabled">シナリオ再生時、本イベントは通常どおり評価されます。</string>
     <string name="field_event_state_desc_disabled">シナリオ再生時、本イベントは既定では無効です。他の操作で有効化された後に評価されます。</string>
-    <string name="field_event_keep_detecting_title">実行を続ける</string>
-    <string name="field_event_keep_detecting_desc_enabled">このイベントがトリガーされると、リスト上の次のイベントから実行を継続します。</string>
-    <string name="field_event_keep_detecting_desc_disabled">このイベントがトリガーされると、リストの最初のイベントから実行が再開されます。</string>
+    <string name="field_event_execution_flow_title">実行後</string>
+    <string name="field_event_execution_flow_break_frame">フレームを中断</string>
+    <string name="field_event_execution_flow_break_group">グループを中断</string>
+    <string name="field_event_execution_flow_continue">続行</string>
+    <string name="field_event_execution_flow_desc_break_frame">このイベントがトリガーされると、リストの最初のイベントから実行が再開されます。</string>
+    <string name="field_event_execution_flow_desc_break_group">このイベントがトリガーされると、そのグループの残りをスキップし、次のグループに進みます。</string>
+    <string name="field_event_execution_flow_desc_continue">このイベントがトリガーされると、リスト上の次のイベントから実行を継続します。</string>
     <string name="field_operator_title">条件の結合</string>
     <string name="field_operator_desc_or">アクションをトリガーするには条件を 1 つだけ満たす必要があります</string>
     <string name="field_operator_desc_and">アクションをトリガーするには、すべての条件が満たされる必要があります</string>

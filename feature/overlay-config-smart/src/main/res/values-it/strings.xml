@@ -274,9 +274,13 @@
     <string name="field_event_state_desc_enabled">Questo evento verrà interpretato normalmente quando esegui lo scenario</string>
     <string name="field_event_state_desc_disabled">Questo evento avrà bisogno di essere abilitato da un\'azione per essere interpretato quando esegui lo scenario</string>
 
-    <string name="field_event_keep_detecting_title">Continuare a eseguire</string>
-    <string name="field_event_keep_detecting_desc_enabled">Quando questo evento viene attivato, l\'esecuzione continua dal prossimo evento nell\'elenco.</string>
-    <string name="field_event_keep_detecting_desc_disabled">Quando questo evento viene attivato, l\'esecuzione ricomincia dal primo evento nell\'elenco.</string>
+    <string name="field_event_execution_flow_title">Dopo l\'esecuzione</string>
+    <string name="field_event_execution_flow_break_frame">Interrompi frame</string>
+    <string name="field_event_execution_flow_break_group">Interrompi gruppo</string>
+    <string name="field_event_execution_flow_continue">Continua</string>
+    <string name="field_event_execution_flow_desc_break_frame">Quando questo evento viene attivato, l\'esecuzione ricomincia dal primo evento nell\'elenco</string>
+    <string name="field_event_execution_flow_desc_break_group">Quando questo evento viene attivato, il resto del suo gruppo viene saltato e l\'esecuzione continua con il gruppo successivo</string>
+    <string name="field_event_execution_flow_desc_continue">Quando questo evento viene attivato, l\'esecuzione continua dal prossimo evento nell\'elenco</string>
 
     <!-- Dropdown field for selecting the conditions operator -->
     <string name="field_operator_title">Condizioni</string>

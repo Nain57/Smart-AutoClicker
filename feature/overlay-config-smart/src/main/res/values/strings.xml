@@ -247,9 +247,13 @@
     <string name="field_event_state_desc_enabled">This event will be interpreted normally when playing the scenario</string>
     <string name="field_event_state_desc_disabled">This event needs to be enabled by an action to be interpreted when playing the scenario</string>
 
-    <string name="field_event_keep_detecting_title">Keep executing</string>
-    <string name="field_event_keep_detecting_desc_enabled">When this Event is triggered, continue the execution from the next event on the list</string>
-    <string name="field_event_keep_detecting_desc_disabled">When this Event is triggered, restart the execution from the first event on the list</string>
+    <string name="field_event_execution_flow_title">After execution</string>
+    <string name="field_event_execution_flow_break_frame">Break frame</string>
+    <string name="field_event_execution_flow_break_group">Break group</string>
+    <string name="field_event_execution_flow_continue">Continue</string>
+    <string name="field_event_execution_flow_desc_break_frame">When this Event is triggered, restart the execution from the first event on the list</string>
+    <string name="field_event_execution_flow_desc_break_group">When this Event is triggered, skip the rest of its group and continue with the next group</string>
+    <string name="field_event_execution_flow_desc_continue">When this Event is triggered, continue the execution from the next event on the list</string>
 
     <string name="field_event_cooldown_title">Reloading</string>
     <string name="field_event_cooldown_desc">Ignore this event for a given duration after being fulfilled.</string>

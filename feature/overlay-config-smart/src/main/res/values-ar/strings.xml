@@ -175,9 +175,13 @@
     <string name="field_event_state_desc_enabled">سيتم تفسير هذا الحدث بشكل طبيعي عند تشغيل السيناريو</string>
     <string name="field_event_state_desc_disabled">يحتاج هذا الحدث إلى تمكينه من خلال إجراء ليتم تفسيره عند تشغيل السيناريو</string>
 
-    <string name="field_event_keep_detecting_title">استمر في التنفيذ</string>
-    <string name="field_event_keep_detecting_desc_enabled">عند تشغيل هذا الحدث، تابع التنفيذ من الحدث التالي في القائمة</string>
-    <string name="field_event_keep_detecting_desc_disabled">عند تشغيل هذا الحدث، أعد تشغيل التنفيذ من الحدث الأول في القائمة</string>
+    <string name="field_event_execution_flow_title">بعد التنفيذ</string>
+    <string name="field_event_execution_flow_break_frame">إيقاف الإطار</string>
+    <string name="field_event_execution_flow_break_group">إيقاف المجموعة</string>
+    <string name="field_event_execution_flow_continue">متابعة</string>
+    <string name="field_event_execution_flow_desc_break_frame">عند تشغيل هذا الحدث، أعد تشغيل التنفيذ من الحدث الأول في القائمة</string>
+    <string name="field_event_execution_flow_desc_break_group">عند تشغيل هذا الحدث، تخطَّ بقية مجموعته وتابع مع المجموعة التالية</string>
+    <string name="field_event_execution_flow_desc_continue">عند تشغيل هذا الحدث، تابع التنفيذ من الحدث التالي في القائمة</string>
 
     <string name="field_operator_title">المشغل</string>
     <string name="field_operator_desc_or">يجب استيفاء شرط واحد فقط لبدء الإجراءات</string>

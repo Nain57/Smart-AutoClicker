@@ -257,9 +257,13 @@
     <string name="field_event_state_desc_enabled">播放场景时，本事件将正常参与执行。</string>
     <string name="field_event_state_desc_disabled">播放场景时，本事件默认不执行，须由其他操作将其启用后方可参与执行。</string>
 
-    <string name="field_event_keep_detecting_title">继续执行</string>
-    <string name="field_event_keep_detecting_desc_enabled">触发该事件后，继续执行列表中的下一个事件</string>
-    <string name="field_event_keep_detecting_desc_disabled">触发该事件后，从列表中的第一个事件重新开始执行</string>
+    <string name="field_event_execution_flow_title">执行后</string>
+    <string name="field_event_execution_flow_break_frame">中断帧</string>
+    <string name="field_event_execution_flow_break_group">中断组</string>
+    <string name="field_event_execution_flow_continue">继续</string>
+    <string name="field_event_execution_flow_desc_break_frame">触发该事件后，从列表中的第一个事件重新开始执行</string>
+    <string name="field_event_execution_flow_desc_break_group">触发该事件后，跳过其所在组的剩余事件，继续执行下一组</string>
+    <string name="field_event_execution_flow_desc_continue">触发该事件后，继续执行列表中的下一个事件</string>
 
     <!-- Dropdown field for selecting the conditions operator -->
     <string name="field_operator_title">条件组合方式</string>

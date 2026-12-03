@@ -148,9 +148,13 @@
     <string name="field_event_state_title">Bật/Tắt Sự kiện</string>
     <string name="field_event_state_desc_enabled">Đã Bật Sự kiện (nó vẫn có thể Bật/Tắt bằng cách dùng hành động: Thay đổi trạng thái Bật/Tắt của Sự kiện)</string>
     <string name="field_event_state_desc_disabled">Đã Tắt Sự kiện (nó vẫn có thể Bật/Tắt bằng cách dùng hành động: Thay đổi trạng thái Bật/Tắt của Sự kiện)</string>
-    <string name="field_event_keep_detecting_title">Tiếp tục thực thi</string>
-    <string name="field_event_keep_detecting_desc_enabled">Khi Sự kiện này được kích hoạt, nó sẽ tiếp tục chạy đến cuối danh sách</string>
-    <string name="field_event_keep_detecting_desc_disabled">Khi Sự kiện này được kích hoạt, nó sẽ chạy lại từ đầu danh sách</string>
+    <string name="field_event_execution_flow_title">Sau khi thực thi</string>
+    <string name="field_event_execution_flow_break_frame">Ngắt khung hình</string>
+    <string name="field_event_execution_flow_break_group">Ngắt nhóm</string>
+    <string name="field_event_execution_flow_continue">Tiếp tục</string>
+    <string name="field_event_execution_flow_desc_break_frame">Khi Sự kiện này được kích hoạt, chạy lại từ Sự kiện đầu tiên của danh sách</string>
+    <string name="field_event_execution_flow_desc_break_group">Khi Sự kiện này được kích hoạt, bỏ qua phần còn lại của Nhóm và tiếp tục với Nhóm tiếp theo</string>
+    <string name="field_event_execution_flow_desc_continue">Khi Sự kiện này được kích hoạt, tiếp tục chạy từ Sự kiện tiếp theo trong danh sách</string>
     <string name="field_event_cooldown_title">Thời gian hồi</string>
     <string name="field_event_cooldown_desc">Bỏ qua Sự kiện này trong một khoảng thời gian nhất định sau khi được thực hiện.</string>
     <string name="field_event_cooldown_edit_label">Khoảng thời gian</string>

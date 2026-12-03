@@ -172,9 +172,13 @@
     <string name="field_event_state_desc_enabled">Este evento se interpretará normalmente al jugar el escenario.</string>
     <string name="field_event_state_desc_disabled">Este evento debe habilitarse mediante una acción que se interpretará al reproducir el escenario.</string>
 
-    <string name="field_event_keep_detecting_title">seguir ejecutando</string>
-    <string name="field_event_keep_detecting_desc_enabled">Cuando se activa este evento, continúa la ejecución desde el siguiente evento en la lista</string>
-    <string name="field_event_keep_detecting_desc_disabled">Cuando se active este evento, reinicie la ejecución desde el primer evento de la lista.</string>
+    <string name="field_event_execution_flow_title">Después de la ejecución</string>
+    <string name="field_event_execution_flow_break_frame">Romper fotograma</string>
+    <string name="field_event_execution_flow_break_group">Romper grupo</string>
+    <string name="field_event_execution_flow_continue">Continuar</string>
+    <string name="field_event_execution_flow_desc_break_frame">Cuando se active este evento, reinicia la ejecución desde el primer evento de la lista</string>
+    <string name="field_event_execution_flow_desc_break_group">Cuando se active este evento, omite el resto de su grupo y continúa con el siguiente grupo</string>
+    <string name="field_event_execution_flow_desc_continue">Cuando se active este evento, continúa la ejecución desde el siguiente evento de la lista</string>
 
     <string name="field_operator_title">Operador</string>
     <string name="field_operator_desc_or">Sólo se debe cumplir una condición para desencadenar las acciones.</string>

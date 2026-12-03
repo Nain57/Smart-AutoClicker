@@ -67,6 +67,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.brief.SmartActionsBriefDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.legacy.SmartActionsLegacyDestination
@@ -139,7 +140,7 @@ internal fun EventScreen(
             else backStack.push(SmartActionsBriefDestination(index))
         },
         onEnabledOnStartClicked = viewModel::toggleEventState,
-        onKeepDetectingClicked = viewModel::toggleKeepDetectingState,
+        onExecutionFlowSelected = viewModel::setExecutionFlow,
         onCooldownClicked = viewModel::toggleCooldownState,
         onCooldownValueChanged = viewModel::setCooldownValue,
         onCooldownUnitSelected = viewModel::setCooldownTimeUnit,
@@ -165,7 +166,7 @@ internal fun EventDialog(
     onActionsClicked: () -> Unit,
     onActionClicked: (index: Int) -> Unit,
     onEnabledOnStartClicked: () -> Unit,
-    onKeepDetectingClicked: () -> Unit,
+    onExecutionFlowSelected: (EventExecutionFlow) -> Unit,
     onCooldownClicked: () -> Unit,
     onCooldownValueChanged: (String) -> Unit,
     onCooldownUnitSelected: (TimeUnitDropdownItem) -> Unit,
@@ -250,7 +251,7 @@ internal fun EventDialog(
             EventStateCard(
                 uiState = uiState,
                 onEnabledOnStartClicked = onEnabledOnStartClicked,
-                onKeepDetectingClicked = onKeepDetectingClicked,
+                onExecutionFlowSelected = onExecutionFlowSelected,
                 onCooldownClicked = onCooldownClicked,
                 onCooldownValueChanged = onCooldownValueChanged,
                 onCooldownUnitSelected = onCooldownUnitSelected,
@@ -345,7 +346,7 @@ private fun EventDialogPreview() {
                 onActionsClicked = {},
                 onActionClicked = {},
                 onEnabledOnStartClicked = {},
-                onKeepDetectingClicked = {},
+                onExecutionFlowSelected = {},
                 onCooldownClicked = {},
                 onCooldownValueChanged = {},
                 onCooldownUnitSelected = {},
