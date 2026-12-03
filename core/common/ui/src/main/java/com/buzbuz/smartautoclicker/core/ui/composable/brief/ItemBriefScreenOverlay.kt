@@ -46,10 +46,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.ScreenOverlay
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 import kotlin.time.Duration.Companion.seconds
 
@@ -110,8 +109,16 @@ fun ItemBriefScreenOverlay(
             return@LaunchedEffect
         }
 
-        delay(PANEL_AUTO_HIDE_DELAY)
-        isPanelVisible = false
+        // Swiping again during a fling keeps the scroll in progress: the delay starts once the last scroll is over.
+        snapshotFlow { pagerState.isScrollInProgress }.collectLatest { isScrolling ->
+            if (isScrolling) {
+                isPanelVisible = true
+                return@collectLatest
+            }
+
+            delay(PANEL_AUTO_HIDE_DELAY)
+            isPanelVisible = false
+        }
     }
 
     LaunchedEffect(isPanelEnabled) {
@@ -125,16 +132,9 @@ fun ItemBriefScreenOverlay(
 
     val currentOnFocusedIndexChanged by rememberUpdatedState(onFocusedIndexChanged)
     LaunchedEffect(pagerState) {
-        launch {
-            snapshotFlow { pagerState.settledPage }
-                .drop(1)
-                .collect { page -> currentOnFocusedIndexChanged(page) }
-        }
-        launch {
-            snapshotFlow { pagerState.isScrollInProgress }
-                .filter { it }
-                .collect { showPanel() }
-        }
+        snapshotFlow { pagerState.settledPage }
+            .drop(1)
+            .collect { page -> currentOnFocusedIndexChanged(page) }
     }
 
     LaunchedEffect(focusedIndex, itemCount) {
