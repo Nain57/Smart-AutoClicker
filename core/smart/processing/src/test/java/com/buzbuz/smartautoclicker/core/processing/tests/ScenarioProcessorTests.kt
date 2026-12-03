@@ -1555,6 +1555,31 @@ class ScenarioProcessorTests {
     }
 
     @Test
+    fun heldEvent_breakGroup_skipsItsGroupOnlyWhenExecuted() = runTest {
+        val condition = createHeldTestCondition(isDetected = true)
+        val event1 = newEvent(id = 1L, conditions = listOf(condition), actions = listOf(newHoldGestureAction()))
+            .copy(executionFlow = EventExecutionFlow.BREAK_GROUP)
+        val event2 = newEvent(id = 2L, conditions = listOf(condition), actions = listOf(newDefaultClickAction()))
+        val event3 = newEvent(id = 3L, conditions = listOf(condition), actions = listOf(newDefaultClickAction()))
+            .copy(groupId = Identifier(databaseId = 2L))
+
+        scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2, event3), emptyList())
+
+        // Event1 holds and skips the rest of its group, event3 in the next group is executed
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 0)
+        assertEventExecuted(event3, 1)
+
+        // Event1 is held and thus not executed: it doesn't skip its group, and event2 breaks the frame
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 1)
+        assertEventExecuted(event3, 1)
+        Assert.assertEquals("Event1 should still hold the pointer", event1, heldEvent())
+    }
+
+    @Test
     fun heldTriggerEvent_releasedWhenConditionsUnfulfilled() = runTest {
         val counterName = "counter"
         val triggerEvent = Event(

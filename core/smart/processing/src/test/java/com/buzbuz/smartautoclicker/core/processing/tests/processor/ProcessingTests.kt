@@ -22,8 +22,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
+import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter.OperationType
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.EQUALS
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -51,6 +53,8 @@ import org.mockito.Mockito.inOrder
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.robolectric.annotation.Config
 
 
@@ -88,12 +92,12 @@ class ProcessingTests {
             state.isEventEnabled(state.getEvents().first { event -> event.id == eventId })
         }
 
-    private fun createScenarioProcessor(testScenario: TestScenario) =
+    private fun createScenarioProcessor(testScenario: TestScenario, disabledGroupIds: Set<Identifier> = emptySet()) =
         ScenarioProcessor(
             processingTag = "tests",
             scalingManager = mockScalingManager,
             randomize = testScenario.scenario.randomize,
-            eventGroups = testScenario.events.toTestEventGroups(),
+            eventGroups = testScenario.events.toTestEventGroups(disabledGroupIds),
             counters = testScenario.counters,
             imageDetector = mockImageDetector,
             androidExecutor = mockAndroidExecutor,
@@ -233,13 +237,13 @@ class ProcessingTests {
     }
 
     /**
-     * Use case: 3 events, all enabled. The first one have keepDetecting set to true, the others to false. All
-     * image conditions will be detected.
-     * Expected behaviour: The first event is detected; as it is keepDetecting, it continues and the second event is
-     * detected; as it is not keepDetecting, it stops here and event3 is not checked.
+     * Use case: 3 events, all enabled. The first one is CONTINUE, the others are BREAK_FRAME. All image conditions
+     * will be detected.
+     * Expected behaviour: The first event is detected; as it is CONTINUE, the second event is detected; as it is
+     * BREAK_FRAME, the frame processing stops here and event3 is not checked.
      */
     @Test
-    fun `Event keepDetecting property behaviour`() = runTest {
+    fun `Event executionFlow CONTINUE then BREAK_FRAME behaviour`() = runTest {
         // Given
         val scenarioId = testsData.newScenarioId()
         val eventId1 = testsData.newEventId()
@@ -310,12 +314,12 @@ class ProcessingTests {
     }
 
     /**
-     * Use case: 3 trigger events, all enabled, without keepDetecting. The first and last one are already fulfilled
+     * Use case: 3 trigger events, all enabled, all BREAK_FRAME. The first and last one are already fulfilled
      * (=0 counters), the second one is not.
      * Expected behaviour: the processing stops after the first fulfilled event.
      */
     @Test
-    fun `Processor stops at the first fulfilled TriggerEvent without keepDetecting`() = runTest {
+    fun `Processor stops at the first fulfilled TriggerEvent with BREAK_FRAME`() = runTest {
         val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(EventExecutionFlow.BREAK_FRAME)
 
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
@@ -324,12 +328,12 @@ class ProcessingTests {
     }
 
     /**
-     * Use case: 3 trigger events, all enabled, with keepDetecting. The first and last one are already fulfilled
+     * Use case: 3 trigger events, all enabled, all CONTINUE. The first and last one are already fulfilled
      * (=0 counters), the second one is not.
      * Expected behaviour: all trigger events are verified, only 1 & 3 are fulfilled
      */
     @Test
-    fun `Processor checks all TriggerEvents with keepDetecting`() = runTest {
+    fun `Processor checks all TriggerEvents with CONTINUE`() = runTest {
         val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(EventExecutionFlow.CONTINUE)
 
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
@@ -722,4 +726,183 @@ class ProcessingTests {
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
         mockProcessingListener.verifyTriggerEventNotProcessed(testEvent2)
     }
+
+    /**
+     * Use case: 2 groups of 2 trigger events, all fulfilled. The first event of group A is BREAK_GROUP, the others
+     * are CONTINUE.
+     * Expected behaviour: the second event of group A is skipped, both events of group B are evaluated on the same
+     * frame.
+     */
+    @Test
+    fun `BREAK_GROUP skips the rest of its group and continues with the next group`() = runTest {
+        val groups = BreakGroupTestGroups()
+        val eventA1 = groups.newEvent(groups.groupA, executionFlow = EventExecutionFlow.BREAK_GROUP)
+        val eventA2 = groups.newEvent(groups.groupA)
+        val eventB1 = groups.newEvent(groups.groupB)
+        val eventB2 = groups.newEvent(groups.groupB)
+
+        scenarioProcessor = createScenarioProcessor(groups.toTestScenario(eventA1, eventA2, eventB1, eventB2)).apply {
+            process(testsData.newMockedScreenBitmap())
+        }
+
+        inOrder(mockProcessingListener).apply {
+            verify(mockProcessingListener).onEventProcessingStarted(eventA1)
+            verify(mockProcessingListener).onEventProcessingStarted(eventB1)
+            verify(mockProcessingListener).onEventProcessingStarted(eventB2)
+        }
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventA2)
+    }
+
+    /**
+     * Use case: 2 groups. Group A has a single unfulfilled event, group B has 2 fulfilled events, the first one being
+     * BREAK_GROUP.
+     * Expected behaviour: the frame ends after the BREAK_GROUP event, and the next frame restarts at group A.
+     */
+    @Test
+    fun `BREAK_GROUP in the last group ends the frame`() = runTest {
+        val groups = BreakGroupTestGroups()
+        val eventA1 = groups.newEvent(groups.groupA, isFulfilled = false)
+        val eventB1 = groups.newEvent(groups.groupB, executionFlow = EventExecutionFlow.BREAK_GROUP)
+        val eventB2 = groups.newEvent(groups.groupB)
+
+        scenarioProcessor = createScenarioProcessor(groups.toTestScenario(eventA1, eventB1, eventB2)).apply {
+            process(testsData.newMockedScreenBitmap())
+            process(testsData.newMockedScreenBitmap())
+        }
+
+        inOrder(mockProcessingListener).apply {
+            repeat(2) {
+                verify(mockProcessingListener).onEventProcessingStarted(eventA1)
+                verify(mockProcessingListener).onEventProcessingStarted(eventB1)
+            }
+        }
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventB2)
+    }
+
+    /**
+     * Use case: 2 groups of 2 fulfilled trigger events, group B is disabled. The first event of group A is
+     * BREAK_GROUP.
+     * Expected behaviour: nothing else is evaluated on the frame, the scenario is not stopped.
+     */
+    @Test
+    fun `BREAK_GROUP followed by a disabled group evaluates nothing else`() = runTest {
+        val groups = BreakGroupTestGroups()
+        val eventA1 = groups.newEvent(groups.groupA, executionFlow = EventExecutionFlow.BREAK_GROUP)
+        val eventA2 = groups.newEvent(groups.groupA)
+        val eventB1 = groups.newEvent(groups.groupB)
+        val eventB2 = groups.newEvent(groups.groupB)
+
+        scenarioProcessor = createScenarioProcessor(
+            testScenario = groups.toTestScenario(eventA1, eventA2, eventB1, eventB2),
+            disabledGroupIds = setOf(groups.groupB),
+        ).apply {
+            process(testsData.newMockedScreenBitmap())
+        }
+
+        mockProcessingListener.verifyTriggerEventFulfilled(eventA1, true)
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventA2)
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventB1)
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventB2)
+        verify(mockEndListener, never()).onStopRequested()
+    }
+
+    /**
+     * Use case: 2 groups, group B is disabled. The first event of group A is BREAK_GROUP and enables group B.
+     * Expected behaviour: group B is evaluated on the same frame, the rest of group A is not.
+     */
+    @Test
+    fun `BREAK_GROUP event enabling the next group evaluates it on the same frame`() = runTest {
+        val groups = BreakGroupTestGroups()
+        val eventA1Id = testsData.newEventId()
+        val eventA1 = groups.newEvent(
+            groupId = groups.groupA,
+            eventId = eventA1Id,
+            executionFlow = EventExecutionFlow.BREAK_GROUP,
+            actions = listOf(
+                testsData.newToggleEventAction(
+                    eventId = eventA1Id,
+                    toggles = listOf(
+                        TestEventToggle(groups.groupB, ToggleEvent.ToggleType.ENABLE, ToggleTarget.EVENT_GROUP),
+                    ),
+                ),
+            ),
+        )
+        val eventA2 = groups.newEvent(groups.groupA)
+        val eventB1 = groups.newEvent(groups.groupB)
+
+        scenarioProcessor = createScenarioProcessor(
+            testScenario = groups.toTestScenario(eventA1, eventA2, eventB1),
+            disabledGroupIds = setOf(groups.groupB),
+        ).apply {
+            process(testsData.newMockedScreenBitmap())
+        }
+
+        inOrder(mockProcessingListener).apply {
+            verify(mockProcessingListener).onEventProcessingStarted(eventA1)
+            verify(mockProcessingListener).onEventProcessingStarted(eventB1)
+        }
+        mockProcessingListener.verifyTriggerEventNotProcessed(eventA2)
+    }
+
+    /**
+     * Use case: 1 group of 2 fulfilled trigger events, the first one is BREAK_GROUP with a cooldown.
+     * Expected behaviour: first frame, the second event is skipped. Second frame, the first event is under cooldown,
+     * so it doesn't skip the group, and the second event is evaluated.
+     */
+    @Test
+    fun `BREAK_GROUP event under cooldown does not skip its group`() = runTest {
+        val groups = BreakGroupTestGroups()
+        val eventA1 = groups.newEvent(
+            groupId = groups.groupA,
+            executionFlow = EventExecutionFlow.BREAK_GROUP,
+            cooldownMs = 60_000L,
+        )
+        val eventA2 = groups.newEvent(groups.groupA, executionFlow = EventExecutionFlow.BREAK_FRAME)
+
+        scenarioProcessor = createScenarioProcessor(groups.toTestScenario(eventA1, eventA2)).apply {
+            process(testsData.newMockedScreenBitmap())
+            mockProcessingListener.verifyTriggerEventNotProcessed(eventA2)
+
+            process(testsData.newMockedScreenBitmap())
+        }
+
+        mockProcessingListener.verifyTriggerEventFulfilled(eventA1, true, processedCount = 1)
+        mockProcessingListener.verifyTriggerEventFulfilled(eventA2, true, processedCount = 1)
+    }
+
+    /** Builds trigger events in 2 groups, fulfilled by a counter always at 0, or never by one never at 10. */
+    private inner class BreakGroupTestGroups {
+        val scenarioId: Identifier = testsData.newScenarioId()
+        val groupA: Identifier = Identifier(databaseId = 100L)
+        val groupB: Identifier = Identifier(databaseId = 200L)
+
+        fun newEvent(
+            groupId: Identifier,
+            eventId: Identifier = testsData.newEventId(),
+            isFulfilled: Boolean = true,
+            executionFlow: EventExecutionFlow = EventExecutionFlow.CONTINUE,
+            cooldownMs: Long = 0L,
+            actions: List<Action> = listOf(testsData.newCounterAction(eventId, COUNTER_NAME, OperationType.ADD, 0.0)),
+        ): Event = testsData.newTestTriggerEvent(
+            eventId = eventId,
+            scenarioId = scenarioId,
+            groupId = groupId,
+            executionFlow = executionFlow,
+            cooldownMs = cooldownMs,
+            conditions = listOf(
+                testsData.newTestCounterTriggerCondition(eventId, COUNTER_NAME, EQUALS, if (isFulfilled) 0.0 else 10.0)
+            ),
+            actions = actions,
+        )
+
+        fun toTestScenario(vararg events: Event): TestScenario =
+            testsData.newTestScenario(
+                scenarioId = scenarioId,
+                triggerEvents = events.toList(),
+                counters = listOf(Counter(COUNTER_NAME, 0.0, scenarioId)),
+            )
+    }
 }
+
+/** Counter used by the BREAK_GROUP tests trigger events. */
+private const val COUNTER_NAME = "A"

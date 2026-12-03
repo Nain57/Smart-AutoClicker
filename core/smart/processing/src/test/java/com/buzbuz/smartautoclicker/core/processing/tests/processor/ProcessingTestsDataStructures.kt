@@ -21,6 +21,7 @@ import android.graphics.Point
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
@@ -48,6 +49,7 @@ internal data class TestImageCondition(
 internal data class TestEventToggle(
     val targetId: Identifier,
     val toggleType: ToggleEvent.ToggleType,
+    val toggleTarget: ToggleTarget = ToggleTarget.EVENT,
 )
 
 internal fun TestImageCondition.expectedResult(detected: Boolean) = ProcessedConditionResult.Screen(

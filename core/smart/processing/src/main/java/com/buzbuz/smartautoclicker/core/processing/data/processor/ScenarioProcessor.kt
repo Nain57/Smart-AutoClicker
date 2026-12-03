@@ -22,6 +22,7 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
@@ -160,8 +161,11 @@ internal class ScenarioProcessor(
                 releaseHeldEventIfUnfulfilled(heldEvent)
             }
 
-            // Check all events
+            // Check all events. They are ordered by group, so a group skipped by a BREAK_GROUP event is contiguous.
+            var skippedGroupId: Identifier? = null
             for (event in processingState.getEvents()) {
+                // A previous event of this group requested to skip the rest of it
+                if (event.groupId == skippedGroupId) continue
                 // No conditions ? This should not happen, skip this event
                 if (event.conditions.isEmpty()) continue
                 // Enabled state of the event might have changed during the loop
@@ -174,7 +178,11 @@ internal class ScenarioProcessor(
                 val results = verifyConditions(event)
                 if (results.fulfilled == true) {
                     executeEventActions(event, results)
-                    if (event.executionFlow != EventExecutionFlow.CONTINUE) break
+                    when (event.executionFlow) {
+                        EventExecutionFlow.BREAK_FRAME -> break
+                        EventExecutionFlow.BREAK_GROUP -> skippedGroupId = event.groupId
+                        EventExecutionFlow.CONTINUE -> Unit
+                    }
                 }
 
                 // Stop processing if requested

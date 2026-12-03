@@ -29,7 +29,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
-import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
@@ -177,20 +176,22 @@ internal object ProcessingTestData {
     fun newTestTriggerEvent(
         eventId: Identifier,
         scenarioId: Identifier,
+        groupId: Identifier = scenarioId,
         enabledOnStart: Boolean = true,
         conditions: List<TriggerCondition>,
         actions: List<Action>,
         executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
+        cooldownMs: Long = 0L,
     ) = Event(
         id = eventId,
-        groupId = scenarioId,
+        groupId = groupId,
         enabledOnStart = enabledOnStart,
         executionFlow = executionFlow,
         conditions = conditions,
         actions = actions,
         name = "TestTriggerEvent",  // No impact on processor
         priority = 0,               // Set correctly once added to a test scenario
-        cooldownMs = 0L,
+        cooldownMs = cooldownMs,
     )
 
     fun newTestCounterTriggerCondition(
@@ -246,7 +247,7 @@ internal object ProcessingTestData {
                 EventToggle(
                     id = newEventToggleId(),
                     actionId = actionId,
-                    toggleTarget = ToggleTarget.EVENT,
+                    toggleTarget = toggle.toggleTarget,
                     toggleTargetId = toggle.targetId,
                     toggleType = toggle.toggleType,
                 )
