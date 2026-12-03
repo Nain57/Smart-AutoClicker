@@ -17,10 +17,12 @@
 package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 internal object EventTestsData {
@@ -57,9 +59,9 @@ internal object EventTestsData {
         name: String = EVENT_NAME,
         enabledOnStart: Boolean = EVENT_ENABLED_ON_START,
         priority: Int = 0,
-        keepDetecting: Boolean = false,
+        executionFlow: EventExecutionFlowType = EventExecutionFlowType.BREAK_FRAME,
         cooldownMs: Long = 0,
-    ) = EventEntity(id, groupId, name, priority, enabledOnStart, keepDetecting, cooldownMs)
+    ) = EventEntity(id, groupId, name, priority, enabledOnStart, executionFlow, cooldownMs)
 
     fun getNewEvent(
         id: Long = EVENT_ID,
@@ -69,8 +71,8 @@ internal object EventTestsData {
         actions: List<Action> = emptyList(),
         conditions: List<Condition> = emptyList(),
         priority: Int = 0,
-        keepDetecting: Boolean = false,
+        executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs: Long = 0,
     ) = Event(id.asIdentifier(), groupId.asIdentifier(), name, enabledOnStart, actions, conditions,
-        keepDetecting, cooldownMs, priority)
+        executionFlow, cooldownMs, priority)
 }

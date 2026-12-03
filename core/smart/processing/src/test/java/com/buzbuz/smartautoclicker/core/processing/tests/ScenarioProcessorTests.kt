@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.GestureHold
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
@@ -1384,7 +1385,7 @@ class ScenarioProcessorTests {
             groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             enabledOnStart = true,
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
             actions = listOf(newHoldGestureAction()),
@@ -1561,7 +1562,7 @@ class ScenarioProcessorTests {
             groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             enabledOnStart = true,
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
             actions = listOf(newHoldGestureAction()),
@@ -1702,7 +1703,7 @@ class ScenarioProcessorTests {
             groupId = Identifier(databaseId = 1L),
             name = "Trigger",
             enabledOnStart = true,
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
             actions = listOf(newHoldGestureAction()),

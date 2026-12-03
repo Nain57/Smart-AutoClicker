@@ -40,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
@@ -349,7 +350,7 @@ class EditedItemsBuilderTest {
         conditions = conditions,
         actions = actions,
         priority = 0,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0L,
     )
 

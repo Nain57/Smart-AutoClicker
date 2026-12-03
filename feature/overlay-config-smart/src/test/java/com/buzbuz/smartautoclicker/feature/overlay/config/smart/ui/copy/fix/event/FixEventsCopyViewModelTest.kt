@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event.toUiEvent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.copy.unreachable.IsEventRelatedToUnreachableItemUseCase
@@ -191,7 +192,7 @@ class FixEventsCopyViewModelTest {
                     restartWhenReached = false,
                 ),
             ),
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
         )

@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -299,7 +300,7 @@ class EventDialogViewModelTest {
 
         viewModel.toggleKeepDetectingState()
 
-        assertTrue(editedEvent().keepDetecting)
+        assertEquals(EventExecutionFlow.CONTINUE, editedEvent().executionFlow)
     }
 
     @Test
@@ -503,7 +504,7 @@ class EventDialogViewModelTest {
         enabledOnStart = true,
         actions = actions,
         conditions = conditions,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = cooldownMs,
         priority = 0,
     )

@@ -28,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
@@ -224,7 +225,7 @@ class DetectorEngineBitmapCacheTests {
         conditions = conditions.toList(),
         actions = emptyList(),
         enabledOnStart = true,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0L,
     )
 

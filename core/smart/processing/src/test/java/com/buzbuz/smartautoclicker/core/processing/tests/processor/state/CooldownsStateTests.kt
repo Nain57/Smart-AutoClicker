@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.tests.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.CooldownsState
 
 import org.junit.Assert.assertFalse
@@ -42,7 +43,7 @@ class CooldownsStateTests {
         conditions = emptyList(),
         enabledOnStart = true,
         priority = 0,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = cooldownMs,
     )
 
@@ -141,7 +142,7 @@ class CooldownsStateTests {
             groupId = Identifier(databaseId = 1L),
             name = "TestTrigger",
             enabledOnStart = true,
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
             actions = emptyList(),

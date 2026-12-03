@@ -44,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
@@ -198,7 +199,7 @@ class ConditionExpressionBackupRoundTripTests {
                 ),
             ),
             conditions = listOf(conditionA, conditionB, conditionC),
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = 0,
         )

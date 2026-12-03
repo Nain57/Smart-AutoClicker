@@ -31,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 
@@ -532,7 +533,7 @@ class ScalingManagerTests {
             actions = emptyList(),                      // Unused in scaling
             enabledOnStart = true,                      // Unused in scaling
             priority = 0,                               // Unused in scaling
-            keepDetecting = false,                      // Unused in scaling
+            executionFlow = EventExecutionFlow.BREAK_FRAME,                      // Unused in scaling
             cooldownMs = 0,                             // Unused in scaling
         )
 

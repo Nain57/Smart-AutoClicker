@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 
@@ -67,7 +68,7 @@ internal fun LegacyCompleteScenario.toCompleteScenario(groupNames: LegacyEventGr
             completeEvent.copy(
                 event = completeEvent.event.copy(
                     priority = index,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlowType.CONTINUE,
                     detectionCooldownMs = 0L,
                 ),
             )

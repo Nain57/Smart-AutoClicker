@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
@@ -392,7 +393,7 @@ class FixEventChildrenCopyViewModelTest {
             enabledOnStart = true,
             actions = actions,
             conditions = conditions,
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0,
             priority = 0,
         )

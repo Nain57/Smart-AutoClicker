@@ -59,6 +59,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ScenarioEditor
 
@@ -167,7 +168,7 @@ class EditedItemsBuilder internal constructor(
             priority = editor.getEditedGroupEventsCount(groupId),
             conditions = emptyList(),
             actions = emptyList(),
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
         )
 

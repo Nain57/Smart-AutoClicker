@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation.EQUALS
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
@@ -254,7 +255,7 @@ class ProcessingTests {
                     eventId = eventId1,
                     scenarioId = scenarioId,
                     enabledOnStart = true,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlow.CONTINUE,
                     conditions = listOf(testConditionEvt1),
                     actions = listOf(testsData.newPauseAction(eventId1)),
                 ),
@@ -262,7 +263,7 @@ class ProcessingTests {
                     eventId = eventId2,
                     scenarioId = scenarioId,
                     enabledOnStart = true,
-                    keepDetecting = false,
+                    executionFlow = EventExecutionFlow.BREAK_FRAME,
                     conditions = listOf(testConditionEvt2),
                     actions = listOf(testsData.newPauseAction(eventId2)),
                 ),
@@ -270,7 +271,7 @@ class ProcessingTests {
                     eventId = eventId3,
                     scenarioId = scenarioId,
                     enabledOnStart = true,
-                    keepDetecting = false,
+                    executionFlow = EventExecutionFlow.BREAK_FRAME,
                     conditions = listOf(testConditionEvt3),
                     actions = listOf(testsData.newPauseAction(eventId3)),
                 ),
@@ -315,7 +316,7 @@ class ProcessingTests {
      */
     @Test
     fun `Processor stops at the first fulfilled TriggerEvent without keepDetecting`() = runTest {
-        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(keepDetecting = false)
+        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(EventExecutionFlow.BREAK_FRAME)
 
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
         mockProcessingListener.verifyTriggerEventNotProcessed(testEvent2)
@@ -329,14 +330,14 @@ class ProcessingTests {
      */
     @Test
     fun `Processor checks all TriggerEvents with keepDetecting`() = runTest {
-        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(keepDetecting = true)
+        val (testEvent1, testEvent2, testEvent3) = processThreeCounterTriggerEvents(EventExecutionFlow.CONTINUE)
 
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent1, true)
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent2, false)
         mockProcessingListener.verifyTriggerEventFulfilled(testEvent3, true)
     }
 
-    private suspend fun processThreeCounterTriggerEvents(keepDetecting: Boolean): List<Event> {
+    private suspend fun processThreeCounterTriggerEvents(executionFlow: EventExecutionFlow): List<Event> {
         val scenarioId = testsData.newScenarioId()
         val eventId1 = testsData.newEventId()
         val eventId2 = testsData.newEventId()
@@ -349,7 +350,7 @@ class ProcessingTests {
             eventId = eventId1,
             scenarioId = scenarioId,
             enabledOnStart = true,
-            keepDetecting = keepDetecting,
+            executionFlow = executionFlow,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId1, "A", EQUALS, 0.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "A", OperationType.ADD, 0.0)),
         )
@@ -357,7 +358,7 @@ class ProcessingTests {
             eventId = eventId2,
             scenarioId = scenarioId,
             enabledOnStart = true,
-            keepDetecting = keepDetecting,
+            executionFlow = executionFlow,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId2, "B", EQUALS, 10.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "B", OperationType.ADD, 0.0)),
         )
@@ -365,7 +366,7 @@ class ProcessingTests {
             eventId = eventId3,
             scenarioId = scenarioId,
             enabledOnStart = true,
-            keepDetecting = keepDetecting,
+            executionFlow = executionFlow,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId3, "C", EQUALS, 0.0)),
             actions = listOf(testsData.newCounterAction(eventId1, "C", OperationType.ADD, 0.0)),
         )
@@ -404,7 +405,7 @@ class ProcessingTests {
                     eventId = eventId1,
                     scenarioId = scenarioId,
                     enabledOnStart = true,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlow.CONTINUE,
                     conditions = listOf(testConditionEvt1),
                     actions = listOf(testsData.newPauseAction(eventId1)),
                 ),
@@ -412,7 +413,7 @@ class ProcessingTests {
                     eventId = eventId2,
                     scenarioId = scenarioId,
                     enabledOnStart = true,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlow.CONTINUE,
                     conditions = listOf(testConditionEvt2),
                     actions = listOf(testsData.newPauseAction(eventId2)),
                 ),
@@ -570,7 +571,7 @@ class ProcessingTests {
 
     /**
      * Use case: 2 events, event1 has a long cooldown, event2 has no cooldown. Both are detected.
-     * event1 has keepDetecting = true so event2 is also evaluated on the same frame.
+     * event1 has executionFlow = EventExecutionFlow.CONTINUE so event2 is also evaluated on the same frame.
      * Expected behaviour: on frame 2, event1 is skipped due to cooldown but event2 is still processed normally.
      */
     @Test
@@ -587,7 +588,7 @@ class ProcessingTests {
                 testsData.newTestImageEvent(
                     eventId = eventId1,
                     scenarioId = scenarioId,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlow.CONTINUE,
                     cooldownMs = 10_000L,
                     conditions = listOf(testCondition1),
                     actions = listOf(testsData.newPauseAction(eventId1)),
@@ -595,7 +596,7 @@ class ProcessingTests {
                 testsData.newTestImageEvent(
                     eventId = eventId2,
                     scenarioId = scenarioId,
-                    keepDetecting = true,
+                    executionFlow = EventExecutionFlow.CONTINUE,
                     cooldownMs = 0L,
                     conditions = listOf(testCondition2),
                     actions = listOf(testsData.newPauseAction(eventId2)),
@@ -688,7 +689,7 @@ class ProcessingTests {
             eventId = eventId1,
             scenarioId = scenarioId,
             enabledOnStart = true,
-            keepDetecting = true,
+            executionFlow = EventExecutionFlow.CONTINUE,
             conditions = listOf(testsData.newTestCounterTriggerCondition(eventId1, "A", EQUALS, 0.0)),
             actions = listOf(
                 testsData.newToggleEventAction(

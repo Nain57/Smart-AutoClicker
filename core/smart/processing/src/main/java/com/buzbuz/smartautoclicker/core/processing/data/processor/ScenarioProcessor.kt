@@ -27,6 +27,7 @@ import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFingerMotion.Release.Hold
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.ActionExecutor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -173,7 +174,7 @@ internal class ScenarioProcessor(
                 val results = verifyConditions(event)
                 if (results.fulfilled == true) {
                     executeEventActions(event, results)
-                    if (!event.keepDetecting) break
+                    if (event.executionFlow != EventExecutionFlow.CONTINUE) break
                 }
 
                 // Stop processing if requested

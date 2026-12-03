@@ -446,3 +446,14 @@ fun getV28Actions() = "SELECT * FROM action_table ORDER BY id"
 fun getV28Action(actionId: Long) = "SELECT * FROM action_table WHERE id = $actionId"
 fun getV28Conditions() = "SELECT * FROM condition_table ORDER BY id"
 fun getV28IntentExtras() = "SELECT * FROM intent_extra_table ORDER BY id"
+
+fun getInsertV28Event(id: Long, groupId: Long, name: String, keepDetecting: Boolean?, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, priority, enabled_on_start, keep_detecting, detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $priority, 0, ${keepDetecting.toSqlite()}, 1500)
+    """.trimIndent()
+
+
+// ----- Utils for Database V29 -----
+
+fun getV29Event(eventId: Long) = "SELECT * FROM event_table WHERE id = $eventId"

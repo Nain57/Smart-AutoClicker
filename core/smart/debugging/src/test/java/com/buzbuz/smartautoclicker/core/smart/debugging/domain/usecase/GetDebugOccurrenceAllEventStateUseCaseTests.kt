@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
@@ -76,7 +77,7 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
             enabledOnStart = enabledOnStart,
             actions = emptyList(),
             conditions = emptyList(),
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0L,
             priority = priority,
         )

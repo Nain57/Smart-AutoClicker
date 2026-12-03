@@ -38,6 +38,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 
@@ -145,6 +146,45 @@ class SmartScenarioBackupRoundTripTests {
         assertEquals(sourceGroupsBefore, dataSource.getEventGroups(scenario.id.databaseId))
     }
 
+    @Test
+    fun executionFlow_restored_allValuesKept() = runTest {
+        val groupId = Identifier(tempId = 1L)
+        val events = EventExecutionFlow.entries.mapIndexed { index, executionFlow ->
+            val eventId = Identifier(tempId = 10L + index)
+            newEvent(
+                id = eventId,
+                groupId = groupId,
+                name = executionFlow.name,
+                action = Pause(
+                    id = Identifier(tempId = 100L + index),
+                    eventId = eventId,
+                    name = "Pause",
+                    priority = 0,
+                    pauseDuration = 50,
+                ),
+                executionFlow = executionFlow,
+            ).copy(priority = index)
+        }
+        assertTrue(
+            dataSource.updateScenario(
+                scenario = scenario,
+                eventGroups = listOf(newGroup(groupId, "Group", priority = 0, events = events)),
+                counters = emptyList(),
+                onImageConditionsRemoved = {},
+            )
+        )
+        val backup = encodeThenDecode(checkNotNull(codec.getBackupScenario(scenario.id.databaseId)))
+
+        val restoredScenarioId = checkNotNull(
+            dataSource.addCompleteScenario(backup.scenario.content, onImageConditionsRemoved = {})
+        )
+
+        assertEquals(
+            EventExecutionFlow.entries.associateBy { it.name },
+            dataSource.getEventGroups(restoredScenarioId).single().events.associate { it.name to it.executionFlow },
+        )
+    }
+
     /**
      * Group "Togglers" holds an event whose action disables the group "Targets" and enables the event "Target event",
      * which is in the "Targets" group.
@@ -236,7 +276,13 @@ class SmartScenarioBackupRoundTripTests {
             events = events,
         )
 
-    private fun newEvent(id: Identifier, groupId: Identifier, name: String, action: Action): Event =
+    private fun newEvent(
+        id: Identifier,
+        groupId: Identifier,
+        name: String,
+        action: Action,
+        executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
+    ): Event =
         Event(
             id = id,
             groupId = groupId,
@@ -256,7 +302,7 @@ class SmartScenarioBackupRoundTripTests {
                     detectionType = 1,
                 )
             ),
-            keepDetecting = false,
+            executionFlow = executionFlow,
             cooldownMs = 0L,
             priority = 0,
         )

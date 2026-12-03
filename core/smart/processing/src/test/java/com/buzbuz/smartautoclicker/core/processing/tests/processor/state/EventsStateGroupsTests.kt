@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.tests.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.EventStateListener
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.EventsState
@@ -46,7 +47,7 @@ class EventsStateGroupsTests {
         conditions = emptyList(),
         enabledOnStart = enabledOnStart,
         priority = priority,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0L,
     )
 

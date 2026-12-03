@@ -23,6 +23,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -51,11 +53,21 @@ class EventMapperTests {
     }
 
     @Test
-    fun event_toEntity_withCooldownAndKeepDetecting() {
+    fun event_toEntity_withCooldown() {
         assertEquals(
-            EventTestsData.getNewEventEntity(cooldownMs = 1500L, keepDetecting = true),
-            EventTestsData.getNewEvent(cooldownMs = 1500L, keepDetecting = true).toEntity(),
+            EventTestsData.getNewEventEntity(cooldownMs = 1500L),
+            EventTestsData.getNewEvent(cooldownMs = 1500L).toEntity(),
         )
+    }
+
+    @Test
+    fun event_toEntity_executionFlow() {
+        EventExecutionFlow.entries.forEach { executionFlow ->
+            assertEquals(
+                EventTestsData.getNewEventEntity(executionFlow = EventExecutionFlowType.valueOf(executionFlow.name)),
+                EventTestsData.getNewEvent(executionFlow = executionFlow).toEntity(),
+            )
+        }
     }
 
     @Test
@@ -96,29 +108,45 @@ class EventMapperTests {
     }
 
     @Test
-    fun event_toDomain_withCooldownAndKeepDetecting() {
+    fun event_toDomain_withCooldown() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewEventEntity(cooldownMs = 1500L, keepDetecting = true),
+            event = EventTestsData.getNewEventEntity(cooldownMs = 1500L),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewEvent(cooldownMs = 1500L, keepDetecting = true),
+            EventTestsData.getNewEvent(cooldownMs = 1500L),
             completeEvent.toDomainEvent(),
         )
     }
 
     @Test
-    fun event_toDomain_nullCooldownAndKeepDetecting_defaultValues() {
+    fun event_toDomain_executionFlow() {
+        EventExecutionFlowType.entries.forEach { executionFlow ->
+            val completeEvent = CompleteEventEntity(
+                event = EventTestsData.getNewEventEntity(executionFlow = executionFlow),
+                actions = emptyList(),
+                conditions = emptyList(),
+            )
+
+            assertEquals(
+                EventTestsData.getNewEvent(executionFlow = EventExecutionFlow.valueOf(executionFlow.name)),
+                completeEvent.toDomainEvent(),
+            )
+        }
+    }
+
+    @Test
+    fun event_toDomain_nullCooldown_defaultValue() {
         val completeEvent = CompleteEventEntity(
-            event = EventTestsData.getNewEventEntity().copy(detectionCooldownMs = null, keepDetecting = null),
+            event = EventTestsData.getNewEventEntity().copy(detectionCooldownMs = null),
             actions = emptyList(),
             conditions = emptyList(),
         )
 
         assertEquals(
-            EventTestsData.getNewEvent(cooldownMs = 0L, keepDetecting = false),
+            EventTestsData.getNewEvent(cooldownMs = 0L),
             completeEvent.toDomainEvent(),
         )
     }

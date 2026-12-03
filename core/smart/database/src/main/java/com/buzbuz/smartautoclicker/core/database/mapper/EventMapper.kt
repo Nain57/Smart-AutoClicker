@@ -18,9 +18,11 @@ package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.sortedByPriority
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 
 
 /**
@@ -33,7 +35,7 @@ internal fun Event.toEntity(groupDbId: Long = groupId.databaseId): EventEntity =
         groupId = groupDbId,
         name = name,
         priority = priority,
-        keepDetecting = keepDetecting,
+        executionFlow = executionFlow.toEntity(),
         enabledOnStart = enabledOnStart,
         detectionCooldownMs = cooldownMs,
     )
@@ -46,8 +48,13 @@ internal fun CompleteEventEntity.toDomainEvent(cleanIds: Boolean = false): Event
         name= event.name,
         priority = event.priority,
         enabledOnStart = event.enabledOnStart,
-        keepDetecting = event.keepDetecting == true,
+        executionFlow = event.executionFlow.toDomain(),
         actions = actions.map { it.toDomain(cleanIds) }.sortedByPriority().toMutableList(),
         conditions = conditions.map { it.toDomain(cleanIds) }.sortedByPriority().toMutableList(),
         cooldownMs = event.detectionCooldownMs ?: 0L,
     )
+
+
+private fun EventExecutionFlow.toEntity(): EventExecutionFlowType = EventExecutionFlowType.valueOf(name)
+
+private fun EventExecutionFlowType.toDomain(): EventExecutionFlow = EventExecutionFlow.valueOf(name)

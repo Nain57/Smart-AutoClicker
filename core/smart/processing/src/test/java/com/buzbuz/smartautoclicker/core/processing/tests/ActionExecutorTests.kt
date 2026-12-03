@@ -46,6 +46,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTa
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.ActionExecutor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -93,7 +94,7 @@ class ActionExecutorTests {
         private val TEST_TARGET_GROUP_ID = Identifier(databaseId = 200L)
 
         fun getNewDefaultEvent(conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
-            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", true, actions, conditions, keepDetecting = false, cooldownMs = 0, priority = 0)
+            Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", true, actions, conditions, executionFlow = EventExecutionFlow.BREAK_FRAME, cooldownMs = 0, priority = 0)
 
         fun getNewDefaultClickUserPos(id: Long, duration: Long = TEST_DURATION) =
             Click(Identifier(databaseId = id), TEST_EVENT_ID, TEST_NAME, 0, duration,

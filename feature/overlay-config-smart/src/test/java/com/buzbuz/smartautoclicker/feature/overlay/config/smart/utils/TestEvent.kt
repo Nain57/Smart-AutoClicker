@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 
 internal val TEST_GROUP_ID = Identifier(databaseId = 1_000L)
 
@@ -30,7 +31,7 @@ internal fun testEvent(
     actions: List<Action> = emptyList(),
     conditions: List<Condition> = emptyList(),
     enabledOnStart: Boolean = true,
-    keepDetecting: Boolean = false,
+    executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
     cooldownMs: Long = 0L,
     priority: Int = 0,
 ): Event = Event(
@@ -40,7 +41,7 @@ internal fun testEvent(
     enabledOnStart = enabledOnStart,
     actions = actions,
     conditions = conditions,
-    keepDetecting = keepDetecting,
+    executionFlow = executionFlow,
     cooldownMs = cooldownMs,
     priority = priority,
 )

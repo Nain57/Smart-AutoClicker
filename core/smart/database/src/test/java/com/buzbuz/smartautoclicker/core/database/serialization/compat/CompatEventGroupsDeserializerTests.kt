@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.database.entity.ActionType
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteEventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.serialization.DeserializerFactory
 import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
@@ -307,7 +308,7 @@ class CompatEventGroupsDeserializerTests {
             assertEquals("screen", event.name)
             assertEquals(3, event.priority)
             assertEquals(false, event.enabledOnStart)
-            assertEquals(false, event.keepDetecting)
+            assertEquals(EventExecutionFlowType.BREAK_FRAME, event.executionFlow)
             assertEquals(1500L, event.detectionCooldownMs)
         }
     }
@@ -319,9 +320,20 @@ class CompatEventGroupsDeserializerTests {
         )
 
         result.screenGroup().events.single().event.let { event ->
-            assertEquals(false, event.keepDetecting)
+            assertEquals(EventExecutionFlowType.BREAK_FRAME, event.executionFlow)
             assertEquals(0L, event.detectionCooldownMs)
         }
+    }
+
+    @Test
+    fun screenEvent_keepDetecting_continue() {
+        val result = deserializer.deserializeCompleteScenario(
+            createJsonCompleteScenario(
+                listOf(createJsonCompleteEvent(id = 1L, type = TYPE_SCREEN, keepDetecting = true)),
+            )
+        )
+
+        assertEquals(EventExecutionFlowType.CONTINUE, result.screenGroup().events.single().event.executionFlow)
     }
 
     @Test
@@ -335,7 +347,7 @@ class CompatEventGroupsDeserializerTests {
         )
 
         result.triggerGroup().events.single().event.let { event ->
-            assertEquals(true, event.keepDetecting)
+            assertEquals(EventExecutionFlowType.CONTINUE, event.executionFlow)
             assertEquals(0L, event.detectionCooldownMs)
         }
     }

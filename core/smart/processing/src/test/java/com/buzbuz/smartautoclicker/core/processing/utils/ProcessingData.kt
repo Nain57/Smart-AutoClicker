@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 
 /** Test data and helpers for the detection tests. */
 internal object ProcessingData {
@@ -50,7 +51,7 @@ internal object ProcessingData {
         actions = actions.toMutableList(),
         conditions = conditions.map { condition -> condition.copy(link = ConditionLink(operator = operator)) },
         enabledOnStart = enableOnStart,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0,
     )
 

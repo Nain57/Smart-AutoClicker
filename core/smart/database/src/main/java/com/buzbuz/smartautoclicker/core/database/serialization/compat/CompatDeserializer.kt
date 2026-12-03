@@ -43,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditio
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
@@ -272,10 +273,10 @@ internal open class CompatDeserializer(
             ?: OPERATOR_DEFAULT_VALUE
 
         // Trigger events keep detecting without cooldown, this is set when they are moved into their group
-        var keepDetecting: Boolean? = null
+        var executionFlow = EventExecutionFlowType.BREAK_FRAME
         var cooldownMs: Long? = null
         if (type == LegacyEventType.IMAGE_EVENT) {
-            keepDetecting = jsonEvent.getBoolean("keepDetecting") ?: false
+            executionFlow = getLegacyExecutionFlow(jsonEvent.getBoolean("keepDetecting"))
             cooldownMs = jsonEvent.getLong("detectionCooldownMs") ?: 0L
         }
 
@@ -287,7 +288,7 @@ internal open class CompatDeserializer(
             name = jsonEvent.getString("name") ?: "",
             priority = jsonEvent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             enabledOnStart = jsonEvent.getBoolean("enabledOnStart") ?: true,
-            keepDetecting = keepDetecting,
+            executionFlow = executionFlow,
             detectionCooldownMs = cooldownMs,
         )
     }

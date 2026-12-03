@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.event
 import com.buzbuz.smartautoclicker.core.base.copy.GetCopyListEntriesUseCase
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditedItemsBuilder
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
@@ -332,7 +333,7 @@ class EventCopyViewModelTest {
             enabledOnStart = true,
             actions = emptyList(),
             conditions = emptyList(),
-            keepDetecting = false,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
             cooldownMs = 0,
             priority = 0,
         )

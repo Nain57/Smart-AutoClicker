@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import org.mockito.Mockito
@@ -128,7 +129,7 @@ internal object ProcessingTestData {
         eventId: Identifier,
         scenarioId: Identifier,
         enabledOnStart: Boolean = true,
-        keepDetecting: Boolean = false,
+        executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs: Long = 0L,
         conditions: List<TestImageCondition>,
         actions: List<Action>,
@@ -136,7 +137,7 @@ internal object ProcessingTestData {
         id = eventId,
         groupId = scenarioId,
         enabledOnStart = enabledOnStart,
-        keepDetecting = keepDetecting,
+        executionFlow = executionFlow,
         conditions = conditions.map { it.imageCondition },
         actions = actions,
         name = "TestImageEvent",    // No impact on processor
@@ -179,12 +180,12 @@ internal object ProcessingTestData {
         enabledOnStart: Boolean = true,
         conditions: List<TriggerCondition>,
         actions: List<Action>,
-        keepDetecting: Boolean = false,
+        executionFlow: EventExecutionFlow = EventExecutionFlow.BREAK_FRAME,
     ) = Event(
         id = eventId,
         groupId = scenarioId,
         enabledOnStart = enabledOnStart,
-        keepDetecting = keepDetecting,
+        executionFlow = executionFlow,
         conditions = conditions,
         actions = actions,
         name = "TestTriggerEvent",  // No impact on processor

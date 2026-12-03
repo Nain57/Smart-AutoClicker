@@ -33,6 +33,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.CompleteScenario
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventGroupEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
@@ -43,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ScenarioEntity
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatDeserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV26Deserializer
 import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV27Deserializer
+import com.buzbuz.smartautoclicker.core.database.serialization.compat.CompatV28Deserializer
 import com.buzbuz.smartautoclicker.core.database.utils.allEvents
 import com.buzbuz.smartautoclicker.core.database.utils.encodeToJsonObject
 
@@ -72,7 +74,7 @@ class DeserializerTests {
                     group = EventGroupEntity(id = 1, scenarioId = 1, name = "Group", enabledOnStart = false, priority = 3),
                     events = listOf(
                         CompleteEventEntity(
-                            event = EventEntity(1, 1, "Event", 0, true, keepDetecting = true, detectionCooldownMs = 0),
+                            event = EventEntity(1, 1, "Event", 0, true, EventExecutionFlowType.BREAK_GROUP, detectionCooldownMs = 0),
                             conditions = listOf(
                                 ConditionEntity(1, 1, "Condition", ConditionType.ON_IMAGE_DETECTED, 0, true, "/toto/tutu", 1, 2, 3, 4, 5, 1,
                                     openingParentheses = 1),
@@ -138,6 +140,14 @@ class DeserializerTests {
 
         assertTrue(deserializer is CompatV27Deserializer)
         assertFalse(deserializer is CompatV26Deserializer)
+    }
+
+    @Test
+    fun deserialization_beforeExecutionFlow_compatV28Deserializer() {
+        val deserializer = DeserializerFactory.create(context, 28)
+
+        assertTrue(deserializer is CompatV28Deserializer)
+        assertFalse(deserializer is CompatV27Deserializer)
     }
 
     @Test

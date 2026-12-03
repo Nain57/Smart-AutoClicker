@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.isConditionExpres
  * @param enabledOnStart Tells if the event should be evaluated with the scenario, or if it should be enabled by an action.
  * @param actions The list of action to execute when the [conditions] have been fulfilled.
  * @param conditions The list of conditions to fulfill to execute the [actions].
+ * @param executionFlow What the processor does once this event is fulfilled and its [actions] executed.
  *
  */
 data class Event(
@@ -46,7 +47,7 @@ data class Event(
     val enabledOnStart: Boolean,
     val actions: List<Action>,
     val conditions: List<Condition>,
-    val keepDetecting: Boolean,
+    val executionFlow: EventExecutionFlow,
     val cooldownMs: Long,
     override var priority: Int,
 ): Identifiable, Completable, Prioritizable {

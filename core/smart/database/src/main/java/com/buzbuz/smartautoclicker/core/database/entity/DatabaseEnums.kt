@@ -185,6 +185,17 @@ internal enum class EventToggleType {
 }
 
 
+/** What the processor does once an [EventEntity] is fulfilled and its actions are executed. */
+internal enum class EventExecutionFlowType {
+    /** Stop processing this frame. The next frame restarts from the first event of the list. */
+    BREAK_FRAME,
+    /** Skip the remaining events of this event's group, and continue with the next group on the same frame. */
+    BREAK_GROUP,
+    /** Continue with the next event of the list, on the same frame. */
+    CONTINUE,
+}
+
+
 /** What an [ActionType.INTENT] interacts with. */
 @Serializable(with = IntentTargetTypeSerializer::class)
 internal enum class IntentTargetType {

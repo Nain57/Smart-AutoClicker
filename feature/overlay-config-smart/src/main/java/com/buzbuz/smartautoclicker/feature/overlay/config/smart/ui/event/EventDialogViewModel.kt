@@ -32,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
@@ -126,7 +127,12 @@ class EventDialogViewModel @Inject constructor(
     }
 
     fun toggleKeepDetectingState() {
-        updateEditedEvent { oldValue -> oldValue.copy(keepDetecting = !oldValue.keepDetecting) }
+        updateEditedEvent { oldValue ->
+            val newFlow =
+                if (oldValue.executionFlow == EventExecutionFlow.CONTINUE) EventExecutionFlow.BREAK_FRAME
+                else EventExecutionFlow.CONTINUE
+            oldValue.copy(executionFlow = newFlow)
+        }
     }
 
     fun toggleCooldownState() {
@@ -185,7 +191,7 @@ class EventDialogViewModel @Inject constructor(
             conditionExpression = conditions.takeIf { it.isNotEmpty() }?.let(getConditionExpression::invoke),
             actions = actions.toChildrenUiItems(),
             conditions = conditions.map { condition -> condition.toUiItem() },
-            keepDetecting = keepDetecting,
+            keepDetecting = executionFlow == EventExecutionFlow.CONTINUE,
             cooldown = CooldownUiState(
                 isEnabled = cooldownMs > 0L,
                 value = unit.formatDuration(cooldownMs),

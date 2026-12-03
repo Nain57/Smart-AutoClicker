@@ -36,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionLink
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -114,7 +115,7 @@ class ConditionTargetTests {
         enabledOnStart = true,
         actions = actions,
         conditions = conditions,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0L,
         priority = 0,
     )
