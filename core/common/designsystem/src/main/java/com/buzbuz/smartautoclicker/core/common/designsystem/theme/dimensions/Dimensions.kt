@@ -38,6 +38,8 @@ data class Dimensions(
     val titleButtonWidth: Dp = 56.dp,
     val titleButtonIconSize: Dp = 20.dp,
     val overlayMenuButtonSize: Dp = 48.dp,
+    val segmentedButtonHeight: Dp = 32.dp,
+    val segmentedButtonMinWidth: Dp = 40.dp,
     val elevationLevel2: Dp = 3.dp,
     val elevationLevel3: Dp = 6.dp,
 )

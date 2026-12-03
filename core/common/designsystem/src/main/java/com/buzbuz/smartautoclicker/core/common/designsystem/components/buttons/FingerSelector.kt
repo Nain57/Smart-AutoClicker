@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,25 +54,23 @@ fun FingerSelector(
     val canAddFinger = fingerCount < MAX_FINGER_COUNT
     val buttonCount = if (canAddFinger) fingerCount + 1 else fingerCount
 
-    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+    KlickrSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         repeat(fingerCount) { index ->
-            SegmentedButton(
+            KlickrSegmentedButton(
                 selected = index == selectedIndex,
                 onClick = { onFingerClick(index) },
                 shape = SegmentedButtonDefaults.itemShape(index, buttonCount),
                 colors = klickrSegmentedButtonColors(isError = index in fingersInError),
-                icon = {},
                 label = { SegmentedButtonLabel(SegmentedButtonItem(text = "${index + 1}", icon = R.drawable.ds_ic_finger)) },
             )
         }
 
         if (canAddFinger) {
-            SegmentedButton(
+            KlickrSegmentedButton(
                 selected = false,
                 onClick = onAddClick,
                 shape = SegmentedButtonDefaults.itemShape(fingerCount, buttonCount),
                 colors = klickrSegmentedButtonColors(),
-                icon = {},
                 label = {
                     SegmentedButtonLabel(
                         SegmentedButtonItem(icon = R.drawable.ds_ic_add, contentDescription = addContentDescription)

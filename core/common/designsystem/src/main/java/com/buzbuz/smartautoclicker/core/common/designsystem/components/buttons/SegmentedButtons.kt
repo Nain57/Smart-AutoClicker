@@ -17,23 +17,34 @@
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,8 +52,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.zIndex
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
@@ -78,11 +93,11 @@ fun SegmentedButtons(
     enabled: Boolean = true,
     itemModifier: (index: Int) -> Modifier = { Modifier },
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+    KlickrSegmentedButtonRow(modifier = modifier) {
         items.forEachIndexed { index, item ->
             val selected = index == selectedIndex
 
-            SegmentedButton(
+            KlickrSegmentedButton(
                 selected = selected,
                 onClick = {
                     when {
@@ -94,9 +109,87 @@ fun SegmentedButtons(
                 modifier = itemModifier(index),
                 enabled = enabled,
                 colors = klickrSegmentedButtonColors(),
-                icon = {},
                 label = { SegmentedButtonLabel(item) },
             )
+        }
+    }
+}
+
+/**
+ * Compact replacement for the Material3 segmented button row: the Material one enforces a 40dp height, a 48dp touch
+ * target and reserves room for a selection icon, making it too large for the dialogs.
+ */
+@Composable
+internal fun KlickrSegmentedButtonRow(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .selectableGroup()
+            .width(IntrinsicSize.Min)
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(-SegmentedButtonDefaults.BorderWidth),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+@Composable
+internal fun RowScope.KlickrSegmentedButton(
+    selected: Boolean,
+    onClick: () -> Unit,
+    shape: Shape,
+    colors: SegmentedButtonColors,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val containerColor = when {
+        enabled && selected -> colors.activeContainerColor
+        enabled -> colors.inactiveContainerColor
+        selected -> colors.disabledActiveContainerColor
+        else -> colors.disabledInactiveContainerColor
+    }
+    val contentColor = when {
+        enabled && selected -> colors.activeContentColor
+        enabled -> colors.inactiveContentColor
+        selected -> colors.disabledActiveContentColor
+        else -> colors.disabledInactiveContentColor
+    }
+    val borderColor = when {
+        enabled && selected -> colors.activeBorderColor
+        enabled -> colors.inactiveBorderColor
+        selected -> colors.disabledActiveBorderColor
+        else -> colors.disabledInactiveBorderColor
+    }
+
+    Box(
+        modifier = modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .zIndex(if (selected) 1f else 0f)
+            .defaultMinSize(
+                minWidth = KlickrTheme.dimensions.segmentedButtonMinWidth,
+                minHeight = KlickrTheme.dimensions.segmentedButtonHeight,
+            )
+            .clip(shape)
+            .background(containerColor)
+            .border(SegmentedButtonDefaults.borderStroke(borderColor), shape)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(horizontal = KlickrTheme.spacing.s, vertical = KlickrTheme.spacing.xs),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides contentColor,
+            LocalTextStyle provides MaterialTheme.typography.labelLarge,
+        ) {
+            label()
         }
     }
 }
