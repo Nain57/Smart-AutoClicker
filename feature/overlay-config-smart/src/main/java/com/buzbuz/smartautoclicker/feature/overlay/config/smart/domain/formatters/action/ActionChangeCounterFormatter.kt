@@ -41,8 +41,11 @@ internal fun ChangeCounter.getDescription(context: Context, parent: Event?, inEr
         counterName = counterName.trim(),
         operand = when (val value = operationValue) {
             is CounterOperationValue.Condition -> context.getConditionOperandDisplayString(
-                conditionName = (value.target as? ConditionTarget.Specific)
-                    ?.let { target -> parent?.conditions?.find { it.id == target.conditionId }?.name },
+                conditionName = when (val target = value.target) {
+                    ConditionTarget.FirstDetected -> context.getString(R.string.item_condition_target_first_detected)
+                    is ConditionTarget.Specific -> parent?.conditions?.find { it.id == target.conditionId }?.name
+                    null -> null
+                },
                 positionTypeName = ConditionPositionTypeDropdownItem(value.positionType).title,
             )
             else -> value.toNaturalDisplayString()
@@ -54,5 +57,10 @@ internal fun CounterOperandUiItem.toDisplayValue(context: Context): String =
         is CounterOperandUiItem.CounterValue -> counter?.counterName ?: "?"
         is CounterOperandUiItem.StaticValue -> value.toNaturalDisplayString()
         is CounterOperandUiItem.ConditionValue ->
-            context.getConditionOperandDisplayString(condition?.name, positionType.title)
+            context.getConditionOperandDisplayString(
+                conditionName =
+                    if (isFirstDetected) context.getString(R.string.item_condition_target_first_detected)
+                    else condition?.name,
+                positionTypeName = positionType.title,
+            )
     }

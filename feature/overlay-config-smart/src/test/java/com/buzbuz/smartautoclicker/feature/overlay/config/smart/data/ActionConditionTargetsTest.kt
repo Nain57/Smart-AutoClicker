@@ -20,6 +20,7 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
@@ -29,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTa
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +68,7 @@ class ActionConditionTargetsTest {
         val click = click(position = Position.Condition(ConditionTarget.FirstDetected), offset = coordinates())
 
         assertTrue(click.getTargetedConditionIds().isEmpty())
-        assertEquals(1, click.getConditionPositions().size)
+        assertEquals(listOf(ConditionTarget.FirstDetected), click.getConditionTargets())
     }
 
     @Test
@@ -104,6 +106,36 @@ class ActionConditionTargetsTest {
         assertTrue(gesture.areConditionTargetsValidIn(listOf(condition(OTHER_CONDITION_ID))))
     }
 
+    @Test
+    fun `change counter targets come from its condition operand`() {
+        assertEquals(setOf(CONDITION_ID), changeCounter(ConditionTarget.Specific(CONDITION_ID)).getTargetedConditionIds())
+        assertEquals(
+            listOf(ConditionTarget.FirstDetected),
+            changeCounter(ConditionTarget.FirstDetected).getConditionTargets(),
+        )
+        assertTrue(changeCounter(ConditionTarget.FirstDetected).getTargetedConditionIds().isEmpty())
+        assertTrue(changeCounter(target = null).getConditionTargets().isEmpty())
+        assertTrue(changeCounter(CounterOperationValue.Number(1.0)).getConditionTargets().isEmpty())
+    }
+
+    @Test
+    fun `change counter on first detected requires a condition that can be targeted`() {
+        val changeCounter = changeCounter(ConditionTarget.FirstDetected)
+
+        assertTrue(changeCounter.areConditionTargetsValidIn(listOf(condition(CONDITION_ID))))
+        assertFalse(changeCounter.areConditionTargetsValidIn(listOf(condition(CONDITION_ID, detected = false))))
+        assertFalse(changeCounter.areConditionTargetsValidIn(emptyList()))
+    }
+
+    @Test
+    fun `change counter on a specific condition requires it to be targetable`() {
+        val conditions = listOf(condition(CONDITION_ID), condition(OTHER_CONDITION_ID, detected = false))
+
+        assertTrue(changeCounter(ConditionTarget.Specific(CONDITION_ID)).areConditionTargetsValidIn(conditions))
+        assertFalse(changeCounter(ConditionTarget.Specific(OTHER_CONDITION_ID)).areConditionTargetsValidIn(conditions))
+        assertFalse(changeCounter(ConditionTarget.Specific(MISSING_CONDITION_ID)).areConditionTargetsValidIn(conditions))
+    }
+
     private fun specific(conditionId: Identifier) = Position.Condition(ConditionTarget.Specific(conditionId))
 
     private fun coordinates() = Position.Coordinates(CoordinatesValue.Literal(10), CoordinatesValue.Literal(20))
@@ -124,6 +156,19 @@ class ActionConditionTargetsTest {
         name = "gesture",
         priority = 0,
         fingers = listOf(GestureFinger(id = FINGER_ID, startTimeMs = 0L, motions = motions.toList())),
+    )
+
+    private fun changeCounter(target: ConditionTarget?) =
+        changeCounter(CounterOperationValue.Condition(target, CounterOperationValue.Condition.PositionType.CONDITION_LEFT))
+
+    private fun changeCounter(operationValue: CounterOperationValue) = ChangeCounter(
+        id = ACTION_ID,
+        eventId = EVENT_ID,
+        name = "change counter",
+        priority = 0,
+        counterName = "counter",
+        operation = ChangeCounter.OperationType.SET,
+        operationValue = operationValue,
     )
 
     private fun pause() = Pause(

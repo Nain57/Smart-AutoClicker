@@ -127,6 +127,7 @@ internal fun ChangeCounterScreen(
                 ScreenConditionSelectionDestination(
                     conditions = viewModel.getSelectableConditions(),
                     onConditionSelected = viewModel::setOperandCondition,
+                    onFirstDetectedSelected = viewModel::setOperandFirstDetectedCondition,
                 ),
                 displayOverCurrent = true,
             )

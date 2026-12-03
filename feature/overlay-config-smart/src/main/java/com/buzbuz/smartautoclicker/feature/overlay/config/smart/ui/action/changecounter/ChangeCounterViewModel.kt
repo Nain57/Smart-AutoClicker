@@ -125,12 +125,12 @@ class ChangeCounterViewModel @Inject constructor(
 
     /** Use the position of [condition] as operand, keeping the current position type if any. */
     fun setOperandCondition(condition: ScreenCondition) {
-        editAction.updateEditedAction<ChangeCounter> { oldValue ->
-            val positionType = (oldValue.operationValue as? CounterOperationValue.Condition)?.positionType
-                ?: CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X
+        setOperandConditionTarget(ConditionTarget.Specific(condition.id))
+    }
 
-            oldValue.copy(operationValue = CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), positionType))
-        }
+    /** Use the position of the first detected condition as operand, keeping the current position type if any. */
+    fun setOperandFirstDetectedCondition() {
+        setOperandConditionTarget(ConditionTarget.FirstDetected)
     }
 
     /** Set which position of the condition is used as operand. Ignored if the operand isn't a condition. */
@@ -138,6 +138,15 @@ class ChangeCounterViewModel @Inject constructor(
         editAction.updateEditedAction<ChangeCounter> { oldValue ->
             val value = oldValue.operationValue as? CounterOperationValue.Condition ?: return@updateEditedAction oldValue
             oldValue.copy(operationValue = value.copy(positionType = item.positionType))
+        }
+    }
+
+    private fun setOperandConditionTarget(target: ConditionTarget) {
+        editAction.updateEditedAction<ChangeCounter> { oldValue ->
+            val positionType = (oldValue.operationValue as? CounterOperationValue.Condition)?.positionType
+                ?: CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X
+
+            oldValue.copy(operationValue = CounterOperationValue.Condition(target, positionType))
         }
     }
 

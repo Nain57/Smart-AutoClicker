@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
@@ -26,23 +27,28 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionabl
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.isValidIn
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
-/** @return the positions and offsets of this action that are on a condition, empty if it can't have any. */
-internal fun Action.getConditionPositions(): List<Position.Condition> =
+/**
+ * @return the condition targets of this action: the positions and offsets on a condition of a click or a gesture, and
+ * the condition operand of a change counter. Empty if it can't have any.
+ */
+internal fun Action.getConditionTargets(): List<ConditionTarget> =
     when (this) {
-        is Click -> listOfNotNull(position as? Position.Condition, offset as? Position.Condition)
+        is Click -> listOfNotNull(position.conditionTarget(), offset.conditionTarget())
         is Gesture -> fingers.flatMap { finger ->
             finger.motions.filterIsInstance<Positionable>().flatMap { motion ->
-                listOfNotNull(motion.position as? Position.Condition, motion.offset as? Position.Condition)
+                listOfNotNull(motion.position.conditionTarget(), motion.offset.conditionTarget())
             }
         }
+        is ChangeCounter -> listOfNotNull((operationValue as? CounterOperationValue.Condition)?.target)
         else -> emptyList()
     }
 
 /** @return the identifiers of the conditions specifically targeted by this action. */
 internal fun Action.getTargetedConditionIds(): Set<Identifier> =
-    getConditionPositions().mapNotNullTo(mutableSetOf()) { position ->
-        (position.target as? ConditionTarget.Specific)?.conditionId
+    getConditionTargets().mapNotNullTo(mutableSetOf()) { target ->
+        (target as? ConditionTarget.Specific)?.conditionId
     }
 
 /**
@@ -51,9 +57,12 @@ internal fun Action.getTargetedConditionIds(): Set<Identifier> =
  * least one condition that can be targeted.
  */
 internal fun Action.areConditionTargetsValidIn(conditions: List<Condition>): Boolean {
-    val positions = getConditionPositions()
-    if (positions.isEmpty()) return true
+    val targets = getConditionTargets()
+    if (targets.isEmpty()) return true
     if (conditions.none { it.canBeTargeted() }) return false
 
-    return positions.all { it.target.isValidIn(conditions) }
+    return targets.all { it.isValidIn(conditions) }
 }
+
+private fun Position?.conditionTarget(): ConditionTarget? =
+    (this as? Position.Condition)?.target

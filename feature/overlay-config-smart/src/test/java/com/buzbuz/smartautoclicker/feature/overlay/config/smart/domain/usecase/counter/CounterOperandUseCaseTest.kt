@@ -129,6 +129,7 @@ class CounterOperandUseCaseTest {
         assertEquals(
             CounterOperandUiItem.ConditionValue(
                 condition = getScreenConditionUiItem(condition),
+                isFirstDetected = false,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_TOP),
                 hasAvailableConditions = true,
             ),
@@ -147,6 +148,7 @@ class CounterOperandUseCaseTest {
         assertEquals(
             CounterOperandUiItem.ConditionValue(
                 condition = null,
+                isFirstDetected = false,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
                 hasAvailableConditions = false,
             ),
@@ -155,6 +157,25 @@ class CounterOperandUseCaseTest {
                     target = ConditionTarget.Specific(Identifier(id = 1L)),
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
                 ),
+            ),
+        )
+    }
+
+    @Test
+    fun `first detected condition operand is displayed as first detected`() {
+        assertEquals(
+            CounterOperandUiItem.ConditionValue(
+                condition = null,
+                isFirstDetected = true,
+                positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_LEFT),
+                hasAvailableConditions = true,
+            ),
+            useCase.toUiOperand(
+                CounterOperationValue.Condition(
+                    target = ConditionTarget.FirstDetected,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_LEFT,
+                ),
+                availableConditions = listOf(colorCondition()),
             ),
         )
     }

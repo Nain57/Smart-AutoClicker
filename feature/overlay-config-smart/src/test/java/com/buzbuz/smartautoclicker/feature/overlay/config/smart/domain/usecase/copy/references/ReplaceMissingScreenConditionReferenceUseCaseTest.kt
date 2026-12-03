@@ -208,6 +208,18 @@ class ReplaceMissingScreenConditionReferenceUseCaseTest {
     }
 
     @Test
+    fun `change counter on first detected condition returns null`() {
+        val action = changeCounter(
+            CounterOperationValue.Condition(
+                ConditionTarget.FirstDetected,
+                CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+            )
+        )
+
+        assertNull(useCase(action, missingRef, replacement))
+    }
+
+    @Test
     fun `change counter with number value returns null`() {
         val action = changeCounter(CounterOperationValue.Number(3.0))
 

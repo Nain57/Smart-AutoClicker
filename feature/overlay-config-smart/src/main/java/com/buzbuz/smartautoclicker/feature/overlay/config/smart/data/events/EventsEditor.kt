@@ -19,12 +19,9 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.events
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.normalizePriorities
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
-import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.data.ActionsEditor
@@ -176,18 +173,9 @@ internal class EventsEditor(
         actionsEditor.editedList.value?.let { actions ->
             val newActions = actions.toMutableList()
             actions.forEach { action ->
-                when {
-                    // Condition used as counter operation value was deleted, delete the action
-                    action is ChangeCounter -> {
-                        val target = (action.operationValue as? CounterOperationValue.Condition)?.target
-                        if (target is ConditionTarget.Specific && conditions.none { it.id == target.conditionId }) {
-                            newActions.remove(action)
-                        }
-                    }
-
-                    // Click or gesture on a condition that was deleted, delete the action
-                    action.getTargetedConditionIds().any { targetId -> conditions.none { it.id == targetId } } ->
-                        newActions.remove(action)
+                // Action targeting a condition that was deleted, delete the action
+                if (action.getTargetedConditionIds().any { targetId -> conditions.none { it.id == targetId } }) {
+                    newActions.remove(action)
                 }
             }
 

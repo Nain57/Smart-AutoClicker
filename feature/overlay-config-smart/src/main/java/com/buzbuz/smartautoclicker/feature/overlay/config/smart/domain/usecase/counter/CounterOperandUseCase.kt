@@ -72,6 +72,7 @@ class CounterOperandUseCase @Inject constructor(
                 condition = (value.target as? ConditionTarget.Specific)
                     ?.let { target -> availableConditions.find { it.id == target.conditionId } }
                     ?.let { condition -> getScreenConditionUiItem(condition) },
+                isFirstDetected = value.target == ConditionTarget.FirstDetected,
                 positionType = ConditionPositionTypeDropdownItem(value.positionType),
                 hasAvailableConditions = availableConditions.isNotEmpty(),
             )

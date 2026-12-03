@@ -294,6 +294,14 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
     }
 
     @Test
+    fun `change counter on first detected condition is not related to unreachable item`() {
+        every { mockEditionState.getAllEditedEvents() } returns emptyList()
+        every { mockEditionState.getCounter(COUNTER_NAME) } returns mockk<Counter>()
+
+        assertFalse(useCase(changeCounter(counterName = COUNTER_NAME, operationValue = firstDetectedValue())))
+    }
+
+    @Test
     fun `change counter with condition value not found is related to unreachable item`() {
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
         every { mockEditionState.getCounter(COUNTER_NAME) } returns mockk<Counter>()
@@ -700,6 +708,11 @@ class IsActionRelatedToUnreachableItemUseCaseTest {
 
     private fun conditionValue(conditionId: Identifier) = CounterOperationValue.Condition(
         target = ConditionTarget.Specific(conditionId),
+        positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+    )
+
+    private fun firstDetectedValue() = CounterOperationValue.Condition(
+        target = ConditionTarget.FirstDetected,
         positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
     )
 

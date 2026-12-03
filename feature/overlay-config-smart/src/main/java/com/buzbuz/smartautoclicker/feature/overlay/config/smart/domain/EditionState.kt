@@ -18,9 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
@@ -28,7 +26,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -219,15 +216,7 @@ internal class EditionState internal constructor(
         val condition = getEditedCondition<Condition>() ?: return false
         val actions = editor.currentEventEditor.value?.actionsEditor?.editedList?.value ?: return false
 
-        return actions.any { action ->
-            when (action) {
-                is ChangeCounter -> {
-                    val target = (action.operationValue as? CounterOperationValue.Condition)?.target
-                    target is ConditionTarget.Specific && target.conditionId == condition.id
-                }
-                else -> condition.id in action.getTargetedConditionIds()
-            }
-        }
+        return actions.any { action -> condition.id in action.getTargetedConditionIds() }
     }
 
     private fun List<Event>.isAnyToggleReferencing(

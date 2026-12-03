@@ -392,6 +392,14 @@ class GetActionMissingReferencesUseCaseTest {
     }
 
     @Test
+    fun `change counter on first detected condition has no missing references`() = runTest {
+        every { mockEditionState.getAllEditedEvents() } returns emptyList()
+        every { mockEditionState.getCounter(COUNTER_NAME) } returns mockk<Counter>()
+
+        assertActionItem(useCase(changeCounter(COUNTER_NAME, firstDetectedValue())), expectedMissingCount = 0)
+    }
+
+    @Test
     fun `change counter with missing counter name and condition value has two references`() = runTest {
         val conditionId = Identifier(databaseId = 100L)
         every { mockEditionState.getAllEditedEvents() } returns emptyList()
@@ -971,6 +979,11 @@ class GetActionMissingReferencesUseCaseTest {
 
     private fun conditionValue(conditionId: Identifier) = CounterOperationValue.Condition(
         target = ConditionTarget.Specific(conditionId),
+        positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+    )
+
+    private fun firstDetectedValue() = CounterOperationValue.Condition(
+        target = ConditionTarget.FirstDetected,
         positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
     )
 

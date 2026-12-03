@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.data
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
@@ -31,6 +32,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventTog
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
 
@@ -304,6 +306,31 @@ class ActionsEditorTest {
         assertTrue(editor.itemCanBeSaved(click(1, position = Position.Condition(ConditionTarget.FirstDetected)), null))
     }
 
+    // --- itemCanBeSaved: change counter actions ---
+
+    @Test
+    fun `change counter on a specific condition requires a detected condition of the event`() {
+        assertTrue(editor.itemCanBeSaved(changeCounter(ConditionTarget.Specific(CONDITION_ID)), screenEvent()))
+        assertFalse(editor.itemCanBeSaved(changeCounter(ConditionTarget.Specific(OTHER_CONDITION_ID)), screenEvent()))
+        assertFalse(
+            editor.itemCanBeSaved(changeCounter(ConditionTarget.Specific(CONDITION_ID)), screenEvent(detected = false))
+        )
+    }
+
+    @Test
+    fun `change counter on the first detected condition requires a detected condition in the event`() {
+        val changeCounter = changeCounter(ConditionTarget.FirstDetected)
+
+        assertTrue(editor.itemCanBeSaved(changeCounter, screenEvent()))
+        assertFalse(editor.itemCanBeSaved(changeCounter, screenEvent(detected = false)))
+        assertFalse(editor.itemCanBeSaved(changeCounter, triggerEvent()))
+    }
+
+    @Test
+    fun `change counter without selected condition can not be saved`() {
+        assertFalse(editor.itemCanBeSaved(changeCounter(target = null), screenEvent()))
+    }
+
     @Test
     fun `edited item state follows parent event changes`() = runTest {
         val click = click(1, position = specific(CONDITION_ID))
@@ -339,6 +366,19 @@ class ActionsEditorTest {
         priority = 0,
         pressDuration = 100L,
         position = position,
+    )
+
+    private fun changeCounter(target: ConditionTarget?) = ChangeCounter(
+        id = Identifier(databaseId = 2L),
+        eventId = EVENT_ID,
+        name = "change counter",
+        priority = 0,
+        counterName = "counter",
+        operation = ChangeCounter.OperationType.SET,
+        operationValue = CounterOperationValue.Condition(
+            target = target,
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+        ),
     )
 
     private fun coordinates() = Position.Coordinates(

@@ -24,10 +24,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -179,23 +181,43 @@ private fun ConditionOperandSelectorField(
     modifier: Modifier = Modifier,
 ) {
     val condition = operand.condition
-    if (condition == null) {
-        val (title, description) =
-            if (operand.hasAvailableConditions) R.string.field_counter_operation_condition_selection_title_empty to
-                    R.string.field_counter_operation_condition_selection_desc_empty
-            else R.string.field_counter_operation_condition_selection_title_none to
-                    R.string.field_counter_operation_condition_selection_desc_none
-
-        SelectorField(
-            title = stringResource(title),
+    when {
+        !operand.hasAvailableConditions -> SelectorField(
+            title = stringResource(R.string.field_counter_operation_condition_selection_title_none),
             onClick = onClick,
             modifier = modifier,
-            description = FieldDescription.Single(stringResource(description)),
+            description = FieldDescription.Single(
+                stringResource(R.string.field_counter_operation_condition_selection_desc_none)
+            ),
             isError = true,
-            enabled = operand.hasAvailableConditions,
+            enabled = false,
         )
-    } else {
-        SelectorField(
+
+        operand.isFirstDetected -> SelectorField(
+            title = stringResource(R.string.item_condition_target_first_detected),
+            onClick = onClick,
+            modifier = modifier,
+            description = FieldDescription.Single(stringResource(R.string.item_condition_target_first_detected_desc)),
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_screen_event),
+                    contentDescription = null,
+                    modifier = Modifier.size(ConditionThumbnailSize),
+                )
+            },
+        )
+
+        condition == null -> SelectorField(
+            title = stringResource(R.string.field_counter_operation_condition_selection_title_empty),
+            onClick = onClick,
+            modifier = modifier,
+            description = FieldDescription.Single(
+                stringResource(R.string.field_counter_operation_condition_selection_desc_empty)
+            ),
+            isError = true,
+        )
+
+        else -> SelectorField(
             title = condition.name,
             onClick = onClick,
             modifier = modifier,
@@ -248,6 +270,37 @@ private fun CounterOperationCardPreview() {
                             visualization = ScreenConditionVisualization.Image(previewImageCondition()),
                             isInError = false,
                         ),
+                        isFirstDetected = false,
+                        positionType = ConditionPositionTypeDropdownItem(
+                            CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                        ),
+                        hasAvailableConditions = true,
+                    ),
+                    bitmapProvider = { null },
+                    onOperatorSelected = {},
+                    onOperandTypeSelected = {},
+                    onStaticValueChanged = {},
+                    onCounterClicked = {},
+                    onConditionClicked = {},
+                    onPositionTypeSelected = {},
+                    modifier = Modifier.padding(KlickrTheme.spacing.l),
+                )
+            }
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun CounterOperationCardFirstDetectedPreview() {
+    KlickrTheme(dynamicColor = false) {
+        ProvideDialogSizeClass {
+            Surface {
+                CounterOperationCard(
+                    operator = CounterOperationDropdownItem(ChangeCounter.OperationType.SET),
+                    operand = CounterOperandUiItem.ConditionValue(
+                        condition = null,
+                        isFirstDetected = true,
                         positionType = ConditionPositionTypeDropdownItem(
                             CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
                         ),

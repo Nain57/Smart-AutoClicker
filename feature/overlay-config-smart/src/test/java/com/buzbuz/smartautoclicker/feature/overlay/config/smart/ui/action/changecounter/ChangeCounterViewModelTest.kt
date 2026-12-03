@@ -294,6 +294,7 @@ class ChangeCounterViewModelTest {
         assertEquals(
             CounterOperandUiItem.ConditionValue(
                 condition = getScreenConditionUiItem(condition),
+                isFirstDetected = false,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
                 hasAvailableConditions = true,
             ),
@@ -312,6 +313,76 @@ class ChangeCounterViewModelTest {
 
         assertEquals(
             CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), PositionType.CONDITION_TOP),
+            editedAction().operationValue,
+        )
+    }
+
+    @Test
+    fun `operand first detected condition is selected with the default position type`() = runTest {
+        setEventConditions(imageCondition(shouldBeDetected = true))
+        createViewModel(changeCounter(operation = ChangeCounter.OperationType.SET))
+        collectUiState()
+
+        viewModel.setOperandFirstDetectedCondition()
+
+        assertEquals(
+            CounterOperationValue.Condition(ConditionTarget.FirstDetected, PositionType.CONDITION_CENTER_X),
+            editedAction().operationValue,
+        )
+        assertEquals(
+            CounterOperandUiItem.ConditionValue(
+                condition = null,
+                isFirstDetected = true,
+                positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_CENTER_X),
+                hasAvailableConditions = true,
+            ),
+            uiState().operand,
+        )
+        assertEquals(
+            context.getString(
+                R.string.field_change_counter_effect_desc_set,
+                COUNTER.counterName,
+                context.getString(
+                    R.string.field_counter_operation_condition_value,
+                    context.getString(R.string.item_condition_target_first_detected),
+                    context.getString(R.string.dropdown_condition_position_type_item_center_x),
+                ),
+            ),
+            uiState().effectDescription,
+        )
+    }
+
+    @Test
+    fun `operand first detected condition keeps the position type`() = runTest {
+        createViewModel(
+            changeCounter(operationValue = CounterOperationValue.Condition(
+                ConditionTarget.Specific(CONDITION_ID),
+                PositionType.CONDITION_TOP,
+            ))
+        )
+
+        viewModel.setOperandFirstDetectedCondition()
+
+        assertEquals(
+            CounterOperationValue.Condition(ConditionTarget.FirstDetected, PositionType.CONDITION_TOP),
+            editedAction().operationValue,
+        )
+    }
+
+    @Test
+    fun `operand specific condition replaces first detected`() = runTest {
+        val condition = imageCondition(shouldBeDetected = true)
+        createViewModel(
+            changeCounter(operationValue = CounterOperationValue.Condition(
+                ConditionTarget.FirstDetected,
+                PositionType.CONDITION_LEFT,
+            ))
+        )
+
+        viewModel.setOperandCondition(condition)
+
+        assertEquals(
+            CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), PositionType.CONDITION_LEFT),
             editedAction().operationValue,
         )
     }
@@ -360,6 +431,7 @@ class ChangeCounterViewModelTest {
         assertEquals(
             CounterOperandUiItem.ConditionValue(
                 condition = null,
+                isFirstDetected = false,
                 positionType = ConditionPositionTypeDropdownItem(PositionType.CONDITION_TOP),
                 hasAvailableConditions = false,
             ),
@@ -387,6 +459,7 @@ class ChangeCounterViewModelTest {
         viewModel.setStaticValue("3")
         viewModel.setOperandCounter(OTHER_COUNTER.counterName)
         viewModel.setOperandCondition(imageCondition(shouldBeDetected = true))
+        viewModel.setOperandFirstDetectedCondition()
 
         verify(exactly = 0) { mockEditionRepository.updateEditedAction(any()) }
     }

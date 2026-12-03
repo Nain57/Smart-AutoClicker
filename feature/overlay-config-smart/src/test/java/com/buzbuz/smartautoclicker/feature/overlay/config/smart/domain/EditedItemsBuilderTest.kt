@@ -245,6 +245,20 @@ class EditedItemsBuilderTest {
         assertEquals(conditionValue(OTHER_CONDITION_ID), (copy.actions[0] as ChangeCounter).operationValue)
     }
 
+    @Test
+    fun `copied change counter on first detected condition is unchanged`() {
+        val firstDetected = CounterOperationValue.Condition(
+            target = ConditionTarget.FirstDetected,
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+        )
+        val changeCounter = changeCounter(firstDetected)
+        val event = screenEvent(conditions = listOf(colorCondition(CONDITION_ID)), actions = listOf(changeCounter))
+
+        val copy = builder.createNewEventFrom(event, groupId = GROUP_ID)
+
+        assertEquals(firstDetected, (copy.actions[0] as ChangeCounter).operationValue)
+    }
+
     // endregion
 
     // region Event copy: gesture on condition

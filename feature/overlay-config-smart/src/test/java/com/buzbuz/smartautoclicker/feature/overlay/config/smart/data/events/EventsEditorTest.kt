@@ -522,6 +522,34 @@ class EventsEditorTest {
     }
 
     @Test
+    fun `condition removal keeps change counters on the first detected condition`() {
+        val condition1 = condition(1)
+        val condition2 = condition(2)
+        val counterOnFirstDetected = changeCounter(1, CounterOperationValue.Condition(
+            target = ConditionTarget.FirstDetected,
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+        ))
+        val event = event(
+            id = 1,
+            conditions = listOf(condition1, condition2),
+            actions = listOf(counterOnFirstDetected),
+        )
+        editor.startEdition(listOf(event))
+        editor.startItemEdition(event)
+
+        editor.conditionsEditor.startItemEdition(condition1)
+        editor.conditionsEditor.deleteEditedItem()
+        editor.conditionsEditor.startItemEdition(condition2)
+        editor.conditionsEditor.deleteEditedItem()
+
+        assertEquals(listOf(counterOnFirstDetected), editor.actionsEditor.editedList.value)
+        assertFalse(editor.actionsEditor.itemCanBeSaved(counterOnFirstDetected, editor.editedItem.value))
+
+        editor.stopItemEdition()
+        editor.stopEdition()
+    }
+
+    @Test
     fun `condition removal keeps change counters without selected condition`() {
         val condition1 = condition(1)
         val condition2 = condition(2)
