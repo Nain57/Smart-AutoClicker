@@ -759,6 +759,7 @@
 
     <!-- Condition expression -->
     <string name="item_condition_target_first_detected">First detected</string>
+    <string name="item_condition_target_first_detected_desc">Position of the first visible condition detected</string>
     <string name="field_operator_desc_mixed">Different operators are used, select one to use it between all conditions</string>
     <string name="condition_expression_error_too_many_opening">Too many parentheses before %1$s, the maximum is %2$d</string>
     <string name="condition_expression_error_too_many_closing">Too many parentheses after %1$s, the maximum is %2$d</string>

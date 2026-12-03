@@ -26,12 +26,18 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
+import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
+import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.utils.assertColumnEquals
+import com.buzbuz.smartautoclicker.core.database.utils.assertColumnNull
 import com.buzbuz.smartautoclicker.core.database.utils.assertCountEquals
 import com.buzbuz.smartautoclicker.core.database.utils.getInsertV25Scenario
 import com.buzbuz.smartautoclicker.core.database.utils.getInsertV26EventGroup
+import com.buzbuz.smartautoclicker.core.database.utils.getInsertV28ChangeCounter
 import com.buzbuz.smartautoclicker.core.database.utils.getInsertV28Event
+import com.buzbuz.smartautoclicker.core.database.utils.getV29Action
 import com.buzbuz.smartautoclicker.core.database.utils.getV29Event
 
 import org.junit.Assert.assertEquals
@@ -56,6 +62,10 @@ class Migration28to29Tests {
 
         private const val EXECUTION_FLOW_COLUMN = "execution_flow"
         private const val LEGACY_KEEP_DETECTING_COLUMN = "keep_detecting"
+
+        private const val CONDITION_ID = 42L
+        private const val COUNTER_CONDITION_TARGET_TYPE_COLUMN = "counter_operation_condition_target_type"
+        private const val COUNTER_CONDITION_ID_COLUMN = "counter_operation_condition_id"
     }
 
     @get:Rule
@@ -130,6 +140,68 @@ class Migration28to29Tests {
                 dbV29.query(getV29Event(eventId)).use { cursor ->
                     cursor.moveToFirst()
                     cursor.assertColumnEquals(expectedFlow, EXECUTION_FLOW_COLUMN)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun migrate_changeCounterOnCondition_specificTarget() {
+        createV28Database {
+            execSQL(getInsertV28Event(EVENT_ID, GROUP_ID, "event", keepDetecting = false))
+            execSQL(
+                getInsertV28ChangeCounter(
+                    id = 1L,
+                    eventId = EVENT_ID,
+                    counterOperationValueType = CounterOperationValueType.CONDITION.name,
+                    counterOperationConditionId = CONDITION_ID,
+                    counterOperationConditionPositionType = CounterOperationConditionPositionType.CONDITION_TOP.name,
+                )
+            )
+        }
+
+        migrate().use { dbV29 ->
+            dbV29.query(getV29Action(1L)).use { cursor ->
+                cursor.assertCountEquals(1)
+                cursor.moveToFirst()
+                cursor.assertColumnEquals(ConditionTargetType.SPECIFIC.name, COUNTER_CONDITION_TARGET_TYPE_COLUMN)
+                cursor.assertColumnEquals(CONDITION_ID, COUNTER_CONDITION_ID_COLUMN)
+                cursor.assertColumnEquals(
+                    CounterOperationConditionPositionType.CONDITION_TOP.name,
+                    "counter_operation_condition_position_type",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun migrate_changeCounterNotOnCondition_noTarget() {
+        createV28Database {
+            execSQL(getInsertV28Event(EVENT_ID, GROUP_ID, "event", keepDetecting = false))
+            execSQL(
+                getInsertV28ChangeCounter(
+                    id = 1L,
+                    eventId = EVENT_ID,
+                    counterOperationValueType = CounterOperationValueType.NUMBER.name,
+                    counterOperationValue = 3.0,
+                )
+            )
+            execSQL(
+                getInsertV28ChangeCounter(
+                    id = 2L,
+                    eventId = EVENT_ID,
+                    counterOperationValueType = CounterOperationValueType.CONDITION.name,
+                    counterOperationConditionId = null,
+                )
+            )
+        }
+
+        migrate().use { dbV29 ->
+            listOf(1L, 2L).forEach { actionId ->
+                dbV29.query(getV29Action(actionId)).use { cursor ->
+                    cursor.assertCountEquals(1)
+                    cursor.moveToFirst()
+                    cursor.assertColumnNull(COUNTER_CONDITION_TARGET_TYPE_COLUMN)
                 }
             }
         }

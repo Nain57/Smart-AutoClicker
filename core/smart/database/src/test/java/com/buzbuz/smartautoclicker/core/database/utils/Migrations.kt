@@ -453,7 +453,25 @@ fun getInsertV28Event(id: Long, groupId: Long, name: String, keepDetecting: Bool
         VALUES ($id, $groupId, "$name", $priority, 0, ${keepDetecting.toSqlite()}, 1500)
     """.trimIndent()
 
+fun getInsertV28ChangeCounter(
+    id: Long,
+    eventId: Long,
+    counterOperationValueType: String,
+    counterOperationValue: Double? = null,
+    counterOperationConditionId: Long? = null,
+    counterOperationConditionPositionType: String? = null,
+) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type, counter_name, counter_operation,
+            counter_operation_value_type, counter_operation_value, counter_operation_condition_id,
+            counter_operation_condition_position_type)
+        VALUES ($id, $eventId, 0, "action $id", "CHANGE_COUNTER", "counter", "SET", "$counterOperationValueType",
+            $counterOperationValue, $counterOperationConditionId,
+            ${counterOperationConditionPositionType?.let { "\"$it\"" }})
+    """.trimIndent()
+
 
 // ----- Utils for Database V29 -----
 
 fun getV29Event(eventId: Long) = "SELECT * FROM event_table WHERE id = $eventId"
+fun getV29Action(actionId: Long) = "SELECT * FROM action_table WHERE id = $actionId"

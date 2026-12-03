@@ -22,7 +22,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -37,8 +36,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
-import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.SpaceBetweenArrangement
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -52,8 +52,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.FirstDetectedConditionCard
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCard
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionWideCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewImageCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
@@ -125,29 +124,28 @@ internal fun ScreenConditionSelectionDialog(
             Box(propagateMinConstraints = true) {
                 val gridState = rememberLazyGridState()
                 LazyVerticalGrid(
-                    columns = GridCells.FixedSize(ScreenConditionCardSize),
+                    columns = GridCells.Fixed(if (LocalDialogSizeClass.current.isTwoPanes) 2 else 1),
                     state = gridState,
                     contentPadding = PaddingValues(KlickrTheme.spacing.l),
-                    horizontalArrangement = SpaceBetweenArrangement(minSpacing = KlickrTheme.spacing.m),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
                     verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
                 ) {
                     if (uiState.isFirstDetectedSelectable) {
                         item(key = FIRST_DETECTED_ITEM_KEY) {
                             FirstDetectedConditionCard(
                                 onClick = dropUnlessResumed(block = onFirstDetectedClicked),
-                                modifier = Modifier.animateItem().size(ScreenConditionCardSize),
+                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
 
                     itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
-                        ScreenConditionCard(
+                        ScreenConditionWideCard(
                             item = item,
                             bitmapProvider = bitmapProvider,
                             onClick = dropUnlessResumed { onConditionClicked(item.id) },
                             modifier = Modifier
                                 .animateItem()
-                                .size(ScreenConditionCardSize)
                                 .then(
                                     if (index == 0) Modifier.tutorialMonitored(
                                         MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST

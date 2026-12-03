@@ -26,6 +26,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -230,7 +231,7 @@ class ChangeCounterViewModelTest {
 
         viewModel.setOperandType(CounterOperandType.CONDITION)
         assertEquals(
-            CounterOperationValue.Condition(conditionId = null, positionType = PositionType.CONDITION_CENTER_X),
+            CounterOperationValue.Condition(target = null, positionType = PositionType.CONDITION_CENTER_X),
             editedAction().operationValue,
         )
 
@@ -287,7 +288,7 @@ class ChangeCounterViewModelTest {
         viewModel.setOperandCondition(condition)
 
         assertEquals(
-            CounterOperationValue.Condition(condition.id, PositionType.CONDITION_CENTER_X),
+            CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), PositionType.CONDITION_CENTER_X),
             editedAction().operationValue,
         )
         assertEquals(
@@ -310,7 +311,7 @@ class ChangeCounterViewModelTest {
         viewModel.setOperandCondition(condition)
 
         assertEquals(
-            CounterOperationValue.Condition(condition.id, PositionType.CONDITION_TOP),
+            CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), PositionType.CONDITION_TOP),
             editedAction().operationValue,
         )
     }
@@ -318,13 +319,13 @@ class ChangeCounterViewModelTest {
     @Test
     fun `operand condition position type is updated`() = runTest {
         createViewModel(
-            changeCounter(operationValue = CounterOperationValue.Condition(CONDITION_ID, PositionType.CONDITION_TOP))
+            changeCounter(operationValue = CounterOperationValue.Condition(ConditionTarget.Specific(CONDITION_ID), PositionType.CONDITION_TOP))
         )
 
         viewModel.setOperandConditionPositionType(ConditionPositionTypeDropdownItem(PositionType.CONDITION_LEFT))
 
         assertEquals(
-            CounterOperationValue.Condition(CONDITION_ID, PositionType.CONDITION_LEFT),
+            CounterOperationValue.Condition(ConditionTarget.Specific(CONDITION_ID), PositionType.CONDITION_LEFT),
             editedAction().operationValue,
         )
     }
@@ -352,7 +353,7 @@ class ChangeCounterViewModelTest {
         val undetected = imageCondition(shouldBeDetected = false)
         setEventConditions(undetected)
         createViewModel(
-            changeCounter(operationValue = CounterOperationValue.Condition(undetected.id, PositionType.CONDITION_TOP))
+            changeCounter(operationValue = CounterOperationValue.Condition(ConditionTarget.Specific(undetected.id), PositionType.CONDITION_TOP))
         )
         collectUiState()
 

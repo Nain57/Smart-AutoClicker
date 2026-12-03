@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.base.interfaces.Prioritizable
 import com.buzbuz.smartautoclicker.core.base.interfaces.areComplete
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
@@ -64,6 +65,7 @@ data class Event(
             when (action) {
                 is Click -> if (!action.isClickOnConditionValid(conditions)) return false
                 is Gesture -> if (!action.areConditionTargetsValid(conditions)) return false
+                is ChangeCounter -> if (!action.isConditionOperandValidIn(conditions)) return false
                 else -> Unit
             }
         }

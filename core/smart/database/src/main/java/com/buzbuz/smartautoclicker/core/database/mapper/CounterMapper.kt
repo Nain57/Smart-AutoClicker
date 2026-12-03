@@ -17,10 +17,12 @@
 package com.buzbuz.smartautoclicker.core.database.mapper
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -88,15 +90,27 @@ internal fun getDomainCounterOperationValue(
     type: CounterOperationValueType?,
     numberValue: Double?,
     counterName: String?,
+    conditionTargetType: ConditionTargetType? = null,
     conditionId: Identifier? = null,
     conditionPositionType: CounterOperationConditionPositionType? = null,
 ): CounterOperationValue = when (type ?: CounterOperationValueType.NUMBER) {
     CounterOperationValueType.COUNTER -> CounterOperationValue.Counter(counterName ?: "")
     CounterOperationValueType.NUMBER -> CounterOperationValue.Number(numberValue ?: 0.0)
-    CounterOperationValueType.CONDITION ->
-        if (conditionId != null && conditionPositionType != null) {
-            CounterOperationValue.Condition(conditionId, conditionPositionType.toDomain())
+    CounterOperationValueType.CONDITION -> {
+        val target = when {
+            conditionTargetType == ConditionTargetType.FIRST_DETECTED -> ConditionTarget.FirstDetected
+            conditionId != null -> ConditionTarget.Specific(conditionId)
+            else -> null
+        }
+
+        if (target != null && conditionPositionType != null) {
+            CounterOperationValue.Condition(target, conditionPositionType.toDomain())
         } else {
             CounterOperationValue.Number(numberValue ?: 0.0)
         }
+    }
 }
+
+/** @return the identifier of the condition targeted by this operand, if it is a [ConditionTarget.Specific]. */
+internal fun CounterOperationValue.targetedConditionId(): Identifier? =
+    ((this as? CounterOperationValue.Condition)?.target as? ConditionTarget.Specific)?.conditionId

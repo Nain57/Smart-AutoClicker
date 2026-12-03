@@ -56,7 +56,6 @@ import com.buzbuz.smartautoclicker.core.database.mapper.targetedConditionId
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.ScenarioContent
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
@@ -617,9 +616,9 @@ internal class RoomScenarioDataSource @Inject constructor(
 private fun GestureFingerMotion.getConditionIdentifier(): Identifier? =
     (this as? Positionable)?.position?.targetedConditionId()
 
-/** @return the identifier of the condition this action uses as counter operation value, if any. */
+/** @return the identifier of the specific condition this action uses as counter operation value, if any. */
 private fun Action.getCounterOperationConditionIdentifier(): Identifier? =
-    ((this as? ChangeCounter)?.operationValue as? CounterOperationValue.Condition)?.conditionId
+    (this as? ChangeCounter)?.operationValue?.targetedConditionId()
 
 private fun ConditionEntity.toLegacyImageCondition(): LegacyImageCondition? =
     path?.let { legacyPath ->

@@ -115,7 +115,7 @@ internal class ActionExecutor(
                 is Pause -> executePause(action, onHoldDurationElapsed)
                 is Intent -> executeIntent(action)
                 is ToggleEvent -> executeToggleEvent(action)
-                is ChangeCounter -> executeChangeCounter(action, results)
+                is ChangeCounter -> executeChangeCounter(event, action, results)
                 is Notification -> executeNotification(event, action)
                 is SystemAction -> executeSystemAction(action)
                 is SetText -> executeSetText(action)
@@ -335,19 +335,21 @@ internal class ActionExecutor(
     /**
      * Execute the provided change counter.
      *
-     * A [CounterOperationValue.Condition] referencing a condition that has not been evaluated or not detected leaves
-     * the counter untouched.
+     * A [CounterOperationValue.Condition] targeting a condition that has not been evaluated or not detected (or, for
+     * the first detected condition, with no targetable condition of the [event] detected) leaves the counter
+     * untouched.
      *
+     * @param event the event owning the action, providing the conditions targeted by a condition operand.
      * @param changeCounter the changeCounter action to be executed.
      * @param results the results of the conditions detection for this event, if any.
      */
-    private fun executeChangeCounter(changeCounter: ChangeCounter, results: ConditionsResults?) {
+    private fun executeChangeCounter(event: Event, changeCounter: ChangeCounter, results: ConditionsResults?) {
         val oldValue = processingState.getCounterValue(changeCounter.counterName) ?: return
 
         val operandValue = when (val operationValue = changeCounter.operationValue) {
             is CounterOperationValue.Counter -> processingState.getCounterValue(operationValue.counterName) ?: 0.0
             is CounterOperationValue.Number -> operationValue.value
-            is CounterOperationValue.Condition -> results?.getDetectedConditionCoordinate(operationValue) ?: return
+            is CounterOperationValue.Condition -> results?.getDetectedConditionCoordinate(operationValue, event.conditions) ?: return
         }
 
         processingState.setCounterValue(

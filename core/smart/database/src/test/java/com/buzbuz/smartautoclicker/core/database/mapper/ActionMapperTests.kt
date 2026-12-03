@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
@@ -37,6 +38,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTa
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -753,7 +755,7 @@ class ActionMapperTests {
     @Test
     fun changeCounter_toEntity_conditionOperationValue() {
         val operationValue = CounterOperationValue.Condition(
-            conditionId = CHANGE_COUNTER_CONDITION_ID.asIdentifier(),
+            target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
             positionType = CounterOperationValue.Condition.PositionType.CONDITION_RIGHT,
         )
 
@@ -778,7 +780,7 @@ class ActionMapperTests {
     fun changeCounter_toDomain_conditionOperationValue() {
         CounterOperationValue.Condition.PositionType.entries.forEach { positionType ->
             val operationValue = CounterOperationValue.Condition(
-                conditionId = CHANGE_COUNTER_CONDITION_ID.asIdentifier(),
+                target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
                 positionType = positionType,
             )
 
@@ -800,7 +802,7 @@ class ActionMapperTests {
         val entity = ActionTestsData.getNewChangeCounterEntity(
             eventId = ActionTestsData.ACTION_EVENT_ID,
             operationValue = CounterOperationValue.Condition(
-                conditionId = CHANGE_COUNTER_CONDITION_ID.asIdentifier(),
+                target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
                 positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
             ),
         )
@@ -809,6 +811,116 @@ class ActionMapperTests {
             CounterOperationValue.Number(0.0),
             (entity.copy(action = entity.action.copy(counterOperationConditionId = null)).toDomain() as ChangeCounter)
                 .operationValue,
+        )
+    }
+
+    @Test
+    fun changeCounter_toEntity_firstDetectedConditionOperationValue() {
+        val operationValue = CounterOperationValue.Condition(
+            target = ConditionTarget.FirstDetected,
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_Y,
+        )
+
+        val entity = ActionTestsData.getNewChangeCounter(
+            eventId = ActionTestsData.ACTION_EVENT_ID,
+            operationValue = operationValue,
+        ).toEntity()
+
+        assertEquals(CounterOperationValueType.CONDITION, entity.counterOperationValueType)
+        assertEquals(ConditionTargetType.FIRST_DETECTED, entity.counterOperationConditionTargetType)
+        assertNull(entity.counterOperationConditionId)
+        assertEquals(CounterOperationConditionPositionType.CONDITION_CENTER_Y, entity.counterOperationConditionPositionType)
+    }
+
+    @Test
+    fun changeCounter_toEntity_specificConditionOperationValue_targetType() {
+        val entity = ActionTestsData.getNewChangeCounter(
+            eventId = ActionTestsData.ACTION_EVENT_ID,
+            operationValue = CounterOperationValue.Condition(
+                target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_LEFT,
+            ),
+        ).toEntity()
+
+        assertEquals(ConditionTargetType.SPECIFIC, entity.counterOperationConditionTargetType)
+        assertEquals(CHANGE_COUNTER_CONDITION_ID, entity.counterOperationConditionId)
+    }
+
+    @Test
+    fun changeCounter_toDomain_firstDetectedConditionOperationValue() {
+        val operationValue = CounterOperationValue.Condition(
+            target = ConditionTarget.FirstDetected,
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_BOTTOM,
+        )
+
+        assertEquals(
+            ActionTestsData.getNewChangeCounter(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                operationValue = operationValue,
+            ),
+            ActionTestsData.getNewChangeCounterEntity(
+                eventId = ActionTestsData.ACTION_EVENT_ID,
+                operationValue = operationValue,
+            ).toDomain(),
+        )
+    }
+
+    @Test
+    fun changeCounter_toDomain_firstDetectedWithConditionId_ignoresConditionId() {
+        val entity = ActionTestsData.getNewChangeCounterEntity(
+            eventId = ActionTestsData.ACTION_EVENT_ID,
+            operationValue = CounterOperationValue.Condition(
+                target = ConditionTarget.FirstDetected,
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+            ),
+        )
+
+        assertEquals(
+            CounterOperationValue.Condition(
+                target = ConditionTarget.FirstDetected,
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+            ),
+            (entity.copy(action = entity.action.copy(counterOperationConditionId = CHANGE_COUNTER_CONDITION_ID))
+                .toDomain() as ChangeCounter).operationValue,
+        )
+    }
+
+    @Test
+    fun changeCounter_toDomain_conditionIdWithoutTargetType_isReadAsSpecific() {
+        val operationValue = CounterOperationValue.Condition(
+            target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
+            positionType = CounterOperationValue.Condition.PositionType.CONDITION_RIGHT,
+        )
+        val entity = ActionTestsData.getNewChangeCounterEntity(
+            eventId = ActionTestsData.ACTION_EVENT_ID,
+            operationValue = operationValue,
+        )
+
+        assertEquals(
+            operationValue,
+            (entity.copy(action = entity.action.copy(counterOperationConditionTargetType = null))
+                .toDomain() as ChangeCounter).operationValue,
+        )
+    }
+
+    @Test
+    fun changeCounter_toDomain_conditionWithoutTargetTypeNorConditionId_isReadAsNumber() {
+        val entity = ActionTestsData.getNewChangeCounterEntity(
+            eventId = ActionTestsData.ACTION_EVENT_ID,
+            operationValue = CounterOperationValue.Condition(
+                target = ConditionTarget.Specific(CHANGE_COUNTER_CONDITION_ID.asIdentifier()),
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_RIGHT,
+            ),
+        )
+
+        assertEquals(
+            CounterOperationValue.Number(0.0),
+            (entity.copy(
+                action = entity.action.copy(
+                    counterOperationConditionTargetType = null,
+                    counterOperationConditionId = null,
+                )
+            ).toDomain() as ChangeCounter).operationValue,
         )
     }
 

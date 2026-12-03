@@ -43,7 +43,9 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
@@ -93,7 +95,7 @@ class ActionExecutorTests {
         private val TEST_TARGET_EVENT_ID = Identifier(databaseId = 100L)
         private val TEST_TARGET_GROUP_ID = Identifier(databaseId = 200L)
 
-        fun getNewDefaultEvent(conditions: List<ScreenCondition.Image> = emptyList(), actions: List<Action> = emptyList()) =
+        fun getNewDefaultEvent(conditions: List<Condition> = emptyList(), actions: List<Action> = emptyList()) =
             Event(TEST_EVENT_ID, Identifier(databaseId = 12L), "Name", true, actions, conditions, executionFlow = EventExecutionFlow.BREAK_FRAME, cooldownMs = 0, priority = 0)
 
         fun getNewDefaultClickUserPos(id: Long, duration: Long = TEST_DURATION) =
@@ -822,6 +824,12 @@ class ActionExecutorTests {
         conditionId: Identifier,
         positionType: CounterOperationValue.Condition.PositionType,
         operation: ChangeCounter.OperationType = ChangeCounter.OperationType.SET,
+    ) = getNewChangeCounterOnCondition(ConditionTarget.Specific(conditionId), positionType, operation)
+
+    private fun getNewChangeCounterOnCondition(
+        target: ConditionTarget,
+        positionType: CounterOperationValue.Condition.PositionType,
+        operation: ChangeCounter.OperationType = ChangeCounter.OperationType.SET,
     ) = ChangeCounter(
         id = Identifier(databaseId = 1L),
         eventId = TEST_EVENT_ID,
@@ -829,8 +837,21 @@ class ActionExecutorTests {
         priority = 0,
         counterName = TEST_COUNTER_NAME,
         operation = operation,
-        operationValue = CounterOperationValue.Condition(conditionId, positionType),
+        operationValue = CounterOperationValue.Condition(target, positionType),
     )
+
+    private fun ConditionsResults.addScreenResult(condition: ScreenCondition, detected: Boolean, x: Int = 100) =
+        addResult(
+            conditionId = condition.id,
+            result = ProcessedConditionResult.Screen(
+                isFulfilled = detected == condition.shouldBeDetected,
+                haveBeenDetected = detected,
+                condition = condition,
+                position = if (detected) Point(x, 200) else null,
+                size = if (detected) Point(40, 60) else null,
+                confidenceRate = 100.0,
+            ),
+        )
 
     private fun getConditionsResultsWithDetection(condition: ScreenCondition, detected: Boolean) =
         ConditionsResults().apply {
@@ -939,6 +960,103 @@ class ActionExecutorTests {
         )
 
         actionExecutor.executeActions(event, ConditionsResults())
+
+        verify(mockProcessingState, never()).setCounterValue(any(), any())
+    }
+
+    @Test
+    fun execute_changeCounter_firstDetected_firstDetectedConditionInListOrder() = runTest {
+        val notDetected = getNewDefaultCondition(10L)
+        val firstDetected = getNewDefaultCondition(20L)
+        val secondDetected = getNewDefaultCondition(30L)
+        mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(0.0)
+        val results = ConditionsResults().apply {
+            addScreenResult(secondDetected, detected = true, x = 500)
+            addScreenResult(notDetected, detected = false)
+            addScreenResult(firstDetected, detected = true, x = 300)
+        }
+        val event = getNewDefaultEvent(
+            conditions = listOf(notDetected, firstDetected, secondDetected),
+            actions = listOf(
+                getNewChangeCounterOnCondition(
+                    target = ConditionTarget.FirstDetected,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                ),
+            ),
+        )
+
+        actionExecutor.executeActions(event, results)
+
+        verify(mockProcessingState).setCounterValue(TEST_COUNTER_NAME, 300.0)
+    }
+
+    @Test
+    fun execute_changeCounter_firstDetected_skipsNonTargetableConditions() = runTest {
+        val trigger = TriggerCondition.OnTimerReached(
+            Identifier(databaseId = 5L), TEST_EVENT_ID, TEST_NAME, 0, durationMs = 10L, restartWhenReached = false,
+        )
+        val notToBeDetected = getNewDefaultCondition(10L).copy(shouldBeDetected = false)
+        val detected = getNewDefaultCondition(20L)
+        mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(0.0)
+        val results = ConditionsResults().apply {
+            addScreenResult(notToBeDetected, detected = true, x = 700)
+            addScreenResult(detected, detected = true, x = 300)
+        }
+        val event = getNewDefaultEvent(
+            conditions = listOf(trigger, notToBeDetected, detected),
+            actions = listOf(
+                getNewChangeCounterOnCondition(
+                    target = ConditionTarget.FirstDetected,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                ),
+            ),
+        )
+
+        actionExecutor.executeActions(event, results)
+
+        verify(mockProcessingState).setCounterValue(TEST_COUNTER_NAME, 300.0)
+    }
+
+    @Test
+    fun execute_changeCounter_firstDetected_noneDetected_counterUnchanged() = runTest {
+        val condition1 = getNewDefaultCondition(10L)
+        val condition2 = getNewDefaultCondition(20L)
+        mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(5.0)
+        val results = ConditionsResults().apply {
+            addScreenResult(condition1, detected = false)
+            addScreenResult(condition2, detected = false)
+        }
+        val event = getNewDefaultEvent(
+            conditions = listOf(condition1, condition2),
+            actions = listOf(
+                getNewChangeCounterOnCondition(
+                    target = ConditionTarget.FirstDetected,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                ),
+            ),
+        )
+
+        actionExecutor.executeActions(event, results)
+
+        verify(mockProcessingState, never()).setCounterValue(any(), any())
+    }
+
+    @Test
+    fun execute_changeCounter_specific_notToBeDetectedCondition_counterUnchanged() = runTest {
+        val notToBeDetected = getNewDefaultCondition(10L).copy(shouldBeDetected = false)
+        mockWhen(mockProcessingState.getCounterValue(TEST_COUNTER_NAME)).thenReturn(5.0)
+        val results = ConditionsResults().apply { addScreenResult(notToBeDetected, detected = true) }
+        val event = getNewDefaultEvent(
+            conditions = listOf(notToBeDetected),
+            actions = listOf(
+                getNewChangeCounterOnCondition(
+                    conditionId = notToBeDetected.id,
+                    positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                ),
+            ),
+        )
+
+        actionExecutor.executeActions(event, results)
 
         verify(mockProcessingState, never()).setCounterValue(any(), any())
     }

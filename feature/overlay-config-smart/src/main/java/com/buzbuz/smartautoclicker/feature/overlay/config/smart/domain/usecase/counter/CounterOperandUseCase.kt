@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.counter
 
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
@@ -48,7 +49,7 @@ class CounterOperandUseCase @Inject constructor(
             CounterOperandType.CONDITION ->
                 if (current is CounterOperationValue.Condition) null
                 else CounterOperationValue.Condition(
-                    conditionId = null,
+                    target = null,
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
                 )
         }
@@ -68,8 +69,8 @@ class CounterOperandUseCase @Inject constructor(
                 CounterOperandUiItem.CounterValue(editionRepository.editionState.getCounter(value.counterName))
 
             is CounterOperationValue.Condition -> CounterOperandUiItem.ConditionValue(
-                condition = value.conditionId
-                    ?.let { id -> availableConditions.find { it.id == id } }
+                condition = (value.target as? ConditionTarget.Specific)
+                    ?.let { target -> availableConditions.find { it.id == target.conditionId } }
                     ?.let { condition -> getScreenConditionUiItem(condition) },
                 positionType = ConditionPositionTypeDropdownItem(value.positionType),
                 hasAvailableConditions = availableConditions.isNotEmpty(),

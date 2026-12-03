@@ -21,7 +21,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 import com.buzbuz.smartautoclicker.core.base.migrations.SQLiteColumn
 import com.buzbuz.smartautoclicker.core.base.migrations.getSQLiteTableReference
+import com.buzbuz.smartautoclicker.core.database.ACTION_TABLE
 import com.buzbuz.smartautoclicker.core.database.EVENT_TABLE
+import com.buzbuz.smartautoclicker.core.database.entity.ConditionTargetType
+import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 
 /**
@@ -32,6 +35,10 @@ import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
  * column is dropped.
  *
  * The same conversion is applied to older backups, see `LegacyKeepDetecting.kt`.
+ *
+ * Adds the nullable action column `counter_operation_condition_target_type`, set to [ConditionTargetType.SPECIFIC] for
+ * the change counter actions with a [CounterOperationValueType.CONDITION] operand on a condition. Backups without this
+ * column are read the same way by the mapper: a condition id without a target type is a specific target.
  */
 internal object Migration28to29 : Migration(28, 29) {
 
@@ -39,6 +46,12 @@ internal object Migration28to29 : Migration(28, 29) {
 
     private val executionFlowColumn =
         SQLiteColumn.Text("execution_flow", defaultValue = "'${EventExecutionFlowType.BREAK_FRAME.name}'")
+
+    private const val COUNTER_OPERATION_VALUE_TYPE_COLUMN = "counter_operation_value_type"
+    private const val COUNTER_OPERATION_CONDITION_ID_COLUMN = "counter_operation_condition_id"
+
+    private val counterOperationConditionTargetTypeColumn =
+        SQLiteColumn.Text("counter_operation_condition_target_type", isNotNull = false)
 
     override fun migrate(db: SupportSQLiteDatabase) {
         db.getSQLiteTableReference(EVENT_TABLE).apply {
@@ -50,6 +63,18 @@ internal object Migration28to29 : Migration(28, 29) {
                 """.trimIndent()
             )
             alterTableDropColumn(setOf(LEGACY_KEEP_DETECTING_COLUMN))
+        }
+
+        db.getSQLiteTableReference(ACTION_TABLE).apply {
+            alterTableAddColumns(setOf(counterOperationConditionTargetTypeColumn))
+            execSQLite(
+                """
+                    UPDATE `$ACTION_TABLE`
+                    SET `${counterOperationConditionTargetTypeColumn.name}` = '${ConditionTargetType.SPECIFIC.name}'
+                    WHERE `$COUNTER_OPERATION_VALUE_TYPE_COLUMN` = '${CounterOperationValueType.CONDITION.name}'
+                    AND `$COUNTER_OPERATION_CONDITION_ID_COLUMN` IS NOT NULL
+                """.trimIndent()
+            )
         }
     }
 }

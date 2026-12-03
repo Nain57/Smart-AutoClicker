@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
@@ -221,8 +222,8 @@ internal class EditionState internal constructor(
         return actions.any { action ->
             when (action) {
                 is ChangeCounter -> {
-                    val value = action.operationValue
-                    value is CounterOperationValue.Condition && value.conditionId == condition.id
+                    val target = (action.operationValue as? CounterOperationValue.Condition)?.target
+                    target is ConditionTarget.Specific && target.conditionId == condition.id
                 }
                 else -> condition.id in action.getTargetedConditionIds()
             }

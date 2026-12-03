@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatte
 import android.content.Context
 import androidx.annotation.DrawableRes
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -40,7 +41,8 @@ internal fun ChangeCounter.getDescription(context: Context, parent: Event?, inEr
         counterName = counterName.trim(),
         operand = when (val value = operationValue) {
             is CounterOperationValue.Condition -> context.getConditionOperandDisplayString(
-                conditionName = parent?.conditions?.find { it.id == value.conditionId }?.name,
+                conditionName = (value.target as? ConditionTarget.Specific)
+                    ?.let { target -> parent?.conditions?.find { it.id == target.conditionId }?.name },
                 positionTypeName = ConditionPositionTypeDropdownItem(value.positionType).title,
             )
             else -> value.toNaturalDisplayString()

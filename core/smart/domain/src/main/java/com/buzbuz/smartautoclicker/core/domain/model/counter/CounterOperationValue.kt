@@ -16,8 +16,8 @@
  */
 package com.buzbuz.smartautoclicker.core.domain.model.counter
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.base.interfaces.Completable
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 
 sealed class CounterOperationValue : Completable {
 
@@ -29,12 +29,18 @@ sealed class CounterOperationValue : Completable {
         override fun isComplete(): Boolean = counterName.isNotEmpty()
     }
 
+    /**
+     * A coordinate of a detected screen condition of the event.
+     *
+     * @param target the condition providing the coordinate, null if the user haven't selected it yet.
+     * @param positionType the coordinate of the condition to use.
+     */
     data class Condition(
-        val conditionId: Identifier?,
+        val target: ConditionTarget?,
         val positionType: PositionType,
     ): CounterOperationValue() {
 
-        override fun isComplete(): Boolean = conditionId != null
+        override fun isComplete(): Boolean = target != null
 
         enum class PositionType {
             CONDITION_BOTTOM,

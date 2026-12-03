@@ -19,23 +19,18 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.conditi
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,7 +44,9 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.IconButtonStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
@@ -63,12 +60,11 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDest
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCard
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionCardSize
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.ScreenConditionWideCard
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.TriggerConditionWideCard
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewImageCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.item.previewScreenConditionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ScreenConditionVisualization
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.common.CopyListItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.copy.fix.condition.FixConditionsCopyDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.listKey
 
@@ -172,82 +168,45 @@ internal fun ConditionCopyDialog(
             else -> Box(propagateMinConstraints = true) {
                 val gridState = rememberLazyGridState()
                 LazyVerticalGrid(
-                    // Not GridCells.FixedSize: the headers and trigger items must span the whole width.
-                    columns = GridCells.Adaptive(ScreenConditionCardSize + KlickrTheme.spacing.m * 2),
+                    columns = GridCells.Fixed(if (LocalDialogSizeClass.current.isTwoPanes) 2 else 1),
                     state = gridState,
-                    contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
+                    contentPadding = PaddingValues(KlickrTheme.spacing.l),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
                 ) {
-                    itemsIndexed(
+                    items(
                         items = uiState.items,
-                        key = { _, item -> item.listKey },
-                        span = { _, item ->
-                            if (item is ConditionCopyItem.ConditionItem.Screen) GridItemSpan(1)
-                            else GridItemSpan(maxLineSpan)
+                        key = { item -> item.listKey },
+                        span = { item ->
+                            if (item is ConditionCopyItem.HeaderItem) GridItemSpan(maxLineSpan)
+                            else GridItemSpan(1)
                         },
-                    ) { index, item ->
+                    ) { item ->
                         when (item) {
                             is ConditionCopyItem.HeaderItem ->
                                 ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                            is ConditionCopyItem.ConditionItem.Screen -> ScreenConditionCopyCard(
-                                item = item,
+                            is ConditionCopyItem.ConditionItem.Screen -> ScreenConditionWideCard(
+                                item = item.uiCondition,
                                 bitmapProvider = bitmapProvider,
                                 onClick = { onConditionClicked(item.id) },
                                 modifier = Modifier.animateItem(),
+                                // The card handles the click: without onCheckedChange, the checkbox doesn't reserve a
+                                // minimum touch target size.
+                                trailingContent = { Checkbox(checked = item.checked, onCheckedChange = null) },
                             )
 
-                            is ConditionCopyItem.ConditionItem.Trigger -> Column(modifier = Modifier.animateItem()) {
-                                if (uiState.items.getOrNull(index - 1) is ConditionCopyItem.ConditionItem) HorizontalDivider()
-                                CopyListItem(
-                                    icon = item.uiCondition.icon,
-                                    name = item.uiCondition.name,
-                                    description = item.uiCondition.description,
-                                    isInError = item.uiCondition.isInError,
-                                    checked = item.checked,
-                                    onClick = { onConditionClicked(item.id) },
-                                )
-                            }
+                            is ConditionCopyItem.ConditionItem.Trigger -> TriggerConditionWideCard(
+                                item = item.uiCondition,
+                                onClick = { onConditionClicked(item.id) },
+                                modifier = Modifier.animateItem(),
+                                trailingContent = { Checkbox(checked = item.checked, onCheckedChange = null) },
+                            )
                         }
                     }
                 }
 
                 FastScroller(state = rememberFastScrollerState(gridState), modifier = Modifier.matchParentSize())
-            }
-        }
-    }
-}
-
-/** A screen condition available for copy, with a checkbox telling if it is checked for copy. */
-@Composable
-private fun ScreenConditionCopyCard(
-    item: ConditionCopyItem.ConditionItem.Screen,
-    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = KlickrTheme.spacing.xs),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(modifier = Modifier.size(ScreenConditionCardSize)) {
-            ScreenConditionCard(
-                item = item.uiCondition,
-                bitmapProvider = bitmapProvider,
-                onClick = onClick,
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            // The card handles the click: without onCheckedChange, the checkbox doesn't reserve a minimum touch target
-            // size.
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(KlickrTheme.spacing.xs),
-                shape = MaterialTheme.shapes.small,
-            ) {
-                Checkbox(checked = item.checked, onCheckedChange = null)
             }
         }
     }

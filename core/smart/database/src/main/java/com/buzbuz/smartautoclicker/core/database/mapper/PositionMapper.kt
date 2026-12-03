@@ -51,8 +51,10 @@ internal fun Position.yCounter(): String? =
     (this as? Position.Coordinates)?.y?.counter()
 
 internal fun Position.conditionTargetType(): ConditionTargetType? =
-    when ((this as? Position.Condition)?.target) {
-        null -> null
+    (this as? Position.Condition)?.target?.toConditionTargetType()
+
+internal fun ConditionTarget.toConditionTargetType(): ConditionTargetType =
+    when (this) {
         ConditionTarget.FirstDetected -> ConditionTargetType.FIRST_DETECTED
         is ConditionTarget.Specific -> ConditionTargetType.SPECIFIC
     }

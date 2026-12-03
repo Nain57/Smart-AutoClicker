@@ -179,12 +179,18 @@ class ReplaceMissingScreenConditionReferenceUseCaseTest {
     @Test
     fun `replace condition id in change counter condition value`() {
         val action = changeCounter(
-            CounterOperationValue.Condition(OLD_CONDITION_ID, CounterOperationValue.Condition.PositionType.CONDITION_TOP)
+            CounterOperationValue.Condition(
+                ConditionTarget.Specific(OLD_CONDITION_ID),
+                CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+            )
         )
 
         val result = useCase(action, missingRef, replacement) as ChangeCounter
         assertEquals(
-            CounterOperationValue.Condition(REPLACEMENT_CONDITION_ID, CounterOperationValue.Condition.PositionType.CONDITION_TOP),
+            CounterOperationValue.Condition(
+                ConditionTarget.Specific(REPLACEMENT_CONDITION_ID),
+                CounterOperationValue.Condition.PositionType.CONDITION_TOP,
+            ),
             result.operationValue,
         )
     }
@@ -193,7 +199,7 @@ class ReplaceMissingScreenConditionReferenceUseCaseTest {
     fun `change counter with non-matching condition value returns null`() {
         val action = changeCounter(
             CounterOperationValue.Condition(
-                Identifier(databaseId = 999L),
+                ConditionTarget.Specific(Identifier(databaseId = 999L)),
                 CounterOperationValue.Condition.PositionType.CONDITION_TOP,
             )
         )

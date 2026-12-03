@@ -970,7 +970,7 @@ class GetActionMissingReferencesUseCaseTest {
     )
 
     private fun conditionValue(conditionId: Identifier) = CounterOperationValue.Condition(
-        conditionId = conditionId,
+        target = ConditionTarget.Specific(conditionId),
         positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
     )
 

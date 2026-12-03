@@ -65,15 +65,17 @@ internal class ConditionsResults {
     }
 
     /**
-     * Get the coordinate of a detected screen condition, as defined by [value].
+     * Get the coordinate of the detected screen condition targeted by [value], as defined by its position type.
      *
-     * @return the coordinate in pixels, or null if the condition hasn't been processed or detected.
+     * @param value the condition operand.
+     * @param conditions the conditions of the event, in list order.
+     *
+     * @return the coordinate in pixels, or null if the operand has no target, or if the targeted condition hasn't
+     * been processed or detected.
      */
-    fun getDetectedConditionCoordinate(value: CounterOperationValue.Condition): Double? {
-        val result = _results.values.find { result ->
-            result is ProcessedConditionResult.Screen && result.condition.id == value.conditionId
-        } as ProcessedConditionResult.Screen? ?: return null
-        if (!result.haveBeenDetected) return null
+    fun getDetectedConditionCoordinate(value: CounterOperationValue.Condition, conditions: List<Condition>): Double? {
+        val target = value.target ?: return null
+        val result = getTargetedConditionResult(target, conditions) ?: return null
 
         val center = result.position ?: return null
         val size = result.size ?: return null

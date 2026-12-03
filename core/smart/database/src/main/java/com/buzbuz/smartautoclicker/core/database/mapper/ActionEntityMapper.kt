@@ -182,7 +182,9 @@ private fun ChangeCounter.toChangeCounterEntity(): ActionEntity =
         counterOperationValueType = operationValue.toEntityType(),
         counterOperationValue = (operationValue as? CounterOperationValue.Number)?.value,
         counterOperationCounterName = (operationValue as? CounterOperationValue.Counter)?.counterName,
-        counterOperationConditionId = (operationValue as? CounterOperationValue.Condition)?.conditionId?.databaseId,
+        counterOperationConditionTargetType =
+            (operationValue as? CounterOperationValue.Condition)?.target?.toConditionTargetType(),
+        counterOperationConditionId = operationValue.targetedConditionId()?.databaseId,
         counterOperationConditionPositionType =
             (operationValue as? CounterOperationValue.Condition)?.positionType?.toEntity(),
     )

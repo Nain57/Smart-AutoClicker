@@ -21,6 +21,7 @@ import com.buzbuz.smartautoclicker.core.base.interfaces.normalizePriorities
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -178,9 +179,8 @@ internal class EventsEditor(
                 when {
                     // Condition used as counter operation value was deleted, delete the action
                     action is ChangeCounter -> {
-                        val value = action.operationValue
-                        if (value is CounterOperationValue.Condition && value.conditionId != null &&
-                            conditions.none { it.id == value.conditionId }) {
+                        val target = (action.operationValue as? CounterOperationValue.Condition)?.target
+                        if (target is ConditionTarget.Specific && conditions.none { it.id == target.conditionId }) {
                             newActions.remove(action)
                         }
                     }

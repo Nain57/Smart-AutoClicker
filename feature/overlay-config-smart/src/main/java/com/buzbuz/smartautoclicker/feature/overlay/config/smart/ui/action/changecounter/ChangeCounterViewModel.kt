@@ -25,6 +25,7 @@ import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
@@ -128,7 +129,7 @@ class ChangeCounterViewModel @Inject constructor(
             val positionType = (oldValue.operationValue as? CounterOperationValue.Condition)?.positionType
                 ?: CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X
 
-            oldValue.copy(operationValue = CounterOperationValue.Condition(condition.id, positionType))
+            oldValue.copy(operationValue = CounterOperationValue.Condition(ConditionTarget.Specific(condition.id), positionType))
         }
     }
 

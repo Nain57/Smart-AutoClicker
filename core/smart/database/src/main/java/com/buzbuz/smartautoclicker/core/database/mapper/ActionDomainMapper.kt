@@ -127,6 +127,7 @@ private fun CompleteActionEntity.toDomainChangeCounter(cleanIds: Boolean = false
         type = action.counterOperationValueType,
         numberValue = action.counterOperationValue,
         counterName = action.counterOperationCounterName,
+        conditionTargetType = action.counterOperationConditionTargetType,
         conditionId = action.counterOperationConditionId?.let { Identifier(id = it, asTemporary = cleanIds) },
         conditionPositionType = action.counterOperationConditionPositionType,
     ),

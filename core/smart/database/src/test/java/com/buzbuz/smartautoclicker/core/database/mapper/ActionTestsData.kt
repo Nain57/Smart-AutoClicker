@@ -431,7 +431,13 @@ internal object ActionTestsData {
             },
             counterOperationValue = (operationValue as? CounterOperationValue.Number)?.value,
             counterOperationCounterName = (operationValue as? CounterOperationValue.Counter)?.counterName,
-            counterOperationConditionId = (operationValue as? CounterOperationValue.Condition)?.conditionId?.databaseId,
+            counterOperationConditionTargetType = when ((operationValue as? CounterOperationValue.Condition)?.target) {
+                null -> null
+                ConditionTarget.FirstDetected -> ConditionTargetType.FIRST_DETECTED
+                is ConditionTarget.Specific -> ConditionTargetType.SPECIFIC
+            },
+            counterOperationConditionId = ((operationValue as? CounterOperationValue.Condition)?.target
+                    as? ConditionTarget.Specific)?.conditionId?.databaseId,
             counterOperationConditionPositionType = (operationValue as? CounterOperationValue.Condition)
                 ?.positionType?.let { CounterOperationConditionPositionType.valueOf(it.name) },
         ),

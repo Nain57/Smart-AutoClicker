@@ -78,11 +78,14 @@ internal enum class CoordinatesType {
     LITERAL,
 }
 
-/** The condition used by a motion with [CoordinatesType.CONDITION] coordinates. */
+/**
+ * The condition used by a motion with [CoordinatesType.CONDITION] coordinates, or by a change counter action with a
+ * [CounterOperationValueType.CONDITION] operand.
+ */
 internal enum class ConditionTargetType {
     /** The first screen condition of the event, in list order, evaluated and detected. */
     FIRST_DETECTED,
-    /** The condition referenced by the motion condition id. */
+    /** The condition referenced by the motion, or change counter action, condition id. */
     SPECIFIC,
 }
 

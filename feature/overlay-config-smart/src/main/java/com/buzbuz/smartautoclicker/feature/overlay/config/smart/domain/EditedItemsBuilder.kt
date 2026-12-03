@@ -673,9 +673,9 @@ class EditedItemsBuilder internal constructor(
     /** Same as [toCopiedConditionPosition], for a counter operation value targeting a condition. */
     private fun CounterOperationValue.toCopiedConditionValue(): CounterOperationValue {
         if (this !is CounterOperationValue.Condition) return this
-        val id = conditionId ?: return this
-        val mappedId = eventCopyConditionIdMap[id] ?: return this
-        return copy(conditionId = mappedId)
+        val specific = target as? ConditionTarget.Specific ?: return this
+        val mappedId = eventCopyConditionIdMap[specific.conditionId] ?: return this
+        return copy(target = ConditionTarget.Specific(mappedId))
     }
 
     private fun createNewNotificationFrom(from: Notification, eventId: Identifier): Notification {

@@ -526,7 +526,7 @@ class EventsEditorTest {
         val condition1 = condition(1)
         val condition2 = condition(2)
         val counterWithoutCondition = changeCounter(1, CounterOperationValue.Condition(
-            conditionId = null,
+            target = null,
             positionType = CounterOperationValue.Condition.PositionType.CONDITION_LEFT,
         ))
         val event = event(
@@ -682,7 +682,7 @@ class EventsEditorTest {
     )
 
     private fun conditionValue(conditionId: Identifier) = CounterOperationValue.Condition(
-        conditionId = conditionId,
+        target = ConditionTarget.Specific(conditionId),
         positionType = CounterOperationValue.Condition.PositionType.CONDITION_LEFT,
     )
 

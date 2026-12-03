@@ -101,8 +101,8 @@ class GetActionMissingReferencesUseCase @Inject constructor(
                 }
 
                 is CounterOperationValue.Condition ->
-                    value.conditionId?.let { conditionId ->
-                        getMissingConditionReference(copyResultEvents, eventId, conditionId)?.let(::add)
+                    (value.target as? ConditionTarget.Specific)?.let { target ->
+                        getMissingConditionReference(copyResultEvents, eventId, target.conditionId)?.let(::add)
                     }
 
                 is CounterOperationValue.Number -> Unit

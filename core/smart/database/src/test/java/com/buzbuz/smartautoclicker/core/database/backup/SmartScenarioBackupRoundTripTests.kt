@@ -32,11 +32,15 @@ import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 import com.buzbuz.smartautoclicker.core.domain.model.backup.backupOrNull
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
+import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
@@ -185,6 +189,57 @@ class SmartScenarioBackupRoundTripTests {
         )
     }
 
+    @Test
+    fun changeCounterConditionOperand_restored_targetsKept() = runTest {
+        val groupId = Identifier(tempId = 1L)
+        val events = listOf(ConditionTarget.FirstDetected, null).mapIndexed { index, target ->
+            val eventId = Identifier(tempId = 10L + index)
+            newEvent(
+                id = eventId,
+                groupId = groupId,
+                name = "Event $index",
+                action = ChangeCounter(
+                    id = Identifier(tempId = 100L + index),
+                    eventId = eventId,
+                    name = "Change counter",
+                    priority = 0,
+                    counterName = COUNTER_NAME,
+                    operation = ChangeCounter.OperationType.SET,
+                    operationValue = CounterOperationValue.Condition(
+                        target = target ?: ConditionTarget.Specific(eventId.conditionId()),
+                        positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+                    ),
+                ),
+            ).copy(priority = index)
+        }
+        assertTrue(
+            dataSource.updateScenario(
+                scenario = scenario,
+                eventGroups = listOf(newGroup(groupId, "Group", priority = 0, events = events)),
+                counters = listOf(Counter(scenarioId = scenario.id, counterName = COUNTER_NAME, defaultValue = 0.0)),
+                onImageConditionsRemoved = {},
+            )
+        )
+        val backup = encodeThenDecode(checkNotNull(codec.getBackupScenario(scenario.id.databaseId)))
+
+        val restoredScenarioId = checkNotNull(
+            dataSource.addCompleteScenario(backup.scenario.content, onImageConditionsRemoved = {})
+        )
+
+        val restoredEvents = dataSource.getEventGroups(restoredScenarioId).single().events.sortedBy { it.priority }
+        assertEquals(ConditionTarget.FirstDetected, restoredEvents[0].changeCounterOperandTarget())
+        assertEquals(
+            ConditionTarget.Specific(restoredEvents[1].conditions.single().id),
+            restoredEvents[1].changeCounterOperandTarget(),
+        )
+    }
+
+    private fun Identifier.conditionId(): Identifier =
+        Identifier(tempId = tempId!! + 5_000L)
+
+    private fun Event.changeCounterOperandTarget(): ConditionTarget? =
+        (actions.filterIsInstance<ChangeCounter>().single().operationValue as CounterOperationValue.Condition).target
+
     /**
      * Group "Togglers" holds an event whose action disables the group "Targets" and enables the event "Target event",
      * which is in the "Targets" group.
@@ -291,7 +346,7 @@ class SmartScenarioBackupRoundTripTests {
             actions = listOf(action),
             conditions = listOf(
                 ScreenCondition.Image(
-                    id = Identifier(tempId = id.tempId!! + 5_000L),
+                    id = id.conditionId(),
                     eventId = id,
                     name = "Condition of $name",
                     threshold = 5,
@@ -314,5 +369,6 @@ class SmartScenarioBackupRoundTripTests {
         const val TOGGLING_EVENT_NAME = "Toggling event"
         const val TARGET_GROUP_NAME = "Targets"
         const val TARGET_EVENT_NAME = "Target event"
+        const val COUNTER_NAME = "Counter"
     }
 }

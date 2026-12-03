@@ -67,9 +67,11 @@ class ReplaceMissingScreenConditionReferenceUseCase @Inject constructor() {
             is Gesture -> return replaceScreenConditionReference(missingReference, replacement)
 
             is ChangeCounter -> {
-                val value = operationValue
-                if (value is CounterOperationValue.Condition && value.conditionId == missingReference.conditionId) {
-                    return copy(operationValue = value.copy(conditionId = replacement.id))
+                val value = operationValue as? CounterOperationValue.Condition
+                val target = value?.target
+                if (value != null && target is ConditionTarget.Specific &&
+                    target.conditionId == missingReference.conditionId) {
+                    return copy(operationValue = value.copy(target = ConditionTarget.Specific(replacement.id)))
                 }
 
                 Log.e(TAG, "Can't replace, can't find missing reference to replace")

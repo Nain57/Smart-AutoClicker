@@ -20,6 +20,7 @@ import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
@@ -75,7 +76,7 @@ class CounterOperandUseCaseTest {
         )
         assertEquals(
             CounterOperationValue.Condition(
-                conditionId = null,
+                target = null,
                 positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
             ),
             useCase.changeOperandType(CounterOperationValue.Number(12.0), CounterOperandType.CONDITION),
@@ -89,7 +90,7 @@ class CounterOperandUseCaseTest {
         assertNull(
             useCase.changeOperandType(
                 CounterOperationValue.Condition(
-                    conditionId = Identifier(id = 1L),
+                    target = ConditionTarget.Specific(Identifier(id = 1L)),
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
                 ),
                 CounterOperandType.CONDITION,
@@ -133,7 +134,7 @@ class CounterOperandUseCaseTest {
             ),
             useCase.toUiOperand(
                 CounterOperationValue.Condition(
-                    conditionId = condition.id,
+                    target = ConditionTarget.Specific(condition.id),
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_TOP,
                 ),
                 availableConditions = listOf(condition),
@@ -151,7 +152,7 @@ class CounterOperandUseCaseTest {
             ),
             useCase.toUiOperand(
                 CounterOperationValue.Condition(
-                    conditionId = Identifier(id = 1L),
+                    target = ConditionTarget.Specific(Identifier(id = 1L)),
                     positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
                 ),
             ),

@@ -77,7 +77,9 @@ class IsActionRelatedToUnreachableItemUseCase @Inject constructor(
             is CounterOperationValue.Counter -> editionRepository.counterIsUnreachable(ctnValue.counterName)
             is CounterOperationValue.Number -> false
             is CounterOperationValue.Condition ->
-                ctnValue.conditionId?.let { conditionIsUnreachable(copyResultEvents, eventId, it) } ?: false
+                (ctnValue.target as? ConditionTarget.Specific)
+                    ?.let { target -> conditionIsUnreachable(copyResultEvents, eventId, target.conditionId) }
+                    ?: false
         }
     }
 
