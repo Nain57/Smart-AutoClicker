@@ -52,7 +52,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.getScenarioSection
-import com.buzbuz.smartautoclicker.feature.launcher.domain.formatters.scenarioSectionText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.scenarioSectionText
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.GridCell
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioRow
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioRowPosition

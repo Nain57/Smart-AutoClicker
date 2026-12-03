@@ -20,6 +20,7 @@ import android.net.Uri
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,8 +33,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +66,8 @@ import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
 import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportStatus
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.countText
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.numberText
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -175,53 +180,101 @@ internal fun ImportContent(
             }
         },
     ) { contentPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = KlickrTheme.spacing.l,
-                end = KlickrTheme.spacing.l,
-                top = contentPadding.calculateTopPadding() + KlickrTheme.spacing.xs,
-                bottom = contentPadding.calculateBottomPadding() + KlickrTheme.spacing.xl,
-            ),
-            verticalArrangement = Arrangement.spacedBy(BackupListRowSpacing),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            uiState.file?.let { file ->
-                item(key = FILE_KEY) {
-                    BackupFileCard(
-                        name = file.name,
-                        details = backupFileDetailsText(file),
-                        modifier = ListItemModifier.padding(bottom = SectionSpacing),
-                        action =
-                            if (uiState is ImportUiState.Preview) { { ChangeFileButton(onChangeFileClick) } }
-                            else null,
-                    )
-                }
-            }
+        val listState = rememberLazyListState()
 
-            when (uiState) {
-                is ImportUiState.Reading -> item(key = STATE_KEY) {
-                    BackupProgressCard(
-                        title = stringResource(R.string.backup_import_reading),
-                        progress = null,
-                        progressDescription = stringResource(R.string.backup_import_reading_desc),
-                        modifier = ListItemModifier,
-                    )
-                }
+        Box(modifier = Modifier.fillMaxSize()) {
+            ImportItems(
+                uiState = uiState,
+                listState = listState,
+                contentPadding = contentPadding,
+                onChangeFileClick = onChangeFileClick,
+                onSelectAllClick = onSelectAllClick,
+                onItemClick = onItemClick,
+                onRenameClick = onRenameClick,
+            )
 
-                is ImportUiState.ReadFailed -> item(key = STATE_KEY) {
-                    BackupErrorCard(
-                        title = stringResource(R.string.backup_import_read_error_title),
-                        cause = uiState.cause,
-                        modifier = ListItemModifier,
-                    )
-                }
-
-                is ImportUiState.Preview -> previewItems(uiState, onSelectAllClick, onItemClick, onRenameClick)
-                is ImportUiState.Working -> workingItems(uiState)
-            }
+            FastScroller(
+                state = rememberFastScrollerState(listState),
+                label = { index -> importPreviewLabel(uiState, index) },
+                modifier = Modifier.padding(
+                    top = contentPadding.calculateTopPadding(),
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
+            )
         }
     }
+}
+
+@Composable
+private fun ImportItems(
+    uiState: ImportUiState,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    onChangeFileClick: () -> Unit,
+    onSelectAllClick: () -> Unit,
+    onItemClick: (ImportPreviewItem) -> Unit,
+    onRenameClick: (ImportPreviewItem) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(
+            start = KlickrTheme.spacing.l,
+            end = KlickrTheme.spacing.l,
+            top = contentPadding.calculateTopPadding() + KlickrTheme.spacing.xs,
+            bottom = contentPadding.calculateBottomPadding() + KlickrTheme.spacing.xl,
+        ),
+        verticalArrangement = Arrangement.spacedBy(BackupListRowSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        uiState.file?.let { file ->
+            item(key = FILE_KEY) {
+                BackupFileCard(
+                    name = file.name,
+                    details = backupFileDetailsText(file),
+                    modifier = ListItemModifier.padding(bottom = SectionSpacing),
+                    action =
+                        if (uiState is ImportUiState.Preview) { { ChangeFileButton(onChangeFileClick) } }
+                        else null,
+                )
+            }
+        }
+
+        when (uiState) {
+            is ImportUiState.Reading -> item(key = STATE_KEY) {
+                BackupProgressCard(
+                    title = stringResource(R.string.backup_import_reading),
+                    progress = null,
+                    progressDescription = stringResource(R.string.backup_import_reading_desc),
+                    modifier = ListItemModifier,
+                )
+            }
+
+            is ImportUiState.ReadFailed -> item(key = STATE_KEY) {
+                BackupErrorCard(
+                    title = stringResource(R.string.backup_import_read_error_title),
+                    cause = uiState.cause,
+                    modifier = ListItemModifier,
+                )
+            }
+
+            is ImportUiState.Preview -> previewItems(uiState, onSelectAllClick, onItemClick, onRenameClick)
+            is ImportUiState.Working -> workingItems(uiState)
+        }
+    }
+}
+
+/**
+ * The backup isn't sorted, so the bubble shows the name of the scenario at [index], closest one for the other items.
+ * Null when the scenarios aren't previewed.
+ */
+private fun importPreviewLabel(uiState: ImportUiState, index: Int): String? {
+    val preview = uiState as? ImportUiState.Preview ?: return null
+    if (preview.items.isEmpty()) return null
+
+    // The file card and the count header are before the scenarios
+    val firstScenarioIndex = (if (preview.file != null) 1 else 0) + 1
+    return preview.items[(index - firstScenarioIndex).coerceIn(preview.items.indices)].name
 }
 
 /** Screen 05: the scenarios of the backup, to choose from. */

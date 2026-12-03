@@ -43,13 +43,6 @@
     <string name="item_scenario_last_used_last_week">上週</string>
     <string name="item_scenario_last_used_last_month">上個月</string>
     <string name="item_scenario_last_used_over_a_year">一年多以前</string>
-    <string name="item_scenario_section_today">今天</string>
-    <string name="item_scenario_section_this_week">本週</string>
-    <string name="item_scenario_section_this_month">本月</string>
-    <string name="item_scenario_section_older">更早</string>
-    <string name="item_scenario_section_never">從未使用</string>
-    <string name="item_scenario_section_runs_range">%1$s–%2$s 次</string>
-    <string name="item_scenario_section_runs_min">%1$s 次以上</string>
     <plurals name="item_scenario_run_count">
         <item quantity="other">執行 %1$s 次</item>
     </plurals>

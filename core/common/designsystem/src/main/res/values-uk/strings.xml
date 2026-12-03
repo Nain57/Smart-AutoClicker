@@ -59,4 +59,15 @@
     <string name="ds_scenario_summary_dumb_empty">Дій ще немає</string>
     <string name="ds_scenario_repeat_count">Повтор ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">Нескінченно</string>
+    <string name="ds_scenario_section_today">Сьогодні</string>
+    <string name="ds_scenario_section_yesterday">Вчора</string>
+    <string name="ds_scenario_section_this_week">Цього тижня</string>
+    <string name="ds_scenario_section_last_week">Минулого тижня</string>
+    <string name="ds_scenario_section_this_month">Цього місяця</string>
+    <string name="ds_scenario_section_last_month">Минулого місяця</string>
+    <string name="ds_scenario_section_older">Раніше</string>
+    <string name="ds_scenario_section_never">Ніколи</string>
+    <string name="ds_scenario_section_never_used">Ніколи не використовувався</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s+</string>
 </resources>

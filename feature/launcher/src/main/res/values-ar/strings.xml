@@ -68,13 +68,6 @@
     <string name="item_scenario_last_used_last_week">الأسبوع الماضي</string>
     <string name="item_scenario_last_used_last_month">الشهر الماضي</string>
     <string name="item_scenario_last_used_over_a_year">منذ أكثر من عام</string>
-    <string name="item_scenario_section_today">اليوم</string>
-    <string name="item_scenario_section_this_week">هذا الأسبوع</string>
-    <string name="item_scenario_section_this_month">هذا الشهر</string>
-    <string name="item_scenario_section_older">أقدم</string>
-    <string name="item_scenario_section_never">أبدًا</string>
-    <string name="item_scenario_section_runs_range">من %1$s إلى %2$s</string>
-    <string name="item_scenario_section_runs_min">%1$s فأكثر</string>
     <plurals name="item_scenario_run_count">
         <item quantity="zero">%1$s مرة تشغيل</item>
         <item quantity="one">مرة تشغيل واحدة</item>

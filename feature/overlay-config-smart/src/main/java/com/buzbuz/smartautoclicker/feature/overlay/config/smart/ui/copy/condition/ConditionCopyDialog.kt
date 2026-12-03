@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -51,6 +52,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -166,43 +169,49 @@ internal fun ConditionCopyDialog(
 
             uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.message_empty_copy))
 
-            else -> LazyVerticalGrid(
-                // Not GridCells.FixedSize: the headers and trigger items must span the whole width.
-                columns = GridCells.Adaptive(ScreenConditionCardSize + KlickrTheme.spacing.m * 2),
-                contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
-            ) {
-                itemsIndexed(
-                    items = uiState.items,
-                    key = { _, item -> item.listKey },
-                    span = { _, item ->
-                        if (item is ConditionCopyItem.ConditionItem.Screen) GridItemSpan(1)
-                        else GridItemSpan(maxLineSpan)
-                    },
-                ) { index, item ->
-                    when (item) {
-                        is ConditionCopyItem.HeaderItem ->
-                            ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+            else -> Box(propagateMinConstraints = true) {
+                val gridState = rememberLazyGridState()
+                LazyVerticalGrid(
+                    // Not GridCells.FixedSize: the headers and trigger items must span the whole width.
+                    columns = GridCells.Adaptive(ScreenConditionCardSize + KlickrTheme.spacing.m * 2),
+                    state = gridState,
+                    contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
+                ) {
+                    itemsIndexed(
+                        items = uiState.items,
+                        key = { _, item -> item.listKey },
+                        span = { _, item ->
+                            if (item is ConditionCopyItem.ConditionItem.Screen) GridItemSpan(1)
+                            else GridItemSpan(maxLineSpan)
+                        },
+                    ) { index, item ->
+                        when (item) {
+                            is ConditionCopyItem.HeaderItem ->
+                                ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                        is ConditionCopyItem.ConditionItem.Screen -> ScreenConditionCopyCard(
-                            item = item,
-                            bitmapProvider = bitmapProvider,
-                            onClick = { onConditionClicked(item.id) },
-                            modifier = Modifier.animateItem(),
-                        )
-
-                        is ConditionCopyItem.ConditionItem.Trigger -> Column(modifier = Modifier.animateItem()) {
-                            if (uiState.items.getOrNull(index - 1) is ConditionCopyItem.ConditionItem) HorizontalDivider()
-                            CopyListItem(
-                                icon = item.uiCondition.icon,
-                                name = item.uiCondition.name,
-                                description = item.uiCondition.description,
-                                isInError = item.uiCondition.isInError,
-                                checked = item.checked,
+                            is ConditionCopyItem.ConditionItem.Screen -> ScreenConditionCopyCard(
+                                item = item,
+                                bitmapProvider = bitmapProvider,
                                 onClick = { onConditionClicked(item.id) },
+                                modifier = Modifier.animateItem(),
                             )
+
+                            is ConditionCopyItem.ConditionItem.Trigger -> Column(modifier = Modifier.animateItem()) {
+                                if (uiState.items.getOrNull(index - 1) is ConditionCopyItem.ConditionItem) HorizontalDivider()
+                                CopyListItem(
+                                    icon = item.uiCondition.icon,
+                                    name = item.uiCondition.name,
+                                    description = item.uiCondition.description,
+                                    isInError = item.uiCondition.isInError,
+                                    checked = item.checked,
+                                    onClick = { onConditionClicked(item.id) },
+                                )
+                            }
                         }
                     }
                 }
+
+                FastScroller(state = rememberFastScrollerState(gridState), modifier = Modifier.matchParentSize())
             }
         }
     }

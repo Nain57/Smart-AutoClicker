@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +43,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.BoundedSizeGridCells
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -129,24 +132,34 @@ internal fun CounterSelectionDialog(
                 description = stringResource(R.string.message_empty_counter_name_list_desc),
             )
 
-            else -> LazyVerticalGrid(
-                columns = BoundedSizeGridCells(minSize = CounterItemMinWidth, maxSize = CounterItemMaxWidth),
-                contentPadding = PaddingValues(
-                    start = KlickrTheme.spacing.l,
-                    end = KlickrTheme.spacing.l,
-                    top = KlickrTheme.spacing.l,
-                    bottom = ListBottomPaddingWithFab,
-                ),
-                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-                horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-            ) {
-                items(uiState.counters, key = { it.counterName }) { item ->
-                    CounterSelectionListItem(
-                        item = item,
-                        onClick = dropUnlessResumed { onCounterClicked(item.counterName) },
-                        modifier = Modifier.animateItem(),
-                    )
+            else -> Box(propagateMinConstraints = true) {
+                val gridState = rememberLazyGridState()
+                LazyVerticalGrid(
+                    columns = BoundedSizeGridCells(minSize = CounterItemMinWidth, maxSize = CounterItemMaxWidth),
+                    state = gridState,
+                    contentPadding = PaddingValues(
+                        start = KlickrTheme.spacing.l,
+                        end = KlickrTheme.spacing.l,
+                        top = KlickrTheme.spacing.l,
+                        bottom = ListBottomPaddingWithFab,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                ) {
+                    items(uiState.counters, key = { it.counterName }) { item ->
+                        CounterSelectionListItem(
+                            item = item,
+                            onClick = dropUnlessResumed { onCounterClicked(item.counterName) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
                 }
+
+                FastScroller(
+                    state = rememberFastScrollerState(gridState),
+                    modifier = Modifier.matchParentSize(),
+                    label = { index -> uiState.counters.getOrNull(index)?.counterName },
+                )
             }
         }
     }

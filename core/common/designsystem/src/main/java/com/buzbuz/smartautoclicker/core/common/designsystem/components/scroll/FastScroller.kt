@@ -71,14 +71,14 @@ import kotlin.time.Duration.Companion.seconds
  * Must be drawn over the list, with the same size. It is hidden from accessibility, as the list is already scrollable.
  *
  * @param state the state of the scroller, created with the state of the list.
- * @param label the text of the bubble for the item at the given index, null to hide the bubble.
  * @param modifier should contain the padding to the visible part of the list, if it is drawn below system or app bars.
+ * @param label the text of the bubble for the item at the given index, null to hide the bubble.
  */
 @Composable
 fun FastScroller(
     state: FastScrollerState,
-    label: @Composable (itemIndex: Int) -> String?,
     modifier: Modifier = Modifier,
+    label: @Composable (itemIndex: Int) -> String? = { null },
 ) {
     if (!state.canScroll) return
 

@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -58,6 +59,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
@@ -83,19 +86,24 @@ internal fun DebugConditionContent(
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
 
-        is DebugConditionContentUiState.Available -> LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),
-            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
-        ) {
-            items(uiState.items, key = { item -> item.key() }) { item ->
-                when (item) {
-                    is EventOccurrenceItem.Header -> ExpressionItem(item, Modifier.fillMaxWidth())
-                    is EventOccurrenceItem.Screen -> ScreenConditionItem(item, bitmapProvider, Modifier.fillMaxWidth())
-                    is EventOccurrenceItem.Trigger -> TriggerConditionItem(item, Modifier.fillMaxWidth())
-                    is EventOccurrenceItem.NotEvaluated -> NotEvaluatedConditionItem(item, Modifier.fillMaxWidth())
+        is DebugConditionContentUiState.Available -> Box(modifier = modifier, propagateMinConstraints = true) {
+            val listState = rememberLazyListState()
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+            ) {
+                items(uiState.items, key = { item -> item.key() }) { item ->
+                    when (item) {
+                        is EventOccurrenceItem.Header -> ExpressionItem(item, Modifier.fillMaxWidth())
+                        is EventOccurrenceItem.Screen -> ScreenConditionItem(item, bitmapProvider, Modifier.fillMaxWidth())
+                        is EventOccurrenceItem.Trigger -> TriggerConditionItem(item, Modifier.fillMaxWidth())
+                        is EventOccurrenceItem.NotEvaluated -> NotEvaluatedConditionItem(item, Modifier.fillMaxWidth())
+                    }
                 }
             }
+
+            FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
         }
     }
 }

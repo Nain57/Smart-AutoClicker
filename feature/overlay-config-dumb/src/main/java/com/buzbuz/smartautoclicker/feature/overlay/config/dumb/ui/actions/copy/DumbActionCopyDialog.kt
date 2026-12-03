@@ -29,7 +29,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -52,6 +54,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.i
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.BoundedSizeGridCells
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -156,21 +160,26 @@ private fun DumbActionCopyList(
     items: List<DumbActionCopyItem>,
     onActionClicked: (DumbAction) -> Unit,
 ) {
-    LazyColumn {
-        itemsIndexed(items, key = { _, item -> item.listKey }) { index, item ->
-            when (item) {
-                is DumbActionCopyItem.HeaderItem ->
-                    ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+    Box(propagateMinConstraints = true) {
+        val listState = rememberLazyListState()
+        LazyColumn(state = listState) {
+            itemsIndexed(items, key = { _, item -> item.listKey }) { index, item ->
+                when (item) {
+                    is DumbActionCopyItem.HeaderItem ->
+                        ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                is DumbActionCopyItem.DumbActionItem -> Column(modifier = Modifier.animateItem()) {
-                    if (items.getOrNull(index - 1) is DumbActionCopyItem.DumbActionItem) HorizontalDivider()
-                    DumbActionListItem(
-                        details = item.dumbActionDetails,
-                        onClick = dropUnlessResumed { onActionClicked(item.dumbActionDetails.action) },
-                    )
+                    is DumbActionCopyItem.DumbActionItem -> Column(modifier = Modifier.animateItem()) {
+                        if (items.getOrNull(index - 1) is DumbActionCopyItem.DumbActionItem) HorizontalDivider()
+                        DumbActionListItem(
+                            details = item.dumbActionDetails,
+                            onClick = dropUnlessResumed { onActionClicked(item.dumbActionDetails.action) },
+                        )
+                    }
                 }
             }
         }
+
+        FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
     }
 }
 
@@ -179,36 +188,42 @@ private fun DumbActionCopyGrid(
     items: List<DumbActionCopyItem>,
     onActionClicked: (DumbAction) -> Unit,
 ) {
-    LazyVerticalGrid(
-        columns = BoundedSizeGridCells(minSize = ActionItemMinWidth, maxSize = ActionItemMaxWidth),
-        contentPadding = PaddingValues(KlickrTheme.spacing.l),
-        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-    ) {
-        items(
-            items = items,
-            key = { item -> item.listKey },
-            span = { item ->
-                if (item is DumbActionCopyItem.HeaderItem) GridItemSpan(maxLineSpan)
-                else GridItemSpan(1)
-            },
-        ) { item ->
-            when (item) {
-                is DumbActionCopyItem.HeaderItem ->
-                    ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+    Box(propagateMinConstraints = true) {
+        val gridState = rememberLazyGridState()
+        LazyVerticalGrid(
+            columns = BoundedSizeGridCells(minSize = ActionItemMinWidth, maxSize = ActionItemMaxWidth),
+            state = gridState,
+            contentPadding = PaddingValues(KlickrTheme.spacing.l),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+        ) {
+            items(
+                items = items,
+                key = { item -> item.listKey },
+                span = { item ->
+                    if (item is DumbActionCopyItem.HeaderItem) GridItemSpan(maxLineSpan)
+                    else GridItemSpan(1)
+                },
+            ) { item ->
+                when (item) {
+                    is DumbActionCopyItem.HeaderItem ->
+                        ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                // The item handles the click, the card only clips its ripple.
-                is DumbActionCopyItem.DumbActionItem -> ContentCard(
-                    modifier = Modifier.fillMaxWidth().animateItem(),
-                    contentPadding = PaddingValues(),
-                ) {
-                    DumbActionListItem(
-                        details = item.dumbActionDetails,
-                        onClick = dropUnlessResumed { onActionClicked(item.dumbActionDetails.action) },
-                    )
+                    // The item handles the click, the card only clips its ripple.
+                    is DumbActionCopyItem.DumbActionItem -> ContentCard(
+                        modifier = Modifier.fillMaxWidth().animateItem(),
+                        contentPadding = PaddingValues(),
+                    ) {
+                        DumbActionListItem(
+                            details = item.dumbActionDetails,
+                            onClick = dropUnlessResumed { onActionClicked(item.dumbActionDetails.action) },
+                        )
+                    }
                 }
             }
         }
+
+        FastScroller(state = rememberFastScrollerState(gridState), modifier = Modifier.matchParentSize())
     }
 }
 

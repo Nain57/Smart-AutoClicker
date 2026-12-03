@@ -58,13 +58,6 @@
     <string name="item_scenario_last_used_last_week">На прошлой неделе</string>
     <string name="item_scenario_last_used_last_month">В прошлом месяце</string>
     <string name="item_scenario_last_used_over_a_year">Больше года назад</string>
-    <string name="item_scenario_section_today">Сегодня</string>
-    <string name="item_scenario_section_this_week">На этой неделе</string>
-    <string name="item_scenario_section_this_month">В этом месяце</string>
-    <string name="item_scenario_section_older">Ранее</string>
-    <string name="item_scenario_section_never">Никогда</string>
-    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
-    <string name="item_scenario_section_runs_min">%1$s+</string>
     <plurals name="item_scenario_run_count">
         <item quantity="one">%1$s запуск</item>
         <item quantity="few">%1$s запуска</item>

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -35,6 +36,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,6 +48,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.intents.broadcasts.SystemBroadcast
@@ -175,24 +179,41 @@ private fun SystemEventList(
     selectedEvent: SystemBroadcast?,
     onEventClicked: (SystemBroadcast) -> Unit,
 ) {
-    LazyColumn(contentPadding = PaddingValues(bottom = KlickrTheme.spacing.s)) {
-        groups.forEach { group ->
-            item(key = group.category) {
-                ListHeader(title = stringResource(group.category.nameRes))
-            }
+    // The category of each item of the list, headers included
+    val sectionLabels = remember(groups) {
+        groups.flatMap { group -> List(group.events.size + 1) { group.category } }
+    }
 
-            itemsIndexed(group.events, key = { _, event -> event }) { index, event ->
-                Column {
-                    if (index > 0) HorizontalDivider()
-                    SelectableListItem(
-                        title = stringResource(event.nameRes),
-                        isSelected = event == selectedEvent,
-                        onClick = { onEventClicked(event) },
-                        description = event.action.toShortActionName(),
-                    )
+    Box(propagateMinConstraints = true) {
+        val listState = rememberLazyListState()
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(bottom = KlickrTheme.spacing.s),
+        ) {
+            groups.forEach { group ->
+                item(key = group.category) {
+                    ListHeader(title = stringResource(group.category.nameRes))
+                }
+
+                itemsIndexed(group.events, key = { _, event -> event }) { index, event ->
+                    Column {
+                        if (index > 0) HorizontalDivider()
+                        SelectableListItem(
+                            title = stringResource(event.nameRes),
+                            isSelected = event == selectedEvent,
+                            onClick = { onEventClicked(event) },
+                            description = event.action.toShortActionName(),
+                        )
+                    }
                 }
             }
         }
+
+        FastScroller(
+            state = rememberFastScrollerState(listState),
+            modifier = Modifier.matchParentSize(),
+            label = { index -> sectionLabels.getOrNull(index)?.let { category -> stringResource(category.nameRes) } },
+        )
     }
 }
 

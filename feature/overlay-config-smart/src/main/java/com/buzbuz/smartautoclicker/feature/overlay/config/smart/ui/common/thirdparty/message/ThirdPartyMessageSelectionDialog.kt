@@ -25,10 +25,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -152,24 +156,41 @@ private fun ThirdPartyMessageList(
     selectedMessage: String,
     onMessageClicked: (String) -> Unit,
 ) {
-    LazyColumn(contentPadding = PaddingValues(bottom = KlickrTheme.spacing.s)) {
-        groups.forEach { group ->
-            if (group.name != null) {
-                item { ListHeader(title = group.name) }
-            }
+    // The group of each item of the list, headers included
+    val sectionLabels = remember(groups) {
+        groups.flatMap { group -> List(group.messages.size + if (group.name != null) 1 else 0) { group.name } }
+    }
 
-            // No keys, nothing prevents an app from having several messages with the same name
-            itemsIndexed(group.messages) { index, message ->
-                Column {
-                    if (index > 0) HorizontalDivider()
-                    SelectableListItem(
-                        title = message,
-                        isSelected = message == selectedMessage,
-                        onClick = { onMessageClicked(message) },
-                    )
+    Box(propagateMinConstraints = true) {
+        val listState = rememberLazyListState()
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(bottom = KlickrTheme.spacing.s),
+        ) {
+            groups.forEach { group ->
+                if (group.name != null) {
+                    item { ListHeader(title = group.name) }
+                }
+
+                // No keys, nothing prevents an app from having several messages with the same name
+                itemsIndexed(group.messages) { index, message ->
+                    Column {
+                        if (index > 0) HorizontalDivider()
+                        SelectableListItem(
+                            title = message,
+                            isSelected = message == selectedMessage,
+                            onClick = { onMessageClicked(message) },
+                        )
+                    }
                 }
             }
         }
+
+        FastScroller(
+            state = rememberFastScrollerState(listState),
+            modifier = Modifier.matchParentSize(),
+            label = { index -> sectionLabels.getOrNull(index) },
+        )
     }
 }
 

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +43,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.D
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SearchDialogTopBar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -147,18 +150,23 @@ internal fun EventCopyDialog(
 
             uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.message_empty_copy))
 
-            else -> LazyColumn {
-                itemsIndexed(uiState.items, key = { _, item -> item.listKey }) { index, item ->
-                    when (item) {
-                        is EventCopyItem.Header ->
-                            ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+            else -> Box(propagateMinConstraints = true) {
+                val listState = rememberLazyListState()
+                LazyColumn(state = listState) {
+                    itemsIndexed(uiState.items, key = { _, item -> item.listKey }) { index, item ->
+                        when (item) {
+                            is EventCopyItem.Header ->
+                                ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                        is EventCopyItem.EventItem -> Column(modifier = Modifier.animateItem()) {
-                            if (uiState.items.getOrNull(index - 1) is EventCopyItem.EventItem) HorizontalDivider()
-                            EventCopyListItem(item = item, onClick = { onEventClicked(item.uiEvent.event) })
+                            is EventCopyItem.EventItem -> Column(modifier = Modifier.animateItem()) {
+                                if (uiState.items.getOrNull(index - 1) is EventCopyItem.EventItem) HorizontalDivider()
+                                EventCopyListItem(item = item, onClick = { onEventClicked(item.uiEvent.event) })
+                            }
                         }
                     }
                 }
+
+                FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
             }
         }
     }

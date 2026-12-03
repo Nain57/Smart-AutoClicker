@@ -59,4 +59,15 @@
     <string name="ds_scenario_summary_dumb_empty">Пока нет действий</string>
     <string name="ds_scenario_repeat_count">Повтор ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">Бесконечно</string>
+    <string name="ds_scenario_section_today">Сегодня</string>
+    <string name="ds_scenario_section_yesterday">Вчера</string>
+    <string name="ds_scenario_section_this_week">На этой неделе</string>
+    <string name="ds_scenario_section_last_week">На прошлой неделе</string>
+    <string name="ds_scenario_section_this_month">В этом месяце</string>
+    <string name="ds_scenario_section_last_month">В прошлом месяце</string>
+    <string name="ds_scenario_section_older">Ранее</string>
+    <string name="ds_scenario_section_never">Никогда</string>
+    <string name="ds_scenario_section_never_used">Никогда не использовался</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s+</string>
 </resources>

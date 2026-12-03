@@ -50,4 +50,15 @@
     <string name="ds_scenario_summary_dumb_empty">Chưa có hành động nào</string>
     <string name="ds_scenario_repeat_count">Lặp lại ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">Vô hạn</string>
+    <string name="ds_scenario_section_today">Hôm nay</string>
+    <string name="ds_scenario_section_yesterday">Hôm qua</string>
+    <string name="ds_scenario_section_this_week">Tuần này</string>
+    <string name="ds_scenario_section_last_week">Tuần trước</string>
+    <string name="ds_scenario_section_this_month">Tháng này</string>
+    <string name="ds_scenario_section_last_month">Tháng trước</string>
+    <string name="ds_scenario_section_older">Cũ hơn</string>
+    <string name="ds_scenario_section_never">Chưa dùng</string>
+    <string name="ds_scenario_section_never_used">Chưa bao giờ sử dụng</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s+</string>
 </resources>

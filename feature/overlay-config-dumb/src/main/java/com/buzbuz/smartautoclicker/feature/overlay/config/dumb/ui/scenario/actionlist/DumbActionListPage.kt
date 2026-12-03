@@ -46,6 +46,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.Emp
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ReorderableItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.rememberReorderableLazyListState
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.reorderableList
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
@@ -106,23 +108,30 @@ private fun ReorderableDumbActionList(
         onMoveFinished = { onActionsReordered(orderedActions) },
     )
 
-    LazyColumn(
-        modifier = modifier.reorderableList(reorderState),
-        state = reorderState.lazyListState,
-        contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
-    ) {
-        itemsIndexed(orderedActions, key = { _, item -> item.action.id.listKey }) { index, item ->
-            ReorderableItem(state = reorderState, key = item.action.id.listKey) { isDragged ->
-                Column {
-                    DumbActionListItem(
-                        details = item,
-                        onClick = dropUnlessResumed { onActionClicked(item.action) },
-                        isReorderable = true,
-                    )
-                    if (!isDragged && index < orderedActions.lastIndex) HorizontalDivider()
+    Box(modifier = modifier, propagateMinConstraints = true) {
+        LazyColumn(
+            modifier = Modifier.reorderableList(reorderState),
+            state = reorderState.lazyListState,
+            contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
+        ) {
+            itemsIndexed(orderedActions, key = { _, item -> item.action.id.listKey }) { index, item ->
+                ReorderableItem(state = reorderState, key = item.action.id.listKey) { isDragged ->
+                    Column {
+                        DumbActionListItem(
+                            details = item,
+                            onClick = dropUnlessResumed { onActionClicked(item.action) },
+                            isReorderable = true,
+                        )
+                        if (!isDragged && index < orderedActions.lastIndex) HorizontalDivider()
+                    }
                 }
             }
         }
+
+        FastScroller(
+            state = rememberFastScrollerState(reorderState.lazyListState),
+            modifier = Modifier.matchParentSize(),
+        )
     }
 }
 

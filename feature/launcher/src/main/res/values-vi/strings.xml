@@ -43,13 +43,6 @@
     <string name="item_scenario_last_used_last_week">Tuần trước</string>
     <string name="item_scenario_last_used_last_month">Tháng trước</string>
     <string name="item_scenario_last_used_over_a_year">Hơn một năm trước</string>
-    <string name="item_scenario_section_today">Hôm nay</string>
-    <string name="item_scenario_section_this_week">Tuần này</string>
-    <string name="item_scenario_section_this_month">Tháng này</string>
-    <string name="item_scenario_section_older">Cũ hơn</string>
-    <string name="item_scenario_section_never">Chưa dùng</string>
-    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
-    <string name="item_scenario_section_runs_min">%1$s+</string>
     <plurals name="item_scenario_run_count">
         <item quantity="other">%1$s lần chạy</item>
     </plurals>

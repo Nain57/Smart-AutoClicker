@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.R
@@ -67,16 +70,21 @@ internal fun DebugCounterStateContent(
             modifier = modifier,
         )
 
-        is DebugCounterStateContentUiState.Available -> LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
-        ) {
-            itemsIndexed(uiState.countersState, key = { _, item -> item.counterName }) { index, item ->
-                Column {
-                    if (index > 0) HorizontalDivider()
-                    CounterStateRow(item)
+        is DebugCounterStateContentUiState.Available -> Box(modifier = modifier, propagateMinConstraints = true) {
+            val listState = rememberLazyListState()
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(vertical = KlickrTheme.spacing.s),
+            ) {
+                itemsIndexed(uiState.countersState, key = { _, item -> item.counterName }) { index, item ->
+                    Column {
+                        if (index > 0) HorizontalDivider()
+                        CounterStateRow(item)
+                    }
                 }
             }
+
+            FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
         }
     }
 }

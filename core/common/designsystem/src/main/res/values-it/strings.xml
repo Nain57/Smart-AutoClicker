@@ -56,4 +56,15 @@
     <string name="ds_scenario_summary_dumb_empty">Nessuna azione</string>
     <string name="ds_scenario_repeat_count">Ripeti ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">Infinito</string>
+    <string name="ds_scenario_section_today">Oggi</string>
+    <string name="ds_scenario_section_yesterday">Ieri</string>
+    <string name="ds_scenario_section_this_week">Questa settimana</string>
+    <string name="ds_scenario_section_last_week">La settimana scorsa</string>
+    <string name="ds_scenario_section_this_month">Questo mese</string>
+    <string name="ds_scenario_section_last_month">Il mese scorso</string>
+    <string name="ds_scenario_section_older">Meno recenti</string>
+    <string name="ds_scenario_section_never">Mai</string>
+    <string name="ds_scenario_section_never_used">Mai utilizzato</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s+</string>
 </resources>

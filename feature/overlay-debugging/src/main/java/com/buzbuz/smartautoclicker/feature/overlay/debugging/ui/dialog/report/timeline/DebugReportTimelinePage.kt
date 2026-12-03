@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.CardStyle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
@@ -95,23 +98,32 @@ internal fun DebugReportTimeline(
             modifier = modifier,
         )
 
-        is DebugReportTimelineUiState.Available -> LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(
-                start = KlickrTheme.spacing.l,
-                end = KlickrTheme.spacing.l,
-                top = KlickrTheme.spacing.s,
-                bottom = ListBottomPaddingWithFab,
-            ),
-            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
-        ) {
-            items(uiState.eventsOccurrences, key = { item -> item.id }) { item ->
-                TimelineOccurrenceItem(
-                    item = item,
-                    onClick = { onOccurrenceClicked(item) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        is DebugReportTimelineUiState.Available -> Box(modifier = modifier, propagateMinConstraints = true) {
+            val listState = rememberLazyListState()
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(
+                    start = KlickrTheme.spacing.l,
+                    end = KlickrTheme.spacing.l,
+                    top = KlickrTheme.spacing.s,
+                    bottom = ListBottomPaddingWithFab,
+                ),
+                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s),
+            ) {
+                items(uiState.eventsOccurrences, key = { item -> item.id }) { item ->
+                    TimelineOccurrenceItem(
+                        item = item,
+                        onClick = { onOccurrenceClicked(item) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
+
+            FastScroller(
+                state = rememberFastScrollerState(listState),
+                modifier = Modifier.matchParentSize(),
+                label = { index -> uiState.eventsOccurrences.getOrNull(index)?.timeText },
+            )
         }
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -35,6 +36,10 @@ import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ChoiceListItem
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.getNameSection
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.scenarioSectionText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
@@ -65,19 +70,30 @@ internal fun ApplicationSelectionDialog(
             return@DialogScaffold
         }
 
-        LazyColumn {
-            itemsIndexed(
-                items = uiState.applications,
-                key = { _, application -> application.componentName.flattenToString() },
-            ) { index, application ->
-                Column {
-                    if (index > 0) HorizontalDivider()
-                    ApplicationListItem(
-                        application = application,
-                        onClick = dropUnlessResumed { onApplicationClicked(application.componentName) },
-                    )
+        Box(propagateMinConstraints = true) {
+            val listState = rememberLazyListState()
+            LazyColumn(state = listState) {
+                itemsIndexed(
+                    items = uiState.applications,
+                    key = { _, application -> application.componentName.flattenToString() },
+                ) { index, application ->
+                    Column {
+                        if (index > 0) HorizontalDivider()
+                        ApplicationListItem(
+                            application = application,
+                            onClick = dropUnlessResumed { onApplicationClicked(application.componentName) },
+                        )
+                    }
                 }
             }
+
+            FastScroller(
+                state = rememberFastScrollerState(listState),
+                modifier = Modifier.matchParentSize(),
+                label = { index ->
+                    uiState.applications.getOrNull(index)?.let { app -> scenarioSectionText(getNameSection(app.name)) }
+                },
+            )
         }
     }
 }

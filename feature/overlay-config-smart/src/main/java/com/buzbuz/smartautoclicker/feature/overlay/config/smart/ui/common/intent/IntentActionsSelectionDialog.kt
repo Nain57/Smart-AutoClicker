@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +48,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -116,18 +119,23 @@ internal fun IntentActionsSelectionDialog(
             return@DialogScaffold
         }
 
-        LazyColumn {
-            // Some actions are aliases sharing the same value (ex: ACTION_DEFAULT and ACTION_VIEW), only names are unique.
-            itemsIndexed(uiState.items, key = { _, item -> item.name }) { index, item ->
-                Column {
-                    if (index > 0) HorizontalDivider()
-                    IntentActionListItem(
-                        item = item,
-                        onCheckedChange = { isSelected -> onActionCheckedChange(item.value, isSelected) },
-                        onHelpClicked = { onActionHelpClicked(item.helpUri) },
-                    )
+        Box(propagateMinConstraints = true) {
+            val listState = rememberLazyListState()
+            LazyColumn(state = listState) {
+                // Some actions are aliases sharing the same value (ex: ACTION_DEFAULT and ACTION_VIEW), only names are unique.
+                itemsIndexed(uiState.items, key = { _, item -> item.name }) { index, item ->
+                    Column {
+                        if (index > 0) HorizontalDivider()
+                        IntentActionListItem(
+                            item = item,
+                            onCheckedChange = { isSelected -> onActionCheckedChange(item.value, isSelected) },
+                            onHelpClicked = { onActionHelpClicked(item.helpUri) },
+                        )
+                    }
                 }
             }
+
+            FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
         }
     }
 }

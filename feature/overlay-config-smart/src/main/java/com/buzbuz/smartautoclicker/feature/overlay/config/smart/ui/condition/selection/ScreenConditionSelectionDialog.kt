@@ -20,11 +20,13 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,6 +39,8 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.SpaceBetweenArrangement
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -118,37 +122,43 @@ internal fun ScreenConditionSelectionDialog(
         if (uiState.conditions.isEmpty()) {
             EmptyListContent(title = stringResource(R.string.message_empty_screen_condition_list_title))
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.FixedSize(ScreenConditionCardSize),
-                contentPadding = PaddingValues(KlickrTheme.spacing.l),
-                horizontalArrangement = SpaceBetweenArrangement(minSpacing = KlickrTheme.spacing.m),
-                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-            ) {
-                if (uiState.isFirstDetectedSelectable) {
-                    item(key = FIRST_DETECTED_ITEM_KEY) {
-                        FirstDetectedConditionCard(
-                            onClick = dropUnlessResumed(block = onFirstDetectedClicked),
-                            modifier = Modifier.animateItem().size(ScreenConditionCardSize),
+            Box(propagateMinConstraints = true) {
+                val gridState = rememberLazyGridState()
+                LazyVerticalGrid(
+                    columns = GridCells.FixedSize(ScreenConditionCardSize),
+                    state = gridState,
+                    contentPadding = PaddingValues(KlickrTheme.spacing.l),
+                    horizontalArrangement = SpaceBetweenArrangement(minSpacing = KlickrTheme.spacing.m),
+                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                ) {
+                    if (uiState.isFirstDetectedSelectable) {
+                        item(key = FIRST_DETECTED_ITEM_KEY) {
+                            FirstDetectedConditionCard(
+                                onClick = dropUnlessResumed(block = onFirstDetectedClicked),
+                                modifier = Modifier.animateItem().size(ScreenConditionCardSize),
+                            )
+                        }
+                    }
+
+                    itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
+                        ScreenConditionCard(
+                            item = item,
+                            bitmapProvider = bitmapProvider,
+                            onClick = dropUnlessResumed { onConditionClicked(item.id) },
+                            modifier = Modifier
+                                .animateItem()
+                                .size(ScreenConditionCardSize)
+                                .then(
+                                    if (index == 0) Modifier.tutorialMonitored(
+                                        MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST
+                                    )
+                                    else Modifier
+                                ),
                         )
                     }
                 }
 
-                itemsIndexed(uiState.conditions, key = { _, item -> item.id.listKey }) { index, item ->
-                    ScreenConditionCard(
-                        item = item,
-                        bitmapProvider = bitmapProvider,
-                        onClick = dropUnlessResumed { onConditionClicked(item.id) },
-                        modifier = Modifier
-                            .animateItem()
-                            .size(ScreenConditionCardSize)
-                            .then(
-                                if (index == 0) Modifier.tutorialMonitored(
-                                    MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST
-                                )
-                                else Modifier
-                            ),
-                    )
-                }
+                FastScroller(state = rememberFastScrollerState(gridState), modifier = Modifier.matchParentSize())
             }
         }
     }

@@ -17,6 +17,9 @@
 package com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll
 
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -30,12 +33,64 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun rememberFastScrollerState(gridState: LazyStaggeredGridState): FastScrollerState =
-    remember(gridState) { FastScrollerState(gridState) }
+fun rememberFastScrollerState(listState: LazyListState): FastScrollerState =
+    remember(listState) {
+        FastScrollerState(listState) {
+            with(listState.layoutInfo) {
+                LayoutSnapshot(
+                    items = visibleItemsInfo.map { item ->
+                        ItemBounds(index = item.index, topPx = item.offset, heightPx = item.size)
+                    },
+                    itemCount = totalItemsCount,
+                    viewportHeightPx = viewportEndOffset - afterContentPadding,
+                )
+            }
+        }
+    }
 
-/** State of a [FastScroller] for the list using [gridState]. */
+@Composable
+fun rememberFastScrollerState(gridState: LazyGridState): FastScrollerState =
+    remember(gridState) {
+        FastScrollerState(gridState) {
+            with(gridState.layoutInfo) {
+                LayoutSnapshot(
+                    items = visibleItemsInfo.map { item ->
+                        ItemBounds(index = item.index, topPx = item.offset.y, heightPx = item.size.height)
+                    },
+                    itemCount = totalItemsCount,
+                    viewportHeightPx = viewportEndOffset - afterContentPadding,
+                )
+            }
+        }
+    }
+
+@Composable
+fun rememberFastScrollerState(gridState: LazyStaggeredGridState): FastScrollerState =
+    remember(gridState) {
+        FastScrollerState(gridState) {
+            with(gridState.layoutInfo) {
+                LayoutSnapshot(
+                    items = visibleItemsInfo.map { item ->
+                        ItemBounds(index = item.index, topPx = item.offset.y, heightPx = item.size.height)
+                    },
+                    itemCount = totalItemsCount,
+                    viewportHeightPx = viewportEndOffset - afterContentPadding,
+                )
+            }
+        }
+    }
+
+/**
+ * State of a [FastScroller] for a lazy list or grid, created with [rememberFastScrollerState].
+ *
+ * @param scrollableState the state of the list.
+ * @param layout reads the current layout of the list.
+ */
 @Stable
-class FastScrollerState(private val gridState: LazyStaggeredGridState) {
+class FastScrollerState internal constructor(
+    private val scrollableState: ScrollableState,
+    private val layout: () -> LayoutSnapshot,
+) {
 
     /** Progress under the finger, out of bounds if the finger is further than the ends. Null when not dragged. */
     private var dragPosition: Float? by mutableStateOf(null)
@@ -46,10 +101,10 @@ class FastScrollerState(private val gridState: LazyStaggeredGridState) {
     val isDragged: Boolean by derivedStateOf { dragPosition != null }
 
     internal val isScrolling: Boolean
-        get() = isDragged || gridState.isScrollInProgress
+        get() = isDragged || scrollableState.isScrollInProgress
 
     internal val canScroll: Boolean by derivedStateOf {
-        gridState.canScrollBackward || gridState.canScrollForward
+        scrollableState.canScrollBackward || scrollableState.canScrollForward
     }
 
     /**
@@ -61,13 +116,13 @@ class FastScrollerState(private val gridState: LazyStaggeredGridState) {
 
     /** The item described by the bubble, always a displayed one. Goes from the first to the last one with [progress]. */
     internal val labelItemIndex: Int by derivedStateOf {
-        (progress * (gridState.layoutInfo.totalItemsCount - 1)).roundToInt().coerceAtLeast(0)
+        (progress * (layout().itemCount - 1)).roundToInt().coerceAtLeast(0)
     }
 
     private val listProgress: Float
         get() = when {
-            !gridState.canScrollBackward -> 0f
-            !gridState.canScrollForward -> 1f
+            !scrollableState.canScrollBackward -> 0f
+            !scrollableState.canScrollForward -> 1f
             else -> estimateScroll()?.progress ?: 0f
         }
 
@@ -94,13 +149,13 @@ class FastScrollerState(private val gridState: LazyStaggeredGridState) {
      * over. As the distance is estimated from the displayed items, it is corrected once scrolled.
      */
     internal suspend fun scrollTo(target: Float) {
-        gridState.scroll(MutatePriority.UserInput) {
+        scrollableState.scroll(MutatePriority.UserInput) {
             repeat(MAX_SCROLL_CORRECTIONS) {
                 val estimation = estimateScroll() ?: return@scroll
                 val distance = (target - estimation.progress) * estimation.rangePx + when (target) {
                     // Overshoots so the estimation can't stop the list before its ends
-                    0f -> -gridState.layoutInfo.viewportSize.height
-                    1f -> gridState.layoutInfo.viewportSize.height
+                    0f -> -layout().viewportHeightPx
+                    1f -> layout().viewportHeightPx
                     else -> 0
                 }
 
@@ -110,16 +165,15 @@ class FastScrollerState(private val gridState: LazyStaggeredGridState) {
     }
 
     private fun estimateScroll(): ScrollEstimation? =
-        with(gridState.layoutInfo) {
-            estimateScroll(
-                items = visibleItemsInfo.map { item ->
-                    ItemBounds(index = item.index, topPx = item.offset.y, heightPx = item.size.height)
-                },
-                itemCount = totalItemsCount,
-                viewportHeightPx = viewportEndOffset - afterContentPadding,
-            )
-        }
+        with(layout()) { estimateScroll(items, itemCount, viewportHeightPx) }
 }
+
+/**
+ * The laid out items of a list.
+ *
+ * @param viewportHeightPx the height of the viewport, without the content padding.
+ */
+internal class LayoutSnapshot(val items: List<ItemBounds>, val itemCount: Int, val viewportHeightPx: Int)
 
 /** @param topPx the distance from the top of the viewport, after the content padding. */
 internal data class ItemBounds(val index: Int, val topPx: Int, val heightPx: Int) {

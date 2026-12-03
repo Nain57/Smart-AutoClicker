@@ -65,4 +65,15 @@
     <string name="ds_scenario_summary_dumb_empty">لا توجد إجراءات بعد</string>
     <string name="ds_scenario_repeat_count">تكرار ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">غير محدود</string>
+    <string name="ds_scenario_section_today">اليوم</string>
+    <string name="ds_scenario_section_yesterday">أمس</string>
+    <string name="ds_scenario_section_this_week">هذا الأسبوع</string>
+    <string name="ds_scenario_section_last_week">الأسبوع الماضي</string>
+    <string name="ds_scenario_section_this_month">هذا الشهر</string>
+    <string name="ds_scenario_section_last_month">الشهر الماضي</string>
+    <string name="ds_scenario_section_older">أقدم</string>
+    <string name="ds_scenario_section_never">أبدًا</string>
+    <string name="ds_scenario_section_never_used">لم يُستخدم قط</string>
+    <string name="ds_scenario_section_runs_range">من %1$s إلى %2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s فأكثر</string>
 </resources>

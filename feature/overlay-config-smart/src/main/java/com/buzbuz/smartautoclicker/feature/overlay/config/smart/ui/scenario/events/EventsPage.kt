@@ -65,6 +65,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.i
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ReorderableItem
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.rememberReorderableLazyListState
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.reorderableList
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
@@ -329,36 +331,43 @@ private fun ReorderableGroupList(
         onMoveFinished = { onGroupsReordered(orderedGroups) },
     )
 
-    LazyColumn(
-        modifier = modifier.reorderableList(reorderState),
-        state = reorderState.lazyListState,
-        contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
-    ) {
-        itemsIndexed(orderedGroups, key = { _, item -> item.group.id.groupListKey }) { index, item ->
-            ReorderableItem(state = reorderState, key = item.group.id.groupListKey) { isDragged ->
-                Column {
-                    EventGroupListItem(
-                        name = item.name,
-                        description = eventGroupDescription(item.eventsCount, item.isEnabledOnStart),
-                        haveError = item.haveError,
-                        onClick = dropUnlessResumed { onGroupClicked(item) },
-                        modifier = if (isTwoPanes) Modifier.padding(horizontal = KlickrTheme.spacing.s) else Modifier,
-                        isSelected = isTwoPanes && item.group.id == selectedGroup?.group?.id,
-                        showChevron = !isTwoPanes,
-                    )
-                    if (!isTwoPanes && !isDragged) HorizontalDivider()
+    Box(modifier = modifier, propagateMinConstraints = true) {
+        LazyColumn(
+            modifier = Modifier.reorderableList(reorderState),
+            state = reorderState.lazyListState,
+            contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
+        ) {
+            itemsIndexed(orderedGroups, key = { _, item -> item.group.id.groupListKey }) { index, item ->
+                ReorderableItem(state = reorderState, key = item.group.id.groupListKey) { isDragged ->
+                    Column {
+                        EventGroupListItem(
+                            name = item.name,
+                            description = eventGroupDescription(item.eventsCount, item.isEnabledOnStart),
+                            haveError = item.haveError,
+                            onClick = dropUnlessResumed { onGroupClicked(item) },
+                            modifier = if (isTwoPanes) Modifier.padding(horizontal = KlickrTheme.spacing.s) else Modifier,
+                            isSelected = isTwoPanes && item.group.id == selectedGroup?.group?.id,
+                            showChevron = !isTwoPanes,
+                        )
+                        if (!isTwoPanes && !isDragged) HorizontalDivider()
+                    }
                 }
+            }
+
+            item(key = GROUPS_ORDER_DESCRIPTION_KEY) {
+                Text(
+                    text = stringResource(R.string.message_event_groups_order),
+                    modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
-        item(key = GROUPS_ORDER_DESCRIPTION_KEY) {
-            Text(
-                text = stringResource(R.string.message_event_groups_order),
-                modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        FastScroller(
+            state = rememberFastScrollerState(reorderState.lazyListState),
+            modifier = Modifier.matchParentSize(),
+        )
     }
 }
 
@@ -456,41 +465,48 @@ private fun ReorderableEventList(
         onMoveFinished = { onEventsReordered(orderedEvents) },
     )
 
-    LazyColumn(
-        modifier = modifier.reorderableList(reorderState),
-        state = reorderState.lazyListState,
-        contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
-    ) {
-        itemsIndexed(orderedEvents, key = { _, item -> item.event.id.listKey }) { index, item ->
-            ReorderableItem(
-                state = reorderState,
-                key = item.event.id.listKey,
-                isReorderEnabled = moveSelection == null,
-            ) { isDragged ->
-                Column {
-                    EventListItem(
-                        name = item.name,
-                        conditionsCount = item.conditionsCountText,
-                        actionsCount = item.actionsCountText,
-                        isEnabledOnStart = item.isEnabledOnStart,
-                        executionFlow = item.event.executionFlow,
-                        cooldownMs = item.event.cooldownMs,
-                        haveError = item.haveError,
-                        onClick =
-                            if (moveSelection != null) { { onEventMoveToggled(item) } }
-                            else dropUnlessResumed { onEventClicked(item.event) },
-                        modifier = monitoredEventModifier(index),
-                        isReorderable = moveSelection == null,
-                        trailingContent = {
-                            if (moveSelection != null) {
-                                Checkbox(checked = item.event.id in moveSelection, onCheckedChange = null)
-                            }
-                        },
-                    )
-                    if (!isDragged && index < orderedEvents.lastIndex) HorizontalDivider()
+    Box(modifier = modifier, propagateMinConstraints = true) {
+        LazyColumn(
+            modifier = Modifier.reorderableList(reorderState),
+            state = reorderState.lazyListState,
+            contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
+        ) {
+            itemsIndexed(orderedEvents, key = { _, item -> item.event.id.listKey }) { index, item ->
+                ReorderableItem(
+                    state = reorderState,
+                    key = item.event.id.listKey,
+                    isReorderEnabled = moveSelection == null,
+                ) { isDragged ->
+                    Column {
+                        EventListItem(
+                            name = item.name,
+                            conditionsCount = item.conditionsCountText,
+                            actionsCount = item.actionsCountText,
+                            isEnabledOnStart = item.isEnabledOnStart,
+                            executionFlow = item.event.executionFlow,
+                            cooldownMs = item.event.cooldownMs,
+                            haveError = item.haveError,
+                            onClick =
+                                if (moveSelection != null) { { onEventMoveToggled(item) } }
+                                else dropUnlessResumed { onEventClicked(item.event) },
+                            modifier = monitoredEventModifier(index),
+                            isReorderable = moveSelection == null,
+                            trailingContent = {
+                                if (moveSelection != null) {
+                                    Checkbox(checked = item.event.id in moveSelection, onCheckedChange = null)
+                                }
+                            },
+                        )
+                        if (!isDragged && index < orderedEvents.lastIndex) HorizontalDivider()
+                    }
                 }
             }
         }
+
+        FastScroller(
+            state = rememberFastScrollerState(reorderState.lazyListState),
+            modifier = Modifier.matchParentSize(),
+        )
     }
 }
 

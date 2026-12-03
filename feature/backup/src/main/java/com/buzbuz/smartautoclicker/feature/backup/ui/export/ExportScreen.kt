@@ -34,7 +34,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +61,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.ScenarioFilterSortRow
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.getMostUsedSection
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.getNameSection
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.getRecentSection
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.scenarioSectionText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
@@ -65,6 +74,8 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.backup.R
 import com.buzbuz.smartautoclicker.feature.backup.ui.common.BackupContentMaxWidth
 import com.buzbuz.smartautoclicker.feature.backup.ui.common.LockedScreenEffect
+
+import java.util.TimeZone
 
 /**
  * Selection of the scenarios to export, then the export itself, once the user has chosen the backup file.
@@ -196,8 +207,52 @@ private fun ExportSelectionList(
     onDumbChipClick: (Boolean) -> Unit,
     onSortOrderClick: (Boolean) -> Unit,
 ) {
+    val listState = rememberLazyListState()
+    val sortSettings = state.sortSettings
+    val hasSortRow = sortSettings != null && state.hasExportableScenarios
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        ExportSelectionItems(
+            state = state,
+            listState = listState,
+            hasSortRow = hasSortRow,
+            contentPadding = contentPadding,
+            onItemClick = onItemClick,
+            onSortTypeClick = onSortTypeClick,
+            onSmartChipClick = onSmartChipClick,
+            onDumbChipClick = onDumbChipClick,
+            onSortOrderClick = onSortOrderClick,
+        )
+
+        FastScroller(
+            state = rememberFastScrollerState(listState),
+            label = { index ->
+                val itemIndex = if (hasSortRow) index - 1 else index
+                sortSettings?.let { exportSectionLabel(it.type, state.items, itemIndex) }
+            },
+            modifier = Modifier.padding(
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding(),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ExportSelectionItems(
+    state: ExportUiState.Selecting,
+    listState: LazyListState,
+    hasSortRow: Boolean,
+    contentPadding: PaddingValues,
+    onItemClick: (ExportItem) -> Unit,
+    onSortTypeClick: (ScenarioSortType) -> Unit,
+    onSmartChipClick: (Boolean) -> Unit,
+    onDumbChipClick: (Boolean) -> Unit,
+    onSortOrderClick: (Boolean) -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(
             start = KlickrTheme.spacing.l,
             end = KlickrTheme.spacing.l,
@@ -208,7 +263,7 @@ private fun ExportSelectionList(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val sortSettings = state.sortSettings
-        if (sortSettings != null && state.hasExportableScenarios) {
+        if (hasSortRow && sortSettings != null) {
             item(key = SORT_ROW_KEY) {
                 ExportSortRow(
                     sortSettings = sortSettings,
@@ -271,6 +326,24 @@ private fun ExportSortRow(
         onReversedChange = onSortOrderClick,
         modifier = modifier,
     )
+}
+
+/** @return the section of the scenario at [index] in the list sorted by [sortType], null if there is none. */
+@Composable
+private fun exportSectionLabel(sortType: ScenarioSortType, items: List<ExportItem>, index: Int): String? {
+    val scenario = items.getOrNull(index.coerceAtLeast(0))?.scenario ?: return null
+    val section = when (sortType) {
+        ScenarioSortType.NAME -> getNameSection(scenario.name)
+        ScenarioSortType.RECENT -> getRecentSection(
+            timestamp = scenario.lastStartTimestamp,
+            now = System.currentTimeMillis(),
+            timeZone = TimeZone.getDefault(),
+            locale = LocalConfiguration.current.locales[0],
+        )
+        ScenarioSortType.MOST_USED -> getMostUsedSection(scenario.startCount)
+    }
+
+    return scenarioSectionText(section)
 }
 
 private val ScenarioSortType.titleRes: Int

@@ -50,4 +50,15 @@
     <string name="ds_scenario_summary_dumb_empty">尚無動作</string>
     <string name="ds_scenario_repeat_count">重複 ×%1$s</string>
     <string name="ds_scenario_repeat_infinite">無限重複</string>
+    <string name="ds_scenario_section_today">今天</string>
+    <string name="ds_scenario_section_yesterday">昨天</string>
+    <string name="ds_scenario_section_this_week">本週</string>
+    <string name="ds_scenario_section_last_week">上週</string>
+    <string name="ds_scenario_section_this_month">本月</string>
+    <string name="ds_scenario_section_last_month">上個月</string>
+    <string name="ds_scenario_section_older">更早</string>
+    <string name="ds_scenario_section_never">從未使用</string>
+    <string name="ds_scenario_section_never_used">從未使用</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s 次</string>
+    <string name="ds_scenario_section_runs_min">%1$s 次以上</string>
 </resources>

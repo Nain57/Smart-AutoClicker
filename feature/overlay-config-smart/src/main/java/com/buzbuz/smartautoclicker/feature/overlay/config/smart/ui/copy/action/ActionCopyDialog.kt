@@ -28,7 +28,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -53,6 +55,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.i
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.BoundedSizeGridCells
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.ListHeader
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -178,18 +182,23 @@ private fun ActionCopyList(
     items: List<ActionCopyItem>,
     onActionClicked: (id: Identifier) -> Unit,
 ) {
-    LazyColumn {
-        itemsIndexed(items, key = { _, item -> item.listKey }) { index, item ->
-            when (item) {
-                is ActionCopyItem.HeaderItem ->
-                    ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+    Box(propagateMinConstraints = true) {
+        val listState = rememberLazyListState()
+        LazyColumn(state = listState) {
+            itemsIndexed(items, key = { _, item -> item.listKey }) { index, item ->
+                when (item) {
+                    is ActionCopyItem.HeaderItem ->
+                        ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                is ActionCopyItem.ActionItem -> Column(modifier = Modifier.animateItem()) {
-                    if (items.getOrNull(index - 1) is ActionCopyItem.ActionItem) HorizontalDivider()
-                    ActionCopyListItem(item = item, onActionClicked = onActionClicked)
+                    is ActionCopyItem.ActionItem -> Column(modifier = Modifier.animateItem()) {
+                        if (items.getOrNull(index - 1) is ActionCopyItem.ActionItem) HorizontalDivider()
+                        ActionCopyListItem(item = item, onActionClicked = onActionClicked)
+                    }
                 }
             }
         }
+
+        FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
     }
 }
 
@@ -198,33 +207,39 @@ private fun ActionCopyGrid(
     items: List<ActionCopyItem>,
     onActionClicked: (id: Identifier) -> Unit,
 ) {
-    LazyVerticalGrid(
-        columns = BoundedSizeGridCells(minSize = ActionItemMinWidth, maxSize = ActionItemMaxWidth),
-        contentPadding = PaddingValues(KlickrTheme.spacing.l),
-        verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-    ) {
-        items(
-            items = items,
-            key = { item -> item.listKey },
-            span = { item ->
-                if (item is ActionCopyItem.HeaderItem) GridItemSpan(maxLineSpan)
-                else GridItemSpan(1)
-            },
-        ) { item ->
-            when (item) {
-                is ActionCopyItem.HeaderItem ->
-                    ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
+    Box(propagateMinConstraints = true) {
+        val gridState = rememberLazyGridState()
+        LazyVerticalGrid(
+            columns = BoundedSizeGridCells(minSize = ActionItemMinWidth, maxSize = ActionItemMaxWidth),
+            state = gridState,
+            contentPadding = PaddingValues(KlickrTheme.spacing.l),
+            verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+        ) {
+            items(
+                items = items,
+                key = { item -> item.listKey },
+                span = { item ->
+                    if (item is ActionCopyItem.HeaderItem) GridItemSpan(maxLineSpan)
+                    else GridItemSpan(1)
+                },
+            ) { item ->
+                when (item) {
+                    is ActionCopyItem.HeaderItem ->
+                        ListHeader(title = stringResource(item.title), modifier = Modifier.animateItem())
 
-                // The item handles the click, the card only clips its ripple.
-                is ActionCopyItem.ActionItem -> ContentCard(
-                    modifier = Modifier.fillMaxWidth().animateItem(),
-                    contentPadding = PaddingValues(),
-                ) {
-                    ActionCopyListItem(item = item, onActionClicked = onActionClicked, nameMaxLines = 2)
+                    // The item handles the click, the card only clips its ripple.
+                    is ActionCopyItem.ActionItem -> ContentCard(
+                        modifier = Modifier.fillMaxWidth().animateItem(),
+                        contentPadding = PaddingValues(),
+                    ) {
+                        ActionCopyListItem(item = item, onActionClicked = onActionClicked, nameMaxLines = 2)
+                    }
                 }
             }
         }
+
+        FastScroller(state = rememberFastScrollerState(gridState), modifier = Modifier.matchParentSize())
     }
 }
 

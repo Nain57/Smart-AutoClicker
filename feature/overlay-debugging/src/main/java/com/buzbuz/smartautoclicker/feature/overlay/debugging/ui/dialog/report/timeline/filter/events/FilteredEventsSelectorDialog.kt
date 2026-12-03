@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -39,6 +40,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.I
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.CheckboxField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -113,18 +116,23 @@ internal fun FilteredEventsSelectorDialog(
 
             uiState.items.isEmpty() -> EmptyListContent(title = stringResource(R.string.title_event_occurrence_empty))
 
-            else -> LazyColumn {
-                itemsIndexed(uiState.items, key = { _, item -> item.eventId }) { index, item ->
-                    Column(modifier = Modifier.animateItem()) {
-                        if (index > 0) HorizontalDivider()
-                        CheckboxField(
-                            title = item.eventName,
-                            checked = item.eventState,
-                            onCheckedChange = { state -> onEventStateChanged(item.eventId, state) },
-                            modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l),
-                        )
+            else -> Box(propagateMinConstraints = true) {
+                val listState = rememberLazyListState()
+                LazyColumn(state = listState) {
+                    itemsIndexed(uiState.items, key = { _, item -> item.eventId }) { index, item ->
+                        Column(modifier = Modifier.animateItem()) {
+                            if (index > 0) HorizontalDivider()
+                            CheckboxField(
+                                title = item.eventName,
+                                checked = item.eventState,
+                                onCheckedChange = { state -> onEventStateChanged(item.eventId, state) },
+                                modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l),
+                            )
+                        }
                     }
                 }
+
+                FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
             }
         }
     }

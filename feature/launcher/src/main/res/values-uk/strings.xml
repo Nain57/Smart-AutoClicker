@@ -58,13 +58,6 @@
     <string name="item_scenario_last_used_last_week">Минулого тижня</string>
     <string name="item_scenario_last_used_last_month">Минулого місяця</string>
     <string name="item_scenario_last_used_over_a_year">Понад рік тому</string>
-    <string name="item_scenario_section_today">Сьогодні</string>
-    <string name="item_scenario_section_this_week">Цього тижня</string>
-    <string name="item_scenario_section_this_month">Цього місяця</string>
-    <string name="item_scenario_section_older">Раніше</string>
-    <string name="item_scenario_section_never">Ніколи</string>
-    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
-    <string name="item_scenario_section_runs_min">%1$s+</string>
     <plurals name="item_scenario_run_count">
         <item quantity="one">%1$s запуск</item>
         <item quantity="few">%1$s запуски</item>

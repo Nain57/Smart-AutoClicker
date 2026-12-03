@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -41,6 +42,8 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.P
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogDismissIcon
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.EmptyListContent
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
@@ -132,19 +135,27 @@ internal fun MoveEventGroupDialog(
                 description = stringResource(R.string.message_empty_move_event_group_desc),
             )
 
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab)) {
-                itemsIndexed(uiState.groups, key = { _, item -> item.group.id.listKey }) { index, item ->
-                    Column {
-                        EventGroupListItem(
-                            name = item.name,
-                            description = eventGroupDescription(item.eventsCount, item.isEnabledOnStart),
-                            haveError = item.haveError,
-                            onClick = dropUnlessResumed { onGroupClicked(item) },
-                            isReorderable = false,
-                        )
-                        if (index < uiState.groups.lastIndex) HorizontalDivider()
+            else -> Box(propagateMinConstraints = true) {
+                val listState = rememberLazyListState()
+                LazyColumn(
+                    state = listState,
+                    contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
+                ) {
+                    itemsIndexed(uiState.groups, key = { _, item -> item.group.id.listKey }) { index, item ->
+                        Column {
+                            EventGroupListItem(
+                                name = item.name,
+                                description = eventGroupDescription(item.eventsCount, item.isEnabledOnStart),
+                                haveError = item.haveError,
+                                onClick = dropUnlessResumed { onGroupClicked(item) },
+                                isReorderable = false,
+                            )
+                            if (index < uiState.groups.lastIndex) HorizontalDivider()
+                        }
                     }
                 }
+
+                FastScroller(state = rememberFastScrollerState(listState), modifier = Modifier.matchParentSize())
             }
         }
     }

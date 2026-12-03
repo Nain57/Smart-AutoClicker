@@ -21,13 +21,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.dumbScenarioSummaryText
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.getStartOfDay
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.smartScenarioSummaryText
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.countText
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.numberText
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item.ScenarioItem
 
-import java.util.Calendar
 import java.util.TimeZone
 import kotlin.math.roundToInt
 
@@ -124,15 +124,6 @@ internal fun getDaysBetween(start: Long, end: Long, timeZone: TimeZone): Int {
     val elapsedMs = getStartOfDay(end, timeZone).timeInMillis - getStartOfDay(start, timeZone).timeInMillis
     return (elapsedMs / MILLIS_PER_DAY.toDouble()).roundToInt()
 }
-
-internal fun getStartOfDay(timestamp: Long, timeZone: TimeZone): Calendar =
-    Calendar.getInstance(timeZone).apply {
-        timeInMillis = timestamp
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
 
 internal data class DurationParts(val hours: Int, val minutes: Int)
 

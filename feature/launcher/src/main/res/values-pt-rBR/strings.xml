@@ -53,13 +53,6 @@
     <string name="item_scenario_last_used_last_week">Semana passada</string>
     <string name="item_scenario_last_used_last_month">Mês passado</string>
     <string name="item_scenario_last_used_over_a_year">Há mais de um ano</string>
-    <string name="item_scenario_section_today">Hoje</string>
-    <string name="item_scenario_section_this_week">Esta semana</string>
-    <string name="item_scenario_section_this_month">Este mês</string>
-    <string name="item_scenario_section_older">Mais antigos</string>
-    <string name="item_scenario_section_never">Nunca</string>
-    <string name="item_scenario_section_runs_range">%1$s–%2$s</string>
-    <string name="item_scenario_section_runs_min">%1$s+</string>
     <plurals name="item_scenario_run_count">
         <item quantity="one">%1$s execução</item>
         <item quantity="many">%1$s de execuções</item>
