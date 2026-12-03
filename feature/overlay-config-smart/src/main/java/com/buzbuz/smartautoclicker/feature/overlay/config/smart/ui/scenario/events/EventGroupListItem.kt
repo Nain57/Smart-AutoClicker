@@ -92,8 +92,9 @@ internal fun EventGroupListItem(
         ) {
             if (isReorderable) {
                 Icon(
-                    painter = painterResource(R.drawable.ds_ic_reorder),
+                    painter = painterResource(R.drawable.ds_ic_drag_handle),
                     contentDescription = stringResource(R.string.content_desc_drag_and_drop),
+                    tint = secondaryContentColor,
                     modifier = Modifier.size(KlickrTheme.dimensions.minTouchTarget).padding(KlickrTheme.spacing.m),
                 )
             } else {

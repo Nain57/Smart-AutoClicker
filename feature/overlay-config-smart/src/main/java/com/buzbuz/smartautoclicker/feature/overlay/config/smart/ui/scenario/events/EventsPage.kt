@@ -470,22 +470,17 @@ private fun ReorderableEventList(
                 Column {
                     EventListItem(
                         name = item.name,
-                        enabledOnStartText =
-                            if (item.isEnabledOnStart) R.string.item_event_desc_enabled_children
-                            else R.string.item_event_desc_disabled_children,
-                        enabledOnStartIcon =
-                            if (item.isEnabledOnStart) R.drawable.ds_ic_confirm
-                            else R.drawable.ds_ic_cancel,
-                        actionsCount = item.actionsCountText,
                         conditionsCount = item.conditionsCountText,
-                        conditionIcon = R.drawable.ic_condition,
+                        actionsCount = item.actionsCountText,
+                        isEnabledOnStart = item.isEnabledOnStart,
+                        executionFlow = item.event.executionFlow,
+                        cooldownMs = item.event.cooldownMs,
                         haveError = item.haveError,
                         onClick =
                             if (moveSelection != null) { { onEventMoveToggled(item) } }
                             else dropUnlessResumed { onEventClicked(item.event) },
                         modifier = monitoredEventModifier(index),
                         isReorderable = moveSelection == null,
-                        isDimmed = !item.isEnabledOnStart,
                         trailingContent = {
                             if (moveSelection != null) {
                                 Checkbox(checked = item.event.id in moveSelection, onCheckedChange = null)

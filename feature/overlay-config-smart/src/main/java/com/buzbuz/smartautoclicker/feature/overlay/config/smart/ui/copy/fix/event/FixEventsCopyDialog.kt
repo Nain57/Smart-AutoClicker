@@ -131,11 +131,11 @@ private fun FixEventCopyCard(
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         EventListItem(
             name = item.uiEvent.name,
-            enabledOnStartText = item.uiEvent.enabledOnStartTextRes,
-            enabledOnStartIcon = item.uiEvent.enabledOnStartIconRes,
-            actionsCount = item.uiEvent.actionsCountText,
             conditionsCount = item.uiEvent.conditionsCountText,
-            conditionIcon = R.drawable.ic_condition,
+            actionsCount = item.uiEvent.actionsCountText,
+            isEnabledOnStart = item.uiEvent.event.enabledOnStart,
+            executionFlow = item.uiEvent.event.executionFlow,
+            cooldownMs = item.uiEvent.event.cooldownMs,
             haveError = item.uiEvent.haveError,
             onClick = onClick,
             trailingContent = {

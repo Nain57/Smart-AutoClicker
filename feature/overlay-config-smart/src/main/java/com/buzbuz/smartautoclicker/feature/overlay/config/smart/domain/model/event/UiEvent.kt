@@ -16,40 +16,21 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.event
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 data class UiEvent(
     val event: Event,
     val name: String,
     val conditionsCountText: String,
     val actionsCountText: String,
-    @field:StringRes val enabledOnStartTextRes: Int,
-    @field:DrawableRes val enabledOnStartIconRes: Int,
     val haveError: Boolean,
 )
 
-fun Event.toUiEvent(inError: Boolean): UiEvent {
-    @StringRes val enabledOnStartTextRes: Int
-    @DrawableRes val enabledOnStartIconRes: Int
-    if (enabledOnStart) {
-        enabledOnStartTextRes = R.string.item_event_desc_enabled_children
-        enabledOnStartIconRes = R.drawable.ds_ic_confirm
-    } else {
-        enabledOnStartTextRes = R.string.item_event_desc_disabled_children
-        enabledOnStartIconRes = R.drawable.ds_ic_cancel
-    }
-
-    return UiEvent(
+fun Event.toUiEvent(inError: Boolean): UiEvent =
+    UiEvent(
         event = this,
         name = name,
         conditionsCountText = conditions.size.toString(),
         actionsCountText = actions.size.toString(),
-        enabledOnStartTextRes = enabledOnStartTextRes,
-        enabledOnStartIconRes = enabledOnStartIconRes,
         haveError = inError,
     )
-}
