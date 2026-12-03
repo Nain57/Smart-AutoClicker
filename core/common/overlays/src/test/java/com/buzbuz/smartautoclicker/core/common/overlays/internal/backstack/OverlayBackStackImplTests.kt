@@ -308,8 +308,7 @@ class OverlayBackStackImplTests {
         menuEntry.setLifecycleState(Lifecycle.State.RESUMED)
 
         backStack.pop()
-        menuEntry.setLifecycleState(Lifecycle.State.STARTED)
-        assertEquals(Lifecycle.State.STARTED, menuEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, menuEntry.lifecycle.currentState)
 
         backStack.onEntryDisposed(menuEntry)
         assertEquals(Lifecycle.State.DESTROYED, menuEntry.lifecycle.currentState)
@@ -329,7 +328,7 @@ class OverlayBackStackImplTests {
     }
 
     @Test
-    fun `popped entry is paused right away while still composed`() {
+    fun `popped entry is stopped right away while still composed`() {
         backStack.push(MainMenu)
         backStack.push(EventDialog)
         val menuEntry = backStack.entries.value[0]
@@ -339,12 +338,12 @@ class OverlayBackStackImplTests {
 
         backStack.pop()
 
-        assertEquals(Lifecycle.State.STARTED, dialogEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, dialogEntry.lifecycle.currentState)
         assertEquals(Lifecycle.State.CREATED, menuEntry.lifecycle.currentState)
     }
 
     @Test
-    fun `replaced top entry is paused right away while still composed`() {
+    fun `replaced top entry is stopped right away while still composed`() {
         backStack.push(EventDialog)
         val eventEntry = backStack.entries.value[0]
         backStack.onEntryComposed(eventEntry)
@@ -352,7 +351,7 @@ class OverlayBackStackImplTests {
 
         backStack.replaceTop(ClickDialog)
 
-        assertEquals(Lifecycle.State.STARTED, eventEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, eventEntry.lifecycle.currentState)
     }
 
     @Test
@@ -368,7 +367,7 @@ class OverlayBackStackImplTests {
     }
 
     @Test
-    fun `removed fullscreen entry is paused right away while still composed`() {
+    fun `removed fullscreen entry is stopped right away while still composed`() {
         backStack.setFullscreen(Tutorial)
         val tutorialEntry = backStack.fullscreen.value!!
         backStack.onEntryComposed(tutorialEntry)
@@ -376,7 +375,7 @@ class OverlayBackStackImplTests {
 
         backStack.removeFullscreen()
 
-        assertEquals(Lifecycle.State.STARTED, tutorialEntry.lifecycle.currentState)
+        assertEquals(Lifecycle.State.CREATED, tutorialEntry.lifecycle.currentState)
     }
 
     @Test

@@ -50,6 +50,10 @@ import javax.inject.Singleton
  * An entry that is no longer the top (or the fullscreen one) leaves RESUMED as soon as the back stack changes, without
  * waiting for the next composition: a user interaction received meanwhile (a fast double tap, two fingers on two
  * buttons) must not navigate from it again. The new entry becomes RESUMED once composed and shown, as usual.
+ *
+ * A removed entry still composed for its exit animation is lowered to CREATED right away: its lifecycle aware
+ * collections stop and keep their last values. Closing a dialog usually ends the edition it displays right after the
+ * pop, and its content must not show that empty state while sliding out.
  */
 @Singleton
 internal class OverlayBackStackImpl @Inject constructor(
@@ -200,7 +204,7 @@ internal class OverlayBackStackImpl @Inject constructor(
 
         if (previousTop != null && previousTop != newEntries.lastOrNull()) pauseIfResumed(previousTop)
 
-        removedEntries.asReversed().forEach(::clearIfNotComposed)
+        removedEntries.asReversed().forEach(::onEntryRemoved)
     }
 
     private fun setFullscreenEntry(newEntry: OverlayEntry?) {
@@ -210,17 +214,21 @@ internal class OverlayBackStackImpl @Inject constructor(
         Log.d(TAG, "fullscreen: $removedEntry -> $newEntry")
         _fullscreen.value = newEntry
 
-        removedEntry?.let(::pauseIfResumed)
-        removedEntry?.let(::clearIfNotComposed)
+        removedEntry?.let(::onEntryRemoved)
     }
 
     private fun pauseIfResumed(entry: OverlayEntry) {
         if (entry.isResumed) entry.setLifecycleState(Lifecycle.State.STARTED)
     }
 
-    private fun clearIfNotComposed(entry: OverlayEntry) {
-        if (entry !in compositionCounts) entry.clear()
-        else Log.d(TAG, "$entry removed, cleared once no longer composed")
+    private fun onEntryRemoved(entry: OverlayEntry) {
+        if (entry !in compositionCounts) {
+            entry.clear()
+            return
+        }
+
+        Log.d(TAG, "$entry removed, cleared once no longer composed")
+        entry.setLifecycleState(Lifecycle.State.CREATED)
     }
 
     private fun requireNotFullscreen(destination: OverlayDestination) {

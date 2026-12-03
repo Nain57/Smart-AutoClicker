@@ -310,7 +310,7 @@ class OverlayWindowsIntegrationTests {
 
         // Checked before any frame: under Robolectric, exit animations complete on their first frames
         backStack.pop()
-        assertEquals("The popped entry must leave RESUMED right away", Lifecycle.State.STARTED, dialog.state())
+        assertEquals("The popped entry must stop right away", Lifecycle.State.CREATED, dialog.state())
         assertTrue(EventDialog in composed)
         assertFalse(dialogViewModel.isCleared)
 

@@ -58,9 +58,10 @@ import java.io.PrintWriter
  * - RESUMED while it is the top of the back stack, or the fullscreen entry, and it is shown: its window and its own
  *   show animations are completed. The top of the back stack stays RESUMED below the fullscreen entry. Only a
  *   RESUMED entry receives the touches, the key events and back.
- * - STARTED while it is displayed, but not the top of the back stack (below a dialog displayed over it, or during its
- *   exit animation), or during a show animation.
- * - CREATED while it is not displayed.
+ * - STARTED while it is displayed, but not the top of the back stack (below a dialog displayed over it), or during a
+ *   show animation.
+ * - CREATED while it is not displayed, or once removed from the back stack while displayed for its exit animation: its
+ *   content stops collecting and keeps the last state, instead of showing the end of its edition.
  * - DESTROYED once removed from the back stack and no longer displayed.
  *
  * @param id unique in the back stack lifetime, used as the saveable state key.
