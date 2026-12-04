@@ -16,6 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.qstile.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.dialog
@@ -23,7 +27,9 @@ import androidx.navigation.compose.dialog
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogProperties
 import com.buzbuz.smartautoclicker.feature.qstile.ui.binding.ScenarioTileScreen
+import com.buzbuz.smartautoclicker.feature.qstile.ui.binding.ScenarioTileViewModel
 
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 /**
@@ -42,9 +48,15 @@ fun NavController.navigateToScenarioTile(scenarioId: Long, isSmart: Boolean, sce
 /** Add the sheet binding a scenario to a Quick Settings tile slot to the graph of [navController]. */
 fun NavGraphBuilder.scenarioTileSheet(navController: NavController) {
     dialog<ScenarioTileRoute>(dialogProperties = SheetDialogProperties) {
+        val viewModel: ScenarioTileViewModel = hiltViewModel()
+        val isLoaded by remember { viewModel.uiState.map { it != null } }.collectAsStateWithLifecycle(false)
+
+        // The sheet slides in from its height when composed: it must wait for its content to be loaded
+        if (!isLoaded) return@dialog
         SheetDialogContainer {
             ScenarioTileScreen(
                 onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
+                viewModel = viewModel,
             )
         }
     }
