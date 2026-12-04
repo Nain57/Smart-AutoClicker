@@ -185,6 +185,7 @@ internal fun GestureScreen(
                 backStack.push(
                     GestureOffsetDestination(
                         currentOffset = viewModel.getMotionOffset(motionId),
+                        condition = viewModel.getMotionOffsetCondition(motionId),
                         onNewOffset = { offset -> viewModel.setMotionOffset(motionId, offset) },
                     ),
                     displayOverCurrent = true,

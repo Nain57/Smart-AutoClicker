@@ -16,10 +16,23 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gesture.offset
 
-import androidx.compose.ui.unit.IntOffset
+import android.graphics.Rect
+import android.os.Build
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+
+import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
+import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
+
+import io.mockk.mockk
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,8 +48,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.Q])
 class GestureOffsetViewModelTest {
 
     private lateinit var viewModel: GestureOffsetViewModel
@@ -119,9 +137,96 @@ class GestureOffsetViewModelTest {
         )
     }
 
-    private fun createViewModel(currentOffset: Position.Coordinates) {
+    @Test
+    fun `reference is unknown without condition`() = runTest {
+        createViewModel(offset(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)))
+        collectUiState()
+
+        assertEquals(GestureOffsetReference.Unknown, viewModel.uiState.value.reference)
+    }
+
+    @Test
+    fun `image reference has the size of the image`() = runTest {
+        val condition = ScreenCondition.Image(
+            id = CONDITION_ID,
+            eventId = EVENT_ID,
+            name = "image",
+            threshold = 10,
+            shouldBeDetected = true,
+            priority = 0,
+            path = "path",
+            area = Rect(10, 20, 110, 70),
+            detectionType = EXACT,
+        )
+        createViewModel(offset(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)), condition)
+        collectUiState()
+
+        assertEquals(GestureOffsetReference.Image(condition, IntSize(100, 50)), viewModel.uiState.value.reference)
+    }
+
+    @Test
+    fun `color reference has its color`() = runTest {
+        val condition = ScreenCondition.Color(
+            id = CONDITION_ID,
+            eventId = EVENT_ID,
+            name = "color",
+            threshold = 10,
+            shouldBeDetected = true,
+            priority = 0,
+            color = 0xFF00FF,
+            detectionArea = Rect(0, 0, 4, 2),
+        )
+        createViewModel(offset(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)), condition)
+        collectUiState()
+
+        assertEquals(GestureOffsetReference.Color(0xFF00FF), viewModel.uiState.value.reference)
+    }
+
+    @Test
+    fun `text reference displays its text in its detection area`() = runTest {
+        val condition = ScreenCondition.Text(
+            id = CONDITION_ID,
+            eventId = EVENT_ID,
+            name = "text",
+            threshold = 10,
+            shouldBeDetected = true,
+            priority = 0,
+            text = "Victory",
+            detectionArea = Rect(0, 0, 300, 100),
+            alphabet = OCRAlphabet.LATIN,
+        )
+        createViewModel(offset(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)), condition)
+        collectUiState()
+
+        assertEquals(GestureOffsetReference.Text("Victory", IntSize(300, 100)), viewModel.uiState.value.reference)
+    }
+
+    @Test
+    fun `number reference displays a sample number in its detection area`() = runTest {
+        val condition = ScreenCondition.Number(
+            id = CONDITION_ID,
+            eventId = EVENT_ID,
+            name = "number",
+            threshold = 10,
+            priority = 0,
+            detectionArea = Rect(0, 0, 200, 80),
+            comparisonOperation = ComparisonOperation.EQUALS,
+            counterValue = CounterOperationValue.Number(5.0),
+        )
+        createViewModel(offset(CoordinatesValue.Literal(0), CoordinatesValue.Literal(0)), condition)
+        collectUiState()
+
+        assertEquals(GestureOffsetReference.Text("123", IntSize(200, 80)), viewModel.uiState.value.reference)
+    }
+
+    private fun createViewModel(currentOffset: Position.Coordinates, condition: ScreenCondition? = null) {
         viewModel = GestureOffsetViewModel(
-            destination = GestureOffsetDestination(currentOffset = currentOffset, onNewOffset = {}),
+            destination = GestureOffsetDestination(
+                currentOffset = currentOffset,
+                condition = condition,
+                onNewOffset = {},
+            ),
+            getImageConditionBitmap = mockk(),
         )
     }
 
@@ -131,4 +236,9 @@ class GestureOffsetViewModelTest {
 
     private fun offset(x: CoordinatesValue, y: CoordinatesValue) =
         Position.Coordinates(x = x, y = y)
+
+    private companion object {
+        val CONDITION_ID = Identifier(databaseId = 1L)
+        val EVENT_ID = Identifier(databaseId = 10L)
+    }
 }

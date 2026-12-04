@@ -16,7 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gesture.offset
 
+import android.graphics.Bitmap
+import android.graphics.Rect
+
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
@@ -24,7 +28,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.toDisplayString
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetImageConditionBitmapUseCase
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,9 +45,12 @@ import javax.inject.Inject
 @OverlayViewModel
 class GestureOffsetViewModel @Inject constructor(
     destination: OverlayDestination,
+    private val getImageConditionBitmap: GetImageConditionBitmapUseCase,
 ) : ViewModel() {
 
     private val args = destination as GestureOffsetDestination
+
+    private val reference: GestureOffsetReference = args.condition.toReference()
 
     private val editedOffset: MutableStateFlow<Position.Coordinates> = MutableStateFlow(args.currentOffset)
 
@@ -51,6 +60,9 @@ class GestureOffsetViewModel @Inject constructor(
 
     fun getOffset(): Position.Coordinates =
         editedOffset.value
+
+    suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
+        getImageConditionBitmap(condition)
 
     /** Set the x offset to a literal value, 0 if it isn't a number. */
     fun setX(value: String) {
@@ -93,6 +105,23 @@ class GestureOffsetViewModel @Inject constructor(
             previewOffset =
                 if (xLiteral != null && yLiteral != null) IntOffset(xLiteral.value, yLiteral.value)
                 else null,
+            reference = reference,
         )
     }
 }
+
+private fun ScreenCondition?.toReference(): GestureOffsetReference =
+    when (this) {
+        null -> GestureOffsetReference.Unknown
+        is ScreenCondition.Image -> GestureOffsetReference.Image(condition = this, size = area.toIntSize())
+        is ScreenCondition.Color -> GestureOffsetReference.Color(color = color)
+        is ScreenCondition.Text -> GestureOffsetReference.Text(text = text, maxSize = detectionArea.toIntSize())
+        is ScreenCondition.Number ->
+            GestureOffsetReference.Text(text = SAMPLE_NUMBER, maxSize = detectionArea.toIntSize())
+    }
+
+private fun Rect.toIntSize(): IntSize =
+    IntSize(width(), height())
+
+/** The value of a number condition is unknown before its detection, a sample one represents it. */
+private const val SAMPLE_NUMBER = "123"

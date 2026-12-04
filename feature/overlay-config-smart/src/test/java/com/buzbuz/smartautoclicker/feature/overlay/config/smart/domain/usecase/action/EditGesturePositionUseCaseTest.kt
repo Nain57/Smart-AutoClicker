@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action
 
 import android.graphics.Point
+import android.graphics.Rect
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
@@ -28,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTa
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testLinkedCondition
@@ -37,6 +39,7 @@ import io.mockk.mockk
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -164,7 +167,56 @@ class EditGesturePositionUseCaseTest {
         )
     }
 
+    @Test
+    fun `targeted condition is the specific one`() {
+        val target = colorCondition(2L)
+        setScreenConditions(colorCondition(1L), target)
+
+        assertEquals(target, useCase.getTargetedCondition(onCondition(ConditionTarget.Specific(target.id))))
+    }
+
+    @Test
+    fun `targeted condition is unknown if it can't be detected`() {
+        val target = colorCondition(1L, detected = false)
+        setScreenConditions(target)
+
+        assertNull(useCase.getTargetedCondition(onCondition(ConditionTarget.Specific(target.id))))
+    }
+
+    @Test
+    fun `first detected condition is unknown, even when only one can be detected`() {
+        setScreenConditions(colorCondition(1L, detected = false), colorCondition(2L))
+
+        assertNull(useCase.getTargetedCondition(onCondition(ConditionTarget.FirstDetected)))
+    }
+
+    @Test
+    fun `no condition is targeted by coordinates`() {
+        setScreenConditions(colorCondition(1L))
+
+        assertNull(useCase.getTargetedCondition(useCase.getScreenCenter()))
+        assertNull(useCase.getTargetedCondition(null))
+    }
+
     private fun setConditions(vararg conditions: Condition) {
         every { mockEditionState.getEditedEventConditions<Condition>() } returns conditions.toList()
     }
+
+    private fun setScreenConditions(vararg conditions: ScreenCondition) {
+        every { mockEditionState.getEditedEventScreenConditions() } returns conditions.toList()
+    }
+
+    private fun onCondition(target: ConditionTarget) =
+        Position.Condition(target)
+
+    private fun colorCondition(id: Long, detected: Boolean = true) = ScreenCondition.Color(
+        id = Identifier(databaseId = id),
+        eventId = Identifier(databaseId = 10L),
+        name = "C$id",
+        threshold = 10,
+        shouldBeDetected = detected,
+        priority = 0,
+        color = 0xFF0000,
+        detectionArea = Rect(0, 0, 10, 10),
+    )
 }

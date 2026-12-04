@@ -182,6 +182,10 @@ class ClickViewModel @Inject constructor(
         editAction.updateEditedAction<Click> { oldValue -> oldValue.copy(offset = offset) }
     }
 
+    /** @return the condition the offset of the click is applied to, null if it can't be known. */
+    fun getOffsetCondition(): ScreenCondition? =
+        editGesturePosition.getTargetedCondition((editAction.getEditedAction() as? Click)?.position)
+
     suspend fun getConditionBitmap(condition: ScreenCondition.Image): Bitmap? =
         getImageConditionBitmap(condition)
 

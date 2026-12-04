@@ -152,7 +152,11 @@ internal fun ClickScreen(
         onConditionClicked = dropUnlessResumed(block = pushConditionSelection),
         onOffsetClicked = dropUnlessResumed {
             backStack.push(
-                GestureOffsetDestination(currentOffset = viewModel.getOffset(), onNewOffset = viewModel::setOffset),
+                GestureOffsetDestination(
+                    currentOffset = viewModel.getOffset(),
+                    condition = viewModel.getOffsetCondition(),
+                    onNewOffset = viewModel::setOffset,
+                ),
                 displayOverCurrent = true,
             )
         },

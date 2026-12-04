@@ -18,9 +18,12 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.OR
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.getCommonOperator
 
@@ -61,6 +64,16 @@ class EditGesturePositionUseCase @Inject constructor(
     fun getOffsetCoordinates(offset: Position?): Position.Coordinates =
         offset as? Position.Coordinates
             ?: Position.Coordinates(x = CoordinatesValue.Literal(0), y = CoordinatesValue.Literal(0))
+
+    /**
+     * @return the condition of the edited event that [position] is on, the reference of its offset. Null if it isn't on
+     * a specific condition: the first detected one is only known during the detection.
+     */
+    fun getTargetedCondition(position: Position?): ScreenCondition? {
+        val target = (position as? Position.Condition)?.target as? ConditionTarget.Specific ?: return null
+        return editionRepository.editionState.getEditedEventScreenConditions()
+            ?.find { it.id == target.conditionId && it.canBeTargeted() }
+    }
 
     /** @return the center of the screen, the position used when it stops being on a condition. */
     fun getScreenCenter(): Position.Coordinates {

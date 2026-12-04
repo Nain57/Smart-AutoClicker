@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gesture.offset
 
 
+import android.graphics.Bitmap
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -48,6 +51,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.position.CoordinateField
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selection.CounterSelectionDestination
@@ -60,10 +64,12 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.counter.selec
  * The overlay windows are not restored after a process death, holding the callback in the destination is safe.
  *
  * @param currentOffset the offset when the dialog is opened.
+ * @param condition the condition the offset is applied to, null if it isn't on one or if it can't be known.
  * @param onNewOffset called with the new offset when it is saved, before closing the dialog.
  */
 internal class GestureOffsetDestination(
     val currentOffset: Position.Coordinates,
+    val condition: ScreenCondition?,
     val onNewOffset: (Position.Coordinates) -> Unit,
 ) : DialogDestination
 
@@ -84,6 +90,7 @@ internal fun GestureOffsetScreen(
 
     GestureOffsetDialog(
         uiState = uiState,
+        bitmapProvider = viewModel::getConditionBitmap,
         onSaveClicked = dropUnlessResumed {
             destination.onNewOffset(viewModel.getOffset())
             close()
@@ -97,9 +104,11 @@ internal fun GestureOffsetScreen(
     )
 }
 
+/** @param bitmapProvider loads the bitmap of the image condition the offset is applied to, null if it can't be. */
 @Composable
 internal fun GestureOffsetDialog(
     uiState: GestureOffsetUiState,
+    bitmapProvider: suspend (ScreenCondition.Image) -> Bitmap?,
     onSaveClicked: () -> Unit,
     onDismissClicked: () -> Unit,
     onXChanged: (String) -> Unit,
@@ -140,6 +149,8 @@ internal fun GestureOffsetDialog(
                 )
                 GestureOffsetVisualisation(
                     offset = uiState.previewOffset,
+                    reference = uiState.reference,
+                    bitmapProvider = bitmapProvider,
                     onOffsetChanged = onPreviewOffsetChanged,
                     modifier = Modifier
                         .weight(1f)
@@ -155,6 +166,8 @@ internal fun GestureOffsetDialog(
             ) {
                 GestureOffsetVisualisation(
                     offset = uiState.previewOffset,
+                    reference = uiState.reference,
+                    bitmapProvider = bitmapProvider,
                     onOffsetChanged = onPreviewOffsetChanged,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -211,7 +224,13 @@ private fun GestureOffsetDialogPreview() {
     KlickrTheme(dynamicColor = false) {
         ProvideDialogSizeClass {
             GestureOffsetDialog(
-                uiState = GestureOffsetUiState(x = "40", y = "-25", previewOffset = IntOffset(40, -25)),
+                uiState = GestureOffsetUiState(
+                    x = "40",
+                    y = "-25",
+                    previewOffset = IntOffset(40, -25),
+                    reference = GestureOffsetReference.Text(text = "Victory", maxSize = IntSize(600, 300)),
+                ),
+                bitmapProvider = { null },
                 onSaveClicked = {},
                 onDismissClicked = {},
                 onXChanged = {},
