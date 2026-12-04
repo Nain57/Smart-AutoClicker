@@ -22,6 +22,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventGroupState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportActionResult
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
@@ -82,17 +83,21 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
             priority = priority,
         )
 
-    private fun group(id: Long, priority: Int, vararg events: Event) =
+    private fun group(id: Long, priority: Int, vararg events: Event, enabledOnStart: Boolean = true) =
         EventGroup(
             id = Identifier(databaseId = id),
             scenarioId = Identifier(databaseId = SCENARIO_ID),
             name = "Group $id",
-            enabledOnStart = true,
+            enabledOnStart = enabledOnStart,
             priority = priority,
             events = events.toList(),
         )
 
-    private fun occurrence(eventId: Long, vararg stateChanges: Pair<Long, Boolean>) =
+    private fun occurrence(
+        eventId: Long,
+        vararg stateChanges: Pair<Long, Boolean>,
+        groupChanges: List<Pair<Long, Boolean>> = emptyList(),
+    ) =
         DebugReportEventOccurrence.Event(
             eventId = eventId,
             relativeTimestampMs = 0L,
@@ -101,6 +106,9 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
             counterChanges = emptyList(),
             eventStateChanges = stateChanges.map { (id, value) ->
                 DebugReportActionResult.EventStateChange(eventId = id, newValue = value)
+            },
+            eventGroupStateChanges = groupChanges.map { (id, value) ->
+                DebugReportActionResult.EventGroupStateChange(groupId = id, newValue = value)
             },
         )
 
@@ -112,15 +120,29 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
             previousValue = previous,
         )
 
+    private fun groupState(
+        id: Long,
+        current: Boolean,
+        vararg events: DebugEventOccurrenceEventState,
+        previous: Boolean? = null,
+    ) =
+        DebugEventOccurrenceEventGroupState(
+            groupId = id,
+            groupName = "Group $id",
+            currentValue = current,
+            previousValue = previous,
+            events = events.toList(),
+        )
+
     @Test
     fun noReport_returnsEmpty() = runTest {
         val useCase = createUseCase(groups = null, occurrences = null)
 
-        assertEquals(emptyList<DebugEventOccurrenceEventState>(), useCase(occurrence(1L)).first())
+        assertEquals(emptyList<DebugEventOccurrenceEventGroupState>(), useCase(occurrence(1L)).first())
     }
 
     @Test
-    fun events_orderedByGroupThenEventPriority() = runTest {
+    fun groupsAndEvents_orderedByPriority() = runTest {
         val target = occurrence(1L)
         val useCase = createUseCase(
             groups = listOf(
@@ -131,7 +153,10 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
         )
 
         assertEquals(
-            listOf(state(1L, true), state(2L, true), state(3L, true), state(4L, true)),
+            listOf(
+                groupState(10L, true, state(1L, true), state(2L, true)),
+                groupState(20L, true, state(3L, true), state(4L, true)),
+            ),
             useCase(target).first(),
         )
     }
@@ -155,9 +180,42 @@ class GetDebugOccurrenceAllEventStateUseCaseTests {
         )
 
         assertEquals(
-            listOf(state(1L, true), state(2L, false), state(3L, true, previous = false)),
+            listOf(groupState(10L, true, state(1L, true), state(2L, false), state(3L, true, previous = false))),
             useCase(target).first(),
         )
+    }
+
+    @Test
+    fun groupStateChanges_appliedUpToRequestedOccurrence() = runTest {
+        val before = occurrence(1L, groupChanges = listOf(20L to true))
+        val target = occurrence(2L, groupChanges = listOf(10L to false))
+        val after = occurrence(3L, groupChanges = listOf(20L to false))
+        val useCase = createUseCase(
+            groups = listOf(
+                group(id = 10L, priority = 0, event(1L, 10L, priority = 0)),
+                group(id = 20L, priority = 1, event(2L, 20L, priority = 0), enabledOnStart = false),
+            ),
+            occurrences = listOf(before, target, after),
+        )
+
+        assertEquals(
+            listOf(
+                groupState(10L, false, state(1L, true), previous = true),
+                groupState(20L, true, state(2L, true)),
+            ),
+            useCase(target).first(),
+        )
+    }
+
+    @Test
+    fun stateChangedTwiceInRequestedOccurrence_isNotChanged() = runTest {
+        val target = occurrence(1L, 1L to false, 1L to true, groupChanges = listOf(10L to false, 10L to true))
+        val useCase = createUseCase(
+            groups = listOf(group(id = 10L, priority = 0, event(1L, 10L, priority = 0))),
+            occurrences = listOf(target),
+        )
+
+        assertEquals(listOf(groupState(10L, true, state(1L, true))), useCase(target).first())
     }
 
     private companion object {

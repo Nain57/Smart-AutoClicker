@@ -57,6 +57,9 @@ class DebugReportEventOccurrenceMappingTests {
             eventStateChanges = listOf(
                 DebugReportActionResult.EventStateChange(eventId = 9L, newValue = false),
             ),
+            eventGroupStateChanges = listOf(
+                DebugReportActionResult.EventGroupStateChange(groupId = 4L, newValue = true),
+            ),
         )
 
         assertEquals(occurrence, occurrence.roundTrip())
@@ -71,6 +74,7 @@ class DebugReportEventOccurrenceMappingTests {
             conditionsResults = emptyList(),
             counterChanges = emptyList(),
             eventStateChanges = emptyList(),
+            eventGroupStateChanges = emptyList(),
         )
 
         assertEquals(occurrence, occurrence.roundTrip())

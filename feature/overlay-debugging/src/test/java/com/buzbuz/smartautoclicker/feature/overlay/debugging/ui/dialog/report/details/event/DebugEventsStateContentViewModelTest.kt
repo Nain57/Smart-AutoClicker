@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.report.details.event
 
+import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventGroupState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase.GetDebugOccurrenceAllEventStateUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.domain.usecase.GetOccurrenceEventUseCase
@@ -47,7 +48,7 @@ class DebugEventsStateContentViewModelTest {
     private val mockGetAllEventState: GetDebugOccurrenceAllEventStateUseCase = mockk()
 
     private val occurrence = testEventOccurrence(eventId = EVENT_ID)
-    private val eventsState = MutableStateFlow<List<DebugEventOccurrenceEventState>>(emptyList())
+    private val eventsState = MutableStateFlow<List<DebugEventOccurrenceEventGroupState>>(emptyList())
 
     private lateinit var viewModel: DebugEventsStateContentViewModel
 
@@ -78,7 +79,7 @@ class DebugEventsStateContentViewModelTest {
     @Test
     fun `loading when the event doesn't exist anymore`() = runTest {
         coEvery { mockGetOccurrenceEvent(SCENARIO_ID, occurrence) } returns null
-        eventsState.value = listOf(eventState(id = 1L, current = true))
+        eventsState.value = listOf(groupState(id = 1L, current = true, eventState(id = 1L, current = true)))
         collectUiState()
 
         assertEquals(DebugEventsStateContentUiState.Loading, viewModel.uiState.value)
@@ -92,29 +93,90 @@ class DebugEventsStateContentViewModelTest {
     }
 
     @Test
-    fun `all events states in a single list, keeping the use case order`() = runTest {
+    fun `groups with their events, keeping the use case order`() = runTest {
         eventsState.value = listOf(
-            eventState(id = 2L, current = true),
-            eventState(id = 1L, current = false, previous = true),
-            eventState(id = 3L, current = true, previous = false),
+            groupState(
+                id = 20L,
+                current = true,
+                eventState(id = 2L, current = true),
+                eventState(id = 1L, current = false, previous = true),
+            ),
+            groupState(id = 10L, current = false, eventState(id = 3L, current = true), previous = true),
         )
         collectUiState()
 
         assertEquals(
             DebugEventsStateContentUiState.Available(
                 listOf(
-                    DebugEventStateItem(eventId = 2L, eventName = "Event 2", isEnabled = true, haveChanged = false),
-                    DebugEventStateItem(eventId = 1L, eventName = "Event 1", isEnabled = false, haveChanged = true),
-                    DebugEventStateItem(eventId = 3L, eventName = "Event 3", isEnabled = true, haveChanged = true),
+                    DebugEventGroupStateItem(
+                        groupId = 20L,
+                        groupName = "Group 20",
+                        isEnabled = true,
+                        haveChanged = false,
+                        isExpanded = true,
+                        events = listOf(
+                            DebugEventStateItem(eventId = 2L, eventName = "Event 2", isEnabled = true, haveChanged = false),
+                            DebugEventStateItem(eventId = 1L, eventName = "Event 1", isEnabled = false, haveChanged = true),
+                        ),
+                    ),
+                    DebugEventGroupStateItem(
+                        groupId = 10L,
+                        groupName = "Group 10",
+                        isEnabled = false,
+                        haveChanged = true,
+                        isExpanded = false,
+                        events = listOf(
+                            DebugEventStateItem(eventId = 3L, eventName = "Event 3", isEnabled = true, haveChanged = false),
+                        ),
+                    ),
                 ),
             ),
             viewModel.uiState.value,
         )
     }
 
+    @Test
+    fun `single group is expanded by default`() = runTest {
+        eventsState.value = listOf(groupState(id = 10L, current = true, eventState(id = 1L, current = true)))
+        collectUiState()
+
+        assertEquals(true, viewModel.uiState.value.groups().single().isExpanded)
+    }
+
+    @Test
+    fun `user expanded state overrides the default`() = runTest {
+        eventsState.value = listOf(
+            groupState(id = 10L, current = true, eventState(id = 1L, current = false, previous = true)),
+            groupState(id = 20L, current = true, eventState(id = 2L, current = true)),
+        )
+        collectUiState()
+
+        viewModel.setGroupExpanded(10L, false)
+        viewModel.setGroupExpanded(20L, true)
+
+        assertEquals(listOf(false, true), viewModel.uiState.value.groups().map { it.isExpanded })
+    }
+
+    private fun DebugEventsStateContentUiState.groups(): List<DebugEventGroupStateItem> =
+        (this as DebugEventsStateContentUiState.Available).groupsState
+
     private fun TestScope.collectUiState() {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
+
+    private fun groupState(
+        id: Long,
+        current: Boolean,
+        vararg events: DebugEventOccurrenceEventState,
+        previous: Boolean? = null,
+    ) =
+        DebugEventOccurrenceEventGroupState(
+            groupId = id,
+            groupName = "Group $id",
+            currentValue = current,
+            previousValue = previous,
+            events = events.toList(),
+        )
 
     private fun eventState(id: Long, current: Boolean, previous: Boolean? = null) =
         DebugEventOccurrenceEventState(

@@ -42,6 +42,12 @@ internal class ProcessingState(
         eventsState.setEventStateListener(object : EventStateListener {
             override fun onEventEnabled(event: Event): Unit = this@ProcessingState.onEventEnabled(event)
             override fun onEventDisabled(event: Event): Unit = this@ProcessingState.onEventDisabled(event)
+            override fun onEventToggled(event: Event, isEnabled: Boolean) {
+                progressListener?.onEventStateChanged(event = event, newValue = isEnabled)
+            }
+            override fun onGroupToggled(group: EventGroup, isEnabled: Boolean) {
+                progressListener?.onEventGroupStateChanged(group = group, newValue = isEnabled)
+            }
         })
     }
 
@@ -64,8 +70,6 @@ internal class ProcessingState(
                 else -> Unit
             }
         }
-
-        progressListener?.onEventStateChanged(event = event, newValue = true)
     }
 
     private fun onEventDisabled(event: Event) {
@@ -78,6 +82,5 @@ internal class ProcessingState(
         }
 
         cooldownState.removeCooldown(event)
-        progressListener?.onEventStateChanged(event = event, newValue = false)
     }
 }

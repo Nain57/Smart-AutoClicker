@@ -37,6 +37,12 @@ class EventsStateGroupsTests {
 
         override fun onEventEnabled(event: Event) { enabled.add(event.id) }
         override fun onEventDisabled(event: Event) { disabled.add(event.id) }
+
+        val eventToggles = mutableListOf<Pair<Identifier, Boolean>>()
+        val groupToggles = mutableListOf<Pair<Identifier, Boolean>>()
+
+        override fun onEventToggled(event: Event, isEnabled: Boolean) { eventToggles.add(event.id to isEnabled) }
+        override fun onGroupToggled(group: EventGroup, isEnabled: Boolean) { groupToggles.add(group.id to isEnabled) }
     }
 
     private fun newEvent(id: Long, groupId: Long, enabledOnStart: Boolean = true, priority: Int = 0) = Event(
@@ -357,5 +363,77 @@ class EventsStateGroupsTests {
             listOf(highGroupEvent0, highGroupEvent1, lowGroupEvent0, lowGroupEvent1).map { it.id },
             state.getEvents().map { it.id },
         )
+    }
+
+    // ---- Own state notifications ----
+
+    @Test
+    fun disableGroup_notifiesGroupToggle_withoutEventToggles() {
+        val event = newEvent(id = 1L, groupId = 100L)
+        val state = EventsState(listOf(newGroup(id = 100L, enabledOnStart = true, events = listOf(event))))
+        val listener = state.withListener()
+
+        state.disableGroup(Identifier(databaseId = 100L))
+
+        assertEquals(listOf(Identifier(databaseId = 100L) to false), listener.groupToggles)
+        assertEquals(emptyList<Pair<Identifier, Boolean>>(), listener.eventToggles)
+    }
+
+    @Test
+    fun enableEvent_inDisabledGroup_notifiesEventToggle() {
+        val event = newEvent(id = 1L, groupId = 100L, enabledOnStart = false)
+        val state = EventsState(listOf(newGroup(id = 100L, enabledOnStart = false, events = listOf(event))))
+        val listener = state.withListener()
+
+        state.enableEvent(event.id)
+
+        assertEquals(listOf(event.id to true), listener.eventToggles)
+        assertEquals(emptyList<Pair<Identifier, Boolean>>(), listener.groupToggles)
+        assertEquals(emptyList<Identifier>(), listener.enabled)
+    }
+
+    @Test
+    fun enableEvent_alreadyEnabled_doesNotNotifyEventToggle() {
+        val event = newEvent(id = 1L, groupId = 100L)
+        val state = EventsState(listOf(newGroup(id = 100L, enabledOnStart = true, events = listOf(event))))
+        val listener = state.withListener()
+
+        state.enableEvent(event.id)
+
+        assertEquals(emptyList<Pair<Identifier, Boolean>>(), listener.eventToggles)
+    }
+
+    @Test
+    fun toggleAll_notifiesEachGroupAndEventToggle() {
+        val enabledEvent = newEvent(id = 1L, groupId = 100L)
+        val disabledEvent = newEvent(id = 2L, groupId = 200L, enabledOnStart = false)
+        val state = EventsState(listOf(
+            newGroup(id = 100L, enabledOnStart = true, priority = 0, events = listOf(enabledEvent)),
+            newGroup(id = 200L, enabledOnStart = false, priority = 1, events = listOf(disabledEvent)),
+        ))
+        val listener = state.withListener()
+
+        state.toggleAll()
+
+        assertEquals(
+            listOf(Identifier(databaseId = 100L) to false, Identifier(databaseId = 200L) to true),
+            listener.groupToggles,
+        )
+        assertEquals(listOf(enabledEvent.id to false, disabledEvent.id to true), listener.eventToggles)
+    }
+
+    @Test
+    fun enableAll_notifiesOnlyChangedGroupsAndEvents() {
+        val enabledEvent = newEvent(id = 1L, groupId = 100L)
+        val disabledEvent = newEvent(id = 2L, groupId = 100L, enabledOnStart = false)
+        val state = EventsState(listOf(
+            newGroup(id = 100L, enabledOnStart = true, events = listOf(enabledEvent, disabledEvent)),
+        ))
+        val listener = state.withListener()
+
+        state.enableAll()
+
+        assertEquals(emptyList<Pair<Identifier, Boolean>>(), listener.groupToggles)
+        assertEquals(listOf(disabledEvent.id to true), listener.eventToggles)
     }
 }

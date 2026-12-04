@@ -61,6 +61,9 @@ private fun DebugReportEventOccurrence.Event.toEventProtobuf(): ProtoEventMessag
         frameNumber = this@toEventProtobuf.frameNumber
         results.addAll(this@toEventProtobuf.conditionsResults.map { result -> result.toProtobuf() })
         eventStateChanges.addAll(this@toEventProtobuf.eventStateChanges.map { change -> change.toProtobuf() })
+        eventGroupStateChanges.addAll(
+            this@toEventProtobuf.eventGroupStateChanges.map { change -> change.toProtobuf() }
+        )
         counterStateChanges.addAll(
             this@toEventProtobuf.counterChanges.map { counterChange -> counterChange.toProtobuf() }
         )
@@ -100,6 +103,7 @@ private fun ProtoEventMessage.toDomain(relativeTimestamp: Long): DebugReportEven
         relativeTimestampMs = relativeTimestamp,
         counterChanges = counterStateChangesList.map { counterResult -> counterResult.toDomain() },
         eventStateChanges = eventStateChangesList.map { stateChange -> stateChange.toDomain() },
+        eventGroupStateChanges = eventGroupStateChangesList.map { stateChange -> stateChange.toDomain() },
         conditionsResults = resultsList.mapNotNull { conditionResult -> conditionResult.toDomain() },
     )
 

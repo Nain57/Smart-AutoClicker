@@ -278,5 +278,6 @@ private fun previewOccurrence(
             conditionsResults = emptyList(),
             counterChanges = emptyList(),
             eventStateChanges = emptyList(),
+            eventGroupStateChanges = emptyList(),
         ),
     )

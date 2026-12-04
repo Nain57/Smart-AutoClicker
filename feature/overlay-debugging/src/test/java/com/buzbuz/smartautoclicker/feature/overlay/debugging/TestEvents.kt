@@ -51,6 +51,7 @@ internal fun testEventOccurrence(
     conditionsResults: List<DebugReportConditionResult> = emptyList(),
     counterChanges: List<DebugReportActionResult.CounterChange> = emptyList(),
     eventStateChanges: List<DebugReportActionResult.EventStateChange> = emptyList(),
+    eventGroupStateChanges: List<DebugReportActionResult.EventGroupStateChange> = emptyList(),
 ): DebugReportEventOccurrence.Event = DebugReportEventOccurrence.Event(
     eventId = eventId,
     relativeTimestampMs = relativeTimestampMs,
@@ -58,6 +59,7 @@ internal fun testEventOccurrence(
     conditionsResults = conditionsResults,
     counterChanges = counterChanges,
     eventStateChanges = eventStateChanges,
+    eventGroupStateChanges = eventGroupStateChanges,
 )
 
 internal fun testHeldEventCheck(

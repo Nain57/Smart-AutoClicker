@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.smart.debugging.data.mapping
 
 import com.buzbuz.smartautoclicker.core.smart.debugging.CounterStateChange
 import com.buzbuz.smartautoclicker.core.smart.debugging.counterStateChange
+import com.buzbuz.smartautoclicker.core.smart.debugging.EventGroupStateChange
+import com.buzbuz.smartautoclicker.core.smart.debugging.eventGroupStateChange
 import com.buzbuz.smartautoclicker.core.smart.debugging.EventStateChange
 import com.buzbuz.smartautoclicker.core.smart.debugging.eventStateChange
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportActionResult
@@ -33,6 +35,12 @@ internal fun DebugReportActionResult.CounterChange.toProtobuf(): CounterStateCha
 internal fun DebugReportActionResult.EventStateChange.toProtobuf(): EventStateChange =
     eventStateChange {
         eventId = this@toProtobuf.eventId
+        newValue = this@toProtobuf.newValue
+    }
+
+internal fun DebugReportActionResult.EventGroupStateChange.toProtobuf(): EventGroupStateChange =
+    eventGroupStateChange {
+        groupId = this@toProtobuf.groupId
         newValue = this@toProtobuf.newValue
     }
 
@@ -55,5 +63,11 @@ internal fun CounterStateChange.toDomain(): DebugReportActionResult.CounterChang
 internal fun EventStateChange.toDomain(): DebugReportActionResult.EventStateChange =
     DebugReportActionResult.EventStateChange(
         eventId = eventId,
+        newValue = newValue,
+    )
+
+internal fun EventGroupStateChange.toDomain(): DebugReportActionResult.EventGroupStateChange =
+    DebugReportActionResult.EventGroupStateChange(
+        groupId = groupId,
         newValue = newValue,
     )

@@ -74,6 +74,16 @@
     <string name="menu_item_debug_event_occurrence_counters">Лічильники</string>
     <string name="menu_item_debug_event_occurrence_events_state">Штати</string>
 
+    <!-- Event groups state -->
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d подія</item>
+        <item quantity="few">%1$d події</item>
+        <item quantity="many">%1$d подій</item>
+        <item quantity="other">%1$d події</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">Розгорнути групу</string>
+    <string name="content_desc_collapse_event_group">Згорнути групу</string>
+
     <!-- Debug Report Event Occurrence conditions Tab -->
     <string name="item_event_occurrence_details_image_confidence">Довіра: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Повинно бути виявлено?</string>

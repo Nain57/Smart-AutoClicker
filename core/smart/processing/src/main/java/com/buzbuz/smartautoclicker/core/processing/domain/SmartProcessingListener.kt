@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.processing.domain
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
@@ -121,12 +122,21 @@ interface SmartProcessingListener {
     fun onCounterValueChanged(counterName: String, previousValue: Double, newValue: Double) = Unit
 
     /**
-     * The state of an event has been changed.
+     * The state of an event has been changed. This is the state of the event itself: it is not processed while its
+     * group is disabled, whatever this state.
      *
      * @param event the event that have been changed.
      * @param newValue the value of the event state after the change.
      */
     fun onEventStateChanged(event: Event, newValue: Boolean) = Unit
+
+    /**
+     * The state of an event group has been changed.
+     *
+     * @param group the group that have been changed.
+     * @param newValue the value of the group state after the change.
+     */
+    fun onEventGroupStateChanged(group: EventGroup, newValue: Boolean) = Unit
 
     /** The processing session have ended.*/
     fun onSessionEnded() = Unit

@@ -75,6 +75,15 @@
     <string name="menu_item_debug_event_occurrence_counters">Compteurs</string>
     <string name="menu_item_debug_event_occurrence_events_state">États</string>
 
+    <!-- Event groups state -->
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d événement</item>
+        <item quantity="many">%1$d d\'événements</item>
+        <item quantity="other">%1$d événements</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">Déplier le groupe</string>
+    <string name="content_desc_collapse_event_group">Replier le groupe</string>
+
     <!-- Debug Report Event Occurrence conditions Tab -->
     <string name="item_event_occurrence_details_image_confidence">Confidence: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Doit être détectée ?</string>

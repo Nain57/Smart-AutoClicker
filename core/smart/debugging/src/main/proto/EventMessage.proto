@@ -21,6 +21,7 @@ package com.buzbuz.smartautoclicker.core.smart.debugging;
 
 import "ConditionResultMessage.proto";
 import "CounterStateChange.proto";
+import "EventGroupStateChange.proto";
 import "EventStateChange.proto";
 
 /** Details about an Event that has been fulfilled during a detection session. */
@@ -40,4 +41,7 @@ message EventMessage {
 
     /** List of event state changes triggered by the actions of the event. */
     repeated EventStateChange eventStateChanges = 5;
+
+    /** List of event group state changes triggered by the actions of the event. */
+    repeated EventGroupStateChange eventGroupStateChanges = 6;
 }

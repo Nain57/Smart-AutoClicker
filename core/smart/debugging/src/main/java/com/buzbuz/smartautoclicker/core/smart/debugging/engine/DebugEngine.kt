@@ -24,6 +24,7 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.HoldReleaseReason
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
@@ -254,6 +255,13 @@ internal class DebugEngine @Inject constructor(
         }
     }
 
+    override fun onEventGroupStateChanged(group: EventGroup, newValue: Boolean) {
+        coroutineScopeIo.launch {
+            if (!shouldWriteReport) return@launch
+            eventStateRecorder.onEventGroupStateChanged(group, newValue)
+        }
+    }
+
     override fun onSessionEnded() {
         coroutineScopeIo.launch {
             if (shouldWriteReport) {
@@ -314,6 +322,7 @@ internal class DebugEngine @Inject constructor(
                 conditionsResults = results.toReportConditionResults(),
                 counterChanges = counterValuesRecorder.eventCounterChanges.toList(),
                 eventStateChanges = eventStateRecorder.changes.toList(),
+                eventGroupStateChanges = eventStateRecorder.groupChanges.toList(),
             )
         )
     }

@@ -75,6 +75,16 @@
     <string name="menu_item_debug_event_occurrence_counters">Счетчики</string>
     <string name="menu_item_debug_event_occurrence_events_state">Штаты</string>
 
+    <!-- Event groups state -->
+    <plurals name="item_event_group_events_count">
+        <item quantity="one">%1$d событие</item>
+        <item quantity="few">%1$d события</item>
+        <item quantity="many">%1$d событий</item>
+        <item quantity="other">%1$d события</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">Развернуть группу</string>
+    <string name="content_desc_collapse_event_group">Свернуть группу</string>
+
     <!-- Debug Report Event Occurrence conditions Tab -->
     <string name="item_event_occurrence_details_image_confidence">Доверие: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Должно быть обнаружено?</string>

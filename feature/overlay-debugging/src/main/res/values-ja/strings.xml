@@ -27,6 +27,13 @@
     <string name="menu_item_debug_event_occurrence_conditions">条件</string>
     <string name="menu_item_debug_event_occurrence_counters">カウンター</string>
     <string name="menu_item_debug_event_occurrence_events_state">状態</string>
+
+    <!-- Event groups state -->
+    <plurals name="item_event_group_events_count">
+        <item quantity="other">%1$d 件のイベント</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">グループを展開</string>
+    <string name="content_desc_collapse_event_group">グループを折りたたむ</string>
     <string name="item_event_occurrence_details_image_confidence">信頼度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">検出されるべきですか。</string>
     <string name="item_event_occurrence_details_image_fulfilled">成立しましたか。</string>

@@ -97,6 +97,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
             conditionsResults = emptyList(),
             counterChanges = counterChanges.toList(),
             eventStateChanges = emptyList(),
+            eventGroupStateChanges = emptyList(),
         )
 
     private fun counterChange(name: String, from: Double, to: Double) =

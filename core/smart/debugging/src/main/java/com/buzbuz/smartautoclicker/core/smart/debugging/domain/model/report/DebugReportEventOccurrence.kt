@@ -31,6 +31,8 @@ sealed class DebugReportEventOccurrence {
     abstract val counterChanges: List<DebugReportActionResult.CounterChange>
     /** The list of event state changes for this occurrence. Empty if none have changed. */
     abstract val eventStateChanges: List<DebugReportActionResult.EventStateChange>
+    /** The list of event group state changes for this occurrence. Empty if none have changed. */
+    abstract val eventGroupStateChanges: List<DebugReportActionResult.EventGroupStateChange>
 
     /** An Event has been fulfilled and its actions have been executed. */
     data class Event(
@@ -40,11 +42,12 @@ sealed class DebugReportEventOccurrence {
         override val conditionsResults: List<DebugReportConditionResult>,
         override val counterChanges: List<DebugReportActionResult.CounterChange>,
         override val eventStateChanges: List<DebugReportActionResult.EventStateChange>,
+        override val eventGroupStateChanges: List<DebugReportActionResult.EventGroupStateChange>,
     ) : DebugReportEventOccurrence()
 
     /**
      * The conditions of an event holding a pointer on the screen have been verified.
-     * No actions are executed by this check, so there is never any counter or event state changes.
+     * No actions are executed by this check, so there is never any counter, event or event group state changes.
      *
      * @param releaseReason the reason of the release of the pointer, or null if it is kept held.
      * @param holdDurationMs the duration since the pointer is held, in milliseconds.
@@ -65,6 +68,8 @@ sealed class DebugReportEventOccurrence {
         override val counterChanges: List<DebugReportActionResult.CounterChange>
             get() = emptyList()
         override val eventStateChanges: List<DebugReportActionResult.EventStateChange>
+            get() = emptyList()
+        override val eventGroupStateChanges: List<DebugReportActionResult.EventGroupStateChange>
             get() = emptyList()
     }
 }

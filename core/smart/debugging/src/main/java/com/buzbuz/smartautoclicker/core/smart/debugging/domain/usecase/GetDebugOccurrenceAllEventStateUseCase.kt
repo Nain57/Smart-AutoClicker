@@ -17,8 +17,9 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.domain.usecase
 
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
-import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
+import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventGroupState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugEventOccurrenceEventState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.report.DebugReportEventOccurrence
 
@@ -28,55 +29,85 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
- * Get the state of all events at the given event occurrence.
- * The output will be ordered by group priority, then by event priority.
+ * Get the state of all event groups, and of their events, at the given event occurrence.
+ * The groups are ordered by priority, and so are the events of each group.
  */
 class GetDebugOccurrenceAllEventStateUseCase @Inject constructor(
     private val smartRepository: SmartRepository,
     debuggingRepository: DebuggingRepository,
 ) {
 
-    private val events: Flow<List<Event>?> = debuggingRepository.getLastReportOverview()
+    private val groups: Flow<List<EventGroup>?> = debuggingRepository.getLastReportOverview()
         .map { overview ->
             overview ?: return@map null
             smartRepository.getEventGroups(overview.scenarioId)
                 .sortedBy { group -> group.priority }
-                .flatMap { group -> group.events.sortedBy { event -> event.priority } }
+                .map { group -> group.copy(events = group.events.sortedBy { event -> event.priority }) }
         }
 
     private val eventOccurrences: Flow<List<DebugReportEventOccurrence>?> =
         debuggingRepository.getLastReportEventsOccurrences()
 
-    operator fun invoke(eventOccurrence: DebugReportEventOccurrence): Flow<List<DebugEventOccurrenceEventState>> =
-        combine(events, eventOccurrences) { events, occurrences ->
-            if (events == null || occurrences == null) return@combine emptyList()
+    operator fun invoke(eventOccurrence: DebugReportEventOccurrence): Flow<List<DebugEventOccurrenceEventGroupState>> =
+        combine(groups, eventOccurrences) { groups, occurrences ->
+            if (groups == null || occurrences == null) return@combine emptyList()
 
-            // Initialize all events state, the map keeps the events order
-            val eventsStateMap: MutableMap<Long, DebugEventOccurrenceEventState> = linkedMapOf()
-            events.forEach { event ->
-                eventsStateMap[event.id.databaseId] = DebugEventOccurrenceEventState(
-                    eventId = event.id.databaseId,
-                    eventName = event.name,
-                    currentValue = event.enabledOnStart,
-                )
+            val groupsState: MutableMap<Long, ItemState> = mutableMapOf()
+            val eventsState: MutableMap<Long, ItemState> = mutableMapOf()
+            groups.forEach { group ->
+                groupsState[group.id.databaseId] = ItemState(group.enabledOnStart)
+                group.events.forEach { event -> eventsState[event.id.databaseId] = ItemState(event.enabledOnStart) }
             }
 
-            // Update events state up to requested event occurrence
+            // Update states up to requested event occurrence
             var isRequestedOccurrence: Boolean
             for (occurrence in occurrences) {
                 isRequestedOccurrence = occurrence == eventOccurrence
 
+                occurrence.eventGroupStateChanges.forEach { stateChange ->
+                    groupsState.applyChange(stateChange.groupId, stateChange.newValue, isRequestedOccurrence)
+                }
                 occurrence.eventStateChanges.forEach { stateChange ->
-                    val previousState = eventsStateMap[stateChange.eventId] ?: return@forEach
-                    eventsStateMap[stateChange.eventId] = previousState.copy(
-                        currentValue = stateChange.newValue,
-                        previousValue = if (isRequestedOccurrence) !stateChange.newValue else null,
-                    )
+                    eventsState.applyChange(stateChange.eventId, stateChange.newValue, isRequestedOccurrence)
                 }
 
                 if (isRequestedOccurrence) break
             }
 
-            eventsStateMap.values.toList()
+            groups.map { group ->
+                val groupState = groupsState.getValue(group.id.databaseId)
+                DebugEventOccurrenceEventGroupState(
+                    groupId = group.id.databaseId,
+                    groupName = group.name,
+                    currentValue = groupState.current,
+                    previousValue = groupState.previous,
+                    events = group.events.map { event ->
+                        val eventState = eventsState.getValue(event.id.databaseId)
+                        DebugEventOccurrenceEventState(
+                            eventId = event.id.databaseId,
+                            eventName = event.name,
+                            currentValue = eventState.current,
+                            previousValue = eventState.previous,
+                        )
+                    },
+                )
+            }
         }
+
+    /**
+     * Changes from the requested occurrence keep the value it had before, unless they cancel each other out, as an
+     * action toggling the same item twice.
+     */
+    private fun MutableMap<Long, ItemState>.applyChange(id: Long, newValue: Boolean, isRequestedOccurrence: Boolean) {
+        val state = get(id) ?: return
+        put(
+            id,
+            ItemState(
+                current = newValue,
+                previous = if (isRequestedOccurrence) (state.previous ?: state.current).takeIf { it != newValue } else null,
+            ),
+        )
+    }
+
+    private data class ItemState(val current: Boolean, val previous: Boolean? = null)
 }

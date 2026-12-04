@@ -42,8 +42,15 @@ interface IEventsState {
 }
 
 interface EventStateListener {
+    /** The event is now processed: both it and its group are enabled. */
     fun onEventEnabled(event: Event)
+    /** The event is not processed anymore: it or its group has been disabled. */
     fun onEventDisabled(event: Event)
+
+    /** The state of the event itself has changed, regardless of the state of its group. */
+    fun onEventToggled(event: Event, isEnabled: Boolean) = Unit
+    /** The state of the group itself has changed, regardless of the state of its events. */
+    fun onGroupToggled(group: EventGroup, isEnabled: Boolean) = Unit
 }
 
 /**
@@ -76,8 +83,10 @@ internal class EventsState(
         }
     }
 
+    private val orderedGroupList: Collection<EventGroup> = eventGroups.sortedByPriority()
+
     private val orderedEventList: Collection<Event> = buildList {
-        eventGroups.sortedByPriority().forEach { group ->
+        orderedGroupList.forEach { group ->
             addAll(group.events.sortedByPriority())
         }
     }
@@ -103,6 +112,7 @@ internal class EventsState(
 
         enabledGroupsIds.add(groupId)
         eventEnabledListener?.let { listener ->
+            listener.onGroupToggled(group, isEnabled = true)
             group.events.forEach { event ->
                 if (enabledEventsIds.contains(event.id)) listener.onEventEnabled(event)
             }
@@ -115,6 +125,7 @@ internal class EventsState(
 
         enabledGroupsIds.remove(groupId)
         eventEnabledListener?.let { listener ->
+            listener.onGroupToggled(group, isEnabled = false)
             group.events.forEach { event ->
                 if (enabledEventsIds.contains(event.id)) listener.onEventDisabled(event)
             }
@@ -131,7 +142,10 @@ internal class EventsState(
         val event = eventsMap[eventId] ?: return
 
         enabledEventsIds.add(eventId)
-        if (enabledGroupsIds.contains(event.groupId)) eventEnabledListener?.onEventEnabled(event)
+        eventEnabledListener?.let { listener ->
+            listener.onEventToggled(event, isEnabled = true)
+            if (enabledGroupsIds.contains(event.groupId)) listener.onEventEnabled(event)
+        }
     }
 
     override fun disableEvent(eventId: Identifier) {
@@ -139,7 +153,10 @@ internal class EventsState(
         val event = eventsMap[eventId] ?: return
 
         enabledEventsIds.remove(eventId)
-        if (enabledGroupsIds.contains(event.groupId)) eventEnabledListener?.onEventDisabled(event)
+        eventEnabledListener?.let { listener ->
+            listener.onEventToggled(event, isEnabled = false)
+            if (enabledGroupsIds.contains(event.groupId)) listener.onEventDisabled(event)
+        }
     }
 
     override fun toggleEvent(eventId: Identifier) {
@@ -168,9 +185,19 @@ internal class EventsState(
      */
     private fun updateAll(update: () -> Unit) {
         val previouslyEnabled = orderedEventList.filter(::isEventEnabled).mapTo(mutableSetOf()) { it.id }
+        val previousGroupsIds = enabledGroupsIds.toSet()
+        val previousEventsIds = enabledEventsIds.toSet()
         update()
 
         val listener = eventEnabledListener ?: return
+        orderedGroupList.forEach { group ->
+            val isEnabled = group.id in enabledGroupsIds
+            if ((group.id in previousGroupsIds) != isEnabled) listener.onGroupToggled(group, isEnabled)
+        }
+        orderedEventList.forEach { event ->
+            val isEnabled = event.id in enabledEventsIds
+            if ((event.id in previousEventsIds) != isEnabled) listener.onEventToggled(event, isEnabled)
+        }
         orderedEventList.forEach { event ->
             val wasEnabled = event.id in previouslyEnabled
             val isEnabled = isEventEnabled(event)

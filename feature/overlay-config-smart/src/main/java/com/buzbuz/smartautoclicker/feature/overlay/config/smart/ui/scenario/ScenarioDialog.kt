@@ -80,7 +80,7 @@ internal class ScenarioDestination(
 }
 
 enum class ScenarioPage(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
-    EVENTS(R.drawable.ic_event_group, R.string.menu_item_title_events),
+    EVENTS(R.drawable.ds_ic_event_group, R.string.menu_item_title_events),
     CONFIG(R.drawable.ds_ic_settings, R.string.generic_config),
     MORE(R.drawable.ds_ic_more, R.string.menu_item_title_more),
 }

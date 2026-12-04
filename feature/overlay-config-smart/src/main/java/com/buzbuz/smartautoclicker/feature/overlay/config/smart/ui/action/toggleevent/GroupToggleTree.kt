@@ -139,7 +139,7 @@ private fun GroupToggleListItem(
         )
 
         Icon(
-            painter = painterResource(R.drawable.ic_event_group),
+            painter = painterResource(R.drawable.ds_ic_event_group),
             contentDescription = null,
             tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )

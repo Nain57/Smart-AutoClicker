@@ -28,4 +28,9 @@ sealed class DebugReportActionResult {
         val eventId: Long,
         val newValue: Boolean,
     ) : DebugReportActionResult()
+
+    data class EventGroupStateChange(
+        val groupId: Long,
+        val newValue: Boolean,
+    ) : DebugReportActionResult()
 }
