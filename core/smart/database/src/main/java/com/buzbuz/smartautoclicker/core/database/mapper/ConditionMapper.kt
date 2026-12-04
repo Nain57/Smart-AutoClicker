@@ -272,7 +272,7 @@ private fun ConditionEntity.toDomainTimerReached(cleanIds: Boolean = false): Tri
 
 private fun ConditionEntity.getDetectionArea(): Rect? =
     if (detectionAreaLeft != null && detectionAreaTop != null && detectionAreaRight != null && detectionAreaBottom != null)
-        Rect(detectionAreaLeft!!, detectionAreaTop!!, detectionAreaRight!!, detectionAreaBottom!!)
+        Rect(detectionAreaLeft, detectionAreaTop, detectionAreaRight, detectionAreaBottom)
     else
         null
 

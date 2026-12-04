@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,14 +78,17 @@ fun SliderField(
         }
 
         // No steps to avoid drawing a tick per value on large ranges, the value is rounded instead.
+        // Not rememberSliderState: it ignores later value/range changes, but this field is controlled by the caller.
+        val sliderState = remember(valueRange) { SliderState(value = value, trackRange = valueRange) }
+        sliderState.value = value
+
         Slider(
-            value = value,
+            state = sliderState,
             onValueChange = { onValueChange(it.roundToInt().toFloat()) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = KlickrTheme.spacing.s),
             enabled = enabled,
-            valueRange = valueRange,
         )
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,11 +77,14 @@ internal fun ColorChannelSlider(
     }
     val thumbColor = colorWithChannel(channel, 0, 0, 0, value)
 
+    // Not rememberSliderState: it ignores later value changes, but this slider is controlled by the caller.
+    val sliderState = remember { SliderState(value = value.toFloat(), trackRange = CHANNEL_MIN.toFloat()..CHANNEL_MAX.toFloat()) }
+    sliderState.value = value.toFloat()
+
     Slider(
-        value = value.toFloat(),
+        state = sliderState,
         onValueChange = { onValueChange(it.roundToInt()) },
         modifier = modifier.fillMaxWidth(),
-        valueRange = CHANNEL_MIN.toFloat()..CHANNEL_MAX.toFloat(),
         thumb = {
             Box(
                 modifier = Modifier

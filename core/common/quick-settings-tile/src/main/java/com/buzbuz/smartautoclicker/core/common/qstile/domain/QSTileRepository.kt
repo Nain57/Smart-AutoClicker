@@ -58,14 +58,14 @@ import javax.inject.Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class QSTileRepository @Inject internal constructor(
-    @param:Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
+    @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
     private val appComponentsProvider: AppComponentsProvider,
     private val bindingsDataSource: TileBindingsDataSource,
     private val smartRepository: SmartRepository,
-    private val smartProcessingRepository: SmartProcessingRepository,
+    smartProcessingRepository: SmartProcessingRepository,
     private val dumbRepository: IDumbRepository,
-    private val dumbEngine: DumbEngine,
-    private val tutorialRepository: TutorialRepository,
+    dumbEngine: DumbEngine,
+    tutorialRepository: TutorialRepository,
 ) {
 
     private val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)

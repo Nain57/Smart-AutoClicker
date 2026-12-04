@@ -16,6 +16,8 @@
  */
 package com.buzbuz.gradle.convention.libs
 
+import com.buzbuz.gradle.convention.model.AndroidSdkVersion
+
 import org.gradle.api.JavaVersion
 import org.gradle.api.artifacts.VersionCatalog
 
@@ -24,8 +26,10 @@ class Versions internal constructor(private val libs: VersionCatalog) {
     val android: Android by lazy { Android() }
 
     inner class Android internal constructor() {
-        val compileSdk: Int
-            get() = libs.getVersion("androidCompileSdk")
+        val compileSdk: AndroidSdkVersion
+            get() = AndroidSdkVersion.parse(libs.getStringVersion("androidCompileSdk"))
+        val targetSdk: Int
+            get() = compileSdk.major
         val minSdk: Int
             get() = libs.getVersion("androidMinSdk")
         val ndk: String

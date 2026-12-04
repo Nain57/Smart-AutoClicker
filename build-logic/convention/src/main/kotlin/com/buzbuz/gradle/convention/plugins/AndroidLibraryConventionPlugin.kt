@@ -33,8 +33,11 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         }
 
         androidLib {
-            compileSdk = libs.versions.android.compileSdk
-            lint.targetSdk = libs.versions.android.compileSdk
+            val compileSdkVersion = libs.versions.android.compileSdk
+            compileSdk {
+                version = release(compileSdkVersion.major) { minorApiLevel = compileSdkVersion.minor }
+            }
+            lint.targetSdk = libs.versions.android.targetSdk
 
             defaultConfig.apply {
                 minSdk = libs.versions.android.minSdk

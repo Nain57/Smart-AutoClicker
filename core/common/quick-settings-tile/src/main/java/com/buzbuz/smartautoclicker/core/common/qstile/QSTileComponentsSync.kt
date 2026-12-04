@@ -51,7 +51,7 @@ import javax.inject.Singleton
 @Singleton
 class QSTileComponentsSync @Inject internal constructor(
     @param:ApplicationContext private val context: Context,
-    @param:Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
+    @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
     private val appComponentsProvider: AppComponentsProvider,
     private val qsTileRepository: QSTileRepository,
 ) {

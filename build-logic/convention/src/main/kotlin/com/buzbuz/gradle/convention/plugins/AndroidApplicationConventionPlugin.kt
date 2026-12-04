@@ -33,10 +33,13 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
 
         androidApp {
-            compileSdk = libs.versions.android.compileSdk
+            val compileSdkVersion = libs.versions.android.compileSdk
+            compileSdk {
+                version = release(compileSdkVersion.major) { minorApiLevel = compileSdkVersion.minor }
+            }
 
             defaultConfig.apply {
-                targetSdk = libs.versions.android.compileSdk
+                targetSdk = libs.versions.android.targetSdk
                 minSdk = libs.versions.android.minSdk
             }
 

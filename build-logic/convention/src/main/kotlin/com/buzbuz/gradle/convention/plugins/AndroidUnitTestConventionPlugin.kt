@@ -34,7 +34,7 @@ class AndroidUnitTestConventionPlugin : Plugin<Project> {
         androidLib {
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             testOptions.unitTests.isIncludeAndroidResources = true
-            testOptions.targetSdk = libs.versions.android.compileSdk
+            testOptions.targetSdk = libs.versions.android.targetSdk
         }
 
         tasks.withType<Test>().configureEach {
