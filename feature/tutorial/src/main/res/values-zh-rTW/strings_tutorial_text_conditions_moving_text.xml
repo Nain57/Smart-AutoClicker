@@ -23,12 +23,12 @@
 
     <string name="message_tutorial_text_conditions_moving_text_step_1">歡迎來到移動文字條件教學！\n\n在這裡，你將借助Klick\'r挑戰
         遊戲的最高分。\n\n你可以先按下開始遊戲來試玩，
-        也可以直接進行場景設定。</string>
+        也可以直接進行情境設定。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_2">與其他任何螢幕條件一樣，我們首先需要
         建立一個螢幕事件。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_3">現在，單擊條件欄位以開啟條件列表。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_3">現在，點擊條件欄位以開啟條件清單。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_4">我們需要建立條件。點擊建立。</string>
 
@@ -52,20 +52,20 @@
         同時在要偵測的文字周圍保留一定邊距。區域越小，偵測速度越快。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_9">你的條件現在已設定完成！\n\n還有幾項
-        調整可以進行，但預設設定已適合我們的基本使用案例。\n\n單擊儲存按鈕進行登錄，然後返回條件列表。</string>
+        調整可以進行，但預設設定已適合我們的基本使用案例。\n\n點擊儲存按鈕進行登錄，然後返回條件清單。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_10">關閉條件列表，返回事件設定。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_10">關閉條件清單，返回事件設定。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_11">有了這個條件，場景就知道何時觸發操作了。\n\n
-        現在你需要定義觸發哪些操作，對於這個遊戲，就是點擊「Hello」按鈕。\n\n單擊操作欄位，
-        顯示操作列表。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_11">有了這個條件，情境就知道何時觸發動作了。\n\n
+        現在你需要定義觸發哪些動作，對於這個遊戲，就是點擊「Hello」按鈕。\n\n點擊動作欄位，
+        顯示動作清單。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_12">操作是在其事件的條件滿足時執行的內容。\n\n
-        可以是點擊、手勢、等待、Intent（與其他應用程式的互動）或
-        場景執行中的變化，同一個事件可以定義多個操作。\n\n點擊建立操作按鈕以建立你的第一個操作。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_12">動作是在其事件的條件滿足時執行的內容。\n\n
+        可以是點擊、手勢、等待、意圖（與其他應用程式的互動）或
+        情境執行中的變化，同一個事件可以定義多個動作。\n\n點擊建立動作按鈕以建立你的第一個動作。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_13">首先，我們需要為你的操作選擇一個類型。\n\n對於這個遊戲，我們只需
-        點擊按鈕，所以選擇點擊來建立新的點擊操作。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_13">首先，我們需要為你的動作選擇一個類型。\n\n對於這個遊戲，我們只需
+        點擊按鈕，所以選擇點擊來建立新的點擊動作。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_14">由於「Hello」在移動，我們無法使用
         固定位置。\n\n點擊「選擇條件」按鈕，以在偵測到條件的位置進行點擊。</string>
@@ -73,21 +73,21 @@
     <string name="message_tutorial_text_conditions_moving_text_step_15">對於我們的使用案例來說很容易，我們只有一個條件，即文字「Hello」。
         \n\n選擇它以在螢幕上偵測到此條件時點擊它。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_16">就是這樣！\n你的點擊操作現在已經正確設定以打贏比賽。\n\n單擊儲存按鈕登錄並返回操作列表。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_16">就是這樣！\n你的點擊動作現在已經正確設定以打贏比賽。\n\n點擊儲存按鈕登錄並返回動作清單。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_17">關閉操作列表，返回事件設定。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_17">關閉動作清單，返回事件設定。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_18">你的事件現在有一個條件和一個操作，這意味著它知道何時執行什麼。
-        \n\n點擊儲存按鈕以儲存它並返回場景對話框。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_18">你的事件現在有一個條件和一個動作，這意味著它知道何時執行什麼。
+        \n\n點擊儲存按鈕以儲存它並返回情境對話框。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_19">場景的唯一要求是至少有一個事件。\n由於我們的事件已經涵蓋了如何贏得比賽，
-        我們不需要其他任何東西。\n\n點擊儲存按鈕以將場景儲存在資料庫中並關閉設定對話框。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_19">情境的唯一要求是至少有一個事件。\n由於我們的事件已經涵蓋了如何贏得比賽，
+        我們不需要其他任何東西。\n\n點擊儲存按鈕以將情境儲存在資料庫中並關閉設定對話框。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_20">正如你所看到的，播放按鈕現在可用，這意味著你的場景有效並且可以用於偵測。
+    <string name="message_tutorial_text_conditions_moving_text_step_20">正如你所看到的，播放按鈕現在可用，這意味著你的情境有效並且可以用於偵測。
         \n\n點擊它以開始偵測。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_21">正在運行但什麼都沒發生？\n\n這是正常的，它只會在
-        按鈕顯示「Hello」時才點擊，還記得嗎？在保持場景運行的同時，按下開始遊戲按鈕
+    <string name="message_tutorial_text_conditions_moving_text_step_21">正在執行但什麼都沒發生？\n\n這是正常的，它只會在
+        按鈕顯示「Hello」時才點擊，還記得嗎？在保持情境執行的同時，按下開始遊戲按鈕
         然後看Klick\'r替你贏得比賽！</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_22">恭喜！\n\n你現在知道如何偵測螢幕上顯示的移動文字了。

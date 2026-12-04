@@ -18,7 +18,7 @@
 <resources>
     <!-- One moving target tutorial -->
     <string name="item_title_tutorial_screen_condition_moving_target">Appuyez sur une cible mobile</string>
-    <string name="item_desc_tutorial_screen_condition_moving_target">Apprenez à créer un événement pour cliquer sur une cible en mouvement aléatoire</string>
+    <string name="item_desc_tutorial_screen_condition_moving_target">Apprenez à créer un évènement pour cliquer sur une cible en mouvement aléatoire</string>
     <string name="message_game_tutorial_screen_condition_moving_target">Cliquez sur le bouton bleu en mouvement le plus rapidement possible</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_1">Bienvenue dans votre deuxième tutoriel !\n\nCette fois, la cible se déplace aléatoirement
@@ -28,20 +28,20 @@
         Cliquez sur l\'icône de configuration du scénario pour commencer à éditer votre nouveau scénario.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_4">Un scénario est la structure de base de l\'automatisation Klick\'r.\n\n
-        Il contient les paramètres de détection généraux et une liste d\'événements décrivant ce qui sera exécuté lors de l\'exécution
-        de votre scénario.\n\nCliquez sur le bouton de création d\'événement pour créer votre premier événement.</string>
+        Il contient les paramètres de détection généraux et une liste d\'évènements décrivant ce qui sera exécuté lors de l\'exécution
+        de votre scénario.\n\nCliquez sur le bouton de création d\'évènement pour créer votre premier évènement.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_5">Un événement décrit les actions (clic, geste…) à exécuter lorsque certaines
+    <string name="message_tutorial_screen_condition_moving_target_step_5">Un évènement décrit les actions (clic, geste…) à exécuter lorsque certaines
         conditions sont remplies.\n\nPour battre ce jeu, nous devons détecter le personnage bleu qui se déplace sur l\'écran.
         \n\nCliquez sur le champ "Conditions" pour afficher la liste des conditions.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_6">Une condition image est une partie d\'une capture d\'écran qui sera comparée à chaque image
+    <string name="message_tutorial_screen_condition_moving_target_step_6">Une condition d\'image est une partie d\'une capture d\'écran qui sera comparée à chaque image
         de l\'écran de votre appareil.\n\nPour battre le jeu, nous voulons cliquer sur le personnage bleu lorsqu\'il est visible, donc nous avons
         besoin d\'une condition qui sera remplie lorsque le personnage apparaît à l\'écran de votre appareil.\n\nCliquez sur le bouton
         de création de condition pour créer votre première condition.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_7">Dans ce tutoriel, nous voulons apprendre à détecter une image à l\'écran,
-        sélectionnez donc Condition Image</string>
+        sélectionnez donc Condition d\'image</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_8">La première étape de la création d\'une condition d\'écran est de prendre une capture
         d\'écran pour elle.\n\nComme nous voulons cliquer lorsque le personnage bleu est visible, la capture d\'écran doit le contenir.
@@ -73,14 +73,14 @@
     <string name="message_tutorial_screen_condition_moving_target_step_14">C\'est tout !\nNous n\'avions besoin que de définir la zone de détection pour que
         votre condition réponde à nos besoins.\n\nCliquez sur le bouton "Enregistrer" pour l\'enregistrer et revenir à la liste des conditions.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_15">Fermez la liste des conditions pour revenir à la configuration de l\'événement.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_15">Fermez la liste des conditions pour revenir à la configuration de l\'évènement.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_16">Votre condition est maintenant configurée ! Avec elle, le scénario sait quand le
         personnage bleu est visible n\'importe où à l\'écran.\n\nCependant, comme le personnage peut apparaître n\'importe où, nous ne pouvons
         pas utiliser une position de clic fixe — nous devons cliquer là où la condition est détectée.\n\n
         Cliquez sur le champ "Actions" pour afficher la liste des actions.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_17">Une action est quelque chose qui est exécuté une fois que les conditions de son événement
+    <string name="message_tutorial_screen_condition_moving_target_step_17">Une action est quelque chose qui est exécuté une fois que les conditions de son évènement
         sont remplies.\n\nPour ce jeu, nous avons besoin d\'une action de clic qui clique là où le personnage bleu est détecté.
         \n\nCliquez sur le bouton de création d\'action pour créer une nouvelle action.</string>
 
@@ -97,13 +97,13 @@
     <string name="message_tutorial_screen_condition_moving_target_step_21">C\'est tout !\nVotre action de clic est maintenant correctement configurée pour battre le
         jeu.\n\nCliquez sur le bouton "Enregistrer" pour l\'enregistrer et revenir à la liste des actions.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_22">Fermez la liste des actions pour revenir à la configuration de l\'événement.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_22">Fermez la liste des actions pour revenir à la configuration de l\'évènement.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_23">Votre événement a désormais une condition et une action, ce qui signifie qu\'il sait quoi
+    <string name="message_tutorial_screen_condition_moving_target_step_23">Votre évènement a désormais une condition et une action, ce qui signifie qu\'il sait quoi
         exécuter et quand l\'exécuter.\n\nCliquez sur le bouton "Enregistrer" pour l\'enregistrer et revenir à la boîte de dialogue du scénario.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_24">La seule exigence pour un scénario est d\'avoir au moins un événement.\n
-        Comme notre événement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton
+    <string name="message_tutorial_screen_condition_moving_target_step_24">La seule exigence pour un scénario est d\'avoir au moins un évènement.\n
+        Comme notre évènement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton
         "Enregistrer" pour sauvegarder le scénario dans la base de données et fermer les boîtes de dialogue de configuration.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_25">Comme vous pouvez le voir, le bouton de lecture est maintenant disponible, ce qui signifie que

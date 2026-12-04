@@ -29,10 +29,10 @@
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_2">Encore une fois, il semble impossible
         de gagner manuellement, alors utilisons Klick\'r. \n\nOuvrez le menu de configuration du scénario, créez un
-        nouvel Événement Écran et commencez à ajouter des conditions pour les cibles du jeu.</string>
+        nouvel Évènement d\'écran et commencez à ajouter des conditions pour les cibles du jeu.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_3">D\'abord, nous avons besoin d\'une
-        condition qui vérifie que la cible rouge N\'EST PAS visible à l\'écran. \n\nCréez une nouvelle condition image
+        condition qui vérifie que la cible rouge N\'EST PAS visible à l\'écran. \n\nCréez une nouvelle condition d\'image
         et capturez la cible rouge.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_4">Nous voulons cliquer uniquement quand
@@ -45,20 +45,20 @@
     <string name="message_tutorial_combine_conditions_not_visible_target_step_6">Cette condition seule suffit à gagner
         le jeu, mais elle se déclencherait aussi quand le jeu n\'est pas en cours, ce qui n\'est pas idéal.
         \n\nPour éviter cela, associons-la à une deuxième condition qui vérifie que la cible bleue est visible.
-        Créez une nouvelle Condition Image et capturez la cible bleue.</string>
+        Créez une nouvelle Condition d\'image et capturez la cible bleue.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_7">Pour cette condition, nous voulons
         vérifier que la cible bleue est visible, donc les paramètres par défaut sont tous corrects. Enregistrez la
-        condition et revenez à l\'Événement pour continuer.</string>
+        condition et revenez à l\'Évènement pour continuer.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_8">Avec plusieurs conditions, l\'opérateur
-        de condition est important. Nous voulons que l\'événement se déclenche quand la cible bleue est visible ET que
-        la cible rouge ne l\'est pas, donc l\'opérateur ET est nécessaire ; et c\'est déjà la valeur par défaut, donc
+        de condition est important. Nous voulons que l\'évènement se déclenche quand la cible bleue est visible AND que
+        la cible rouge ne l\'est pas, donc l\'opérateur AND est nécessaire ; et c\'est déjà la valeur par défaut, donc
         tout va bien. \n\nCréez maintenant une nouvelle action de clic pour continuer.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">Nous voulons cliquer sur la cible
-        bleue, donc sélectionnez le type de position « Sur condition » et choisissez la condition Image de la cible
-        bleue. \n\nUne fois terminé, enregistrez le clic, puis votre événement et votre scénario, et revenez au
+        bleue, donc sélectionnez le type de position « Sur condition » et choisissez la condition d\'image de la cible
+        bleue. \n\nUne fois terminé, enregistrez le clic, puis votre évènement et votre scénario, et revenez au
         jeu.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_10">Démarrez votre scénario et lancez le

@@ -8,7 +8,7 @@
 * (at your option) any later version.
 -->
 <resources>
-    <string name="default_dumb_click_name">Натискання</string>
+    <string name="default_dumb_click_name">Клік</string>
     <string name="default_dumb_gesture_name">Жест</string>
-    <string name="default_dumb_pause_name">Очікування</string>
+    <string name="default_dumb_pause_name">Чекати</string>
 </resources>

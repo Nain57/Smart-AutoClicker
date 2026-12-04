@@ -32,7 +32,7 @@
     Scenario.\n\nClicca sul pulsante crea evento per creare il tuo primo evento.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_5">Un Evento descrive quali Azioni (clic, gesto…) eseguire quando vengono soddisfatte determinate
-    Condizioni.\n\nDevi creare almeno una Condizione e un\'Azione per creare un Evento valido e usarlo nel tuo scenario.\n\nFare clic sul
+    Condizioni.\n\nDevi creare almeno una Condizione e un\'Azione per creare un Evento valido e usarlo nel tuo scenario.\n\nFai clic sul
     campo Condizioni per visualizzare l\'elenco delle Condizioni.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_6">Una Condizione è una parte di uno screenshot che verrà confrontata con ogni fotogramma dello schermo
@@ -59,10 +59,10 @@
 
     <string name="message_tutorial_screen_condition_still_target_step_11">La tua immagine di Condizione è ora registrata!\n\nCi sono diverse regolazioni che possono essere
     fatte ad essa, ma le impostazioni predefinite sono adatte al nostro caso d\'uso di base. Poiché il nostro bersaglio non si muove, verrà
-    rilevato solo nella posizione di acquisizione, il che è più veloce rispetto al rilevamento su tutto lo schermo.\n\nFare clic sul
+    rilevato solo nella posizione di acquisizione, il che è più veloce rispetto al rilevamento su tutto lo schermo.\n\nFai clic sul
     pulsante Salva per registrarlo e tornare all\'elenco delle condizioni.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_12">Chiudere l\'elenco delle condizioni per tornare alla configurazione degli eventi.</string>
+    <string name="message_tutorial_screen_condition_still_target_step_12">Chiudi l\'elenco delle condizioni per tornare alla configurazione degli eventi.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_13">Con questa Condizione, lo scenario sa quando attivare le Azioni.\n\nOra devi definire quali Azioni
     attivare, quindi per questo gioco, un clic sul personaggio blu.\n\nClicca sulla campo Azioni per visualizzare l\'elenco delle Azioni.</string>
@@ -72,11 +72,11 @@
     e possono essere definite più Azioni per lo stesso Evento.\n\nClicca sul pulsante crea Azione per creare la tua prima Azione.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_15">Innanzitutto, dobbiamo scegliere un tipo per la tua Azione.\n\nPer questo gioco, abbiamo solo bisogno
-    di cliccare sul personaggio blu, quindi scegli Clicca per creare una nuova Azione di Clicca.</string>
+    di cliccare sul personaggio blu, quindi scegli Clic per creare una nuova Azione Clic.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_16">Un\'Azione di Clicca è definita da una posizione e una durata della pressione.\n\nPoiché vogliamo
+    <string name="message_tutorial_screen_condition_still_target_step_16">Un\'Azione Clic è definita da una posizione e una durata della pressione.\n\nPoiché vogliamo
     cliccare il più rapidamente possibile, possiamo mantenere la durata di pressione predefinita di 1 ms, che è il valore più basso possibile.
-    Quindi dobbiamo solo definire una posizione.\n\nClicca sul pulsante selezionatore di posizione per selezionare la posizione del Clicca.</string>
+    Quindi dobbiamo solo definire una posizione.\n\nClicca sul pulsante selezionatore di posizione per selezionare la posizione del clic.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_17">Devi selezionare l\'esatta posizione su cui fare clic, quindi devi avviare nuovamente il gioco per
     visualizzare il personaggio blu e quindi selezionare la sua posizione.\n\nUna volta che la posizione è corretta, fai clic sul pulsante
@@ -84,10 +84,10 @@
     <string name="message_tutorial_screen_condition_still_target_step_secondary_17">Non puoi interagire con il gioco mentre il selettore di posizione è visibile, ma puoi
     utilizzare questo pulsante per mostrarlo e nasconderlo, consentendoti di rimuovere tale restrizione a tuo piacimento.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_18">Il clic è ora configurato correttamente!\n\nFare clic sul pulsante Salva per
+    <string name="message_tutorial_screen_condition_still_target_step_18">Il clic è ora configurato correttamente!\n\nFai clic sul pulsante Salva per
     registrarlo e tornare all\'elenco delle azioni.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_19">Chiudere l\'elenco Azioni per tornare alla configurazione degli eventi.</string>
+    <string name="message_tutorial_screen_condition_still_target_step_19">Chiudi l\'elenco Azioni per tornare alla configurazione degli eventi.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_20">Hai aggiornato la Condizione e la tua Azione, non c\'è nient\'altro da fare.\n\nClicca sul pulsante Salva
     per registrarla e tornare alla finestra di dialogo dello Scenario.</string>
@@ -96,8 +96,7 @@
         vincere la partita, non abbiamo bisogno di nient\'altro.\n\nFai clic sul pulsante Salva persalvare lo scenario nel database e chiudere
         le finestre di dialogo di configurazione.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_22">Come puoi vedere, il pulsante di riproduzione è ora disponibile, il che significa che il tuo
-        Lo scenario è valido e può essere utilizzato per il rilevamento\n\nFare clic su di esso per avviare il rilevamento.</string>
+    <string name="message_tutorial_screen_condition_still_target_step_22">Come puoi vedere, il pulsante di riproduzione è ora disponibile, il che significa che il tuo Scenario è valido e può essere utilizzato per il rilevamento\n\nFai clic su di esso per avviare il rilevamento.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_23">Sta giocando ma non succede nulla?\n\nÈ normale, si limita a fare clic
         quando è visibile il carattere blu, ricordi? Mentre mantieni lo scenario in esecuzione, premi il pulsante di avvio del gioco

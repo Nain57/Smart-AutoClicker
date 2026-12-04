@@ -18,8 +18,8 @@
 <resources>
 
     <!-- Two still targets, click when both are visible tutorial -->
-    <string name="item_title_tutorial_combine_conditions_operator_and">مشغّل الشروط و</string>
-    <string name="item_desc_tutorial_combine_conditions_operator_and">استخدم المشغّل و للنقر فقط عندما تكون عدة
+    <string name="item_title_tutorial_combine_conditions_operator_and">عامل الشروط AND</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_and">استخدم العامل AND للنقر فقط عندما تكون عدة
         أهداف مرئية في الوقت ذاته</string>
     <string name="message_game_tutorial_combine_conditions_operator_and">انقر على الزر الأزرق فقط عندما يكون كل من
         الهدف الأزرق والهدف الأحمر مرئيين</string>
@@ -44,13 +44,13 @@
     <string name="message_tutorial_combine_conditions_operator_and_step_6">الأمر نفسه هنا — يجب أن يكون الهدف
         الأحمر مرئيًا، لذا الإعدادات الافتراضية صحيحة. احفظ هذا الشرط وارجع إلى الحدث.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_7">مع تحديد شرطين، يحدد مشغّل الشروط كيفية
-        دمجهما. اختر المشغّل باستخدام المحدد الموضح أعلاه.
+    <string name="message_tutorial_combine_conditions_operator_and_step_7">مع تحديد شرطين، يحدد عامل الشروط كيفية
+        دمجهما. اختر العامل باستخدام المحدد الموضح أعلاه.
         \n\n• و: يُنشَّط الحدث فقط عندما تتحقق جميع الشروط.\n• أو: يُنشَّط الحدث بمجرد تحقق شرط واحد.
         \n\nللعبتنا نحتاج إلى كلا الهدفين على الشاشة في الوقت ذاته، لذا اختر و.</string>
-    <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">محدد مشغّل الشروط</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">محدد عامل الشروط</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_8">و هو المشغّل الافتراضي بالفعل، لذا نحن
+    <string name="message_tutorial_combine_conditions_operator_and_step_8">و هو العامل الافتراضي بالفعل، لذا نحن
         جاهزون. \n\nافتح الآن قسم الإجراءات وأنشئ إجراء نقر جديدًا.</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">نريد النقر على الهدف الأزرق، لذا اختر
@@ -61,7 +61,7 @@
         \n\nإن لم ينجح ذلك، تحقق من أن كلا الشرطين تم التقاطهما بشكل صحيح وأن مدة النقر مضبوطة على 1 مللي
         ثانية.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_11">تهانينا! لقد تعلّمت استخدام المشغّل و.
+    <string name="message_tutorial_combine_conditions_operator_and_step_11">تهانينا! لقد تعلّمت استخدام العامل AND.
         يُنشَّط الحدث الآن فقط عندما تتحقق جميع شروطه في الوقت ذاته.</string>
 
 </resources>

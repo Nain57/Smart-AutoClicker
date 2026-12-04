@@ -44,10 +44,10 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_8">现在将条件运算符设置为 OR。只要任一目标出现，事件就会触发。如果两个目标同时可见，红色条件将首先匹配，因为它的优先级更高。
         \n\n选择 OR。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">OR 运算符已设置好。打开"动作"部分，创建一个新的点击动作。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">OR 运算符已设置好。打开"操作"部分，创建一个新的点击操作。</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_10">我们想点击触发事件的目标。选择位置类型"按条件"。使用 OR 时，每次只有一个条件能被正向检测到，因此无需选择特定条件。Klick\'r 会自动点击匹配条件的位置。
-        \n\n完成后，保存点击动作，然后保存事件和场景，并返回游戏。</string>
+        \n\n完成后，保存点击操作，然后保存事件和场景，并返回游戏。</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_11">启动你的场景并开始游戏以获胜！
         \n\n如果无效，请检查你的条件是否正确捕获，以及点击时长是否设置为 1ms。</string>

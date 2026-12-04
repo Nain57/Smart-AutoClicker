@@ -20,38 +20,36 @@
     <!-- Those values are shared between several dialogs due to their generic meaning, such as name -->
 
     <string name="generic_name">اسم</string>
-    <string name="generic_select_the_position">حدد الموقف</string>
     <string name="generic_config">التكوين</string>
     <string name="generic_counters">عدادات</string>
-    <string name="generic_modify">يُعدِّل</string>
+    <string name="generic_modify">تعديل</string>
 
 
     <!-- Scenario Items ============================================================================================ -->
 
-    <string name="item_event_desc_enabled_children">ممكّن</string>
-    <string name="item_event_desc_disabled_children">عاجز</string>
+    <string name="item_event_desc_disabled_children">معطّل</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
     <string name="item_image_condition_visible">مرئي</string>
-    <string name="item_image_condition_not_visible">غير مرئية</string>
+    <string name="item_image_condition_not_visible">غير مرئي</string>
 
 
-    <string name="item_counter_reached_title">على العداد وصلت</string>
-    <string name="item_counter_reached_desc">التحقق من قيمة العداد المعدل بواسطة الإجراء</string>
+    <string name="item_counter_reached_title">عند وصول العداد</string>
+    <string name="item_counter_reached_desc">التحقق من قيمة عداد تم تغييره بواسطة إجراء</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
 
-    <string name="item_timer_reached_title">على الموقت وصلت</string>
-    <string name="item_timer_reached_desc">يتم استيفاؤه بعد فترة زمنية محددة من تفعيل هذا الزناد</string>
+    <string name="item_timer_reached_title">عند انتهاء المؤقت</string>
+    <string name="item_timer_reached_desc">يتحقق بعد مدة محددة من تفعيل هذا المشغّل</string>
     <string name="item_timer_reached_details">%1$s بعد تمكين الحدث</string>
 
-    <string name="item_broadcast_received_title">على البث وردت</string>
+    <string name="item_broadcast_received_title">عند استلام بث</string>
     <string name="item_broadcast_received_desc">يتم استيفاؤه عند استلام البث</string>
     <string name="item_broadcast_received_details">تم استلام %1$s</string>
 
-    <string name="item_copy_title">ينسخ</string>
+    <string name="item_copy_title">نسخ</string>
     <string name="item_copy_desc">انسخ إجراءً موجودًا من أي سيناريوهات</string>
 
-    <string name="item_click_title">انقر</string>
+    <string name="item_click_title">نقرة</string>
     <string name="item_click_desc">انقر في مكان ما على الشاشة</string>
     <string name="item_click_details_on_condition">خلال %1$s على %2$s</string>
     <string name="item_click_details_at_position">خلال %1$s</string>
@@ -67,65 +65,78 @@
     </plurals>
 
 
-    <string name="item_pause_title">انتظر</string>
+    <string name="item_pause_title">انتظار</string>
     <string name="item_pause_desc">إيقاف تنفيذ الكشف مؤقتًا</string>
     <string name="item_pause_details">خلال %1$s</string>
 
     <string name="item_change_counter_title">تغيير العداد</string>
-    <string name="item_change_counter_desc">قم بتغيير القيمة للتحقق منها لاحقًا</string>
+    <string name="item_change_counter_desc">تغيير قيمة للتحقق منها لاحقًا</string>
     <string name="item_change_counter_details_error">العداد غير صالح</string>
 
     <string name="item_toggle_event_title">تغيير حالة الحدث</string>
-    <string name="item_toggle_event_desc">تغيير الحالة الممكنة للحدث</string>
+    <string name="item_toggle_event_desc">تمكين حدث أو تعطيله</string>
     <string name="item_toggle_event_details_enable_all">تمكين الكل</string>
     <string name="item_toggle_event_details_disable_all">تعطيل الكل</string>
     <string name="item_toggle_event_details_invert_all">عكس الكل</string>
-    <string name="item_toggle_event_details_manual">تغيير %1$d الأحداث</string>
+    <string name="item_toggle_event_details_manual">تغيير الأحداث (%1$d)</string>
     <string name="item_toggle_event_details_error">لم يتم العثور على الحدث المستهدف</string>
 
     <string name="item_intent_title">نية</string>
     <string name="item_intent_desc">التفاعل مع تطبيق آخر</string>
     <string name="item_intent_details">إرسال %1$s</string>
-    <string name="item_intent_details_component_name">أرسل %1$s إلى %2$s</string>
-    <string name="item_intent_details_start_activity">ابدأ %1$s</string>
+    <string name="item_intent_details_component_name">إرسال %1$s إلى %2$s</string>
+    <string name="item_intent_details_start_activity">تشغيل %1$s</string>
 
     <string name="item_notification_title">إشعار</string>
     <string name="item_notification_desc">إرسال إشعار إلى جهازك</string>
-    <string name="item_notification_details_text">أرسل \"%1$s\"</string>
+    <string name="item_notification_details_text">إرسال \"%1$s\"</string>
 
-    <string name="item_system_action_title">عمل النظام</string>
-    <string name="item_system_action_desc">استخدام إجراء نظام Android (العودة أو المنزل أو التطبيقات الحديثة)</string>
+    <string name="item_system_action_title">إجراء النظام</string>
+    <string name="item_system_action_desc">استخدام إجراء من نظام Android (رجوع، الشاشة الرئيسية أو التطبيقات الحديثة)</string>
     <string name="item_system_action_details_text">%1$s</string>
 
-    <string name="item_set_text_title">اكتب النص</string>
-    <string name="item_set_text_desc">اكتب نصًا في العرض الذي يتم التركيز عليه حاليًا</string>
+    <string name="item_set_text_title">كتابة نص</string>
+    <string name="item_set_text_desc">كتابة نص في الحقل المحدد حاليًا</string>
     <string name="item_set_text_details_text">%1$s</string>
     <string name="item_set_text_details_text_empty">مسح النص</string>
 
     <!-- Dialog Copy =============================================================================================== -->
 
     <string name="search_view_hint_event_copy">البحث حسب اسم الحدث</string>
+    <string name="search_view_hint_event_group_copy">البحث حسب اسم المجموعة</string>
     <string name="search_view_hint_action_copy">البحث حسب اسم الإجراء</string>
     <string name="search_view_hint_condition_copy">البحث حسب اسم الشرط</string>
 
     <string name="list_header_copy_conditions_this">الشروط من هذا الحدث</string>
-    <string name="list_header_copy_conditions_all">الشروط من جميع الأحداث</string>
+    <string name="list_header_copy_conditions_all">الشروط من جميع السيناريوهات</string>
 
     <string name="list_header_copy_action_this">الإجراءات من هذا الحدث</string>
-    <string name="list_header_copy_action_all">إجراءات من أحداث أخرى</string>
+    <string name="list_header_copy_action_all">الإجراءات من جميع السيناريوهات</string>
 
     <string name="list_header_copy_event_this">الأحداث من هذا السيناريو</string>
     <string name="list_header_copy_event_all">الأحداث من جميع السيناريوهات</string>
+    <string name="list_header_copy_event_group_this">المجموعات من هذا السيناريو</string>
+    <string name="list_header_copy_event_group_other">المجموعات من سيناريو آخر</string>
 
 
     <!-- Dialog Scenario =========================================================================================== -->
 
     <string name="dialog_title_scenario_config">سيناريو</string>
+    <string name="menu_item_title_events">الأحداث</string>
+    <string name="list_header_event_groups">مجموعات الأحداث · %1$d</string>
+    <string name="message_event_groups_order">يتم تنفيذ المجموعات بالترتيب في كل إطار يُنتجه جهازك. اسحب المقبض لإعادة الترتيب.</string>
+    <string name="message_empty_event_groups_title">لا توجد مجموعات أحداث</string>
+    <string name="message_empty_event_groups_desc">أنشئ مجموعة باستخدام الزر + لبدء إضافة أحداث إلى هذا السيناريو.</string>
+    <string name="message_empty_scenario_events_title">لا توجد أحداث في هذا السيناريو</string>
+    <string name="message_empty_scenario_events_desc">يحتاج السيناريو إلى حدث واحد على الأقل ليتم تنفيذه. أنشئ حدثًا باستخدام الزر +.</string>
+    <string name="message_empty_event_group_title">هذه المجموعة فارغة</string>
+    <string name="message_empty_event_group_desc">أنشئ حدثًا باستخدام الزر +.</string>
+    <string name="message_no_event_group_selected">لم يتم تحديد أي مجموعة</string>
 
-    <string name="message_empty_screen_event_title">لا توجد أحداث الشاشة!</string>
-    <string name="message_empty_screen_event_desc">يحتوي حدث الشاشة على مجموعة من الإجراءات التي يتم تنفيذها عند اكتشاف حالة معينة على الشاشة.\nتحتاج إلى شاشة واحدة أو حدث تشغيل واحد على الأقل في السيناريو الخاص بك لتنفيذه.</string>
+    <string name="message_empty_screen_event_title">لا توجد أحداث شاشة!</string>
+    <string name="message_empty_screen_event_desc">يحتوي حدث الشاشة على مجموعة من الإجراءات التي تُنفَّذ عند اكتشاف شرط معين على الشاشة.\nيحتاج السيناريو إلى حدث شاشة أو حدث مشغّل واحد على الأقل لتنفيذه.</string>
 
-    <string name="menu_item_title_more">أكثر</string>
+    <string name="menu_item_title_more">المزيد</string>
 
     <string name="field_scenario_keep_screen_on_title">إبقاء الشاشة قيد التشغيل</string>
     <string name="field_scenario_keep_screen_on_enabled">أبقِ شاشة الجهاز قيد التشغيل أثناء الكشف.</string>
@@ -134,7 +145,7 @@
     <string name="field_scenario_quality_title">دقة الكشف</string>
     <string name="field_scenario_quality_description">لتحقيق اكتشاف أسرع، يقوم Klick\'r بتصغير حجم الصور قبل الكشف.\n\nإذا قمت بزيادة الدقة، فسيكون الاكتشاف أبطأ، ولكنه أكثر دقة. إذا قمت بتقليل الدقة، فسيكون الاكتشاف أسرع، ولكن أقل دقة. ابحث عن النسبة الجيدة بين دقة الكشف وحدود الشروط للحصول على أفضل السيناريوهات الخاصة بك!</string>
 
-    <string name="field_show_debug_view_title">عرض عرض التصحيح</string>
+    <string name="field_show_debug_view_title">إظهار عرض التصحيح</string>
     <string name="field_show_debug_view_desc">عرض الأحداث التي تم إطلاقها أثناء الكشف.</string>
     <string name="item_title_debug_generate_report">إنشاء تقرير</string>
     <string name="item_desc_debug_generate_report">التقط سلوك السيناريو الخاص بك أثناء الكشف لإنشاء تقرير.</string>
@@ -153,24 +164,24 @@
 
 
     <!-- Dialog Event ============================================================================================== -->
+    <string name="dialog_title_event">حدث</string>
+    <string name="dialog_title_event_group">مجموعة الأحداث</string>
+    <string name="field_event_group_state_title">مُمكَّنة عند البدء</string>
+    <string name="field_event_group_state_desc_enabled">سيتم تفسير أحداث هذه المجموعة عند بدء السيناريو</string>
+    <string name="field_event_group_state_desc_disabled">لن يتم تفسير أحداث هذه المجموعة عند بدء السيناريو</string>
 
-    <string name="dialog_title_image_event">حدث الشاشة</string>
-    <string name="dialog_title_trigger_event">مشغل</string>
-    <string name="dialog_title_action_type">نوع العمل</string>
-    <string name="dialog_title_trigger_condition_type">نوع الزناد</string>
+    <string name="dialog_title_action_type">نوع الإجراء</string>
 
-    <string name="field_condition_selector_desc">%1$d الشروط</string>
-    <string name="message_empty_screen_condition_list_title">لا توجد شروط الشاشة!</string>
-    <string name="message_empty_screen_condition_list_desc">حالة الشاشة هي جزء من لقطة الشاشة التي سيتم البحث عنها في كل الإطارات التي تعرضها شاشة هاتفك.</string>
+    <string name="message_empty_screen_condition_list_title">لا توجد شروط شاشة!</string>
     <string name="message_empty_trigger_condition_list_title">لا توجد شروط!</string>
     <string name="message_empty_trigger_condition_list_desc">الشرط هو معايير مخصصة لبدء الإجراء.</string>
     <string name="message_empty_action_list_title">لا توجد إجراءات!</string>
     <string name="message_empty_action_list_desc">الإجراء هو تفاعل (نقر، إيماءة…) مع هاتفك يتم تشغيله عند استيفاء الشروط التي تم إنشاؤها.</string>
 
-    <string name="menu_item_title_conditions">شروط</string>
+    <string name="menu_item_title_conditions">الشروط</string>
     <string name="menu_item_title_actions">الإجراءات</string>
 
-    <string name="menu_item_title_state">ولاية</string>
+    <string name="menu_item_title_state">الحالة</string>
     <string name="field_event_state_title">الحالة الأولية</string>
     <string name="field_event_state_desc_enabled">سيتم تفسير هذا الحدث بشكل طبيعي عند تشغيل السيناريو</string>
     <string name="field_event_state_desc_disabled">يحتاج هذا الحدث إلى تمكينه من خلال إجراء ليتم تفسيره عند تشغيل السيناريو</string>
@@ -183,24 +194,22 @@
     <string name="field_event_execution_flow_desc_break_group">عند تشغيل هذا الحدث، تخطَّ بقية مجموعته وتابع مع المجموعة التالية</string>
     <string name="field_event_execution_flow_desc_continue">عند تشغيل هذا الحدث، تابع التنفيذ من الحدث التالي في القائمة</string>
 
-    <string name="field_operator_title">المشغل</string>
-    <string name="field_operator_desc_or">يجب استيفاء شرط واحد فقط لبدء الإجراءات</string>
-    <string name="field_operator_desc_and">يجب استيفاء جميع الشروط لبدء الإجراءات</string>
+    <string name="field_operator_title">عامل المقارنة</string>
 
 
     <!-- Brief overlays ============================================================================================ -->
 
     <string name="brief_empty_actions">لا توجد إجراءات. تحتاج إلى إجراء واحد على الأقل لإنشاء حدث صالح</string>
-    <string name="brief_empty_image_conditions">لا توجد حالة الشاشة. أنت بحاجة إلى شرط واحد على الأقل لإنشاء حدث صالح</string>
+    <string name="brief_empty_image_conditions">لا يوجد شرط شاشة. تحتاج إلى شرط واحد على الأقل لإنشاء حدث صالح</string>
 
 
     <!-- Dialog Condition Image ==================================================================================== -->
 
-    <string name="dialog_title_condition_config">حالة</string>
+    <string name="dialog_title_condition_config">شرط</string>
 
     <string name="field_condition_visibility_title">الرؤية</string>
-    <string name="field_condition_visibility_desc_present">يجب الكشف عن الحالة</string>
-    <string name="field_condition_visibility_desc_absent">يجب ألا يتم اكتشاف الحالة</string>
+    <string name="field_condition_visibility_desc_present">يجب اكتشاف الشرط</string>
+    <string name="field_condition_visibility_desc_absent">يجب ألا يتم اكتشاف الشرط</string>
 
     <string name="field_detection_type_title">نوع الكشف</string>
     <string name="field_detection_type_desc_exact">الكشف في الموقع الذي تم التقاطه</string>
@@ -217,50 +226,88 @@
 
     <!-- Dialog Condition Counter Reached ========================================================================== -->
 
-    <string name="dialog_title_counter_reached">قيمة العداد وصلت</string>
+    <string name="dialog_title_counter_reached">تم الوصول إلى قيمة العداد</string>
 
-    <string name="field_counter_name_label">اسم العداد</string>
 
-    <string name="field_counter_comparison_value_label">قيمة</string>
 
-    <string name="dropdown_comparison_operator_label">المشغل</string>
+    <string name="dropdown_comparison_operator_label">عامل المقارنة</string>
 
     <!-- Dialog Condition Timer Reached ============================================================================ -->
 
-    <string name="dialog_title_timer_reached">وصل الموقت</string>
+    <string name="dialog_title_timer_reached">انتهى المؤقت</string>
 
     <string name="input_field_label_timer_duration_no_unit">بعد</string>
 
-    <string name="field_timer_restart_title">أعد التشغيل عند الوصول</string>
-    <string name="field_timer_restart_desc_on">بمجرد الوصول إلى ذلك، سيتم إعادة تشغيل المؤقت، مما يسمح بتحقيق هذا الشرط مرة أخرى</string>
-    <string name="field_timer_restart_desc_off">بمجرد الوصول إلى المؤقت، لن يتم إعادة تشغيله، مما يعني أنه يمكن تحقيق هذا الشرط مرة واحدة فقط</string>
+    <string name="field_timer_restart_title">إعادة التشغيل عند الانتهاء</string>
+    <string name="field_timer_restart_desc_on">عند انتهاء المؤقت، سيُعاد تشغيله، مما يسمح بتحقق هذا الشرط مرة أخرى</string>
+    <string name="field_timer_restart_desc_off">عند انتهاء المؤقت، لن يُعاد تشغيله، أي أن هذا الشرط يمكن أن يتحقق مرة واحدة فقط</string>
 
 
     <!-- Dialog Condition broadcast received ======================================================================= -->
 
     <string name="dialog_title_broadcast_received">تم استلام البث</string>
+    <string name="dialog_title_system_event">حدث النظام</string>
+    <string name="dropdown_broadcast_source_label">المصدر</string>
+    <string name="item_broadcast_source_system_title">حدث النظام</string>
+    <string name="item_broadcast_source_system_desc">الشاشة، الطاقة، الاتصال، التطبيقات…</string>
+    <string name="item_broadcast_source_raw_title">بث مخصص</string>
+    <string name="item_broadcast_source_raw_desc">الاستماع إلى أي Action لنية</string>
+    <string name="field_system_event_title">اختر حدثًا</string>
+    <string name="field_system_event_desc">يُرسله Android إلى جميع التطبيقات</string>
+    <string name="search_view_hint_system_event">البحث في الأحداث</string>
+    <string name="chip_system_event_category_all">الكل</string>
+    <string name="message_empty_system_event">لم يتم العثور على أحداث</string>
+    <string name="field_clear_when_verified_title">إعادة التعيين بعد التحقق</string>
+    <string name="field_clear_when_verified_on">تشغيل</string>
+    <string name="field_clear_when_verified_on_desc">يتحقق مرة واحدة لكل بث يتم استلامه.</string>
+    <string name="field_clear_when_verified_off">إيقاف</string>
+    <string name="field_clear_when_verified_off_desc">يبقى متحققًا حتى يتم تعطيل الحدث أو إيقاف الكشف. استخدمه لانتظار صورة بعد البث.</string>
+    <string name="dropdown_target_header_third_party_apps">تطبيقات خارجية</string>
+    <string name="third_party_status_not_installed_title">%1$s غير مثبّت</string>
+    <string name="third_party_status_not_installed_desc">ثبّته لإرسال أحداثه أو استقبالها.</string>
+    <string name="third_party_status_not_installed_button">تثبيت</string>
+    <string name="third_party_status_permission_title">الإذن مطلوب</string>
+    <string name="third_party_status_permission_desc">يحتاج Klick\'r إلى إذن %1$s لإرسال الطلبات إليه.</string>
+    <string name="third_party_status_permission_button">منح</string>
+    <string name="third_party_status_external_access_title">%1$s لا يقبل التطبيقات الأخرى</string>
+    <string name="third_party_status_external_access_desc">شغّل %1$s، واسمح بالوصول الخارجي في تفضيلاته.</string>
+    <string name="third_party_status_external_access_button">فتح %1$s</string>
+    <string name="third_party_event_message_label">اسم الحدث</string>
+    <string name="third_party_event_message_rule">أحرف لاتينية وأرقام و _ فقط</string>
+    <string name="search_view_hint_third_party_message">البحث بالاسم</string>
+    <string name="message_empty_third_party_message">لم يتم العثور على شيء</string>
+    <string name="third_party_open_app_button">فتح %1$s</string>
+    <string name="third_party_tasker_sending_desc">تشغيل مهمة Tasker</string>
+    <string name="third_party_tasker_sending_message_label">المهمة</string>
+    <string name="third_party_tasker_sending_message_rule">اسم المهمة في Tasker</string>
+    <string name="third_party_tasker_sending_extras_desc">تُرسل كمتغيرات للمهمة</string>
+    <string name="third_party_tasker_reception_desc">استقبال حدث Klick\'r مُرسل من مهمة</string>
+    <string name="third_party_tasker_reception_step_1">في Tasker، أضف إجراء &lt;b>Send Intent&lt;/b> إلى مهمتك</string>
+    <string name="third_party_tasker_reception_step_2">اضبط هدفه على &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">انسخ هذا، والصقه في حقل Action الخاص به:</string>
+    <string name="third_party_macrodroid_sending_desc">إرسال حدث Klick\'r إلى ماكرو</string>
+    <string name="third_party_macrodroid_sending_step_1">في MacroDroid، أضف مشغّل &lt;b>Intent Received&lt;/b> إلى الماكرو</string>
+    <string name="third_party_macrodroid_sending_step_2">انسخ هذا، والصقه في حقل Action الخاص به:</string>
+    <string name="third_party_macrodroid_reception_desc">استقبال حدث Klick\'r مُرسل من ماكرو</string>
+    <string name="third_party_macrodroid_reception_step_1">في MacroDroid، أضف إجراء &lt;b>Send Intent&lt;/b> إلى الماكرو</string>
+    <string name="third_party_macrodroid_reception_step_2">اضبط هدفه على &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">انسخ هذا، والصقه في حقل Action الخاص به:</string>
+    <string name="content_desc_third_party_message_picker">اختر من القائمة</string>
+    <string name="content_desc_third_party_copy_action">نسخ قيمة Action</string>
+    <string name="toast_copied_to_clipboard">تم النسخ إلى الحافظة</string>
 
 
     <!-- Dialog Action Click ======================================================================================= -->
 
-    <string name="dialog_title_click">انقر</string>
+    <string name="dialog_title_click">نقرة</string>
     <string name="dialog_title_condition_selection">حدد شرطًا</string>
 
-    <string name="field_click_type_title">انقر فوق</string>
-    <string name="field_click_type_desc_on_condition">انقر على الحالة المكتشفة</string>
-    <string name="field_click_type_desc_on_position">انقر على الموضع المحدد</string>
 
-    <string name="field_condition_selection_title_and_operator">انقر على شرط</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">لم يتم تحديد أي شرط</string>
 
-    <string name="field_condition_selection_title_or_operator">انقر على أول حالة تم اكتشافها</string>
-    <string name="field_condition_selection_desc_or_operator">تم ضبط عامل الشرط للحدث على \"OR\"، سيحدث النقر على أول شرط يتم اكتشافه</string>
 
-    <string name="field_click_position_desc">انقر على %1$d، %2$d</string>
 
     <string name="field_click_offset_title">الإزاحة</string>
-    <string name="field_click_offset_desc_none">لا أحد</string>
+    <string name="field_click_offset_desc_none">بدون</string>
     <string name="item_desc_gesture_press_condition">الضغط على [%1$s]</string>
     <string name="item_desc_gesture_press_condition_or">الضغط على أول شرط يتم اكتشافه</string>
     <string name="item_desc_gesture_press_condition_error">لا يوجد شرط للضغط عليه</string>
@@ -269,6 +316,8 @@
     <string name="item_desc_gesture_move_condition_error">لا يوجد شرط للتحريك إليه</string>
     <string name="message_title_gesture_on_condition_specific">النقر على شرط</string>
     <string name="message_desc_gesture_on_condition_specific">%1$s</string>
+    <string name="message_title_gesture_on_condition_first_detected">أول شرط يتم اكتشافه</string>
+    <string name="message_desc_gesture_on_condition_first_detected">موضع أول شرط مرئي يتم اكتشافه</string>
     <string name="message_title_gesture_on_condition_error">لم يتم تحديد أي شرط</string>
     <string name="message_desc_gesture_on_condition_error">تحتاج إلى شرط لتنفيذ الإيماءة عليه</string>
     <string name="button_title_condition_pick">اختيار شرط</string>
@@ -296,18 +345,26 @@
 
     <!-- Dialog Action Pause ======================================================================================= -->
 
-    <string name="dialog_title_pause">انتظر</string>
+    <string name="dialog_title_pause">انتظار</string>
 
 
     <!-- Dialog Action Intent ====================================================================================== -->
 
-    <string name="dialog_title_application_selection">حدد تطبيقًا</string>
+    <string name="dialog_title_application_selection">اختر تطبيقًا</string>
+    <string name="dropdown_intent_target_label">الهدف</string>
+    <string name="item_intent_target_start_app_title">تشغيل تطبيق</string>
+    <string name="item_intent_target_start_app_desc">فتح تطبيق مثبّت على هذا الجهاز</string>
+    <string name="item_intent_target_raw_title">نية مخصصة</string>
+    <string name="item_intent_target_raw_desc">اضبط Action وFlags وComponent وExtras</string>
 
 
-    <string name="field_application_selection_title">حدد تطبيقًا</string>
-    <string name="field_application_selection_desc">بدء تشغيل التطبيق عند تنفيذ هذا الإجراء</string>
+    <string name="field_application_selection_title">اختر تطبيقًا</string>
+    <string name="field_application_selection_desc">تشغيل تطبيق عند تنفيذ هذا الإجراء</string>
 
-    <string name="dropdown_intent_sending_type_label">يكتب</string>
+    <string name="dropdown_intent_sending_type_label">النوع</string>
+    <string name="field_intent_component_name_optional_label">Component name (اختياري)</string>
+    <string name="field_intent_action_broadcast_helper">لا توجد اقتراحات للبث. يرفض Android قيم Action المحمية.</string>
+    <string name="field_intent_extras_desc_empty">لم يتم تحديد أي Extras</string>
 
     <!-- Dialogs Intent Extras ===================================================================================== -->
 
@@ -340,12 +397,13 @@
     <string name="dropdown_condition_position_type_item_bottom">أسفل</string>
     <string name="dropdown_condition_position_type_item_bottom_desc">الإحداثي Y للحافة السفلية</string>
 
-    <string name="dropdown_counter_operation_label">عملية</string>
 
     <!-- Dialogs Action ToggleEvent ================================================================================ -->
 
     <string name="dialog_title_toggle_event">حالة الحدث</string>
     <string name="dialog_title_events_toggle">تبديل الأحداث</string>
+    <string name="list_header_screen_condition_types">على الشاشة</string>
+    <string name="list_header_trigger_condition_types">المشغّلات</string>
 
 
     <string name="field_change_all_title">تغيير الكل</string>
@@ -386,27 +444,41 @@
         <item quantity="many">%1$d حدثًا</item>
         <item quantity="other">%1$d حدث</item>
     </plurals>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · مُمكَّنة عند البدء</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · معطّلة عند البدء</string>
+    <string name="button_new_event_group">مجموعة جديدة</string>
+    <string name="content_desc_back_to_event_groups">العودة إلى مجموعات الأحداث</string>
+    <string name="content_desc_event_group_config">إعدادات مجموعة الأحداث</string>
+    <string name="content_desc_move_events">نقل الأحداث إلى مجموعة أخرى</string>
+    <string name="content_desc_confirm_events_move">تأكيد نقل الأحداث</string>
+    <string name="content_desc_discard_events_move">إلغاء نقل الأحداث</string>
+    <string name="title_change_event_group">تغيير مجموعة الأحداث</string>
+    <string name="dialog_title_move_event_group">نقل إلى</string>
+    <string name="message_empty_move_event_group_title">لا توجد مجموعة أحداث أخرى</string>
+    <string name="message_empty_move_event_group_desc">أنشئ مجموعة أخرى باستخدام الزر + لنقل هذه الأحداث إليها.</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="zero">تم تحديد %1$d حدث</item>
+        <item quantity="one">تم تحديد %1$d حدث</item>
+        <item quantity="two">تم تحديد %1$d حدثين</item>
+        <item quantity="few">تم تحديد %1$d أحداث</item>
+        <item quantity="many">تم تحديد %1$d حدثًا</item>
+        <item quantity="other">تم تحديد %1$d حدث</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->
 
     <string name="dialog_title_notification">إشعار</string>
 
-    <string name="field_notification_title_label">عنوان</string>
 
-    <string name="field_notification_message_title">رسالة</string>
-    <string name="field_dropdown_notification_message_type_title">يكتب</string>
-    <string name="field_dropdown_item_notification_message_type_text">نص</string>
-    <string name="field_dropdown_item_notification_message_type_counter">قيمة العداد</string>
     <string name="field_notification_message_text_label">محتوى</string>
-    <string name="field_notification_message_counter_label">اسم العداد</string>
 
     <string name="field_dropdown_notification_importance_title">أهمية</string>
-    <string name="field_dropdown_item_notification_importance_type_low">قليل</string>
+    <string name="field_dropdown_item_notification_importance_type_low">منخفضة</string>
     <string name="field_dropdown_item_notification_importance_type_low_desc">لا يصدر أي صوت.</string>
-    <string name="field_dropdown_item_notification_importance_type_default">طبيعي</string>
+    <string name="field_dropdown_item_notification_importance_type_default">عادية</string>
     <string name="field_dropdown_item_notification_importance_type_default_desc">يصدر صوتا.</string>
-    <string name="field_dropdown_item_notification_importance_type_high">عالي</string>
+    <string name="field_dropdown_item_notification_importance_type_high">مرتفعة</string>
     <string name="field_dropdown_item_notification_importance_type_high_desc">يُصدر صوتًا ويظهر على شكل تنبيه.</string>
 
     <string name="button_notification_config">افتح الإعدادات</string>
@@ -415,32 +487,37 @@
 
     <!-- Dialogs Action System ===================================================================================== -->
 
-    <string name="dialog_title_system_action">عمل النظام</string>
+    <string name="dialog_title_system_action">إجراء النظام</string>
 
-    <string name="field_dropdown_system_action_type_title">يكتب</string>
-    <string name="field_dropdown_system_action_type_back">خلف</string>
-    <string name="field_dropdown_system_action_type_home">بيت</string>
+    <string name="field_dropdown_system_action_type_title">النوع</string>
+    <string name="field_dropdown_system_action_type_back">رجوع</string>
+    <string name="field_dropdown_system_action_type_home">الشاشة الرئيسية</string>
     <string name="field_dropdown_system_action_type_recent_apps">التطبيقات الحديثة</string>
 
 
     <!-- Dialogs Action WriteText ================================================================================== -->
 
-    <string name="dialog_title_set_text_action">اكتب النص</string>
+    <string name="dialog_title_set_text_action">كتابة نص</string>
 
     <string name="field_input_set_text_text_to_write_title">نص</string>
     <string name="field_set_text_validate_title">التحقق من صحة النص</string>
-    <string name="field_set_text_validate_desc_enabled">اضغط على "أدخل" بعد كتابة النص</string>
-    <string name="field_set_text_validate_desc_disabled">فقط اكتب النص</string>
-    <string name="message_set_text_focus">لكتابة النص في المكان المطلوب، عليك التركيز على حقل النص أولاً
-        بالنقر عليه.\n\nيُرجى ملاحظة أنه اعتمادًا على التطبيق، قد تحتاج إلى الانتظار قليلاً بعد ذلك
-        النقر، أو ستتم كتابة النص في وقت مبكر جدًا.\n\nقد لا تكون هذه أيضًا تطبيقات عاملة
-        لا تدعم كتابة النص القياسية، لذا اختبر دائمًا الإجراء الخاص بك أولاً!</string>
+    <string name="field_set_text_validate_desc_enabled">الضغط على مفتاح Enter بعد كتابة النص</string>
+    <string name="field_set_text_validate_desc_disabled">كتابة النص فقط</string>
+    <string name="message_set_text_focus">لكتابة النص في المكان المطلوب، يجب أولًا تحديد حقل النص بالنقر عليه.\n\nحسب التطبيق، قد تحتاج إلى الانتظار قليلًا بعد النقر، وإلا فسيُكتب النص مبكرًا جدًا.\n\nقد لا يعمل هذا مع التطبيقات التي لا تدعم الكتابة القياسية للنص، لذا اختبر الإجراء دائمًا أولًا!</string>
 
 
     <!-- Dialogs warning/error ===================================================================================== -->
 
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">يحتوي هذا الحدث على إجراء حدث تبديل واحد أو أكثر يشير إلى حدث من سيناريو آخر.\nسيتعين عليك تحديث الأحداث المستهدفة قبل حفظ السيناريو الخاص بك.</string>
     <string name="warning_dialog_message_event_delete_associated_action">يحتوي هذا الحدث على إجراء واحد أو أكثر يشير إليه. سيؤدي حذف هذا الحدث إلى حذف الإجراءات المقترنة به أيضًا.\nهل أنت متأكد؟</string>
+    <plurals name="warning_dialog_message_event_group_delete_events">
+        <item quantity="zero">سيؤدي حذف مجموعة الأحداث هذه إلى حذف %1$d حدث موجود فيها أيضًا. هل أنت متأكد؟</item>
+        <item quantity="one">سيؤدي حذف مجموعة الأحداث هذه إلى حذف الحدث الموجود فيها أيضًا. هل أنت متأكد؟</item>
+        <item quantity="two">سيؤدي حذف مجموعة الأحداث هذه إلى حذف الحدثين الموجودين فيها أيضًا. هل أنت متأكد؟</item>
+        <item quantity="few">سيؤدي حذف مجموعة الأحداث هذه إلى حذف %1$d أحداث موجودة فيها أيضًا. هل أنت متأكد؟</item>
+        <item quantity="many">سيؤدي حذف مجموعة الأحداث هذه إلى حذف %1$d حدثًا موجودًا فيها أيضًا. هل أنت متأكد؟</item>
+        <item quantity="other">سيؤدي حذف مجموعة الأحداث هذه إلى حذف %1$d حدث موجود فيها أيضًا. هل أنت متأكد؟</item>
+    </plurals>
+    <string name="warning_dialog_message_event_group_delete_associated_action">يشير إجراء واحد أو أكثر من مجموعات أخرى إلى أحداث هذه المجموعة. سيؤدي حذف هذه المجموعة إلى حذف الإجراءات المرتبطة أيضًا.\nهل أنت متأكد؟</string>
     <string name="warning_dialog_message_condition_delete_associated_action">يحتوي هذا الشرط على إجراء واحد أو أكثر يشير إليه. سيؤدي حذف هذا الشرط إلى حذف الإجراءات المقترنة به أيضًا.\nهل أنت متأكد؟</string>
     <string name="warning_dialog_message_close_without_saving">لديك تعديلات غير محفوظة، هل تريد تجاهلها؟</string>
 
@@ -456,9 +533,34 @@
     <string name="content_desc_event_state">حالة الحدث</string>
     <string name="content_desc_conditions_count">عدد الشروط في هذا الحدث</string>
     <string name="content_desc_actions_count">عدد الإجراءات في هذا الحدث</string>
-    <string name="content_desc_image_condition">الصورة المراد اكتشافها</string>
     <string name="content_desc_open_event_list">افتح قائمة الأحداث</string>
-    <string name="content_desc_application_icon">أيقونة التطبيق للبدء.</string>
+    <string name="item_condition_target_first_detected">أول ما يتم اكتشافه</string>
+    <string name="item_condition_target_first_detected_desc">موضع أول شرط مرئي يتم اكتشافه</string>
+    <string name="condition_expression_error_too_many_opening">أقواس كثيرة جدًا قبل %1$s، الحد الأقصى هو %2$d</string>
+    <string name="condition_expression_error_too_many_closing">أقواس كثيرة جدًا بعد %1$s، الحد الأقصى هو %2$d</string>
+    <string name="condition_expression_error_unopened_closing">تم إغلاق قوس بعد %1$s دون أن يُفتح</string>
+    <plurals name="condition_expression_error_unclosed_opening">
+        <item quantity="zero">لم يتم إغلاق %2$d قوس مفتوح قبل %1$s</item>
+        <item quantity="one">لم يتم إغلاق القوس المفتوح قبل %1$s</item>
+        <item quantity="two">لم يتم إغلاق القوسين المفتوحين قبل %1$s</item>
+        <item quantity="few">لم يتم إغلاق %2$d أقواس مفتوحة قبل %1$s</item>
+        <item quantity="many">لم يتم إغلاق %2$d قوسًا مفتوحًا قبل %1$s</item>
+        <item quantity="other">لم يتم إغلاق %2$d قوس مفتوح قبل %1$s</item>
+    </plurals>
+    <string name="field_condition_connector_close">قوس الإغلاق</string>
+    <string name="field_condition_connector_open">قوس الفتح</string>
+    <string name="button_condition_connector_done">تم</string>
+    <string name="content_desc_add_closing_parenthesis">إضافة قوس إغلاق</string>
+    <string name="content_desc_remove_closing_parenthesis">إزالة قوس إغلاق</string>
+    <string name="content_desc_add_opening_parenthesis">إضافة قوس فتح</string>
+    <string name="content_desc_remove_opening_parenthesis">إزالة قوس فتح</string>
+    <string name="dialog_title_invalid_condition_expression">شروط غير صالحة</string>
+    <string name="message_invalid_condition_expression">لا يمكن حفظ الشروط بهذا التعبير.</string>
+    <string name="button_keep_editing">متابعة التعديل</string>
+    <string name="button_discard_changes">تجاهل التغييرات</string>
+    <string name="content_desc_condition_connector">رابط بين الشروط، انقر للتعديل</string>
+    <string name="content_desc_condition_connector_start">أقواس الفتح في البداية، انقر للتعديل</string>
+    <string name="content_desc_condition_connector_end">أقواس الإغلاق في النهاية، انقر للتعديل</string>
 
     <string name="generic_detection_area_title">منطقة الكشف</string>
     <string name="generic_detection_area_desc_empty">يجب تحديد منطقة كشف. انقر هنا لتحديد واحدة</string>
@@ -485,7 +587,7 @@
 
     <string name="field_counters_title">العدادات</string>
     <string name="field_counters_desc_empty">لا توجد عدادات محددة</string>
-    <string name="field_counters_desc">%1$d عدادات محددة</string>
+    <string name="field_counters_desc">عدد العدادات المحددة: %1$d</string>
 
     <string name="dialog_title_screen_condition_type">نوع الشرط</string>
 
@@ -493,10 +595,7 @@
     <string name="field_event_cooldown_desc">تجاهل هذا الحدث لمدة معينة بعد تحقق شروطه.</string>
     <string name="field_event_cooldown_edit_label">المدة</string>
 
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string>
 
-    <string name="overlay_pixel_selector_title">اختر بكسل</string>
-    <string name="dialog_title_condition_color_config">الشرط</string>
 
     <string name="field_text_to_detect_label">النص المراد اكتشافه</string>
     <string name="field_text_detection_alphabet_title">الأبجدية</string>
@@ -504,9 +603,9 @@
     <string name="field_number_condition_number_format_label">تنسيق الرقم</string>
     <string name="dropdown_item_number_format_auto">اكتشاف تلقائي</string>
     <string name="dropdown_item_number_format_auto_helper">يستنتج الفواصل من بنية الرقم</string>
-    <string name="dropdown_item_number_format_dot_decimal">النقطة عشرية</string>
+    <string name="dropdown_item_number_format_dot_decimal">نقطة عشرية</string>
     <string name="dropdown_item_number_format_dot_decimal_helper">النقطة هي الفاصل العشري (مثال: 1,234.56)</string>
-    <string name="dropdown_item_number_format_comma_decimal">الفاصلة عشرية</string>
+    <string name="dropdown_item_number_format_comma_decimal">فاصلة عشرية</string>
     <string name="dropdown_item_number_format_comma_decimal_helper">الفاصلة هي الفاصل العشري (مثال: 1.234,56)</string>
 
     <string name="field_number_condition_effect_title">تأثير الشرط</string>
@@ -540,7 +639,7 @@
 
     <string name="dialog_title_counters_config">العدادات</string>
     <string name="message_empty_counter_name_list_title">لا يوجد عداد محدد</string>
-    <string name="message_empty_counter_name_list_desc">خزن العداد قيمة رقمية يمكن تغييرها أو التحقق منها أو استخدامها في الإجراءات أو الشروط الخاصة بك</string>
+    <string name="message_empty_counter_name_list_desc">يخزّن العداد قيمة رقمية يمكن تغييرها أو التحقق منها أو استخدامها في الإجراءات أو الشروط</string>
     <string name="item_counter_desc_collapsed_no_reference">هذا العداد غير مستخدم. (%1$s)</string>
     <string name="item_counter_desc_collapsed_referenced">يُشار إلى هذا العداد %1$d مرة. (%2$s)</string>
     <string name="item_counter_desc_expanded_no_reference">هذا العداد غير مستخدم.</string>
@@ -563,7 +662,7 @@
     <string name="dialog_title_copy_fix">حل المشكلات</string>
     <string name="item_header_event_copy_fix">عنصر واحد أو أكثر في هذه النسخة يشير إلى عنصر غير قابل للوصول.\nانقر على العنصر الإشكالي لإصلاح هذه المشكلات.</string>
     <string name="item_copy_fix_description_ok">العنصر صالح</string>
-    <string name="item_copy_fix_description_missing">عنصر(عناصر) مرجعية مفقودة</string>
+    <string name="item_copy_fix_description_missing">عناصر مرجعية مفقودة</string>
 
     <string name="warning_dialog_message_delete">أنت على وشك حذف هذا العنصر، هل أنت متأكد؟</string>
 

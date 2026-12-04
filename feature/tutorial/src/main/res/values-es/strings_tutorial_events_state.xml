@@ -42,7 +42,7 @@
         que el Evento haga clic en el objetivo detectado. \n\nCrea una nueva acción Clic para continuar.</string>
 
     <string name="message_tutorial_events_state_step_6">El objetivo se mueve, así que no podemos definir una posición
-        fija. Establece el campo \"Hacer clic en\" en \"Haga clic en la condición detectada\" y selecciona tu condición de objetivo azul. Así, el clic siempre
+        fija. Establece el campo \"Hacer clic en\" en \"Hacer clic en la condición detectada\" y selecciona tu condición de objetivo azul. Así, el clic siempre
         caerá exactamente donde se encontró el objetivo.\n\nUna vez seleccionada la condición, guarda el clic y vuelve
         al diálogo Evento.</string>
 
@@ -73,8 +73,7 @@
         objetivo azul.</string>
 
     <string name="message_tutorial_events_state_step_13">El objetivo azul es el primero en hacer clic, así que su
-        Evento debe empezar activado; no hay nada que cambiar aquí. \n\nSolo necesitamos añadir una acción \"Alternar
-        evento\" para que cuando se haga clic en el objetivo azul, el Evento del objetivo rojo se active y los demás se
+        Evento debe empezar activado; no hay nada que cambiar aquí. \n\nSolo necesitamos añadir una acción \"Cambiar el estado del evento\" para que cuando se haga clic en el objetivo azul, el Evento del objetivo rojo se active y los demás se
         desactiven. Pulsa en el área Acciones para añadir esta acción.</string>
 
     <string name="message_tutorial_events_state_step_14">Selecciona el tipo de acción \"Cambiar el estado del evento\".</string>
@@ -88,7 +87,7 @@
         hacerse clic en azul, activa el Evento del objetivo rojo y desactiva todos los demás. Pulsa Siguiente cuando
         hayas terminado.</string>
     <string name="message_tutorial_events_state_step_16_secondary">Cada fila de Evento muestra tres opciones: Activar,
-        Desactivar y Alternar. Pulsa la que quieras aplicar cuando se ejecute esta acción.</string>
+        Desactivar e Invertir. Pulsa la que quieras aplicar cuando se ejecute esta acción.</string>
 
     <string name="message_tutorial_events_state_step_17">¡Perfecto! Guarda el Evento del objetivo azul.</string>
 
@@ -144,7 +143,7 @@
 
     <string name="message_tutorial_events_state_step_32">¡Ganaste! \n\nAl controlar qué Eventos están activos en cada
         momento, el escenario siempre sabe exactamente qué objetivo buscar a continuación, sin fotogramas desperdiciados
-        comprobando objetivos fuera de secuencia. \n\nAsí es como la acción Alternar evento te permite crear
+        comprobando objetivos fuera de secuencia. \n\nAsí es como la acción Cambiar el estado del evento te permite crear
         automatizaciones secuenciales y basadas en estado.</string>
 
 </resources>

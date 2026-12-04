@@ -18,91 +18,68 @@
 <resources>
 
     <string name="tutorial_category_root_name">チュートリアル</string>
-    <string name="tutorial_category_root_desc_long">Klick\'r の自動化は、画面に表示されている内容を基にしており、時間ベースの通常の
-        オートクリッカーとは大きく異なります。ここでの使い方を学びましょう。</string>
+    <string name="tutorial_category_root_desc_long">Klick\'r の自動化は、画面に表示されている内容を基にしており、時間ベースの通常のオートクリッカーとは大きく異なります。ここでの使い方を学びましょう。</string>
 
     <string name="tutorial_category_basics_name">シナリオの基本</string>
     <string name="tutorial_category_basics_desc_short">シナリオの各要素の使い方を学ぶ</string>
-    <string name="tutorial_category_basics_desc_long">シナリオは自動化スクリプトのルート要素です。画面イベントのリストと
-        トリガーイベントのリストを含んでいます。イベントはアクションのリストを実行するために満たすべき条件のリストです。\n\n
+    <string name="tutorial_category_basics_desc_long">シナリオは自動化スクリプトのルート要素です。画面イベントのリストとトリガーイベントのリストを含んでいます。イベントはアクションのリストを実行するために満たすべき条件のリストです。\n\n
         ここでシナリオの各要素の使い方を学びましょう。</string>
 
     <string name="tutorial_category_screen_condition_name">画面条件</string>
     <string name="tutorial_category_screen_condition_desc_short">画面に表示されている内容を確認する</string>
-    <string name="tutorial_category_screen_condition_desc_long">画面条件は画面イベントの「いつ」の部分です：イベントの画面条件が
-        満たされると、そのアクションが実行されます。画面条件が満たされるには、画面の内容が指定した色、画像、テキスト、または
-        数値と一致する必要があります。\n\n ここでシンプルなインタラクティブな例を使って学びましょう。</string>
+    <string name="tutorial_category_screen_condition_desc_long">画面条件は画面イベントの「いつ」の部分です：イベントの画面条件が満たされると、そのアクションが実行されます。画面条件が満たされるには、画面の内容が指定した色、画像、テキスト、または数値と一致する必要があります。\n\n ここでシンプルなインタラクティブな例を使って学びましょう。</string>
 
     <string name="tutorial_category_color_condition_name">色の条件</string>
     <string name="tutorial_category_color_condition_desc_short">特定の色が表示されているか確認する</string>
-    <string name="tutorial_category_color_condition_desc_long">色の条件は、画面上の特定のピクセルの色を確認し、目標の色と比較します。
-        画像処理を必要としない最も軽量な条件タイプです。\n\n ここで画面の色の変化に反応する方法を学びましょう。</string>
+    <string name="tutorial_category_color_condition_desc_long">色の条件は、画面上の特定のピクセルの色を確認し、目標の色と比較します。画像処理を必要としない最も軽量な条件タイプです。\n\n ここで画面の色の変化に反応する方法を学びましょう。</string>
 
     <string name="tutorial_category_image_condition_name">画像の条件</string>
     <string name="tutorial_category_image_condition_desc_short">特定の画像が表示されているか確認する</string>
-    <string name="tutorial_category_image_condition_desc_long">画像の条件は、画面の一部のスクリーンショットを撮影し、後でそれを
-        探します。正確な位置、画面のどこか、または定義された範囲内で検索できます。しきい値で一致の厳密さを制御します。\n\n
+    <string name="tutorial_category_image_condition_desc_long">画像の条件は、画面の一部のスクリーンショットを撮影し、後でそれを探します。正確な位置、画面のどこか、または定義された範囲内で検索できます。しきい値で一致の厳密さを制御します。\n\n
         ここで画面に表示される画像に反応する方法を学びましょう。</string>
 
     <string name="tutorial_category_number_condition_name">数値の条件</string>
     <string name="tutorial_category_number_condition_desc_short">特定の数値が表示されているか確認する</string>
-    <string name="tutorial_category_number_condition_desc_long">数値の条件は、画面上の定義された領域に表示されている数値を読み取り、
-        等しい・より大きい・より小さいなどの演算子を使って固定値やカウンターと比較します。\n\n ここで画面に表示される数値に
-        反応する方法を学びましょう。</string>
+    <string name="tutorial_category_number_condition_desc_long">数値の条件は、画面上の定義された領域に表示されている数値を読み取り、等しい・より大きい・より小さいなどの演算子を使って固定値やカウンターと比較します。\n\n ここで画面に表示される数値に反応する方法を学びましょう。</string>
 
     <string name="tutorial_category_text_condition_name">テキストの条件</string>
     <string name="tutorial_category_text_condition_desc_short">特定のテキストが表示されているか確認する</string>
-    <string name="tutorial_category_text_condition_desc_long">テキストの条件は、画面上の定義された領域に表示されているテキストを
-        読み取り、指定した値と一致するか確認します。\n\n ここで画面に表示されるテキストに反応する方法を学びましょう。</string>
+    <string name="tutorial_category_text_condition_desc_long">テキストの条件は、画面上の定義された領域に表示されているテキストを読み取り、指定した値と一致するか確認します。\n\n ここで画面に表示されるテキストに反応する方法を学びましょう。</string>
 
     <string name="tutorial_category_counters_name">カウンター</string>
     <string name="tutorial_category_counters_desc_short">シナリオ内で数値を追跡・使用する</string>
-    <string name="tutorial_category_counters_desc_long">カウンターはシナリオに紐付けられた名前付きの数値変数です。デフォルト値から
-        始まり、条件やアクションで読み取ることができ、カウンター変更アクションで書き込むことができます。\n\n ここでカウンターを
-        使ってより賢い自動化スクリプトを作る方法を学びましょう。</string>
+    <string name="tutorial_category_counters_desc_long">カウンターはシナリオに紐付けられた名前付きの数値変数です。デフォルト値から始まり、条件やアクションで読み取ることができ、カウンター変更アクションで書き込むことができます。\n\n ここでカウンターを使ってより賢い自動化スクリプトを作る方法を学びましょう。</string>
 
     <string name="tutorial_category_combine_conditions_name">条件の組み合わせ</string>
     <string name="tutorial_category_combine_conditions_desc_short">複数の条件を組み合わせてイベントを起動する</string>
-    <string name="tutorial_category_combine_conditions_desc_long">各イベントには条件演算子があります：AND はすべての条件が満たされる
-        ことを要求し、OR は少なくとも1つを要求します。条件の種類と演算子を組み合わせることで、複雑なシナリオに対応できます。\n\n
+    <string name="tutorial_category_combine_conditions_desc_long">各イベントには条件演算子があります：AND はすべての条件が満たされることを要求し、OR は少なくとも1つを要求します。条件の種類と演算子を組み合わせることで、複雑なシナリオに対応できます。\n\n
         ここで条件を効果的に組み合わせる方法を学びましょう。</string>
 
     <string name="tutorial_category_combine_event_name">イベントの組み合わせ</string>
     <string name="tutorial_category_combine_event_desc_short">複数のイベントを連携して高度な制御を実現する</string>
-    <string name="tutorial_category_combine_event_desc_long">Klick\'rでは複数のイベントを連携させて高度な自動化フローを構築できます。
-        イベントの評価順序を制御したり、実行中にイベントを有効化・無効化したりすることで、複雑な多段階シナリオを作成できます。\n\n
+    <string name="tutorial_category_combine_event_desc_long">Klick\'rでは複数のイベントを連携させて高度な自動化フローを構築できます。イベントの評価順序を制御したり、実行中にイベントを有効化・無効化したりすることで、複雑な多段階シナリオを作成できます。\n\n
         ここでイベントを効果的に組み合わせて自動化を完全にコントロールする方法を学びましょう。</string>
 
     <string name="tutorial_category_events_priority_name">イベントの優先度</string>
     <string name="tutorial_category_events_priority_desc_short">イベントの重要度をコントロールする</string>
-    <string name="tutorial_category_events_priority_desc_long">スクリーンイベントは各検出サイクルで優先度順に評価されます。
-        リストの上位にあるイベントは下位のイベントより先に確認され、複数のイベントが同時にトリガーされる可能性がある場合に、
-        どのイベントを優先するかを定義できます。\n\n ここでイベントの優先度を設定してシナリオの実行順序を細かく調整する方法を学びましょう。</string>
+    <string name="tutorial_category_events_priority_desc_long">スクリーンイベントは各検出サイクルで優先度順に評価されます。リストの上位にあるイベントは下位のイベントより先に確認され、複数のイベントが同時にトリガーされる可能性がある場合に、どのイベントを優先するかを定義できます。\n\n ここでイベントの優先度を設定してシナリオの実行順序を細かく調整する方法を学びましょう。</string>
 
     <string name="tutorial_category_events_state_name">イベントの状態管理</string>
     <string name="tutorial_category_events_state_desc_short">イベントを動的に有効化・無効化する</string>
-    <string name="tutorial_category_events_state_desc_long">イベントはイベントの状態を変更するアクションを使って実行中に有効化・無効化できます。
-        これにより、特定の条件下でのみ特定のイベントが有効になる多段階の自動化フローを構築できます。\n\n ここでイベントの状態を
-        制御して高度なシナリオを作る方法を学びましょう。</string>
+    <string name="tutorial_category_events_state_desc_long">イベントはイベントの状態を変更するアクションを使って実行中に有効化・無効化できます。これにより、特定の条件下でのみ特定のイベントが有効になる多段階の自動化フローを構築できます。\n\n ここでイベントの状態を制御して高度なシナリオを作る方法を学びましょう。</string>
 
     <string name="tutorial_category_trigger_condition_name">トリガー条件</string>
     <string name="tutorial_category_trigger_condition_desc_short">シナリオの状態を確認する</string>
-    <string name="tutorial_category_trigger_condition_desc_long">トリガー条件はトリガーイベントの「いつ」の部分です：タイマーの
-        満了、カウンターが値に達した時、またはAndroidのブロードキャストを受信した時など、非視覚的なシグナルに基づいて起動します。
+    <string name="tutorial_category_trigger_condition_desc_long">トリガー条件はトリガーイベントの「いつ」の部分です：タイマーの満了、カウンターが値に達した時、またはAndroidのブロードキャストを受信した時など、非視覚的なシグナルに基づいて起動します。
         \n\n ここで時間ベースまたは状態ベースの自動化フローを作る方法を学びましょう。</string>
 
     <string name="tutorial_category_action_name">アクション</string>
     <string name="tutorial_category_action_desc_short">条件が満たされたときに何かを実行する</string>
-    <string name="tutorial_category_action_desc_long">アクションはイベントの条件が満たされると実行されます。アクションはジェスチャー
-        （Click、Gesture）からフロー制御（ToggleEvent、ChangeCounter、Wait）、システム操作（Intent、Notification、
-        SystemAction、SetText）まで多岐にわたります。\n\n ここで各アクションタイプを使って自動化スクリプトを作る方法を
-        学びましょう。</string>
+    <string name="tutorial_category_action_desc_long">アクションはイベントの条件が満たされると実行されます。アクションには、ジェスチャー（クリック、ジェスチャー）、フロー制御（イベントの状態を変更する、カウンターを変更する、待機）、システムとの連携（インテント、通知、システムアクション、テキスト入力）があります。\n\n ここでは、各アクションの使い方を学んで自動化を組み立てましょう。</string>
 
-    <string name="tutorial_category_click_action_name">タップ</string>
-    <string name="tutorial_category_click_action_desc_short">固定位置または検出された条件をタップする</string>
-    <string name="tutorial_category_click_action_desc_long">タップアクションは、固定座標または検出された画像条件の中心をタップする動作を
-        シミュレートします。長押しをシミュレートするために押下時間を設定することもできます。\n\n ここで画面との操作方法を学び
-        ましょう。</string>
+    <string name="tutorial_category_click_action_name">クリック</string>
+    <string name="tutorial_category_click_action_desc_short">固定位置または検出された条件をクリックします</string>
+    <string name="tutorial_category_click_action_desc_long">クリックアクションは、固定座標または検出された条件の中心のタップをシミュレートします。押下時間を設定して長押しをシミュレートすることもできます。\n\n ここでは、画面を操作するための使い方を学びましょう。</string>
 
     <string name="tutorial_category_gesture_action_name">ジェスチャー</string>
     <string name="tutorial_category_gesture_action_desc_short">画面上で複雑なジェスチャーを実行する</string>
@@ -110,32 +87,25 @@
 
     <string name="tutorial_category_pause_action_name">待機</string>
     <string name="tutorial_category_pause_action_desc_short">次のアクションを実行する前に指定時間待機する</string>
-    <string name="tutorial_category_pause_action_desc_long">待機アクションは、設定した時間だけ実行を遅らせます。次の検出の前に
-        アプリが反応する時間を与えるのに役立ちます。\n\n ここで自動化スクリプトのペースを制御する方法を学びましょう。</string>
+    <string name="tutorial_category_pause_action_desc_long">待機アクションは、設定した時間だけ実行を遅らせます。次の検出の前にアプリが反応する時間を与えるのに役立ちます。\n\n ここで自動化スクリプトのペースを制御する方法を学びましょう。</string>
 
     <string name="tutorial_category_intent_action_name">インテント</string>
     <string name="tutorial_category_intent_action_desc_short">Android インテントを別のアプリに送信する</string>
-    <string name="tutorial_category_intent_action_desc_long">インテントアクションは、ブロードキャストとして、またはアクティビティや
-        サービスを起動するために Android インテントを送信します。データを一緒に渡すためにキーと値のペアを付けることができます。
+    <string name="tutorial_category_intent_action_desc_long">インテントアクションは、ブロードキャストとして、またはアクティビティやサービスを起動するために Android インテントを送信します。データを一緒に渡すためにキーと値のペアを付けることができます。
         \n\n ここで他のアプリのアクションをトリガーする方法を学びましょう。</string>
 
     <string name="tutorial_category_change_counter_action_name">カウンターを変更</string>
     <string name="tutorial_category_change_counter_action_desc_short">カウンターの値を設定、加算、または減算する</string>
-    <string name="tutorial_category_change_counter_action_desc_long">カウンター変更アクションは、カウンター変数を固定値に設定したり、
-        値を加算または減算したりして変更します。カウンターは条件や他のアクションで読み取ることができます。\n\n ここでシナリオの
-        状態を管理する方法を学びましょう。</string>
+    <string name="tutorial_category_change_counter_action_desc_long">カウンター変更アクションは、カウンター変数を固定値に設定したり、値を加算または減算したりして変更します。カウンターは条件や他のアクションで読み取ることができます。\n\n ここでシナリオの状態を管理する方法を学びましょう。</string>
 
     <string name="tutorial_category_change_event_state_action_name">イベント状態を変更</string>
     <string name="tutorial_category_change_event_state_action_desc_short">1つまたは複数のイベントを有効化、無効化、または切り替える</string>
-    <string name="tutorial_category_change_event_state_action_desc_long">イベント状態変更アクションは、実行中に1つまたは複数のイベントを
-        有効化、無効化、または切り替えます。これにより、前のステップが後のステップを制御する多段階フローを作成できます。\n\n ここで
-        シナリオのフローを制御する方法を学びましょう。</string>
+    <string name="tutorial_category_change_event_state_action_desc_long">イベント状態変更アクションは、実行中に1つまたは複数のイベントを有効化、無効化、または切り替えます。これにより、前のステップが後のステップを制御する多段階フローを作成できます。\n\n ここでシナリオのフローを制御する方法を学びましょう。</string>
 
     <string name="tutorial_category_notification_action_name">通知</string>
     <string name="tutorial_category_notification_action_desc_short">システム通知を投稿する</string>
     <string name="tutorial_category_notification_action_desc_long">通知アクションは、カスタムのタイトルとメッセージを含む Android
-        システム通知を投稿します。特定の条件が検出されたときにユーザーに通知するのに便利です。\n\n ここでシナリオがバックグラウンドで
-        実行中に情報を表示する方法を学びましょう。</string>
+        システム通知を投稿します。特定の条件が検出されたときにユーザーに通知するのに便利です。\n\n ここでシナリオがバックグラウンドで実行中に情報を表示する方法を学びましょう。</string>
 
     <string name="tutorial_category_system_action_name">システムアクション</string>
     <string name="tutorial_category_system_action_desc_short">グローバルな Android ナビゲーションアクションを呼び出す</string>
@@ -145,7 +115,5 @@
 
     <string name="tutorial_category_write_text_action_name">テキストを入力</string>
     <string name="tutorial_category_write_text_action_desc_short">アクティブな入力フィールドにテキストを貼り付ける</string>
-    <string name="tutorial_category_write_text_action_desc_long">テキスト入力アクションは、アクセシビリティサービスを使って、現在フォーカスされて
-        いる入力フィールドに設定した文字列を貼り付けます。個別のキー入力をシミュレートせずにフォームや検索フィールドを入力するのに
-        便利です。\n\n ここで自動化中にテキストを入力する方法を学びましょう。</string>
+    <string name="tutorial_category_write_text_action_desc_long">テキスト入力アクションは、アクセシビリティサービスを使って、現在フォーカスされている入力フィールドに設定した文字列を貼り付けます。個別のキー入力をシミュレートせずにフォームや検索フィールドを入力するのに便利です。\n\n ここで自動化中にテキストを入力する方法を学びましょう。</string>
 </resources>

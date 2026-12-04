@@ -68,7 +68,7 @@
 
     <string name="message_tutorial_counters_basics_step_13">Agora precisamos de um evento que reaja quando o contador
         chegar a 10. Esse tipo de evento não é acionado pela tela, então é um Evento de gatilho.
-        \n\nClique na aba Eventos de trigger para abrir a lista de Eventos de trigger.</string>
+        \n\nClique na aba Eventos de gatilho para abrir a lista de Eventos de gatilho.</string>
 
     <string name="message_tutorial_counters_basics_step_14">Clique no botão criar para adicionar um novo Evento de
         gatilho.</string>
@@ -84,7 +84,7 @@
         conta os cliques azuis) para usá-lo como gatilho.</string>
 
     <string name="message_tutorial_counters_basics_step_18">Agora defina a comparação para que a condição seja
-        satisfeita quando o contador for igual a 10. Há vários operadores de comparação, mas aqui precisamos verificar
+        cumprida quando o contador for igual a 10. Há vários operadores de comparação, mas aqui precisamos verificar
         a igualdade, então selecione \"=\". Depois insira 10 como valor, salve a condição e volte ao diálogo do
         Evento.</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">O valor a comparar pode ser um número fixo ou o
@@ -110,7 +110,7 @@
         contador após cada validação. Depois salve a ação e volte ao diálogo do Evento para continuar.</string>
 
     <string name="message_tutorial_counters_basics_step_25">Este Evento de gatilho irá clicar no alvo vermelho e zerar
-        o contador toda vez que 10 cliques azuis forem contados. A lista de Eventos de trigger é executada entre cada
+        o contador toda vez que 10 cliques azuis forem contados. A lista de Eventos de gatilho é executada entre cada
         quadro de tela, antes da lista de Eventos de tela, então assim que o contador chegar a 10, este evento é
         executado imediatamente: o alvo vermelho é clicado e o contador zerado, pronto para recomeçar.
         \n\nSalve o evento para voltar ao cenário.</string>

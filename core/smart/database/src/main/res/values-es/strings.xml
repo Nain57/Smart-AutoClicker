@@ -16,6 +16,6 @@
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="migration_event_group_name_trigger">Desencadenantes</string>
+    <string name="migration_event_group_name_trigger">Disparo</string>
     <string name="migration_event_group_name_screen">Pantalla</string>
 </resources>

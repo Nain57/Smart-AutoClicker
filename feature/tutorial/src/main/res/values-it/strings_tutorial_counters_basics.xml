@@ -17,7 +17,7 @@
 -->
 <resources>
     <string name="item_title_tutorial_counters_basics">Basi dei contatori</string>
-    <string name="item_desc_tutorial_counters_basics">Impara a usare l\'azione Modificare contatore e la condizione
+    <string name="item_desc_tutorial_counters_basics">Impara a usare l\'azione Modifica contatore e la condizione
         Valore del contatore.</string>
     <string name="message_game_tutorial_counters_basics">Clicca 10 volte sul bersaglio blu, poi clicca una volta sul
         bersaglio rosso</string>
@@ -44,10 +44,10 @@
         l\'azione. \n\nIl tutorial continuerà una volta salvato il clic.</string>
 
     <string name="message_tutorial_counters_basics_step_7">Dobbiamo anche contare quante volte abbiamo cliccato sul
-        bersaglio blu. Questo si può fare con un\'azione Modificare contatore, aggiungendo uno ogni volta che clicchiamo.
+        bersaglio blu. Questo si può fare con un\'azione Modifica contatore, aggiungendo uno ogni volta che clicchiamo.
         \n\nFai clic di nuovo sul pulsante crea per aggiungere una seconda azione.</string>
 
-    <string name="message_tutorial_counters_basics_step_8">Seleziona l\'azione Modificare contatore per incrementare un
+    <string name="message_tutorial_counters_basics_step_8">Seleziona l\'azione Modifica contatore per incrementare un
         contatore ogni volta che il bersaglio blu viene cliccato.</string>
 
     <string name="message_tutorial_counters_basics_step_9">Per prima cosa dobbiamo scegliere quale contatore aggiornare.
@@ -68,7 +68,7 @@
 
     <string name="message_tutorial_counters_basics_step_13">Ora abbiamo bisogno di un evento che reagisca quando il
         contatore raggiunge 10. Questo tipo di evento non è attivato dallo schermo, quindi è un Evento di attivazione.
-        \n\nFai clic sulla scheda Trigger per aprire l\'elenco degli Eventi di attivazione.</string>
+        \n\nFai clic sulla scheda Eventi di attivazione per aprire l\'elenco degli Eventi di attivazione.</string>
 
     <string name="message_tutorial_counters_basics_step_14">Fai clic sul pulsante crea per aggiungere un nuovo Evento
         di attivazione.</string>
@@ -81,7 +81,7 @@
         attivare questo evento quando un contatore raggiunge un valore specifico.</string>
 
     <string name="message_tutorial_counters_basics_step_17">Seleziona il contatore che hai creato in precedenza (quello
-        che conta i clic blu) per usarlo come trigger.</string>
+        che conta i clic blu) per usarlo nella condizione di attivazione.</string>
 
     <string name="message_tutorial_counters_basics_step_18">Ora imposta il confronto in modo che la condizione sia
         soddisfatta quando il contatore è uguale a 10. Ci sono diversi operatori di confronto, ma qui dobbiamo
@@ -101,7 +101,7 @@
         manualmente. \n\nIl tutorial continuerà una volta salvato il clic.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Ora crea una seconda azione per azzerare il contatore. Fai
-        clic di nuovo sul pulsante crea e seleziona l\'azione Modificare contatore.</string>
+        clic di nuovo sul pulsante crea e seleziona l\'azione Modifica contatore.</string>
 
     <string name="message_tutorial_counters_basics_step_23">Vogliamo impostare il contatore dei clic blu a 0, quindi
         per prima cosa seleziona il contatore dei clic blu.</string>
@@ -124,7 +124,7 @@
         guarda Klick\'r gestire il conteggio per te.</string>
 
     <string name="message_tutorial_counters_basics_step_28">Ben fatto! Hai imparato a usare i Contatori per tracciare
-        valori attraverso più eventi. \n\nCombinati con l\'azione Modificare contatore e la condizione Valore del
+        valori attraverso più eventi. \n\nCombinati con l\'azione Modifica contatore e la condizione Valore del
         contatore, puoi ora costruire automazioni che reagiscono a schemi ripetuti.</string>
 
 </resources>

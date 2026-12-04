@@ -19,20 +19,20 @@
 
     <!-- Debug Report root dialog ================================================================================== -->
 
-    <string name="dialog_overlay_title_debug_report">Reporte de la depuración</string>
+    <string name="dialog_overlay_title_debug_report">Informe de depuración</string>
     <string name="menu_item_debug_report_overview">Descripción general</string>
     <string name="menu_item_debug_report_timeline">Línea de tiempo</string>
 
     <!-- Debug Report Overview Tab-->
     <string name="item_title_report_total_duration">Duración total</string>
-    <string name="item_title_report_frame_processed">Marcos procesados</string>
+    <string name="item_title_report_frame_processed">Fotogramas procesados</string>
     <string name="item_title_report_avg_image_processing_duration">Duración de procesamiento media</string>
     <string name="item_title_report_event_fulfilled">Eventos cumplidos</string>
 
     <!-- Debug Report Timeline Tab -->
     <string name="title_event_occurrence_empty">Sin eventos</string>
     <string name="desc_event_occurrence_empty">No se ejecutó ningún evento durante la última sesión del escenario.</string>
-    <string name="item_event_occurrence_frame_number">Marco #%1$d</string>
+    <string name="item_event_occurrence_frame_number">Fotograma #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Cumplido: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">No cumplido: %1$s</string>
     <string name="item_event_occurrence_several_condition_processed">%1$d condiciones procesadas</string>
@@ -83,12 +83,14 @@
     </plurals>
     <string name="content_desc_expand_event_group">Expandir el grupo</string>
     <string name="content_desc_collapse_event_group">Contraer el grupo</string>
+    <string name="item_event_occurrence_details_header_expression">Expresión de las condiciones</string>
+    <string name="item_event_occurrence_details_not_evaluated">No evaluada: no podía cambiar el resultado del evento</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
     <string name="item_event_occurrence_details_image_confidence">Confianza: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">¿Debería detectarse?</string>
     <string name="item_event_occurrence_details_image_fulfilled">¿Se cumple?</string>
-    <string name="item_event_occurrence_details_trigger_desc_broadcast">Transmisión recibida: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast recibido: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_timer">Temporizador alcanzado: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_counter">Contador alcanzado: %1$s %2$s %3$s</string>
 

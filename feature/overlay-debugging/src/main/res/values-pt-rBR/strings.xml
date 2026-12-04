@@ -84,6 +84,8 @@
     </plurals>
     <string name="content_desc_expand_event_group">Expandir o grupo</string>
     <string name="content_desc_collapse_event_group">Recolher o grupo</string>
+    <string name="item_event_occurrence_details_header_expression">Expressão das condições</string>
+    <string name="item_event_occurrence_details_not_evaluated">Não avaliada: não poderia mudar o resultado do evento</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
     <string name="item_event_occurrence_details_image_confidence">Confiança: %1$.2f/%2$.2f</string>

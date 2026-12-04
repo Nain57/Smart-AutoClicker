@@ -27,16 +27,14 @@
     <string name="message_tutorial_screen_condition_moving_target_step_3">الأمر صعب، أليس كذلك؟\nدعونا نستخدم Klick\'r للتغلب عليه!\n\n
         انقر فوق رمز تكوين السيناريو لبدء تحرير السيناريو الجديد.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_4">"السيناريو" هو البنية الجذرية لأتمتة Klick\'r.\n\n
-        يحتوي على إعدادات الكشف العامة وقائمة الأحداث التي تصف ما سيتم تنفيذه عند التشغيل.
-        \n\nانقر فوق زر إنشاء حدث لإنشاء حدثك الأول.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_4">السيناريو هو البنية الأساسية للأتمتة في Klick\'r.\n\n يحتوي على إعدادات الكشف العامة وقائمة أحداث تصف ما سيُنفَّذ عند تشغيل السيناريو.\n\nانقر على زر إنشاء حدث لإنشاء حدثك الأول.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_5">يصف الحدث الإجراءات (نقر، إيماءة…) التي سيتم تنفيذها عند استيفاء شروط معينة.
-        \n\nللتغلب على هذه اللعبة، نحتاج إلى اكتشاف الحرف الأزرق أثناء تحركه عبر الشاشة.
+        \n\nللتغلب على هذه اللعبة، نحتاج إلى اكتشاف الشخصية الزرقاء أثناء تحركها عبر الشاشة.
         \n\nانقر فوق حقل الشروط لعرض قائمة الشروط.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_6">شرط الصورة هو جزء من لقطة الشاشة التي سيتم مقارنتها بكل إطار من شاشة
-        جهازك.\n\nللتغلب على اللعبة، نريد النقر على الحرف الأزرق عندما يكون مرئيًا، لذلك نحتاج
+        جهازك.\n\nللتغلب على اللعبة، نريد النقر على الشخصية الزرقاء عندما تكون مرئية، لذلك نحتاج
         إلى شرط يتم استيفاؤه عند ظهور الشخصية على شاشة جهازك.\n\nانقر فوق زر إنشاء
         الشرط لإنشاء شرطك الأول.</string>
 
@@ -44,23 +42,18 @@
         لذا اختر شرط الصورة</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_8">الخطوة الأولى لإنشاء شرط الشاشة هي التقاط لقطة شاشة له.\n\n
-        وبما أننا نريد النقر عندما يكون الحرف الأزرق مرئيًا، فيجب أن تحتوي عليه لقطة الشاشة. ابدأ اللعبة مرة أخرى
+        وبما أننا نريد النقر عندما تكون الشخصية الزرقاء مرئية، فيجب أن تحتوي عليه لقطة الشاشة. ابدأ اللعبة مرة أخرى
         لعرضه، ثم التقط لقطة الشاشة.</string>
     <string name="message_tutorial_screen_condition_moving_target_step_secondary_8">استخدم زر الالتقاط في القائمة العائمة لالتقاط لقطة الشاشة.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_9">بمجرد التقاط لقطة الشاشة، يمكنك قصها للحصول على الجزء فقط
-        وهذا مثير للاهتمام للكشف.</string>
-    <string name="message_tutorial_screen_condition_moving_target_step_secondary_9">إذا كانت لقطة الشاشة الخاصة بك لا تحتوي على الحرف الأزرق، فيمكنك
-        اضغط على هذا الزر لاتخاذ واحدة جديدة.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_9">بعد التقاط لقطة الشاشة، يمكنك قصّها للاحتفاظ بالجزء المهم للكشف فقط.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_9">إذا لم تحتوِ لقطة الشاشة على الشخصية الزرقاء، يمكنك الضغط على هذا الزر لالتقاط لقطة جديدة.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_10">في هذه اللعبة، الجزء المثير للاهتمام هو الشخصية الزرقاء، لذا قم بقصها
-        لقطة شاشة للحصول عليه فقط.\n\nيمكنك الضغط على لقطة الشاشة لتكبيرها والحصول على دقة أفضل
-        لمحدد الاقتصاص.</string>
-    <string name="message_tutorial_screen_condition_moving_target_step_secondary_10">تأكد من اكتمال الحرف في المحدد. حاول أيضًا أن
-        قم بقصها في أقرب وقت ممكن منه لتسهيل اكتشاف الصورة.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_10">في هذه اللعبة، الجزء المهم هو الشخصية الزرقاء، لذا قصّ لقطة الشاشة للاحتفاظ بها فقط.\n\nيمكنك تكبير لقطة الشاشة بإصبعين للحصول على دقة أفضل عند القص.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_10">تأكد من أن الشخصية كاملة داخل المحدد. وحاول أيضًا القص بأقرب ما يمكن حولها لتسهيل اكتشاف الصورة.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_11">تم الآن التقاط صورة الشرط الخاصة بك!\n\nافتراضيًا، تم تعيين نوع الاكتشاف على
-        "تام"، مما يعني أن Klick\'r سيبحث عنه فقط في موضع الالتقاط. نظرًا لأن الحرف الأزرق يمكن أن
+        "تام"، مما يعني أن Klick\'r سيبحث عنه فقط في موضع الالتقاط. نظرًا لأن الشخصية الزرقاء يمكن أن
         يظهر في أي مكان في منطقة اللعبة، حدد "في منطقة".</string>
     <string name="message_tutorial_screen_condition_moving_target_step_secondary_11">الخيار الثالث هو "الشاشة بأكملها". كلما كانت منطقة الاكتشاف أكبر، كان الاكتشاف أبطأ.
         ضع ذلك في الاعتبار عندما يكون توقيت تنفيذ السيناريو مهمًا.</string>
@@ -75,23 +68,22 @@
 
     <string name="message_tutorial_screen_condition_moving_target_step_15">قم بإغلاق قائمة الشروط للعودة إلى تكوين الحدث.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_16">تم الآن تكوين شرطك! بفضله، يعرف السيناريو متى يكون الحرف الأزرق
+    <string name="message_tutorial_screen_condition_moving_target_step_16">تم الآن تكوين شرطك! بفضله، يعرف السيناريو متى يكون الشخصية الزرقاء
         مرئيًا في أي مكان على الشاشة.\n\nومع ذلك، نظرًا لأن الشخصية يمكن أن تظهر في أي مكان، لا يمكننا
         استخدام موضع نقر ثابت — نحتاج إلى النقر حيث يتم اكتشاف الشرط.\n\n
         انقر فوق حقل الإجراءات لعرض قائمة الإجراءات.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_17">الإجراء هو شيء يتم تنفيذه بمجرد استيفاء شروط حدثه.\n\n
-        لهذه اللعبة، نحتاج إلى إجراء نقر يقوم بالنقر حيث يتم اكتشاف الحرف الأزرق.
+        لهذه اللعبة، نحتاج إلى إجراء نقر يقوم بالنقر حيث يتم اكتشاف الشخصية الزرقاء.
         \n\nانقر فوق زر إنشاء إجراء لإنشاء إجراء جديد.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_18">أولاً، نحتاج إلى اختيار نوع لإجراءك.\n\nلهذه اللعبة، نحتاج
-        إلى النقر على الحرف الأزرق، لذا اختر "انقر" لإنشاء إجراء نقر جديد.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_18">أولًا، علينا اختيار نوع الإجراء.\n\nفي هذه اللعبة، نحتاج إلى النقر على الشخصية الزرقاء، لذا اختر \"نقرة\" لإنشاء إجراء نقرة جديد.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_19">يتم تحديد إجراء النقر من خلال الموضع ومدة الضغط.\n\nنظرًا لأن
-        الحرف الأزرق يتحرك، لا يمكننا استخدام موضع ثابت.\n\nاضغط على زر "اختيار شرط"
+        الشخصية الزرقاء يتحرك، لا يمكننا استخدام موضع ثابت.\n\nاضغط على زر "اختيار شرط"
         للنقر حيث يوجد شرط مكتشف.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_20">بالنسبة لحالة الاستخدام الخاصة بنا، الأمر سهل، لدينا شرط واحد فقط، وهو الحرف الأزرق.
+    <string name="message_tutorial_screen_condition_moving_target_step_20">بالنسبة لحالة الاستخدام الخاصة بنا، الأمر سهل، لدينا شرط واحد فقط، وهو الشخصية الزرقاء.
         \n\nحدده للنقر على هذا الشرط عندما يتم اكتشافه على شاشتك.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_21">هذا كل شيء!\nتم الآن تكوين إجراء النقر بشكل صحيح للتغلب على

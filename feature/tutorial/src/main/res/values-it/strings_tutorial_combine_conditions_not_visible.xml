@@ -53,7 +53,7 @@
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_8">Con più condizioni, l\'operatore di
         condizione è importante. Vogliamo che l\'evento si attivi quando l\'obiettivo blu è visibile E quello rosso non
-        lo è, quindi abbiamo bisogno dell\'operatore E; ed è già il valore predefinito, quindi siamo a posto.
+        lo è, quindi abbiamo bisogno dell\'operatore AND; ed è già il valore predefinito, quindi siamo a posto.
         \n\nOra crea una nuova azione di clic per continuare.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">Vogliamo toccare l\'obiettivo blu,

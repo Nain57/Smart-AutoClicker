@@ -18,8 +18,8 @@
 <resources>
 
     <!-- Two still targets, click when both are visible tutorial -->
-    <string name="item_title_tutorial_combine_conditions_operator_and">Operador de condición Y</string>
-    <string name="item_desc_tutorial_combine_conditions_operator_and">Usa el operador Y para hacer clic solo cuando
+    <string name="item_title_tutorial_combine_conditions_operator_and">Operador de condición AND</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_and">Usa el operador AND para hacer clic solo cuando
         varios objetivos son visibles al mismo tiempo</string>
     <string name="message_game_tutorial_combine_conditions_operator_and">Pulsa el botón azul solo cuando tanto el
         objetivo azul como el rojo estén visibles</string>
@@ -47,13 +47,13 @@
 
     <string name="message_tutorial_combine_conditions_operator_and_step_7">Con dos condiciones definidas, el operador
         de condición determina cómo se combinan. Selecciona el operador usando el selector de arriba.
-        \n\n• Y: el evento se activa solo cuando TODAS las condiciones se cumplen.\n• O: el evento se activa en
+        \n\n• AND: el evento se activa solo cuando TODAS las condiciones se cumplen.\n• OR: el evento se activa en
         cuanto UNA condición se cumple.\n\nPara nuestro juego necesitamos los dos objetivos en pantalla al mismo
-        tiempo, así que selecciona Y.</string>
+        tiempo, así que selecciona AND.</string>
     <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">El selector del operador de
         condición</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_8">Y ya es el operador predeterminado, así
+    <string name="message_tutorial_combine_conditions_operator_and_step_8">AND ya es el operador predeterminado, así
         que estamos listos. \n\nAhora abre la sección Acciones y crea una nueva acción de clic.</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">Queremos pulsar sobre el objetivo azul,
@@ -64,7 +64,6 @@
         para ganar! \n\nSi no funciona, comprueba que ambas condiciones estén capturadas correctamente y que la
         duración del clic esté ajustada a 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_11">¡Enhorabuena! Has aprendido a usar el
-        operador Y. El evento ahora se activa solo cuando todas sus condiciones se cumplen al mismo tiempo.</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_11">¡Enhorabuena! Has aprendido a usar el operador AND. El evento ahora se activa solo cuando todas sus condiciones se cumplen al mismo tiempo.</string>
 
 </resources>

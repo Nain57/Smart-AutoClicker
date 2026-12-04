@@ -52,13 +52,13 @@
         mantenendo un margine attorno al testo da rilevare. Minore è l\'area, più veloce sarà il rilevamento.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_9">La tua Condizione è ora configurata!\n\nCi sono diversi
-        aggiustamenti che possono essere apportati, ma le impostazioni predefinite sono adatte al nostro caso d\'uso di base.\n\nFare clic sul pulsante
+        aggiustamenti che possono essere apportati, ma le impostazioni predefinite sono adatte al nostro caso d\'uso di base.\n\nFai clic sul pulsante
         Salva per registrarla e tornare alla lista delle Condizioni.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_10">Chiudere la lista delle Condizioni per tornare alla configurazione dell\'Evento.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_10">Chiudi la lista delle Condizioni per tornare alla configurazione dell\'Evento.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_11">Con questa Condizione, lo Scenario sa quando attivare le Azioni.\n\n
-        Ora devi definire quali Azioni attivare, quindi per questo gioco, un clic sul pulsante \"Hello\".\n\nFare clic sul
+        Ora devi definire quali Azioni attivare, quindi per questo gioco, un clic sul pulsante \"Hello\".\n\nFai clic sul
         campo Azioni per visualizzare la lista delle Azioni.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_12">Un\'Azione è qualcosa che viene eseguita una volta che le Condizioni del suo Evento
@@ -67,7 +67,7 @@
         Azione per creare la tua prima Azione.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_13">Prima, dobbiamo scegliere un tipo per la tua Azione.\n\nPer questo gioco, dobbiamo
-        semplicemente cliccare sul pulsante, quindi scegli Clicca per creare una nuova Azione di Clicca.</string>
+        semplicemente cliccare sul pulsante, quindi scegli Clic per creare una nuova Azione Clic.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_14">Poiché \"Hello\" è in movimento, non possiamo usare
         una posizione fissa.\n\nPremi il pulsante \"Scegli condizione\" per cliccare dove viene trovata la Condizione rilevata.</string>
@@ -75,13 +75,13 @@
     <string name="message_tutorial_text_conditions_moving_text_step_15">Per il nostro caso d\'uso è semplice, abbiamo solo una Condizione, il testo \"Hello\".
         \n\nSelezionala per cliccare su questa Condizione quando viene rilevata sullo schermo.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_16">È fatta!\nLa tua Azione di Clicca è ora correttamente configurata per battere il
-        gioco.\n\nFare clic sul pulsante Salva per registrarla e tornare alla lista delle Azioni.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_16">È fatta!\nLa tua Azione Clic è ora correttamente configurata per battere il
+        gioco.\n\nFai clic sul pulsante Salva per registrarla e tornare alla lista delle Azioni.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_17">Chiudere la lista delle Azioni per tornare alla configurazione dell\'Evento.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_17">Chiudi la lista delle Azioni per tornare alla configurazione dell\'Evento.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_18">Il tuo Evento ora ha una Condizione e un\'Azione, il che significa che sa cosa
-        eseguire e quando eseguirlo.\n\nFare clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
+        eseguire e quando eseguirlo.\n\nFai clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_19">L\'unico requisito per uno Scenario è avere almeno un Evento.\n
         Poiché il nostro Evento copre già come vincere il gioco, non abbiamo bisogno di altro.\n\nFai clic sul pulsante Salva per

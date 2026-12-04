@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Écran</string>
+    <string name="system_broadcast_category_power">Alimentation</string>
+    <string name="system_broadcast_category_connectivity">Connectivité</string>
+    <string name="system_broadcast_category_sound">Son</string>
+    <string name="system_broadcast_category_time">Heure</string>
+    <string name="system_broadcast_category_applications">Applications</string>
+    <string name="system_broadcast_category_storage">Stockage</string>
+    <string name="system_broadcast_category_device">Appareil</string>
+    <string name="system_broadcast_category_users">Utilisateurs et profil pro</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Écran allumé</string>
+    <string name="system_broadcast_screen_off">Écran éteint</string>
+    <string name="system_broadcast_user_present">Appareil déverrouillé</string>
+    <string name="system_broadcast_dreaming_started">Économiseur d\'écran démarré</string>
+    <string name="system_broadcast_dreaming_stopped">Économiseur d\'écran arrêté</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Chargeur branché</string>
+    <string name="system_broadcast_power_disconnected">Chargeur débranché</string>
+    <string name="system_broadcast_charging">Batterie en charge</string>
+    <string name="system_broadcast_discharging">Batterie en décharge</string>
+    <string name="system_broadcast_battery_changed">Niveau ou état de la batterie modifié</string>
+    <string name="system_broadcast_battery_low">Batterie faible</string>
+    <string name="system_broadcast_battery_okay">Batterie de nouveau suffisante</string>
+    <string name="system_broadcast_power_save_mode_changed">Économiseur de batterie modifié</string>
+    <string name="system_broadcast_device_idle_mode_changed">Mode veille (Doze) modifié</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Mode avion modifié</string>
+    <string name="system_broadcast_connectivity_changed">Connexion réseau modifiée</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi activé ou désactivé</string>
+    <string name="system_broadcast_wifi_network_state_changed">Connexion Wi-Fi modifiée</string>
+    <string name="system_broadcast_nfc_state_changed">NFC activé ou désactivé</string>
+    <string name="system_broadcast_data_saver_changed">Économiseur de données modifié</string>
+    <string name="system_broadcast_location_mode_changed">Localisation activée ou désactivée</string>
+    <string name="system_broadcast_location_providers_changed">Sources de localisation modifiées</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Casque filaire branché ou débranché</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI branché ou débranché</string>
+    <string name="system_broadcast_audio_becoming_noisy">Sortie audio sur le point de passer au haut-parleur</string>
+    <string name="system_broadcast_ringer_mode_changed">Mode de sonnerie modifié</string>
+    <string name="system_broadcast_do_not_disturb_changed">Ne pas déranger modifié</string>
+    <string name="system_broadcast_microphone_mute_changed">Micro coupé ou réactivé</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Chaque minute</string>
+    <string name="system_broadcast_time_changed">Heure réglée</string>
+    <string name="system_broadcast_date_changed">Date modifiée</string>
+    <string name="system_broadcast_timezone_changed">Fuseau horaire modifié</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Prochaine alarme modifiée</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Application installée</string>
+    <string name="system_broadcast_package_replaced">Application mise à jour</string>
+    <string name="system_broadcast_package_removed">Application supprimée</string>
+    <string name="system_broadcast_package_fully_removed">Application et ses données supprimées</string>
+    <string name="system_broadcast_package_changed">Application activée, désactivée ou modifiée</string>
+    <string name="system_broadcast_package_data_cleared">Données de l\'application effacées</string>
+    <string name="system_broadcast_package_restarted">Arrêt forcé de l\'application</string>
+    <string name="system_broadcast_packages_suspended">Applications mises en pause</string>
+    <string name="system_broadcast_packages_unsuspended">Applications réactivées</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">Stockage externe monté</string>
+    <string name="system_broadcast_media_unmounted">Stockage externe démonté</string>
+    <string name="system_broadcast_media_eject">Éjection du stockage externe</string>
+    <string name="system_broadcast_media_removed">Stockage externe retiré</string>
+    <string name="system_broadcast_media_bad_removal">Stockage externe retiré sans être démonté</string>
+    <string name="system_broadcast_media_checking">Vérification du stockage externe</string>
+    <string name="system_broadcast_media_unmountable">Impossible de monter le stockage externe</string>
+    <string name="system_broadcast_media_scanner_started">Analyse des médias démarrée</string>
+    <string name="system_broadcast_media_scanner_finished">Analyse des médias terminée</string>
+    <string name="system_broadcast_device_storage_low">Espace de stockage faible</string>
+    <string name="system_broadcast_device_storage_ok">Espace de stockage de nouveau suffisant</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Configuration de l\'appareil modifiée</string>
+    <string name="system_broadcast_locale_changed">Langue modifiée</string>
+    <string name="system_broadcast_input_method_changed">Clavier modifié</string>
+    <string name="system_broadcast_camera_button">Appui long sur le bouton de l\'appareil photo</string>
+    <string name="system_broadcast_usb_device_attached">Appareil USB branché</string>
+    <string name="system_broadcast_usb_device_detached">Appareil USB débranché</string>
+    <string name="system_broadcast_dock_event">Appareil posé sur ou retiré de la station d\'accueil</string>
+    <string name="system_broadcast_enter_car_mode">Mode voiture activé</string>
+    <string name="system_broadcast_exit_car_mode">Mode voiture désactivé</string>
+    <string name="system_broadcast_enter_desk_mode">Mode bureau activé</string>
+    <string name="system_broadcast_exit_desk_mode">Mode bureau désactivé</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">Utilisateur passé au premier plan</string>
+    <string name="system_broadcast_user_background">Utilisateur passé en arrière-plan</string>
+    <string name="system_broadcast_managed_profile_added">Profil professionnel ajouté</string>
+    <string name="system_broadcast_managed_profile_removed">Profil professionnel supprimé</string>
+    <string name="system_broadcast_managed_profile_available">Profil professionnel activé</string>
+    <string name="system_broadcast_managed_profile_unavailable">Profil professionnel désactivé</string>
+    <string name="system_broadcast_managed_profile_unlocked">Profil professionnel déverrouillé</string>
+</resources>

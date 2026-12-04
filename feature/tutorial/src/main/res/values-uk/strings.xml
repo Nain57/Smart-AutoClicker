@@ -60,4 +60,6 @@
     <string name="message_target_diff">Ціль:\n±%1$dms</string>
     <string name="message_total_diff">Всього:\n%1$sms</string>
     <string name="message_last_diff">Останній:\n%1$sms</string>
+    <string name="content_desc_timing_button">Кнопка таймінгу</string>
+    <string name="content_desc_reset_timing_game">Скинути гру</string>
 </resources>

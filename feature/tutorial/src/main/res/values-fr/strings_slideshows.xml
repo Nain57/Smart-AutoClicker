@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">Suivant</string>
-    <string name="tutorial_slideshow_button_close">Fermer</string>
 
 
     <!-- Image Condition Capture slideshow -->
@@ -124,7 +122,7 @@
         rechercher votre condition d\'écran afin d\'accélérer le processus et réduire l\'impact sur la batterie. Cela crée des
         incertitudes et des approximations dans les résultats qui sont exprimées sous forme de score de fiabilité. \n\nPour vous
         assurer que vos conditions fonctionnent comme prévu, vous pouvez les tester individuellement en appuyant sur le bouton
-        flèche de lecture tout en vous concentrant sur une condition de la liste des conditions d\'écran.</string>
+        flèche de lecture lorsqu\'une condition est sélectionnée dans la liste des conditions d\'écran.</string>
 
     <string name="tutorial_slideshow_screen_condition_threshold_step_2_text">Lors du test d\'une condition d\'écran, le score de
         fiabilité de détection sera affiché, et vous pouvez modifier directement ici la différence tolérée, vous permettant de
@@ -139,12 +137,12 @@
 
     <!-- Broadcast received slideshow -->
     <string name="tutorial_slideshow_broadcast_received_title">À la réception d\'un Broadcast</string>
-    <string name="tutorial_slideshow_broadcast_received_desc">Écoutez les broadcasts des autres applications</string>
+    <string name="tutorial_slideshow_broadcast_received_desc">Écoutez les Broadcasts des autres applications</string>
 
     <string name="tutorial_slideshow_broadcast_received_step_1_text">Sur Android, lorsque des applications souhaitent partager leur
-        état avec d\'autres apps, elles utilisent un Broadcast Intent. \n\nAvec la condition \"À la réception d\'un Broadcast\", vous pouvez
+        état avec d\'autres applications, elles utilisent un Broadcast Intent. \n\nAvec la condition \"À la réception d\'un Broadcast\", vous pouvez
         surveiller ces états et réagir avec une action dans Klick\'r. Des valeurs par défaut pour l\'état du système Android sont
-        fournies, mais gardez à l\'esprit que les conditions de broadcast s\'adressent davantage aux développeurs, car les maîtriser
+        fournies, mais gardez à l\'esprit que les conditions de Broadcast s\'adressent davantage aux développeurs, car les maîtriser
         requiert des connaissances en développement Android.</string>
 
     <!-- Counter Reached slideshow -->
@@ -173,7 +171,7 @@
     <string name="tutorial_slideshow_gesture_action_title">Action Geste</string>
     <string name="tutorial_slideshow_gesture_action_desc">Apprenez comment le geste est effectué</string>
     <string name="tutorial_slideshow_gesture_action_step_1_text">Une Action Geste reproduit un tracé que vous avez enregistré ou configuré manuellement, pour un maximum de cinq doigts en même temps.\n\nUn tracé commence toujours par un appui et se termine par un relâchement, avec des déplacements et des pauses entre les deux. La durée totale d\'un geste est limitée à 60 secondes.\n\nVous pouvez ainsi recréer facilement des glissements, des zooms à deux doigts et d\'autres gestes complexes. Essayez le bouton d\'enregistrement de la liste des actions pour en capturer un directement sur l\'écran !\n\nRemarque : les pauses dans un geste ne sont disponibles qu\'à partir d\'Android 8.</string>
-    <string name="tutorial_slideshow_gesture_action_step_2_text">Vous pouvez garder le premier doigt appuyé à la fin d\'un geste et continuer l\'exécution du scénario pendant ce maintien. Dépliez l\'étape Relâchement du geste et choisissez quand le doigt doit être relâché : immédiatement, une fois toutes les actions de l\'événement exécutées, dès que l\'événement n\'est plus rempli, ou après une durée.\n\nÀ savoir :\n• Un seul maintien à la fois est possible : en démarrer un autre relâchera le précédent.\n• Tant qu\'un doigt est maintenu, l\'événement associé ne sera plus déclenché avant que le doigt soit relâché.\n• Si vous appuyez vous-même sur l\'écran, le maintien sera interrompu.\n• La durée maximale de maintien dépend de votre système et de l\'application automatisée. Certains systèmes autorisent une durée infinie, d\'autres non.</string>
+    <string name="tutorial_slideshow_gesture_action_step_2_text">Vous pouvez garder le premier doigt appuyé à la fin d\'un geste et continuer l\'exécution du scénario pendant ce maintien. Dépliez l\'étape Relâchement du geste et choisissez quand le doigt doit être relâché : immédiatement, une fois toutes les actions de l\'évènement exécutées, dès que l\'évènement n\'est plus rempli, ou après une durée.\n\nÀ savoir :\n• Un seul maintien à la fois est possible : en démarrer un autre relâchera le précédent.\n• Tant qu\'un doigt est maintenu, l\'évènement associé ne sera plus déclenché avant que le doigt soit relâché.\n• Si vous appuyez vous-même sur l\'écran, le maintien sera interrompu.\n• La durée maximale de maintien dépend de votre système et de l\'application automatisée. Certains systèmes autorisent une durée infinie, d\'autres non.</string>
 
     <!-- Click Action Offset slideshow -->
     <string name="tutorial_slideshow_click_action_offset_title">Décalage du clic</string>
@@ -196,12 +194,12 @@
         à une position inattendue ou même en dehors des limites de l\'écran.</string>
     <string name="tutorial_slideshow_click_action_target_step_3_text">Avec une position de condition, le clic est
         appliqué au centre d\'une Condition d\'image détectée. Cela permet au clic de suivre la cible où qu\'elle
-        apparaisse à l\'écran.\n\nLorsque l\'opérateur de l\'événement est ET, toutes les conditions doivent être
+        apparaisse à l\'écran.\n\nLorsque l\'opérateur de l\'évènement est AND, toutes les conditions doivent être
         remplies, donc chaque Condition d\'image possède une position disponible. Vous pouvez choisir librement
         l\'une d\'elles comme cible, et affiner éventuellement avec un décalage.</string>
-    <string name="tutorial_slideshow_click_action_target_step_4_text">Lorsque l\'opérateur de l\'événement est OU,
+    <string name="tutorial_slideshow_click_action_target_step_4_text">Lorsque l\'opérateur de l\'évènement est OR,
         seule la première condition remplie est évaluée, les autres étant ignorées. De ce fait, Klick\'r ne peut pas
-        savoir à l\'avance quelle condition sera détectée.\n\nEn conséquence, avec l\'opérateur OU, vous ne pouvez
+        savoir à l\'avance quelle condition sera détectée.\n\nEn conséquence, avec l\'opérateur OR, vous ne pouvez
         pas choisir une condition spécifique comme cible du clic : le clic sera toujours appliqué sur la première
         condition détectée, quelle qu\'elle soit lors de l\'exécution.</string>
 
@@ -215,47 +213,47 @@
     <string name="tutorial_slideshow_conditions_list_step_2_text">Dans les scénarios très optimisés, l\'ordre des conditions dans la
         liste a son importance. Placer en premier les conditions les plus légères, comme les Conditions de couleur,
         garantit que les suivantes, plus lourdes, ne seront pas évaluées si la légère n\'est pas remplie.\n\nNotez que
-        cette logique est inversée si vous utilisez l\'opérateur OU, car les suivantes ne seront pas évaluées si la
+        cette logique est inversée si vous utilisez l\'opérateur OR, car les suivantes ne seront pas évaluées si la
         première est remplie.</string>
 
     <!-- Combine Conditions Ordering slideshow -->
     <string name="tutorial_slideshow_combine_conditions_ordering_title">Ordre des conditions et vitesse</string>
     <string name="tutorial_slideshow_combine_conditions_ordering_desc">Comment l\'ordre de vos conditions influence la
-        vitesse de vérification de l\'événement</string>
+        vitesse de vérification de l\'évènement</string>
 
     <string name="tutorial_slideshow_combine_conditions_ordering_step_1_text">L\'ordre des conditions dans la liste a
-        un impact sur la vitesse de vérification de l\'événement.\n\nAvec l\'opérateur ET, la vérification s\'arrête
+        un impact sur la vitesse de vérification de l\'évènement.\n\nAvec l\'opérateur AND, la vérification s\'arrête
         dès que la première condition non remplie est trouvée. Mettre en premier les conditions les moins probables
-        permet à l\'application de sauter les suivantes plus tôt, rendant votre événement plus rapide.</string>
+        permet à l\'application de sauter les suivantes plus tôt, rendant votre évènement plus rapide.</string>
 
-    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Avec l\'opérateur OU, la vérification
+    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Avec l\'opérateur OR, la vérification
         s\'arrête dès que la première condition remplie est trouvée. Mettre en premier les conditions les plus
         probables permet à l\'application de terminer plus tôt, sans vérifier le reste.\n\nDans les deux cas, mettre la
         condition la plus importante en haut de la liste est un moyen simple de garder votre scénario rapide.</string>
 
 
     <!-- Events State Basics slideshow -->
-    <string name="tutorial_slideshow_events_state_basics_title">État des événements</string>
-    <string name="tutorial_slideshow_events_state_basics_desc">Apprenez à activer et désactiver des événements pendant
+    <string name="tutorial_slideshow_events_state_basics_title">État des évènements</string>
+    <string name="tutorial_slideshow_events_state_basics_desc">Apprenez à activer et désactiver des évènements pendant
         l\'exécution d\'un scénario</string>
 
-    <string name="tutorial_slideshow_events_state_basics_step_1_text">Chaque événement de votre scénario (Événements
-        Écran et Événements Déclencheur) possède un état : il est soit <b>activé</b>, soit
-        <b>désactivé</b>.\n\nLorsqu\'il est activé, l\'événement s\'exécute normalement et vérifie ses conditions comme
+    <string name="tutorial_slideshow_events_state_basics_step_1_text">Chaque évènement de votre scénario (Évènements
+        Écran et Évènements de déclenchement) possède un état : il est soit <b>activé</b>, soit
+        <b>désactivé</b>.\n\nLorsqu\'il est activé, l\'évènement s\'exécute normalement et vérifie ses conditions comme
         d\'habitude. Lorsqu\'il est désactivé, il est entièrement ignoré, comme s\'il n\'existait pas.\n\nPar défaut,
-        chaque événement démarre activé. Vous pouvez modifier cela avec le champ <b>État initial</b> dans les
-        paramètres de l\'événement.</string>
+        chaque évènement démarre activé. Vous pouvez modifier cela avec le champ <b>État initial</b> dans les
+        paramètres de l\'évènement.</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_2_text">Pendant l\'exécution d\'un scénario, vous pouvez
-        modifier l\'état de n\'importe quel événement avec l\'action <b>Changer l\'état d\'un événement</b>. Cette
-        action permet d\'activer, de désactiver ou de basculer l\'état d\'un ou plusieurs événements.\n\nCela ouvre de
-        nombreuses possibilités : des événements qui s\'activent les uns après les autres, des événements qui se
-        désactivent après s\'être déclenchés une fois, ou des groupes d\'événements dont un seul est
+        modifier l\'état de n\'importe quel évènement avec l\'action <b>Changer l\'état d\'un évènement</b>. Cette
+        action permet d\'activer, de désactiver ou de basculer l\'état d\'un ou plusieurs évènements.\n\nCela ouvre de
+        nombreuses possibilités : des évènements qui s\'activent les uns après les autres, des évènements qui se
+        désactivent après s\'être déclenchés une fois, ou des groupes d\'évènements dont un seul est
         actif à la fois.</string>
 
-    <string name="tutorial_slideshow_events_state_basics_step_3_text">Lorsque <b>tous les événements du scénario sont
+    <string name="tutorial_slideshow_events_state_basics_step_3_text">Lorsque <b>tous les évènements du scénario sont
         désactivés</b>, le scénario s\'arrête tout seul. Il n\'y a plus rien à faire, donc Klick\'r s\'arrête
-        automatiquement.\n\nC\'est une façon simple de terminer un scénario : il suffit que le dernier événement
+        automatiquement.\n\nC\'est une façon simple de terminer un scénario : il suffit que le dernier évènement
         désactive tous les autres une fois son rôle accompli, et tout s\'arrête par lui-même.</string>
 
 
@@ -266,19 +264,19 @@
         l\'autre. Vous pouvez visualiser l\'action suivante/précédente en balayant vers la gauche/droite n\'importe où
         sur l\'écran.\n\nVous pouvez modifier l\'ordre d\'une action à l\'aide des boutons &lt;&lt; et &gt;&gt;, ou
         en appuyant directement sur sa case d\'index.</string>
-    <string name="tutorial_slideshow_actions_list_step_2_text">Essayez de garder vos listes d\'actions courtes. Un autoclicker classique
-        n\'effectue qu\'une action par événement — c\'est le modèle à suivre. Si vous vous retrouvez à ajouter beaucoup
-        d\'actions à un seul événement, c\'est généralement le signe que le travail devrait être réparti sur plusieurs
-        événements, chacun réagissant à ce qui est réellement affiché à l\'écran. C\'est la philosophie voir-et-agir
+    <string name="tutorial_slideshow_actions_list_step_2_text">Essayez de garder vos listes d\'actions courtes. Un auto-cliqueur classique
+        n\'effectue qu\'une action par évènement — c\'est le modèle à suivre. Si vous vous retrouvez à ajouter beaucoup
+        d\'actions à un seul évènement, c\'est généralement le signe que le travail devrait être réparti sur plusieurs
+        évènements, chacun réagissant à ce qui est réellement affiché à l\'écran. C\'est la philosophie voir-et-agir
         de Klick\'r : détecter d\'abord, puis agir.</string>
 
     <!-- Write Text Action slideshow -->
     <string name="tutorial_slideshow_write_text_action_title">Action Écrire du texte</string>
     <string name="tutorial_slideshow_write_text_action_desc">Apprenez à saisir du texte dans un champ de saisie actif</string>
     <string name="tutorial_slideshow_write_text_action_step_1_text">Avant que l\'action Écrire du texte s\'exécute, le
-        champ de saisie cible doit déjà être focalisé, comme si vous l\'aviez appuyé pour faire apparaître le clavier.
+        champ de saisie cible doit déjà être sélectionné, comme si vous l\'aviez appuyé pour faire apparaître le clavier.
         \n\nPour y parvenir, ajoutez une action Clic sur ce champ avant l\'action Écrire du texte. Si une animation de
-        transition se produit après le clic, une action Attente entre les deux peut aider à s\'assurer que le champ est
+        transition se produit après le clic, une action Pause entre les deux peut aider à s\'assurer que le champ est
         prêt.\n\nL\'action dispose également d\'une option Valider : lorsqu\'elle est activée, elle appuie automatiquement
         sur Entrée après la saisie du texte, confirmant ou soumettant la valeur.</string>
     <string name="tutorial_slideshow_write_text_action_step_2_text">Vous pouvez insérer la valeur d\'un compteur dans
@@ -324,23 +322,23 @@
         Android de Klick\'r.</string>
 
     <!-- Toggle Event Action slideshow -->
-    <string name="tutorial_slideshow_toggle_event_action_title">Action Changer l\'état d\'un événement</string>
-    <string name="tutorial_slideshow_toggle_event_action_desc">Apprenez à activer et désactiver des événements à l\'exécution</string>
-    <string name="tutorial_slideshow_toggle_event_action_step_1_text">Un événement désactivé est complètement ignoré
+    <string name="tutorial_slideshow_toggle_event_action_title">Action Changer l\'état d\'un évènement</string>
+    <string name="tutorial_slideshow_toggle_event_action_desc">Apprenez à activer et désactiver des évènements à l\'exécution</string>
+    <string name="tutorial_slideshow_toggle_event_action_step_1_text">Un évènement désactivé est complètement ignoré
         pendant la boucle du scénario — ses conditions ne sont jamais vérifiées et ses actions ne s\'exécutent jamais.
-        Il ne consomme donc aucun temps de traitement.\n\nDésactiver les événements que vous n\'utilisez pas est un
+        Il ne consomme donc aucun temps de traitement.\n\nDésactiver les évènements que vous n\'utilisez pas est un
         excellent moyen d\'améliorer les performances. Par exemple, dans un scénario qui alterne entre une phase menu et
-        une phase jeu, désactiver tous les événements liés au menu pendant la phase jeu (et vice versa) permet de ne
-        garder actifs que les événements pertinents à chaque instant.</string>
+        une phase jeu, désactiver tous les évènements liés au menu pendant la phase jeu (et vice versa) permet de ne
+        garder actifs que les évènements pertinents à chaque instant.</string>
     <string name="tutorial_slideshow_toggle_event_action_step_2_text">Lors de la configuration de l\'action, vous
-        pouvez choisir de modifier l\'état de tous les événements du scénario en une seule fois, ou définir un nouvel
-        état pour chaque événement individuellement.\n\nTrois changements d\'état sont disponibles pour chaque événement :
-        l\'activer, le désactiver, ou basculer depuis sa valeur actuelle — un événement activé devient désactivé et un
-        événement désactivé devient activé.</string>
-    <string name="tutorial_slideshow_toggle_event_action_step_3_text">Si tous les événements du scénario se retrouvent
+        pouvez choisir de modifier l\'état de tous les évènements du scénario en une seule fois, ou définir un nouvel
+        état pour chaque évènement individuellement.\n\nTrois changements d\'état sont disponibles pour chaque évènement :
+        l\'activer, le désactiver, ou basculer depuis sa valeur actuelle — un évènement activé devient désactivé et un
+        évènement désactivé devient activé.</string>
+    <string name="tutorial_slideshow_toggle_event_action_step_3_text">Si tous les évènements du scénario se retrouvent
         désactivés en même temps, le scénario s\'arrête automatiquement, car il ne reste rien à exécuter.\n\nCela peut
         être utilisé intentionnellement comme moyen propre de terminer un scénario une fois un objectif atteint : une
-        dernière action Changer l\'état d\'un événement qui désactive tous les événements mettra fin au scénario.</string>
+        dernière action Changer l\'état d\'un évènement qui désactive tous les évènements mettra fin au scénario.</string>
 
     <!-- Intent Action slideshow -->
     <string name="tutorial_slideshow_intent_action_title">Action Intent</string>
@@ -358,20 +356,20 @@
 
 
     <!-- Event priority slideshow -->
-    <string name="tutorial_slideshow_events_priority_title">Priorité des événements</string>
-    <string name="tutorial_slideshow_events_priority_desc">Apprenez comment l\'ordre des événements dans votre liste influence leur exécution</string>
-    <string name="tutorial_slideshow_events_priority_step_1_text">Chaque image capturée depuis votre écran est traitée en vérifiant vos événements <b>un par un, de haut en bas</b>.\n\nLa position d\'un événement dans votre liste détermine à quel moment il a la chance de s\'exécuter. Par défaut, dès qu\'un événement voit ses conditions remplies et ses actions exécutées, <b>l\'image est considérée comme traitée</b>. Le traitement s\'arrête pour cette image et la suivante repart depuis le premier événement de la liste.\n\nCela signifie qu\'un seul événement peut s\'exécuter par image par défaut.</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">Vous pouvez modifier ce comportement via le champ <b>Continuer l\'éxécution</b> dans les paramètres de l\'événement. Lorsqu\'il est activé, après l\'exécution de cet événement, le traitement <b>passe à l\'événement suivant</b> dans la liste au lieu de s\'arrêter.\n\nCela permet à plusieurs événements de s\'exécuter sur la même image.\n\n<b>Exemple :</b> votre liste contient l\'Événement A suivi de l\'Événement B. Si l\'Événement A est toujours détecté et que <b>Continuer l\'éxécution</b> n\'est pas activé, il s\'exécutera à chaque image et l\'Événement B n\'aura jamais la chance de s\'exécuter.\n\nActivez <b>Continuer l\'éxécution</b> sur l\'Événement A et les deux événements seront vérifiés à chaque image.\n\nUn tutoriel interactif est également disponible pour pratiquer ce concept.</string>
+    <string name="tutorial_slideshow_events_priority_title">Priorité des évènements</string>
+    <string name="tutorial_slideshow_events_priority_desc">Apprenez comment l\'ordre des évènements dans votre liste influence leur exécution</string>
+    <string name="tutorial_slideshow_events_priority_step_1_text">Chaque image capturée depuis votre écran est traitée en vérifiant vos évènements <b>un par un, de haut en bas</b>.\n\nLa position d\'un évènement dans votre liste détermine à quel moment il a la chance de s\'exécuter. Par défaut, dès qu\'un évènement voit ses conditions remplies et ses actions exécutées, <b>l\'image est considérée comme traitée</b>. Le traitement s\'arrête pour cette image et la suivante repart depuis le premier évènement de la liste.\n\nCela signifie qu\'un seul évènement peut s\'exécuter par image par défaut.</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">Vous pouvez modifier ce comportement via le champ <b>Continuer l\'exécution</b> dans les paramètres de l\'évènement. Lorsqu\'il est activé, après l\'exécution de cet évènement, le traitement <b>passe à l\'évènement suivant</b> dans la liste au lieu de s\'arrêter.\n\nCela permet à plusieurs évènements de s\'exécuter sur la même image.\n\n<b>Exemple :</b> votre liste contient l\'Évènement A suivi de l\'Évènement B. Si l\'Évènement A est toujours détecté et que <b>Continuer l\'exécution</b> n\'est pas activé, il s\'exécutera à chaque image et l\'Évènement B n\'aura jamais la chance de s\'exécuter.\n\nActivez <b>Continuer l\'exécution</b> sur l\'Évènement A et les deux évènements seront vérifiés à chaque image.\n\nUn tutoriel interactif est également disponible pour pratiquer ce concept.</string>
 
 
     <!-- Events reloading slideshow -->
-    <string name="tutorial_slideshow_events_reloading_title">Rechargement d\'un événement</string>
-    <string name="tutorial_slideshow_events_reloading_desc">Apprenez comment le rechargement d\'un événement se comporte dans votre scénario</string>
-    <string name="tutorial_slideshow_events_reloading_step_1_text">Le paramètre de rechargement d\'événement vous permet
-        d\'ignorer un événement pendant une durée donnée une fois qu\'il est déclenché. \n\nUn événement en état de
-        rechargement est toujours considéré comme activé : le rechargement et l\'état de l\'événement sont indépendants.
-        \n\nSi l\'événement est désactivé pendant son rechargement, le minuteur de rechargement sera effacé, ce qui
-        signifie que le délai ne s\'applique plus lorsque l\'événement est réactivé.</string>
+    <string name="tutorial_slideshow_events_reloading_title">Rechargement d\'un évènement</string>
+    <string name="tutorial_slideshow_events_reloading_desc">Apprenez comment le rechargement d\'un évènement se comporte dans votre scénario</string>
+    <string name="tutorial_slideshow_events_reloading_step_1_text">Le paramètre de rechargement d\'évènement vous permet
+        d\'ignorer un évènement pendant une durée donnée une fois qu\'il est déclenché. \n\nUn évènement en état de
+        rechargement est toujours considéré comme activé : le rechargement et l\'état de l\'évènement sont indépendants.
+        \n\nSi l\'évènement est désactivé pendant son rechargement, le minuteur de rechargement sera effacé, ce qui
+        signifie que le délai ne s\'applique plus lorsque l\'évènement est réactivé.</string>
 
 
     <!-- Counters value usages slideshow -->

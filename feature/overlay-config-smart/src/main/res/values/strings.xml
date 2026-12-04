@@ -20,7 +20,6 @@
     <!-- Those values are shared between several dialogs due to their generic meaning, such as name or formatting -->
 
     <string name="generic_name">Name</string>
-    <string name="generic_select_the_position">Select the position</string>
     <string name="generic_config">Config</string>
     <string name="generic_counters">Counters</string>
     <string name="generic_modify">Modify</string>
@@ -34,7 +33,6 @@
 
     <!-- Scenario Items ============================================================================================ -->
 
-    <string name="item_event_desc_enabled_children">Enabled</string>
     <string name="item_event_desc_disabled_children">Disabled</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
@@ -225,15 +223,10 @@
     <string name="field_event_group_state_title">Enabled on start</string>
     <string name="field_event_group_state_desc_enabled">The events of this group will be interpreted when the scenario starts</string>
     <string name="field_event_group_state_desc_disabled">The events of this group will not be interpreted when the scenario starts</string>
-    <string name="dialog_title_image_event">Screen Event</string>
-    <string name="dialog_title_trigger_event">Trigger</string>
     <string name="dialog_title_action_type">Action type</string>
     <string name="dialog_title_screen_condition_type">Condition type</string>
-    <string name="dialog_title_trigger_condition_type">Trigger type</string>
 
-    <string name="field_condition_selector_desc">%1$d conditions</string>
     <string name="message_empty_screen_condition_list_title">No screen conditions !</string>
-    <string name="message_empty_screen_condition_list_desc">A screen condition is a part of a screenshot that will be searched on each frames displayed by your phone screen.</string>
     <string name="message_empty_trigger_condition_list_title">No conditions !</string>
     <string name="message_empty_trigger_condition_list_desc">A condition is a custom criteria for starting an action.</string>
     <string name="message_empty_action_list_title">No actions !</string>
@@ -260,20 +253,15 @@
     <string name="field_event_cooldown_edit_label">Duration</string>
 
     <string name="field_operator_title">Operator</string>
-    <string name="field_operator_desc_or">Only one condition must be fulfilled to trigger the actions</string>
-    <string name="field_operator_desc_and">All conditions must be fulfilled to trigger the actions</string>
 
 
     <!-- Brief overlays ============================================================================================ -->
 
     <string name="brief_empty_actions">No Actions. You need at least one Action to create a valid Event</string>
     <string name="brief_empty_image_conditions">No Screen Condition. You need at least one Condition to create a valid Event</string>
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string><!-- Ex: "= Hello!"; "< 18" -->
 
     <!-- Dialog Condition Color ==================================================================================== -->
 
-    <string name="overlay_pixel_selector_title">Select a pixel</string>
-    <string name="dialog_title_condition_color_config">Condition</string>
 
 
     <!-- Dialog Condition Image ==================================================================================== -->
@@ -358,8 +346,6 @@
 
     <string name="dialog_title_counter_reached">Counter value reached</string>
 
-    <string name="field_counter_name_label">Counter name</string>
-    <string name="field_counter_comparison_value_label">Value</string>
     <string name="dropdown_comparison_operator_label">Operator</string>
 
     <string name="field_change_counter_check_effect_title">Condition effect</string>
@@ -451,24 +437,13 @@
     <string name="dialog_title_click">Click</string>
     <string name="dialog_title_condition_selection">Select a condition</string>
 
-    <string name="field_click_type_title">Click on</string>
-    <string name="field_click_type_desc_on_condition">Click on the detected condition</string>
-    <string name="field_click_type_desc_on_position">Click on the selected position</string>
 
-    <string name="field_condition_selection_title_and_operator">Click on a condition</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">No condition selected</string>
 
-    <string name="field_condition_selection_title_or_operator">Click on the first detected condition</string>
-    <string name="field_condition_selection_desc_or_operator">Event\'s condition operator is set to \"OR\", click will happen on the first detected condition</string>
 
-    <string name="field_click_position_desc">Click on %1$d, %2$d</string>
 
     <string name="field_click_offset_title">Offset</string>
     <string name="field_click_offset_desc_none">None</string>
     <string name="field_click_offset_desc" translatable="false">X=%1$s Y=%2$s</string>
-    <string name="field_click_offset_x" translatable="false">X</string>
-    <string name="field_click_offset_y" translatable="false">Y</string>
 
 
     <!-- Dialog Action Gesture ======================================================================================= -->
@@ -574,7 +549,6 @@
 
     <string name="field_counter_operation_value_label">Value</string>
 
-    <string name="dropdown_counter_operation_label">Operation</string>
     <string name="dropdown_counter_operation_item_add" translatable="false">+</string>
     <string name="dropdown_counter_operation_item_set" translatable="false">=</string>
     <string name="dropdown_counter_operation_item_minus" translatable="false">-</string>
@@ -641,14 +615,8 @@
 
     <string name="dialog_title_notification">Notification</string>
 
-    <string name="field_notification_title_label">Title</string>
 
-    <string name="field_notification_message_title">Message</string>
-    <string name="field_dropdown_notification_message_type_title">Type</string>
-    <string name="field_dropdown_item_notification_message_type_text">Text</string>
-    <string name="field_dropdown_item_notification_message_type_counter">Counter value</string>
     <string name="field_notification_message_text_label">Content</string>
-    <string name="field_notification_message_counter_label">Counter name</string>
 
     <string name="field_dropdown_notification_importance_title">Importance</string>
     <string name="field_dropdown_item_notification_importance_type_low">Low</string>
@@ -730,7 +698,6 @@
 
     <!-- Dialogs warning/error ===================================================================================== -->
 
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">This event have one or more toggle event actions referencing an event from another scenario.\nYou will have to update their target events before saving your scenario.</string>
     <string name="warning_dialog_message_event_delete_associated_action">This event have one or more actions referencing it. Deleting this event will delete the associated actions as well.\nAre you sure ?</string>
     <plurals name="warning_dialog_message_event_group_delete_events">
         <item quantity="one">Deleting this event group will also delete the event contained in it. Are you sure ?</item>
@@ -752,15 +719,12 @@
     <string name="content_desc_event_state">The state of the event</string>
     <string name="content_desc_conditions_count">The number of conditions in this event</string>
     <string name="content_desc_actions_count">The number of actions in this event</string>
-    <string name="content_desc_image_condition">The image to be detected</string>
     <string name="content_desc_open_event_list">Open the event list</string>
-    <string name="content_desc_application_icon">The icon of the application to start.</string>
 
 
     <!-- Condition expression -->
     <string name="item_condition_target_first_detected">First detected</string>
     <string name="item_condition_target_first_detected_desc">Position of the first visible condition detected</string>
-    <string name="field_operator_desc_mixed">Different operators are used, select one to use it between all conditions</string>
     <string name="condition_expression_error_too_many_opening">Too many parentheses before %1$s, the maximum is %2$d</string>
     <string name="condition_expression_error_too_many_closing">Too many parentheses after %1$s, the maximum is %2$d</string>
     <string name="condition_expression_error_unopened_closing">A parenthesis is closed after %1$s without being opened</string>
@@ -768,11 +732,6 @@
         <item quantity="one">%2$d parenthesis opened before %1$s is never closed</item>
         <item quantity="other">%2$d parentheses opened before %1$s are never closed</item>
     </plurals>
-    <string name="dialog_title_condition_connector">Connector</string>
-    <string name="dialog_title_condition_connector_start">Start of list</string>
-    <string name="dialog_subtitle_condition_connector_start">Before the first condition</string>
-    <string name="dialog_title_condition_connector_end">End of list</string>
-    <string name="dialog_subtitle_condition_connector_end">After the last condition</string>
     <string name="field_condition_connector_close">Close</string>
     <string name="field_condition_connector_open">Open</string>
     <string name="button_condition_connector_done">Done</string>

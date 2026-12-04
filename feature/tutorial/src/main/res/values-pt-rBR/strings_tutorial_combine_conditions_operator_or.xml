@@ -35,7 +35,7 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_3">Precisamos de uma condição por alvo. Vamos
         começar com o azul. \n\nCrie uma nova condição de imagem e capture o alvo azul.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_4">Esta condição deve ser ativada quando o alvo
+    <string name="message_tutorial_combine_conditions_operator_or_step_4">Esta condição deve ser cumprida quando o alvo
         azul estiver visível, então as configurações padrão estão todas corretas. Salve esta condição.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_5">Agora vamos adicionar a segunda condição para
@@ -45,12 +45,12 @@
         visível, então as configurações padrão estão corretas. Salve esta condição.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_7">Com OU, as condições são verificadas em
-        ordem e o evento é ativado assim que a primeira corresponde, então a ordem das suas condições importa.
+        ordem e o evento é acionado assim que a primeira corresponde, então a ordem das suas condições importa.
         \n\nO alvo vermelho concede mais pontos, então queremos que ele seja verificado primeiro. Use o botão « para
         movê-lo antes do azul, depois retorne ao diálogo Evento.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_8">Agora defina o operador de condição como OU.
-        O evento será ativado assim que qualquer um dos alvos aparecer. Se ambos estiverem visíveis ao mesmo tempo, a
+        O evento será acionado assim que qualquer um dos alvos aparecer. Se ambos estiverem visíveis ao mesmo tempo, a
         condição vermelha será detectada primeiro, pois tem maior prioridade. \n\nSelecione OU.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_9">O operador OU está configurado. Abra a seção

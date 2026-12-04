@@ -21,10 +21,11 @@
       - Titles for the dialogs displayed from the activity.
       - Regular Android dialog title characters size.
       -->
-    <string name="dialog_title_permission_accessibility">Accessibility service</string>
+    <string name="dialog_title_permission_accessibility">Служба доступності</string>
     <string name="dialog_title_permission_notification">Сповіщення</string>
     <string name="dialog_title_permission_mandatory_denied">Дозвіл відхилено</string>
     <string name="dialog_title_permission_overlay">Накладка</string>
+    <string name="dialog_title_permission_tasker">Tasker</string>
 
     <!--
       - Messages.
@@ -38,6 +39,8 @@
         надати дозвіл служби доступності, натисніть кнопку нижче.</string>
     <string name="message_permission_desc_notification">Опційно: Показує сповіщення під час роботи програми,
         щоб легко повернутися до екрану вибору сценарію.</string>
+    <string name="message_permission_desc_tasker">Дозвіл Tasker дозволяє Klick\'r запускати ваші завдання Tasker. Він потрібен для виконання
+        дій, спрямованих у Tasker, у ваших сценаріях.</string>
     <string name="message_permission_mandatory_denied">Цей дозвіл є обов\'язковим для Klick\'r.
         Програма не зможе працювати правильно без нього.</string>
     <!--

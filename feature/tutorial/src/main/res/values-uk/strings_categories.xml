@@ -28,10 +28,10 @@
         Він містить список подій екрана та список тригерних подій. Подія — це список умов, які потрібно виконати, щоб
         запустити список дій.\n\n Дізнайтеся тут, як використовувати кожен елемент сценарію.</string>
 
-    <string name="tutorial_category_screen_condition_name">Умови екрану</string>
+    <string name="tutorial_category_screen_condition_name">Умови екрана</string>
     <string name="tutorial_category_screen_condition_desc_short">Перевіряйте, що відображається на вашому екрані</string>
-    <string name="tutorial_category_screen_condition_desc_long">Умова екрану — це частина «коли» вашої події екрана:
-        коли умови екрану події виконані, її дії запускаються. Щоб умова екрану була виконана, вміст екрана повинен
+    <string name="tutorial_category_screen_condition_desc_long">Умова екрана — це частина «коли» вашої події екрана:
+        коли умови екрана події виконані, її дії запускаються. Щоб умова екрана була виконана, вміст екрана повинен
         відповідати заданому кольору, зображенню, тексту або числу.\n\n Дізнайтеся тут, як використовувати їх з
         простими інтерактивними прикладами.</string>
 
@@ -83,7 +83,7 @@
 
     <string name="tutorial_category_events_priority_name">Пріоритет подій</string>
     <string name="tutorial_category_events_priority_desc_short">Контролюйте важливість ваших подій</string>
-    <string name="tutorial_category_events_priority_desc_long">Екранні події оцінюються в порядку пріоритету в кожному
+    <string name="tutorial_category_events_priority_desc_long">Події екрана оцінюються в порядку пріоритету в кожному
         циклі виявлення. Подія вища у списку перевіряється раніше за події нижче, що дозволяє визначити, яка Подія
         має перевагу, коли кілька подій можуть спрацювати одночасно.\n\n Дізнайтеся тут, як встановлювати пріоритети
         подій для точного налаштування порядку виконання вашого Сценарію.</string>
@@ -99,19 +99,19 @@
     <string name="tutorial_category_trigger_condition_desc_short">Перевіряйте стан сценарію</string>
     <string name="tutorial_category_trigger_condition_desc_long">Тригерна умова — це частина «коли» тригерної події:
         вона спрацьовує на основі невізуальних сигналів, таких як спрацювання таймера, досягнення лічильником певного
-        значення або отримання Android broadcast.\n\n Дізнайтеся тут, як використовувати їх для створення потоків
+        значення або отримання сигналу Android.\n\n Дізнайтеся тут, як використовувати їх для створення потоків
         автоматизації, заснованих на часі або стані.</string>
 
     <string name="tutorial_category_action_name">Дії</string>
     <string name="tutorial_category_action_desc_short">Виконайте щось, коли умови виконані</string>
     <string name="tutorial_category_action_desc_long">Дія виконується, коли умови події виконані. Дії охоплюють жести
-        (Click, Gesture), керування потоком (ToggleEvent, ChangeCounter, Wait) та системні взаємодії (Intent,
-        Notification, SystemAction, SetText).\n\n Дізнайтеся тут, як використовувати кожен тип дії для створення своїх
+        (Клік, Жест), керування потоком (Змінити стан події, Змінити лічильник, Чекати) та системні взаємодії (Намір,
+        Сповіщення, Дія системи, Написати текст).\n\n Дізнайтеся тут, як використовувати кожен тип дії для створення своїх
         скриптів автоматизації.</string>
 
-    <string name="tutorial_category_click_action_name">Натискання</string>
+    <string name="tutorial_category_click_action_name">Клік</string>
     <string name="tutorial_category_click_action_desc_short">Натисніть у фіксованій позиції або на виявлену умову</string>
-    <string name="tutorial_category_click_action_desc_long">Дія «Натискання» імітує дотик у фіксованій координаті або
+    <string name="tutorial_category_click_action_desc_long">Дія «Клік» імітує дотик у фіксованій координаті або
         в центрі виявленої умови зображення. Можна налаштувати тривалість натискання для імітації довгих
         натискань.\n\n Дізнайтеся тут, як використовувати її для взаємодії з екраном.</string>
 
@@ -122,14 +122,12 @@
     <string name="tutorial_category_pause_action_name">Чекати</string>
     <string name="tutorial_category_pause_action_desc_short">Очікування перед виконанням наступної дії</string>
     <string name="tutorial_category_pause_action_desc_long">Дія «Чекати» затримує виконання на налаштований час. Це
-        корисно, щоб дати застосунку час відреагувати перед наступним виявленням.\n\n Дізнайтеся тут, як
+        корисно, щоб дати програмі час відреагувати перед наступним виявленням.\n\n Дізнайтеся тут, як
         використовувати її для керування темпом скриптів автоматизації.</string>
 
-    <string name="tutorial_category_intent_action_name">Intent</string>
-    <string name="tutorial_category_intent_action_desc_short">Надіслати Android Intent іншому застосунку</string>
-    <string name="tutorial_category_intent_action_desc_long">Дія «Intent» надсилає Android Intent — у вигляді broadcast
-        або для запуску Activity чи Service. Можна додати пари ключ-значення для передачі даних.\n\n Дізнайтеся тут,
-        як використовувати її для запуску дій в інших застосунках.</string>
+    <string name="tutorial_category_intent_action_name">Намір</string>
+    <string name="tutorial_category_intent_action_desc_short">Надіслати намір Android іншій програмі</string>
+    <string name="tutorial_category_intent_action_desc_long">Дія «Намір» надсилає намір Android: як сигнал або щоб запустити Activity чи Service. Можна додати пари «ключ-значення», щоб передати дані.\n\n Дізнайтеся тут, як за її допомогою запускати дії в інших програмах.</string>
 
     <string name="tutorial_category_change_counter_action_name">Змінити лічильник</string>
     <string name="tutorial_category_change_counter_action_desc_short">Встановити, збільшити або зменшити значення лічильника</string>

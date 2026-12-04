@@ -95,7 +95,7 @@
     <string name="tutorial_category_trigger_condition_name">Condições de gatilho</string>
     <string name="tutorial_category_trigger_condition_desc_short">Verifique o estado do Cenário</string>
     <string name="tutorial_category_trigger_condition_desc_long">Uma Condição de gatilho é a parte «quando» de um
-        Evento de gatilho: ela é acionada com base em sinais não visuais, como um timer expirando, um Contador
+        Evento de gatilho: ela é acionada com base em sinais não visuais, como um temporizador expirando, um Contador
         atingindo um valor ou o recebimento de um broadcast Android.\n\n Aprenda aqui a usá-las para criar fluxos de
         automação baseados em tempo ou em estado.</string>
 
@@ -122,9 +122,9 @@
         configurada. É útil para dar tempo ao aplicativo de reagir antes da próxima detecção.\n\n Aprenda aqui a
         usá-la para controlar o ritmo dos seus scripts de automação.</string>
 
-    <string name="tutorial_category_intent_action_name">Intenção</string>
-    <string name="tutorial_category_intent_action_desc_short">Enviar uma Intenção Android para outro aplicativo</string>
-    <string name="tutorial_category_intent_action_desc_long">Uma Ação Intenção envia uma Intenção Android, seja como
+    <string name="tutorial_category_intent_action_name">Intent</string>
+    <string name="tutorial_category_intent_action_desc_short">Enviar um Intent do Android para outro aplicativo</string>
+    <string name="tutorial_category_intent_action_desc_long">Uma Ação Intent envia um Intent do Android, seja como
         broadcast ou para iniciar uma Activity ou Service. Você pode anexar pares chave-valor para transmitir
         dados.\n\n Aprenda aqui a usá-la para acionar ações em outros aplicativos.</string>
 

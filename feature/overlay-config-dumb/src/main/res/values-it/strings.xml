@@ -38,18 +38,18 @@
       -  * Error have the same space as desc
       -->
     <string name="item_desc_dumb_action_duration">Durante %1$s</string>
-    <string name="item_desc_dumb_click">Fare clic in qualche punto dello schermo</string>
+    <string name="item_desc_dumb_click">Fai clic in un punto dello schermo</string>
     <string name="item_desc_dumb_gesture">Esegui un gesto complesso sullo schermo</string>
     <string name="item_desc_dumb_click_details">Durante %1$s a [%2$d, %3$d]</string>
-    <string name="item_desc_dumb_pause">Sospendere l\'esecuzione</string>
+    <string name="item_desc_dumb_pause">Sospendi l\'esecuzione</string>
     <string name="item_desc_dumb_pause_details">Durante %1$s</string>
-    <string name="item_desc_dumb_repeat_count">Ripetere %1$d volte</string>
+    <string name="item_desc_dumb_repeat_count">Ripeti %1$d volte</string>
     <string name="item_desc_dumb_repeat_infinite">Ripetizione infinita</string>
-    <string name="item_title_dumb_click">Cliccare</string>
+    <string name="item_title_dumb_click">Clic</string>
     <string name="item_title_dumb_gesture">Gesto</string>
-    <string name="item_title_dumb_pause">Attendere</string>
+    <string name="item_title_dumb_pause">Attendi</string>
     <string name="item_title_dumb_action_copy">Copia</string>
-    <string name="item_desc_dumb_action_copy">Copiare un\'azione esistente da qualsiasi scenario</string>
+    <string name="item_desc_dumb_action_copy">Copia un\'azione esistente da qualsiasi scenario</string>
 
     <!--
       - Empty list messages.
@@ -69,7 +69,7 @@
       - Displayed on one line.
       -->
     <string name="list_header_copy_dumb_action_this">Azioni di questo scenario</string>
-    <string name="list_header_copy_dumb_action_all">Azioni di tutto lo scenario</string>
+    <string name="list_header_copy_dumb_action_all">Azioni di tutti gli scenari</string>
 
     <!--
       - SearchView hint
@@ -83,14 +83,14 @@
       - Should be short and concise.
       -->
     <string name="input_field_label_maximum_duration">Durata massima (minuti)</string>
-    <string name="input_field_label_repeat_count">Ripetere il conteggio</string>
+    <string name="input_field_label_repeat_count">Numero di ripetizioni</string>
     <string name="input_field_label_repeat_delay">Ritardo di ripetizione (ms)</string>
 
     <!--
       - Content description texts.
       - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
       -->
-    <string name="content_desc_add_action">Aggiungere una nuova azione allo scenario</string>
-    <string name="content_desc_show_actions">Mostrare o nascondere le azioni create</string>
-    <string name="content_desc_open_action_list">Aprire l\'elenco delle azioni</string>
+    <string name="content_desc_add_action">Aggiungi una nuova azione allo scenario</string>
+    <string name="content_desc_show_actions">Mostra o nascondi le azioni create</string>
+    <string name="content_desc_open_action_list">Apri l\'elenco delle azioni</string>
 </resources>

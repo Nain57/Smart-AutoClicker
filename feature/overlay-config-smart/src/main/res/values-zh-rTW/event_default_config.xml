@@ -17,6 +17,6 @@
     <string name="default_condition_name">預設條件</string>
     <string name="default_change_counter_name">變更計數器</string>
     <string name="default_notification_name">通知</string>
-    <string name="default_system_action_name">系統操作</string>
+    <string name="default_system_action_name">系統動作</string>
     <string name="default_set_text_name">輸入文字</string>
 </resources>

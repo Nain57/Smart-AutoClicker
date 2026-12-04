@@ -20,15 +20,13 @@
     <!-- Those values are shared between several dialogs due to their generic meaning, such as name -->
 
     <string name="generic_name">Nombre</string>
-    <string name="generic_select_the_position">Seleccione la posición</string>
-    <string name="generic_config">configuración</string>
+    <string name="generic_config">Configuración</string>
     <string name="generic_counters">Contadores</string>
     <string name="generic_modify">Modificar</string>
 
 
     <!-- Scenario Items ============================================================================================ -->
 
-    <string name="item_event_desc_enabled_children">Activado</string>
     <string name="item_event_desc_disabled_children">Desactivado</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
@@ -36,24 +34,24 @@
     <string name="item_image_condition_not_visible">No visible</string>
 
 
-    <string name="item_counter_reached_title">En el mostrador alcanzado</string>
+    <string name="item_counter_reached_title">Al alcanzar un contador</string>
     <string name="item_counter_reached_desc">Verificar el valor de un contador modificado por una Acción</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
 
-    <string name="item_timer_reached_title">Se alcanzó el temporizador</string>
-    <string name="item_timer_reached_desc">Cumplido después de un tiempo definido desde la activación de este disparador</string>
-    <string name="item_timer_reached_details">%1$s después de que el evento esté habilitado</string>
+    <string name="item_timer_reached_title">Al alcanzar el temporizador</string>
+    <string name="item_timer_reached_desc">Se cumple tras un tiempo definido desde que se activa este evento</string>
+    <string name="item_timer_reached_details">%1$s después de que el evento se active</string>
 
-    <string name="item_broadcast_received_title">En transmisión recibida</string>
-    <string name="item_broadcast_received_desc">Cumplido cuando se recibe una transmisión</string>
+    <string name="item_broadcast_received_title">Al recibir un Broadcast</string>
+    <string name="item_broadcast_received_desc">Se cumple cuando se recibe un Broadcast</string>
     <string name="item_broadcast_received_details">%1$s recibido</string>
 
     <string name="item_copy_title">Copiar</string>
-    <string name="item_copy_desc">Copie una acción existente de cualquier escenario</string>
+    <string name="item_copy_desc">Copiar una acción existente de cualquier escenario</string>
 
     <string name="item_click_title">Hacer clic</string>
-    <string name="item_click_desc">Haga clic en algún lugar de la pantalla</string>
-    <string name="item_click_details_on_condition">Durante %1$s el %2$s</string>
+    <string name="item_click_desc">Hacer clic en algún lugar de la pantalla</string>
+    <string name="item_click_details_on_condition">Durante %1$s en %2$s</string>
     <string name="item_click_details_at_position">Durante %1$s</string>
     <string name="item_gesture_title">Gesto</string>
     <string name="item_gesture_desc">Realizar un gesto complejo en la pantalla</string>
@@ -68,19 +66,19 @@
     <string name="item_pause_desc">Pausar la ejecución de la detección</string>
     <string name="item_pause_details">Durante %1$s</string>
 
-    <string name="item_change_counter_title">Contador de cambios</string>
+    <string name="item_change_counter_title">Cambiar contador</string>
     <string name="item_change_counter_desc">Cambiar un valor para verificarlo más tarde</string>
     <string name="item_change_counter_details_error">El contador no es válido</string>
 
     <string name="item_toggle_event_title">Cambiar el estado del evento</string>
-    <string name="item_toggle_event_desc">Cambiar el estado habilitado de un evento</string>
-    <string name="item_toggle_event_details_enable_all">Habilitar todo</string>
+    <string name="item_toggle_event_desc">Activar o desactivar un evento</string>
+    <string name="item_toggle_event_details_enable_all">Activar todo</string>
     <string name="item_toggle_event_details_disable_all">Desactivar todo</string>
-    <string name="item_toggle_event_details_invert_all">invertir todo</string>
-    <string name="item_toggle_event_details_manual">Cambiar eventos %1$d</string>
+    <string name="item_toggle_event_details_invert_all">Invertir todo</string>
+    <string name="item_toggle_event_details_manual">Cambiar %1$d eventos</string>
     <string name="item_toggle_event_details_error">Evento de destino no encontrado</string>
 
-    <string name="item_intent_title">Intención</string>
+    <string name="item_intent_title">Intent</string>
     <string name="item_intent_desc">Interactuar con otra aplicación</string>
     <string name="item_intent_details">Enviar %1$s</string>
     <string name="item_intent_details_component_name">Enviar %1$s a %2$s</string>
@@ -91,10 +89,10 @@
     <string name="item_notification_details_text">Enviar \"%1$s\"</string>
 
     <string name="item_system_action_title">Acción del sistema</string>
-    <string name="item_system_action_desc">Utilice una acción del sistema Android (atrás, inicio o aplicaciones recientes)</string>
+    <string name="item_system_action_desc">Usar una acción del sistema Android (atrás, inicio o aplicaciones recientes)</string>
     <string name="item_system_action_details_text">%1$s</string>
 
-    <string name="item_set_text_title">escribir texto</string>
+    <string name="item_set_text_title">Escribir texto</string>
     <string name="item_set_text_desc">Escribir un texto en la vista actualmente enfocada</string>
     <string name="item_set_text_details_text">%1$s</string>
     <string name="item_set_text_details_text_empty">Borrar texto</string>
@@ -102,6 +100,7 @@
     <!-- Dialog Copy =============================================================================================== -->
 
     <string name="search_view_hint_event_copy">Buscar por nombre del evento</string>
+    <string name="search_view_hint_event_group_copy">Buscar por nombre del grupo</string>
     <string name="search_view_hint_action_copy">Buscar por nombre de la acción</string>
     <string name="search_view_hint_condition_copy">Buscar por nombre de la condición</string>
 
@@ -113,31 +112,43 @@
 
     <string name="list_header_copy_event_this">Eventos de este escenario</string>
     <string name="list_header_copy_event_all">Eventos de todos los escenarios</string>
+    <string name="list_header_copy_event_group_this">Grupos de este escenario</string>
+    <string name="list_header_copy_event_group_other">Grupos de otro escenario</string>
 
 
     <!-- Dialog Scenario =========================================================================================== -->
 
     <string name="dialog_title_scenario_config">Escenario</string>
+    <string name="menu_item_title_events">Eventos</string>
+    <string name="list_header_event_groups">Grupos de eventos · %1$d</string>
+    <string name="message_event_groups_order">Los grupos se ejecutan en orden en cada fotograma generado por tu dispositivo. Arrastra el asa para cambiar el orden.</string>
+    <string name="message_empty_event_groups_title">Sin grupos de eventos</string>
+    <string name="message_empty_event_groups_desc">Crea un grupo con el botón + para empezar a añadir eventos a este escenario.</string>
+    <string name="message_empty_scenario_events_title">No hay eventos en este escenario</string>
+    <string name="message_empty_scenario_events_desc">Un escenario necesita al menos un evento para ejecutarse. Crea uno con el botón +.</string>
+    <string name="message_empty_event_group_title">Este grupo está vacío</string>
+    <string name="message_empty_event_group_desc">Crea un evento con el botón +.</string>
+    <string name="message_no_event_group_selected">Ningún grupo seleccionado</string>
 
     <string name="message_empty_screen_event_title">¡Sin eventos de pantalla!</string>
-    <string name="message_empty_screen_event_desc">Un evento de pantalla contiene un conjunto de acciones ejecutadas cuando se detecta una condición específica en la pantalla.\nNecesita al menos una pantalla o evento desencadenante en su escenario para ejecutarlo.</string>
+    <string name="message_empty_screen_event_desc">Un evento de pantalla contiene un conjunto de acciones ejecutadas cuando se detecta una condición específica en la pantalla.\nNecesitas al menos un evento de pantalla o de disparo en tu escenario para ejecutarlo.</string>
 
     <string name="menu_item_title_more">Más</string>
 
     <string name="field_scenario_keep_screen_on_title">Mantener la pantalla encendida</string>
-    <string name="field_scenario_keep_screen_on_enabled">Mantenga la pantalla del dispositivo encendida mientras detecta.</string>
-    <string name="field_scenario_keep_screen_on_disabled">Utilice el comportamiento normal de la pantalla del dispositivo.</string>
+    <string name="field_scenario_keep_screen_on_enabled">Mantener la pantalla del dispositivo encendida durante la detección.</string>
+    <string name="field_scenario_keep_screen_on_disabled">Usar el comportamiento normal de la pantalla del dispositivo.</string>
 
     <string name="field_scenario_quality_title">Resolución de detección</string>
-    <string name="field_scenario_quality_description">Para lograr una detección más rápida, Klick\'r reduce la escala de las imágenes antes de detectarlas.\n\nSi aumenta la resolución, la detección será más lenta, pero más precisa. Si disminuye la resolución, la detección será más rápida, pero menos precisa. Encuentre la buena relación entre la resolución de detección y los umbrales de condiciones para obtener lo mejor de sus escenarios.</string>
+    <string name="field_scenario_quality_description">Para lograr una detección más rápida, Klick\'r reduce la escala de las imágenes antes de detectarlas.\n\nSi aumentas la resolución, la detección será más lenta, pero más precisa. Si disminuyes la resolución, la detección será más rápida, pero menos precisa. Busca el equilibrio entre la resolución de detección y los umbrales de condiciones para obtener lo mejor de tus escenarios.</string>
 
     <string name="field_show_debug_view_title">Mostrar vista de depuración</string>
-    <string name="field_show_debug_view_desc">Muestra los eventos desencadenados durante la detección.</string>
+    <string name="field_show_debug_view_desc">Muestra los eventos ejecutados durante la detección.</string>
     <string name="item_title_debug_generate_report">Generar un informe</string>
-    <string name="item_desc_debug_generate_report">Capture el comportamiento de su escenario mientras lo detecta para crear un informe.</string>
+    <string name="item_desc_debug_generate_report">Registra el comportamiento de tu escenario durante la detección para crear un informe.</string>
 
     <string name="field_debug_view_settings_title">Ajustes de la vista de depuración</string>
-    <string name="field_debug_view_settings_desc">Elija la información mostrada en la vista de depuración.</string>
+    <string name="field_debug_view_settings_desc">Elige la información mostrada en la vista de depuración.</string>
 
     <string name="dialog_title_debug_view_settings">Vista de depuración</string>
     <string name="field_debug_view_show_event_stats_title">Mostrar estadísticas de eventos</string>
@@ -147,48 +158,46 @@
     <string name="field_show_debug_report_title">Mostrar informe</string>
     <string name="field_show_debug_report_desc_available">El informe de depuración está disponible</string>
     <string name="field_show_debug_report_desc_not_available">No hay informe de depuración disponible</string>
+    <string name="dialog_title_event">Evento</string>
+    <string name="dialog_title_event_group">Grupo de eventos</string>
+    <string name="field_event_group_state_title">Activado al inicio</string>
+    <string name="field_event_group_state_desc_enabled">Los eventos de este grupo se interpretarán cuando se inicie el escenario</string>
+    <string name="field_event_group_state_desc_disabled">Los eventos de este grupo no se interpretarán cuando se inicie el escenario</string>
 
 
     <!-- Dialog Event ============================================================================================== -->
 
-    <string name="dialog_title_image_event">Evento de pantalla</string>
-    <string name="dialog_title_trigger_event">Desencadenar</string>
     <string name="dialog_title_action_type">Tipo de acción</string>
-    <string name="dialog_title_trigger_condition_type">Tipo de disparador</string>
 
-    <string name="field_condition_selector_desc">%1$d condiciones</string>
     <string name="message_empty_screen_condition_list_title">¡Sin condiciones de pantalla!</string>
-    <string name="message_empty_screen_condition_list_desc">Una condición de pantalla es parte de una captura de pantalla que se buscará en cada cuadro que se muestra en la pantalla de su teléfono.</string>
     <string name="message_empty_trigger_condition_list_title">¡Sin condiciones!</string>
     <string name="message_empty_trigger_condition_list_desc">Una condición es un criterio personalizado para iniciar una acción.</string>
     <string name="message_empty_action_list_title">¡Sin acciones!</string>
-    <string name="message_empty_action_list_desc">Una acción es una interacción (hacer clic, gesto…) con su teléfono que se activa cuando se cumplen las condiciones creadas.</string>
+    <string name="message_empty_action_list_desc">Una acción es una interacción (hacer clic, gesto…) con tu teléfono que se ejecuta cuando se cumplen las condiciones creadas.</string>
 
     <string name="menu_item_title_conditions">Condiciones</string>
     <string name="menu_item_title_actions">Acciones</string>
 
     <string name="menu_item_title_state">Estado</string>
     <string name="field_event_state_title">Estado inicial</string>
-    <string name="field_event_state_desc_enabled">Este evento se interpretará normalmente al jugar el escenario.</string>
-    <string name="field_event_state_desc_disabled">Este evento debe habilitarse mediante una acción que se interpretará al reproducir el escenario.</string>
+    <string name="field_event_state_desc_enabled">Este evento se interpretará normalmente al ejecutar el escenario.</string>
+    <string name="field_event_state_desc_disabled">Este evento debe activarse mediante una acción para interpretarse al ejecutar el escenario.</string>
 
     <string name="field_event_execution_flow_title">Después de la ejecución</string>
     <string name="field_event_execution_flow_break_frame">Romper fotograma</string>
     <string name="field_event_execution_flow_break_group">Romper grupo</string>
     <string name="field_event_execution_flow_continue">Continuar</string>
-    <string name="field_event_execution_flow_desc_break_frame">Cuando se active este evento, reinicia la ejecución desde el primer evento de la lista</string>
-    <string name="field_event_execution_flow_desc_break_group">Cuando se active este evento, omite el resto de su grupo y continúa con el siguiente grupo</string>
-    <string name="field_event_execution_flow_desc_continue">Cuando se active este evento, continúa la ejecución desde el siguiente evento de la lista</string>
+    <string name="field_event_execution_flow_desc_break_frame">Cuando se ejecute este evento, reinicia la ejecución desde el primer evento de la lista</string>
+    <string name="field_event_execution_flow_desc_break_group">Cuando se ejecute este evento, omite el resto de su grupo y continúa con el siguiente grupo</string>
+    <string name="field_event_execution_flow_desc_continue">Cuando se ejecute este evento, continúa la ejecución desde el siguiente evento de la lista</string>
 
     <string name="field_operator_title">Operador</string>
-    <string name="field_operator_desc_or">Sólo se debe cumplir una condición para desencadenar las acciones.</string>
-    <string name="field_operator_desc_and">Se deben cumplir todas las condiciones para desencadenar las acciones.</string>
 
 
     <!-- Brief overlays ============================================================================================ -->
 
-    <string name="brief_empty_actions">Sin acciones. Necesita al menos una acción para crear un evento válido</string>
-    <string name="brief_empty_image_conditions">Sin condición de pantalla. Necesita al menos una condición para crear un evento válido</string>
+    <string name="brief_empty_actions">Sin acciones. Necesitas al menos una acción para crear un evento válido</string>
+    <string name="brief_empty_image_conditions">Sin condición de pantalla. Necesitas al menos una condición para crear un evento válido</string>
 
 
     <!-- Dialog Condition Image ==================================================================================== -->
@@ -207,7 +216,7 @@
     <string name="field_select_detection_area_title">Área de detección</string>
     <string name="field_select_detection_area_desc">En [%1$d, %2$d, %3$d, %4$d]</string>
 
-    <string name="generic_condition_threshold_title">diferencia tolerada</string>
+    <string name="generic_condition_threshold_title">Diferencia tolerada</string>
 
     <string name="toast_capture_failed">Error al capturar pantalla, no se generaron fotogramas.</string>
 
@@ -216,9 +225,7 @@
 
     <string name="dialog_title_counter_reached">Valor del contador alcanzado</string>
 
-    <string name="field_counter_name_label">Nombre del contador</string>
 
-    <string name="field_counter_comparison_value_label">Valor</string>
 
     <string name="dropdown_comparison_operator_label">Operador</string>
 
@@ -229,32 +236,72 @@
     <string name="input_field_label_timer_duration_no_unit">Después</string>
 
     <string name="field_timer_restart_title">Reiniciar cuando se alcance</string>
-    <string name="field_timer_restart_desc_on">Una vez alcanzada, el cronómetro se reiniciará, permitiendo que esta condición se cumpla nuevamente.</string>
-    <string name="field_timer_restart_desc_off">Una vez alcanzado, el cronómetro no se reiniciará, lo que significa que esta condición solo se puede cumplir una vez.</string>
+    <string name="field_timer_restart_desc_on">Una vez alcanzada, el temporizador se reiniciará, permitiendo que esta condición se cumpla nuevamente.</string>
+    <string name="field_timer_restart_desc_off">Una vez alcanzado, el temporizador no se reiniciará, lo que significa que esta condición solo se puede cumplir una vez.</string>
 
 
     <!-- Dialog Condition broadcast received ======================================================================= -->
 
-    <string name="dialog_title_broadcast_received">Transmisión recibida</string>
+    <string name="dialog_title_broadcast_received">Broadcast recibido</string>
+    <string name="dialog_title_system_event">Evento del sistema</string>
+    <string name="dropdown_broadcast_source_label">Origen</string>
+    <string name="item_broadcast_source_system_title">Evento del sistema</string>
+    <string name="item_broadcast_source_system_desc">Pantalla, energía, conectividad, aplicaciones…</string>
+    <string name="item_broadcast_source_raw_title">Broadcast personalizado</string>
+    <string name="item_broadcast_source_raw_desc">Escuchar cualquier acción de Intent</string>
+    <string name="field_system_event_title">Selecciona un evento</string>
+    <string name="field_system_event_desc">Enviado por Android a todas las aplicaciones</string>
+    <string name="search_view_hint_system_event">Buscar eventos</string>
+    <string name="chip_system_event_category_all">Todos</string>
+    <string name="message_empty_system_event">No se encontraron eventos</string>
+    <string name="field_clear_when_verified_title">Borrar una vez verificada</string>
+    <string name="field_clear_when_verified_on">Activado</string>
+    <string name="field_clear_when_verified_on_desc">Se cumple una vez por cada Broadcast recibido.</string>
+    <string name="field_clear_when_verified_off">Desactivado</string>
+    <string name="field_clear_when_verified_off_desc">Se sigue cumpliendo hasta que el evento se desactive o la detección se detenga. Úsalo para esperar una imagen después del Broadcast.</string>
+    <string name="dropdown_target_header_third_party_apps">Aplicaciones de terceros</string>
+    <string name="third_party_status_not_installed_title">%1$s no está instalado</string>
+    <string name="third_party_status_not_installed_desc">Instálalo para enviar o recibir sus eventos.</string>
+    <string name="third_party_status_not_installed_button">Instalar</string>
+    <string name="third_party_status_permission_title">Permiso necesario</string>
+    <string name="third_party_status_permission_desc">Klick\'r necesita el permiso de %1$s para enviarle solicitudes.</string>
+    <string name="third_party_status_permission_button">Conceder</string>
+    <string name="third_party_status_external_access_title">%1$s no acepta otras aplicaciones</string>
+    <string name="third_party_status_external_access_desc">Activa %1$s y permite el acceso externo en sus preferencias.</string>
+    <string name="third_party_status_external_access_button">Abrir %1$s</string>
+    <string name="third_party_event_message_label">Nombre del evento</string>
+    <string name="third_party_event_message_rule">Solo letras, números y _</string>
+    <string name="search_view_hint_third_party_message">Buscar por nombre</string>
+    <string name="message_empty_third_party_message">No se encontró nada</string>
+    <string name="third_party_open_app_button">Abrir %1$s</string>
+    <string name="third_party_tasker_sending_desc">Ejecutar una tarea de Tasker</string>
+    <string name="third_party_tasker_sending_message_label">Tarea</string>
+    <string name="third_party_tasker_sending_message_rule">El nombre de la tarea en Tasker</string>
+    <string name="third_party_tasker_sending_extras_desc">Enviados como variables de la tarea</string>
+    <string name="third_party_tasker_reception_desc">Recibir un evento de Klick\'r enviado por una tarea</string>
+    <string name="third_party_tasker_reception_step_1">En Tasker, añade una acción &lt;b>Send Intent&lt;/b> a tu tarea</string>
+    <string name="third_party_tasker_reception_step_2">Configura su destino como &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">Copia esto y pégalo como su acción:</string>
+    <string name="third_party_macrodroid_sending_desc">Enviar un evento de Klick\'r a una macro</string>
+    <string name="third_party_macrodroid_sending_step_1">En MacroDroid, añade un disparador &lt;b>Intent Received&lt;/b> a tu macro</string>
+    <string name="third_party_macrodroid_sending_step_2">Copia esto y pégalo como su acción:</string>
+    <string name="third_party_macrodroid_reception_desc">Recibir un evento de Klick\'r enviado por una macro</string>
+    <string name="third_party_macrodroid_reception_step_1">En MacroDroid, añade una acción &lt;b>Send Intent&lt;/b> a tu macro</string>
+    <string name="third_party_macrodroid_reception_step_2">Configura su destino como &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">Copia esto y pégalo como su acción:</string>
+    <string name="content_desc_third_party_message_picker">Elegir de la lista</string>
+    <string name="content_desc_third_party_copy_action">Copiar la acción</string>
+    <string name="toast_copied_to_clipboard">Copiado al portapapeles</string>
 
 
     <!-- Dialog Action Click ======================================================================================= -->
 
     <string name="dialog_title_click">Hacer clic</string>
-    <string name="dialog_title_condition_selection">Seleccione una condición</string>
+    <string name="dialog_title_condition_selection">Selecciona una condición</string>
 
-    <string name="field_click_type_title">Hacer clic en</string>
-    <string name="field_click_type_desc_on_condition">Haga clic en la condición detectada</string>
-    <string name="field_click_type_desc_on_position">Haga clic en la posición seleccionada</string>
 
-    <string name="field_condition_selection_title_and_operator">Haga clic en una condición</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">Ninguna condición seleccionada</string>
 
-    <string name="field_condition_selection_title_or_operator">Haga clic en la primera condición detectada</string>
-    <string name="field_condition_selection_desc_or_operator">El operador de condición del evento está configurado en \"OR\", el clic ocurrirá en la primera condición detectada</string>
 
-    <string name="field_click_position_desc">Haga clic en %1$d, %2$d</string>
 
     <string name="field_click_offset_title">Desplazamiento</string>
     <string name="field_click_offset_desc_none">Ninguno</string>
@@ -266,8 +313,10 @@
     <string name="item_desc_gesture_move_condition_error">No hay ninguna condición a la que moverse</string>
     <string name="message_title_gesture_on_condition_specific">Hacer clic en una condición</string>
     <string name="message_desc_gesture_on_condition_specific">%1$s</string>
+    <string name="message_title_gesture_on_condition_first_detected">Primera condición detectada</string>
+    <string name="message_desc_gesture_on_condition_first_detected">Posición de la primera condición visible detectada</string>
     <string name="message_title_gesture_on_condition_error">Ninguna condición seleccionada</string>
-    <string name="message_desc_gesture_on_condition_error">Necesita una condición sobre la que realizar el gesto</string>
+    <string name="message_desc_gesture_on_condition_error">Necesitas una condición sobre la que realizar el gesto</string>
     <string name="button_title_condition_pick">Elegir condición</string>
     <string name="button_title_condition_remove">Quitar condición</string>
     <string name="field_gesture_release_when_title">Cuándo</string>
@@ -284,7 +333,7 @@
     <string name="item_desc_gesture_release_until_actions_end">Soltar al terminar las acciones</string>
     <string name="item_desc_gesture_release_once_unfulfilled">Soltar cuando el evento deje de cumplirse</string>
     <string name="item_desc_gesture_release_for_duration">Soltar después de %1$d ms</string>
-    <string name="field_gesture_release_hold_behaviour">• Solo se puede mantener una pulsación a la vez: iniciar otra soltará esta.\n• Mientras un dedo se mantiene pulsado, el evento relacionado no se volverá a activar hasta que se suelte.\n• Si toca la pantalla manualmente, la pulsación mantenida se interrumpirá.\n• La duración máxima depende de su sistema y de la aplicación que se está automatizando. Algunos sistemas permiten una duración ilimitada, otros no.</string>
+    <string name="field_gesture_release_hold_behaviour">• Solo se puede mantener una pulsación a la vez: iniciar otra soltará esta.\n• Mientras un dedo se mantiene pulsado, el evento relacionado no se volverá a activar hasta que se suelte.\n• Si tocas la pantalla manualmente, la pulsación mantenida se interrumpirá.\n• La duración máxima depende de tu sistema y de la aplicación que se está automatizando. Algunos sistemas permiten una duración ilimitada, otros no.</string>
 
     <!-- Dialog Action Swipe ======================================================================================= -->
 
@@ -298,29 +347,37 @@
 
     <!-- Dialog Action Intent ====================================================================================== -->
 
-    <string name="dialog_title_application_selection">Seleccione una aplicación</string>
+    <string name="dialog_title_application_selection">Selecciona una aplicación</string>
+    <string name="dropdown_intent_target_label">Destino</string>
+    <string name="item_intent_target_start_app_title">Iniciar una aplicación</string>
+    <string name="item_intent_target_start_app_desc">Abrir una aplicación instalada en este dispositivo</string>
+    <string name="item_intent_target_raw_title">Intent personalizado</string>
+    <string name="item_intent_target_raw_desc">Definir la acción, los flags, el componente y los extras</string>
 
 
-    <string name="field_application_selection_title">Seleccione una aplicación</string>
+    <string name="field_application_selection_title">Selecciona una aplicación</string>
     <string name="field_application_selection_desc">Iniciar una aplicación cuando se ejecute esta acción</string>
 
     <string name="dropdown_intent_sending_type_label">Tipo</string>
+    <string name="field_intent_component_name_optional_label">Nombre del componente (opcional)</string>
+    <string name="field_intent_action_broadcast_helper">No hay sugerencias para un Broadcast. Android rechaza las acciones protegidas.</string>
+    <string name="field_intent_extras_desc_empty">No hay extras definidos</string>
 
     <!-- Dialogs Intent Extras ===================================================================================== -->
 
-    <string name="field_intent_extra_key_label">Llave</string>
+    <string name="field_intent_extra_key_label">Clave</string>
     <string name="field_intent_extra_value_title">Valor</string>
 
     <string name="dropdown_intent_extra_type_title">Tipo de valor</string>
 
     <!-- Dialog Action Change Counter ============================================================================== -->
 
-    <string name="dialog_title_change_counter">Contador de cambios</string>
+    <string name="dialog_title_change_counter">Cambiar contador</string>
 
     <string name="field_counter_operation_value_label">Valor</string>
     <string name="field_counter_operation_condition_selection_desc">Si se detecta, su posición en la pantalla se usará como valor</string>
     <string name="field_counter_operation_condition_selection_title_empty">Ninguna condición seleccionada</string>
-    <string name="field_counter_operation_condition_selection_desc_empty">Haz clic aquí para seleccionar una condición</string>
+    <string name="field_counter_operation_condition_selection_desc_empty">Toca aquí para seleccionar una condición</string>
     <string name="field_counter_operation_condition_selection_title_none">Ninguna condición disponible</string>
     <string name="field_counter_operation_condition_selection_desc_none">Crea una condición de pantalla que deba detectarse en este evento para usar su posición</string>
     <string name="dropdown_condition_position_type_label">Posición</string>
@@ -337,26 +394,27 @@
     <string name="dropdown_condition_position_type_item_bottom">Abajo</string>
     <string name="dropdown_condition_position_type_item_bottom_desc">Coordenada Y del borde inferior</string>
 
-    <string name="dropdown_counter_operation_label">Operación</string>
 
     <!-- Dialogs Action ToggleEvent ================================================================================ -->
 
     <string name="dialog_title_toggle_event">Estado del evento</string>
-    <string name="dialog_title_events_toggle">Eventos alterna</string>
+    <string name="dialog_title_events_toggle">Estados de los eventos</string>
+    <string name="list_header_screen_condition_types">En pantalla</string>
+    <string name="list_header_trigger_condition_types">De disparo</string>
 
 
-    <string name="field_change_all_title">cambiar todo</string>
+    <string name="field_change_all_title">Cambiar todo</string>
     <string name="field_change_all_desc_manual">Desactivado: configúralos uno a uno abajo</string>
-    <string name="field_change_all_desc_enable_all">Habilitar todos los grupos y eventos</string>
+    <string name="field_change_all_desc_enable_all">Activar todos los grupos y eventos</string>
     <string name="field_change_all_desc_invert_all">Invertir el estado de todos los grupos y eventos</string>
-    <string name="field_change_all_desc_disable_all">Deshabilitar todos los grupos y eventos. Cuando todos los eventos están deshabilitados, el escenario se detiene automáticamente.</string>
+    <string name="field_change_all_desc_disable_all">Desactivar todos los grupos y eventos. Cuando todos los eventos están desactivados, el escenario se detiene automáticamente.</string>
 
     <string name="field_select_toggle_events_title_empty">Sin cambios</string>
-    <string name="field_select_toggle_events_desc_empty">Seleccione al menos un grupo o evento para cambiar su estado</string>
+    <string name="field_select_toggle_events_desc_empty">Selecciona al menos un grupo o evento para cambiar su estado</string>
     <string name="list_header_toggle_event_targets">Grupos y eventos</string>
     <string name="message_toggle_event_list_locked">Bloqueado · se conservan tus selecciones</string>
-    <string name="message_toggle_event_disabled_group">Cuando un grupo está deshabilitado, todos sus eventos se consideran deshabilitados, incluso los habilitados individualmente.</string>
-    <string name="message_toggle_event_disabled_performance">Los eventos deshabilitados no evalúan sus condiciones, lo que ahorra un tiempo valioso en cada ciclo de detección.</string>
+    <string name="message_toggle_event_disabled_group">Cuando un grupo está desactivado, todos sus eventos se consideran desactivados, incluso los activados individualmente.</string>
+    <string name="message_toggle_event_disabled_performance">Los eventos desactivados no evalúan sus condiciones, lo que ahorra un tiempo valioso en cada ciclo de detección.</string>
     <string name="content_desc_expand_event_group">Expandir el grupo</string>
     <string name="content_desc_collapse_event_group">Contraer el grupo</string>
     <plurals name="item_toggle_event_changes_count">
@@ -374,20 +432,31 @@
         <item quantity="many">%1$d de eventos</item>
         <item quantity="other">%1$d eventos</item>
     </plurals>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · activado al inicio</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · desactivado al inicio</string>
+    <string name="button_new_event_group">Nuevo grupo</string>
+    <string name="content_desc_back_to_event_groups">Volver a los grupos de eventos</string>
+    <string name="content_desc_event_group_config">Configuración del grupo de eventos</string>
+    <string name="content_desc_move_events">Mover los eventos a otro grupo</string>
+    <string name="content_desc_confirm_events_move">Confirmar el movimiento de los eventos</string>
+    <string name="content_desc_discard_events_move">Cancelar el movimiento de los eventos</string>
+    <string name="title_change_event_group">Cambiar de grupo de eventos</string>
+    <string name="dialog_title_move_event_group">Mover a</string>
+    <string name="message_empty_move_event_group_title">No hay otro grupo de eventos</string>
+    <string name="message_empty_move_event_group_desc">Crea otro grupo con el botón + para mover estos eventos a él.</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="one">%1$d evento seleccionado</item>
+        <item quantity="many">%1$d de eventos seleccionados</item>
+        <item quantity="other">%1$d eventos seleccionados</item>
+    </plurals>
 
 
     <!-- Dialogs Notification ===================================================================================== -->
 
     <string name="dialog_title_notification">Notificación</string>
 
-    <string name="field_notification_title_label">Título</string>
 
-    <string name="field_notification_message_title">Mensaje</string>
-    <string name="field_dropdown_notification_message_type_title">Tipo</string>
-    <string name="field_dropdown_item_notification_message_type_text">Texto</string>
-    <string name="field_dropdown_item_notification_message_type_counter">Valor del contador</string>
     <string name="field_notification_message_text_label">Contenido</string>
-    <string name="field_notification_message_counter_label">Nombre del contador</string>
 
     <string name="field_dropdown_notification_importance_title">Importancia</string>
     <string name="field_dropdown_item_notification_importance_type_low">Bajo</string>
@@ -398,7 +467,7 @@
     <string name="field_dropdown_item_notification_importance_type_high_desc">Emite un sonido y aparece como un aviso.</string>
 
     <string name="button_notification_config">Abrir configuración</string>
-    <string name="message_notification_config">El comportamiento de las notificaciones depende del sistema operativo de su dispositivo. Puede configurar cómo se manejan las notificaciones en la configuración de su dispositivo.</string>
+    <string name="message_notification_config">El comportamiento de las notificaciones depende del sistema operativo de tu dispositivo. Puedes configurar cómo se gestionan las notificaciones en los ajustes de tu dispositivo.</string>
 
 
     <!-- Dialogs Action System ===================================================================================== -->
@@ -407,35 +476,38 @@
 
     <string name="field_dropdown_system_action_type_title">Tipo</string>
     <string name="field_dropdown_system_action_type_back">Atrás</string>
-    <string name="field_dropdown_system_action_type_home">Hogar</string>
+    <string name="field_dropdown_system_action_type_home">Inicio</string>
     <string name="field_dropdown_system_action_type_recent_apps">Aplicaciones recientes</string>
 
 
     <!-- Dialogs Action WriteText ================================================================================== -->
 
-    <string name="dialog_title_set_text_action">escribir texto</string>
+    <string name="dialog_title_set_text_action">Escribir texto</string>
 
     <string name="field_input_set_text_text_to_write_title">Texto</string>
     <string name="field_set_text_validate_title">Validar texto</string>
-    <string name="field_set_text_validate_desc_enabled">Presione "Entrar" después de escribir el texto.</string>
-    <string name="field_set_text_validate_desc_disabled">solo escribe el texto</string>
-    <string name="message_set_text_focus">Para escribir el texto en el lugar deseado, primero debe enfocar el campo de texto
-        haciendo clic en él.\n\nTenga en cuenta que, dependiendo de la aplicación, es posible que deba esperar un poco después
-        haciendo clic o el texto se escribirá demasiado pronto.\n\nEs posible que tampoco funcionen las aplicaciones que
-        No admite la escritura de texto estándar, ¡así que siempre prueba tu acción primero!</string>
+    <string name="field_set_text_validate_desc_enabled">Pulsa "Intro" después de escribir el texto.</string>
+    <string name="field_set_text_validate_desc_disabled">Solo escribir el texto</string>
+    <string name="message_set_text_focus">Para escribir el texto en el lugar deseado, primero debes seleccionar el campo de texto
+        haciendo clic en él.\n\nTen en cuenta que, según la aplicación, es posible que debas esperar un poco después del clic o el texto se escribirá demasiado pronto.\n\nEs posible que tampoco funcionen las aplicaciones que no admiten la escritura de texto estándar, ¡así que siempre prueba tu acción primero!</string>
 
 
     <!-- Dialogs warning/error ===================================================================================== -->
 
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">Este evento tiene una o más acciones de evento de alternancia que hacen referencia a un evento de otro escenario.\nTendrás que actualizar sus eventos objetivo antes de guardar tu escenario.</string>
     <string name="warning_dialog_message_event_delete_associated_action">Este evento tiene una o más acciones que hacen referencia a él. Al eliminar este evento, también se eliminarán las acciones asociadas.\n¿Estás seguro?</string>
+    <plurals name="warning_dialog_message_event_group_delete_events">
+        <item quantity="one">Al eliminar este grupo de eventos, también se eliminará el evento que contiene. ¿Estás seguro?</item>
+        <item quantity="many">Al eliminar este grupo de eventos, también se eliminarán los %1$d de eventos que contiene. ¿Estás seguro?</item>
+        <item quantity="other">Al eliminar este grupo de eventos, también se eliminarán los %1$d eventos que contiene. ¿Estás seguro?</item>
+    </plurals>
+    <string name="warning_dialog_message_event_group_delete_associated_action">Una o más acciones de otros grupos hacen referencia a los eventos de este grupo. Al eliminar este grupo, también se eliminarán las acciones asociadas.\n¿Estás seguro?</string>
     <string name="warning_dialog_message_condition_delete_associated_action">Esta condición tiene una o más acciones que hacen referencia a ella. Al eliminar esta condición, también se eliminarán las acciones asociadas.\n¿Estás seguro?</string>
     <string name="warning_dialog_message_close_without_saving">Tienes modificaciones sin guardar, ¿quieres descartarlas?</string>
 
 
-    <string name="error_dialog_message_scenario_saving">Su escenario no se puede guardar debido a un error interno.\n¿Quiere modificarlo o cancelar todas sus modificaciones?</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r está instalado incorrectamente y no puede iniciar la detección.\n\nSi lo instaló desde una tienda de aplicaciones legítima, contáctenos en GitHub, ya que nos ayudará a solucionar este problema.</string>
-    <string name="error_dialog_message_screen_capture_unsupported">La pantalla de su dispositivo no puede ser leída por Klick\'r debido a una limitación del controlador gráfico.\n\nDesafortunadamente, se trata de una restricción de hardware que no puede evitarse. Por favor, contáctenos en GitHub con el modelo de su dispositivo para que podamos hacer un seguimiento de los dispositivos afectados.</string>
+    <string name="error_dialog_message_scenario_saving">Tu escenario no se puede guardar debido a un error interno.\n¿Quieres modificarlo o cancelar todos tus cambios?</string>
+    <string name="error_dialog_message_error_native_lib">Klick\'r está instalado incorrectamente y no puede iniciar la detección.\n\nSi lo instalaste desde una tienda de aplicaciones legítima, contáctanos en GitHub, ya que nos ayudará a solucionar este problema.</string>
+    <string name="error_dialog_message_screen_capture_unsupported">La pantalla de tu dispositivo no puede ser leída por Klick\'r debido a una limitación del controlador gráfico.\n\nDesafortunadamente, se trata de una restricción de hardware que no puede evitarse. Contáctanos en GitHub con el modelo de tu dispositivo para que podamos hacer un seguimiento de los dispositivos afectados.</string>
 
 
     <!-- Content description ======================================================================================= -->
@@ -444,9 +516,31 @@
     <string name="content_desc_event_state">El estado del evento</string>
     <string name="content_desc_conditions_count">El número de condiciones en este evento</string>
     <string name="content_desc_actions_count">El número de acciones en este evento</string>
-    <string name="content_desc_image_condition">La imagen a detectar</string>
     <string name="content_desc_open_event_list">Abrir la lista de eventos</string>
-    <string name="content_desc_application_icon">El icono de la aplicación para iniciar.</string>
+    <string name="item_condition_target_first_detected">Primera detectada</string>
+    <string name="item_condition_target_first_detected_desc">Posición de la primera condición visible detectada</string>
+    <string name="condition_expression_error_too_many_opening">Demasiados paréntesis antes de %1$s, el máximo es %2$d</string>
+    <string name="condition_expression_error_too_many_closing">Demasiados paréntesis después de %1$s, el máximo es %2$d</string>
+    <string name="condition_expression_error_unopened_closing">Se cierra un paréntesis después de %1$s sin haberse abierto</string>
+    <plurals name="condition_expression_error_unclosed_opening">
+        <item quantity="one">%2$d paréntesis abierto antes de %1$s nunca se cierra</item>
+        <item quantity="many">%2$d de paréntesis abiertos antes de %1$s nunca se cierran</item>
+        <item quantity="other">%2$d paréntesis abiertos antes de %1$s nunca se cierran</item>
+    </plurals>
+    <string name="field_condition_connector_close">Cerrar</string>
+    <string name="field_condition_connector_open">Abrir</string>
+    <string name="button_condition_connector_done">Listo</string>
+    <string name="content_desc_add_closing_parenthesis">Añadir un paréntesis de cierre</string>
+    <string name="content_desc_remove_closing_parenthesis">Quitar un paréntesis de cierre</string>
+    <string name="content_desc_add_opening_parenthesis">Añadir un paréntesis de apertura</string>
+    <string name="content_desc_remove_opening_parenthesis">Quitar un paréntesis de apertura</string>
+    <string name="dialog_title_invalid_condition_expression">Condiciones no válidas</string>
+    <string name="message_invalid_condition_expression">Las condiciones no se pueden guardar con esta expresión.</string>
+    <string name="button_keep_editing">Seguir editando</string>
+    <string name="button_discard_changes">Descartar cambios</string>
+    <string name="content_desc_condition_connector">Conector entre condiciones, toca para editar</string>
+    <string name="content_desc_condition_connector_start">Paréntesis de apertura al inicio, toca para editar</string>
+    <string name="content_desc_condition_connector_end">Paréntesis de cierre al final, toca para editar</string>
 
     <string name="generic_detection_area_title">Área de detección</string>
     <string name="generic_detection_area_desc_empty">Debes definir un área de detección. Toca aquí para definir una</string>
@@ -481,10 +575,7 @@
     <string name="field_event_cooldown_desc">Ignorar este evento durante un tiempo determinado después de ser cumplido.</string>
     <string name="field_event_cooldown_edit_label">Duración</string>
 
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string>
 
-    <string name="overlay_pixel_selector_title">Seleccionar un píxel</string>
-    <string name="dialog_title_condition_color_config">Condición</string>
 
     <string name="field_text_to_detect_label">Texto a detectar</string>
     <string name="field_text_detection_alphabet_title">Alfabeto</string>

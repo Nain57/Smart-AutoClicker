@@ -57,8 +57,7 @@
     <string name="message_tutorial_events_priority_step_7">Como el juego da 10 puntos por el objetivo rojo, queremos
         reaccionar lo más rápido posible cuando aparece moviendo el evento rojo al principio de la lista. \n\nMueve el
         evento rojo al primer lugar y guarda el escenario. Ahora deberías poder ganar el juego.</string>
-    <string name="message_tutorial_events_priority_step_7_secondary">Puedes reordenar los Eventos manteniendo pulsada
-        esta icono y arrastrando el evento al lugar correcto.</string>
+    <string name="message_tutorial_events_priority_step_7_secondary">Puedes reordenar los Eventos manteniendo pulsado este icono y arrastrando el evento al lugar correcto.</string>
 
     <string name="message_tutorial_events_priority_step_8">Como de costumbre, inicia primero tu escenario y luego el
         juego. \n\nSi aún no puedes ganar, asegúrate de que cada evento funciona por sí solo usando las funciones de

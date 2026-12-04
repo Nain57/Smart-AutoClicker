@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Екран</string>
+    <string name="system_broadcast_category_power">Живлення</string>
+    <string name="system_broadcast_category_connectivity">Підключення</string>
+    <string name="system_broadcast_category_sound">Звук</string>
+    <string name="system_broadcast_category_time">Час</string>
+    <string name="system_broadcast_category_applications">Програми</string>
+    <string name="system_broadcast_category_storage">Пам\'ять</string>
+    <string name="system_broadcast_category_device">Пристрій</string>
+    <string name="system_broadcast_category_users">Користувачі та робочий профіль</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Екран увімкнено</string>
+    <string name="system_broadcast_screen_off">Екран вимкнено</string>
+    <string name="system_broadcast_user_present">Пристрій розблоковано</string>
+    <string name="system_broadcast_dreaming_started">Заставку запущено</string>
+    <string name="system_broadcast_dreaming_stopped">Заставку зупинено</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Зарядний пристрій підключено</string>
+    <string name="system_broadcast_power_disconnected">Зарядний пристрій відключено</string>
+    <string name="system_broadcast_charging">Батарея заряджається</string>
+    <string name="system_broadcast_discharging">Батарея розряджається</string>
+    <string name="system_broadcast_battery_changed">Рівень або стан батареї змінився</string>
+    <string name="system_broadcast_battery_low">Низький заряд батареї</string>
+    <string name="system_broadcast_battery_okay">Заряд батареї більше не низький</string>
+    <string name="system_broadcast_power_save_mode_changed">Режим енергозбереження змінено</string>
+    <string name="system_broadcast_device_idle_mode_changed">Режим Doze змінено</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Режим польоту змінено</string>
+    <string name="system_broadcast_connectivity_changed">Підключення до мережі змінилося</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi увімкнено або вимкнено</string>
+    <string name="system_broadcast_wifi_network_state_changed">Підключення Wi-Fi змінилося</string>
+    <string name="system_broadcast_nfc_state_changed">NFC увімкнено або вимкнено</string>
+    <string name="system_broadcast_data_saver_changed">Режим заощадження трафіку змінено</string>
+    <string name="system_broadcast_location_mode_changed">Геолокацію увімкнено або вимкнено</string>
+    <string name="system_broadcast_location_providers_changed">Джерела геолокації змінилися</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Дротову гарнітуру підключено або відключено</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI підключено або відключено</string>
+    <string name="system_broadcast_audio_becoming_noisy">Звук ось-ось перемкнеться на динамік</string>
+    <string name="system_broadcast_ringer_mode_changed">Режим дзвінка змінено</string>
+    <string name="system_broadcast_do_not_disturb_changed">Режим «Не турбувати» змінено</string>
+    <string name="system_broadcast_microphone_mute_changed">Мікрофон вимкнено або увімкнено</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Щохвилини</string>
+    <string name="system_broadcast_time_changed">Час встановлено</string>
+    <string name="system_broadcast_date_changed">Дата змінилася</string>
+    <string name="system_broadcast_timezone_changed">Часовий пояс змінено</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Наступний будильник змінено</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Програму встановлено</string>
+    <string name="system_broadcast_package_replaced">Програму оновлено</string>
+    <string name="system_broadcast_package_removed">Програму видалено</string>
+    <string name="system_broadcast_package_fully_removed">Програму та її дані видалено</string>
+    <string name="system_broadcast_package_changed">Програму увімкнено, вимкнено або змінено</string>
+    <string name="system_broadcast_package_data_cleared">Дані програми очищено</string>
+    <string name="system_broadcast_package_restarted">Програму примусово зупинено</string>
+    <string name="system_broadcast_packages_suspended">Програми призупинено</string>
+    <string name="system_broadcast_packages_unsuspended">Програми більше не призупинено</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">Зовнішній накопичувач підключено</string>
+    <string name="system_broadcast_media_unmounted">Зовнішній накопичувач відключено</string>
+    <string name="system_broadcast_media_eject">Зовнішній накопичувач виймається</string>
+    <string name="system_broadcast_media_removed">Зовнішній накопичувач вийнято</string>
+    <string name="system_broadcast_media_bad_removal">Зовнішній накопичувач вийнято без відключення</string>
+    <string name="system_broadcast_media_checking">Зовнішній накопичувач перевіряється</string>
+    <string name="system_broadcast_media_unmountable">Не вдається підключити зовнішній накопичувач</string>
+    <string name="system_broadcast_media_scanner_started">Пошук медіафайлів розпочато</string>
+    <string name="system_broadcast_media_scanner_finished">Пошук медіафайлів завершено</string>
+    <string name="system_broadcast_device_storage_low">Мало вільного місця</string>
+    <string name="system_broadcast_device_storage_ok">Вільного місця знову достатньо</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Конфігурація пристрою змінилася</string>
+    <string name="system_broadcast_locale_changed">Мову змінено</string>
+    <string name="system_broadcast_input_method_changed">Клавіатуру змінено</string>
+    <string name="system_broadcast_camera_button">Довге натискання кнопки камери</string>
+    <string name="system_broadcast_usb_device_attached">USB-пристрій підключено</string>
+    <string name="system_broadcast_usb_device_detached">USB-пристрій відключено</string>
+    <string name="system_broadcast_dock_event">Пристрій підключено до док-станції або відключено від неї</string>
+    <string name="system_broadcast_enter_car_mode">Автомобільний режим увімкнено</string>
+    <string name="system_broadcast_exit_car_mode">Автомобільний режим вимкнено</string>
+    <string name="system_broadcast_enter_desk_mode">Настільний режим увімкнено</string>
+    <string name="system_broadcast_exit_desk_mode">Настільний режим вимкнено</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">Користувача переведено на передній план</string>
+    <string name="system_broadcast_user_background">Користувача переведено у фон</string>
+    <string name="system_broadcast_managed_profile_added">Робочий профіль додано</string>
+    <string name="system_broadcast_managed_profile_removed">Робочий профіль видалено</string>
+    <string name="system_broadcast_managed_profile_available">Робочий профіль увімкнено</string>
+    <string name="system_broadcast_managed_profile_unavailable">Робочий профіль вимкнено</string>
+    <string name="system_broadcast_managed_profile_unlocked">Робочий профіль розблоковано</string>
+</resources>

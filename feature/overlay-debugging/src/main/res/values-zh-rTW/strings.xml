@@ -34,6 +34,8 @@
     </plurals>
     <string name="content_desc_expand_event_group">展開群組</string>
     <string name="content_desc_collapse_event_group">收合群組</string>
+    <string name="item_event_occurrence_details_header_expression">條件運算式</string>
+    <string name="item_event_occurrence_details_not_evaluated">未評估：它無法改變事件結果</string>
     <string name="item_event_occurrence_details_image_confidence">信賴度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">是否應被偵測到？</string>
     <string name="item_event_occurrence_details_image_fulfilled">是否已滿足？</string>

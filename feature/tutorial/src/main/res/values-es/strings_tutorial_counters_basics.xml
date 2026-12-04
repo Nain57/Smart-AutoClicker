@@ -17,7 +17,7 @@
 -->
 <resources>
     <string name="item_title_tutorial_counters_basics">Conceptos básicos de contadores</string>
-    <string name="item_desc_tutorial_counters_basics">Aprende a usar la acción Contador de cambios y la condición
+    <string name="item_desc_tutorial_counters_basics">Aprende a usar la acción Cambiar contador y la condición
         Contador alcanzado.</string>
     <string name="message_game_tutorial_counters_basics">Haz clic 10 veces en el objetivo azul, luego haz clic una vez
         en el objetivo rojo</string>
@@ -44,10 +44,10 @@
         la acción. \n\nEl tutorial continuará una vez que el clic esté guardado.</string>
 
     <string name="message_tutorial_counters_basics_step_7">También necesitamos contar cuántas veces hemos hecho clic en
-        el objetivo azul. Esto se puede lograr con una acción Contador de cambios, añadiendo uno cada vez que hacemos
+        el objetivo azul. Esto se puede lograr con una acción Cambiar contador, añadiendo uno cada vez que hacemos
         clic. \n\nHaz clic de nuevo en el botón de crear para añadir una segunda acción.</string>
 
-    <string name="message_tutorial_counters_basics_step_8">Selecciona la acción Contador de cambios para incrementar un
+    <string name="message_tutorial_counters_basics_step_8">Selecciona la acción Cambiar contador para incrementar un
         contador cada vez que se haga clic en el objetivo azul.</string>
 
     <string name="message_tutorial_counters_basics_step_9">Primero, necesitamos elegir qué contador actualizar. Haz clic
@@ -81,7 +81,7 @@
         activar este evento cuando un contador alcance un valor específico.</string>
 
     <string name="message_tutorial_counters_basics_step_17">Selecciona el contador que creaste antes (el que cuenta los
-        clics azules) para usarlo como disparador.</string>
+        clics azules) para usarlo en la condición de disparo.</string>
 
     <string name="message_tutorial_counters_basics_step_18">Ahora establece la comparación para que la condición se
         cumpla cuando el contador sea igual a 10. Hay varios operadores de comparación, pero aquí necesitamos comprobar
@@ -101,7 +101,7 @@
         \n\nEl tutorial continuará una vez que el clic esté guardado.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Ahora crea una segunda acción para reiniciar el contador.
-        Haz clic de nuevo en el botón de crear y selecciona la acción Contador de cambios.</string>
+        Haz clic de nuevo en el botón de crear y selecciona la acción Cambiar contador.</string>
 
     <string name="message_tutorial_counters_basics_step_23">Queremos establecer el contador de clics azules en 0, así
         que primero, selecciona el contador de clics azules.</string>
@@ -123,7 +123,7 @@
         y observa cómo Klick\'r gestiona el conteo por ti.</string>
 
     <string name="message_tutorial_counters_basics_step_28">¡Bien hecho! Has aprendido a usar Contadores para registrar
-        valores a lo largo de múltiples eventos. \n\nCombinado con la acción Contador de cambios y la condición
+        valores a lo largo de múltiples eventos. \n\nCombinado con la acción Cambiar contador y la condición
         Contador alcanzado, ahora puedes crear automatizaciones que reaccionen a patrones repetidos.</string>
 
 </resources>

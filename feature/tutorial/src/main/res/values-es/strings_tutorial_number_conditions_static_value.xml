@@ -84,8 +84,6 @@
     <string name="message_tutorial_number_conditions_static_value_step_18">Debes seleccionar la posición exacta a pulsar, por lo que necesitas reiniciar
         el juego para mostrar el botón y luego seleccionar su posición.\n\nUna vez que la posición sea correcta,
         haz clic en el botón de validación para guardarla.</string>
-    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">No puedes interactuar con el juego mientras el selector de posición esté
-        visible, pero puedes usar este botón para mostrarlo y ocultarlo, permitiéndote eliminar esa restricción cuando quieras.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_19">¡El clic ahora está correctamente configurado!\n\nHaz clic en el botón guardar para
         registrarlo y volver a la lista de Acciones.</string>

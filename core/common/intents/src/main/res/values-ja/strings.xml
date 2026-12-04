@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">画面</string>
+    <string name="system_broadcast_category_power">電源</string>
+    <string name="system_broadcast_category_connectivity">接続</string>
+    <string name="system_broadcast_category_sound">サウンド</string>
+    <string name="system_broadcast_category_time">時刻</string>
+    <string name="system_broadcast_category_applications">アプリ</string>
+    <string name="system_broadcast_category_storage">ストレージ</string>
+    <string name="system_broadcast_category_device">端末</string>
+    <string name="system_broadcast_category_users">ユーザーと仕事用プロファイル</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">画面オン</string>
+    <string name="system_broadcast_screen_off">画面オフ</string>
+    <string name="system_broadcast_user_present">端末のロック解除</string>
+    <string name="system_broadcast_dreaming_started">スクリーンセーバー開始</string>
+    <string name="system_broadcast_dreaming_stopped">スクリーンセーバー終了</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">充電器の接続</string>
+    <string name="system_broadcast_power_disconnected">充電器の取り外し</string>
+    <string name="system_broadcast_charging">充電中</string>
+    <string name="system_broadcast_discharging">放電中</string>
+    <string name="system_broadcast_battery_changed">電池残量または状態の変化</string>
+    <string name="system_broadcast_battery_low">電池残量の低下</string>
+    <string name="system_broadcast_battery_okay">電池残量の回復</string>
+    <string name="system_broadcast_power_save_mode_changed">バッテリーセーバーの変更</string>
+    <string name="system_broadcast_device_idle_mode_changed">Doze モードの変更</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">機内モードの変更</string>
+    <string name="system_broadcast_connectivity_changed">ネットワーク接続の変化</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi のオン/オフ</string>
+    <string name="system_broadcast_wifi_network_state_changed">Wi-Fi 接続の変化</string>
+    <string name="system_broadcast_nfc_state_changed">NFC のオン/オフ</string>
+    <string name="system_broadcast_data_saver_changed">データセーバーの変更</string>
+    <string name="system_broadcast_location_mode_changed">位置情報のオン/オフ</string>
+    <string name="system_broadcast_location_providers_changed">位置情報プロバイダの変更</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">有線ヘッドセットの接続/取り外し</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI の接続/取り外し</string>
+    <string name="system_broadcast_audio_becoming_noisy">音声出力がスピーカーに切り替わる直前</string>
+    <string name="system_broadcast_ringer_mode_changed">着信音モードの変更</string>
+    <string name="system_broadcast_do_not_disturb_changed">サイレントモードの変更</string>
+    <string name="system_broadcast_microphone_mute_changed">マイクのミュート/ミュート解除</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">毎分</string>
+    <string name="system_broadcast_time_changed">時刻の設定</string>
+    <string name="system_broadcast_date_changed">日付の変更</string>
+    <string name="system_broadcast_timezone_changed">タイムゾーンの変更</string>
+    <string name="system_broadcast_next_alarm_clock_changed">次のアラームの変更</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">アプリのインストール</string>
+    <string name="system_broadcast_package_replaced">アプリの更新</string>
+    <string name="system_broadcast_package_removed">アプリの削除</string>
+    <string name="system_broadcast_package_fully_removed">アプリとデータの削除</string>
+    <string name="system_broadcast_package_changed">アプリの有効化、無効化または変更</string>
+    <string name="system_broadcast_package_data_cleared">アプリデータの消去</string>
+    <string name="system_broadcast_package_restarted">アプリの強制停止</string>
+    <string name="system_broadcast_packages_suspended">アプリの一時停止</string>
+    <string name="system_broadcast_packages_unsuspended">アプリの一時停止の解除</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">外部ストレージのマウント</string>
+    <string name="system_broadcast_media_unmounted">外部ストレージのマウント解除</string>
+    <string name="system_broadcast_media_eject">外部ストレージの取り出し中</string>
+    <string name="system_broadcast_media_removed">外部ストレージの取り外し</string>
+    <string name="system_broadcast_media_bad_removal">マウント解除前の外部ストレージの取り外し</string>
+    <string name="system_broadcast_media_checking">外部ストレージのチェック中</string>
+    <string name="system_broadcast_media_unmountable">外部ストレージのマウント不可</string>
+    <string name="system_broadcast_media_scanner_started">メディアスキャン開始</string>
+    <string name="system_broadcast_media_scanner_finished">メディアスキャン完了</string>
+    <string name="system_broadcast_device_storage_low">ストレージの空き容量不足</string>
+    <string name="system_broadcast_device_storage_ok">ストレージの空き容量の回復</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">端末の構成の変更</string>
+    <string name="system_broadcast_locale_changed">言語の変更</string>
+    <string name="system_broadcast_input_method_changed">キーボードの変更</string>
+    <string name="system_broadcast_camera_button">カメラボタンの長押し</string>
+    <string name="system_broadcast_usb_device_attached">USB デバイスの接続</string>
+    <string name="system_broadcast_usb_device_detached">USB デバイスの取り外し</string>
+    <string name="system_broadcast_dock_event">端末のドッキング/ドッキング解除</string>
+    <string name="system_broadcast_enter_car_mode">車モード開始</string>
+    <string name="system_broadcast_exit_car_mode">車モード終了</string>
+    <string name="system_broadcast_enter_desk_mode">デスクモード開始</string>
+    <string name="system_broadcast_exit_desk_mode">デスクモード終了</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">ユーザーのフォアグラウンドへの切り替え</string>
+    <string name="system_broadcast_user_background">ユーザーのバックグラウンドへの切り替え</string>
+    <string name="system_broadcast_managed_profile_added">仕事用プロファイルの追加</string>
+    <string name="system_broadcast_managed_profile_removed">仕事用プロファイルの削除</string>
+    <string name="system_broadcast_managed_profile_available">仕事用プロファイルのオン</string>
+    <string name="system_broadcast_managed_profile_unavailable">仕事用プロファイルのオフ</string>
+    <string name="system_broadcast_managed_profile_unlocked">仕事用プロファイルのロック解除</string>
+</resources>

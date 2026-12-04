@@ -22,7 +22,7 @@
     <string name="backup_home_export_desc">اختر السيناريوهات المراد حفظها، ثم اختر مكان حفظ الملف.</string>
     <string name="backup_home_export_button">اختيار السيناريوهات</string>
     <string name="backup_home_import_title">استيراد السيناريوهات</string>
-    <string name="backup_home_import_desc">افتح نسخة احتياطية من Klick\'r، وراجع محتواها، ثم أضفه إلى قائمتك.</string>
+    <string name="backup_home_import_desc">افتح نسخة احتياطية من Klick\'r، وراجع محتواها، ثم أضفها إلى قائمتك.</string>
     <string name="backup_home_import_button">تحديد ملف نسخ احتياطي</string>
     <string name="backup_home_size_note">تُضمَّن صور الشروط، لذا قد تنتج السيناريوهات الذكية نسخًا احتياطية كبيرة.</string>
     <string name="backup_export_select_all">تحديد الكل</string>

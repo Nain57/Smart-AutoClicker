@@ -8,7 +8,7 @@
 * (at your option) any later version.
 -->
 <resources>
-    <string name="default_dumb_click_name">نقر</string>
+    <string name="default_dumb_click_name">نقرة</string>
     <string name="default_dumb_gesture_name">إيماءة</string>
     <string name="default_dumb_pause_name">انتظار</string>
 </resources>

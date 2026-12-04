@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">Escenarios</string>
     <string name="activity_settings_title">Ajustes</string>
     <string name="dialog_title_add_scenario">Nuevo escenario</string>
-    <string name="menu_item_title_cancel">Cancelar</string>
     <string name="menu_item_title_search">Buscar</string>
     <string name="menu_item_title_settings">Ajustes</string>
     <string name="item_scenario_last_used_never">Nunca usado</string>
@@ -76,14 +75,14 @@
     <string name="item_scenario_duration_minutes">%1$s min</string>
     <string name="item_scenario_duration_hours">%1$s h</string>
     <string name="item_scenario_duration_hours_minutes">%1$s h %2$s min</string>
-    <string name="item_desc_dumb_scenario">La experiencia normal de clic automático.\nSimplemente coloque clics y gestos en la pantalla.</string>
+    <string name="item_desc_dumb_scenario">La experiencia normal de clic automático.\nSimplemente coloca clics y gestos en la pantalla.</string>
     <string name="item_desc_dumb_scenario_max_duration">Se detiene después de %1$s</string>
-    <string name="item_desc_smart_scenario">Utilice la detección de imágenes para crear casos de uso complejos.</string>
-    <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo profesional</string>
+    <string name="item_desc_smart_scenario">Usa la detección de imágenes para crear casos de uso complejos.</string>
+    <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo Pro</string>
     <string name="message_empty_scenario_list">Crea tu primer escenario y empieza a automatizar tareas en tu teléfono</string>
     <string name="message_scenario_smart_empty">Inícialo para crear tu primer evento.</string>
     <string name="message_scenario_dumb_empty">Inícialo para crear tu primera acción.</string>
-    <string name="message_delete_scenario">Esto eliminará %1$s. Estás seguro ?</string>
+    <string name="message_delete_scenario">Esto eliminará %1$s. ¿Estás seguro?</string>
     <string name="button_text_create_scenario">Crear un escenario</string>
     <string name="button_scenario_rename">Renombrar</string>
     <string name="button_scenario_copy">Copiar</string>
@@ -97,11 +96,11 @@
     <string name="field_show_scenario_filters_ui_title">Mostrar filtros de escenarios</string>
     <string name="field_show_scenario_filters_ui_desc">Muestra u oculta los filtros en la pantalla de lista de escenarios.</string>
     <string name="field_legacy_action_ui_title">IU de acción heredada</string>
-    <string name="field_legacy_action_ui_desc">Cambie la visualización de acciones por una lista. Útil para escenarios complejos.</string>
-    <string name="field_legacy_notification_ui_title">UI de notificación heredada</string>
-    <string name="field_legacy_notification_ui_desc">Utilice los botones del sistema en lugar de los botones de iconos en la notificación.</string>
+    <string name="field_legacy_action_ui_desc">Muestra las acciones en forma de lista. Útil para escenarios complejos.</string>
+    <string name="field_legacy_notification_ui_title">IU de notificación heredada</string>
+    <string name="field_legacy_notification_ui_desc">Usa los botones del sistema en lugar de los botones con iconos en la notificación.</string>
     <string name="field_force_entire_screen_title">Forzar pantalla completa</string>
-    <string name="field_force_entire_screen_desc">Fuerce el selector de captura de pantalla a \"Pantalla completa\". Puede que no funcione dependiendo de su dispositivo</string>
+    <string name="field_force_entire_screen_desc">Fuerza el selector de captura de pantalla a \"Pantalla completa\". Puede que no funcione según tu dispositivo</string>
     <string name="field_show_on_lock_screen_title">Mostrar en la pantalla de bloqueo</string>
     <string name="field_show_on_lock_screen_desc">Mantener el menú flotante visible cuando el dispositivo está bloqueado.</string>
     <string name="field_input_block_workaround_title">Desbloquear pantalla táctil</string>
@@ -114,13 +113,13 @@
     <string name="dialog_title_copy_scenario">Copiar escenario</string>
     <string name="dialog_title_rename_scenario">Renombrar escenario</string>
     <string name="dialog_condition_migration_title">Migración</string>
-    <string name="message_condition_migration_desc">El formato de las imágenes de Klick\'r ha cambiado y es necesario actualizar su escenario.         Esto puede tardar unos minutos dependiendo de la cantidad de condiciones para migrar.</string>
-    <string name="message_condition_migration_count">%1$d Imagen Condiciones para migrar.</string>
-    <string name="message_condition_migration_success">Todas las condiciones de imagen migraron.</string>
-    <string name="message_condition_migration_error">Algunas condiciones no se pudieron migrar. Por favor revise sus escenarios.</string>
-    <string name="button_condition_migration_start">Emigrar</string>
-    <string name="button_condition_migration_running">Migrar</string>
-    <string name="button_condition_migration_finished">DE ACUERDO</string>
+    <string name="message_condition_migration_desc">El formato de las imágenes de Klick\'r ha cambiado y es necesario actualizar tu escenario.         Esto puede tardar unos minutos dependiendo de la cantidad de condiciones para migrar.</string>
+    <string name="message_condition_migration_count">%1$d condiciones de imagen por migrar.</string>
+    <string name="message_condition_migration_success">Todas las condiciones de imagen se han migrado.</string>
+    <string name="message_condition_migration_error">Algunas condiciones no se pudieron migrar. Revisa tus escenarios.</string>
+    <string name="button_condition_migration_start">Migrar</string>
+    <string name="button_condition_migration_running">Migrando</string>
+    <string name="button_condition_migration_finished">Aceptar</string>
     <string name="content_desc_tile_slot">Mosaico de ajustes rápidos %1$d</string>
 
     <!-- Overlay scenario picker -->

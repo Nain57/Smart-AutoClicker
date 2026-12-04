@@ -74,8 +74,7 @@
         modificando l\'Evento del bersaglio blu.</string>
 
     <string name="message_tutorial_events_state_step_13">Il bersaglio blu è il primo da cliccare, quindi il suo Evento
-        deve partire abilitato; nessuna modifica necessaria qui. \n\nDobbiamo solo aggiungere un\'azione \"Attiva/
-        disattiva evento\" in modo che quando si clicca sul bersaglio blu, l\'Evento del bersaglio rosso venga abilitato
+        deve partire abilitato; nessuna modifica necessaria qui. \n\nDobbiamo solo aggiungere un\'azione \"Cambia stato evento\" in modo che quando si clicca sul bersaglio blu, l\'Evento del bersaglio rosso venga abilitato
         e gli altri disabilitati. Tocca l\'area Azioni per aggiungere questa azione.</string>
 
     <string name="message_tutorial_events_state_step_14">Seleziona il tipo di azione \"Cambia stato evento\".</string>
@@ -145,7 +144,7 @@
 
     <string name="message_tutorial_events_state_step_32">Hai vinto! \n\nControllando quali Eventi sono attivi in ogni
         momento, lo scenario sa sempre esattamente quale bersaglio cercare dopo — nessun fotogramma sprecato a
-        controllare bersagli fuori sequenza. \n\nÈ così che l\'azione Attiva/disattiva evento ti permette di creare
+        controllare bersagli fuori sequenza. \n\nÈ così che l\'azione Cambia stato evento ti permette di creare
         un\'automazione sequenziale e guidata dallo stato.</string>
 
 </resources>

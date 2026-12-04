@@ -44,10 +44,10 @@
     <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">条件运算符选择器</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_8">AND 已经是默认运算符，所以我们准备好了。
-        \n\n现在打开"动作"部分，创建一个新的点击动作。</string>
+        \n\n现在打开"操作"部分，创建一个新的点击操作。</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">我们要点击蓝色目标，因此选择位置类型"按条件"，并选择蓝色目标的图像条件。
-        \n\n完成后，保存点击动作，然后保存事件和场景，并返回游戏。</string>
+        \n\n完成后，保存点击操作，然后保存事件和场景，并返回游戏。</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_10">启动你的场景并开始游戏以获胜！
         \n\n如果无效，请检查两个条件是否均已正确捕获，以及点击时长是否设置为 1ms。</string>

@@ -16,15 +16,15 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="header_starting_detection">Démarrage de la détéction</string>
+    <string name="header_starting_detection">Démarrage de la détection</string>
 
     <string name="message_billing">Cette application est open source et créée avec amour par des personnes travaillant sur leur temps libre.\n\n
         Soutenez le développement en regardant une publicité, ou achetez Klick\'r Pro pour supprimer les publicités pour toujours !</string>
     <string name="message_billing_success">Merci d\'avoir acheté\nKlick\'r Pro !</string>
 
-    <string name="button_text_watch_ad_loading">Chargement de la pub</string>
+    <string name="button_text_watch_ad_loading">Chargement de la publicité</string>
     <string name="button_text_watch_ad">Regarder une publicité</string>
-    <string name="button_text_watch_ad_error">Erreur d\'annonce</string>
+    <string name="button_text_watch_ad_error">Erreur de publicité</string>
     <string name="button_text_buy_pro_loading">Acheter Pro</string>
     <string name="button_text_buy_pro">Acheter Pro (%1$s)</string>
     <string name="button_text_understood">Compris</string>

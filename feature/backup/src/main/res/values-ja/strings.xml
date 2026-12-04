@@ -79,7 +79,7 @@
     <string name="backup_import_status_failed">インポートされませんでした</string>
     <string name="backup_keep_open_import">インポートが終わるまで Klick\'r を開いたままにしてください。</string>
     <string name="backup_import_success">インポートが完了しました</string>
-    <string name="backup_screen_size_warning">一部のシナリオは画面サイズの異なる端末で作成されました。使用する前に条件と操作の位置を確認してください。</string>
+    <string name="backup_screen_size_warning">一部のシナリオは画面サイズの異なる端末で作成されました。使用する前に条件とアクションの位置を確認してください。</string>
     <string name="backup_import_read_error_title">このバックアップを開けません</string>
     <string name="backup_import_error_title">インポートに失敗しました</string>
     <string name="backup_export_error_title">エクスポートに失敗しました</string>

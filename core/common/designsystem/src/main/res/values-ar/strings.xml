@@ -16,10 +16,10 @@
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="ds_dropdown_label_time_unit_ms">آنسة</string>
-    <string name="ds_dropdown_label_time_unit_s">ق</string>
+    <string name="ds_dropdown_label_time_unit_ms">مللي ثانية</string>
+    <string name="ds_dropdown_label_time_unit_s">ثانية</string>
     <string name="ds_dropdown_label_time_unit_min">دقيقة</string>
-    <string name="ds_dropdown_label_time_unit_h">ح</string>
+    <string name="ds_dropdown_label_time_unit_h">ساعة</string>
     <string name="ds_dropdown_label_time_unit">وحدة الوقت</string>
 
     <string name="ds_content_desc_clear_text">مسح النص</string>
@@ -46,7 +46,7 @@
     <plurals name="ds_scenario_group_count">
         <item quantity="zero">%1$s مجموعة</item>
         <item quantity="one">مجموعة واحدة</item>
-        <item quantity="two">مجموعتين</item>
+        <item quantity="two">مجموعتان</item>
         <item quantity="few">%1$s مجموعات</item>
         <item quantity="many">%1$s مجموعة</item>
         <item quantity="other">%1$s مجموعة</item>

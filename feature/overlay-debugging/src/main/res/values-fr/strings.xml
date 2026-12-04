@@ -19,8 +19,8 @@
 
     <!-- Debug Report root dialog ================================================================================== -->
 
-    <string name="dialog_overlay_title_debug_report">Rapport de debug</string>
-    <string name="menu_item_debug_report_overview">Overview</string>
+    <string name="dialog_overlay_title_debug_report">Rapport de débogage</string>
+    <string name="menu_item_debug_report_overview">Aperçu</string>
     <string name="menu_item_debug_report_timeline">Chronologie</string>
 
     <!-- Debug Report Overview Tab-->
@@ -31,14 +31,14 @@
 
     <!-- Debug Report Timeline Tab -->
     <string name="title_event_occurrence_empty">Aucun évènement</string>
-    <string name="desc_event_occurrence_empty">Aucun évènement n\'a été executé durant la dernière session</string>
-    <string name="item_event_occurrence_frame_number">Écran #%1$d</string>
-    <string name="item_event_occurrence_one_condition_fulfilled">Remplie: %1$s</string>
-    <string name="item_event_occurrence_one_condition_unfulfilled">Non remplie: %1$s</string>
+    <string name="desc_event_occurrence_empty">Aucun évènement n\'a été exécuté durant la dernière session du scénario.</string>
+    <string name="item_event_occurrence_frame_number">Image #%1$d</string>
+    <string name="item_event_occurrence_one_condition_fulfilled">Remplie : %1$s</string>
+    <string name="item_event_occurrence_one_condition_unfulfilled">Non remplie : %1$s</string>
     <string name="item_event_occurrence_several_condition_processed">%1$d conditions traitées</string>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
-    <string name="item_event_occurrence_hold_duration">Maintenu depuis %1$.1fs</string>
-    <string name="item_event_occurrence_released">Relâché: %1$s</string>
+    <string name="item_event_occurrence_hold_duration">Durée de maintien %1$.1fs</string>
+    <string name="item_event_occurrence_released">Relâché : %1$s</string>
     <string name="item_event_occurrence_release_reason_unfulfilled">Non rempli</string>
     <string name="item_event_occurrence_release_reason_actions_completed">Actions terminées</string>
     <string name="item_event_occurrence_release_reason_duration_elapsed">Durée écoulée</string>
@@ -51,7 +51,7 @@
 
     <!-- Debug Report Timeline filters dialog ====================================================================== -->
 
-    <string name="dialog_overlay_title_timeline_filters">Filtres</string>
+    <string name="dialog_overlay_title_timeline_filters">Filtres de la chronologie</string>
 
     <string name="field_debug_filter_events_title">Évènements</string>
     <string name="field_debug_filter_events_show_desc_on">Afficher les occurrences des évènements dans la chronologie</string>
@@ -66,7 +66,7 @@
 
     <string name="field_debug_filter_events_show_title">Filtres</string>
     <string name="field_debug_filter_events_show_select_desc">%1$d évènements</string>
-    <string name="field_debug_filter_events_show_select_desc_none">Aucun évènements</string>
+    <string name="field_debug_filter_events_show_select_desc_none">Aucun évènement</string>
 
 
     <!-- Debug Report Event Occurrence dialog ====================================================================== -->
@@ -77,24 +77,26 @@
 
     <!-- Event groups state -->
     <plurals name="item_event_group_events_count">
-        <item quantity="one">%1$d événement</item>
-        <item quantity="many">%1$d d\'événements</item>
-        <item quantity="other">%1$d événements</item>
+        <item quantity="one">%1$d évènement</item>
+        <item quantity="many">%1$d d\'évènements</item>
+        <item quantity="other">%1$d évènements</item>
     </plurals>
     <string name="content_desc_expand_event_group">Déplier le groupe</string>
     <string name="content_desc_collapse_event_group">Replier le groupe</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_image_confidence">Confidence: %1$.2f/%2$.2f</string>
+    <string name="item_event_occurrence_details_header_expression">Expression des conditions</string>
+    <string name="item_event_occurrence_details_not_evaluated">Non évaluée : elle ne pouvait pas changer le résultat de l\'évènement</string>
+    <string name="item_event_occurrence_details_image_confidence">Fiabilité : %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Doit être détectée ?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Est remplie ?</string>
-    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast reçu: %1$s</string>
-    <string name="item_event_occurrence_details_trigger_desc_timer">Timer atteint: %1$s</string>
-    <string name="item_event_occurrence_details_trigger_desc_counter">Compteur atteint: %1$s %2$s %3$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast reçu : %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_timer">Minuteur atteint : %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_counter">Compteur atteint : %1$s %2$s %3$s</string>
 
     <!-- Debug Report Event Occurrence counters Tab -->
     <string name="title_event_occurrence_counters_empty">Aucun compteur</string>
-    <string name="desc_event_occurrence_counters_empty">Aucun compteur n\'est défini pour ce scénario</string>
+    <string name="desc_event_occurrence_counters_empty">Aucun compteur n\'est défini pour ce scénario.</string>
 
     <!-- Debug Report Event Occurrence events state Tab -->
 

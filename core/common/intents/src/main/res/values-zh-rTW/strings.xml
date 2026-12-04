@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">螢幕</string>
+    <string name="system_broadcast_category_power">電源</string>
+    <string name="system_broadcast_category_connectivity">網路</string>
+    <string name="system_broadcast_category_sound">音效</string>
+    <string name="system_broadcast_category_time">時間</string>
+    <string name="system_broadcast_category_applications">應用程式</string>
+    <string name="system_broadcast_category_storage">儲存空間</string>
+    <string name="system_broadcast_category_device">裝置</string>
+    <string name="system_broadcast_category_users">使用者和工作資料夾</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">螢幕已開啟</string>
+    <string name="system_broadcast_screen_off">螢幕已關閉</string>
+    <string name="system_broadcast_user_present">裝置已解鎖</string>
+    <string name="system_broadcast_dreaming_started">螢幕保護程式已啟動</string>
+    <string name="system_broadcast_dreaming_stopped">螢幕保護程式已停止</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">已接上充電器</string>
+    <string name="system_broadcast_power_disconnected">已拔除充電器</string>
+    <string name="system_broadcast_charging">電池充電中</string>
+    <string name="system_broadcast_discharging">電池放電中</string>
+    <string name="system_broadcast_battery_changed">電池電量或狀態已變更</string>
+    <string name="system_broadcast_battery_low">電池電量不足</string>
+    <string name="system_broadcast_battery_okay">電池電量已恢復</string>
+    <string name="system_broadcast_power_save_mode_changed">省電模式已變更</string>
+    <string name="system_broadcast_device_idle_mode_changed">休眠模式已變更</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">飛航模式已變更</string>
+    <string name="system_broadcast_connectivity_changed">網路連線已變更</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi 已開啟或關閉</string>
+    <string name="system_broadcast_wifi_network_state_changed">Wi-Fi 連線已變更</string>
+    <string name="system_broadcast_nfc_state_changed">NFC 已開啟或關閉</string>
+    <string name="system_broadcast_data_saver_changed">數據節省模式已變更</string>
+    <string name="system_broadcast_location_mode_changed">定位已開啟或關閉</string>
+    <string name="system_broadcast_location_providers_changed">定位來源已變更</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">有線耳機已插入或拔除</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI 已插入或拔除</string>
+    <string name="system_broadcast_audio_becoming_noisy">音訊輸出即將切換到喇叭</string>
+    <string name="system_broadcast_ringer_mode_changed">鈴聲模式已變更</string>
+    <string name="system_broadcast_do_not_disturb_changed">零打擾模式已變更</string>
+    <string name="system_broadcast_microphone_mute_changed">麥克風已靜音或取消靜音</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">每分鐘</string>
+    <string name="system_broadcast_time_changed">時間已設定</string>
+    <string name="system_broadcast_date_changed">日期已變更</string>
+    <string name="system_broadcast_timezone_changed">時區已變更</string>
+    <string name="system_broadcast_next_alarm_clock_changed">下一個鬧鐘已變更</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">應用程式已安裝</string>
+    <string name="system_broadcast_package_replaced">應用程式已更新</string>
+    <string name="system_broadcast_package_removed">應用程式已移除</string>
+    <string name="system_broadcast_package_fully_removed">應用程式及其資料已移除</string>
+    <string name="system_broadcast_package_changed">應用程式已啟用、停用或修改</string>
+    <string name="system_broadcast_package_data_cleared">應用程式資料已清除</string>
+    <string name="system_broadcast_package_restarted">應用程式已被強制停止</string>
+    <string name="system_broadcast_packages_suspended">應用程式已暫停</string>
+    <string name="system_broadcast_packages_unsuspended">應用程式已取消暫停</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">外部儲存空間已掛接</string>
+    <string name="system_broadcast_media_unmounted">外部儲存空間已卸載</string>
+    <string name="system_broadcast_media_eject">外部儲存空間正在退出</string>
+    <string name="system_broadcast_media_removed">外部儲存空間已移除</string>
+    <string name="system_broadcast_media_bad_removal">外部儲存空間未卸載就被移除</string>
+    <string name="system_broadcast_media_checking">正在檢查外部儲存空間</string>
+    <string name="system_broadcast_media_unmountable">外部儲存空間無法掛接</string>
+    <string name="system_broadcast_media_scanner_started">媒體掃描已開始</string>
+    <string name="system_broadcast_media_scanner_finished">媒體掃描已完成</string>
+    <string name="system_broadcast_device_storage_low">儲存空間不足</string>
+    <string name="system_broadcast_device_storage_ok">儲存空間已恢復充足</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">裝置設定已變更</string>
+    <string name="system_broadcast_locale_changed">語言已變更</string>
+    <string name="system_broadcast_input_method_changed">鍵盤已變更</string>
+    <string name="system_broadcast_camera_button">已長按相機按鈕</string>
+    <string name="system_broadcast_usb_device_attached">USB 裝置已連接</string>
+    <string name="system_broadcast_usb_device_detached">USB 裝置已中斷連接</string>
+    <string name="system_broadcast_dock_event">裝置已放上或移出底座</string>
+    <string name="system_broadcast_enter_car_mode">已進入車用模式</string>
+    <string name="system_broadcast_exit_car_mode">已退出車用模式</string>
+    <string name="system_broadcast_enter_desk_mode">已進入桌面模式</string>
+    <string name="system_broadcast_exit_desk_mode">已退出桌面模式</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">使用者已切換到前景</string>
+    <string name="system_broadcast_user_background">使用者已切換到背景</string>
+    <string name="system_broadcast_managed_profile_added">工作資料夾已新增</string>
+    <string name="system_broadcast_managed_profile_removed">工作資料夾已移除</string>
+    <string name="system_broadcast_managed_profile_available">工作資料夾已開啟</string>
+    <string name="system_broadcast_managed_profile_unavailable">工作資料夾已關閉</string>
+    <string name="system_broadcast_managed_profile_unlocked">工作資料夾已解鎖</string>
+</resources>

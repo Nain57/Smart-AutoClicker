@@ -51,7 +51,7 @@
     <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">Селектор оператора умов</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_8">І вже є оператором за замовчуванням, тому
-        все готово. \n\nТепер відкрийте розділ Дії та створіть нову дію натискання.</string>
+        все готово. \n\nТепер відкрийте розділ Дії та створіть нову дію «Клік».</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">Ми хочемо натискати на синю ціль, тому
         виберіть тип позиції «За умовою» та вкажіть умову зображення синьої цілі.

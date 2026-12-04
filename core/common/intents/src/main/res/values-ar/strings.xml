@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">الشاشة</string>
+    <string name="system_broadcast_category_power">الطاقة</string>
+    <string name="system_broadcast_category_connectivity">الاتصال</string>
+    <string name="system_broadcast_category_sound">الصوت</string>
+    <string name="system_broadcast_category_time">الوقت</string>
+    <string name="system_broadcast_category_applications">التطبيقات</string>
+    <string name="system_broadcast_category_storage">التخزين</string>
+    <string name="system_broadcast_category_device">الجهاز</string>
+    <string name="system_broadcast_category_users">المستخدمون وملف العمل</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">تشغيل الشاشة</string>
+    <string name="system_broadcast_screen_off">إيقاف الشاشة</string>
+    <string name="system_broadcast_user_present">إلغاء قفل الجهاز</string>
+    <string name="system_broadcast_dreaming_started">بدء شاشة التوقف</string>
+    <string name="system_broadcast_dreaming_stopped">إيقاف شاشة التوقف</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">توصيل الشاحن</string>
+    <string name="system_broadcast_power_disconnected">فصل الشاحن</string>
+    <string name="system_broadcast_charging">البطارية قيد الشحن</string>
+    <string name="system_broadcast_discharging">البطارية تفرغ</string>
+    <string name="system_broadcast_battery_changed">تغيّر مستوى البطارية أو حالتها</string>
+    <string name="system_broadcast_battery_low">البطارية منخفضة</string>
+    <string name="system_broadcast_battery_okay">البطارية لم تعد منخفضة</string>
+    <string name="system_broadcast_power_save_mode_changed">تغيّر وضع توفير البطارية</string>
+    <string name="system_broadcast_device_idle_mode_changed">تغيّر وضع الغفوة (Doze)</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">تغيّر وضع الطيران</string>
+    <string name="system_broadcast_connectivity_changed">تغيّر الاتصال بالشبكة</string>
+    <string name="system_broadcast_wifi_state_changed">تشغيل Wi-Fi أو إيقافه</string>
+    <string name="system_broadcast_wifi_network_state_changed">تغيّر اتصال Wi-Fi</string>
+    <string name="system_broadcast_nfc_state_changed">تشغيل NFC أو إيقافه</string>
+    <string name="system_broadcast_data_saver_changed">تغيّر توفير البيانات</string>
+    <string name="system_broadcast_location_mode_changed">تشغيل الموقع أو إيقافه</string>
+    <string name="system_broadcast_location_providers_changed">تغيّر مزودو الموقع</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">توصيل سماعة رأس سلكية أو فصلها</string>
+    <string name="system_broadcast_hdmi_audio_plug">توصيل HDMI أو فصله</string>
+    <string name="system_broadcast_audio_becoming_noisy">الصوت على وشك التحول إلى مكبر الصوت</string>
+    <string name="system_broadcast_ringer_mode_changed">تغيّر وضع الرنين</string>
+    <string name="system_broadcast_do_not_disturb_changed">تغيّر وضع عدم الإزعاج</string>
+    <string name="system_broadcast_microphone_mute_changed">كتم الميكروفون أو إلغاء كتمه</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">كل دقيقة</string>
+    <string name="system_broadcast_time_changed">ضبط الوقت</string>
+    <string name="system_broadcast_date_changed">تغيّر التاريخ</string>
+    <string name="system_broadcast_timezone_changed">تغيّر المنطقة الزمنية</string>
+    <string name="system_broadcast_next_alarm_clock_changed">تغيّر المنبه التالي</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">تثبيت تطبيق</string>
+    <string name="system_broadcast_package_replaced">تحديث تطبيق</string>
+    <string name="system_broadcast_package_removed">إزالة تطبيق</string>
+    <string name="system_broadcast_package_fully_removed">إزالة تطبيق وبياناته</string>
+    <string name="system_broadcast_package_changed">تمكين تطبيق أو تعطيله أو تعديله</string>
+    <string name="system_broadcast_package_data_cleared">مسح بيانات تطبيق</string>
+    <string name="system_broadcast_package_restarted">فرض إيقاف تطبيق</string>
+    <string name="system_broadcast_packages_suspended">إيقاف تطبيقات مؤقتًا</string>
+    <string name="system_broadcast_packages_unsuspended">استئناف تطبيقات بعد الإيقاف المؤقت</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">تركيب وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_unmounted">إلغاء تركيب وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_eject">إخراج وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_removed">إزالة وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_bad_removal">إزالة وحدة التخزين الخارجية دون إلغاء تركيبها</string>
+    <string name="system_broadcast_media_checking">جارٍ فحص وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_unmountable">تعذّر تركيب وحدة التخزين الخارجية</string>
+    <string name="system_broadcast_media_scanner_started">بدء فحص الوسائط</string>
+    <string name="system_broadcast_media_scanner_finished">انتهاء فحص الوسائط</string>
+    <string name="system_broadcast_device_storage_low">مساحة التخزين منخفضة</string>
+    <string name="system_broadcast_device_storage_ok">مساحة التخزين لم تعد منخفضة</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">تغيّر إعدادات الجهاز</string>
+    <string name="system_broadcast_locale_changed">تغيّر اللغة</string>
+    <string name="system_broadcast_input_method_changed">تغيّر لوحة المفاتيح</string>
+    <string name="system_broadcast_camera_button">ضغط مطوّل على زر الكاميرا</string>
+    <string name="system_broadcast_usb_device_attached">توصيل جهاز USB</string>
+    <string name="system_broadcast_usb_device_detached">فصل جهاز USB</string>
+    <string name="system_broadcast_dock_event">وضع الجهاز في القاعدة أو إخراجه منها</string>
+    <string name="system_broadcast_enter_car_mode">الدخول إلى وضع السيارة</string>
+    <string name="system_broadcast_exit_car_mode">الخروج من وضع السيارة</string>
+    <string name="system_broadcast_enter_desk_mode">الدخول إلى وضع المكتب</string>
+    <string name="system_broadcast_exit_desk_mode">الخروج من وضع المكتب</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">انتقال المستخدم إلى الواجهة</string>
+    <string name="system_broadcast_user_background">انتقال المستخدم إلى الخلفية</string>
+    <string name="system_broadcast_managed_profile_added">إضافة ملف العمل</string>
+    <string name="system_broadcast_managed_profile_removed">إزالة ملف العمل</string>
+    <string name="system_broadcast_managed_profile_available">تشغيل ملف العمل</string>
+    <string name="system_broadcast_managed_profile_unavailable">إيقاف ملف العمل</string>
+    <string name="system_broadcast_managed_profile_unlocked">إلغاء قفل ملف العمل</string>
+</resources>

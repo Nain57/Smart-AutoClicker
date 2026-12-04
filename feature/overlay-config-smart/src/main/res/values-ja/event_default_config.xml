@@ -17,6 +17,6 @@
     <string name="default_condition_name">既定の条件</string>
     <string name="default_change_counter_name">カウンター変更</string>
     <string name="default_notification_name">通知</string>
-    <string name="default_system_action_name">システム操作</string>
+    <string name="default_system_action_name">システムアクション</string>
     <string name="default_set_text_name">テキスト入力</string>
 </resources>

@@ -28,8 +28,8 @@
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_dumb_actions">Comportamiento</string>
-    <string name="menu_item_title_dumb_config">configuración</string>
+    <string name="menu_item_title_dumb_actions">Acciones</string>
+    <string name="menu_item_title_dumb_config">Configuración</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -38,25 +38,25 @@
       -  * Error have the same space as desc
       -->
     <string name="item_desc_dumb_action_duration">Durante %1$s</string>
-    <string name="item_desc_dumb_click">Haga clic en algún lugar de la pantalla</string>
+    <string name="item_desc_dumb_click">Hacer clic en algún lugar de la pantalla</string>
     <string name="item_desc_dumb_gesture">Realizar un gesto complejo en la pantalla</string>
-    <string name="item_desc_dumb_click_details">Durante %1$s a las [%2$d, %3$d]</string>
+    <string name="item_desc_dumb_click_details">Durante %1$s en [%2$d, %3$d]</string>
     <string name="item_desc_dumb_pause">Pausar la ejecución</string>
     <string name="item_desc_dumb_pause_details">Durante %1$s</string>
     <string name="item_desc_dumb_repeat_count">Repetir %1$d veces</string>
-    <string name="item_desc_dumb_repeat_infinite">repetición infinita</string>
+    <string name="item_desc_dumb_repeat_infinite">Repetición infinita</string>
     <string name="item_title_dumb_click">Hacer clic</string>
     <string name="item_title_dumb_gesture">Gesto</string>
     <string name="item_title_dumb_pause">Esperar</string>
     <string name="item_title_dumb_action_copy">Copiar</string>
-    <string name="item_desc_dumb_action_copy">Copie una acción existente de cualquier escenario</string>
+    <string name="item_desc_dumb_action_copy">Copiar una acción existente de cualquier escenario</string>
 
     <!--
       - Empty list messages.
       - Views handles any length here, but try to be concise.
       -->
     <string name="message_empty_dumb_action_list">¡No se han creado acciones!</string>
-    <string name="message_empty_secondary_dumb_action_list">Necesita al menos una acción para ejecutar el escenario.</string>
+    <string name="message_empty_secondary_dumb_action_list">Necesitas al menos una acción para ejecutar el escenario.</string>
 
     <!--
       - Messages.
@@ -69,7 +69,7 @@
       - Displayed on one line.
       -->
     <string name="list_header_copy_dumb_action_this">Acciones de este escenario</string>
-    <string name="list_header_copy_dumb_action_all">Acciones de todos los escenarios.</string>
+    <string name="list_header_copy_dumb_action_all">Acciones de todos los escenarios</string>
 
     <!--
       - SearchView hint
@@ -83,14 +83,14 @@
       - Should be short and concise.
       -->
     <string name="input_field_label_maximum_duration">Duración máxima (minutos)</string>
-    <string name="input_field_label_repeat_count">Repetir recuento</string>
+    <string name="input_field_label_repeat_count">Número de repeticiones</string>
     <string name="input_field_label_repeat_delay">Retardo de repetición (ms)</string>
 
     <!--
       - Content description texts.
       - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
       -->
-    <string name="content_desc_add_action">Agregar una nueva acción al escenario.</string>
+    <string name="content_desc_add_action">Añadir una nueva acción al escenario</string>
     <string name="content_desc_show_actions">Mostrar u ocultar las acciones creadas</string>
     <string name="content_desc_open_action_list">Abrir la lista de acciones</string>
 

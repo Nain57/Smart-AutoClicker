@@ -25,8 +25,8 @@
 
     <!-- Debug Report Overview Tab-->
     <string name="item_title_report_total_duration">Durata totale</string>
-    <string name="item_title_report_frame_processed">Immagini processate</string>
-    <string name="item_title_report_avg_image_processing_duration">Durata di processo media</string>
+    <string name="item_title_report_frame_processed">Fotogrammi elaborati</string>
+    <string name="item_title_report_avg_image_processing_duration">Durata media di elaborazione</string>
     <string name="item_title_report_event_fulfilled">Eventi soddisfatti</string>
 
     <!-- Debug Report Timeline Tab -->
@@ -43,7 +43,7 @@
     <string name="item_event_occurrence_release_reason_actions_completed">Azioni completate</string>
     <string name="item_event_occurrence_release_reason_duration_elapsed">Tempo scaduto</string>
     <string name="item_event_occurrence_release_reason_interrupted">Interrotto</string>
-    <string name="item_event_occurrence_release_reason_event_disabled">Evento disattivato</string>
+    <string name="item_event_occurrence_release_reason_event_disabled">Evento disabilitato</string>
     <string name="item_event_occurrence_release_reason_other_event">Un altro evento</string>
     <string name="item_event_occurrence_release_reason_screen_rotation">Rotazione dello schermo</string>
     <string name="item_event_occurrence_release_reason_scenario_stopped">Scenario interrotto</string>
@@ -51,7 +51,7 @@
 
     <!-- Debug Report Timeline filters dialog ====================================================================== -->
 
-    <string name="dialog_overlay_title_timeline_filters">Filtri cronologici</string>
+    <string name="dialog_overlay_title_timeline_filters">Filtri della cronologia</string>
 
     <string name="field_debug_filter_events_title">Eventi</string>
     <string name="field_debug_filter_events_show_desc_on">Mostra le occorrenze degli eventi nella sequenza temporale</string>
@@ -83,12 +83,14 @@
     </plurals>
     <string name="content_desc_expand_event_group">Espandi il gruppo</string>
     <string name="content_desc_collapse_event_group">Comprimi il gruppo</string>
+    <string name="item_event_occurrence_details_header_expression">Espressione delle condizioni</string>
+    <string name="item_event_occurrence_details_not_evaluated">Non valutata: non poteva cambiare il risultato dell\'evento</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
-    <string name="item_event_occurrence_details_image_confidence">Fiducia: %1$.2f/%2$.2f</string>
+    <string name="item_event_occurrence_details_image_confidence">Affidabilità: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Dovrebbe essere rilevato?</string>
     <string name="item_event_occurrence_details_image_fulfilled">È soddisfatto?</string>
-    <string name="item_event_occurrence_details_trigger_desc_broadcast">Trasmissione ricevuta: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast ricevuto: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_timer">Timer raggiunto: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_counter">Contatore raggiunto: %1$s %2$s %3$s</string>
 

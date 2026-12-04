@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Sì</string>
-    <string name="no">No</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,8 +31,7 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Fare clic sulla posizione</string>
-    <string name="item_title_try_element">Testate il vostro %1$s</string>
+    <string name="item_title_try_element">Prova il tuo %1$s</string>
     <string name="item_error_action_invalid_generic">Questa azione non è valida</string>
 
     <!--
@@ -66,7 +63,6 @@
     <string name="input_field_label_name">Nome</string>
     <string name="input_field_label_pause_duration">Durata attesa</string>
     <string name="input_field_label_scenario_name">Nome scenario</string>
-    <string name="input_field_error_required">Richiesto</string>
 
     <!--
       - Dropdown input fields texts.
@@ -78,14 +74,11 @@
       -->
 
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Abilitato</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Disabilitato</string>
     <string name="dropdown_helper_text_anti_detection_enabled">Rendi la durata e posizione dei clic, dei gesti e delle attese casuali rispetto ad un piccolo intervallo</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Esegui tutte le azioni come dichiarate</string>
 
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit">Unità di tempo</string>
 
     <!--
       - Toast messages.
@@ -106,7 +99,6 @@
     <string name="item_desc_gesture_wait">Attendi %1$d ms</string>
     <string name="item_title_gesture_release">Rilascio</string>
     <string name="item_desc_gesture_release">Solleva il dito dallo schermo</string>
-    <string name="item_title_gesture_add">Aggiungi</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Durata (ms)</string>
@@ -121,7 +113,7 @@
     <string name="content_desc_copy_button">Il pulsante per creare una copia da un elemento esistente</string>
     <string name="content_desc_drag_and_drop">Trascina e rilascia per riordinare gli elementi</string>
     <string name="content_desc_move_menu">Sposta il menù fluttuante</string>
-    <string name="content_desc_play_pause_scenario">Avvia o ferma lo scenario</string>
+    <string name="content_desc_play_pause_scenario">Avvia o metti in pausa lo scenario</string>
     <string name="content_desc_stop_clicker">Ferma Klick\'r</string>
     <string name="content_desc_confirm">Conferma</string>
     <string name="content_desc_go_back">Torna al dialogo</string>
@@ -129,7 +121,7 @@
     <string name="content_desc_help">Aiuto</string>
     <string name="content_desc_record_gesture">Registra un gesto</string>
 
-    <string name="dialog_move_to_title">Spostarsi a</string>
+    <string name="dialog_move_to_title">Sposta in</string>
     <string name="dialog_move_to_position_label">Indice</string>
     <string name="overlay_instructions_gesture_record">Registrazione del gesto…</string>
 

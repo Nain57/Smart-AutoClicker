@@ -25,6 +25,7 @@
     <string name="dialog_title_permission_notification">Notificação</string>
     <string name="dialog_title_permission_mandatory_denied">Permissão negada</string>
     <string name="dialog_title_permission_overlay">Sobreposição</string>
+    <string name="dialog_title_permission_tasker">Tasker</string>
 
     <!--
       - Messages.
@@ -39,6 +40,7 @@
         clique no botão abaixo.</string>
     <string name="message_permission_desc_notification">Opcional: Mostra a notificação enquanto o aplicativo está em execução para
         retornar facilmente à tela de seleção de cenário.</string>
+    <string name="message_permission_desc_tasker">A permissão do Tasker permite que o Klick\'r execute suas tarefas do Tasker. Ela é necessária para executar as ações direcionadas ao Tasker nos seus cenários.</string>
     <string name="message_permission_mandatory_denied">Esta permissão é obrigatória para o Klick\'r.
         Ele não poderá funcionar corretamente sem ela.</string>
 

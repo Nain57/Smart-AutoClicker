@@ -44,4 +44,6 @@
     <string name="message_target_diff">Obiettivo:\n±%1$dms</string>
     <string name="message_total_diff">Totale:\n%1$sms</string>
     <string name="message_last_diff">Ultimo:\n%1$sms</string>
+    <string name="content_desc_timing_button">Pulsante del tempismo</string>
+    <string name="content_desc_reset_timing_game">Ricomincia il gioco</string>
 </resources>

@@ -84,8 +84,6 @@
     <string name="message_tutorial_number_conditions_static_value_step_18">You need to select the exact position to be clicked, so you need to start
         the game again to display the button, and then select its position.\n\nOnce the position is correct,
         click on the validate button to save it.</string>
-    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">You can\'t interact with the game while the position selector is
-        visible, but you can use this button to show and hide it, allowing you to remove that restriction at will.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_19">The click is now correctly configured!\n\nClick on the save button to
         register it and return to the Actions list.</string>

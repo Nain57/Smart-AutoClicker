@@ -25,17 +25,16 @@
     <string name="dialog_title_permission_notification">إشعار</string>
     <string name="dialog_title_permission_mandatory_denied">تم رفض الإذن</string>
     <string name="dialog_title_permission_overlay">تراكب</string>
+    <string name="dialog_title_permission_tasker">Tasker</string>
 
     <!--
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_permission_desc_overlay">إذن التراكب مطلوب لإظهار Klick\'r
-        واجهة على التطبيقات التي تريد أتمتتها، مما يسمح لك بتكوين السيناريو الخاص بك دون توقف
-        التطبيق الآخر.</string>
+    <string name="message_permission_desc_overlay">إذن التراكب مطلوب لعرض واجهة Klick\'r فوق التطبيقات التي تريد أتمتتها، مما يسمح لك بإعداد السيناريو دون إغلاق التطبيق الآخر.</string>
     <string name="message_permission_desc_accessibility">يسمح إذن خدمة إمكانية الوصول لـ Klick\'r بتنفيذ الإيماءات على شاشة جهازك. هذا الإذن مطلوب لتنفيذ النقرات والإيماءات التي ستنشئها في سيناريوهات الأتمتة الخاصة بك.\n\nلا يجمع Klick\'r أي بيانات.\n\nلمنح إذن خدمة إمكانية الوصول، انقر على الزر أدناه.</string>
-    <string name="message_permission_desc_notification">اختياري: يعرض الإشعار أثناء تشغيل التطبيق بالترتيب
-        للعودة بسهولة إلى شاشة اختيار السيناريو.</string>
+    <string name="message_permission_desc_notification">اختياري: يعرض إشعارًا أثناء عمل التطبيق للعودة بسهولة إلى شاشة اختيار السيناريو.</string>
+    <string name="message_permission_desc_tasker">يسمح إذن Tasker لـ Klick\'r بتشغيل مهام Tasker الخاصة بك. وهو مطلوب لتنفيذ الإجراءات التي تستهدف Tasker في سيناريوهاتك.</string>
     <string name="message_permission_mandatory_denied">هذا الإذن إلزامي لـ Klick\'r.
         لن يتمكن من العمل بشكل صحيح بدونه.</string>
 
@@ -44,6 +43,6 @@
       - Should be short and concise.
       -->
     <string name="button_request_permission">طلب إذن</string>
-    <string name="button_deny">ينكر</string>
+    <string name="button_deny">رفض</string>
 
 </resources>

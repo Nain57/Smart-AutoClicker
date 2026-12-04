@@ -16,8 +16,8 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="notification_scenario_channel_group_name">سيناريوهات كليك</string>
-    <string name="notification_scenario_channel_low_name">قليل</string>
-    <string name="notification_scenario_channel_default_name">طبيعي</string>
-    <string name="notification_scenario_channel_high_name">عالي</string>
+    <string name="notification_scenario_channel_group_name">سيناريوهات Klick\'r</string>
+    <string name="notification_scenario_channel_low_name">منخفضة</string>
+    <string name="notification_scenario_channel_default_name">عادية</string>
+    <string name="notification_scenario_channel_high_name">مرتفعة</string>
 </resources>

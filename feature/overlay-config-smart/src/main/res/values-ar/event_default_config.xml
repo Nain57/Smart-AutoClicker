@@ -18,25 +18,25 @@
 <resources>
     <string name="default_event_name">الحدث الافتراضي</string>
 
-    <string name="default_click_name">انقر</string>
+    <string name="default_click_name">نقرة</string>
     <string name="default_gesture_name">إيماءة</string>
     <integer name="default_click_press_duration">1</integer>
 
-    <string name="default_pause_name">انتظر</string>
+    <string name="default_pause_name">انتظار</string>
     <integer name="default_pause_duration">50</integer>
 
     <string name="default_intent_name">نية</string>
 
     <string name="default_toggle_event_name">تبديل الحدث</string>
 
-    <string name="default_condition_name">حالة</string>
+    <string name="default_condition_name">شرط</string>
     <integer name="default_condition_threshold">4</integer>
 
     <string name="default_change_counter_name">تغيير العداد</string>
 
     <string name="default_notification_name">إشعار</string>
 
-    <string name="default_system_action_name">عمل النظام</string>
+    <string name="default_system_action_name">إجراء النظام</string>
 
-    <string name="default_set_text_name">اكتب النص</string>
+    <string name="default_set_text_name">كتابة نص</string>
 </resources>

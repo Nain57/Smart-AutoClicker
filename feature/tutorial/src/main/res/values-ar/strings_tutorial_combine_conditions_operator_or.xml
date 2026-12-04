@@ -18,8 +18,8 @@
 <resources>
 
     <!-- Two still targets, click on whichever appears first tutorial -->
-    <string name="item_title_tutorial_combine_conditions_operator_or">مشغّل الشروط أو</string>
-    <string name="item_desc_tutorial_combine_conditions_operator_or">استخدم المشغّل أو للنقر على أول هدف يظهر على
+    <string name="item_title_tutorial_combine_conditions_operator_or">عامل الشروط OR</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_or">استخدم العامل OR للنقر على أول هدف يظهر على
         الشاشة</string>
     <string name="message_game_tutorial_combine_conditions_operator_or">انقر على أي هدف بمجرد ظهوره على الشاشة</string>
 
@@ -46,11 +46,11 @@
         بمجرد تحقق أولها، لذا يهم ترتيب شروطك. \n\nالهدف الأحمر يمنح نقاطًا أكثر، لذا نريده أن يُفحص أولاً.
         استخدم الزر « لتحريكه قبل الهدف الأزرق، ثم ارجع إلى مربع حوار الحدث.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">الآن اضبط مشغّل الشروط على أو. سيُنشَّط
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">الآن اضبط عامل الشروط على أو. سيُنشَّط
         الحدث بمجرد ظهور أي من الهدفين. إذا كان كلاهما مرئيًا في الوقت ذاته، سيُكتشف الشرط الأحمر أولاً لأنه
         ذو أولوية أعلى. \n\nاختر أو.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">تم تعيين المشغّل أو الآن. افتح قسم
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">تم تعيين العامل OR الآن. افتح قسم
         الإجراءات وأنشئ إجراء نقر جديدًا.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_10">نريد النقر على الهدف الذي نشّط الحدث.
@@ -61,7 +61,7 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_11">شغّل السيناريو وابدأ اللعبة للفوز!
         \n\nإن لم ينجح ذلك، تحقق من أن شروطك تم التقاطها بشكل صحيح وأن مدة النقر مضبوطة على 1 مللي ثانية.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">تهانينا! لقد تعلّمت استخدام المشغّل أو
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">تهانينا! لقد تعلّمت استخدام العامل OR
         وفهمت لماذا تهم أولوية الشروط. بوضع الشرط الأحمر أولاً، يعطي Klick\'r الأولوية دائمًا للهدف ذي القيمة
         الأعلى عندما يكون كلاهما مرئيًا في الوقت ذاته.</string>
 

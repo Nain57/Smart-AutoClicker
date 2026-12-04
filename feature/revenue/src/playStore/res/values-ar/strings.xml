@@ -25,12 +25,12 @@
     <string name="button_text_watch_ad_loading">جارٍ تحميل الإعلان</string>
     <string name="button_text_watch_ad">مشاهدة إعلان</string>
     <string name="button_text_watch_ad_error">خطأ في الإعلان</string>
-    <string name="button_text_buy_pro_loading">شراء برو</string>
-    <string name="button_text_buy_pro">شراء برو (%1$s)</string>
+    <string name="button_text_buy_pro_loading">شراء Pro</string>
+    <string name="button_text_buy_pro">شراء Pro (%1$s)</string>
     <string name="button_text_understood">مفهوم</string>
     <string name="button_text_buy_pro_error">لا يمكن الشراء</string>
-    <string name="button_text_visit_github">قم بزيارة جيثب لدينا</string>
-    <string name="button_text_trial">%1$d دقيقة تجريبية</string>
-    <string name="button_text_buy_pro_pending">المعاملة المعلقة</string>
+    <string name="button_text_visit_github">زيارة صفحتنا على GitHub</string>
+    <string name="button_text_trial">تجربة لمدة %1$d دقيقة</string>
+    <string name="button_text_buy_pro_pending">معاملة قيد الانتظار</string>
 
 </resources>

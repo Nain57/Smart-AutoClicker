@@ -18,5 +18,5 @@
     <string name="default_change_counter_name">更改计数器</string>
     <string name="default_notification_name">通知</string>
     <string name="default_system_action_name">系统操作</string>
-    <string name="default_set_text_name">输入文本</string>
+    <string name="default_set_text_name">输入文字</string>
 </resources>

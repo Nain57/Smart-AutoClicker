@@ -19,6 +19,6 @@
     <string name="qs_tile_subtitle_ready">輕觸即可開始</string>
     <string name="qs_tile_subtitle_running">執行中</string>
     <string name="qs_tile_subtitle_other_scenario_running">另一個情境正在執行</string>
-    <string name="qs_tile_subtitle_tutorial_running">教程進行中</string>
+    <string name="qs_tile_subtitle_tutorial_running">教學進行中</string>
     <string name="qs_tile_subtitle_unbound">無情境</string>
 </resources>

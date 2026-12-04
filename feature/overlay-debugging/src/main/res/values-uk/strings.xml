@@ -85,12 +85,14 @@
     <string name="content_desc_collapse_event_group">Згорнути групу</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
+    <string name="item_event_occurrence_details_header_expression">Вираз умов</string>
+    <string name="item_event_occurrence_details_not_evaluated">Не перевірялося: не могло змінити результат події</string>
     <string name="item_event_occurrence_details_image_confidence">Довіра: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Повинно бути виявлено?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Виконано?</string>
-    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast отриманий: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Сигнал отримано: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_timer">Таймер досяг: %1$s</string>
-    <string name="item_event_occurrence_details_trigger_desc_counter">Кількість переглядів: %1$s %2$s %3$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_counter">Лічильник досяг: %1$s %2$s %3$s</string>
 
     <!-- Debug Report Event Occurrence counters Tab -->
     <string name="title_event_occurrence_counters_empty">Без лічильників</string>

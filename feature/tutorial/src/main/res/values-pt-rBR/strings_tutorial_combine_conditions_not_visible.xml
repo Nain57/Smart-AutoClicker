@@ -36,7 +36,7 @@
         o alvo vermelho.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_4">Queremos tocar somente quando o alvo
-        vermelho não estiver visível, então defina a opção «Está visível» como Não. Assim, a condição só será atendida
+        vermelho não estiver visível, então defina a opção «Está visível» como Não. Assim, a condição só será cumprida
         quando o alvo vermelho estiver ausente da tela.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_5">As outras configurações estão certas

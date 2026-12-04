@@ -35,8 +35,7 @@
     <string name="message_tutorial_combine_conditions_not_visible_target_step_5">その他の設定はこのケースに合っています — このまま条件を保存してください。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_6">この条件だけでゲームに勝つことはできますが、ゲームが起動していないときも条件が満たされてしまい、好ましくありません。
-        \n\nそれを防ぐため、青いターゲットが表示されているかどうかを確認する2つ目の条件と組み合わせましょう。
-        新しい画像条件を作成して、青いターゲットをキャプチャしてください。</string>
+        \n\nそれを防ぐため、青いターゲットが表示されているかどうかを確認する2つ目の条件と組み合わせましょう。新しい画像条件を作成して、青いターゲットをキャプチャしてください。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_7">この条件では青いターゲットが表示されているかを確認したいので、デフォルト設定のままで問題ありません。条件を保存してイベントに戻り、チュートリアルを続けましょう。</string>
 

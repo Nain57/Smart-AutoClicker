@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">场景</string>
     <string name="activity_settings_title">设置</string>
     <string name="dialog_title_add_scenario">新建场景</string>
-    <string name="menu_item_title_cancel">取消</string>
     <string name="menu_item_title_search">搜索</string>
     <string name="menu_item_title_settings">设置</string>
     <string name="item_scenario_last_used_never">从未使用</string>

@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Да</string>
-    <string name="no">Нет</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Позиция нажатия</string>
     <string name="item_title_try_element">Опробовать %1$s</string>
     <string name="item_error_action_invalid_generic">Данное действие недопустимо</string>
 
@@ -64,9 +61,8 @@
     <string name="input_field_label_anti_detection">Предотвращение обнаружения</string>
     <string name="input_field_label_click_press_duration">Длительность нажатий (в мс)</string>
     <string name="input_field_label_name">Название</string>
-    <string name="input_field_label_pause_duration">Длительность бездействия</string>
+    <string name="input_field_label_pause_duration">Длительность паузы</string>
     <string name="input_field_label_scenario_name">Название сценария</string>
-    <string name="input_field_error_required">Обязательное поле</string>
 
     <!--
       - Dropdown input fields texts.
@@ -77,14 +73,11 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Включено</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Отключено</string>
-    <string name="dropdown_helper_text_anti_detection_enabled">Позиции и продолжительность нажатий, жестов и бездействий будут выполняться с небольшим беспорядочным смещением</string>
+    <string name="dropdown_helper_text_anti_detection_enabled">Позиции и продолжительность нажатий, жестов и пауз будут выполняться с небольшим беспорядочным смещением</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Все действия будут выполняться как требуется</string>
 
     <string name="dropdown_label_time_unit_ms">мс</string>
     <string name="dropdown_label_time_unit_s">с</string>
-    <string name="dropdown_label_time_unit">Единица времени</string>
 
     <!--
       - Toast messages.
@@ -105,7 +98,6 @@
     <string name="item_desc_gesture_wait">Ждать %1$d мс</string>
     <string name="item_title_gesture_release">Отпускание</string>
     <string name="item_desc_gesture_release">Убрать палец с экрана</string>
-    <string name="item_title_gesture_add">Добавить</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Длительность (мс)</string>

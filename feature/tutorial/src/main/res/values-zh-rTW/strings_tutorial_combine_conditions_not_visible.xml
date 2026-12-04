@@ -25,7 +25,7 @@
         \n\n啟動遊戲，看看你能否自己獲勝。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_2">再次看來，手動獲勝似乎不可能，所以讓我們使用 Klick\'r。
-        \n\n開啟場景設定選單，建立一個新的螢幕事件，並開始為遊戲目標新增條件。</string>
+        \n\n開啟情境設定選單，建立一個新的螢幕事件，並開始為遊戲目標新增條件。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_3">首先，我們需要一個條件來偵測紅色目標何時不在螢幕上。
         \n\n建立一個新的圖像條件並擷取紅色目標。</string>
@@ -44,11 +44,11 @@
         \n\n現在建立一個新的點擊動作以繼續。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">我們要點擊藍色目標，因此選擇位置類型「依條件」，並選擇藍色目標的圖像條件。
-        \n\n完成後，儲存點擊動作，然後儲存事件和場景，並返回遊戲。</string>
+        \n\n完成後，儲存點擊動作，然後儲存事件和情境，並返回遊戲。</string>
 
-    <string name="message_tutorial_combine_conditions_not_visible_target_step_10">啟動你的場景並開始遊戲以獲勝！
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_10">啟動你的情境並開始遊戲以獲勝！
         \n\n如果無效，請檢查條件是否正確擷取，以及點擊時長是否設定為 1ms。</string>
 
-    <string name="message_tutorial_combine_conditions_not_visible_target_step_11">恭喜！你已學會使用「不可見」條件。請務必將其與至少一個其他條件結合使用，以避免在整個場景執行過程中意外觸發動作。</string>
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_11">恭喜！你已學會使用「不可見」條件。請務必將其與至少一個其他條件結合使用，以避免在整個情境執行過程中意外觸發動作。</string>
 
 </resources>

@@ -49,9 +49,9 @@
     <string name="message_tutorial_combine_conditions_not_visible_target_step_7">لهذا الشرط، نريد التحقق من أن الهدف
         الأزرق مرئي، لذا الإعدادات الافتراضية كلها صحيحة. احفظ الشرط وارجع إلى الحدث للمتابعة.</string>
 
-    <string name="message_tutorial_combine_conditions_not_visible_target_step_8">مع وجود شروط متعددة، يصبح مشغّل
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_8">مع وجود شروط متعددة، يصبح عامل
         الشروط مهمًا. نريد أن ينشّط الحدث عندما يكون الهدف الأزرق مرئيًا والهدف الأحمر غير مرئي، لذا نحتاج إلى
-        المشغّل و؛ وهو القيمة الافتراضية فعلاً، إذن كل شيء على ما يرام.
+        العامل AND؛ وهو القيمة الافتراضية فعلاً، إذن كل شيء على ما يرام.
         \n\nأنشئ الآن إجراء نقر جديدًا للمتابعة.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">نريد النقر على الهدف الأزرق، لذا

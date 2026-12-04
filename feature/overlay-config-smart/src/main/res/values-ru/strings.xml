@@ -20,7 +20,6 @@
     <!-- Those values are shared between several dialogs due to their generic meaning, such as name -->
 
     <string name="generic_name">Название</string>
-    <string name="generic_select_the_position">Задайте позицию</string>
     <string name="generic_config">Параметры</string>
     <string name="generic_counters">Счётчики</string>
     <string name="generic_modify">Изменить</string>
@@ -28,7 +27,6 @@
 
     <!-- Scenario Items ============================================================================================ -->
 
-    <string name="item_event_desc_enabled_children">Включено</string>
     <string name="item_event_desc_disabled_children">Отключено</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
@@ -40,21 +38,21 @@
     <string name="item_counter_reached_desc">Проверить значение счётчика, изменённого действием</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
 
-    <string name="item_timer_reached_title">On timer reached</string>
-    <string name="item_timer_reached_desc">Fulfilled after a defined time from this trigger activation</string>
-    <string name="item_timer_reached_details">%1$s after event is enabled</string>
+    <string name="item_timer_reached_title">При достижении таймера</string>
+    <string name="item_timer_reached_desc">Выполняется через заданное время после включения этого триггера</string>
+    <string name="item_timer_reached_details">Через %1$s после включения события</string>
 
     <string name="item_broadcast_received_title">При получении широковещательного сообщения</string>
     <string name="item_broadcast_received_desc">Выполняется при получении широковещательного сообщения</string>
-    <string name="item_broadcast_received_details">%1$s received</string>
+    <string name="item_broadcast_received_details">Получено: %1$s</string>
 
     <string name="item_copy_title">Копировать</string>
     <string name="item_copy_desc">Скопировать существующее действие из любого сценария</string>
 
-    <string name="item_click_title">Click</string>
+    <string name="item_click_title">Нажатие</string>
     <string name="item_click_desc">Нажать где-нибудь на экране</string>
-    <string name="item_click_details_on_condition">During %1$s on %2$s</string>
-    <string name="item_click_details_at_position">During %1$s</string>
+    <string name="item_click_details_on_condition">В течение %1$s на %2$s</string>
+    <string name="item_click_details_at_position">В течение %1$s</string>
     <string name="item_gesture_title">Жест</string>
     <string name="item_gesture_desc">Выполнить сложный жест на экране</string>
     <plurals name="item_gesture_details">
@@ -67,11 +65,11 @@
 
     <string name="item_pause_title">Пауза</string>
     <string name="item_pause_desc">Приостановить выполнение обнаружения</string>
-    <string name="item_pause_details">During %1$s</string>
+    <string name="item_pause_details">В течение %1$s</string>
 
     <string name="item_change_counter_title">Изменить счётчик</string>
     <string name="item_change_counter_desc">Изменить значение для последующей проверки</string>
-    <string name="item_change_counter_details_error">Counter is invalid</string>
+    <string name="item_change_counter_details_error">Недопустимый счётчик</string>
 
     <string name="item_toggle_event_title">Изменить состояние события</string>
     <string name="item_toggle_event_desc">Изменить состояние включения события</string>
@@ -103,6 +101,7 @@
     <!-- Dialog Copy =============================================================================================== -->
 
     <string name="search_view_hint_event_copy">Поиск по названию события</string>
+    <string name="search_view_hint_event_group_copy">Поиск по названию группы</string>
     <string name="search_view_hint_action_copy">Поиск по названию действия</string>
     <string name="search_view_hint_condition_copy">Поиск по названию условия</string>
 
@@ -114,14 +113,44 @@
 
     <string name="list_header_copy_event_this">События этого сценария</string>
     <string name="list_header_copy_event_all">События всех сценариев</string>
+    <string name="list_header_copy_event_group_this">Группы из этого сценария</string>
+    <string name="list_header_copy_event_group_other">Группы из другого сценария</string>
 
 
     <!-- Dialog Scenario =========================================================================================== -->
 
     <string name="dialog_title_scenario_config">Сценарий</string>
+    <string name="menu_item_title_events">События</string>
+    <string name="list_header_event_groups">Группы событий · %1$d</string>
+    <string name="message_event_groups_order">Группы выполняются по порядку для каждого кадра, получаемого с устройства. Перетащите за маркер, чтобы изменить порядок.</string>
+    <string name="message_empty_event_groups_title">Нет групп событий</string>
+    <string name="message_empty_event_groups_desc">Создайте группу кнопкой +, чтобы добавить события в этот сценарий.</string>
+    <string name="message_empty_scenario_events_title">В этом сценарии нет событий</string>
+    <string name="message_empty_scenario_events_desc">Для выполнения сценария нужно хотя бы одно событие. Создайте его кнопкой +.</string>
+    <string name="message_empty_event_group_title">Эта группа пуста</string>
+    <string name="message_empty_event_group_desc">Создайте событие кнопкой +.</string>
+    <string name="message_no_event_group_selected">Группа не выбрана</string>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · включена при запуске</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · отключена при запуске</string>
+    <string name="button_new_event_group">Новая группа</string>
+    <string name="content_desc_back_to_event_groups">Назад к группам событий</string>
+    <string name="content_desc_event_group_config">Параметры группы событий</string>
+    <string name="content_desc_move_events">Переместить события в другую группу</string>
+    <string name="content_desc_confirm_events_move">Подтвердить перемещение событий</string>
+    <string name="content_desc_discard_events_move">Отменить перемещение событий</string>
+    <string name="title_change_event_group">Сменить группу событий</string>
+    <string name="dialog_title_move_event_group">Переместить в</string>
+    <string name="message_empty_move_event_group_title">Других групп событий нет</string>
+    <string name="message_empty_move_event_group_desc">Создайте другую группу кнопкой +, чтобы переместить в неё эти события.</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="one">Выбрано событий: %1$d</item>
+        <item quantity="few">Выбрано событий: %1$d</item>
+        <item quantity="many">Выбрано событий: %1$d</item>
+        <item quantity="other">Выбрано событий: %1$d</item>
+    </plurals>
 
     <string name="message_empty_screen_event_title">Экранных событий нет!</string>
-    <string name="message_empty_screen_event_desc">Экранное событие содержит набор действий, выполняемых при обнаружении на экране определённого условия.\nДля выполнения сценария требуется по крайней мере одно экранное или исполняющее событие.</string>
+    <string name="message_empty_screen_event_desc">Экранное событие содержит набор действий, выполняемых при обнаружении на экране определённого условия.\nДля выполнения сценария требуется по крайней мере одно экранное или триггерное событие.</string>
 
     <string name="menu_item_title_more">Ещё</string>
 
@@ -151,15 +180,15 @@
 
 
     <!-- Dialog Event ============================================================================================== -->
+    <string name="dialog_title_event">Событие</string>
+    <string name="dialog_title_event_group">Группа событий</string>
+    <string name="field_event_group_state_title">Включена при запуске</string>
+    <string name="field_event_group_state_desc_enabled">События этой группы будут обрабатываться при запуске сценария</string>
+    <string name="field_event_group_state_desc_disabled">События этой группы не будут обрабатываться при запуске сценария</string>
 
-    <string name="dialog_title_image_event">Экранное событие</string>
-    <string name="dialog_title_trigger_event">Триггер</string>
     <string name="dialog_title_action_type">Тип действия</string>
-    <string name="dialog_title_trigger_condition_type">Тип триггера</string>
 
-    <string name="field_condition_selector_desc">%1$d условий</string>
-    <string name="message_empty_screen_condition_list_title">Нет экранных условий!</string>
-    <string name="message_empty_screen_condition_list_desc">Экранное условие — это часть снимка экрана, которая будет искаться в каждом кадре, отображаемом на экране телефона.</string>
+    <string name="message_empty_screen_condition_list_title">Нет условий экрана!</string>
     <string name="message_empty_trigger_condition_list_title">Нет условий!</string>
     <string name="message_empty_trigger_condition_list_desc">Условие — это пользовательский критерий для запуска действия.</string>
     <string name="message_empty_action_list_title">Нет действий!</string>
@@ -182,14 +211,12 @@
     <string name="field_event_execution_flow_desc_continue">Когда это событие срабатывает, выполнение продолжается со следующего события в списке</string>
 
     <string name="field_operator_title">Оператор</string>
-    <string name="field_operator_desc_or">Для запуска действий должно быть выполнено только одно условие</string>
-    <string name="field_operator_desc_and">Для запуска действий должны быть выполнены все условия</string>
 
 
     <!-- Brief overlays ============================================================================================ -->
 
     <string name="brief_empty_actions">Нет действий. Необходимо хотя бы одно действие для создания допустимого события</string>
-    <string name="brief_empty_image_conditions">Нет экранного условия. Необходимо хотя бы одно условие для создания допустимого события</string>
+    <string name="brief_empty_image_conditions">Нет условия экрана. Необходимо хотя бы одно условие для создания допустимого события</string>
 
 
     <!-- Dialog Condition Image ==================================================================================== -->
@@ -217,9 +244,7 @@
 
     <string name="dialog_title_counter_reached">Значение счётчика достигнуто</string>
 
-    <string name="field_counter_name_label">Название счётчика</string>
 
-    <string name="field_counter_comparison_value_label">Значение</string>
 
     <string name="dropdown_comparison_operator_label">Оператор</string>
 
@@ -237,6 +262,57 @@
     <!-- Dialog Condition broadcast received ======================================================================= -->
 
     <string name="dialog_title_broadcast_received">Получено широковещательное сообщение</string>
+    <string name="dialog_title_system_event">Системное событие</string>
+    <string name="dropdown_broadcast_source_label">Источник</string>
+    <string name="item_broadcast_source_system_title">Системное событие</string>
+    <string name="item_broadcast_source_system_desc">Экран, питание, подключения, приложения…</string>
+    <string name="item_broadcast_source_raw_title">Своё широковещательное сообщение</string>
+    <string name="item_broadcast_source_raw_desc">Отслеживать любое действие намерения</string>
+    <string name="field_system_event_title">Выберите событие</string>
+    <string name="field_system_event_desc">Отправляется системой Android всем приложениям</string>
+    <string name="search_view_hint_system_event">Поиск событий</string>
+    <string name="chip_system_event_category_all">Все</string>
+    <string name="message_empty_system_event">События не найдены</string>
+    <string name="field_clear_when_verified_title">Сбрасывать после проверки</string>
+    <string name="field_clear_when_verified_on">Вкл.</string>
+    <string name="field_clear_when_verified_on_desc">Выполняется один раз для каждого полученного широковещательного сообщения.</string>
+    <string name="field_clear_when_verified_off">Выкл.</string>
+    <string name="field_clear_when_verified_off_desc">Остаётся выполненным, пока событие не будет отключено или обнаружение не остановится. Используйте, чтобы дождаться изображения после получения сообщения.</string>
+
+    <!-- Third party apps ========================================================================================== -->
+    <string name="dropdown_target_header_third_party_apps">Сторонние приложения</string>
+    <string name="third_party_status_not_installed_title">%1$s не установлен</string>
+    <string name="third_party_status_not_installed_desc">Установите его, чтобы отправлять или получать его события.</string>
+    <string name="third_party_status_not_installed_button">Установить</string>
+    <string name="third_party_status_permission_title">Нужно разрешение</string>
+    <string name="third_party_status_permission_desc">Klick\'r нужно разрешение %1$s, чтобы отправлять ему запросы.</string>
+    <string name="third_party_status_permission_button">Разрешить</string>
+    <string name="third_party_status_external_access_title">%1$s не принимает запросы от других приложений</string>
+    <string name="third_party_status_external_access_desc">Включите %1$s и разрешите внешний доступ в его настройках.</string>
+    <string name="third_party_status_external_access_button">Открыть %1$s</string>
+    <string name="third_party_event_message_label">Название события</string>
+    <string name="third_party_event_message_rule">Только буквы, цифры и _</string>
+    <string name="search_view_hint_third_party_message">Поиск по названию</string>
+    <string name="message_empty_third_party_message">Ничего не найдено</string>
+    <string name="third_party_open_app_button">Открыть %1$s</string>
+    <string name="third_party_tasker_sending_desc">Запустить задачу Tasker</string>
+    <string name="third_party_tasker_sending_message_label">Задача</string>
+    <string name="third_party_tasker_sending_message_rule">Название задачи в Tasker</string>
+    <string name="third_party_tasker_sending_extras_desc">Передаются как переменные задачи</string>
+    <string name="third_party_tasker_reception_desc">Получить событие Klick\'r, отправленное задачей</string>
+    <string name="third_party_tasker_reception_step_1">В Tasker добавьте в задачу действие &lt;b>Send Intent&lt;/b></string>
+    <string name="third_party_tasker_reception_step_2">Укажите для него цель &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">Скопируйте это и вставьте как его действие (Action):</string>
+    <string name="third_party_macrodroid_sending_desc">Отправить событие Klick\'r в макрос</string>
+    <string name="third_party_macrodroid_sending_step_1">В MacroDroid добавьте в макрос триггер &lt;b>Intent Received&lt;/b></string>
+    <string name="third_party_macrodroid_sending_step_2">Скопируйте это и вставьте как его действие (Action):</string>
+    <string name="third_party_macrodroid_reception_desc">Получить событие Klick\'r, отправленное макросом</string>
+    <string name="third_party_macrodroid_reception_step_1">В MacroDroid добавьте в макрос действие &lt;b>Send Intent&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_2">Укажите для него цель &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">Скопируйте это и вставьте как его действие (Action):</string>
+    <string name="content_desc_third_party_message_picker">Выбрать из списка</string>
+    <string name="content_desc_third_party_copy_action">Скопировать действие</string>
+    <string name="toast_copied_to_clipboard">Скопировано в буфер обмена</string>
 
 
     <!-- Dialog Action Click ======================================================================================= -->
@@ -244,18 +320,9 @@
     <string name="dialog_title_click">Нажатие</string>
     <string name="dialog_title_condition_selection">Выбрать условие</string>
 
-    <string name="field_click_type_title">Нажать на</string>
-    <string name="field_click_type_desc_on_condition">Нажать на обнаруженное условие</string>
-    <string name="field_click_type_desc_on_position">Нажать на выбранную позицию</string>
 
-    <string name="field_condition_selection_title_and_operator">Нажать на условие</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">Условие не выбрано</string>
 
-    <string name="field_condition_selection_title_or_operator">Нажать на первое обнаруженное условие</string>
-    <string name="field_condition_selection_desc_or_operator">Оператор условия события установлен на \"OR\", клик произойдёт по первому обнаруженному условию</string>
 
-    <string name="field_click_position_desc">Нажать на %1$d, %2$d</string>
 
     <string name="field_click_offset_title">Смещение</string>
     <string name="field_click_offset_desc_none">Никто</string>
@@ -267,6 +334,8 @@
     <string name="item_desc_gesture_move_condition_error">Нет условия для перемещения</string>
     <string name="message_title_gesture_on_condition_specific">Нажать на условие</string>
     <string name="message_desc_gesture_on_condition_specific">%1$s</string>
+    <string name="message_title_gesture_on_condition_first_detected">Первое обнаруженное условие</string>
+    <string name="message_desc_gesture_on_condition_first_detected">Положение первого обнаруженного видимого условия</string>
     <string name="message_title_gesture_on_condition_error">Условие не выбрано</string>
     <string name="message_desc_gesture_on_condition_error">Нужно выбрать условие, на котором будет выполнен жест</string>
     <string name="button_title_condition_pick">Выбрать условие</string>
@@ -294,18 +363,26 @@
 
     <!-- Dialog Action Pause ======================================================================================= -->
 
-    <string name="dialog_title_pause">Ожидание</string>
+    <string name="dialog_title_pause">Пауза</string>
 
 
     <!-- Dialog Action Intent ====================================================================================== -->
 
     <string name="dialog_title_application_selection">Выбрать приложение</string>
+    <string name="dropdown_intent_target_label">Цель</string>
+    <string name="item_intent_target_start_app_title">Запустить приложение</string>
+    <string name="item_intent_target_start_app_desc">Открыть приложение, установленное на этом устройстве</string>
+    <string name="item_intent_target_raw_title">Своё намерение</string>
+    <string name="item_intent_target_raw_desc">Задать Action, Flags, Component name и Extras</string>
 
 
     <string name="field_application_selection_title">Выбрать приложение</string>
     <string name="field_application_selection_desc">Запустить приложение при выполнении этого действия</string>
 
     <string name="dropdown_intent_sending_type_label">Тип</string>
+    <string name="field_intent_component_name_optional_label">Component name (необязательно)</string>
+    <string name="field_intent_action_broadcast_helper">Для широковещательных сообщений подсказок нет. Защищённые действия Android отклоняет.</string>
+    <string name="field_intent_extras_desc_empty">Extras не заданы</string>
 
     <!-- Dialogs Intent Extras ===================================================================================== -->
 
@@ -323,7 +400,7 @@
     <string name="field_counter_operation_condition_selection_title_empty">Условие не выбрано</string>
     <string name="field_counter_operation_condition_selection_desc_empty">Нажмите здесь, чтобы выбрать условие</string>
     <string name="field_counter_operation_condition_selection_title_none">Нет доступных условий</string>
-    <string name="field_counter_operation_condition_selection_desc_none">Создайте экранное условие, которое должно быть обнаружено в этом событии, чтобы использовать его положение</string>
+    <string name="field_counter_operation_condition_selection_desc_none">Создайте условие экрана, которое должно быть обнаружено в этом событии, чтобы использовать его положение</string>
     <string name="dropdown_condition_position_type_label">Положение</string>
     <string name="dropdown_condition_position_type_item_left">Слева</string>
     <string name="dropdown_condition_position_type_item_left_desc">Координата X левого края</string>
@@ -338,12 +415,13 @@
     <string name="dropdown_condition_position_type_item_bottom">Снизу</string>
     <string name="dropdown_condition_position_type_item_bottom_desc">Координата Y нижнего края</string>
 
-    <string name="dropdown_counter_operation_label">Операция</string>
 
     <!-- Dialogs Action ToggleEvent ================================================================================ -->
 
     <string name="dialog_title_toggle_event">Состояние события</string>
     <string name="dialog_title_events_toggle">Переключение событий</string>
+    <string name="list_header_screen_condition_types">На экране</string>
+    <string name="list_header_trigger_condition_types">Триггеры</string>
 
 
     <string name="field_change_all_title">Изменить все</string>
@@ -384,14 +462,8 @@
 
     <string name="dialog_title_notification">Уведомление</string>
 
-    <string name="field_notification_title_label">Заголовок</string>
 
-    <string name="field_notification_message_title">Сообщение</string>
-    <string name="field_dropdown_notification_message_type_title">Тип</string>
-    <string name="field_dropdown_item_notification_message_type_text">Текст</string>
-    <string name="field_dropdown_item_notification_message_type_counter">Значение счетчика</string>
     <string name="field_notification_message_text_label">Содержание</string>
-    <string name="field_notification_message_counter_label">Имя счетчика</string>
 
     <string name="field_dropdown_notification_importance_title">Важность</string>
     <string name="field_dropdown_item_notification_importance_type_low">Низкий</string>
@@ -431,8 +503,14 @@
 
     <!-- Dialogs warning/error ===================================================================================== -->
 
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">У этого события есть одно или несколько действий переключения событий, ссылающихся на событие из другого сценария.\nПеред сохранением сценария необходимо обновить целевые события.</string>
     <string name="warning_dialog_message_event_delete_associated_action">На это событие ссылаются одно или несколько действий. При удалении события связанные действия также будут удалены.\nВы уверены?</string>
+    <plurals name="warning_dialog_message_event_group_delete_events">
+        <item quantity="one">При удалении этой группы событий будет удалено и %1$d событие в ней. Вы уверены?</item>
+        <item quantity="few">При удалении этой группы событий будут удалены и %1$d события в ней. Вы уверены?</item>
+        <item quantity="many">При удалении этой группы событий будут удалены и %1$d событий в ней. Вы уверены?</item>
+        <item quantity="other">При удалении этой группы событий будут удалены и %1$d события в ней. Вы уверены?</item>
+    </plurals>
+    <string name="warning_dialog_message_event_group_delete_associated_action">Одно или несколько действий из других групп ссылаются на события этой группы. При удалении этой группы связанные действия тоже будут удалены.\nВы уверены?</string>
     <string name="warning_dialog_message_condition_delete_associated_action">На это условие ссылаются одно или несколько действий. При удалении условия связанные действия также будут удалены.\nВы уверены?</string>
     <string name="warning_dialog_message_close_without_saving">У вас есть несохраненные изменения. Хотите их удалить?</string>
 
@@ -448,9 +526,32 @@
     <string name="content_desc_event_state">Состояние события</string>
     <string name="content_desc_conditions_count">Количество условий в этом событии</string>
     <string name="content_desc_actions_count">Количество действий в этом событии</string>
-    <string name="content_desc_image_condition">Изображение для обнаружения</string>
     <string name="content_desc_open_event_list">Открыть список событий</string>
-    <string name="content_desc_application_icon">Значок приложения для запуска.</string>
+    <string name="item_condition_target_first_detected">Первое обнаруженное</string>
+    <string name="item_condition_target_first_detected_desc">Положение первого обнаруженного видимого условия</string>
+    <string name="condition_expression_error_too_many_opening">Слишком много скобок перед %1$s, максимум — %2$d</string>
+    <string name="condition_expression_error_too_many_closing">Слишком много скобок после %1$s, максимум — %2$d</string>
+    <string name="condition_expression_error_unopened_closing">После %1$s закрыта скобка, которая не была открыта</string>
+    <plurals name="condition_expression_error_unclosed_opening">
+        <item quantity="one">%2$d скобка, открытая перед %1$s, не закрыта</item>
+        <item quantity="few">%2$d скобки, открытые перед %1$s, не закрыты</item>
+        <item quantity="many">%2$d скобок, открытых перед %1$s, не закрыты</item>
+        <item quantity="other">%2$d скобки, открытые перед %1$s, не закрыты</item>
+    </plurals>
+    <string name="field_condition_connector_close">Закрыть</string>
+    <string name="field_condition_connector_open">Открыть</string>
+    <string name="button_condition_connector_done">Готово</string>
+    <string name="content_desc_add_closing_parenthesis">Добавить закрывающую скобку</string>
+    <string name="content_desc_remove_closing_parenthesis">Убрать закрывающую скобку</string>
+    <string name="content_desc_add_opening_parenthesis">Добавить открывающую скобку</string>
+    <string name="content_desc_remove_opening_parenthesis">Убрать открывающую скобку</string>
+    <string name="dialog_title_invalid_condition_expression">Недопустимые условия</string>
+    <string name="message_invalid_condition_expression">Условия нельзя сохранить с таким выражением.</string>
+    <string name="button_keep_editing">Продолжить редактирование</string>
+    <string name="button_discard_changes">Отменить изменения</string>
+    <string name="content_desc_condition_connector">Связь между условиями, нажмите, чтобы изменить</string>
+    <string name="content_desc_condition_connector_start">Открывающие скобки в начале, нажмите, чтобы изменить</string>
+    <string name="content_desc_condition_connector_end">Закрывающие скобки в конце, нажмите, чтобы изменить</string>
 
     <string name="generic_detection_area_title">Область обнаружения</string>
     <string name="generic_detection_area_desc_empty">Необходимо определить область обнаружения. Нажмите здесь, чтобы определить её</string>
@@ -485,10 +586,7 @@
     <string name="field_event_cooldown_desc">Игнорировать это событие в течение заданного времени после выполнения.</string>
     <string name="field_event_cooldown_edit_label">Длительность</string>
 
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string>
 
-    <string name="overlay_pixel_selector_title">Выбрать пиксель</string>
-    <string name="dialog_title_condition_color_config">Условие</string>
 
     <string name="field_text_to_detect_label">Текст для обнаружения</string>
     <string name="field_text_detection_alphabet_title">Алфавит</string>
@@ -532,7 +630,7 @@
 
     <string name="dialog_title_counters_config">Счётчики</string>
     <string name="message_empty_counter_name_list_title">Счётчики не определены</string>
-    <string name="message_empty_counter_name_list_desc">Счетчик хранит числовое значение, которое можно изменять, проверять или использовать в действиях или условиях</string>
+    <string name="message_empty_counter_name_list_desc">Счётчик хранит числовое значение, которое можно изменять, проверять или использовать в действиях или условиях</string>
     <string name="item_counter_desc_collapsed_no_reference">Этот счётчик не используется. (%1$s)</string>
     <string name="item_counter_desc_collapsed_referenced">На этот счётчик ссылаются %1$d раз. (%2$s)</string>
     <string name="item_counter_desc_expanded_no_reference">Этот счётчик не используется.</string>

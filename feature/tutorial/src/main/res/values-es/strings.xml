@@ -60,4 +60,6 @@
     <string name="message_target_diff">Objetivo:\n±%1$dms</string>
     <string name="message_total_diff">Total:\n%1$sms</string>
     <string name="message_last_diff">Último:\n%1$sms</string>
+    <string name="content_desc_timing_button">Botón de sincronización</string>
+    <string name="content_desc_reset_timing_game">Reiniciar el juego</string>
 </resources>

@@ -17,24 +17,23 @@
 -->
 <resources>
 
-    <string name="accessibility_service_description">Cette application à besoin de ce service pour injecter les clics
-        que vous avez créé dans les autres applications une fois que les conditions ont été détectées.\n\nAucune donnée
+    <string name="accessibility_service_description">Cette application a besoin de ce service pour injecter les clics
+        que vous avez créés dans les autres applications une fois que les conditions ont été détectées.\n\nAucune donnée
         n\'est collectée par cette application. N\'hésitez pas à visiter notre GitHub, le projet est open source !</string>
 
     <!--
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_import">Importer</string>
 
     <!--
       - Toast messages.
       - Can be pretty long (2 lines).
       -->
-    <string name="toast_denied_foreground_permission">L\'utilisateur a refusé l\'autorisation de service au premier plan</string>
+    <string name="toast_denied_foreground_permission">L\'utilisateur a refusé la permission de service au premier plan</string>
 
-    <string name="dialog_title_discard_changes">Ignorer les modifications ?</string>
+    <string name="dialog_title_discard_changes">Abandonner les modifications ?</string>
     <string name="dialog_message_discard_changes_scenario_switch">Le scénario en cours de modification contient des modifications non enregistrées. Elles seront perdues si vous ouvrez la liste des scénarios.</string>
-    <string name="dialog_button_discard">Ignorer</string>
+    <string name="dialog_button_discard">Abandonner</string>
 
 </resources>

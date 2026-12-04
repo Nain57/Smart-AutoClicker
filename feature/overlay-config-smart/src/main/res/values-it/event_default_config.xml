@@ -16,13 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="default_event_name">Evento Default</string>
-    <string name="default_click_name">Clicca</string>
+    <string name="default_event_name">Evento predefinito</string>
+    <string name="default_click_name">Clic</string>
     <string name="default_gesture_name">Gesto</string>
     <string name="default_pause_name">Attendi</string>
-    <string name="default_intent_name">Intento</string>
-    <string name="default_toggle_event_name">Cambia Evento</string>
-    <string name="default_change_counter_name">Modificare contatore</string>
+    <string name="default_intent_name">Intent</string>
+    <string name="default_toggle_event_name">Cambia stato evento</string>
+    <string name="default_change_counter_name">Modifica contatore</string>
     <string name="default_condition_name">Condizione</string>
     <string name="default_notification_name">Notifica</string>
     <string name="default_system_action_name">Azione del sistema</string>

@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">シナリオ</string>
     <string name="activity_settings_title">設定</string>
     <string name="dialog_title_add_scenario">新規シナリオ</string>
-    <string name="menu_item_title_cancel">キャンセル</string>
     <string name="menu_item_title_search">検索</string>
     <string name="menu_item_title_settings">設定</string>
     <string name="item_scenario_last_used_never">一度も使用されていません</string>
@@ -47,7 +46,7 @@
         <item quantity="other">%1$s 回実行</item>
     </plurals>
     <plurals name="item_scenario_click_count">
-        <item quantity="other">%1$s 回のタップ</item>
+        <item quantity="other">%1$s 回のクリック</item>
     </plurals>
     <plurals name="item_scenario_swipe_count">
         <item quantity="other">%1$s 回のスワイプ</item>
@@ -58,7 +57,7 @@
     <string name="item_scenario_duration_minutes">%1$s 分</string>
     <string name="item_scenario_duration_hours">%1$s 時間</string>
     <string name="item_scenario_duration_hours_minutes">%1$s 時間 %2$s 分</string>
-    <string name="item_desc_dumb_scenario">一般的な自動タップの使い方です。\n画面上にタップおよびジェスチャーを配置します。</string>
+    <string name="item_desc_dumb_scenario">一般的なオートクリッカーです。\n画面上にクリックとジェスチャーを配置するだけです。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s後に停止</string>
     <string name="item_desc_smart_scenario">画像検出により、複雑な用途を作成できます。</string>
     <string name="item_desc_smart_scenario_pro_mode">広告の視聴またはプロ版の購入が必要です</string>
@@ -78,8 +77,8 @@
     <string name="default_scenario_name">既定の名前</string>
     <string name="field_show_scenario_filters_ui_title">シナリオのフィルターを表示</string>
     <string name="field_show_scenario_filters_ui_desc">シナリオ一覧画面でフィルターの表示／非表示を切り替えます。</string>
-    <string name="field_legacy_action_ui_title">従来の操作 UI</string>
-    <string name="field_legacy_action_ui_desc">操作を一覧で表示します。複雑なシナリオに適しています。</string>
+    <string name="field_legacy_action_ui_title">従来のアクション UI</string>
+    <string name="field_legacy_action_ui_desc">アクションを一覧で表示します。複雑なシナリオに適しています。</string>
     <string name="field_legacy_notification_ui_title">従来の通知 UI</string>
     <string name="field_legacy_notification_ui_desc">通知でアイコンではなくシステムのボタンを使用します。</string>
     <string name="field_force_entire_screen_title">画面全体を強制</string>
@@ -87,7 +86,7 @@
     <string name="field_show_on_lock_screen_title">ロック画面に表示</string>
     <string name="field_show_on_lock_screen_desc">端末がロックされている間もフローティング メニューを表示したままにします。</string>
     <string name="field_input_block_workaround_title">タッチ画面のブロック解除</string>
-    <string name="field_input_block_workaround_desc">Android 15 を搭載した一部の Pixel 端末では、自動タップの使用によりタッチが反応しなくなることがあります。\n複数指で画面に触れると回復します。本設定は 10 秒ごとにその操作を試みます。</string>
+    <string name="field_input_block_workaround_desc">Android 15 を搭載した一部の Pixel 端末では、オートクリッカーの使用によりタッチが反応しなくなることがあります。\n複数指で画面に触れると回復します。本設定は 10 秒ごとにその操作を試みます。</string>
     <string name="field_privacy">プライバシー設定</string>
     <string name="field_remove_ads">広告を削除</string>
     <string name="field_troubleshooting">トラブルシューティング</string>

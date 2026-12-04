@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">下一步</string>
-    <string name="tutorial_slideshow_button_close">关闭</string>
 
 
     <!-- Image Condition Capture slideshow -->
@@ -116,7 +114,7 @@
     <string name="tutorial_slideshow_broadcast_received_desc">监听其他应用的广播</string>
 
     <string name="tutorial_slideshow_broadcast_received_step_1_text">在 Android 上，当应用想与其他应用共享状态时，
-        会使用 Broadcast Intent。\n\n通过"收到广播时"条件，您可以监听这些状态并在 Klick\'r 中触发相应动作。
+        会使用 Broadcast Intent。\n\n通过"收到广播时"条件，您可以监听这些状态并在 Klick\'r 中触发相应操作。
         系统提供了一些 Android 系统状态的默认值，但请注意，广播条件更适合开发者，因为完全掌握它需要
         Android 开发知识。</string>
 
@@ -125,24 +123,24 @@
     <string name="tutorial_slideshow_counter_reached_desc">对场景计数器的值做出响应</string>
 
     <string name="tutorial_slideshow_counter_reached_step_1_text">计数器是在场景中声明的变量，可在执行过程中
-        修改、显示或验证。\n\n通过"计数器达到值时"条件，您可以检查计数器的当前值以触发动作。所有数学比较
-        运算符均可用于自定义验证。\n\n计数器可以多种方式使用，仅使用单个与计数器相关的条件或动作通常不足以
+        修改、显示或验证。\n\n通过"计数器达到值时"条件，您可以检查计数器的当前值以触发操作。所有数学比较
+        运算符均可用于自定义验证。\n\n计数器可以多种方式使用，仅使用单个与计数器相关的条件或操作通常不足以
         正确使用它们。涵盖计数器功能的互动教程可在其专属章节中找到。</string>
 
     <!-- Pause Action slideshow -->
-    <string name="tutorial_slideshow_pause_action_title">等待动作</string>
-    <string name="tutorial_slideshow_pause_action_desc">了解等待如何影响动作执行和检测</string>
-    <string name="tutorial_slideshow_pause_action_step_1_text">等待动作会将整个场景暂停设定的时间：在此期间，
-        不会执行任何动作，也不会进行任何屏幕检测。\n\n非常常见的用法是在动作列表末尾添加一个等待。当您点击
+    <string name="tutorial_slideshow_pause_action_title">等待操作</string>
+    <string name="tutorial_slideshow_pause_action_desc">了解等待如何影响操作执行和检测</string>
+    <string name="tutorial_slideshow_pause_action_step_1_text">等待操作会将整个场景暂停设定的时间：在此期间，
+        不会执行任何操作，也不会进行任何屏幕检测。\n\n非常常见的用法是在操作列表末尾添加一个等待。当您点击
         某个地方时，被点击的应用程序需要时间来处理点击并显示结果——通常您会希望等待这个时刻，然后再让
-        Klick\'r 重新开始分析屏幕。\n\n在两个动作之间添加等待也是有效的，但在列表末尾添加等待通常是更重要的
+        Klick\'r 重新开始分析屏幕。\n\n在两个操作之间添加等待也是有效的，但在列表末尾添加等待通常是更重要的
         需求。</string>
 
     <!-- Gesture Action slideshow -->
-    <string name="tutorial_slideshow_gesture_action_title">手势动作</string>
+    <string name="tutorial_slideshow_gesture_action_title">手势操作</string>
     <string name="tutorial_slideshow_gesture_action_desc">了解手势的执行方式</string>
-    <string name="tutorial_slideshow_gesture_action_step_1_text">手势动作会执行您录制或手动设置的路径，最多支持五根手指同时操作。\n\n路径总是以按下开始、以松开结束，中间可以包含移动和等待。整个手势的最长时长为 60 秒。\n\n借此，您可以轻松重现滑动、双指缩放等复杂手势。试试动作列表中的录制按钮，直接在屏幕上录制一个手势吧！\n\n注意：手势中的等待仅在 Android 8 及以上版本可用。</string>
-    <string name="tutorial_slideshow_gesture_action_step_2_text">您可以在手势结束时保持第一根手指按住，并在按住期间继续执行场景。展开手势的“松开”步骤，选择何时松开手指：立即、事件的所有动作执行完毕后、事件不再满足时，或一段时间后。\n\n请注意：\n• 同一时间只能按住一根手指，开始新的按住会松开之前的手指。\n• 手指按住期间，相关事件在手指松开前不会再次触发。\n• 如果您手动触摸屏幕，按住将被中断。\n• 最长按住时间取决于您的系统和正在自动化的应用。有些系统允许无限时长，有些则不允许。</string>
+    <string name="tutorial_slideshow_gesture_action_step_1_text">手势操作会执行您录制或手动设置的路径，最多支持五根手指同时操作。\n\n路径总是以按下开始、以松开结束，中间可以包含移动和等待。整个手势的最长时长为 60 秒。\n\n借此，您可以轻松重现滑动、双指缩放等复杂手势。试试操作列表中的录制按钮，直接在屏幕上录制一个手势吧！\n\n注意：手势中的等待仅在 Android 8 及以上版本可用。</string>
+    <string name="tutorial_slideshow_gesture_action_step_2_text">您可以在手势结束时保持第一根手指按住，并在按住期间继续执行场景。展开手势的“松开”步骤，选择何时松开手指：立即、事件的所有操作执行完毕后、事件不再满足时，或一段时间后。\n\n请注意：\n• 同一时间只能按住一根手指，开始新的按住会松开之前的手指。\n• 手指按住期间，相关事件在手指松开前不会再次触发。\n• 如果您手动触摸屏幕，按住将被中断。\n• 最长按住时间取决于您的系统和正在自动化的应用。有些系统允许无限时长，有些则不允许。</string>
 
     <!-- Click Action Offset slideshow -->
     <string name="tutorial_slideshow_click_action_offset_title">点击偏移</string>
@@ -154,8 +152,8 @@
     <!-- Click Action Target slideshow -->
     <string name="tutorial_slideshow_click_action_target_title">点击目标</string>
     <string name="tutorial_slideshow_click_action_target_desc">了解如何配置点击将应用的位置</string>
-    <string name="tutorial_slideshow_click_action_target_step_1_text">点击动作可以针对两种位置：始终相同的静态
-        位置，或检测到的条件的位置。\n\n在动作配置对话框的目标选择器中选择您的瞄准方式。</string>
+    <string name="tutorial_slideshow_click_action_target_step_1_text">点击操作可以针对两种位置：始终相同的静态
+        位置，或检测到的条件的位置。\n\n在操作配置对话框的目标选择器中选择您的瞄准方式。</string>
     <string name="tutorial_slideshow_click_action_target_step_2_text">使用静态位置时，无论屏幕上显示什么内容，
         点击都始终发生在相同的精确坐标处。\n\n请注意，这些坐标对旋转敏感：如果设备旋转，点击可能会落在意外
         位置甚至超出屏幕边界。</string>
@@ -191,7 +189,7 @@
     <string name="tutorial_slideshow_events_state_basics_step_1_text">场景中的每个事件（屏幕事件和触发事件）都有一个状态：<b>启用</b>或<b>禁用</b>。\n\
         n启用时，事件正常运行并检查其条件。禁用时，它会被完全跳过，就像不存在一样。\n\n默认情况下，每个事件都以启用状态开始。你可以通过事件设置中的<b>初始状态</b>字段来更改此设置。</string>
 
-    <string name="tutorial_slideshow_events_state_basics_step_2_text">在场景运行时，可以使用<b>更改事件状态</b>动作来更改任何事件的状态。该动作可以启用、禁用或切
+    <string name="tutorial_slideshow_events_state_basics_step_2_text">在场景运行时，可以使用<b>更改事件状态</b>操作来更改任何事件的状态。该操作可以启用、禁用或切
         换一个或多个事件的状态。\n\n这开启了很多可能性：一个接一个相互开启的事件、运行一次后自动关闭的事件，或者同一时间只有一个处于活动状态的事件组。</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_3_text">当<b>场景中的所有事件都被禁用</b>时，场景会自动停止。没有更多事情要做，因此
@@ -199,47 +197,47 @@
 
 
     <!-- Actions List slideshow -->
-    <string name="tutorial_slideshow_actions_list_title">动作列表</string>
-    <string name="tutorial_slideshow_actions_list_desc">了解动作列表的执行方式</string>
-    <string name="tutorial_slideshow_actions_list_step_1_text">动作按顺序依次执行。
-        在屏幕任意位置向左/向右滑动即可查看下一个/上一个动作。\n\n您可以使用 &lt;&lt; 和 &gt;&gt;
-        按钮更改动作的顺序，或直接点击其索引框。</string>
-    <string name="tutorial_slideshow_actions_list_step_2_text">请尽量保持动作列表简短。普通自动点击器每个事件只执行一个动作——这就是
-        应该遵循的模式。如果您发现自己在单个事件中添加了很多动作，通常说明应该将工作拆分为多个事件，每个事件响应屏幕上
+    <string name="tutorial_slideshow_actions_list_title">操作列表</string>
+    <string name="tutorial_slideshow_actions_list_desc">了解操作列表的执行方式</string>
+    <string name="tutorial_slideshow_actions_list_step_1_text">操作按顺序依次执行。
+        在屏幕任意位置向左/向右滑动即可查看下一个/上一个操作。\n\n您可以使用 &lt;&lt; 和 &gt;&gt;
+        按钮更改操作的顺序，或直接点击其索引框。</string>
+    <string name="tutorial_slideshow_actions_list_step_2_text">请尽量保持操作列表简短。普通自动点击器每个事件只执行一个操作——这就是
+        应该遵循的模式。如果您发现自己在单个事件中添加了很多操作，通常说明应该将工作拆分为多个事件，每个事件响应屏幕上
         实际显示的内容。这就是 Klick\'r 的"看见即行动"理念：先检测，再行动。</string>
 
     <!-- Write Text Action slideshow -->
-    <string name="tutorial_slideshow_write_text_action_title">输入文字动作</string>
+    <string name="tutorial_slideshow_write_text_action_title">输入文字操作</string>
     <string name="tutorial_slideshow_write_text_action_desc">了解如何向已获焦点的输入框输入文字</string>
-    <string name="tutorial_slideshow_write_text_action_step_1_text">在输入文字动作运行之前，目标输入框必须已获得焦点，
-        就像您点击它以调出键盘一样。\n\n为此，在输入文字动作之前添加一个点击该输入框的点击动作。如果点击后有过渡动画，
-        在两者之间添加一个等待动作可以确保输入框准备就绪。\n\n该动作还有一个"确认"选项：启用后，它会在设置文字后自动按
+    <string name="tutorial_slideshow_write_text_action_step_1_text">在输入文字操作运行之前，目标输入框必须已获得焦点，
+        就像您点击它以调出键盘一样。\n\n为此，在输入文字操作之前添加一个点击该输入框的点击操作。如果点击后有过渡动画，
+        在两者之间添加一个等待操作可以确保输入框准备就绪。\n\n该操作还有一个"确认"选项：启用后，它会在设置文字后自动按
         Enter 键，确认或提交输入内容。</string>
-    <string name="tutorial_slideshow_write_text_action_step_2_text">您可以将计数器的值插入要输入的文字中。在动作配置中
+    <string name="tutorial_slideshow_write_text_action_step_2_text">您可以将计数器的值插入要输入的文字中。在操作配置中
         按"追加计数器"按钮选择一个计数器：它会在文字框当前光标位置插入占位符 <b>{计数器名称}</b>。\n\n在运行时，文字被
         粘贴到输入框之前，每个 <b>{计数器名称}</b> 占位符都会被替换为计数器的当前值。例如，如果名为 <i>苹果</i> 的计数器
         的值为 18，文字"我有 {苹果} 个苹果"就会变成"我有 18 个苹果"。</string>
 
     <!-- System Action slideshow -->
-    <string name="tutorial_slideshow_system_action_title">系统动作</string>
-    <string name="tutorial_slideshow_system_action_desc">了解如何触发 Android 导航动作</string>
-    <string name="tutorial_slideshow_system_action_step_1_text">系统动作执行 Android 内置导航动作之一：返回、主页或最近
-        应用。\n\n这些与屏幕底部导航按钮的动作相同。它们不需要坐标，无论当前打开哪个应用都能在系统层面运行。</string>
+    <string name="tutorial_slideshow_system_action_title">系统操作</string>
+    <string name="tutorial_slideshow_system_action_desc">了解如何触发 Android 导航操作</string>
+    <string name="tutorial_slideshow_system_action_step_1_text">系统操作执行 Android 内置导航操作之一：返回、主页或最近
+        应用。\n\n这些与屏幕底部导航按钮的操作相同。它们不需要坐标，无论当前打开哪个应用都能在系统层面运行。</string>
 
     <!-- Change Counter Action slideshow -->
-    <string name="tutorial_slideshow_change_counter_action_title">修改计数器动作</string>
+    <string name="tutorial_slideshow_change_counter_action_title">修改计数器操作</string>
     <string name="tutorial_slideshow_change_counter_action_desc">了解如何修改计数器的值</string>
-    <string name="tutorial_slideshow_change_counter_action_step_1_text">修改计数器动作使用预定义的静态值对计数器执行操作。
-        有三种操作可用：将该值加到计数器（+）、从计数器中减去它（−），或将计数器设置为该精确值（=）。\n\n这是更新计数器最
+    <string name="tutorial_slideshow_change_counter_action_step_1_text">修改计数器操作使用预定义的静态值对计数器进行运算。
+        有三种运算可用：将该值加到计数器（+）、从计数器中减去它（−），或将计数器设置为该精确值（=）。\n\n这是更新计数器最
         常见的方式——例如，每次检测到条件时加 1，或在达到目标时重置为 0。</string>
     <string name="tutorial_slideshow_change_counter_action_step_2_text">除了静态值，您还可以使用另一个计数器的当前值作为
-        操作数。同样的三种操作（+、−、=）均适用，但操作量在运行时从所选计数器读取，而不是在配置时固定。\n\n这让您可以构建
-        计数器之间相互交互的动态场景。</string>
+        运算数。同样的三种运算（+、−、=）均适用，但该数值在运行时从所选计数器读取，而不是在配置时固定。\n\n这让您可以构建
+        计数器之间相互作用的动态场景。</string>
 
     <!-- Notification Action slideshow -->
-    <string name="tutorial_slideshow_notification_action_title">通知动作</string>
+    <string name="tutorial_slideshow_notification_action_title">通知操作</string>
     <string name="tutorial_slideshow_notification_action_desc">了解如何在场景运行时显示通知</string>
-    <string name="tutorial_slideshow_notification_action_step_1_text">通知动作显示带有您自定义标题和消息的 Android 通知。
+    <string name="tutorial_slideshow_notification_action_step_1_text">通知操作显示带有您自定义标题和消息的 Android 通知。
         \n\n您可以使用"追加计数器"按钮，或直接输入占位符 <b>{计数器名称}</b>，将计数器的当前值插入通知文字。运行时它会被
         替换为计数器的值——例如，"我有 {苹果} 个苹果"变为"我有 18 个苹果"。</string>
     <string name="tutorial_slideshow_notification_action_step_2_text">通知重要性级别控制通知显示的显眼程度。较高的重要性
@@ -247,25 +245,25 @@
         Klick\'r 进一步自定义。</string>
 
     <!-- Toggle Event Action slideshow -->
-    <string name="tutorial_slideshow_toggle_event_action_title">更改事件状态动作</string>
+    <string name="tutorial_slideshow_toggle_event_action_title">更改事件状态操作</string>
     <string name="tutorial_slideshow_toggle_event_action_desc">了解如何在运行时启用和禁用事件</string>
     <string name="tutorial_slideshow_toggle_event_action_step_1_text">禁用的事件在场景循环中被完全跳过——其条件从不检查，
-        其动作也从不运行。这意味着它完全不消耗处理时间。\n\n禁用当前不使用的事件是提升性能的好方法。例如，在菜单阶段和游戏
+        其操作也从不运行。这意味着它完全不消耗处理时间。\n\n禁用当前不使用的事件是提升性能的好方法。例如，在菜单阶段和游戏
         阶段交替的场景中，在游戏阶段禁用所有菜单事件（反之亦然），可以在任何时刻只保持相关事件处于活动状态。</string>
-    <string name="tutorial_slideshow_toggle_event_action_step_2_text">配置动作时，您可以选择一次性更改场景中所有事件的
+    <string name="tutorial_slideshow_toggle_event_action_step_2_text">配置操作时，您可以选择一次性更改场景中所有事件的
         状态，或分别为每个事件定义新状态。\n\n每个事件可用三种状态变更：启用它、禁用它，或从其当前值切换——已启用的事件变为
         禁用，已禁用的事件变为启用。</string>
     <string name="tutorial_slideshow_toggle_event_action_step_3_text">如果场景中的所有事件同时被禁用，场景将自动停止，
         因为没有任何内容可以执行。\n\n这可以有意作为在达到目标后终止场景的干净方式：一个禁用所有事件的最终更改事件状态
-        动作将使场景停止运行。</string>
+        操作将使场景停止运行。</string>
 
     <!-- Intent Action slideshow -->
-    <string name="tutorial_slideshow_intent_action_title">Intent 动作</string>
+    <string name="tutorial_slideshow_intent_action_title">意图操作</string>
     <string name="tutorial_slideshow_intent_action_desc">了解如何与其他应用程序通信</string>
-    <string name="tutorial_slideshow_intent_action_step_1_text">Intent 是 Android 上应用程序之间相互通信的方式。Intent
-        动作让您可以直接从场景中利用这个系统。\n\n提供了一组预定义模板以简化操作。最常用的是"启动应用"，它在您的设备上启动
+    <string name="tutorial_slideshow_intent_action_step_1_text">Intent（意图）是 Android 上应用程序之间相互通信的方式。Intent
+        操作让您可以直接从场景中利用这个系统。\n\n提供了一组预定义模板以简化操作。最常用的是"启动应用"，它在您的设备上启动
         另一个应用，就像您从启动器点击其图标一样。</string>
-    <string name="tutorial_slideshow_intent_action_step_2_text">"高级"选项卡允许您手动定义原始 Intent，让您完全控制动作、
+    <string name="tutorial_slideshow_intent_action_step_2_text">"高级"选项卡允许您手动定义原始 Intent，让您完全控制操作、
         类别、数据和 extras。这不建议普通用户使用——面向已了解 Intent 工作原理的 Android 开发者。\n\n未来更新中将添加更多
         开箱即用的模板，以便在不使用高级选项的情况下更轻松地设置常见用例。</string>
 
@@ -273,7 +271,7 @@
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">事件优先级</string>
     <string name="tutorial_slideshow_events_priority_desc">了解列表中事件的顺序如何影响哪些事件运行</string>
-    <string name="tutorial_slideshow_events_priority_step_1_text">从屏幕捕获的每一帧都通过<b>从上到下逐一</b>检查事件来处理。\n\n事件在列表中的位置决定了它何时有机会运行。默认情况下，一旦事件的条件满足并执行了其动作，<b>该帧即视为处理完毕</b>。该帧的处理停止，下一帧从列表中的第一个事件重新开始。\n\n这意味着默认情况下每帧只能运行一个事件。</string>
+    <string name="tutorial_slideshow_events_priority_step_1_text">从屏幕捕获的每一帧都通过<b>从上到下逐一</b>检查事件来处理。\n\n事件在列表中的位置决定了它何时有机会运行。默认情况下，一旦事件的条件满足并执行了其操作，<b>该帧即视为处理完毕</b>。该帧的处理停止，下一帧从列表中的第一个事件重新开始。\n\n这意味着默认情况下每帧只能运行一个事件。</string>
     <string name="tutorial_slideshow_events_priority_step_2_text">你可以通过事件设置中的<b>继续执行</b>字段来改变此行为。启用后，该事件运行之后，处理会<b>继续到列表中的下一个事件</b>而不是停止。\n\n这允许多个事件在同一帧中运行。\n\n<b>示例：</b>你的列表包含事件A，后面是事件B。如果事件A持续被检测到且没有启用<b>继续执行</b>，它将在每帧运行，而事件B永远没有机会执行。\n\n在事件A上启用<b>继续执行</b>，两个事件将在每帧都被检查。\n\n还有一个互动教程可供练习此概念。</string>
 
 
@@ -289,9 +287,9 @@
     <string name="tutorial_slideshow_counters_value_usages_title">使用计数器的值</string>
     <string name="tutorial_slideshow_counters_value_usages_desc">了解在场景中显示和使用计数器值的不同方法</string>
 
-    <string name="tutorial_slideshow_counters_value_usages_step_1_text">您可以在通知动作中显示计数器的当前值。这对于在场景运行时监控进度，或在结束时显示摘要非常有用。\n\n要插入计数器，请在动作配置中按下"添加计数器"按钮。这会在您的文本中添加一个类似 <b>{counterName}</b> 的占位符。运行时，该占位符将被计数器的实际值替换。例如，如果名为 <i>score</i> 的计数器值为 42，则文本"当前分数：{score}"将变为"当前分数：42"。</string>
+    <string name="tutorial_slideshow_counters_value_usages_step_1_text">您可以在通知操作中显示计数器的当前值。这对于在场景运行时监控进度，或在结束时显示摘要非常有用。\n\n要插入计数器，请在操作配置中按下"添加计数器"按钮。这会在您的文字中添加一个类似 <b>{counterName}</b> 的占位符。运行时，该占位符将被计数器的实际值替换。例如，如果名为 <i>score</i> 的计数器值为 42，则文字"当前分数：{score}"将变为"当前分数：42"。</string>
 
-    <string name="tutorial_slideshow_counters_value_usages_step_2_text">您也可以在写入文本动作中插入计数器的值，这样输入的文本将在动作执行时包含当前值。\n\n占位符的使用方式与通知动作相同：按下"添加计数器"按钮，或直接输入 <b>{counterName}</b>。例如，如果名为 <i>score</i> 的计数器值为 42，则文本"我的分数是 {score}"将变为"我的分数是 42"。</string>
+    <string name="tutorial_slideshow_counters_value_usages_step_2_text">您也可以在写入文字操作中插入计数器的值，这样输入的文字将在操作执行时包含当前值。\n\n占位符的使用方式与通知操作相同：按下"添加计数器"按钮，或直接输入 <b>{counterName}</b>。例如，如果名为 <i>score</i> 的计数器值为 42，则文字"我的分数是 {score}"将变为"我的分数是 42"。</string>
 
     <string name="tutorial_slideshow_counters_value_usages_step_3_text">计数器的值会被记录在调试报告中。如果您的场景出现了意外情况，生成调试报告将帮助您准确了解计数器的变化过程，从而更容易找到问题所在。</string>
 

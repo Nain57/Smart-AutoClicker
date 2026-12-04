@@ -50,29 +50,29 @@
 
     <string name="message_tutorial_color_conditions_step_10">关闭条件列表以返回事件配置。</string>
 
-    <string name="message_tutorial_color_conditions_step_11">有了这个条件，场景就知道何时触发动作了。\n\n现在您需要定义触发哪些
-        动作；对于这个游戏，就是点击蓝色按钮。\n\n点击"动作"字段以显示动作列表。</string>
+    <string name="message_tutorial_color_conditions_step_11">有了这个条件，场景就知道何时触发操作了。\n\n现在您需要定义触发哪些
+        操作；对于这个游戏，就是点击蓝色按钮。\n\n点击"操作"字段以显示操作列表。</string>
 
-    <string name="message_tutorial_color_conditions_step_12">动作是在其事件的条件满足后执行的操作。\n\n它可以是点击、手势、等待、
-        Intent（与另一个应用的交互）或场景执行中的更改，同一事件可以定义多个动作。\n\n点击"创建动作"按钮以创建您的
-        第一个动作。</string>
+    <string name="message_tutorial_color_conditions_step_12">操作是在其事件的条件满足后执行的内容。\n\n它可以是点击、手势、等待、
+        意图（与另一个应用的交互）或场景执行中的更改，同一事件可以定义多个操作。\n\n点击"创建操作"按钮以创建您的
+        第一个操作。</string>
 
-    <string name="message_tutorial_color_conditions_step_13">首先，我们需要为您的动作选择类型。\n\n对于这个游戏，我们只需点击
-        蓝色按钮，因此选择"点击"以创建新的点击动作。</string>
+    <string name="message_tutorial_color_conditions_step_13">首先，我们需要为您的操作选择类型。\n\n对于这个游戏，我们只需点击
+        蓝色按钮，因此选择"点击"以创建新的点击操作。</string>
 
-    <string name="message_tutorial_color_conditions_step_14">点击动作由位置和按下时长定义。\n\n由于我们想尽快点击，可以保持
-        默认的 1ms 按下时长，这是最小值。因此我们只需定义位置。\n\n点击位置选择按钮以选择点击动作的位置。</string>
+    <string name="message_tutorial_color_conditions_step_14">点击操作由位置和按下时长定义。\n\n由于我们想尽快点击，可以保持
+        默认的 1ms 按下时长，这是最小值。因此我们只需定义位置。\n\n点击位置选择按钮以选择点击操作的位置。</string>
 
     <string name="message_tutorial_color_conditions_step_15">您需要选择精确的点击位置，因此重新启动游戏以显示蓝色按钮，然后
         选择其位置。\n\n位置正确后，点击确认按钮保存它。</string>
     <string name="message_tutorial_color_conditions_step_secondary_15">位置选择器可见时您无法与游戏交互，但可以使用此按钮来显示
         或隐藏它，随时解除该限制。</string>
 
-    <string name="message_tutorial_color_conditions_step_16">点击现已正确配置！\n\n点击保存按钮以注册它并返回动作列表。</string>
+    <string name="message_tutorial_color_conditions_step_16">点击现已正确配置！\n\n点击保存按钮以注册它并返回操作列表。</string>
 
-    <string name="message_tutorial_color_conditions_step_17">关闭动作列表以返回事件配置。</string>
+    <string name="message_tutorial_color_conditions_step_17">关闭操作列表以返回事件配置。</string>
 
-    <string name="message_tutorial_color_conditions_step_18">您的事件现在有了条件和动作，这意味着它知道执行什么以及何时执行。\n\n
+    <string name="message_tutorial_color_conditions_step_18">您的事件现在有了条件和操作，这意味着它知道执行什么以及何时执行。\n\n
         点击保存按钮以注册它并返回场景对话框。</string>
 
     <string name="message_tutorial_color_conditions_step_19">场景唯一的要求是至少有一个事件。\n我们的事件已经涵盖了赢得游戏的

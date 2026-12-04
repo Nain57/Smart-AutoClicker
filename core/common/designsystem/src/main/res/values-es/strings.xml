@@ -16,19 +16,19 @@
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="ds_dropdown_label_time_unit_ms">EM</string>
+    <string name="ds_dropdown_label_time_unit_ms">ms</string>
     <string name="ds_dropdown_label_time_unit_s">s</string>
-    <string name="ds_dropdown_label_time_unit_min">mín.</string>
+    <string name="ds_dropdown_label_time_unit_min">min</string>
     <string name="ds_dropdown_label_time_unit_h">h</string>
     <string name="ds_dropdown_label_time_unit">Unidad de tiempo</string>
 
     <string name="ds_content_desc_clear_text">Borrar texto</string>
     <string name="ds_content_desc_close_dialog">Cerrar</string>
-    <string name="ds_content_desc_navigate_up">Navegar hacia arriba</string>
+    <string name="ds_content_desc_navigate_up">Volver</string>
     <string name="ds_content_desc_search">Buscar</string>
     <string name="ds_content_desc_close_search">Cerrar búsqueda</string>
 
-    <string name="ds_scenario_type_smart">Elegante</string>
+    <string name="ds_scenario_type_smart">Inteligente</string>
     <string name="ds_scenario_type_dumb">Simple</string>
     <string name="ds_scenario_sort_by_name">Nombre</string>
     <string name="ds_scenario_sort_by_recent">Reciente</string>

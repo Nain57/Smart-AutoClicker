@@ -28,7 +28,7 @@
     <string name="message_tutorial_number_conditions_static_value_step_2">与其他任何屏幕条件一样，我们首先需要
         创建一个屏幕事件。</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_3">现在，单击条件字段以打开条件列表。</string>
+    <string name="message_tutorial_number_conditions_static_value_step_3">现在，点击条件字段以打开条件列表。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_4">我们需要创建条件。点击创建。</string>
 
@@ -58,16 +58,16 @@
         同时在要检测的数字周围保留一定边距。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_12">你的条件现在已配置好！\n\n还有几项
-        调整可以进行，但默认设置已适合我们的基本用例。\n\n单击保存按钮进行注册，然后返回条件列表。</string>
+        调整可以进行，但默认设置已适合我们的基本用例。\n\n点击保存按钮进行注册，然后返回条件列表。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_13">关闭条件列表，返回事件配置。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_14">有了这个条件，场景就知道何时触发操作了。\n\n
-        现在你需要定义触发哪些操作，对于这个游戏，就是点击按钮。\n\n单击操作字段，
+        现在你需要定义触发哪些操作，对于这个游戏，就是点击按钮。\n\n点击操作字段，
         显示操作列表。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_15">操作是在其事件的条件满足时执行的内容。\n\n
-        可以是点击、手势、等待、Intent（与其他应用的交互）或
+        可以是点击、手势、等待、意图（与其他应用的交互）或
         场景执行中的变化，同一个事件可以定义多个操作。\n\n点击创建操作按钮以创建你的第一个操作。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_16">首先，我们需要为你的操作选择一个类型。\n\n对于这个游戏，我们只需
@@ -80,8 +80,6 @@
     <string name="message_tutorial_number_conditions_static_value_step_18">你需要选择要点击的精确位置，因此需要重新启动
         游戏以显示按钮，然后选择其位置。\n\n位置正确后，
         点击验证按钮保存。</string>
-    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">位置选择器可见时无法与游戏交互，
-        但你可以使用此按钮显示和隐藏它，以便随时解除该限制。</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_19">点击现已正确配置！\n\n点击保存按钮
         注册并返回操作列表。</string>

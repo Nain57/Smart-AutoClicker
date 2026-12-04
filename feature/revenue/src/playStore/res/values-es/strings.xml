@@ -19,7 +19,7 @@
     <string name="header_starting_detection">Iniciando detección</string>
 
     <string name="message_billing">Esta aplicación es de código abierto y está diseñada con amor por personas que trabajan en su tiempo libre.\n\n
-        Apoye el desarrollo viendo un anuncio o compre Klick\'r Pro para eliminar anuncios para siempre.</string>
+        Apoya el desarrollo viendo un anuncio o compra Klick\'r Pro para eliminar anuncios para siempre.</string>
     <string name="message_billing_success">¡Gracias por comprar\nKlick\'r Pro!</string>
 
     <string name="button_text_watch_ad_loading">Cargando anuncio</string>
@@ -27,8 +27,8 @@
     <string name="button_text_watch_ad_error">Error de anuncio</string>
     <string name="button_text_buy_pro_loading">Comprar Pro</string>
     <string name="button_text_buy_pro">Comprar Pro (%1$s)</string>
-    <string name="button_text_understood">Comprendido</string>
-    <string name="button_text_buy_pro_error">No puedo comprar</string>
+    <string name="button_text_understood">Entendido</string>
+    <string name="button_text_buy_pro_error">No se puede comprar</string>
     <string name="button_text_visit_github">Visita nuestro GitHub</string>
     <string name="button_text_trial">%1$d minutos de prueba</string>
     <string name="button_text_buy_pro_pending">Transacción pendiente</string>

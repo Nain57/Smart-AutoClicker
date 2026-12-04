@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">Сценарії</string>
     <string name="activity_settings_title">Налаштування</string>
     <string name="dialog_title_add_scenario">Новий сценарій</string>
-    <string name="menu_item_title_cancel">Скасувати</string>
     <string name="menu_item_title_search">Пошук</string>
     <string name="menu_item_title_settings">Налаштування</string>
     <string name="item_scenario_last_used_never">Ніколи не використовувався</string>

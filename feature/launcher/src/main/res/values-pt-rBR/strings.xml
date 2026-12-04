@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">Cenários</string>
     <string name="activity_settings_title">Configurações</string>
     <string name="dialog_title_add_scenario">Novo cenário</string>
-    <string name="menu_item_title_cancel">Cancelar</string>
     <string name="menu_item_title_search">Pesquisar</string>
     <string name="menu_item_title_settings">Configurações</string>
     <string name="item_scenario_last_used_never">Nunca usado</string>

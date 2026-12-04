@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Sí</string>
-    <string name="no">No</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Posición de clic</string>
     <string name="item_title_try_element">Prueba tu %1$s</string>
     <string name="item_error_action_invalid_generic">Esta acción no es válida</string>
 
@@ -41,20 +38,17 @@
       - Empty list messages.
       - Views handles any length here, but try to be concise.
       -->
-    <string name="message_empty_copy">nada que copiar</string>
+    <string name="message_empty_copy">Nada que copiar</string>
 
     <!--
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_tutorial_volume_down_stop">Si su escenario hace clic demasiado rápido, puede
-        bloquearle el uso del menú Klick\'r para detenerlo.\n\nEn ese caso, puede presionar el botón
-        botón físico \"Bajar volumen\" de su dispositivo para detener el escenario en ejecución.</string>
+    <string name="message_tutorial_volume_down_stop">Si tu escenario hace clic demasiado rápido, puede impedirte usar el menú de Klick\'r para detenerlo.\n\nEn ese caso, puedes pulsar el botón físico \"Bajar volumen\" de tu dispositivo para detener el escenario en ejecución.</string>
     <string name="message_dont_show_again">No mostrar este mensaje nuevamente</string>
-    <string name="message_error_screen_capture_permission_dialog_not_found">Tu dispositivo no provee el diálogo de
-        capturar pantalla estándar de Android. Smart AutoClicker no podrá ejecutarse.</string>
+    <string name="message_error_screen_capture_permission_dialog_not_found">Tu dispositivo no ofrece el diálogo estándar de Android para permitir la captura de pantalla. Klick\'r no podrá funcionar en él.</string>
 
-    <string name="button_understood">Comprendido</string>
+    <string name="button_understood">Entendido</string>
 
     <!--
       - Text input fields labels and error messages.
@@ -65,7 +59,6 @@
     <string name="input_field_label_name">Nombre</string>
     <string name="input_field_label_pause_duration">Duración de la pausa</string>
     <string name="input_field_label_scenario_name">Nombre del escenario</string>
-    <string name="input_field_error_required">Requerido</string>
 
     <!--
       - Dropdown input fields texts.
@@ -76,21 +69,18 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Activado</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Desactivado</string>
-    <string name="dropdown_helper_text_anti_detection_enabled">Aleatorice las posiciones y duraciones de los clics, gestos y pausas mediante un pequeño desplazamiento aleatorio</string>
+    <string name="dropdown_helper_text_anti_detection_enabled">Varía ligeramente al azar las posiciones y duraciones de los clics, gestos y esperas</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Ejecutar todas las acciones según lo declarado.</string>
 
-    <string name="dropdown_label_time_unit_ms">EM</string>
+    <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit">Unidad de tiempo</string>
 
     <!--
       - Toast messages.
       - Can be pretty long (2 lines).
       -->
     <string name="toast_denied_screen_sharing_permission">El usuario ha denegado el permiso de capturar pantalla</string>
-    <string name="toast_configure_single_click">Toque la posición para hacer clic</string>
+    <string name="toast_configure_single_click">Toca la posición donde hacer clic</string>
     <string name="dialog_title_gesture">Gesto</string>
     <string name="item_header_finger_title">Dedo n.º %1$d</string>
     <string name="item_header_finger_desc">%1$dms / %2$dms</string>
@@ -104,7 +94,6 @@
     <string name="item_desc_gesture_wait">Esperar %1$d ms</string>
     <string name="item_title_gesture_release">Soltar</string>
     <string name="item_desc_gesture_release">Levantar el dedo de la pantalla</string>
-    <string name="item_title_gesture_add">Añadir</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Duración (ms)</string>
@@ -127,9 +116,9 @@
     <string name="content_desc_help">Ayuda</string>
     <string name="content_desc_record_gesture">Grabar un gesto</string>
 
-    <string name="dialog_move_to_title">Convidar a</string>
+    <string name="dialog_move_to_title">Mover a</string>
     <string name="dialog_move_to_position_label">Índice</string>
-    <string name="overlay_instructions_gesture_record">Gesto de grabación…</string>
+    <string name="overlay_instructions_gesture_record">Grabando gesto…</string>
 
     <string name="default_event_group_name">Grupo predeterminado</string>
 

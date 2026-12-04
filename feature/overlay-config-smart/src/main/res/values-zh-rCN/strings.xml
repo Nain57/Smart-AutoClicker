@@ -22,23 +22,86 @@
       - Titles for the dialogs displayed as overlay.
       - Allowed characters can be small due to save/delete/close buttons.
       -->
-    <string name="dialog_title_action_type">动作类型</string>
+    <string name="dialog_title_action_type">操作类型</string>
     <string name="dialog_title_application_selection">选择一个应用程序</string>
-    <string name="dialog_title_click">单击</string>
+    <string name="dropdown_intent_target_label">目标</string>
+    <string name="item_intent_target_start_app_title">启动应用程序</string>
+    <string name="item_intent_target_start_app_desc">打开此设备上已安装的应用程序</string>
+    <string name="item_intent_target_raw_title">自定义意图</string>
+    <string name="item_intent_target_raw_desc">设置 Action、Flags、组件名称和 Extras</string>
+    <string name="dialog_title_click">点击</string>
     <string name="dialog_title_condition_config">条件</string>
     <string name="dialog_title_condition_selection">选择条件</string>
     <string name="dialog_title_pause">等待</string>
     <string name="dialog_title_scenario_config">场景</string>
+    <string name="menu_item_title_events">事件</string>
+    <string name="list_header_event_groups">事件组 · %1$d</string>
+    <string name="message_event_groups_order">设备每生成一帧画面，各组都会按顺序执行。拖动手柄可调整顺序。</string>
+    <string name="message_empty_event_groups_title">没有事件组</string>
+    <string name="message_empty_event_groups_desc">使用 + 按钮创建一个组，即可开始为此场景添加事件。</string>
+    <string name="message_empty_scenario_events_title">此场景中没有事件</string>
+    <string name="message_empty_scenario_events_desc">场景至少需要一个事件才能执行。使用 + 按钮创建一个事件。</string>
+    <string name="message_empty_event_group_title">此组为空</string>
+    <string name="message_empty_event_group_desc">使用 + 按钮创建一个事件。</string>
+    <string name="message_no_event_group_selected">未选择组</string>
     <string name="dialog_title_toggle_event">事件状态</string>
     <string name="dialog_title_events_toggle">事件切换</string>
+    <string name="list_header_screen_condition_types">屏幕条件</string>
+    <string name="list_header_trigger_condition_types">触发器</string>
     <string name="dialog_title_change_counter">修改计数器</string>
     <string name="generic_counters">计数器</string>
-    <string name="dialog_title_trigger_condition_type">触发器类型</string>
     <string name="dialog_title_timer_reached">计时器达到</string>
     <string name="dialog_title_broadcast_received">收到广播</string>
+    <string name="dialog_title_system_event">系统事件</string>
+    <string name="dropdown_broadcast_source_label">来源</string>
+    <string name="item_broadcast_source_system_title">系统事件</string>
+    <string name="item_broadcast_source_system_desc">屏幕、电源、网络、应用…</string>
+    <string name="item_broadcast_source_raw_title">自定义广播</string>
+    <string name="item_broadcast_source_raw_desc">监听任意广播 Action</string>
+    <string name="field_system_event_title">选择一个事件</string>
+    <string name="field_system_event_desc">由 Android 发送给所有应用</string>
+    <string name="search_view_hint_system_event">搜索事件</string>
+    <string name="chip_system_event_category_all">全部</string>
+    <string name="message_empty_system_event">未找到事件</string>
+    <string name="field_clear_when_verified_title">满足后清除</string>
+    <string name="field_clear_when_verified_on">开启</string>
+    <string name="field_clear_when_verified_on_desc">每收到一次广播，条件只满足一次。</string>
+    <string name="field_clear_when_verified_off">关闭</string>
+    <string name="field_clear_when_verified_off_desc">在事件被禁用或检测停止前，条件一直保持满足。可用于在收到广播后等待某个图像出现。</string>
+    <string name="dropdown_target_header_third_party_apps">第三方应用</string>
+    <string name="third_party_status_not_installed_title">未安装 %1$s</string>
+    <string name="third_party_status_not_installed_desc">安装后即可发送或接收它的事件。</string>
+    <string name="third_party_status_not_installed_button">安装</string>
+    <string name="third_party_status_permission_title">需要权限</string>
+    <string name="third_party_status_permission_desc">Klick\'r 需要 %1$s 权限才能向其发送请求。</string>
+    <string name="third_party_status_permission_button">授予</string>
+    <string name="third_party_status_external_access_title">%1$s 未允许其他应用访问</string>
+    <string name="third_party_status_external_access_desc">请开启 %1$s，并在其偏好设置中允许外部访问。</string>
+    <string name="third_party_status_external_access_button">打开 %1$s</string>
+    <string name="third_party_event_message_label">事件名称</string>
+    <string name="third_party_event_message_rule">仅限字母、数字和 _</string>
+    <string name="search_view_hint_third_party_message">通过名称搜索</string>
+    <string name="message_empty_third_party_message">未找到任何内容</string>
+    <string name="third_party_open_app_button">打开 %1$s</string>
+    <string name="third_party_tasker_sending_desc">运行 Tasker 任务</string>
+    <string name="third_party_tasker_sending_message_label">任务</string>
+    <string name="third_party_tasker_sending_message_rule">Tasker 中的任务名称</string>
+    <string name="third_party_tasker_sending_extras_desc">作为任务变量发送</string>
+    <string name="third_party_tasker_reception_desc">接收由任务发送的 Klick\'r 事件</string>
+    <string name="third_party_tasker_reception_step_1">在 Tasker 中，为您的任务添加 &lt;b>Send Intent&lt;/b> 操作</string>
+    <string name="third_party_tasker_reception_step_2">将其目标设置为 &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">复制以下内容，并粘贴到其 Action 中：</string>
+    <string name="third_party_macrodroid_sending_desc">向宏发送 Klick\'r 事件</string>
+    <string name="third_party_macrodroid_sending_step_1">在 MacroDroid 中，为您的宏添加 &lt;b>Intent Received&lt;/b> 触发器</string>
+    <string name="third_party_macrodroid_sending_step_2">复制以下内容，并粘贴到其 Action 中：</string>
+    <string name="third_party_macrodroid_reception_desc">接收由宏发送的 Klick\'r 事件</string>
+    <string name="third_party_macrodroid_reception_step_1">在 MacroDroid 中，为您的宏添加 &lt;b>Send Intent&lt;/b> 操作</string>
+    <string name="third_party_macrodroid_reception_step_2">将其目标设置为 &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">复制以下内容，并粘贴到其 Action 中：</string>
+    <string name="content_desc_third_party_message_picker">从列表中选择</string>
+    <string name="content_desc_third_party_copy_action">复制 Action</string>
+    <string name="toast_copied_to_clipboard">已复制到剪贴板</string>
     <string name="dialog_title_counter_reached">计数器数值达到</string>
-    <string name="dialog_title_image_event">屏幕事件</string>
-    <string name="dialog_title_trigger_event">触发器</string>
 
     <!--
       - Text for menu items.
@@ -47,14 +110,14 @@
     <string name="generic_config">配置</string>
     <string name="menu_item_title_more">更多</string>
     <string name="menu_item_title_conditions">条件</string>
-    <string name="menu_item_title_actions">动作</string>
+    <string name="menu_item_title_actions">操作</string>
 
     <!--
       - Text for items in a list or vertical layout.
       -  * Title should be short and concise.
       -  * Desc can have more space to describe the title
       -->
-    <string name="item_click_desc">单击屏幕某处</string>
+    <string name="item_click_desc">点击屏幕某处</string>
     <string name="item_click_details_at_position">持续 %1$s</string>
     <string name="item_gesture_title">手势</string>
     <string name="item_gesture_desc">在屏幕上执行复杂手势</string>
@@ -62,22 +125,17 @@
         <item quantity="other">%1$d 根手指，持续 %2$s</item>
     </plurals>
     <string name="item_click_details_on_condition">于 %2$s 持续 %1$s</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">未选择条件</string>
-    <string name="field_condition_selection_desc_or_operator">事件的条件运算符设置为 “OR”，点击将发生在第一个检测到的条件上</string>
-    <string name="field_click_position_desc">点击 (%1$d, %2$d)</string>
     <string name="field_select_detection_area_desc">在[%1$d，%2$d] [%3$d，%4$d]中</string>
-    <string name="item_intent_desc">调用其他的应用程序</string>
-    <string name="item_intent_details">发送广播： %1$s</string>
+    <string name="item_intent_desc">与其他应用程序交互</string>
+    <string name="item_intent_details">发送 %1$s</string>
     <string name="item_intent_details_component_name">发送 %1$s 至 %2$s</string>
-    <string name="item_pause_desc">延迟一段时间执行</string>
-    <string name="item_pause_details">延迟 %1$s</string>
-    <string name="generic_select_the_position">选择一个坐标</string>
-    <string name="item_toggle_event_desc">启用或禁用某场景</string>
+    <string name="item_pause_desc">暂停检测</string>
+    <string name="item_pause_details">持续 %1$s</string>
+    <string name="item_toggle_event_desc">更改事件的启用状态</string>
     <string name="field_change_all_desc_manual">关闭：在下方逐个设置</string>
     <string name="field_change_all_desc_enable_all">启用所有组和事件</string>
     <string name="field_change_all_desc_invert_all">反转所有组和事件的状态</string>
-    <string name="field_change_all_desc_disable_all">禁用所有组和事件。禁用所有事件后，情景会自动停止。</string>
+    <string name="field_change_all_desc_disable_all">禁用所有组和事件。禁用所有事件后，场景会自动停止。</string>
     <string name="field_select_toggle_events_desc_empty">请至少选择一个要更改状态的组或事件</string>
     <string name="list_header_toggle_event_targets">组和事件</string>
     <string name="message_toggle_event_list_locked">已锁定 · 你的选择会被保留</string>
@@ -94,25 +152,43 @@
     <plurals name="item_event_group_events_count">
         <item quantity="other">%1$d 个事件</item>
     </plurals>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · 启动时启用</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · 启动时禁用</string>
+    <string name="button_new_event_group">新建组</string>
+    <string name="content_desc_back_to_event_groups">返回事件组</string>
+    <string name="content_desc_event_group_config">事件组配置</string>
+    <string name="content_desc_move_events">将事件移动到其他组</string>
+    <string name="content_desc_confirm_events_move">确认移动事件</string>
+    <string name="content_desc_discard_events_move">取消移动事件</string>
+    <string name="title_change_event_group">更改事件组</string>
+    <string name="dialog_title_move_event_group">移动到</string>
+    <string name="message_empty_move_event_group_title">没有其他事件组</string>
+    <string name="message_empty_move_event_group_desc">使用 + 按钮再创建一个组，即可将这些事件移入其中。</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="other">已选择 %1$d 个事件</item>
+    </plurals>
     <string name="item_toggle_event_details_enable_all">启用所有</string>
     <string name="item_toggle_event_details_disable_all">全部禁用</string>
     <string name="item_toggle_event_details_invert_all">全部反转</string>
     <string name="item_toggle_event_details_manual">更改 %1$d 个事件</string>
     <string name="item_change_counter_desc">更改数值以便稍后验证</string>
-    <string name="item_broadcast_received_details">%1$s 收到</string>
+    <string name="item_broadcast_received_details">已收到 %1$s</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
-    <string name="item_timer_reached_details">%1$s 事件启用后</string>
+    <string name="item_timer_reached_details">事件启用 %1$s 后</string>
     <string name="item_broadcast_received_desc">收到指定广播时满足条件</string>
-    <string name="item_timer_reached_desc">在该触发器激活后的规定时间内完成</string>
+    <string name="item_timer_reached_desc">此触发器启用后，经过设定的时间即满足</string>
     <string name="item_counter_reached_desc">验证被操作修改的计数器值</string>
     <string name="item_toggle_event_details_error">未找到目标事件</string>
     <string name="item_change_counter_details_error">计数器无效</string>
-    <string name="item_click_title">单击</string>
-    <string name="field_condition_selection_title_and_operator">单击一个条件</string>
-    <string name="field_condition_selection_title_or_operator">单击第一个检测到的条件</string>
+    <string name="item_click_title">点击</string>
     <string name="item_title_debug_generate_report">生成调试报告</string>
     <string name="field_show_debug_report_desc_available">调试报告可用</string>
     <string name="field_show_debug_report_desc_not_available">没有可用的调试报告</string>
+    <string name="dialog_title_event">事件</string>
+    <string name="dialog_title_event_group">事件组</string>
+    <string name="field_event_group_state_title">启动时启用</string>
+    <string name="field_event_group_state_desc_enabled">场景启动时，此组中的事件将正常参与执行</string>
+    <string name="field_event_group_state_desc_disabled">场景启动时，此组中的事件不会参与执行</string>
     <string name="field_show_debug_view_title">显示调试窗口</string>
     <string name="field_detection_type_desc_exact">在捕获位置进行检测</string>
     <string name="field_detection_type_desc_screen">全屏检测</string>
@@ -128,7 +204,6 @@
     <string name="field_change_all_title">全部更改</string>
     <string name="item_copy_title">复制</string>
     <string name="item_copy_desc">从任何场景复制现有操作</string>
-    <string name="field_condition_selector_desc">%1$d 个条件</string>
     <string name="item_intent_details_start_activity">启动 %1$s</string>
 
 
@@ -140,16 +215,16 @@
     <string name="field_select_detection_area_title">检测区域</string>
     <string name="field_show_debug_report_title">显示报告</string>
     <string name="field_application_selection_desc">执行该操作时启动应用程序</string>
-    <string name="field_timer_restart_desc_on">一旦达到这一条件，计时器将重新启动，允许再次满足这一条件</string>
-    <string name="field_timer_restart_desc_off">一旦达到这一条件，定时器将不会重新启动，这意味着该条件只能满足一次</string>
+    <string name="field_timer_restart_desc_on">一旦达到，计时器将重新启动，使该条件可以再次满足</string>
+    <string name="field_timer_restart_desc_off">一旦达到，计时器将不会重新启动，这意味着该条件只能满足一次</string>
 
     <!--
       - Empty list messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_empty_action_list_title">未创建动作！</string>
+    <string name="message_empty_action_list_title">没有操作！</string>
     <string name="message_empty_trigger_condition_list_title">无条件！</string>
-    <string name="message_empty_screen_condition_list_title">未创建条件！</string>
+    <string name="message_empty_screen_condition_list_title">没有屏幕条件！</string>
     <string name="message_empty_screen_event_title">无屏幕事件 ！</string>
 
     <!--
@@ -158,7 +233,6 @@
       -->
     <string name="message_empty_screen_event_desc">屏幕事件包含一组在屏幕上检测到特定条件时执行的操作。\n场景中至少需要一个屏幕或触发器事件才能执行。</string>
     <string name="message_empty_trigger_condition_list_desc">条件是启动一项操作的自定义标准。</string>
-    <string name="message_empty_screen_condition_list_desc">屏幕条件是屏幕截图的一部分，将在手机屏幕显示的每个帧上进行搜索。</string>
     <string name="message_empty_action_list_desc">操作是在满足创建的条件时触发的与手机的交互（点击、手势…）。</string>
 
     <!--
@@ -168,8 +242,11 @@
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
     <string name="item_image_condition_visible">可见</string>
     <string name="item_image_condition_not_visible">不可见</string>
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">此事件包含一个或多个「更改事件状态」操作，其目标位于其他场景。保存前请更新这些目标事件。</string>
     <string name="warning_dialog_message_event_delete_associated_action">此事件被其他操作引用。删除该事件将同时删除相关操作。\n是否确认删除？</string>
+    <plurals name="warning_dialog_message_event_group_delete_events">
+        <item quantity="other">删除此事件组将同时删除其中的 %1$d 个事件。是否确认删除？</item>
+    </plurals>
+    <string name="warning_dialog_message_event_group_delete_associated_action">其他组中有一个或多个操作引用了此组的事件。删除此组将同时删除相关操作。\n是否确认删除？</string>
     <string name="warning_dialog_message_condition_delete_associated_action">此条件被其他操作引用。删除该条件将同时删除关联操作。\n是否确认删除？</string>
     <string name="warning_dialog_message_close_without_saving">存在未保存的更改，是否放弃？</string>
 
@@ -190,19 +267,22 @@
       - Displayed on one line.
       -->
     <string name="list_header_copy_action_this">本事件的操作</string>
-    <string name="list_header_copy_action_all">其他事件的操作</string>
+    <string name="list_header_copy_action_all">所有场景的操作</string>
     <string name="list_header_copy_conditions_this">本事件的条件</string>
-    <string name="list_header_copy_conditions_all">所有事件的条件</string>
+    <string name="list_header_copy_conditions_all">所有场景的条件</string>
     <string name="list_header_copy_event_this">本场景的事件</string>
     <string name="list_header_copy_event_all">所有场景的事件</string>
+    <string name="list_header_copy_event_group_this">本场景的组</string>
+    <string name="list_header_copy_event_group_other">其他场景的组</string>
 
 
     <!--
       - SearchView hint
       - Displayed on one line.
       -->
-    <string name="search_view_hint_action_copy">通过动作名搜索</string>
-    <string name="search_view_hint_event_copy">通过场景名搜索</string>
+    <string name="search_view_hint_action_copy">通过操作名搜索</string>
+    <string name="search_view_hint_event_copy">通过事件名搜索</string>
+    <string name="search_view_hint_event_group_copy">通过组名搜索</string>
     <string name="search_view_hint_condition_copy">通过条件名搜索</string>
 
     <!--
@@ -238,8 +318,6 @@
     <string name="dropdown_condition_position_type_item_center_y_desc">中心的Y坐标</string>
     <string name="dropdown_condition_position_type_item_bottom">底部</string>
     <string name="dropdown_condition_position_type_item_bottom_desc">下边缘的Y坐标</string>
-    <string name="field_counter_name_label">计数器名称</string>
-    <string name="field_counter_comparison_value_label">数值</string>
     <string name="input_field_label_timer_duration_no_unit">之后</string>
 
     <!--
@@ -252,7 +330,6 @@
       -->
 
     <!-- Dropdown field for selecting the event state -->
-    <string name="item_event_desc_enabled_children">启用</string>
     <string name="item_event_desc_disabled_children">禁用</string>
     <string name="field_event_state_desc_enabled">播放场景时，本事件将正常参与执行。</string>
     <string name="field_event_state_desc_disabled">播放场景时，本事件默认不执行，须由其他操作将其启用后方可参与执行。</string>
@@ -267,21 +344,16 @@
 
     <!-- Dropdown field for selecting the conditions operator -->
     <string name="field_operator_title">条件组合方式</string>
-    <string name="field_operator_desc_or">只要满足其中任意一个条件，就能够触发动作</string>
-    <string name="field_operator_desc_and">需要满足所有条件，才能触发动作</string>
 
     <!-- Dropdown field for selecting the condition detection type. -->
     <string name="field_detection_type_title">检测类型</string>
 
     <!-- Dropdown field for selecting the condition visibility. -->
     <string name="field_condition_visibility_title">可见性</string>
-    <string name="field_condition_visibility_desc_present">条件满足时需检测到目标图像</string>
-    <string name="field_condition_visibility_desc_absent">条件满足时需检测不到目标图像</string>
+    <string name="field_condition_visibility_desc_present">必须检测到该条件</string>
+    <string name="field_condition_visibility_desc_absent">必须检测不到该条件</string>
 
     <!-- Dropdown field for selecting the click position type -->
-    <string name="field_click_type_title">点击位置</string>
-    <string name="field_click_type_desc_on_condition">点击条件满足的对应位置坐标</string>
-    <string name="field_click_type_desc_on_position">点击自定义坐标位置</string>
 
     <string name="field_click_offset_title">偏移</string>
     <string name="field_click_offset_desc_none">无</string>
@@ -293,22 +365,24 @@
     <string name="item_desc_gesture_move_condition_error">没有可移动到的条件</string>
     <string name="message_title_gesture_on_condition_specific">点击条件</string>
     <string name="message_desc_gesture_on_condition_specific">%1$s</string>
+    <string name="message_title_gesture_on_condition_first_detected">第一个检测到的条件</string>
+    <string name="message_desc_gesture_on_condition_first_detected">第一个检测到的可见条件的位置</string>
     <string name="message_title_gesture_on_condition_error">未选择条件</string>
     <string name="message_desc_gesture_on_condition_error">需要选择一个条件来执行手势</string>
     <string name="button_title_condition_pick">选择条件</string>
     <string name="button_title_condition_remove">移除条件</string>
     <string name="field_gesture_release_when_title">松开时机</string>
     <string name="field_gesture_release_when_item_now">立即</string>
-    <string name="field_gesture_release_when_item_until_actions_end">动作结束时</string>
+    <string name="field_gesture_release_when_item_until_actions_end">操作结束时</string>
     <string name="field_gesture_release_when_item_once_unfulfilled">事件不再满足时</string>
     <string name="field_gesture_release_when_item_for_duration">一段时间后</string>
     <string name="field_gesture_release_hold_duration_title">按住时长（毫秒）</string>
     <string name="field_gesture_release_desc_now">立即松开手指。</string>
-    <string name="field_gesture_release_desc_until_actions_end">在此事件的所有动作执行完毕后松开手指。如果此动作是列表中的最后一个，则与“立即”相同。</string>
+    <string name="field_gesture_release_desc_until_actions_end">在此事件的所有操作执行完毕后松开手指。如果此操作是列表中的最后一个，则与“立即”相同。</string>
     <string name="field_gesture_release_desc_once_unfulfilled">当此事件不再满足时松开手指。</string>
     <string name="field_gesture_release_desc_for_duration">%1$d 毫秒后松开手指。</string>
     <string name="item_desc_gesture_release_now">立即松开</string>
-    <string name="item_desc_gesture_release_until_actions_end">动作结束时松开</string>
+    <string name="item_desc_gesture_release_until_actions_end">操作结束时松开</string>
     <string name="item_desc_gesture_release_once_unfulfilled">事件不再满足时松开</string>
     <string name="item_desc_gesture_release_for_duration">%1$d 毫秒后松开</string>
     <string name="field_gesture_release_hold_behaviour">• 同一时间只能按住一根手指，开始新的按住会松开当前手指。\n• 手指按住期间，相关事件在手指松开前不会再次触发。\n• 如果您手动触摸屏幕，按住将被中断。\n• 最长按住时间取决于您的系统和正在自动化的应用。有些系统允许无限时长，有些则不允许。</string>
@@ -316,9 +390,11 @@
     <!-- Dropdown field for selecting the intent sending type. -->
     <string name="dropdown_intent_extra_type_title">参数值类型</string>
     <string name="dropdown_intent_sending_type_label">类型</string>
+    <string name="field_intent_component_name_optional_label">组件名称（可选）</string>
+    <string name="field_intent_action_broadcast_helper">广播不提供建议。受保护的 Action 会被 Android 拒绝。</string>
+    <string name="field_intent_extras_desc_empty">未定义 Extras</string>
 
     <string name="dropdown_comparison_operator_label">运算符</string>
-    <string name="dropdown_counter_operation_label">运算</string>
     <string name="field_detection_type_desc_area">检测选定区域</string>
 
     <string name="field_scenario_keep_screen_on_title">保持屏幕开启</string>
@@ -336,14 +412,8 @@
 
     <string name="dialog_title_notification">通知</string>
 
-    <string name="field_notification_title_label">标题</string>
 
-    <string name="field_notification_message_title">正文</string>
-    <string name="field_dropdown_notification_message_type_title">类型</string>
-    <string name="field_dropdown_item_notification_message_type_text">文本</string>
-    <string name="field_dropdown_item_notification_message_type_counter">计数器数值</string>
     <string name="field_notification_message_text_label">内容</string>
-    <string name="field_notification_message_counter_label">计数器名称</string>
 
     <string name="field_dropdown_notification_importance_title">重要性</string>
     <string name="field_dropdown_item_notification_importance_type_low">低</string>
@@ -362,10 +432,10 @@
     <string name="item_system_action_desc">使用 Android 系统操作（返回、主页或最近应用）</string>
     <string name="item_system_action_details_text">%1$s</string>
 
-    <string name="item_set_text_title">输入文本</string>
-    <string name="item_set_text_desc">在当前获得焦点的输入框中输入文本。</string>
+    <string name="item_set_text_title">输入文字</string>
+    <string name="item_set_text_desc">在当前获得焦点的输入框中输入文字。</string>
     <string name="item_set_text_details_text">%1$s</string>
-    <string name="item_set_text_details_text_empty">清空文本</string>
+    <string name="item_set_text_details_text_empty">清空文字</string>
 
 
     <!-- Dialogs Action System ===================================================================================== -->
@@ -380,24 +450,44 @@
 
     <!-- Dialogs Action WriteText ================================================================================== -->
 
-    <string name="dialog_title_set_text_action">输入文本</string>
+    <string name="dialog_title_set_text_action">输入文字</string>
 
-    <string name="field_input_set_text_text_to_write_title">文本</string>
+    <string name="field_input_set_text_text_to_write_title">文字</string>
     <string name="field_set_text_validate_title">确认输入</string>
-    <string name="field_set_text_validate_desc_enabled">输入文本后发送「Enter」键</string>
-    <string name="field_set_text_validate_desc_disabled">仅输入文本，不发送确认键</string>
-    <string name="message_set_text_focus">若需在指定位置输入文本，请先点按该处以使输入框获得焦点。\n\n视应用而定，点按后可能须短暂等待，否则文本可能过早写入。\n\n部分未采用标准文本输入机制的应用可能无法配合，请务必先测试。</string>
+    <string name="field_set_text_validate_desc_enabled">输入文字后发送「Enter」键</string>
+    <string name="field_set_text_validate_desc_disabled">仅输入文字，不发送确认键</string>
+    <string name="message_set_text_focus">若需在指定位置输入文字，请先点按该处以使输入框获得焦点。\n\n视应用而定，点按后可能须短暂等待，否则文字可能过早写入。\n\n部分未采用标准文字输入机制的应用可能无法配合，请务必先测试。</string>
 
     <!--
       - Content description texts.
       - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
       -->
     <string name="content_desc_event_state">事件的状态</string>
-    <string name="content_desc_conditions_count">本次事件的条件数</string>
+    <string name="content_desc_conditions_count">此事件中的条件数</string>
     <string name="content_desc_actions_count">此事件中的操作数</string>
-    <string name="content_desc_image_condition">要被检测的图像</string>
     <string name="content_desc_open_event_list">打开事件列表</string>
-    <string name="content_desc_application_icon">应用图标</string>
+    <string name="item_condition_target_first_detected">第一个检测到的</string>
+    <string name="item_condition_target_first_detected_desc">第一个检测到的可见条件的位置</string>
+    <string name="condition_expression_error_too_many_opening">%1$s 前的括号过多，最多 %2$d 个</string>
+    <string name="condition_expression_error_too_many_closing">%1$s 后的括号过多，最多 %2$d 个</string>
+    <string name="condition_expression_error_unopened_closing">%1$s 后有一个右括号没有对应的左括号</string>
+    <plurals name="condition_expression_error_unclosed_opening">
+        <item quantity="other">%1$s 前有 %2$d 个左括号没有闭合</item>
+    </plurals>
+    <string name="field_condition_connector_close">右括号</string>
+    <string name="field_condition_connector_open">左括号</string>
+    <string name="button_condition_connector_done">完成</string>
+    <string name="content_desc_add_closing_parenthesis">添加一个右括号</string>
+    <string name="content_desc_remove_closing_parenthesis">移除一个右括号</string>
+    <string name="content_desc_add_opening_parenthesis">添加一个左括号</string>
+    <string name="content_desc_remove_opening_parenthesis">移除一个左括号</string>
+    <string name="dialog_title_invalid_condition_expression">条件无效</string>
+    <string name="message_invalid_condition_expression">使用此表达式无法保存条件。</string>
+    <string name="button_keep_editing">继续编辑</string>
+    <string name="button_discard_changes">放弃更改</string>
+    <string name="content_desc_condition_connector">条件之间的连接符，点按可编辑</string>
+    <string name="content_desc_condition_connector_start">开头的左括号，点按可编辑</string>
+    <string name="content_desc_condition_connector_end">结尾的右括号，点按可编辑</string>
     <string name="field_application_selection_title">选择一个应用程序</string>
 
     <string name="brief_empty_actions">无操作。要创建有效的事件，至少需要一个 "操作"。</string>
@@ -428,7 +518,7 @@
     <string name="item_click_details_on_condition_unknown">%1$s 期间，在检测到的条件上</string>
 
     <string name="list_header_copy_conditions_this_scenario">本场景的条件</string>
-    <string name="list_header_copy_action_this_scenario">本场景的动作</string>
+    <string name="list_header_copy_action_this_scenario">本场景的操作</string>
 
     <string name="field_scenario_fps_limit_title">执行限制器</string>
     <string name="field_scenario_fps_limit_desc">限制场景处理频率以节省电量。检测速度将会变慢。</string>
@@ -447,10 +537,7 @@
     <string name="field_event_cooldown_desc">在事件满足后的指定时间内忽略此事件。</string>
     <string name="field_event_cooldown_edit_label">持续时间</string>
 
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string>
 
-    <string name="overlay_pixel_selector_title">选择一个像素</string>
-    <string name="dialog_title_condition_color_config">条件</string>
 
     <string name="field_text_to_detect_label">要检测的文字</string>
     <string name="field_text_detection_alphabet_title">字母表</string>
@@ -488,7 +575,7 @@
 
     <string name="field_change_counter_check_effect_title">条件效果</string>
     <string name="field_change_counter_check_effect_desc">%1$s %2$s %3$s</string>
-    <string name="field_change_counter_effect_title">动作效果</string>
+    <string name="field_change_counter_effect_title">操作效果</string>
     <string name="field_change_counter_effect_desc_set">%1$s = %2$s</string>
     <string name="field_change_counter_effect_desc_operation">%1$s = %1$s %2$s %3$s</string>
 

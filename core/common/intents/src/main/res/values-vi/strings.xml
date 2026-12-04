@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Màn hình</string>
+    <string name="system_broadcast_category_power">Nguồn điện</string>
+    <string name="system_broadcast_category_connectivity">Kết nối</string>
+    <string name="system_broadcast_category_sound">Âm thanh</string>
+    <string name="system_broadcast_category_time">Thời gian</string>
+    <string name="system_broadcast_category_applications">Ứng dụng</string>
+    <string name="system_broadcast_category_storage">Bộ nhớ</string>
+    <string name="system_broadcast_category_device">Thiết bị</string>
+    <string name="system_broadcast_category_users">Người dùng và hồ sơ công việc</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Màn hình bật</string>
+    <string name="system_broadcast_screen_off">Màn hình tắt</string>
+    <string name="system_broadcast_user_present">Đã mở khóa thiết bị</string>
+    <string name="system_broadcast_dreaming_started">Trình bảo vệ màn hình đã bắt đầu</string>
+    <string name="system_broadcast_dreaming_stopped">Trình bảo vệ màn hình đã dừng</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Đã cắm bộ sạc</string>
+    <string name="system_broadcast_power_disconnected">Đã rút bộ sạc</string>
+    <string name="system_broadcast_charging">Pin đang sạc</string>
+    <string name="system_broadcast_discharging">Pin đang xả</string>
+    <string name="system_broadcast_battery_changed">Mức pin hoặc trạng thái pin đã thay đổi</string>
+    <string name="system_broadcast_battery_low">Pin yếu</string>
+    <string name="system_broadcast_battery_okay">Pin không còn yếu</string>
+    <string name="system_broadcast_power_save_mode_changed">Trình tiết kiệm pin đã thay đổi</string>
+    <string name="system_broadcast_device_idle_mode_changed">Chế độ Doze đã thay đổi</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Chế độ máy bay đã thay đổi</string>
+    <string name="system_broadcast_connectivity_changed">Kết nối mạng đã thay đổi</string>
+    <string name="system_broadcast_wifi_state_changed">Đã bật hoặc tắt Wi-Fi</string>
+    <string name="system_broadcast_wifi_network_state_changed">Kết nối Wi-Fi đã thay đổi</string>
+    <string name="system_broadcast_nfc_state_changed">Đã bật hoặc tắt NFC</string>
+    <string name="system_broadcast_data_saver_changed">Trình tiết kiệm dữ liệu đã thay đổi</string>
+    <string name="system_broadcast_location_mode_changed">Đã bật hoặc tắt vị trí</string>
+    <string name="system_broadcast_location_providers_changed">Nguồn cung cấp vị trí đã thay đổi</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Đã cắm hoặc rút tai nghe có dây</string>
+    <string name="system_broadcast_hdmi_audio_plug">Đã cắm hoặc rút HDMI</string>
+    <string name="system_broadcast_audio_becoming_noisy">Âm thanh sắp chuyển sang loa ngoài</string>
+    <string name="system_broadcast_ringer_mode_changed">Chế độ chuông đã thay đổi</string>
+    <string name="system_broadcast_do_not_disturb_changed">Không làm phiền đã thay đổi</string>
+    <string name="system_broadcast_microphone_mute_changed">Đã tắt hoặc bật tiếng micrô</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Mỗi phút</string>
+    <string name="system_broadcast_time_changed">Đã đặt giờ</string>
+    <string name="system_broadcast_date_changed">Ngày đã thay đổi</string>
+    <string name="system_broadcast_timezone_changed">Múi giờ đã thay đổi</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Báo thức tiếp theo đã thay đổi</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Đã cài đặt ứng dụng</string>
+    <string name="system_broadcast_package_replaced">Đã cập nhật ứng dụng</string>
+    <string name="system_broadcast_package_removed">Đã gỡ ứng dụng</string>
+    <string name="system_broadcast_package_fully_removed">Đã gỡ ứng dụng và dữ liệu của ứng dụng</string>
+    <string name="system_broadcast_package_changed">Ứng dụng đã được bật, tắt hoặc sửa đổi</string>
+    <string name="system_broadcast_package_data_cleared">Đã xóa dữ liệu ứng dụng</string>
+    <string name="system_broadcast_package_restarted">Ứng dụng bị buộc dừng</string>
+    <string name="system_broadcast_packages_suspended">Ứng dụng bị tạm dừng</string>
+    <string name="system_broadcast_packages_unsuspended">Ứng dụng không còn bị tạm dừng</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">Đã gắn bộ nhớ ngoài</string>
+    <string name="system_broadcast_media_unmounted">Đã ngắt kết nối bộ nhớ ngoài</string>
+    <string name="system_broadcast_media_eject">Đang đẩy bộ nhớ ngoài ra</string>
+    <string name="system_broadcast_media_removed">Đã tháo bộ nhớ ngoài</string>
+    <string name="system_broadcast_media_bad_removal">Đã tháo bộ nhớ ngoài mà chưa ngắt kết nối</string>
+    <string name="system_broadcast_media_checking">Đang kiểm tra bộ nhớ ngoài</string>
+    <string name="system_broadcast_media_unmountable">Không thể gắn bộ nhớ ngoài</string>
+    <string name="system_broadcast_media_scanner_started">Đã bắt đầu quét phương tiện</string>
+    <string name="system_broadcast_media_scanner_finished">Đã quét xong phương tiện</string>
+    <string name="system_broadcast_device_storage_low">Sắp hết dung lượng lưu trữ</string>
+    <string name="system_broadcast_device_storage_ok">Dung lượng lưu trữ không còn thấp</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Cấu hình thiết bị đã thay đổi</string>
+    <string name="system_broadcast_locale_changed">Ngôn ngữ đã thay đổi</string>
+    <string name="system_broadcast_input_method_changed">Bàn phím đã thay đổi</string>
+    <string name="system_broadcast_camera_button">Nhấn giữ nút máy ảnh</string>
+    <string name="system_broadcast_usb_device_attached">Đã kết nối thiết bị USB</string>
+    <string name="system_broadcast_usb_device_detached">Đã ngắt kết nối thiết bị USB</string>
+    <string name="system_broadcast_dock_event">Thiết bị được gắn vào hoặc tháo khỏi đế</string>
+    <string name="system_broadcast_enter_car_mode">Đã vào chế độ ô tô</string>
+    <string name="system_broadcast_exit_car_mode">Đã thoát chế độ ô tô</string>
+    <string name="system_broadcast_enter_desk_mode">Đã vào chế độ để bàn</string>
+    <string name="system_broadcast_exit_desk_mode">Đã thoát chế độ để bàn</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">Người dùng chuyển sang nền trước</string>
+    <string name="system_broadcast_user_background">Người dùng chuyển sang nền sau</string>
+    <string name="system_broadcast_managed_profile_added">Đã thêm hồ sơ công việc</string>
+    <string name="system_broadcast_managed_profile_removed">Đã xóa hồ sơ công việc</string>
+    <string name="system_broadcast_managed_profile_available">Đã bật hồ sơ công việc</string>
+    <string name="system_broadcast_managed_profile_unavailable">Đã tắt hồ sơ công việc</string>
+    <string name="system_broadcast_managed_profile_unlocked">Đã mở khóa hồ sơ công việc</string>
+</resources>

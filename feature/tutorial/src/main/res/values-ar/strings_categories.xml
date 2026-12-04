@@ -24,7 +24,7 @@
     <string name="tutorial_category_basics_name">أساسيات السيناريو</string>
     <string name="tutorial_category_basics_desc_short">تعلّم كيفية استخدام كل عنصر من عناصر السيناريو</string>
     <string name="tutorial_category_basics_desc_long">السيناريو هو العنصر الجذري في سكريبت الأتمتة الخاص بك. يحتوي
-        على قائمة من أحداث الشاشة وقائمة من أحداث التشغيل. الحدث هو قائمة من الشروط التي يجب استيفاؤها لتنفيذ
+        على قائمة من أحداث الشاشة وقائمة من أحداث المشغّل. الحدث هو قائمة من الشروط التي يجب استيفاؤها لتنفيذ
         قائمة من الإجراءات.\n\n تعلّم هنا كيفية استخدام كل عنصر من عناصر السيناريو.</string>
 
     <string name="tutorial_category_screen_condition_name">شروط الشاشة</string>
@@ -87,9 +87,9 @@
         إجراء تغيير حالة الحدث. يتيح لك ذلك بناء تدفقات أتمتة متعددة الخطوات حيث تكون بعض الأحداث نشطة فقط في ظروف
         محددة.\n\n تعلّم هنا كيفية التحكم في حالة الأحداث لبناء سيناريوهات متقدمة.</string>
 
-    <string name="tutorial_category_trigger_condition_name">شروط التشغيل</string>
+    <string name="tutorial_category_trigger_condition_name">شروط المشغّل</string>
     <string name="tutorial_category_trigger_condition_desc_short">تحقق من حالة السيناريو</string>
-    <string name="tutorial_category_trigger_condition_desc_long">شرط التشغيل هو الجزء «متى» من حدث التشغيل: يُطلق
+    <string name="tutorial_category_trigger_condition_desc_long">شرط المشغّل هو الجزء «متى» من حدث المشغّل: يُطلق
         بناءً على إشارات غير مرئية مثل انتهاء مؤقت، أو وصول عداد إلى قيمة، أو استقبال broadcast من Android.\n\n
         تعلّم هنا كيفية استخدامها لبناء تدفقات أتمتة مبنية على الوقت أو الحالة.</string>
 

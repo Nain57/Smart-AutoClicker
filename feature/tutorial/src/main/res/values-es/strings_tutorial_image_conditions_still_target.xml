@@ -64,8 +64,8 @@
 
     <string name="message_tutorial_screen_condition_still_target_step_12">Cierra la lista de Condiciones para volver a la configuración del Evento.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_13">Con esta condición, el escenario sabe cuándo desencadenar las acciones.\n\n
-        Ahora debes definir qué acciones desencadenar, así que para este juego, un clic en el personaje azul.\n\nHaz clic en la pestaña
+    <string name="message_tutorial_screen_condition_still_target_step_13">Con esta condición, el escenario sabe cuándo ejecutar las acciones.\n\n
+        Ahora debes definir qué acciones ejecutar, así que para este juego, un clic en el personaje azul.\n\nHaz clic en la pestaña
         de Acciones para mostrar la lista de acciones.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_14">Una acción es algo que se ejecuta una vez que se cumplen las condiciones de su evento.\n\n
@@ -85,7 +85,7 @@
         el juego de nuevo para mostrar el personaje azul y luego seleccionar su posición.\n\nUna vez que la posición sea correcta,
         haz clic en el botón de validar para guardarla.</string>
     <string name="message_tutorial_screen_condition_still_target_step_secondary_17">No puedes interactuar con el juego mientras el selector de posición esté
-        visible, pero puede usar este botón para mostrarlo y ocultarlo, lo que le permitirá eliminar esa restricción a voluntad.</string>
+        visible, pero puedes usar este botón para mostrarlo y ocultarlo, lo que te permitirá eliminar esa restricción a voluntad.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_18">¡El clic está configurado correctamente ahora!\n\nHaz clic en el botón de guardar para registrarlo
         y volver a la lista de Acciones.</string>
@@ -103,7 +103,7 @@
         tu escenario es válido y se puede usar para la detección\n\nHaz clic en él para iniciar la detección.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_23">¿Se está reproduciendo pero no pasa nada?\n\nEso es normal, solo hará clic
-        cuando el carácter azul sea visible, ¿recuerdas? Mientras mantienes el escenario en marcha, presiona el botón de iniciar juego.
+        cuando el personaje azul sea visible, ¿recuerdas? Mientras mantienes el escenario en marcha, presiona el botón de iniciar juego.
         ¡Y simplemente mira cómo Klick\'r lo supera por ti!</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_24">¡Felicidades!\n\nAhora conoces los conceptos básicos de Klick\'r, pero no

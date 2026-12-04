@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Schermo</string>
+    <string name="system_broadcast_category_power">Alimentazione</string>
+    <string name="system_broadcast_category_connectivity">Connettività</string>
+    <string name="system_broadcast_category_sound">Audio</string>
+    <string name="system_broadcast_category_time">Ora</string>
+    <string name="system_broadcast_category_applications">Applicazioni</string>
+    <string name="system_broadcast_category_storage">Archiviazione</string>
+    <string name="system_broadcast_category_device">Dispositivo</string>
+    <string name="system_broadcast_category_users">Utenti e profilo di lavoro</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Schermo acceso</string>
+    <string name="system_broadcast_screen_off">Schermo spento</string>
+    <string name="system_broadcast_user_present">Dispositivo sbloccato</string>
+    <string name="system_broadcast_dreaming_started">Salvaschermo avviato</string>
+    <string name="system_broadcast_dreaming_stopped">Salvaschermo interrotto</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Caricabatterie collegato</string>
+    <string name="system_broadcast_power_disconnected">Caricabatterie scollegato</string>
+    <string name="system_broadcast_charging">Batteria in carica</string>
+    <string name="system_broadcast_discharging">Batteria in scarica</string>
+    <string name="system_broadcast_battery_changed">Livello o stato della batteria cambiato</string>
+    <string name="system_broadcast_battery_low">Batteria scarica</string>
+    <string name="system_broadcast_battery_okay">Batteria non più scarica</string>
+    <string name="system_broadcast_power_save_mode_changed">Risparmio energetico cambiato</string>
+    <string name="system_broadcast_device_idle_mode_changed">Modalità Doze cambiata</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Modalità aereo cambiata</string>
+    <string name="system_broadcast_connectivity_changed">Connettività di rete cambiata</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi attivato o disattivato</string>
+    <string name="system_broadcast_wifi_network_state_changed">Connessione Wi-Fi cambiata</string>
+    <string name="system_broadcast_nfc_state_changed">NFC attivato o disattivato</string>
+    <string name="system_broadcast_data_saver_changed">Risparmio dati cambiato</string>
+    <string name="system_broadcast_location_mode_changed">Posizione attivata o disattivata</string>
+    <string name="system_broadcast_location_providers_changed">Fornitori di posizione cambiati</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Cuffie con filo collegate o scollegate</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI collegato o scollegato</string>
+    <string name="system_broadcast_audio_becoming_noisy">L\'audio sta per passare all\'altoparlante</string>
+    <string name="system_broadcast_ringer_mode_changed">Modalità suoneria cambiata</string>
+    <string name="system_broadcast_do_not_disturb_changed">Non disturbare cambiato</string>
+    <string name="system_broadcast_microphone_mute_changed">Microfono disattivato o riattivato</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Ogni minuto</string>
+    <string name="system_broadcast_time_changed">Ora impostata</string>
+    <string name="system_broadcast_date_changed">Data cambiata</string>
+    <string name="system_broadcast_timezone_changed">Fuso orario cambiato</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Prossima sveglia cambiata</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Applicazione installata</string>
+    <string name="system_broadcast_package_replaced">Applicazione aggiornata</string>
+    <string name="system_broadcast_package_removed">Applicazione rimossa</string>
+    <string name="system_broadcast_package_fully_removed">Applicazione e relativi dati rimossi</string>
+    <string name="system_broadcast_package_changed">Applicazione attivata, disattivata o modificata</string>
+    <string name="system_broadcast_package_data_cleared">Dati dell\'applicazione cancellati</string>
+    <string name="system_broadcast_package_restarted">Arresto forzato dell\'applicazione</string>
+    <string name="system_broadcast_packages_suspended">Applicazioni in pausa</string>
+    <string name="system_broadcast_packages_unsuspended">Applicazioni non più in pausa</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">Memoria esterna montata</string>
+    <string name="system_broadcast_media_unmounted">Memoria esterna smontata</string>
+    <string name="system_broadcast_media_eject">Espulsione della memoria esterna</string>
+    <string name="system_broadcast_media_removed">Memoria esterna rimossa</string>
+    <string name="system_broadcast_media_bad_removal">Memoria esterna rimossa senza smontarla</string>
+    <string name="system_broadcast_media_checking">Controllo della memoria esterna in corso</string>
+    <string name="system_broadcast_media_unmountable">Impossibile montare la memoria esterna</string>
+    <string name="system_broadcast_media_scanner_started">Scansione dei contenuti multimediali avviata</string>
+    <string name="system_broadcast_media_scanner_finished">Scansione dei contenuti multimediali terminata</string>
+    <string name="system_broadcast_device_storage_low">Spazio di archiviazione quasi esaurito</string>
+    <string name="system_broadcast_device_storage_ok">Spazio di archiviazione di nuovo sufficiente</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Configurazione del dispositivo cambiata</string>
+    <string name="system_broadcast_locale_changed">Lingua cambiata</string>
+    <string name="system_broadcast_input_method_changed">Tastiera cambiata</string>
+    <string name="system_broadcast_camera_button">Pressione prolungata del tasto fotocamera</string>
+    <string name="system_broadcast_usb_device_attached">Dispositivo USB collegato</string>
+    <string name="system_broadcast_usb_device_detached">Dispositivo USB scollegato</string>
+    <string name="system_broadcast_dock_event">Dispositivo inserito o rimosso dal dock</string>
+    <string name="system_broadcast_enter_car_mode">Modalità auto attivata</string>
+    <string name="system_broadcast_exit_car_mode">Modalità auto disattivata</string>
+    <string name="system_broadcast_enter_desk_mode">Modalità scrivania attivata</string>
+    <string name="system_broadcast_exit_desk_mode">Modalità scrivania disattivata</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">Utente passato in primo piano</string>
+    <string name="system_broadcast_user_background">Utente passato in secondo piano</string>
+    <string name="system_broadcast_managed_profile_added">Profilo di lavoro aggiunto</string>
+    <string name="system_broadcast_managed_profile_removed">Profilo di lavoro rimosso</string>
+    <string name="system_broadcast_managed_profile_available">Profilo di lavoro attivato</string>
+    <string name="system_broadcast_managed_profile_unavailable">Profilo di lavoro disattivato</string>
+    <string name="system_broadcast_managed_profile_unlocked">Profilo di lavoro sbloccato</string>
+</resources>

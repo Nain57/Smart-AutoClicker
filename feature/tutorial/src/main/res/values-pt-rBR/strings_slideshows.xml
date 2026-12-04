@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">Próximo</string>
-    <string name="tutorial_slideshow_button_close">Fechar</string>
 
 
     <!-- Image Condition Capture slideshow -->
@@ -57,7 +55,7 @@
         opções.</string>
 
     <string name="tutorial_slideshow_image_condition_area_step_2_text">Ao selecionar \"Em área\", o campo de seleção de área
-        será habilitado; permitindo que você defina uma área de detecção.\n\nPor padrão, a área será a mesma que a área de captura
+        será ativado; permitindo que você defina uma área de detecção.\n\nPor padrão, a área será a mesma que a área de captura
         mas você pode movê-la e expandi-la. Quanto maior a área, mais lenta será a detecção, então tente incluir apenas
         as partes interessantes da tela.</string>
 
@@ -170,7 +168,7 @@
     <string name="tutorial_slideshow_gesture_action_title">Ação Gesto</string>
     <string name="tutorial_slideshow_gesture_action_desc">Aprenda como o gesto é realizado</string>
     <string name="tutorial_slideshow_gesture_action_step_1_text">Uma Ação Gesto reproduz um trajeto que você gravou ou configurou manualmente, com até cinco dedos ao mesmo tempo.\n\nUm trajeto sempre começa com um toque e termina soltando o dedo, com movimentos e esperas entre eles. A duração total máxima de um gesto é de 60 segundos.\n\nCom isso, você pode recriar facilmente deslizes, zoom com dois dedos e outros gestos complexos. Experimente o botão de gravar na lista de ações para capturar um diretamente na tela!\n\nObservação: as esperas dentro de um gesto só estão disponíveis a partir do Android 8.</string>
-    <string name="tutorial_slideshow_gesture_action_step_2_text">Você pode manter o primeiro dedo pressionado no fim de um gesto e continuar a execução do cenário enquanto isso. Expanda a etapa Soltar do gesto e escolha quando o dedo deve ser solto: imediatamente, quando todas as ações do evento forem executadas, quando o evento deixar de ser atendido ou após um tempo.\n\nLembre-se de que:\n• Só é possível manter um dedo pressionado por vez: iniciar outro soltará o anterior.\n• Enquanto um dedo estiver pressionado, o evento relacionado não será mais acionado até que o dedo seja solto.\n• Se você tocar na tela manualmente, o dedo pressionado será solto.\n• O tempo máximo depende do seu sistema e do aplicativo que está sendo automatizado. Alguns sistemas permitem tempo ilimitado, outros não.</string>
+    <string name="tutorial_slideshow_gesture_action_step_2_text">Você pode manter o primeiro dedo pressionado no fim de um gesto e continuar a execução do cenário enquanto isso. Expanda a etapa Soltar do gesto e escolha quando o dedo deve ser solto: imediatamente, quando todas as ações do evento forem executadas, quando o evento deixar de ser cumprido ou após um tempo.\n\nLembre-se de que:\n• Só é possível manter um dedo pressionado por vez: iniciar outro soltará o anterior.\n• Enquanto um dedo estiver pressionado, o evento relacionado não será mais acionado até que o dedo seja solto.\n• Se você tocar na tela manualmente, o dedo pressionado será solto.\n• O tempo máximo depende do seu sistema e do aplicativo que está sendo automatizado. Alguns sistemas permitem tempo ilimitado, outros não.</string>
 
     <!-- Click Action Offset slideshow -->
     <string name="tutorial_slideshow_click_action_offset_title">Deslocamento do clique</string>
@@ -234,7 +232,7 @@
         está em execução</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_1_text">Cada evento do seu cenário (Eventos de Tela e
-        Eventos Gatilho) tem um estado: está <b>ativado</b> ou <b>desativado</b>.\n\nQuando ativado, o evento executa
+        Eventos de gatilho) tem um estado: está <b>ativado</b> ou <b>desativado</b>.\n\nQuando ativado, o evento executa
         normalmente e verifica suas condições como de costume. Quando desativado, é completamente ignorado, como se não
         existisse.\n\nPor padrão, todos os eventos começam ativados. Você pode mudar isso com o campo <b>Estado
         inicial</b> nas configurações do evento.</string>
@@ -348,7 +346,7 @@
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">Prioridade dos eventos</string>
     <string name="tutorial_slideshow_events_priority_desc">Aprenda como a ordem dos eventos na sua lista afeta quais eventos são executados</string>
-    <string name="tutorial_slideshow_events_priority_step_1_text">Cada quadro capturado da sua tela é processado verificando seus eventos <b>um a um, de cima para baixo</b>.\n\nA posição de um evento na sua lista determina quando ele tem a chance de ser executado. Por padrão, assim que as condições de um evento são atendidas e suas ações são executadas, <b>o quadro é considerado concluído</b>. O processamento para naquele quadro e o próximo recomeça a partir do primeiro evento da lista.\n\nIsso significa que por padrão apenas um evento pode ser executado por quadro.</string>
+    <string name="tutorial_slideshow_events_priority_step_1_text">Cada quadro capturado da sua tela é processado verificando seus eventos <b>um a um, de cima para baixo</b>.\n\nA posição de um evento na sua lista determina quando ele tem a chance de ser executado. Por padrão, assim que as condições de um evento são cumpridas e suas ações são executadas, <b>o quadro é considerado concluído</b>. O processamento para naquele quadro e o próximo recomeça a partir do primeiro evento da lista.\n\nIsso significa que por padrão apenas um evento pode ser executado por quadro.</string>
     <string name="tutorial_slideshow_events_priority_step_2_text">Você pode alterar esse comportamento usando o campo <b>Continue executando</b> nas configurações do evento. Quando ativado, após esse evento ser executado, o processamento <b>continua para o próximo evento</b> na lista em vez de parar.\n\nIsso permite que vários eventos sejam executados no mesmo quadro.\n\n<b>Exemplo:</b> sua lista contém o Evento A seguido do Evento B. Se o Evento A continua sendo detectado e não tem <b>Continue executando</b> ativado, ele será executado em cada quadro e o Evento B nunca terá chance de executar.\n\nAtive <b>Continue executando</b> no Evento A e ambos os eventos serão verificados em cada quadro.\n\nUm tutorial interativo também está disponível para praticar esse conceito.</string>
 
 

@@ -17,7 +17,7 @@
     <string name="item_event_occurrence_hold_duration">已按住 %1$.1f 秒</string>
     <string name="item_event_occurrence_released">已松开：%1$s</string>
     <string name="item_event_occurrence_release_reason_unfulfilled">未满足</string>
-    <string name="item_event_occurrence_release_reason_actions_completed">动作已完成</string>
+    <string name="item_event_occurrence_release_reason_actions_completed">操作已完成</string>
     <string name="item_event_occurrence_release_reason_duration_elapsed">时间已到</string>
     <string name="item_event_occurrence_release_reason_interrupted">被中断</string>
     <string name="item_event_occurrence_release_reason_event_disabled">事件已禁用</string>
@@ -34,6 +34,8 @@
     </plurals>
     <string name="content_desc_expand_event_group">展开组</string>
     <string name="content_desc_collapse_event_group">收起组</string>
+    <string name="item_event_occurrence_details_header_expression">条件表达式</string>
+    <string name="item_event_occurrence_details_not_evaluated">未评估：它无法改变事件结果</string>
     <string name="item_event_occurrence_details_image_confidence">置信度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">是否应被检测到？</string>
     <string name="item_event_occurrence_details_image_fulfilled">是否已满足？</string>

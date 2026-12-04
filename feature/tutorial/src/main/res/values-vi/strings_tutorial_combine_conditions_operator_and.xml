@@ -31,6 +31,6 @@
     <string name="message_tutorial_combine_conditions_operator_and_step_8">AND đã là điều kiện mặc định nên chúng ta đã sẵn sàng.\n\nBây giờ hãy mở phần Hành động và tạo hành động nhấp chuột mới.</string>
     <string name="message_tutorial_combine_conditions_operator_and_step_9">Chúng tôi muốn nhấp vào mục tiêu màu xanh lam, vì vậy hãy chọn loại vị trí \"Có điều kiện\" và chọn điều kiện hình ảnh mục tiêu màu xanh lam.\n\nKhi bạn hoàn tất, hãy lưu lần nhấp, sau đó là Sự kiện và kịch bản của bạn, rồi quay lại trò chơi.</string>
     <string name="message_tutorial_combine_conditions_operator_and_step_10">Bắt đầu kịch bản của bạn và khởi động trò chơi để giành chiến thắng!\n\nNếu nó không hoạt động, hãy kiểm tra kỹ xem cả hai điều kiện có được nắm bắt chính xác không và thời lượng nhấp chuột có được đặt thành 1 mili giây hay không.</string>
-    <string name="message_tutorial_combine_conditions_operator_and_step_11">Chúc mừng! Bạn đã học cách sử dụng điều kiện AND. Sự kiện bây giờ chỉ kích hoạt khi tất cả các điều kiện của nó được thỏa mãn cùng một lúc.</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_11">Chúc mừng! Bạn đã học cách sử dụng điều kiện AND. Sự kiện bây giờ chỉ kích hoạt khi tất cả các điều kiện của nó được đáp ứng cùng một lúc.</string>
 
 </resources>

@@ -17,19 +17,18 @@
 -->
 <resources>
 
-    <string name="accessibility_service_description">تحتاج هذه التطبيق إلى هذه الخدمة لإدخال النقرات التي قمت بإنشائها في التطبيقات الأخرى بمجرد اكتشاف الشروط.\n\nلن يتم جمع أي بيانات من هذا التطبيق. لا تتردد في زيارة حسابنا على GitHub، الشيفرة مفتوحة المصدر!</string>
+    <string name="accessibility_service_description">يحتاج هذا التطبيق إلى هذه الخدمة لتنفيذ النقرات التي أنشأتها في التطبيقات الأخرى عند اكتشاف الشروط.\n\nلا يجمع هذا التطبيق أي بيانات. لا تتردد في زيارة صفحتنا على GitHub، فالشيفرة مفتوحة المصدر!</string>
 
     <!--
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_import">استيراد</string>
 
     <!--
       - Toast messages.
       - Can be pretty long (2 lines).
       -->
-    <string name="toast_denied_foreground_permission">رفض المستخدم إذن خدمة المقدمة في الواجهة</string>
+    <string name="toast_denied_foreground_permission">رفض المستخدم إذن الخدمة في المقدمة</string>
 
     <string name="dialog_title_discard_changes">تجاهل التغييرات؟</string>
     <string name="dialog_message_discard_changes_scenario_switch">السيناريو قيد التعديل يحتوي على تغييرات غير محفوظة. ستُفقد إذا فتحت قائمة السيناريوهات.</string>

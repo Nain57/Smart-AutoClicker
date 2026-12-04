@@ -53,7 +53,7 @@
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_8">Con varias condiciones, el operador de
         condición importa. Queremos que el evento se active cuando el objetivo azul sea visible Y el rojo no lo sea,
-        así que necesitamos el operador Y; y ya es el valor predeterminado, así que todo está bien.
+        así que necesitamos el operador AND; y ya es el valor predeterminado, así que todo está bien.
         \n\nAhora crea una nueva acción de clic para continuar.</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">Queremos pulsar sobre el objetivo azul,

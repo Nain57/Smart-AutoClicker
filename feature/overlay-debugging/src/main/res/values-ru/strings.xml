@@ -72,7 +72,7 @@
     <!-- Debug Report Event Occurrence dialog ====================================================================== -->
 
     <string name="menu_item_debug_event_occurrence_conditions">Условия</string>
-    <string name="menu_item_debug_event_occurrence_counters">Счетчики</string>
+    <string name="menu_item_debug_event_occurrence_counters">Счётчики</string>
     <string name="menu_item_debug_event_occurrence_events_state">Штаты</string>
 
     <!-- Event groups state -->
@@ -86,16 +86,18 @@
     <string name="content_desc_collapse_event_group">Свернуть группу</string>
 
     <!-- Debug Report Event Occurrence conditions Tab -->
+    <string name="item_event_occurrence_details_header_expression">Выражение условий</string>
+    <string name="item_event_occurrence_details_not_evaluated">Не проверялось: не могло изменить результат события</string>
     <string name="item_event_occurrence_details_image_confidence">Доверие: %1$.2f/%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">Должно быть обнаружено?</string>
     <string name="item_event_occurrence_details_image_fulfilled">Выполнено?</string>
-    <string name="item_event_occurrence_details_trigger_desc_broadcast">Трансляция получена: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Получено широковещательное сообщение: %1$s</string>
     <string name="item_event_occurrence_details_trigger_desc_timer">Таймер достиг: %1$s</string>
-    <string name="item_event_occurrence_details_trigger_desc_counter">Достигнут счетчик: %1$s %2$s %3$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_counter">Достигнут счётчик: %1$s %2$s %3$s</string>
 
     <!-- Debug Report Event Occurrence counters Tab -->
-    <string name="title_event_occurrence_counters_empty">Нет счетчиков</string>
-    <string name="desc_event_occurrence_counters_empty">Для этого сценария не были определены счетчики.</string>
+    <string name="title_event_occurrence_counters_empty">Нет счётчиков</string>
+    <string name="desc_event_occurrence_counters_empty">Для этого сценария не были определены счётчики.</string>
 
     <!-- Debug Report Event Occurrence events state Tab -->
 

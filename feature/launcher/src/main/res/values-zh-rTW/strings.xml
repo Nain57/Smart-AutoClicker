@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">情境</string>
     <string name="activity_settings_title">設定</string>
     <string name="dialog_title_add_scenario">新增情境</string>
-    <string name="menu_item_title_cancel">取消</string>
     <string name="menu_item_title_search">搜尋</string>
     <string name="menu_item_title_settings">設定</string>
     <string name="item_scenario_last_used_never">從未使用</string>
@@ -60,7 +59,7 @@
     <string name="item_scenario_duration_hours_minutes">%1$s 小時 %2$s 分鐘</string>
     <string name="item_desc_dumb_scenario">一般自動點擊體驗。\n於螢幕上設定點擊與手勢即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s後停止</string>
-    <string name="item_desc_smart_scenario">運用影像辨識建立複雜使用情境。</string>
+    <string name="item_desc_smart_scenario">運用圖像辨識建立複雜使用情境。</string>
     <string name="item_desc_smart_scenario_pro_mode">須觀看廣告或購買專業版</string>
     <string name="message_empty_scenario_list">請建立第一個情境，開始於手機上自動化工作</string>
     <string name="message_scenario_smart_empty">啟動它以建立您的第一個事件。</string>
@@ -78,8 +77,8 @@
     <string name="default_scenario_name">預設名稱</string>
     <string name="field_show_scenario_filters_ui_title">顯示情境篩選</string>
     <string name="field_show_scenario_filters_ui_desc">於情境清單畫面顯示或隱藏篩選器。</string>
-    <string name="field_legacy_action_ui_title">經典操作介面</string>
-    <string name="field_legacy_action_ui_desc">以清單方式顯示操作，適用於複雜情境。</string>
+    <string name="field_legacy_action_ui_title">經典動作介面</string>
+    <string name="field_legacy_action_ui_desc">以清單方式顯示動作，適用於複雜情境。</string>
     <string name="field_legacy_notification_ui_title">經典通知介面</string>
     <string name="field_legacy_notification_ui_desc">於通知中使用系統按鈕，而非圖示按鈕。</string>
     <string name="field_force_entire_screen_title">強制全螢幕</string>
@@ -96,9 +95,9 @@
     <string name="dialog_title_copy_scenario">複製情境</string>
     <string name="dialog_title_rename_scenario">重新命名情境</string>
     <string name="dialog_condition_migration_title">移轉</string>
-    <string name="message_condition_migration_desc">Klick\'r 的影像格式已變更，您的情境須予更新。所需時間視待移轉條件數量而定，可能需數分鐘。</string>
-    <string name="message_condition_migration_count">待移轉影像條件：%1$d 項</string>
-    <string name="message_condition_migration_success">全部影像條件已移轉完成。</string>
+    <string name="message_condition_migration_desc">Klick\'r 的圖像格式已變更，您的情境須予更新。所需時間視待移轉條件數量而定，可能需數分鐘。</string>
+    <string name="message_condition_migration_count">待移轉圖像條件：%1$d 項</string>
+    <string name="message_condition_migration_success">全部圖像條件已移轉完成。</string>
     <string name="message_condition_migration_error">部分條件未能移轉，請檢查您的情境。</string>
     <string name="button_condition_migration_start">開始移轉</string>
     <string name="button_condition_migration_running">正在移轉</string>

@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">Next</string>
-    <string name="tutorial_slideshow_button_close">Close</string>
 
 
     <!-- Image Condition Capture slideshow -->

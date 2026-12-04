@@ -34,8 +34,8 @@
     <string name="message_tutorial_events_state_step_4">由于目标在移动，我们需要将检测类型设置为"检测区域"，然后选择
         游戏区域。\n\n区域配置完成后，保存并返回事件对话框。</string>
 
-    <string name="message_tutorial_events_state_step_5">条件已设置完毕。现在我们需要一个点击动作，让事件点击检测到的目标。
-        \n\n创建一个新的点击动作以继续。</string>
+    <string name="message_tutorial_events_state_step_5">条件已设置完毕。现在我们需要一个点击操作，让事件点击检测到的目标。
+        \n\n创建一个新的点击操作以继续。</string>
 
     <string name="message_tutorial_events_state_step_6">目标在移动，所以我们无法定义固定位置。将"点击位置"字段设置为"点击条件满足的对应位置坐标"
         并选择蓝色目标条件。这样点击总会落在目标被找到的确切位置。\n\n选择条件后，保存点击并返回事件对话框。</string>
@@ -61,19 +61,19 @@
         目标被点击时，其事件将启用下一个目标并禁用其他事件。\n\n让我们从编辑蓝色目标事件开始。</string>
 
     <string name="message_tutorial_events_state_step_13">蓝色目标是第一个要点击的，所以它的事件应该从启用状态开始；这里
-        无需更改。\n\n我们只需要添加一个"更改事件状态"动作，使得点击蓝色目标时启用红色目标事件并禁用其他事件。点击动作区域
-        以添加此动作。</string>
+        无需更改。\n\n我们只需要添加一个"更改事件状态"操作，使得点击蓝色目标时启用红色目标事件并禁用其他事件。点击操作区域
+        以添加此操作。</string>
 
-    <string name="message_tutorial_events_state_step_14">选择动作类型"更改事件状态"。</string>
+    <string name="message_tutorial_events_state_step_14">选择操作类型"更改事件状态"。</string>
 
-    <string name="message_tutorial_events_state_step_15">此动作允许你在该事件被触发时更改场景中任意事件的状态。点击
+    <string name="message_tutorial_events_state_step_15">此操作允许你在该事件被触发时更改场景中任意事件的状态。点击
         "无变化"字段以选择要更改的事件。</string>
 
     <string name="message_tutorial_events_state_step_16">对于列表中的每个事件，可以设置以下三种状态之一：\n• 启用：事件
         变为活动状态，每帧都会被检查 \n• 禁用：事件变为非活动状态，完全跳过 \n• 反转：每次在活动和非活动之间切换
         \n\n由于蓝色刚刚被点击，启用红色目标事件并禁用所有其他事件。完成后点击"下一步"。</string>
     <string name="message_tutorial_events_state_step_16_secondary">每个事件行显示三个选项：启用、禁用和切换。点击你希望
-        在执行此动作时应用的选项。</string>
+        在执行此操作时应用的选项。</string>
 
     <string name="message_tutorial_events_state_step_17">完美！保存蓝色目标事件。</string>
 
@@ -82,8 +82,8 @@
     <string name="message_tutorial_events_state_step_19">与蓝色目标事件不同，此事件在场景开始时不应处于活动状态，因为
         它的目标不是第一个。将其初始状态更改为禁用。</string>
 
-    <string name="message_tutorial_events_state_step_20">现在添加"更改事件状态"动作，使得点击此目标时启用下一个目标的事件
-        并禁用其他事件。点击动作区域。</string>
+    <string name="message_tutorial_events_state_step_20">现在添加"更改事件状态"操作，使得点击此目标时启用下一个目标的事件
+        并禁用其他事件。点击操作区域。</string>
 
     <string name="message_tutorial_events_state_step_21">设置切换：启用绿色目标并禁用所有其他目标。完成后点击
         "下一步"。</string>
@@ -93,8 +93,8 @@
     <string name="message_tutorial_events_state_step_23">绿色目标在开始时也不应处于活动状态。将其初始状态更改为
         禁用。</string>
 
-    <string name="message_tutorial_events_state_step_24">现在添加"更改事件状态"动作，使得点击绿色目标时启用黄色目标的事件
-        并禁用其他事件。点击动作区域。</string>
+    <string name="message_tutorial_events_state_step_24">现在添加"更改事件状态"操作，使得点击绿色目标时启用黄色目标的事件
+        并禁用其他事件。点击操作区域。</string>
 
     <string name="message_tutorial_events_state_step_25">设置切换：启用黄色目标并禁用所有其他目标。完成后点击
         "下一步"。</string>
@@ -104,8 +104,8 @@
     <string name="message_tutorial_events_state_step_27">黄色目标是序列中的最后一个，所以它也应该从禁用状态开始。将其
         初始状态更改为禁用。</string>
 
-    <string name="message_tutorial_events_state_step_28">也为黄色目标事件添加"更改事件状态"动作。点击黄色后，我们想回到
-        起点：启用蓝色目标并禁用所有其他目标。点击动作区域。</string>
+    <string name="message_tutorial_events_state_step_28">也为黄色目标事件添加"更改事件状态"操作。点击黄色后，我们想回到
+        起点：启用蓝色目标并禁用所有其他目标。点击操作区域。</string>
 
     <string name="message_tutorial_events_state_step_29">设置切换：启用蓝色目标并禁用所有其他目标。这样序列将无限循环。
         完成后点击"下一步"。</string>
@@ -117,7 +117,7 @@
         目标。可以通过检测开始按钮是否可见来自动重置事件状态，从而轻松实现自动化。</string>
 
     <string name="message_tutorial_events_state_step_32">你赢了！\n\n通过控制哪些事件在任何时刻处于活动状态，场景始终
-        准确地知道下一个要寻找哪个目标——不会浪费任何帧来检查顺序之外的目标。\n\n这就是"更改事件状态"动作让你构建顺序化、
+        准确地知道下一个要寻找哪个目标——不会浪费任何帧来检查顺序之外的目标。\n\n这就是"更改事件状态"操作让你构建顺序化、
         状态驱动自动化的方式。</string>
 
 </resources>

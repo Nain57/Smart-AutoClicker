@@ -59,4 +59,6 @@
     <string name="message_target_diff">目标:\n±%1$dms</string>
     <string name="message_total_diff">总计:\n%1$sms</string>
     <string name="message_last_diff">上次:\n%1$sms</string>
+    <string name="content_desc_timing_button">计时按钮</string>
+    <string name="content_desc_reset_timing_game">重置游戏</string>
 </resources>

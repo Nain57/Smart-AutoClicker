@@ -42,9 +42,9 @@
         البرامج التعليمية الخاصة بالعدادات إذا كنت بحاجة إلى معلومات حول هذه الميزة.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_7">نريد اكتشاف ما إذا كانت القيمة المعروضة تتجاوز 9000.
-        لذا أولاً، انقر على المشغّل لتغيير مشغّل المقارنة.</string>
+        لذا أولاً، انقر على العامل لتغيير عامل المقارنة.</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_8">اختر المشغّل <![CDATA[>]]>.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_8">اختر العامل <![CDATA[>]]>.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_9">الآن، تحتاج إلى إدخال القيمة للمقارنة بها.
         ببساطة أدخل \"9000\" في حقل القيمة للمتابعة إلى الخطوة التالية من البرنامج التعليمي.</string>
@@ -82,8 +82,6 @@
     <string name="message_tutorial_number_conditions_static_value_step_18">تحتاج إلى تحديد الموضع الدقيق للنقر، لذا عليك إعادة تشغيل
         اللعبة لعرض الزر ثم تحديد موضعه.\n\nبمجرد أن يكون الموضع صحيحًا،
         انقر على زر التحقق لحفظه.</string>
-    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">لا يمكنك التفاعل مع اللعبة بينما محدد الموضع
-        مرئي، لكن يمكنك استخدام هذا الزر لإظهاره وإخفائه، مما يتيح لك إزالة هذا القيد متى شئت.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_19">تم الآن تكوين النقر بشكل صحيح!\n\nانقر على زر الحفظ
         لتسجيله والعودة إلى قائمة الإجراءات.</string>

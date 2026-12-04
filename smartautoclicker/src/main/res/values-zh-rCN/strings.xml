@@ -19,7 +19,6 @@
 
     <string name="accessibility_service_description">本应用需要此服务，以便在检测到条件后，将您创建的点击操作注入其他应用。\n\n本应用不会收集任何数据。欢迎访问我们的 GitHub 仓库，代码为开源。</string>
 
-    <string name="menu_item_title_import">导入</string>
 
     <string name="toast_denied_foreground_permission">用户已拒绝前台服务权限</string>
 

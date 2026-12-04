@@ -40,7 +40,7 @@
         la captura de pantalla debe contenerlo. Inicia el juego de nuevo para mostrarlo y luego toma la captura.</string>
     <string name="message_tutorial_color_conditions_step_secondary_6">Usa el botón de captura en el menú flotante para tomar la captura de pantalla.</string>
 
-    <string name="message_tutorial_color_conditions_step_7">Ahora puedes seleccionar el píxel del que deseas monitorizar el color.
+    <string name="message_tutorial_color_conditions_step_7">Ahora puedes seleccionar el píxel del que quieres vigilar el color.
         Puedes pulsar directamente en la pantalla para seleccionar un píxel; la vista ampliada aparecerá para ayudarte a
         visualizar lo que ocurre.</string>
     <string name="message_tutorial_color_conditions_step_secondary_7">Puedes pulsar en la vista ampliada para seleccionar un píxel

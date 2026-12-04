@@ -24,7 +24,6 @@
       - Text for menu items.
       - Should be short and concise.
       -->
-    <string name="menu_item_title_import">Імпорт</string>
 
     <!--
       - Toast messages.

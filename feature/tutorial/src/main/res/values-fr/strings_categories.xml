@@ -19,20 +19,20 @@
 
     <string name="tutorial_category_root_name">Tutoriels</string>
     <string name="tutorial_category_root_desc_long">L\'automatisation de Klick\'r est basée sur ce qui est affiché à
-        l\'écran, ce qui est assez différent d\'un autocliqueur classique basé sur le temps. Apprenez ici comment
+        l\'écran, ce qui est assez différent d\'un auto-cliqueur classique basé sur le temps.\n\nApprenez ici comment
         l\'utiliser.</string>
 
     <string name="tutorial_category_basics_name">Les bases d\'un Scénario</string>
     <string name="tutorial_category_basics_desc_short">Apprenez à utiliser chaque élément d\'un Scénario</string>
     <string name="tutorial_category_basics_desc_long">Un Scénario est l\'élément racine de votre script d\'automatisation.
-        Il contient une liste d\'événements d\'écran et une liste d\'événements déclencheurs. Un Événement est une liste
+        Il contient une liste d\'évènements d\'écran et une liste d\'évènements de déclenchement. Un Évènement est une liste
         de Conditions à remplir pour exécuter une liste d\'Actions.\n\n Apprenez ici à utiliser chaque élément d\'un
         Scénario.</string>
 
     <string name="tutorial_category_screen_condition_name">Conditions d\'écran</string>
     <string name="tutorial_category_screen_condition_desc_short">Vérifiez ce qui est affiché sur votre écran</string>
     <string name="tutorial_category_screen_condition_desc_long">Une Condition d\'écran est la partie « quand » de votre
-        Événement d\'écran : lorsque les Conditions d\'écran d\'un Événement sont remplies, ses Actions sont exécutées.
+        Évènement d\'écran : lorsque les Conditions d\'écran d\'un Évènement sont remplies, ses Actions sont exécutées.
         Pour qu\'une Condition d\'écran soit remplie, le contenu de l\'écran doit correspondre à une couleur, une image,
         un texte ou un nombre.\n\n Apprenez ici à les utiliser avec des cas d\'usage interactifs simples.</string>
 
@@ -50,9 +50,9 @@
         une zone définie. Un seuil contrôle la précision de la correspondance.\n\n Apprenez ici à l\'utiliser pour
         réagir aux images apparaissant sur votre écran.</string>
 
-    <string name="tutorial_category_number_condition_name">Conditions numériques</string>
+    <string name="tutorial_category_number_condition_name">Conditions de nombre</string>
     <string name="tutorial_category_number_condition_desc_short">Vérifiez si un nombre spécifique est affiché</string>
-    <string name="tutorial_category_number_condition_desc_long">Une Condition numérique lit un nombre affiché dans une
+    <string name="tutorial_category_number_condition_desc_long">Une Condition de nombre lit un nombre affiché dans une
         zone définie de votre écran et le compare à une valeur fixe ou à un Compteur via des opérateurs tels qu\'égal,
         supérieur ou inférieur.\n\n Apprenez ici à l\'utiliser pour réagir aux valeurs numériques affichées sur votre
         écran.</string>
@@ -71,45 +71,45 @@
         d\'automatisation plus intelligents.</string>
 
     <string name="tutorial_category_combine_conditions_name">Combiner les conditions</string>
-    <string name="tutorial_category_combine_conditions_desc_short">Déclenchez des événements avec plusieurs conditions</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Chaque Événement possède un opérateur de condition : ET
-        exige que toutes les conditions soient remplies, tandis que OU n\'en requiert qu\'une seule. Mélanger les types
+    <string name="tutorial_category_combine_conditions_desc_short">Déclenchez des évènements avec plusieurs conditions</string>
+    <string name="tutorial_category_combine_conditions_desc_long">Chaque Évènement possède un opérateur de condition : AND
+        exige que toutes les conditions soient remplies, tandis que OR n\'en requiert qu\'une seule. Mélanger les types
         de conditions et les opérateurs vous permet de gérer des scénarios complexes.\n\n Apprenez ici à combiner
         efficacement les conditions.</string>
 
-    <string name="tutorial_category_combine_event_name">Combiner des Événements</string>
-    <string name="tutorial_category_combine_event_desc_short">Coordonnez plusieurs Événements pour un contrôle avancé</string>
-    <string name="tutorial_category_combine_event_desc_long">Klick\'r vous permet de coordonner plusieurs Événements pour
+    <string name="tutorial_category_combine_event_name">Combiner des Évènements</string>
+    <string name="tutorial_category_combine_event_desc_short">Coordonnez plusieurs Évènements pour un contrôle avancé</string>
+    <string name="tutorial_category_combine_event_desc_long">Klick\'r vous permet de coordonner plusieurs Évènements pour
         créer des flux d\'automatisation avancés. En contrôlant l\'ordre d\'évaluation et en activant ou désactivant des
-        Événements à l\'exécution, vous pouvez créer des Scénarios complexes en plusieurs étapes.\n\n Apprenez ici à
-        combiner les Événements efficacement pour un contrôle total de votre automatisation.</string>
+        Évènements à l\'exécution, vous pouvez créer des Scénarios complexes en plusieurs étapes.\n\n Apprenez ici à
+        combiner les Évènements efficacement pour un contrôle total de votre automatisation.</string>
 
-    <string name="tutorial_category_events_priority_name">Priorité des événements</string>
-    <string name="tutorial_category_events_priority_desc_short">Contrôlez l\'importance de vos événements</string>
-    <string name="tutorial_category_events_priority_desc_long">Les Événements Écran sont évalués par ordre de priorité à
-        chaque cycle de détection. Un Événement plus haut dans la liste est vérifié avant les Événements plus bas, ce
-        qui permet de définir quel Événement a la priorité lorsque plusieurs peuvent se déclencher en même temps.\n\n
-        Apprenez ici à définir les priorités d\'Événement pour affiner l\'ordre d\'exécution de votre Scénario.</string>
+    <string name="tutorial_category_events_priority_name">Priorité des évènements</string>
+    <string name="tutorial_category_events_priority_desc_short">Contrôlez l\'importance de vos évènements</string>
+    <string name="tutorial_category_events_priority_desc_long">Les Évènements d\'écran sont évalués par ordre de priorité à
+        chaque cycle de détection. Un Évènement plus haut dans la liste est vérifié avant les Évènements plus bas, ce
+        qui permet de définir quel Évènement a la priorité lorsque plusieurs peuvent se déclencher en même temps.\n\n
+        Apprenez ici à définir les priorités d\'Évènement pour affiner l\'ordre d\'exécution de votre Scénario.</string>
 
-    <string name="tutorial_category_events_state_name">État des Événements</string>
-    <string name="tutorial_category_events_state_desc_short">Activez ou désactivez des Événements dynamiquement</string>
-    <string name="tutorial_category_events_state_desc_long">Les Événements peuvent être activés ou désactivés en cours
+    <string name="tutorial_category_events_state_name">État des Évènements</string>
+    <string name="tutorial_category_events_state_desc_short">Activez ou désactivez des Évènements dynamiquement</string>
+    <string name="tutorial_category_events_state_desc_long">Les Évènements peuvent être activés ou désactivés en cours
         d\'exécution via l\'Action État d\'évènement. Cela permet de créer des flux d\'automatisation en plusieurs étapes où
-        certains événements n\'interviennent que sous des conditions spécifiques.\n\n Apprenez ici à contrôler l\'état
-        des Événements pour créer des Scénarios avancés.</string>
+        certains évènements n\'interviennent que sous des conditions spécifiques.\n\n Apprenez ici à contrôler l\'état
+        des Évènements pour créer des Scénarios avancés.</string>
 
     <string name="tutorial_category_trigger_condition_name">Conditions de déclenchement</string>
     <string name="tutorial_category_trigger_condition_desc_short">Vérifiez l\'état du Scénario</string>
     <string name="tutorial_category_trigger_condition_desc_long">Une Condition de déclenchement est la partie « quand »
-        d\'un Événement déclencheur : elle se déclenche sur des signaux non visuels tels qu\'un minuteur expirant, un
-        Compteur atteignant une valeur, ou la réception d\'un broadcast Android.\n\n Apprenez ici à les utiliser pour
+        d\'un Évènement de déclenchement : elle se déclenche sur des signaux non visuels tels qu\'un minuteur expirant, un
+        Compteur atteignant une valeur, ou la réception d\'un Broadcast Android.\n\n Apprenez ici à les utiliser pour
         créer des flux d\'automatisation basés sur le temps ou l\'état.</string>
 
     <string name="tutorial_category_action_name">Actions</string>
     <string name="tutorial_category_action_desc_short">Exécutez quelque chose une fois vos conditions remplies</string>
-    <string name="tutorial_category_action_desc_long">Une Action est exécutée lorsque les Conditions d\'un Événement
-        sont remplies. Les Actions vont des gestes (Click, Gesture) au contrôle de flux (ToggleEvent, ChangeCounter,
-        Wait) et aux interactions système (Intent, Notification, SystemAction, SetText).\n\n Apprenez ici à utiliser
+    <string name="tutorial_category_action_desc_long">Une Action est exécutée lorsque les Conditions d\'un Évènement
+        sont remplies. Les Actions vont des gestes (Clic, Geste) au contrôle de flux (État d\'évènement, Modifier compteur,
+        Pause) et aux interactions système (Intent, Notification, Action système, Écrire du texte).\n\n Apprenez ici à utiliser
         chaque type d\'Action pour créer vos scripts d\'automatisation.</string>
 
     <string name="tutorial_category_click_action_name">Clic</string>
@@ -125,13 +125,13 @@
     <string name="tutorial_category_pause_action_name">Pause</string>
     <string name="tutorial_category_pause_action_desc_short">Attendre une durée avant d\'exécuter l\'action suivante</string>
     <string name="tutorial_category_pause_action_desc_long">Une Action Pause retarde l\'exécution pendant une durée
-        configurée. Elle est utile pour laisser le temps à l\'application de réagir avant la prochaine détection.
+        configurée. Elle est utile pour ajouter une attente entre deux actions quand l\'application a besoin de temps pour réagir.
         \n\n Apprenez ici à l\'utiliser pour cadencer vos scripts d\'automatisation.</string>
 
-    <string name="tutorial_category_intent_action_name">Intention</string>
-    <string name="tutorial_category_intent_action_desc_short">Envoyer une Intention Android à une autre application</string>
-    <string name="tutorial_category_intent_action_desc_long">Une Action Intention envoie une Intention Android, soit en
-        broadcast, soit pour démarrer une Activité ou un Service. Vous pouvez y joindre des paires clé-valeur pour
+    <string name="tutorial_category_intent_action_name">Intent</string>
+    <string name="tutorial_category_intent_action_desc_short">Envoyer un Intent Android à une autre application</string>
+    <string name="tutorial_category_intent_action_desc_long">Une Action Intent envoie un Intent Android, soit en
+        Broadcast, soit pour démarrer une Activité ou un Service. Vous pouvez y joindre des paires clé-valeur pour
         transmettre des données.\n\n Apprenez ici à l\'utiliser pour déclencher des actions dans d\'autres
         applications.</string>
 
@@ -142,10 +142,10 @@
         ensuite être lus par des Conditions ou d\'autres Actions.\n\n Apprenez ici à l\'utiliser pour gérer l\'état de
         votre Scénario.</string>
 
-    <string name="tutorial_category_change_event_state_action_name">Modifier l\'état d\'un événement</string>
-    <string name="tutorial_category_change_event_state_action_desc_short">Activer, désactiver ou basculer un ou plusieurs Événements</string>
-    <string name="tutorial_category_change_event_state_action_desc_long">Une Action Modifier l\'état d\'un événement
-        active, désactive ou bascule un ou plusieurs Événements en cours d\'exécution. Cela permet de créer des flux en
+    <string name="tutorial_category_change_event_state_action_name">Modifier l\'état d\'un évènement</string>
+    <string name="tutorial_category_change_event_state_action_desc_short">Activer, désactiver ou basculer un ou plusieurs Évènements</string>
+    <string name="tutorial_category_change_event_state_action_desc_long">Une Action Modifier l\'état d\'un évènement
+        active, désactive ou bascule un ou plusieurs Évènements en cours d\'exécution. Cela permet de créer des flux en
         plusieurs étapes où les premières étapes conditionnent les suivantes.\n\n Apprenez ici à l\'utiliser pour
         contrôler le flux de votre Scénario.</string>
 

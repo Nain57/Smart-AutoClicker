@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Так</string>
-    <string name="no">Ні</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Місце кліку</string>
     <string name="item_title_try_element">Перевірте ваш %1$s</string>
     <string name="item_error_action_invalid_generic">Ця дія недійсна</string>
 
@@ -65,7 +62,6 @@
     <string name="input_field_label_name">Ім\'я</string>
     <string name="input_field_label_pause_duration">Тривалість паузи</string>
     <string name="input_field_label_scenario_name">Назва сценарію</string>
-    <string name="input_field_error_required">Обов\'язково</string>
 
     <!--
       - Dropdown input fields texts.
@@ -76,14 +72,11 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Увімкнено</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Вимкнено</string>
     <string name="dropdown_helper_text_anti_detection_enabled">Рандомізувати позиції та тривалість кліків, жестів і пауз невеликим випадковим зміщенням</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Виконувати всі дії як заявлено</string>
 
     <string name="dropdown_label_time_unit_ms">мс</string>
     <string name="dropdown_label_time_unit_s">с</string>
-    <string name="dropdown_label_time_unit">Одиниця часу</string>
 
     <!--
       - Toast messages.
@@ -104,7 +97,6 @@
     <string name="item_desc_gesture_wait">Чекати %1$d мс</string>
     <string name="item_title_gesture_release">Відпускання</string>
     <string name="item_desc_gesture_release">Прибрати палець з екрана</string>
-    <string name="item_title_gesture_add">Додати</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Тривалість (мс)</string>

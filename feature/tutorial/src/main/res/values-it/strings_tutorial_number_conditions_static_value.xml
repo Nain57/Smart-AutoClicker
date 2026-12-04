@@ -59,13 +59,13 @@
         mantenendo un margine attorno al numero da rilevare.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_12">La tua Condizione è ora configurata!\n\nCi sono diversi
-        aggiustamenti che possono essere apportati, ma le impostazioni predefinite sono adatte al nostro caso d\'uso di base.\n\nFare clic sul pulsante
+        aggiustamenti che possono essere apportati, ma le impostazioni predefinite sono adatte al nostro caso d\'uso di base.\n\nFai clic sul pulsante
         Salva per registrarla e tornare alla lista delle Condizioni.</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_13">Chiudere la lista delle Condizioni per tornare alla configurazione dell\'Evento.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_13">Chiudi la lista delle Condizioni per tornare alla configurazione dell\'Evento.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_14">Con questa Condizione, lo Scenario sa quando attivare le Azioni.\n\n
-        Ora devi definire quali Azioni attivare, quindi per questo gioco, un clic sul pulsante.\n\nFare clic sul
+        Ora devi definire quali Azioni attivare, quindi per questo gioco, un clic sul pulsante.\n\nFai clic sul
         campo Azioni per visualizzare la lista delle Azioni.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_15">Un\'Azione è qualcosa che viene eseguita una volta che le Condizioni del suo Evento
@@ -74,26 +74,24 @@
         Azione per creare la tua prima Azione.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_16">Prima, dobbiamo scegliere un tipo per la tua Azione.\n\nPer questo gioco, dobbiamo
-        semplicemente cliccare sul pulsante, quindi scegli Clicca per creare una nuova Azione di Clicca.</string>
+        semplicemente cliccare sul pulsante, quindi scegli Clic per creare una nuova Azione Clic.</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_17">Un\'Azione di Clicca è definita da una posizione e una durata della pressione.\n\nPoiché
+    <string name="message_tutorial_number_conditions_static_value_step_17">Un\'Azione Clic è definita da una posizione e una durata della pressione.\n\nPoiché
         vogliamo cliccare il più velocemente possibile, possiamo mantenere la durata di pressione predefinita di 1ms, che è il valore
         più basso possibile. Quindi dobbiamo solo definire una posizione.\n\nClicca sul pulsante selettore di posizione per selezionare la posizione
-        dell\'Azione di Clicca.</string>
+        dell\'Azione Clic.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_18">Devi selezionare la posizione esatta da cliccare, quindi devi avviare di nuovo
         il gioco per visualizzare il pulsante e poi selezionarne la posizione.\n\nUna volta che la posizione è corretta,
         clicca sul pulsante di convalida per salvarla.</string>
-    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">Non puoi interagire con il gioco mentre il selettore di posizione è
-        visibile, ma puoi usare questo pulsante per mostrarlo e nasconderlo, permettendoti di rimuovere tale restrizione a piacimento.</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_19">Il clic è ora correttamente configurato!\n\nFare clic sul pulsante Salva per
+    <string name="message_tutorial_number_conditions_static_value_step_19">Il clic è ora correttamente configurato!\n\nFai clic sul pulsante Salva per
         registrarlo e tornare alla lista delle Azioni.</string>
 
-    <string name="message_tutorial_number_conditions_static_value_step_20">Chiudere la lista delle Azioni per tornare alla configurazione dell\'Evento.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_20">Chiudi la lista delle Azioni per tornare alla configurazione dell\'Evento.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_21">Il tuo Evento ora ha una Condizione e un\'Azione, il che significa che sa cosa
-        eseguire e quando eseguirlo.\n\nFare clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
+        eseguire e quando eseguirlo.\n\nFai clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
 
     <string name="message_tutorial_number_conditions_static_value_step_22">L\'unico requisito per uno Scenario è avere almeno un Evento.\n
         Poiché il nostro Evento copre già come vincere il gioco, non abbiamo bisogno di altro.\n\nFai clic sul pulsante Salva per

@@ -17,9 +17,8 @@
 -->
 <resources>
 
-    <string name="accessibility_service_description">本應用程式需要此服務，以便在偵測到條件後，將您建立的點擊操作注入其他應用程式。\n\n本應用程式不會蒐集任何資料。歡迎前往我們的 GitHub 存放庫，原始碼為開放授權。</string>
+    <string name="accessibility_service_description">本應用程式需要此服務，以便在偵測到條件後，將您建立的點擊動作注入其他應用程式。\n\n本應用程式不會蒐集任何資料。歡迎前往我們的 GitHub 存放庫，原始碼為開放授權。</string>
 
-    <string name="menu_item_title_import">匯入</string>
 
     <string name="toast_denied_foreground_permission">使用者已拒絕前景服務權限</string>
 

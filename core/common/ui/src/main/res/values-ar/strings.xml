@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">نعم</string>
-    <string name="no">لا</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">انقر فوق الموضع</string>
     <string name="item_title_try_element">اختبر %1$s الخاص بك</string>
     <string name="item_error_action_invalid_generic">هذا الإجراء غير صالح</string>
 
@@ -47,9 +44,7 @@
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_tutorial_volume_down_stop">إذا كان السيناريو الخاص بك يتم النقر عليه بسرعة كبيرة، فقد يحدث ذلك
-        منعك من استخدام قائمة Klick\'r لإيقافها.\n\nفي هذه الحالة، يمكنك الضغط على
-        زر \"خفض مستوى الصوت\" الفعلي لجهازك لإيقاف سيناريو التشغيل.</string>
+    <string name="message_tutorial_volume_down_stop">إذا كان السيناريو ينقر بسرعة كبيرة، فقد يمنعك ذلك من استخدام قائمة Klick\'r لإيقافه.\n\nفي هذه الحالة، يمكنك الضغط على زر \"خفض مستوى الصوت\" في جهازك لإيقاف السيناريو الجاري.</string>
     <string name="message_dont_show_again">لا تظهر هذه الرسالة مرة أخرى</string>
     <string name="message_error_screen_capture_permission_dialog_not_found">جهازك لا يوفر مربع حوار إذن التقاط الشاشة القياسي لنظام Android. لن يتمكن Klick\'r من العمل عليه.</string>
 
@@ -60,11 +55,10 @@
       - Should be short and concise.
       -->
     <string name="input_field_label_anti_detection">مكافحة الكشف</string>
-    <string name="input_field_label_click_press_duration">مدة الصحافة (مللي ثانية)</string>
+    <string name="input_field_label_click_press_duration">مدة الضغط (مللي ثانية)</string>
     <string name="input_field_label_name">اسم</string>
     <string name="input_field_label_pause_duration">مدة الإيقاف المؤقت</string>
     <string name="input_field_label_scenario_name">اسم السيناريو</string>
-    <string name="input_field_error_required">مطلوب</string>
 
     <!--
       - Dropdown input fields texts.
@@ -75,14 +69,11 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">ممكّن</string>
-    <string name="dropdown_item_title_anti_detection_disabled">عاجز</string>
-    <string name="dropdown_helper_text_anti_detection_enabled">قم بترتيب مواضع وفترات النقر والإيماءات والإيقاف المؤقت بطريقة عشوائية من خلال إزاحة عشوائية صغيرة</string>
-    <string name="dropdown_helper_text_anti_detection_disabled">تنفيذ كافة الإجراءات كما هو معلن</string>
+    <string name="dropdown_helper_text_anti_detection_enabled">إضافة فرق عشوائي صغير إلى مواضع ومدد النقرات والإيماءات وفترات الانتظار</string>
+    <string name="dropdown_helper_text_anti_detection_disabled">تنفيذ كل الإجراءات كما تم إعدادها</string>
 
-    <string name="dropdown_label_time_unit_ms">آنسة</string>
-    <string name="dropdown_label_time_unit_s">ق</string>
-    <string name="dropdown_label_time_unit">وحدة الوقت</string>
+    <string name="dropdown_label_time_unit_ms">مللي ثانية</string>
+    <string name="dropdown_label_time_unit_s">ثانية</string>
 
     <!--
       - Toast messages.
@@ -99,11 +90,10 @@
     <string name="item_desc_gesture_press_value">الضغط عند [%1$s, %2$s]</string>
     <string name="item_title_gesture_move">تحريك</string>
     <string name="item_desc_gesture_move_value">التحريك إلى [%1$s, %2$s]</string>
-    <string name="item_title_gesture_wait">انتظر</string>
+    <string name="item_title_gesture_wait">انتظار</string>
     <string name="item_desc_gesture_wait">الانتظار %1$d مللي ثانية</string>
     <string name="item_title_gesture_release">رفع</string>
     <string name="item_desc_gesture_release">رفع الإصبع عن الشاشة</string>
-    <string name="item_title_gesture_add">إضافة</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">المدة (مللي ثانية)</string>
@@ -119,16 +109,16 @@
     <string name="content_desc_drag_and_drop">قم بالسحب والإفلات لإعادة ترتيب العناصر</string>
     <string name="content_desc_move_menu">حرك القائمة العائمة</string>
     <string name="content_desc_play_pause_scenario">قم بتشغيل السيناريو أو إيقافه مؤقتًا</string>
-    <string name="content_desc_stop_clicker">أوقف النقر</string>
-    <string name="content_desc_confirm">يتأكد</string>
-    <string name="content_desc_go_back">العودة إلى الحوار</string>
+    <string name="content_desc_stop_clicker">إيقاف Klick\'r</string>
+    <string name="content_desc_confirm">تأكيد</string>
+    <string name="content_desc_go_back">العودة إلى مربع الحوار</string>
     <string name="content_desc_toggle_overlay_visibility">إظهار أو إخفاء التراكب</string>
     <string name="content_desc_help">مساعدة</string>
     <string name="content_desc_record_gesture">تسجيل إيماءة</string>
 
-    <string name="dialog_move_to_title">انتقل الى</string>
-    <string name="dialog_move_to_position_label">فِهرِس</string>
-    <string name="overlay_instructions_gesture_record">إيماءة التسجيل…</string>
+    <string name="dialog_move_to_title">نقل إلى</string>
+    <string name="dialog_move_to_position_label">الترتيب</string>
+    <string name="overlay_instructions_gesture_record">جارٍ تسجيل الإيماءة…</string>
 
     <string name="default_event_group_name">المجموعة الافتراضية</string>
 

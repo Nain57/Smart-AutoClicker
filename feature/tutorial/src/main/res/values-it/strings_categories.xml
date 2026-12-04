@@ -72,8 +72,7 @@
 
     <string name="tutorial_category_combine_conditions_name">Combinare le condizioni</string>
     <string name="tutorial_category_combine_conditions_desc_short">Attiva eventi usando più condizioni insieme</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Ogni Evento ha un operatore di condizione: E
-        richiede che tutte le condizioni siano soddisfatte, mentre O ne richiede almeno una. Combinare tipi di
+    <string name="tutorial_category_combine_conditions_desc_long">Ogni Evento ha un operatore di condizione: AND richiede che tutte le condizioni siano soddisfatte, mentre OR ne richiede almeno una. Combinare tipi di
         condizioni e operatori ti permette di gestire scenari complessi.\n\n Impara qui a combinare le condizioni in
         modo efficace.</string>
 
@@ -93,8 +92,8 @@
         Scenario.</string>
 
     <string name="tutorial_category_events_state_name">Stato degli Eventi</string>
-    <string name="tutorial_category_events_state_desc_short">Attiva o disattiva gli Eventi dinamicamente</string>
-    <string name="tutorial_category_events_state_desc_long">Gli Eventi possono essere attivati o disattivati in fase di
+    <string name="tutorial_category_events_state_desc_short">Abilita o disabilita gli Eventi dinamicamente</string>
+    <string name="tutorial_category_events_state_desc_long">Gli Eventi possono essere abilitati o disabilitati in fase di
         esecuzione tramite l\'Azione Cambia stato evento. Questo ti permette di creare flussi di automazione a più fasi in cui
         certi eventi sono attivi solo in condizioni specifiche.\n\n Impara qui a controllare lo stato degli Eventi per
         creare Scenari avanzati.</string>
@@ -142,9 +141,8 @@
         letti da Condizioni o altre Azioni.\n\n Impara qui a usarla per gestire lo stato del tuo Scenario.</string>
 
     <string name="tutorial_category_change_event_state_action_name">Cambia stato evento</string>
-    <string name="tutorial_category_change_event_state_action_desc_short">Attiva, disattiva o alterna uno o più Eventi</string>
-    <string name="tutorial_category_change_event_state_action_desc_long">Un\'Azione Cambia Stato Evento attiva,
-        disattiva o alterna uno o più Eventi in fase di esecuzione. Questo consente di creare flussi a più passi dove
+    <string name="tutorial_category_change_event_state_action_desc_short">Abilita, disabilita o inverti uno o più Eventi</string>
+    <string name="tutorial_category_change_event_state_action_desc_long">Un\'Azione Cambia stato evento abilita, disabilita o inverte uno o più Eventi in fase di esecuzione. Questo consente di creare flussi a più passi dove
         i passi precedenti condizionano quelli successivi.\n\n Impara qui a usarla per controllare il flusso del tuo
         Scenario.</string>
 

@@ -18,7 +18,7 @@
 <resources>
 
     <string name="item_title_tutorial_text_conditions_moving_text">Détecter un texte en mouvement à l\'écran</string>
-    <string name="item_desc_tutorial_text_conditions_moving_text">Apprenez à créer un événement pour cliquer sur un texte se déplaçant aléatoirement</string>
+    <string name="item_desc_tutorial_text_conditions_moving_text">Apprenez à créer un évènement pour cliquer sur un texte se déplaçant aléatoirement</string>
     <string name="message_game_tutorial_text_conditions_moving_text">Cliquez uniquement sur le bouton \"Hello\", le plus vite possible</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_1">Bienvenue dans le tutoriel sur la condition de texte en mouvement !\n\nIci, vous allez
@@ -26,16 +26,16 @@
         ou accéder directement à la configuration du Scénario.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_2">Tout comme pour n\'importe quelle autre Condition d\'écran, nous devons d\'abord
-        créer un Événement d\'écran.</string>
+        créer un Évènement d\'écran.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_3">Maintenant, cliquez sur le champ Conditions pour ouvrir la liste des Conditions.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_4">Nous devons créer la Condition. Cliquez sur Créer.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_5">Dans ce tutoriel, nous voulons apprendre à détecter
-        un texte à l\'écran, alors sélectionnez Condition Texte</string>
+        un texte à l\'écran, alors sélectionnez Condition de texte</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_6">Une Condition Texte est définie par le texte à détecter et la
+    <string name="message_tutorial_text_conditions_moving_text_step_6">Une Condition de texte est définie par le texte à détecter et la
         zone de l\'écran dans laquelle le rechercher.\n\nComme nous voulons cliquer sur le bouton du jeu quand il affiche \"Hello\", tapez Hello
         dans le champ texte à détecter.</string>
     <string name="message_tutorial_text_conditions_moving_text_step_secondary_6">Le champ Alphabet définit le système d\'écriture du
@@ -55,15 +55,15 @@
         ajustements peuvent encore y être apportés, mais les paramètres par défaut conviennent à notre cas d\'usage de base.\n\nCliquez sur le bouton
         enregistrer pour l\'enregistrer et revenir à la liste des Conditions.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_10">Fermez la liste des Conditions pour revenir à la configuration de l\'Événement.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_10">Fermez la liste des Conditions pour revenir à la configuration de l\'Évènement.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_11">Avec cette Condition, le scénario sait quand déclencher les Actions.\n\n
         Vous devez maintenant définir quelles Actions déclencher, donc pour ce jeu, un clic sur le bouton \"Hello\".\n\nCliquez sur le
         champ Actions pour afficher la liste des Actions.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_12">Une Action est quelque chose qui est exécuté une fois que les Conditions de son Événement
+    <string name="message_tutorial_text_conditions_moving_text_step_12">Une Action est quelque chose qui est exécuté une fois que les Conditions de son Évènement
         sont remplies.\n\nCela peut être un clic, un geste, une pause, un Intent (une interaction avec une autre application) ou un
-        changement dans l\'exécution du Scénario, et plusieurs Actions peuvent être définies pour le même Événement.\n\nCliquez sur le bouton de création
+        changement dans l\'exécution du Scénario, et plusieurs Actions peuvent être définies pour le même Évènement.\n\nCliquez sur le bouton de création
         d\'Action pour créer votre première Action.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_13">D\'abord, nous devons choisir un type pour votre Action.\n\nPour ce jeu, nous devons
@@ -79,13 +79,13 @@
     <string name="message_tutorial_text_conditions_moving_text_step_16">C\'est tout !\nVotre Action de clic est maintenant correctement configurée pour battre le
         jeu.\n\nCliquez sur le bouton enregistrer pour l\'enregistrer et revenir à la liste des Actions.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_17">Fermez la liste des Actions pour revenir à la configuration de l\'Événement.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_17">Fermez la liste des Actions pour revenir à la configuration de l\'Évènement.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_18">Votre Événement a désormais une Condition et une Action, ce qui signifie qu\'il sait quoi
+    <string name="message_tutorial_text_conditions_moving_text_step_18">Votre Évènement a désormais une Condition et une Action, ce qui signifie qu\'il sait quoi
         exécuter et quand l\'exécuter.\n\nCliquez sur le bouton enregistrer pour l\'enregistrer et revenir à la boîte de dialogue du Scénario.</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_19">La seule exigence pour un Scénario est d\'avoir au moins un Événement.\n
-        Comme notre Événement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton
+    <string name="message_tutorial_text_conditions_moving_text_step_19">La seule exigence pour un Scénario est d\'avoir au moins un Évènement.\n
+        Comme notre Évènement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton
         enregistrer pour sauvegarder le Scénario dans la base de données et fermer les boîtes de dialogue de configuration.</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_20">Comme vous pouvez le voir, le bouton de lecture est maintenant disponible, ce qui signifie que

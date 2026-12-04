@@ -17,9 +17,8 @@
 -->
 <resources>
 
-    <string name="accessibility_service_description">本アプリは、条件が検出された際に、お客様が作成したタップ操作を他のアプリへ注入するために本サービスを必要とします。\n\n本アプリによるデータの収集は行いません。ソースコードは公開されておりますので、GitHub をご参照ください。</string>
+    <string name="accessibility_service_description">本アプリは、条件が検出された際に、作成したクリックを他のアプリで実行するために本サービスを必要とします。\n\n本アプリはデータを収集しません。ソースコードは公開されていますので、GitHub をご覧ください。</string>
 
-    <string name="menu_item_title_import">インポート</string>
 
     <string name="toast_denied_foreground_permission">フォアグラウンド サービスの権限が拒否されました</string>
 

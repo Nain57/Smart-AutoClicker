@@ -20,7 +20,6 @@
     <string name="activity_scenario_title">Kịch bản</string>
     <string name="activity_settings_title">Cài đặt</string>
     <string name="dialog_title_add_scenario">Kịch bản mới</string>
-    <string name="menu_item_title_cancel">Hủy bỏ</string>
     <string name="menu_item_title_search">Tìm kiếm</string>
     <string name="menu_item_title_settings">Cài đặt</string>
     <string name="item_scenario_last_used_never">Chưa bao giờ sử dụng</string>

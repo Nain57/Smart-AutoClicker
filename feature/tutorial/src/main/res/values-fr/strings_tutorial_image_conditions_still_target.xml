@@ -18,7 +18,7 @@
 <resources>
     <!-- One still target tutorial -->
     <string name="item_title_tutorial_screen_condition_still_target">Appuyez sur une cible immobile</string>
-    <string name="item_desc_tutorial_screen_condition_still_target">Apprenez à créer votre premier événement afin de cliquer sur une cible immobile</string>
+    <string name="item_desc_tutorial_screen_condition_still_target">Apprenez à créer votre premier évènement afin de cliquer sur une cible immobile</string>
     <string name="message_game_tutorial_screen_condition_still_target">Cliquez sur le bouton bleu le plus rapidement possible</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_1">Bienvenue dans votre premier tutoriel !\n\nIci, vous allez essayer de battre le meilleur score
@@ -28,11 +28,11 @@
         Cliquez sur l\'icône de configuration du scénario pour commencer à éditer votre nouveau scénario.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_4">Un scénario est la structure de base de l\'automatisation Klick\'r.\n\n
-        Il contient les paramètres de détection généraux et une liste d\'événements décrivant ce qui sera exécuté lors de l\'exécution
-        de votre scénario.\n\nCliquez sur le bouton de création d\'événement pour créer votre premier événement.</string>
+        Il contient les paramètres de détection généraux et une liste d\'évènements décrivant ce qui sera exécuté lors de l\'exécution
+        de votre scénario.\n\nCliquez sur le bouton de création d\'évènement pour créer votre premier évènement.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_5">Un événement décrit les actions (clic, geste…) à exécuter lorsque certaines
-        conditions sont remplies.\n\nVous devez créer au moins une condition et une action pour créer un événement valide
+    <string name="message_tutorial_screen_condition_still_target_step_5">Un évènement décrit les actions (clic, geste…) à exécuter lorsque certaines
+        conditions sont remplies.\n\nVous devez créer au moins une condition et une action pour créer un évènement valide
         et l\'utiliser dans votre scénario.\n\nCliquez sur le champ "Conditions" pour afficher la liste des conditions.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_6">Une condition est une partie d\'une capture d\'écran qui sera comparée à chaque image
@@ -40,7 +40,7 @@
         besoin d\'une condition qui sera remplie lorsque le personnage apparaît à l\'écran de votre appareil.\n\nCliquez sur le bouton
         de création de condition pour créer votre première condition.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_7">Dans ce tutoriel, nous voulons apprendre à détecter une image à l\'écran, sélectionnez donc Condition Image</string>
+    <string name="message_tutorial_screen_condition_still_target_step_7">Dans ce tutoriel, nous voulons apprendre à détecter une image à l\'écran, sélectionnez donc Condition d\'image</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_8">La première étape de la création d\'une condition consiste à prendre une capture
         d\'écran.\n\nComme nous voulons cliquer lorsque le personnage bleu est visible, la capture d\'écran doit le contenir.
@@ -63,15 +63,15 @@
         sera détectée qu\'à la position de capture, ce qui est plus rapide que la détection sur tout l\'écran.\n\nCliquez sur le bouton "Enregistrer"
         pour l\'enregistrer et revenir à la liste des Conditions.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_12">Fermez la liste des Conditions pour revenir à la configuration de l\'Événement</string>
+    <string name="message_tutorial_screen_condition_still_target_step_12">Fermez la liste des Conditions pour revenir à la configuration de l\'Évènement</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_13">Avec cette condition, le scénario sait quand déclencher les actions.\n\n
         Vous devez maintenant définir les actions à déclencher, donc pour ce jeu, un clic sur le personnage bleu.\n\nCliquez sur
         le champ "Actions" pour afficher la liste des actions.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_14">Une action est quelque chose qui est exécuté une fois que les conditions de son événement
-        sont remplies.\n\nIl peut s\'agir d\'un clic, d\'un geste, d\'une pause, d\'une intention (une interaction avec une autre application) ou d\'un
-        changement dans l\'exécution du scénario, et plusieurs actions peuvent être définies pour le même événement.\n\nCliquez sur le bouton
+    <string name="message_tutorial_screen_condition_still_target_step_14">Une action est quelque chose qui est exécuté une fois que les conditions de son évènement
+        sont remplies.\n\nIl peut s\'agir d\'un clic, d\'un geste, d\'une pause, d\'un Intent (une interaction avec une autre application) ou d\'un
+        changement dans l\'exécution du scénario, et plusieurs actions peuvent être définies pour le même évènement.\n\nCliquez sur le bouton
         de création d\'action pour créer votre première action.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_15">Tout d\'abord, nous devons choisir un type pour votre action.\n\nPour ce jeu, nous devons simplement
@@ -90,13 +90,13 @@
     <string name="message_tutorial_screen_condition_still_target_step_18">Le clic est maintenant correctement configuré !\n\nCliquez sur le bouton "Enregistrer" pour le
         sauvegarder et revenir à la liste des Actions.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_19">Fermez la liste des Actions pour revenir à la configuration de l\'Événement</string>
+    <string name="message_tutorial_screen_condition_still_target_step_19">Fermez la liste des Actions pour revenir à la configuration de l\'Évènement</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_20">Votre événement a désormais une condition et une action, ce qui signifie qu\'il sait quoi exécuter
+    <string name="message_tutorial_screen_condition_still_target_step_20">Votre évènement a désormais une condition et une action, ce qui signifie qu\'il sait quoi exécuter
         et quand l\'exécuter.\n\nCliquez sur le bouton "Enregistrer" pour le sauvegarder et revenir à la boîte de dialogue du scénario.</string>
 
-    <string name="message_tutorial_screen_condition_still_target_step_21">La seule exigence pour un scénario est d\'avoir au moins un événement.\n
-        Comme notre événement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton "Enregistrer"
+    <string name="message_tutorial_screen_condition_still_target_step_21">La seule exigence pour un scénario est d\'avoir au moins un évènement.\n
+        Comme notre évènement couvre déjà la manière de gagner le jeu, nous n\'avons besoin de rien d\'autre.\n\nCliquez sur le bouton "Enregistrer"
         pour sauvegarder le scénario dans la base de données et fermer les boîtes de dialogue de configuration.</string>
 
     <string name="message_tutorial_screen_condition_still_target_step_22">Comme vous pouvez le voir, le bouton de lecture est maintenant disponible, ce qui signifie que votre

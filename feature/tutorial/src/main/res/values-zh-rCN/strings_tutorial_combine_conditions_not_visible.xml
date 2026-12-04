@@ -41,14 +41,14 @@
     <string name="message_tutorial_combine_conditions_not_visible_target_step_7">对于此条件，我们要确认蓝色目标可见，因此默认设置完全正确。保存条件并返回事件以继续。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_8">有多个条件时，条件运算符很重要。我们希望事件在蓝色目标可见且红色目标不可见时触发，因此需要 AND 运算符；它已经是默认值了，所以一切正常。
-        \n\n现在创建一个新的点击动作以继续。</string>
+        \n\n现在创建一个新的点击操作以继续。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_9">我们要点击蓝色目标，因此选择位置类型"按条件"，并选择蓝色目标的图像条件。
-        \n\n完成后，保存点击动作，然后保存事件和场景，并返回游戏。</string>
+        \n\n完成后，保存点击操作，然后保存事件和场景，并返回游戏。</string>
 
     <string name="message_tutorial_combine_conditions_not_visible_target_step_10">启动你的场景并开始游戏以获胜！
         \n\n如果无效，请检查条件是否正确捕获，以及点击时长是否设置为 1ms。</string>
 
-    <string name="message_tutorial_combine_conditions_not_visible_target_step_11">恭喜！你已学会使用"不可见"条件。请始终将其与至少一个其他条件结合使用，以避免在整个场景运行过程中意外触发动作。</string>
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_11">恭喜！你已学会使用"不可见"条件。请始终将其与至少一个其他条件结合使用，以避免在整个场景运行过程中意外触发操作。</string>
 
 </resources>

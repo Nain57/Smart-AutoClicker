@@ -50,7 +50,7 @@
 
     <string name="message_tutorial_timer_reached_conditions_step_9">Nossa condição está agora configurada para ser cumprida a cada
         segundo. Tenha em mente que os outros elementos do seu cenário ainda precisarão ser processados, portanto, um cenário
-        com muitos Eventos habilitados pode atrasar esta condição.
+        com muitos Eventos ativados pode atrasar esta condição.
         \n\nClique em salvar para fechar o diálogo e retornar à lista de Condições de gatilho.</string>
 
     <string name="message_tutorial_timer_reached_conditions_step_10">Essas são todas as condições que precisamos. Feche o diálogo

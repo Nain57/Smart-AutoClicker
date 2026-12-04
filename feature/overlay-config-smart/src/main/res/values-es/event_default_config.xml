@@ -25,18 +25,18 @@
     <string name="default_pause_name">Esperar</string>
     <integer name="default_pause_duration">50</integer>
 
-    <string name="default_intent_name">Intención</string>
+    <string name="default_intent_name">Intent</string>
 
-    <string name="default_toggle_event_name">Alternar evento</string>
+    <string name="default_toggle_event_name">Cambiar el estado del evento</string>
 
     <string name="default_condition_name">Condición</string>
     <integer name="default_condition_threshold">4</integer>
 
-    <string name="default_change_counter_name">Contador de cambios</string>
+    <string name="default_change_counter_name">Cambiar contador</string>
 
     <string name="default_notification_name">Notificación</string>
 
     <string name="default_system_action_name">Acción del sistema</string>
 
-    <string name="default_set_text_name">escribir texto</string>
+    <string name="default_set_text_name">Escribir texto</string>
 </resources>

@@ -33,7 +33,7 @@
 
     <string name="message_tutorial_screen_condition_moving_target_step_5">Un Evento descrive quali Azioni (clic, gesto…) eseguire quando vengono soddisfatte determinate
         Condizioni.\n\nPer battere questo gioco, dobbiamo rilevare il personaggio blu mentre si muove sullo schermo.
-        \n\nFare clic sul campo Condizioni per visualizzare l\'elenco delle Condizioni.</string>
+        \n\nFai clic sul campo Condizioni per visualizzare l\'elenco delle Condizioni.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_6">Una Condizione immagine è una parte di uno screenshot che verrà confrontata con ogni fotogramma
         dello schermo del tuo dispositivo.\n\nPer battere il gioco, vogliamo cliccare sul personaggio blu quando è visibile, quindi abbiamo
@@ -70,36 +70,36 @@
         bersagli non appariranno al di fuori di essa. Una volta che la dimensione è corretta, premi il pulsante di convalida per salvarlo.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_14">È fatta!\nDovevamo solo definire l\'area di rilevamento per fare in modo che la tua Condizione
-        soddisfacesse le nostre esigenze.\n\nFare clic sul pulsante Salva per registrarla e tornare all\'elenco delle Condizioni.</string>
+        soddisfacesse le nostre esigenze.\n\nFai clic sul pulsante Salva per registrarla e tornare all\'elenco delle Condizioni.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_15">Chiudere l\'elenco delle Condizioni per tornare alla configurazione degli eventi.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_15">Chiudi l\'elenco delle Condizioni per tornare alla configurazione degli eventi.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_16">La tua Condizione è ora configurata! Con essa, lo scenario sa quando il personaggio blu
         è visibile ovunque sullo schermo.\n\nTuttavia, poiché il personaggio può apparire ovunque, non possiamo usare una posizione di
         clic fissa — dobbiamo cliccare dove la Condizione viene rilevata.\n\n
-        Fare clic sul campo Azioni per visualizzare l\'elenco delle Azioni.</string>
+        Fai clic sul campo Azioni per visualizzare l\'elenco delle Azioni.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_17">Un\'Azione è qualcosa che viene eseguita una volta che le Condizioni del suo Evento sono
-        soddisfatte.\n\nPer questo gioco, abbiamo bisogno di un\'Azione di Clicca che clicca dove il personaggio blu viene rilevato.
+        soddisfatte.\n\nPer questo gioco, abbiamo bisogno di un\'Azione Clic che clicca dove il personaggio blu viene rilevato.
         \n\nClicca sul pulsante crea Azione per creare una nuova Azione.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_18">Innanzitutto, dobbiamo scegliere un tipo per la tua Azione.\n\nPer questo gioco, dobbiamo
-        cliccare sul personaggio blu, quindi scegli Clicca per creare una nuova Azione di Clicca.</string>
+        cliccare sul personaggio blu, quindi scegli Clic per creare una nuova Azione Clic.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_19">Un\'Azione di Clicca è definita da una posizione e una durata della pressione.\n\nPoiché il
+    <string name="message_tutorial_screen_condition_moving_target_step_19">Un\'Azione Clic è definita da una posizione e una durata della pressione.\n\nPoiché il
         personaggio blu si muove, non possiamo usare una posizione fissa.\n\nPremi il pulsante "Scegli condizione"
         per cliccare dove viene trovata una Condizione rilevata.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_20">Per il nostro caso d\'uso è semplice, abbiamo solo una Condizione, il personaggio blu.
         \n\nSelezionala per cliccare su questa Condizione quando viene rilevata sullo schermo.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_21">È fatta!\nLa tua Azione di Clicca è ora correttamente configurata per battere il
-        gioco.\n\nFare clic sul pulsante Salva per registrarla e tornare all\'elenco delle Azioni.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_21">È fatta!\nLa tua Azione Clic è ora correttamente configurata per battere il
+        gioco.\n\nFai clic sul pulsante Salva per registrarla e tornare all\'elenco delle Azioni.</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_22">Chiudere l\'elenco Azioni per tornare alla configurazione degli eventi.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_22">Chiudi l\'elenco Azioni per tornare alla configurazione degli eventi.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_23">Il tuo Evento ora ha una Condizione e un\'Azione, il che significa che sa cosa
-        eseguire e quando eseguirlo.\n\nFare clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
+        eseguire e quando eseguirlo.\n\nFai clic sul pulsante Salva per registrarlo e tornare alla finestra di dialogo dello Scenario.</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_24">L\'unico requisito per uno Scenario è avere almeno un Evento.\n
         Poiché il nostro Evento già copre come vincere il gioco, non abbiamo bisogno di altro.\n\nFai clic sul pulsante Salva per

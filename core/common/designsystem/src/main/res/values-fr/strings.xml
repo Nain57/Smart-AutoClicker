@@ -28,10 +28,10 @@
     <string name="ds_content_desc_search">Rechercher</string>
     <string name="ds_content_desc_close_search">Fermer la recherche</string>
 
-    <string name="ds_scenario_type_smart">Intelligente</string>
+    <string name="ds_scenario_type_smart">Intelligent</string>
     <string name="ds_scenario_type_dumb">Simple</string>
     <string name="ds_scenario_sort_by_name">Nom</string>
-    <string name="ds_scenario_sort_by_recent">Récent</string>
+    <string name="ds_scenario_sort_by_recent">Récents</string>
     <string name="ds_scenario_sort_by_most_used">Plus utilisés</string>
     <string name="ds_content_desc_sort_order_default">Ordre par défaut</string>
     <string name="ds_content_desc_sort_order_reversed">Ordre inversé</string>

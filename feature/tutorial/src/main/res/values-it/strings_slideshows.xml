@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">Avanti</string>
-    <string name="tutorial_slideshow_button_close">Chiudi</string>
 
 
     <!-- Image Condition Capture slideshow -->
@@ -176,7 +174,7 @@
     <string name="tutorial_slideshow_gesture_action_step_2_text">Puoi tenere premuto il primo dito alla fine di un gesto e continuare l\'esecuzione dello scenario nel frattempo. Espandi il passaggio Rilascio del gesto e scegli quando il dito deve essere sollevato: subito, dopo che tutte le azioni dell\'evento sono state eseguite, quando l\'evento non è più soddisfatto o dopo un certo tempo.\n\nTieni presente che:\n• È possibile mantenere una sola pressione alla volta: avviarne un\'altra rilascerà la precedente.\n• Finché un dito resta premuto, l\'evento collegato non verrà più attivato fino al rilascio del dito.\n• Se tocchi lo schermo manualmente, la pressione verrà interrotta.\n• La durata massima dipende dal sistema e dall\'applicazione automatizzata. Alcuni sistemi consentono una durata illimitata, altri no.</string>
 
     <!-- Click Action Offset slideshow -->
-    <string name="tutorial_slideshow_click_action_offset_title">Offset del clic</string>
+    <string name="tutorial_slideshow_click_action_offset_title">Scostamento del clic</string>
     <string name="tutorial_slideshow_click_action_offset_desc">Scopri come affinare la posizione del clic su una condizione rilevata</string>
     <string name="tutorial_slideshow_click_action_offset_step_1_text">Quando si fa clic su una condizione rilevata,
         il clic viene applicato per impostazione predefinita al centro dell\'area rilevata.\n\nL\'offset del clic
@@ -213,7 +211,7 @@
     <string name="tutorial_slideshow_conditions_list_step_2_text">Negli scenari altamente ottimizzati, l\'ordine delle condizioni
         nell\'elenco conta. Mettere per prime le condizioni più leggere, come le Condizioni di colore, garantisce che le
         successive, più pesanti, non vengano valutate se quella leggera non è soddisfatta.\n\nNota che questa logica è
-        invertita se usi l\'operatore O, poiché le successive non verranno valutate se la prima è soddisfatta.</string>
+        invertita se usi l\'operatore OR, poiché le successive non verranno valutate se la prima è soddisfatta.</string>
 
     <!-- Combine Conditions Ordering slideshow -->
     <string name="tutorial_slideshow_combine_conditions_ordering_title">Ordine delle condizioni e velocità</string>
@@ -221,11 +219,11 @@
         velocità di controllo dell\'evento</string>
 
     <string name="tutorial_slideshow_combine_conditions_ordering_step_1_text">L\'ordine delle condizioni nell\'elenco
-        influisce sulla velocità di controllo dell\'evento.\n\nCon l\'operatore E, il controllo si interrompe non
+        influisce sulla velocità di controllo dell\'evento.\n\nCon l\'operatore AND, il controllo si interrompe non
         appena viene trovata la prima condizione NON soddisfatta. Mettere prima le condizioni meno probabili permette
         all\'app di saltare le successive prima, rendendo il tuo evento più veloce.</string>
 
-    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Con l\'operatore O, il controllo si
+    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Con l\'operatore OR, il controllo si
         interrompe non appena viene trovata la prima condizione soddisfatta. Mettere prima le condizioni più probabili
         permette all\'app di terminare prima, senza controllare il resto.\n\nIn entrambi i casi, mettere la condizione
         più importante in cima alla lista è un modo semplice per mantenere veloce il tuo scenario.</string>
@@ -237,7 +235,7 @@
         scenario è in esecuzione</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_1_text">Ogni evento del tuo scenario (Eventi Schermo ed
-        Eventi Trigger) ha uno stato: è <b>abilitato</b> o <b>disabilitato</b>.\n\nQuando è abilitato, l\'evento viene
+        Eventi di attivazione) ha uno stato: è <b>abilitato</b> o <b>disabilitato</b>.\n\nQuando è abilitato, l\'evento viene
         eseguito normalmente e controlla le sue condizioni come al solito. Quando è disabilitato, viene completamente
         ignorato, come se non esistesse.\n\nPer impostazione predefinita, ogni evento inizia abilitato. Puoi cambiarlo
         tramite il campo <b>Stato iniziale</b> nelle impostazioni dell\'evento.</string>
@@ -319,7 +317,7 @@
 
     <!-- Toggle Event Action slideshow -->
     <string name="tutorial_slideshow_toggle_event_action_title">Azione Cambia stato evento</string>
-    <string name="tutorial_slideshow_toggle_event_action_desc">Scopri come abilitare e disabilitare eventi a runtime</string>
+    <string name="tutorial_slideshow_toggle_event_action_desc">Scopri come abilitare e disabilitare eventi durante l\'esecuzione</string>
     <string name="tutorial_slideshow_toggle_event_action_step_1_text">Un evento disabilitato viene completamente
         saltato durante il ciclo dello scenario — le sue condizioni non vengono mai verificate e le sue azioni non
         vengono mai eseguite. Ciò significa che non consuma alcun tempo di elaborazione.\n\nDisabilitare gli eventi che

@@ -38,10 +38,10 @@
       -  * Error have the same space as desc
       -->
     <string name="item_desc_dumb_action_duration">Pendant %1$s</string>
-    <string name="item_desc_dumb_click">Clic quelque part sur l\'écran</string>
+    <string name="item_desc_dumb_click">Cliquer quelque part sur l\'écran</string>
     <string name="item_desc_dumb_gesture">Exécuter un geste complexe sur l\'écran</string>
     <string name="item_desc_dumb_click_details">Pendant %1$s sur [%2$d, %3$d]</string>
-    <string name="item_desc_dumb_pause">Pause l\'exécution</string>
+    <string name="item_desc_dumb_pause">Mettre l\'exécution en pause</string>
     <string name="item_desc_dumb_pause_details">Pendant %1$s</string>
     <string name="item_desc_dumb_repeat_count">Répéter %1$d fois</string>
     <string name="item_desc_dumb_repeat_infinite">Répéter à l\'infini</string>
@@ -49,22 +49,22 @@
     <string name="item_title_dumb_gesture">Geste</string>
     <string name="item_title_dumb_pause">Pause</string>
     <string name="item_title_dumb_action_copy">Copie</string>
-    <string name="item_desc_dumb_action_copy">Copier une Action existante depuis n\'importe quel Scenario</string>
+    <string name="item_desc_dumb_action_copy">Copier une action existante depuis n\'importe quel scénario</string>
 
     <!--
       - Empty list messages.
       - Views handles any length here, but try to be concise.
       -->
-    <string name="message_empty_dumb_action_list">Aucune action créé !</string>
+    <string name="message_empty_dumb_action_list">Aucune action créée !</string>
     <string name="message_empty_secondary_dumb_action_list">Vous avez besoin d\'au moins une action
-    pour lancer le scenario</string>
+    pour lancer le scénario</string>
 
     <!--
       - Messages.
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">Vous avez besoin d\'au moins une action
-    pour exécuter un scenario</string>
+    pour exécuter un scénario</string>
 
     <!--
       - List header.
@@ -77,7 +77,7 @@
       - SearchView hint
       - Displayed on one line.
       -->
-    <string name="search_view_hint_dumb_action_copy">Rechercher par nom</string>
+    <string name="search_view_hint_dumb_action_copy">Rechercher par nom d\'action</string>
 
 
     <!--
@@ -86,13 +86,13 @@
       -->
     <string name="input_field_label_maximum_duration">Durée maximum (minutes)</string>
     <string name="input_field_label_repeat_count">Répétitions</string>
-    <string name="input_field_label_repeat_delay">Délay entre répétitions (ms)</string>
+    <string name="input_field_label_repeat_delay">Délai entre répétitions (ms)</string>
 
     <!--
       - Content description texts.
       - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
       -->
     <string name="content_desc_add_action">Ajouter une nouvelle action au scénario</string>
-    <string name="content_desc_show_actions">Afficher ou cacher les actions</string>
+    <string name="content_desc_show_actions">Afficher ou masquer les actions</string>
     <string name="content_desc_open_action_list">Ouvrir la liste des actions</string>
 </resources>

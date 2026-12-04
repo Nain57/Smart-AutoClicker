@@ -18,8 +18,8 @@
 <resources>
 
     <!-- Two still targets, click when both are visible tutorial -->
-    <string name="item_title_tutorial_combine_conditions_operator_and">Operatore di condizione E</string>
-    <string name="item_desc_tutorial_combine_conditions_operator_and">Usa l\'operatore E per fare clic solo quando
+    <string name="item_title_tutorial_combine_conditions_operator_and">Operatore di condizione AND</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_and">Usa l\'operatore AND per fare clic solo quando
         più obiettivi sono visibili contemporaneamente</string>
     <string name="message_game_tutorial_combine_conditions_operator_and">Tocca il pulsante blu solo quando sia
         l\'obiettivo blu che quello rosso sono visibili</string>
@@ -49,14 +49,14 @@
 
     <string name="message_tutorial_combine_conditions_operator_and_step_7">Con due condizioni definite, l\'operatore
         di condizione determina come vengono combinate. Seleziona l\'operatore tramite il selettore mostrato sopra.
-        \n\n• E: l\'evento si attiva solo quando TUTTE le condizioni sono soddisfatte.\n• O: l\'evento si attiva
+        \n\n• AND: l\'evento si attiva solo quando TUTTE le condizioni sono soddisfatte.\n• OR: l\'evento si attiva
         appena UNA condizione è soddisfatta.\n\nPer il nostro gioco abbiamo bisogno di entrambi gli obiettivi sullo
-        schermo contemporaneamente, quindi seleziona E.</string>
+        schermo contemporaneamente, quindi seleziona AND.</string>
     <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">Il selettore dell\'operatore di
         condizione</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_8">E è già l\'operatore predefinito, quindi
-        siamo a posto. \n\nOra apri la sezione Azioni e crea una nuova azione di tocco.</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_8">AND è già l\'operatore predefinito, quindi
+        siamo a posto. \n\nOra apri la sezione Azioni e crea una nuova azione Clic.</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">Vogliamo toccare l\'obiettivo blu, quindi
         seleziona il tipo di posizione «Su condizione» e scegli la condizione immagine dell\'obiettivo blu.
@@ -67,7 +67,7 @@
         durata del tocco sia impostata su 1 ms.</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_11">Congratulazioni! Hai imparato a usare
-        l\'operatore E. L\'evento ora si attiva solo quando tutte le sue condizioni sono soddisfatte allo stesso
+        l\'operatore AND. L\'evento ora si attiva solo quando tutte le sue condizioni sono soddisfatte allo stesso
         tempo.</string>
 
 </resources>

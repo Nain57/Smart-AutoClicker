@@ -28,14 +28,14 @@
     <string name="message_tutorial_text_conditions_moving_text_step_2">与其他任何屏幕条件一样，我们首先需要
         创建一个屏幕事件。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_3">现在，单击条件字段以打开条件列表。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_3">现在，点击条件字段以打开条件列表。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_4">我们需要创建条件。点击创建。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_5">在本教程中，我们想学习如何检测
-        屏幕上的文字，所以请选择文本条件</string>
+        屏幕上的文字，所以请选择文字条件</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_6">文本条件由要检测的文字和
+    <string name="message_tutorial_text_conditions_moving_text_step_6">文字条件由要检测的文字和
         屏幕搜索区域来定义。\n\n由于我们想在游戏按钮显示"Hello"时点击它，请在
         检测文字字段中输入Hello。</string>
     <string name="message_tutorial_text_conditions_moving_text_step_secondary_6">字母表字段定义了要检测文字的书写系统。
@@ -52,16 +52,16 @@
         同时在要检测的文字周围保留一定边距。区域越小，检测速度越快。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_9">你的条件现在已配置好！\n\n还有几项
-        调整可以进行，但默认设置已适合我们的基本用例。\n\n单击保存按钮进行注册，然后返回条件列表。</string>
+        调整可以进行，但默认设置已适合我们的基本用例。\n\n点击保存按钮进行注册，然后返回条件列表。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_10">关闭条件列表，返回事件配置。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_11">有了这个条件，场景就知道何时触发操作了。\n\n
-        现在你需要定义触发哪些操作，对于这个游戏，就是点击"Hello"按钮。\n\n单击操作字段，
+        现在你需要定义触发哪些操作，对于这个游戏，就是点击"Hello"按钮。\n\n点击操作字段，
         显示操作列表。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_12">操作是在其事件的条件满足时执行的内容。\n\n
-        可以是点击、手势、等待、Intent（与其他应用的交互）或
+        可以是点击、手势、等待、意图（与其他应用的交互）或
         场景执行中的变化，同一个事件可以定义多个操作。\n\n点击创建操作按钮以创建你的第一个操作。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_13">首先，我们需要为你的操作选择一个类型。\n\n对于这个游戏，我们只需
@@ -71,9 +71,9 @@
         固定位置。\n\n点击"选择条件"按钮，以在检测到条件的位置进行点击。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_15">对于我们的用例来说很容易，我们只有一个条件，即文字"Hello"。
-        \n\n选择它以在屏幕上检测到此条件时单击它。</string>
+        \n\n选择它以在屏幕上检测到此条件时点击它。</string>
 
-    <string name="message_tutorial_text_conditions_moving_text_step_16">就是这样！\n你的点击操作现在已经正确配置以打赢比赛。\n\n单击保存按钮注册并返回操作列表。</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_16">就是这样！\n你的点击操作现在已经正确配置以打赢比赛。\n\n点击保存按钮注册并返回操作列表。</string>
 
     <string name="message_tutorial_text_conditions_moving_text_step_17">关闭操作列表，返回事件配置。</string>
 

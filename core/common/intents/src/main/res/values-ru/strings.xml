@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="system_broadcast_category_screen">Экран</string>
+    <string name="system_broadcast_category_power">Питание</string>
+    <string name="system_broadcast_category_connectivity">Подключения</string>
+    <string name="system_broadcast_category_sound">Звук</string>
+    <string name="system_broadcast_category_time">Время</string>
+    <string name="system_broadcast_category_applications">Приложения</string>
+    <string name="system_broadcast_category_storage">Хранилище</string>
+    <string name="system_broadcast_category_device">Устройство</string>
+    <string name="system_broadcast_category_users">Пользователи и рабочий профиль</string>
+
+    <!-- Screen -->
+    <string name="system_broadcast_screen_on">Экран включён</string>
+    <string name="system_broadcast_screen_off">Экран выключен</string>
+    <string name="system_broadcast_user_present">Устройство разблокировано</string>
+    <string name="system_broadcast_dreaming_started">Заставка запущена</string>
+    <string name="system_broadcast_dreaming_stopped">Заставка остановлена</string>
+
+    <!-- Power -->
+    <string name="system_broadcast_power_connected">Зарядное устройство подключено</string>
+    <string name="system_broadcast_power_disconnected">Зарядное устройство отключено</string>
+    <string name="system_broadcast_charging">Батарея заряжается</string>
+    <string name="system_broadcast_discharging">Батарея разряжается</string>
+    <string name="system_broadcast_battery_changed">Уровень или состояние батареи изменились</string>
+    <string name="system_broadcast_battery_low">Низкий заряд батареи</string>
+    <string name="system_broadcast_battery_okay">Заряд батареи больше не низкий</string>
+    <string name="system_broadcast_power_save_mode_changed">Режим энергосбережения изменён</string>
+    <string name="system_broadcast_device_idle_mode_changed">Режим Doze изменён</string>
+
+    <!-- Connectivity -->
+    <string name="system_broadcast_airplane_mode_changed">Режим полёта изменён</string>
+    <string name="system_broadcast_connectivity_changed">Подключение к сети изменилось</string>
+    <string name="system_broadcast_wifi_state_changed">Wi-Fi включён или выключен</string>
+    <string name="system_broadcast_wifi_network_state_changed">Подключение Wi-Fi изменилось</string>
+    <string name="system_broadcast_nfc_state_changed">NFC включён или выключен</string>
+    <string name="system_broadcast_data_saver_changed">Режим экономии трафика изменён</string>
+    <string name="system_broadcast_location_mode_changed">Геолокация включена или выключена</string>
+    <string name="system_broadcast_location_providers_changed">Источники геолокации изменились</string>
+
+    <!-- Sound -->
+    <string name="system_broadcast_headset_plug">Проводная гарнитура подключена или отключена</string>
+    <string name="system_broadcast_hdmi_audio_plug">HDMI подключён или отключён</string>
+    <string name="system_broadcast_audio_becoming_noisy">Звук вот-вот переключится на динамик</string>
+    <string name="system_broadcast_ringer_mode_changed">Режим звонка изменён</string>
+    <string name="system_broadcast_do_not_disturb_changed">Режим «Не беспокоить» изменён</string>
+    <string name="system_broadcast_microphone_mute_changed">Микрофон выключен или включён</string>
+
+    <!-- Time -->
+    <string name="system_broadcast_time_tick">Каждую минуту</string>
+    <string name="system_broadcast_time_changed">Время установлено</string>
+    <string name="system_broadcast_date_changed">Дата изменилась</string>
+    <string name="system_broadcast_timezone_changed">Часовой пояс изменён</string>
+    <string name="system_broadcast_next_alarm_clock_changed">Следующий будильник изменён</string>
+
+    <!-- Applications -->
+    <string name="system_broadcast_package_added">Приложение установлено</string>
+    <string name="system_broadcast_package_replaced">Приложение обновлено</string>
+    <string name="system_broadcast_package_removed">Приложение удалено</string>
+    <string name="system_broadcast_package_fully_removed">Приложение и его данные удалены</string>
+    <string name="system_broadcast_package_changed">Приложение включено, отключено или изменено</string>
+    <string name="system_broadcast_package_data_cleared">Данные приложения очищены</string>
+    <string name="system_broadcast_package_restarted">Приложение принудительно остановлено</string>
+    <string name="system_broadcast_packages_suspended">Приложения приостановлены</string>
+    <string name="system_broadcast_packages_unsuspended">Приложения больше не приостановлены</string>
+
+    <!-- Storage -->
+    <string name="system_broadcast_media_mounted">Внешний накопитель подключён</string>
+    <string name="system_broadcast_media_unmounted">Внешний накопитель отключён</string>
+    <string name="system_broadcast_media_eject">Внешний накопитель извлекается</string>
+    <string name="system_broadcast_media_removed">Внешний накопитель извлечён</string>
+    <string name="system_broadcast_media_bad_removal">Внешний накопитель извлечён без отключения</string>
+    <string name="system_broadcast_media_checking">Внешний накопитель проверяется</string>
+    <string name="system_broadcast_media_unmountable">Не удаётся подключить внешний накопитель</string>
+    <string name="system_broadcast_media_scanner_started">Поиск медиафайлов начат</string>
+    <string name="system_broadcast_media_scanner_finished">Поиск медиафайлов завершён</string>
+    <string name="system_broadcast_device_storage_low">Мало свободного места</string>
+    <string name="system_broadcast_device_storage_ok">Свободного места снова достаточно</string>
+
+    <!-- Device -->
+    <string name="system_broadcast_configuration_changed">Конфигурация устройства изменилась</string>
+    <string name="system_broadcast_locale_changed">Язык изменён</string>
+    <string name="system_broadcast_input_method_changed">Клавиатура изменена</string>
+    <string name="system_broadcast_camera_button">Долгое нажатие кнопки камеры</string>
+    <string name="system_broadcast_usb_device_attached">USB-устройство подключено</string>
+    <string name="system_broadcast_usb_device_detached">USB-устройство отключено</string>
+    <string name="system_broadcast_dock_event">Устройство подключено к док-станции или отключено от неё</string>
+    <string name="system_broadcast_enter_car_mode">Автомобильный режим включён</string>
+    <string name="system_broadcast_exit_car_mode">Автомобильный режим выключен</string>
+    <string name="system_broadcast_enter_desk_mode">Настольный режим включён</string>
+    <string name="system_broadcast_exit_desk_mode">Настольный режим выключен</string>
+
+    <!-- Users and work profile -->
+    <string name="system_broadcast_user_foreground">Пользователь переключён на передний план</string>
+    <string name="system_broadcast_user_background">Пользователь переключён в фон</string>
+    <string name="system_broadcast_managed_profile_added">Рабочий профиль добавлен</string>
+    <string name="system_broadcast_managed_profile_removed">Рабочий профиль удалён</string>
+    <string name="system_broadcast_managed_profile_available">Рабочий профиль включён</string>
+    <string name="system_broadcast_managed_profile_unavailable">Рабочий профиль выключен</string>
+    <string name="system_broadcast_managed_profile_unlocked">Рабочий профиль разблокирован</string>
+</resources>

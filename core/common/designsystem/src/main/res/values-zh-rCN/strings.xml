@@ -22,7 +22,7 @@
     <string name="ds_dropdown_label_time_unit_h">时</string>
     <string name="ds_dropdown_label_time_unit">时间单位</string>
 
-    <string name="ds_content_desc_clear_text">清除文本</string>
+    <string name="ds_content_desc_clear_text">清除文字</string>
     <string name="ds_content_desc_close_dialog">关闭</string>
     <string name="ds_content_desc_navigate_up">向上导航</string>
     <string name="ds_content_desc_search">搜索</string>
@@ -39,7 +39,7 @@
         <item quantity="other">%1$s 个事件</item>
     </plurals>
     <plurals name="ds_scenario_group_count">
-        <item quantity="other">%1$s 个分组</item>
+        <item quantity="other">%1$s 个组</item>
     </plurals>
     <plurals name="ds_scenario_action_count">
         <item quantity="other">%1$s 个操作</item>

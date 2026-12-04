@@ -47,7 +47,7 @@
     <string name="item_desc_dumb_repeat_infinite">Повторяется бесконечно</string>
     <string name="item_title_dumb_click">Нажатие</string>
     <string name="item_title_dumb_gesture">Жест</string>
-    <string name="item_title_dumb_pause">Бездействие</string>
+    <string name="item_title_dumb_pause">Пауза</string>
     <string name="item_title_dumb_action_copy">Копировать</string>
     <string name="item_desc_dumb_action_copy">Копирование существующего действия из любого сценария</string>
 

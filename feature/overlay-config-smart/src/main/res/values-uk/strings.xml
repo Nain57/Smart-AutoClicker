@@ -21,7 +21,6 @@
     <!-- Those values are shared between several dialogs due to their generic meaning, such as name -->
 
     <string name="generic_name">Назва</string>
-    <string name="generic_select_the_position">Оберіть позицію</string>
     <string name="generic_config">Конфігурація</string>
     <string name="generic_counters">Лічильники</string>
     <string name="generic_modify">Змінити</string>
@@ -29,7 +28,6 @@
 
     <!-- Scenario Items ============================================================================================ -->
 
-    <string name="item_event_desc_enabled_children">Увімкнено</string>
     <string name="item_event_desc_disabled_children">Вимкнено</string>
 
     <string name="item_image_condition_desc_threshold">%1$d%%</string>
@@ -83,7 +81,7 @@
     <string name="item_toggle_event_details_error">Цільову подію не знайдено</string>
 
     <string name="item_intent_title">Намір</string>
-    <string name="item_intent_desc">Взаємодіяти з іншим додатком</string>
+    <string name="item_intent_desc">Взаємодіяти з іншою програмою</string>
     <string name="item_intent_details">Надіслати %1$s</string>
     <string name="item_intent_details_component_name">Надіслати %1$s до %2$s</string>
     <string name="item_intent_details_start_activity">Запустити %1$s</string>
@@ -104,6 +102,7 @@
     <!-- Dialog Copy =============================================================================================== -->
 
     <string name="search_view_hint_event_copy">Пошук за назвою події</string>
+    <string name="search_view_hint_event_group_copy">Пошук за назвою групи</string>
     <string name="search_view_hint_action_copy">Пошук за назвою дії</string>
     <string name="search_view_hint_condition_copy">Пошук за назвою умови</string>
 
@@ -115,11 +114,41 @@
 
     <string name="list_header_copy_event_this">Події з цього сценарію</string>
     <string name="list_header_copy_event_all">Події з усіх сценаріїв</string>
+    <string name="list_header_copy_event_group_this">Групи з цього сценарію</string>
+    <string name="list_header_copy_event_group_other">Групи з іншого сценарію</string>
 
 
     <!-- Dialog Scenario =========================================================================================== -->
 
     <string name="dialog_title_scenario_config">Сценарій</string>
+    <string name="menu_item_title_events">Події</string>
+    <string name="list_header_event_groups">Групи подій · %1$d</string>
+    <string name="message_event_groups_order">Групи виконуються по черзі для кожного кадру, отриманого з пристрою. Перетягніть за маркер, щоб змінити порядок.</string>
+    <string name="message_empty_event_groups_title">Немає груп подій</string>
+    <string name="message_empty_event_groups_desc">Створіть групу кнопкою +, щоб додати події до цього сценарію.</string>
+    <string name="message_empty_scenario_events_title">У цьому сценарії немає подій</string>
+    <string name="message_empty_scenario_events_desc">Для виконання сценарію потрібна хоча б одна подія. Створіть її кнопкою +.</string>
+    <string name="message_empty_event_group_title">Ця група порожня</string>
+    <string name="message_empty_event_group_desc">Створіть подію кнопкою +.</string>
+    <string name="message_no_event_group_selected">Групу не вибрано</string>
+    <string name="item_event_group_desc_enabled_on_start">%1$s · увімкнено під час запуску</string>
+    <string name="item_event_group_desc_disabled_on_start">%1$s · вимкнено під час запуску</string>
+    <string name="button_new_event_group">Нова група</string>
+    <string name="content_desc_back_to_event_groups">Назад до груп подій</string>
+    <string name="content_desc_event_group_config">Налаштування групи подій</string>
+    <string name="content_desc_move_events">Перемістити події до іншої групи</string>
+    <string name="content_desc_confirm_events_move">Підтвердити переміщення подій</string>
+    <string name="content_desc_discard_events_move">Скасувати переміщення подій</string>
+    <string name="title_change_event_group">Змінити групу подій</string>
+    <string name="dialog_title_move_event_group">Перемістити до</string>
+    <string name="message_empty_move_event_group_title">Інших груп подій немає</string>
+    <string name="message_empty_move_event_group_desc">Створіть іншу групу кнопкою +, щоб перемістити до неї ці події.</string>
+    <plurals name="item_events_selected_count">
+        <item quantity="one">Вибрано подій: %1$d</item>
+        <item quantity="few">Вибрано подій: %1$d</item>
+        <item quantity="many">Вибрано подій: %1$d</item>
+        <item quantity="other">Вибрано подій: %1$d</item>
+    </plurals>
 
     <string name="message_empty_screen_event_title">Немає подій екрана!</string>
     <string name="message_empty_screen_event_desc">Подія екрана містить набір дій, що виконуються при виявленні конкретної умови на екрані.\nВам потрібна принаймні одна подія екрана або тригера у вашому сценарії для його виконання.</string>
@@ -152,15 +181,15 @@
 
 
     <!-- Dialog Event ============================================================================================== -->
+    <string name="dialog_title_event">Подія</string>
+    <string name="dialog_title_event_group">Група подій</string>
+    <string name="field_event_group_state_title">Увімкнено під час запуску</string>
+    <string name="field_event_group_state_desc_enabled">Події цієї групи оброблятимуться під час запуску сценарію</string>
+    <string name="field_event_group_state_desc_disabled">Події цієї групи не оброблятимуться під час запуску сценарію</string>
 
-    <string name="dialog_title_image_event">Подія екрана</string>
-    <string name="dialog_title_trigger_event">Тригер</string>
     <string name="dialog_title_action_type">Тип дії</string>
-    <string name="dialog_title_trigger_condition_type">Тип тригера</string>
 
-    <string name="field_condition_selector_desc">%1$d умов</string>
     <string name="message_empty_screen_condition_list_title">Немає умов екрана!</string>
-    <string name="message_empty_screen_condition_list_desc">Умова екрана - це частина скріншота, яка буде шукатися у кожному кадрі, що відображається екраном вашого телефона.</string>
     <string name="message_empty_trigger_condition_list_title">Немає умов!</string>
     <string name="message_empty_trigger_condition_list_desc">Умова - це користувацький критерій для запуску дії.</string>
     <string name="message_empty_action_list_title">Немає дій!</string>
@@ -183,8 +212,6 @@
     <string name="field_event_execution_flow_desc_continue">Коли ця подія спрацьовує, виконання продовжується з наступної події в списку</string>
 
     <string name="field_operator_title">Оператор</string>
-    <string name="field_operator_desc_or">Лише одна умова повинна бути виконана для запуску дій</string>
-    <string name="field_operator_desc_and">Всі умови повинні бути виконані для запуску дій</string>
 
 
     <!-- Brief overlays ============================================================================================ -->
@@ -218,9 +245,7 @@
 
     <string name="dialog_title_counter_reached">Значення лічильника досягнуто</string>
 
-    <string name="field_counter_name_label">Назва лічильника</string>
 
-    <string name="field_counter_comparison_value_label">Значення</string>
 
     <string name="dropdown_comparison_operator_label">Оператор</string>
 
@@ -239,6 +264,57 @@
     <!-- Dialog Condition broadcast received ======================================================================= -->
 
     <string name="dialog_title_broadcast_received">Сигнал отримано</string>
+    <string name="dialog_title_system_event">Системна подія</string>
+    <string name="dropdown_broadcast_source_label">Джерело</string>
+    <string name="item_broadcast_source_system_title">Системна подія</string>
+    <string name="item_broadcast_source_system_desc">Екран, живлення, підключення, програми…</string>
+    <string name="item_broadcast_source_raw_title">Власний сигнал</string>
+    <string name="item_broadcast_source_raw_desc">Відстежувати будь-яку дію наміру</string>
+    <string name="field_system_event_title">Виберіть подію</string>
+    <string name="field_system_event_desc">Надсилається системою Android усім програмам</string>
+    <string name="search_view_hint_system_event">Пошук подій</string>
+    <string name="chip_system_event_category_all">Усі</string>
+    <string name="message_empty_system_event">Подій не знайдено</string>
+    <string name="field_clear_when_verified_title">Скидати після перевірки</string>
+    <string name="field_clear_when_verified_on">Увімк.</string>
+    <string name="field_clear_when_verified_on_desc">Виконується один раз для кожного отриманого сигналу.</string>
+    <string name="field_clear_when_verified_off">Вимк.</string>
+    <string name="field_clear_when_verified_off_desc">Залишається виконаною, доки подію не буде вимкнено або виявлення не зупиниться. Використовуйте, щоб дочекатися зображення після сигналу.</string>
+
+    <!-- Third party apps ========================================================================================== -->
+    <string name="dropdown_target_header_third_party_apps">Сторонні програми</string>
+    <string name="third_party_status_not_installed_title">%1$s не встановлено</string>
+    <string name="third_party_status_not_installed_desc">Встановіть її, щоб надсилати або отримувати її події.</string>
+    <string name="third_party_status_not_installed_button">Встановити</string>
+    <string name="third_party_status_permission_title">Потрібен дозвіл</string>
+    <string name="third_party_status_permission_desc">Klick\'r потрібен дозвіл %1$s, щоб надсилати їй запити.</string>
+    <string name="third_party_status_permission_button">Надати</string>
+    <string name="third_party_status_external_access_title">%1$s не приймає запити від інших програм</string>
+    <string name="third_party_status_external_access_desc">Увімкніть %1$s і дозвольте зовнішній доступ у її налаштуваннях.</string>
+    <string name="third_party_status_external_access_button">Відкрити %1$s</string>
+    <string name="third_party_event_message_label">Назва події</string>
+    <string name="third_party_event_message_rule">Лише літери, цифри та _</string>
+    <string name="search_view_hint_third_party_message">Пошук за назвою</string>
+    <string name="message_empty_third_party_message">Нічого не знайдено</string>
+    <string name="third_party_open_app_button">Відкрити %1$s</string>
+    <string name="third_party_tasker_sending_desc">Запустити завдання Tasker</string>
+    <string name="third_party_tasker_sending_message_label">Завдання</string>
+    <string name="third_party_tasker_sending_message_rule">Назва завдання в Tasker</string>
+    <string name="third_party_tasker_sending_extras_desc">Передаються як змінні завдання</string>
+    <string name="third_party_tasker_reception_desc">Отримати подію Klick\'r, надіслану завданням</string>
+    <string name="third_party_tasker_reception_step_1">У Tasker додайте до завдання дію &lt;b>Send Intent&lt;/b></string>
+    <string name="third_party_tasker_reception_step_2">Укажіть для неї ціль &lt;b>Broadcast Receiver&lt;/b></string>
+    <string name="third_party_tasker_reception_step_3">Скопіюйте це та вставте як її дію (Action):</string>
+    <string name="third_party_macrodroid_sending_desc">Надіслати подію Klick\'r до макросу</string>
+    <string name="third_party_macrodroid_sending_step_1">У MacroDroid додайте до макросу тригер &lt;b>Intent Received&lt;/b></string>
+    <string name="third_party_macrodroid_sending_step_2">Скопіюйте це та вставте як його дію (Action):</string>
+    <string name="third_party_macrodroid_reception_desc">Отримати подію Klick\'r, надіслану макросом</string>
+    <string name="third_party_macrodroid_reception_step_1">У MacroDroid додайте до макросу дію &lt;b>Send Intent&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_2">Укажіть для неї ціль &lt;b>Broadcast&lt;/b></string>
+    <string name="third_party_macrodroid_reception_step_3">Скопіюйте це та вставте як її дію (Action):</string>
+    <string name="content_desc_third_party_message_picker">Вибрати зі списку</string>
+    <string name="content_desc_third_party_copy_action">Скопіювати дію</string>
+    <string name="toast_copied_to_clipboard">Скопійовано в буфер обміну</string>
 
 
     <!-- Dialog Action Click ======================================================================================= -->
@@ -246,18 +322,9 @@
     <string name="dialog_title_click">Клік</string>
     <string name="dialog_title_condition_selection">Оберіть умову</string>
 
-    <string name="field_click_type_title">Клікнути на</string>
-    <string name="field_click_type_desc_on_condition">Клікнути на виявленій умові</string>
-    <string name="field_click_type_desc_on_position">Клікнути на обраній позиції</string>
 
-    <string name="field_condition_selection_title_and_operator">Клікнути на умові</string>
-    <string name="field_condition_selection_desc_and_operator">%1$s</string>
-    <string name="field_condition_selection_desc_and_operator_not_found">Жодної умови не обрано</string>
 
-    <string name="field_condition_selection_title_or_operator">Клікнути на першій виявленій умові</string>
-    <string name="field_condition_selection_desc_or_operator">Оператор умови події встановлено на \"OR\", клік відбудеться на першій виявленій умові</string>
 
-    <string name="field_click_position_desc">Клікнути на %1$d, %2$d</string>
 
     <string name="field_click_offset_title">Зміщення</string>
     <string name="field_click_offset_desc_none">Немає</string>
@@ -269,6 +336,8 @@
     <string name="item_desc_gesture_move_condition_error">Немає умови для переміщення</string>
     <string name="message_title_gesture_on_condition_specific">Клікнути на умову</string>
     <string name="message_desc_gesture_on_condition_specific">%1$s</string>
+    <string name="message_title_gesture_on_condition_first_detected">Перша виявлена умова</string>
+    <string name="message_desc_gesture_on_condition_first_detected">Положення першої виявленої видимої умови</string>
     <string name="message_title_gesture_on_condition_error">Умову не вибрано</string>
     <string name="message_desc_gesture_on_condition_error">Потрібно вибрати умову, на якій буде виконано жест</string>
     <string name="button_title_condition_pick">Вибрати умову</string>
@@ -287,7 +356,7 @@
     <string name="item_desc_gesture_release_until_actions_end">Відпустити після всіх дій</string>
     <string name="item_desc_gesture_release_once_unfulfilled">Відпустити, коли подію не виконано</string>
     <string name="item_desc_gesture_release_for_duration">Відпустити через %1$d мс</string>
-    <string name="field_gesture_release_hold_behaviour">• Одночасно можна утримувати лише один палець: нове утримання відпустить поточне.\n• Поки палець утримується, пов\'язана подія не спрацьовуватиме, доки палець не буде відпущено.\n• Якщо ви самі торкнетеся екрана, утримання перерветься.\n• Максимальна тривалість утримання залежить від вашої системи та застосунку, що автоматизується. Деякі системи дозволяють утримувати нескінченно, інші — ні.</string>
+    <string name="field_gesture_release_hold_behaviour">• Одночасно можна утримувати лише один палець: нове утримання відпустить поточне.\n• Поки палець утримується, пов\'язана подія не спрацьовуватиме, доки палець не буде відпущено.\n• Якщо ви самі торкнетеся екрана, утримання перерветься.\n• Максимальна тривалість утримання залежить від вашої системи та програми, що автоматизується. Деякі системи дозволяють утримувати нескінченно, інші — ні.</string>
 
 
     <!-- Dialog Action Swipe ======================================================================================= -->
@@ -302,13 +371,21 @@
 
     <!-- Dialog Action Intent ====================================================================================== -->
 
-    <string name="dialog_title_application_selection">Оберіть додаток</string>
+    <string name="dialog_title_application_selection">Оберіть програму</string>
+    <string name="dropdown_intent_target_label">Ціль</string>
+    <string name="item_intent_target_start_app_title">Запустити програму</string>
+    <string name="item_intent_target_start_app_desc">Відкрити програму, встановлену на цьому пристрої</string>
+    <string name="item_intent_target_raw_title">Власний намір</string>
+    <string name="item_intent_target_raw_desc">Задати Action, Flags, Component name та Extras</string>
 
 
-    <string name="field_application_selection_title">Оберіть додаток</string>
-    <string name="field_application_selection_desc">Запустити додаток при виконанні цієї дії</string>
+    <string name="field_application_selection_title">Оберіть програму</string>
+    <string name="field_application_selection_desc">Запустити програму при виконанні цієї дії</string>
 
     <string name="dropdown_intent_sending_type_label">Тип</string>
+    <string name="field_intent_component_name_optional_label">Component name (необов\'язково)</string>
+    <string name="field_intent_action_broadcast_helper">Для сигналів підказок немає. Захищені дії Android відхиляє.</string>
+    <string name="field_intent_extras_desc_empty">Extras не задано</string>
 
 
     <!-- Dialogs Intent Extras ===================================================================================== -->
@@ -343,13 +420,14 @@
     <string name="dropdown_condition_position_type_item_bottom">Внизу</string>
     <string name="dropdown_condition_position_type_item_bottom_desc">Координата Y нижнього краю</string>
 
-    <string name="dropdown_counter_operation_label">Операція</string>
 
 
     <!-- Dialogs Action ToggleEvent ================================================================================ -->
 
     <string name="dialog_title_toggle_event">Стан події</string>
     <string name="dialog_title_events_toggle">Переключення подій</string>
+    <string name="list_header_screen_condition_types">На екрані</string>
+    <string name="list_header_trigger_condition_types">Тригери</string>
 
 
     <string name="field_change_all_title">Змінити всі</string>
@@ -390,14 +468,8 @@
 
     <string name="dialog_title_notification">Сповіщення</string>
 
-    <string name="field_notification_title_label">Заголовок</string>
 
-    <string name="field_notification_message_title">Повідомлення</string>
-    <string name="field_dropdown_notification_message_type_title">Тип</string>
-    <string name="field_dropdown_item_notification_message_type_text">Текст</string>
-    <string name="field_dropdown_item_notification_message_type_counter">Значення лічильника</string>
     <string name="field_notification_message_text_label">Зміст</string>
-    <string name="field_notification_message_counter_label">Назва лічильника</string>
 
     <string name="field_dropdown_notification_importance_title">Важливість</string>
     <string name="field_dropdown_item_notification_importance_type_low">Низька</string>
@@ -428,20 +500,26 @@
     <string name="field_input_set_text_text_to_write_title">Текст</string>
     <string name="field_set_text_validate_title">Перевірити текст</string>
     <string name="field_set_text_validate_desc_enabled">Натисніть Enter після введення тексту</string>
-    <string name="field_set_text_validate_desc_disabled">Just write the text</string>
+    <string name="field_set_text_validate_desc_disabled">Лише ввести текст</string>
     <string name="message_set_text_focus">Щоб написати текст у потрібному місці, спочатку потрібно виділити текстове поле, натиснувши на нього. Зверніть увагу, що залежно від програми, після натискання може знадобитися трохи почекати, інакше текст буде написаний занадто рано. Також це може не працювати в програмах, які не підтримують стандартне написання тексту, тому завжди спочатку перевіряйте свою дію!</string>
 
 
     <!-- Dialogs warning/error ===================================================================================== -->
 
-    <string name="warning_dialog_message_toggle_action_from_another_scenario">Ця подія має одну або кілька дій переключення подій, що посилаються на подію з іншого сценарію.\nВам потрібно буде оновити їх цільові події перед збереженням вашого сценарію.</string>
     <string name="warning_dialog_message_event_delete_associated_action">Ця подія має одну або кілька дій, що посилаються на неї. Видалення цієї події також видалить пов\'язані дії.\nВи впевнені?</string>
+    <plurals name="warning_dialog_message_event_group_delete_events">
+        <item quantity="one">Під час видалення цієї групи подій буде також видалено %1$d подію в ній. Ви впевнені?</item>
+        <item quantity="few">Під час видалення цієї групи подій буде також видалено %1$d події в ній. Ви впевнені?</item>
+        <item quantity="many">Під час видалення цієї групи подій буде також видалено %1$d подій у ній. Ви впевнені?</item>
+        <item quantity="other">Під час видалення цієї групи подій буде також видалено %1$d події в ній. Ви впевнені?</item>
+    </plurals>
+    <string name="warning_dialog_message_event_group_delete_associated_action">Одна або кілька дій з інших груп посилаються на події цієї групи. Під час видалення цієї групи пов\'язані дії теж буде видалено.\nВи впевнені?</string>
     <string name="warning_dialog_message_condition_delete_associated_action">Ця умова має одну або кілька дій, що посилаються на неї. Видалення цієї умови також видалить пов\'язані дії.\nВи впевнені?</string>
     <string name="warning_dialog_message_close_without_saving">У вас є незбережені зміни, чи хочете ви їх відкинути?</string>
 
 
     <string name="error_dialog_message_scenario_saving">Ваш сценарій не може бути збережений через внутрішню помилку.\nЧи хочете ви змінити його або скасувати всі ваші зміни?</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r встановлено неправильно і не може запустити виявлення.\n\nЯкщо ви встановили його з легітимного магазину додатків, будь ласка, зв\'яжіться з нами на GitHub, оскільки це допоможе нам виправити цю проблему.</string>
+    <string name="error_dialog_message_error_native_lib">Klick\'r встановлено неправильно і не може запустити виявлення.\n\nЯкщо ви встановили його з легітимного магазину програм, будь ласка, зв\'яжіться з нами на GitHub, оскільки це допоможе нам виправити цю проблему.</string>
     <string name="error_dialog_message_screen_capture_unsupported">Екран вашого пристрою не може бути зчитаний Klick\'r через обмеження графічного драйвера.\n\nНа жаль, це апаратне обмеження, яке неможливо обійти. Будь ласка, зв\'яжіться з нами на GitHub із зазначенням моделі вашого пристрою, щоб ми могли відстежувати уражені пристрої.</string>
 
 
@@ -451,9 +529,32 @@
     <string name="content_desc_event_state">Стан події</string>
     <string name="content_desc_conditions_count">Кількість умов у цій події</string>
     <string name="content_desc_actions_count">Кількість дій у цій події</string>
-    <string name="content_desc_image_condition">Зображення для виявлення</string>
     <string name="content_desc_open_event_list">Відкрити список подій</string>
-    <string name="content_desc_application_icon">Іконка додатка для запуску.</string>
+    <string name="item_condition_target_first_detected">Перша виявлена</string>
+    <string name="item_condition_target_first_detected_desc">Положення першої виявленої видимої умови</string>
+    <string name="condition_expression_error_too_many_opening">Забагато дужок перед %1$s, максимум — %2$d</string>
+    <string name="condition_expression_error_too_many_closing">Забагато дужок після %1$s, максимум — %2$d</string>
+    <string name="condition_expression_error_unopened_closing">Після %1$s закрито дужку, яку не було відкрито</string>
+    <plurals name="condition_expression_error_unclosed_opening">
+        <item quantity="one">%2$d дужку, відкриту перед %1$s, не закрито</item>
+        <item quantity="few">%2$d дужки, відкриті перед %1$s, не закрито</item>
+        <item quantity="many">%2$d дужок, відкритих перед %1$s, не закрито</item>
+        <item quantity="other">%2$d дужки, відкриті перед %1$s, не закрито</item>
+    </plurals>
+    <string name="field_condition_connector_close">Закрити</string>
+    <string name="field_condition_connector_open">Відкрити</string>
+    <string name="button_condition_connector_done">Готово</string>
+    <string name="content_desc_add_closing_parenthesis">Додати закривальну дужку</string>
+    <string name="content_desc_remove_closing_parenthesis">Прибрати закривальну дужку</string>
+    <string name="content_desc_add_opening_parenthesis">Додати відкривальну дужку</string>
+    <string name="content_desc_remove_opening_parenthesis">Прибрати відкривальну дужку</string>
+    <string name="dialog_title_invalid_condition_expression">Недійсні умови</string>
+    <string name="message_invalid_condition_expression">Умови не можна зберегти з таким виразом.</string>
+    <string name="button_keep_editing">Продовжити редагування</string>
+    <string name="button_discard_changes">Скасувати зміни</string>
+    <string name="content_desc_condition_connector">Зв\'язок між умовами, торкніться, щоб змінити</string>
+    <string name="content_desc_condition_connector_start">Відкривальні дужки на початку, торкніться, щоб змінити</string>
+    <string name="content_desc_condition_connector_end">Закривальні дужки в кінці, торкніться, щоб змінити</string>
 
     <string name="generic_detection_area_title">Область виявлення</string>
     <string name="generic_detection_area_desc_empty">Потрібно визначити область виявлення. Натисніть тут, щоб визначити її</string>
@@ -488,10 +589,7 @@
     <string name="field_event_cooldown_desc">Ігнорувати цю подію протягом заданого часу після виконання.</string>
     <string name="field_event_cooldown_edit_label">Тривалість</string>
 
-    <string name="brief_overlay_number_condition_format">%1$s %2$s</string>
 
-    <string name="overlay_pixel_selector_title">Вибрати піксель</string>
-    <string name="dialog_title_condition_color_config">Умова</string>
 
     <string name="field_text_to_detect_label">Текст для виявлення</string>
     <string name="field_text_detection_alphabet_title">Алфавіт</string>

@@ -34,6 +34,8 @@
     </plurals>
     <string name="content_desc_expand_event_group">グループを展開</string>
     <string name="content_desc_collapse_event_group">グループを折りたたむ</string>
+    <string name="item_event_occurrence_details_header_expression">条件式</string>
+    <string name="item_event_occurrence_details_not_evaluated">未評価: イベントの結果を変えられないため</string>
     <string name="item_event_occurrence_details_image_confidence">信頼度：%1$.2f／%2$.2f</string>
     <string name="item_event_occurrence_details_image_should_be_detected">検出されるべきですか。</string>
     <string name="item_event_occurrence_details_image_fulfilled">成立しましたか。</string>

@@ -27,7 +27,7 @@
 
     <string name="message_tutorial_screen_condition_moving_target_step_4">场景是Klick\'r自动化的根结构。\n\n它包含了通用检测设置和描述在运行你的场景时将执行的事件列表。\n\n点击创建事件按钮以创建你的第一个事件。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_5">事件描述了在满足特定条件时执行的操作（点击、手势等）。\n\n为了打赢这个游戏，我们需要检测蓝色角色在屏幕上移动时的位置。\n\n单击条件字段，显示条件列表。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_5">事件描述了在满足特定条件时执行的操作（点击、手势等）。\n\n为了打赢这个游戏，我们需要检测蓝色角色在屏幕上移动时的位置。\n\n点击条件字段，显示条件列表。</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_6">图像条件是将与你的设备屏幕的每个屏幕帧进行比较的截图的一部分。\n\n为了打赢游戏，我们希望在蓝色角色显示在屏幕上时进行点击，因此我们需要一个在角色显示在你的设备屏幕上时满足的条件。\n\n点击创建条件按钮以创建你的第一个条件。</string>
 
@@ -49,21 +49,21 @@
 
     <string name="message_tutorial_screen_condition_moving_target_step_13">将检测矩形调整为游戏区域的大小，因为目标不会出现在其外部。尺寸正确后，按验证按钮保存。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_14">就是这样！\n我们只需要定义检测区域，以使你的条件符合我们的需求。\n\n单击保存按钮进行注册，然后返回条件列表。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_14">就是这样！\n我们只需要定义检测区域，以使你的条件符合我们的需求。\n\n点击保存按钮进行注册，然后返回条件列表。</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_15">关闭条件列表，返回事件配置。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_16">你的条件现在已配置！有了它，场景就知道蓝色角色何时在屏幕上的任何位置可见。\n\n然而，由于角色可以出现在任何地方，我们无法使用固定的点击位置——我们需要在检测到条件的地方点击。\n\n单击操作字段，显示操作列表。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_16">你的条件现在已配置！有了它，场景就知道蓝色角色何时在屏幕上的任何位置可见。\n\n然而，由于角色可以出现在任何地方，我们无法使用固定的点击位置——我们需要在检测到条件的地方点击。\n\n点击操作字段，显示操作列表。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_17">操作是在其事件的条件满足时执行的操作。\n\n对于这个游戏，我们需要一个点击操作，在检测到蓝色角色的地方点击。\n\n点击创建操作按钮以创建新操作。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_17">操作是在其事件的条件满足时执行的内容。\n\n对于这个游戏，我们需要一个点击操作，在检测到蓝色角色的地方点击。\n\n点击创建操作按钮以创建新操作。</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_18">首先，需要为你的操作选择一个类型。\n\n对于这个游戏，我们需要点击蓝色角色，所以选择点击来创建新的点击操作。</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_19">点击操作由位置和按压持续时间定义。\n\n由于蓝色角色在移动，我们无法使用固定位置。\n\n点击"选择条件"按钮，以在检测到条件的位置进行点击。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_20">对于我们的用例来说很容易，我们只有一个条件，即蓝色角色。\n\n选择它以在屏幕上检测到此条件时单击它。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_20">对于我们的用例来说很容易，我们只有一个条件，即蓝色角色。\n\n选择它以在屏幕上检测到此条件时点击它。</string>
 
-    <string name="message_tutorial_screen_condition_moving_target_step_21">就是这样！\n你的点击操作现在已经正确配置以打赢比赛。\n\n单击保存按钮注册并返回操作列表。</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_21">就是这样！\n你的点击操作现在已经正确配置以打赢比赛。\n\n点击保存按钮注册并返回操作列表。</string>
 
     <string name="message_tutorial_screen_condition_moving_target_step_22">关闭操作列表，返回事件配置。</string>
 

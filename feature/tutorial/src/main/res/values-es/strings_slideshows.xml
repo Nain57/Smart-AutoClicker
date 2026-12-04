@@ -17,8 +17,6 @@
 -->
 <resources>
 
-    <string name="tutorial_slideshow_button_next">Siguiente</string>
-    <string name="tutorial_slideshow_button_close">Cerrar</string>
 
 
     <!-- Image Condition Capture slideshow -->
@@ -57,7 +55,7 @@
         opciones.</string>
 
     <string name="tutorial_slideshow_image_condition_area_step_2_text">Al seleccionar \"En área\", el campo de selección de área
-        se habilitará; permitiéndote definir un área de detección.\n\nPor defecto, el área será la misma que el área de captura
+        se activará; permitiéndote definir un área de detección.\n\nPor defecto, el área será la misma que el área de captura
         pero puedes moverla y expandirla. Cuanto mayor sea el área, más lenta será la detección, así que intenta incluir solo
         las partes interesantes de la pantalla.</string>
 
@@ -152,7 +150,7 @@
 
     <string name="tutorial_slideshow_counter_reached_step_1_text">Los contadores son variables declaradas en tu escenario
         que pueden modificarse, mostrarse o verificarse durante su ejecución. \n\nCon la condición \"Al alcanzar un Contador\",
-        puedes verificar el valor actual de un contador para desencadenar acciones. Todos los operadores de comparación
+        puedes verificar el valor actual de un contador para ejecutar acciones. Todos los operadores de comparación
         matemáticos están disponibles para personalizar la verificación. \n\nLos contadores pueden usarse de diversas formas
         y usar una única condición o acción relacionada con un contador a menudo no es suficiente para usarlos correctamente.
         Los tutoriales interactivos que cubren la función Contador están disponibles en su sección dedicada.</string>
@@ -212,7 +210,7 @@
     <string name="tutorial_slideshow_conditions_list_step_2_text">En escenarios muy optimizados, el orden de las condiciones en la
         lista importa. Colocar primero las condiciones más ligeras, como las Condiciones de color, garantiza que las
         siguientes, más pesadas, no se evalúen si la ligera no se cumple.\n\nTen en cuenta que esta lógica se invierte
-        si usas el operador O, ya que las siguientes no se evaluarán si la primera se cumple.</string>
+        si usas el operador OR, ya que las siguientes no se evaluarán si la primera se cumple.</string>
 
     <!-- Combine Conditions Ordering slideshow -->
     <string name="tutorial_slideshow_combine_conditions_ordering_title">Orden de condiciones y velocidad</string>
@@ -220,11 +218,11 @@
         velocidad de comprobación del evento</string>
 
     <string name="tutorial_slideshow_combine_conditions_ordering_step_1_text">El orden de las condiciones en la lista
-        afecta la velocidad de comprobación del evento.\n\nCon el operador Y, la comprobación se detiene en cuanto se
+        afecta la velocidad de comprobación del evento.\n\nCon el operador AND, la comprobación se detiene en cuanto se
         encuentra la primera condición NO cumplida. Colocar primero las condiciones menos probables permite a la app
         saltarse el resto antes, haciendo tu evento más rápido.</string>
 
-    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Con el operador O, la comprobación se
+    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Con el operador OR, la comprobación se
         detiene en cuanto se encuentra la primera condición cumplida. Colocar primero las condiciones más probables
         permite a la app terminar antes, sin comprobar el resto.\n\nEn ambos casos, poner la condición más importante
         al principio de la lista es una forma sencilla de mantener tu escenario rápido.</string>
@@ -236,14 +234,14 @@
         escenario está en marcha</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_1_text">Cada evento de tu escenario (Eventos de Pantalla
-        y Eventos Disparador) tiene un estado: está <b>activado</b> o <b>desactivado</b>.\n\nCuando está activado, el
+        y Eventos de disparo) tiene un estado: está <b>activado</b> o <b>desactivado</b>.\n\nCuando está activado, el
         evento se ejecuta con normalidad y verifica sus condiciones como de costumbre. Cuando está desactivado, se
         omite por completo, como si no existiera.\n\nPor defecto, todos los eventos comienzan activados. Puedes cambiar
         esto con el campo <b>Estado inicial</b> en los ajustes del evento.</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_2_text">Mientras un escenario está en marcha, puedes
-        cambiar el estado de cualquier evento usando la acción <b>Cambiar estado del evento</b>. Esta acción permite
-        activar, desactivar o alternar el estado de uno o más eventos.\n\nEsto abre muchas posibilidades: eventos que
+        cambiar el estado de cualquier evento usando la acción <b>Cambiar el estado del evento</b>. Esta acción permite
+        activar, desactivar o invertir el estado de uno o más eventos.\n\nEsto abre muchas posibilidades: eventos que
         se activan uno tras otro, eventos que se desactivan solos después de ejecutarse una vez, o grupos de eventos
         donde solo uno está activo a la vez.</string>
 
@@ -317,7 +315,7 @@
         notificaciones de Android para Klick\'r.</string>
 
     <!-- Toggle Event Action slideshow -->
-    <string name="tutorial_slideshow_toggle_event_action_title">Acción Cambiar estado del evento</string>
+    <string name="tutorial_slideshow_toggle_event_action_title">Acción Cambiar el estado del evento</string>
     <string name="tutorial_slideshow_toggle_event_action_desc">Aprende a activar y desactivar eventos en tiempo de ejecución</string>
     <string name="tutorial_slideshow_toggle_event_action_step_1_text">Un evento desactivado se omite completamente
         durante el bucle del escenario — sus condiciones nunca se comprueban y sus acciones nunca se ejecutan. Esto
@@ -328,11 +326,11 @@
     <string name="tutorial_slideshow_toggle_event_action_step_2_text">Al configurar la acción, puedes elegir cambiar
         el estado de todos los eventos del escenario a la vez, o definir un nuevo estado para cada evento
         individualmente.\n\nHay tres cambios de estado disponibles para cada evento: activarlo, desactivarlo, o
-        alternarlo desde su valor actual — un evento activado se desactiva y uno desactivado se activa.</string>
+        invertirlo desde su valor actual — un evento activado se desactiva y uno desactivado se activa.</string>
     <string name="tutorial_slideshow_toggle_event_action_step_3_text">Si todos los eventos del escenario acaban
         desactivados al mismo tiempo, el escenario se detiene automáticamente, ya que no queda nada por ejecutar.
         \n\nEsto puede usarse intencionalmente como una forma limpia de terminar un escenario una vez alcanzado un
-        objetivo: una última acción Cambiar estado del evento que desactive todos los eventos detendrá el escenario.</string>
+        objetivo: una última acción Cambiar el estado del evento que desactive todos los eventos detendrá el escenario.</string>
 
     <!-- Intent Action slideshow -->
     <string name="tutorial_slideshow_intent_action_title">Acción Intent</string>

@@ -23,8 +23,9 @@
       -->
     <string name="dialog_title_permission_accessibility">Servizio di accessibilità</string>
     <string name="dialog_title_permission_notification">Notifica</string>
-    <string name="dialog_title_permission_mandatory_denied">Permesso negato</string>
+    <string name="dialog_title_permission_mandatory_denied">Autorizzazione negata</string>
     <string name="dialog_title_permission_overlay">Sovrapposizione</string>
+    <string name="dialog_title_permission_tasker">Tasker</string>
 
     <!--
       - Messages.
@@ -34,16 +35,16 @@
         interfaccia sulle applicazioni che desideri automatizzare, permettendoti di configurare il tuo scenario senza fermarti
         l\'altra applicazione.</string>
     <string name="message_permission_desc_accessibility">L\'autorizzazione del servizio di accessibilità consente a Klick\'r di eseguire gesti sullo schermo del tuo dispositivo. Questa autorizzazione è necessaria per eseguire i clic e i gesti che creerai nei tuoi scenari di automazione.\n\nKlick\'r non raccoglie alcun dato.\n\nPer concedere l\'autorizzazione del servizio di accessibilità, tocca il pulsante qui sotto.</string>
-    <string name="message_permission_desc_notification">Facoltativo: mostra la notifica mentre l\'applicazione viene eseguita in ordine
-        per tornare facilmente alla schermata di selezione dello scenario.</string>
+    <string name="message_permission_desc_notification">Facoltativo: mostra la notifica mentre l\'applicazione è in esecuzione, per tornare facilmente alla schermata di selezione dello scenario.</string>
+    <string name="message_permission_desc_tasker">L\'autorizzazione Tasker consente a Klick\'r di eseguire le tue attività Tasker. È necessaria per eseguire le azioni rivolte a Tasker nei tuoi scenari.</string>
     <string name="message_permission_mandatory_denied">Questa autorizzazione è obbligatoria per Klick\'r.
-        Non sarà in grado di funzionare correttamente senza di esso.</string>
+        Non sarà in grado di funzionare correttamente senza di essa.</string>
 
     <!--
       - TextButton content.
       - Should be short and concise.
       -->
-    <string name="button_request_permission">Richiesta di permesso</string>
-    <string name="button_deny">Negare</string>
+    <string name="button_request_permission">Richiedi autorizzazione</string>
+    <string name="button_deny">Nega</string>
 
 </resources>

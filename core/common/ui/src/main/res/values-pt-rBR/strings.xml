@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Sim</string>
-    <string name="no">Não</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Posição do clique</string>
     <string name="item_title_try_element">Teste seu %1$s</string>
     <string name="item_error_action_invalid_generic">Esta ação é inválida</string>
 
@@ -65,7 +62,6 @@
     <string name="input_field_label_name">Nome</string>
     <string name="input_field_label_pause_duration">Duração da pausa</string>
     <string name="input_field_label_scenario_name">Nome do cenário</string>
-    <string name="input_field_error_required">Obrigatório</string>
 
     <!--
       - Dropdown input fields texts.
@@ -76,14 +72,11 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Ativado</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Desativado</string>
     <string name="dropdown_helper_text_anti_detection_enabled">Randomizar as posições e durações dos cliques, gestos e pausas por um pequeno desvio aleatório</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Executar todas as ações conforme declaradas</string>
 
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit">Unidade de Tempo</string>
 
     <!--
       - Toast messages.
@@ -104,7 +97,6 @@
     <string name="item_desc_gesture_wait">Aguardar %1$d ms</string>
     <string name="item_title_gesture_release">Soltar</string>
     <string name="item_desc_gesture_release">Tirar o dedo da tela</string>
-    <string name="item_title_gesture_add">Adicionar</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Duração (ms)</string>
