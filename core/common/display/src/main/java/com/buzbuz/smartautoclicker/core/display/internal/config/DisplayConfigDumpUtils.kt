@@ -14,11 +14,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.display.config
+package com.buzbuz.smartautoclicker.core.display.internal.config
 
 import android.content.res.Configuration
 import android.view.Display
 import android.view.Surface
+
+import com.buzbuz.smartautoclicker.core.display.config.Corner
+import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
+import com.buzbuz.smartautoclicker.core.display.config.DisplayRoundedCorner
+
 import java.io.PrintWriter
 
 

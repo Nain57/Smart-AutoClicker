@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.display.recorder
+package com.buzbuz.smartautoclicker.core.display.internal.recorder
 
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
@@ -128,6 +128,6 @@ internal class ImageReaderProxy @Inject constructor(
 }
 
 /** Thrown when the device's gralloc driver can't lock the screen capture buffer for CPU access. */
-class ScreenCaptureException(cause: Throwable) : Exception(cause)
+internal class ScreenCaptureException(cause: Throwable) : Exception(cause)
 
 private const val TAG = "ImageReaderProxy"

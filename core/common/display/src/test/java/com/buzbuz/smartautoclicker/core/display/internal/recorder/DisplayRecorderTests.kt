@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.display
+package com.buzbuz.smartautoclicker.core.display.internal.recorder
 
 import android.content.Context
 import android.content.Intent
@@ -32,10 +32,6 @@ import android.view.Surface
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
-import com.buzbuz.smartautoclicker.core.display.recorder.ImageReaderProxy
-import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionProxy
-import com.buzbuz.smartautoclicker.core.display.recorder.VIRTUAL_DISPLAY_NAME
 
 import com.buzbuz.smartautoclicker.core.display.shadows.ShadowImageReader
 import com.buzbuz.smartautoclicker.core.display.utils.anyNotNull
@@ -59,7 +55,7 @@ import org.mockito.MockitoAnnotations
 
 import org.robolectric.annotation.Config
 
-/** Test the [DisplayRecorder] class. */
+/** Test the [DisplayRecorderImpl] class. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.Q], shadows = [ ShadowImageReader::class ])
 class DisplayRecorderTests {
@@ -93,7 +89,7 @@ class DisplayRecorderTests {
     @Mock private lateinit var mockBitmapRepository: BitmapRepository
 
     /** The object under tests. */
-    private lateinit var displayRecorder: DisplayRecorder
+    private lateinit var displayRecorder: DisplayRecorderImpl
 
     @Before
     fun setUp() {
@@ -123,7 +119,7 @@ class DisplayRecorderTests {
             null)
         ).thenReturn(mockVirtualDisplay)
 
-        displayRecorder = DisplayRecorder(mockContext, MediaProjectionProxy(), ImageReaderProxy(mockBitmapRepository))
+        displayRecorder = DisplayRecorderImpl(mockContext, MediaProjectionProxy(), ImageReaderProxy(mockBitmapRepository))
     }
 
     @After

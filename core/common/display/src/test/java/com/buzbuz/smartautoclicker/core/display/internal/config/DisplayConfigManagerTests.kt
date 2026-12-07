@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.display
+package com.buzbuz.smartautoclicker.core.display.internal.config
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -32,7 +32,6 @@ import android.view.WindowManager
 import android.view.WindowMetrics
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
 import junit.framework.TestCase.assertEquals
 
@@ -54,7 +53,7 @@ import org.mockito.Mockito.`when` as mockWhen
 
 import org.robolectric.annotation.Config
 
-/** Tests for [DisplayConfigManager] class. */
+/** Tests for [DisplayConfigManagerImpl] class. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Build.VERSION_CODES.S])
 class DisplayConfigManagerTests {
@@ -75,7 +74,7 @@ class DisplayConfigManagerTests {
     @Mock private lateinit var mockOrientationListener: OrientationListener
 
     /** The object under tests. */
-    private lateinit var displayConfigManager: DisplayConfigManager
+    private lateinit var displayConfigManager: DisplayConfigManagerImpl
 
     /** @return the broadcast receiver registered upon orientation listener registration */
     private fun getBroadcastOrientationReceiver(): BroadcastReceiver {
@@ -119,7 +118,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_initial_modern() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals(Point(DISPLAY_SIZE_X, DISPLAY_SIZE_Y), displayConfigManager.displayConfig.sizePx)
     }
@@ -128,7 +127,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_update_rotated_modern() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -143,7 +142,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_update_notRotated_modern() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -159,7 +158,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_initial_legacy() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockLegacyGetDisplaySize()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals(Point(DISPLAY_SIZE_X, DISPLAY_SIZE_Y), displayConfigManager.displayConfig.sizePx)
     }
@@ -169,7 +168,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_update_rotated_legacy() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockLegacyGetDisplaySize()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -185,7 +184,7 @@ class DisplayConfigManagerTests {
     fun getScreenSize_update_notRotated_legacy() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockLegacyGetDisplaySize()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -200,7 +199,7 @@ class DisplayConfigManagerTests {
     fun getOrientation_landscape_90() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_90)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals("Invalid orientation for rotation 90",
             Configuration.ORIENTATION_LANDSCAPE,
@@ -212,7 +211,7 @@ class DisplayConfigManagerTests {
     fun getOrientation_landscape_270() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_270)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals("Invalid orientation for rotation 90",
             Configuration.ORIENTATION_LANDSCAPE,
@@ -224,7 +223,7 @@ class DisplayConfigManagerTests {
     fun getOrientation_portrait_0() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals("Invalid orientation for rotation 0",
             Configuration.ORIENTATION_PORTRAIT,
@@ -236,7 +235,7 @@ class DisplayConfigManagerTests {
     fun getOrientation_portrait_180() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_180)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
 
         assertEquals("Invalid orientation for rotation 180",
             Configuration.ORIENTATION_PORTRAIT,
@@ -248,7 +247,7 @@ class DisplayConfigManagerTests {
     fun orientationChanged() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -262,7 +261,7 @@ class DisplayConfigManagerTests {
     fun orientationChanged_sameOrientation() {
         mockWhen(mockDisplay.rotation).thenReturn(Surface.ROTATION_0)
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
 
         displayConfigManager.addOrientationListener { mockOrientationListener.onOrientationChanged() }
@@ -274,7 +273,7 @@ class DisplayConfigManagerTests {
     @Test
     fun orientationChanged_unregistration() {
         mockCurrentWindowMetrics()
-        displayConfigManager = DisplayConfigManager(mockContext)
+        displayConfigManager = DisplayConfigManagerImpl(mockContext)
         displayConfigManager.startMonitoring(mockContext)
         val listener: (Context) -> Unit = { mockOrientationListener.onOrientationChanged() }
 

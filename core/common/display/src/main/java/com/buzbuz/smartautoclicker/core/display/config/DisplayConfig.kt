@@ -16,12 +16,19 @@
  */
 package com.buzbuz.smartautoclicker.core.display.config
 
+import android.content.res.Configuration
 import android.graphics.Point
-import android.os.Build
-import android.view.RoundedCorner
-import androidx.annotation.RequiresApi
 
-
+/**
+ * The configuration of the device main display, as provided by [DisplayConfigManager].
+ *
+ * @param sizePx the size of the display, in pixels. Width and height are swapped with the orientation.
+ * @param orientation the orientation of the display. One of [Configuration.ORIENTATION_PORTRAIT],
+ * [Configuration.ORIENTATION_LANDSCAPE] or [Configuration.ORIENTATION_UNDEFINED].
+ * @param safeInsetTopPx the height of the top display cutout area, in pixels. 0 if there is none.
+ * @param roundedCorners the rounded corners of the display. A corner is null when it isn't rounded, or when the
+ * information isn't available on the device API level.
+ */
 data class DisplayConfig(
     val sizePx: Point,
     val orientation: Int,
@@ -29,11 +36,18 @@ data class DisplayConfig(
     val roundedCorners: Map<Corner, DisplayRoundedCorner?>,
 )
 
+/**
+ * A rounded corner of the display.
+ *
+ * @param centerPx the center of the circle drawing the corner, in pixels, in the display coordinates.
+ * @param radiusPx the radius of the circle drawing the corner, in pixels.
+ */
 data class DisplayRoundedCorner(
     val centerPx: Point,
     val radiusPx: Int,
 )
 
+/** The position of a corner of the display, relative to its current orientation. */
 enum class Corner {
     TOP_LEFT,
     TOP_RIGHT,
@@ -41,16 +55,7 @@ enum class Corner {
     BOTTOM_RIGHT,
 }
 
-
+/** @return true if at least one corner of the display is rounded, false if not. */
 fun DisplayConfig.haveRoundedCorner(): Boolean =
     if (roundedCorners.isEmpty()) false
     else roundedCorners.values.find { corner -> corner != null } != null
-
-@RequiresApi(Build.VERSION_CODES.S)
-internal fun Corner.toAndroidApiValue(): Int =
-    when (this) {
-        Corner.TOP_LEFT -> RoundedCorner.POSITION_TOP_LEFT
-        Corner.TOP_RIGHT -> RoundedCorner.POSITION_TOP_RIGHT
-        Corner.BOTTOM_LEFT -> RoundedCorner.POSITION_BOTTOM_LEFT
-        Corner.BOTTOM_RIGHT -> RoundedCorner.POSITION_BOTTOM_RIGHT
-    }

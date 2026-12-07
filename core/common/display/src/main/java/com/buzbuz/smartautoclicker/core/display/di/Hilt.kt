@@ -17,16 +17,22 @@
 package com.buzbuz.smartautoclicker.core.display.di
 
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.display.internal.config.DisplayConfigManagerImpl
+import com.buzbuz.smartautoclicker.core.display.internal.recorder.DisplayRecorderImpl
 import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
-import dagger.hilt.EntryPoint
+
+import dagger.Binds
+import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-
-@EntryPoint
+@Module
 @InstallIn(SingletonComponent::class)
-interface DisplayEntryPoint {
+internal abstract class DisplayModule {
 
-    fun displayMetrics(): DisplayConfigManager
-    fun displayRecorder(): DisplayRecorder
+    @Binds
+    abstract fun bindDisplayConfigManager(impl: DisplayConfigManagerImpl): DisplayConfigManager
+
+    @Binds
+    abstract fun bindDisplayRecorder(impl: DisplayRecorderImpl): DisplayRecorder
 }
