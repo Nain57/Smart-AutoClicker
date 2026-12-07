@@ -64,13 +64,12 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
-import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushCloseWithoutSavingAlert
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.confirmation.pushDeleteConditionWithAssociatedActionsAlert
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAlphabetSheet
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.areaselector.ConditionAreaSelectorDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.image.MAX_THRESHOLD
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetSheet
 
 /**
@@ -124,14 +123,7 @@ internal fun TextConditionScreen(
         onDismissClicked = dropUnlessResumed(block = onDismiss),
         onNameChanged = viewModel::setName,
         onTextToDetectChanged = viewModel::setTextToDetect,
-        onAlphabetClicked = dropUnlessResumed {
-            // The AlphabetActivity pops it once closed
-            backStack.push(
-                ActivityStarterDestination(
-                    intent = AlphabetActivity.getStartIntent(context, AlphabetSheet.SELECTION),
-                )
-            )
-        },
+        onAlphabetClicked = dropUnlessResumed { backStack.pushAlphabetSheet(context, AlphabetSheet.SELECTION) },
         onShouldBeDetectedClicked = viewModel::toggleShouldBeDetected,
         onDetectionAreaClicked = dropUnlessResumed {
             backStack.push(

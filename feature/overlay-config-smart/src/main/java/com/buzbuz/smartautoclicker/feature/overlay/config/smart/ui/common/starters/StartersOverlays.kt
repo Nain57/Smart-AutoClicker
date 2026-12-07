@@ -30,6 +30,8 @@ import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyAppStatus
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.ui.navigation.ActivityStarterDestination
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetActivity
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetSheet
 
 
 @MainThread
@@ -44,6 +46,12 @@ internal fun OverlayBackStack.pushWebBrowser(uri: Uri) = push(
 @MainThread
 internal fun OverlayBackStack.pushRestartMediaProjection(context: Context) = push(
     ActivityStarterDestination(intent = RestartMediaProjectionActivity.getStartIntent(context))
+)
+
+/** The [AlphabetActivity] pops it once closed. */
+@MainThread
+internal fun OverlayBackStack.pushAlphabetSheet(context: Context, sheet: AlphabetSheet) = push(
+    ActivityStarterDestination(intent = AlphabetActivity.getStartIntent(context, sheet))
 )
 
 /** The [RequestNotificationPermissionActivity] pops it once done. */

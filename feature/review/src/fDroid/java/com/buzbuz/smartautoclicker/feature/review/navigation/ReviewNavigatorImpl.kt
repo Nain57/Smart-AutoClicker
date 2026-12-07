@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.review.navigation
 
 import android.content.Context
-import com.buzbuz.smartautoclicker.core.common.navigation.ReviewNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ReviewNavigator
 
 import javax.inject.Inject
 

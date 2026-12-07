@@ -40,7 +40,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.N
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.NavigationDialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.navigation.getDebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getDebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType

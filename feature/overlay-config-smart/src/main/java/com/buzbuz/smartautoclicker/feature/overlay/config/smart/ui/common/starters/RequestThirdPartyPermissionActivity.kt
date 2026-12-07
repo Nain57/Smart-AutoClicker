@@ -45,7 +45,7 @@ class RequestThirdPartyPermissionActivity : ComponentActivity() {
 
         private const val EXTRA_APP = "com.buzbuz.smartautoclicker.feature.overlay.config.smart.EXTRA_THIRD_PARTY_APP"
 
-        fun getStartIntent(context: Context, app: ThirdPartyApp): Intent =
+        internal fun getStartIntent(context: Context, app: ThirdPartyApp): Intent =
             Intent(context, RequestThirdPartyPermissionActivity::class.java)
                 .putExtra(EXTRA_APP, app.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

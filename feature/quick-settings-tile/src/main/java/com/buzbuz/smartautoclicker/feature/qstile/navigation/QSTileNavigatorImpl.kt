@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.qstile.navigation
 import android.content.Context
 import android.content.Intent
 
-import com.buzbuz.smartautoclicker.core.common.navigation.QSTileNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.QSTileNavigator
 import com.buzbuz.smartautoclicker.feature.qstile.ui.QSTileLauncherActivity
 
 import javax.inject.Inject

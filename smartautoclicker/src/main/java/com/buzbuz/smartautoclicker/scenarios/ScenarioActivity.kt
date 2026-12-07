@@ -32,7 +32,7 @@ import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialogHost
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
@@ -40,14 +40,12 @@ import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
-import com.buzbuz.smartautoclicker.feature.backup.navigation.backupGraph
-import com.buzbuz.smartautoclicker.feature.backup.navigation.navigateToBackup
 import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioNavHost
-import com.buzbuz.smartautoclicker.feature.qstile.navigation.navigateToScenarioTile
-import com.buzbuz.smartautoclicker.feature.qstile.navigation.scenarioTileSheet
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
 import dagger.hilt.android.AndroidEntryPoint
+
+import javax.inject.Inject
 
 /**
  * Entry point activity for the application.
@@ -56,6 +54,9 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class ScenarioActivity : AppCompatActivity() {
+
+    /** The screens contributed to the [ScenarioNavHost] by the feature modules. */
+    @Inject lateinit var screenEntries: Set<@JvmSuppressWildcards ScreenEntries>
 
     /** ViewModel providing the click scenarios data to the UI. */
     private val scenarioViewModel: ScenarioViewModel by viewModels()
@@ -76,15 +77,7 @@ class ScenarioActivity : AppCompatActivity() {
             KlickrTheme {
                 ScenarioNavHost(
                     onStartScenario = ::startScenario,
-                    onTutorialsClicked = { getTutorialNavigator().startTutorialActivity(this) },
-                    onScenarioTileClicked = { scenarioId, isSmart, scenarioName ->
-                        navigateToScenarioTile(scenarioId, isSmart, scenarioName)
-                    },
-                    onBackupClicked = { navigateToBackup() },
-                    externalDestinations = { navController ->
-                        scenarioTileSheet(navController)
-                        backupGraph(navController)
-                    },
+                    screenEntries = screenEntries,
                 )
                 PermissionDialogHost()
                 AccessibilityTroubleshootingDialogHost()

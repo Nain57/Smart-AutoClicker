@@ -14,13 +14,20 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.navigation
+package com.buzbuz.smartautoclicker.core.common.navigation.navigator
 
 import android.content.Context
 import android.content.Intent
+import com.buzbuz.smartautoclicker.core.common.navigation.NavigationEntryPoint
+import dagger.hilt.EntryPoints
 
 interface QSTileNavigator {
 
     /** The intent starting the scenario bound to the Quick Settings tile [slot]. */
     fun getLauncherIntent(context: Context, slot: Int): Intent
 }
+
+fun Context.getQSTileNavigator(): QSTileNavigator =
+    EntryPoints
+        .get(applicationContext, NavigationEntryPoint::class.java)
+        .qsTileNavigator()

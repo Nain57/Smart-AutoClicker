@@ -16,19 +16,21 @@
  */
 package com.buzbuz.smartautoclicker.core.common.navigation
 
-import android.app.Activity
-import android.content.Context
-import dagger.hilt.EntryPoints
+import kotlinx.serialization.Serializable
 
-interface RevenueNavigator {
-    fun startUserConsentRequestUiFlowIfNeeded(activity: Activity)
-    fun startPrivacySettingUiFlow(activity: Activity)
+/** Route of the backup home screen, contributed by feature:backup through [ScreenEntries]. */
+@Serializable
+data object BackupRoute
 
-    fun startPaywallActivity(context: Context)
-    fun startPurchaseActivity(context: Context)
-}
+/**
+ * Route of the sheet binding a scenario to a Quick Settings tile slot, contributed by feature:quick-settings-tile
+ * through [ScreenEntries].
+ *
+ * @param scenarioName the name of the scenario to bind to a tile.
+ */
+@Serializable
+data class ScenarioTileRoute(val scenarioId: Long, val isSmart: Boolean, val scenarioName: String)
 
-fun Context.getRevenueNavigator(): RevenueNavigator =
-    EntryPoints
-        .get(applicationContext, NavigationEntryPoint::class.java)
-        .revenueNavigator()
+/** Route of the tutorials, opened on their root category. Contributed by feature:tutorial through [ScreenEntries]. */
+@Serializable
+data object TutorialRoute

@@ -16,15 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.revenue.navigation
 
-import android.app.Activity
 import android.content.Context
-import com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
 import javax.inject.Inject
 
 internal class RevenueNavigatorImpl @Inject constructor(): RevenueNavigator {
 
-    override fun startUserConsentRequestUiFlowIfNeeded(activity: Activity) = Unit
-    override fun startPrivacySettingUiFlow(activity: Activity) = Unit
     override fun startPaywallActivity(context: Context) = Unit
     override fun startPurchaseActivity(context: Context) = Unit
 }

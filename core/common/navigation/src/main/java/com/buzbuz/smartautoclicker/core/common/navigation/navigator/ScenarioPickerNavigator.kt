@@ -14,21 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker
+package com.buzbuz.smartautoclicker.core.common.navigation.navigator
 
 import androidx.annotation.MainThread
 
 import com.buzbuz.smartautoclicker.core.base.ScenarioRef
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
-/** Entry point of the overlay scenario picker, for the service: its destination stays internal to this module. */
-@Singleton
-class ScenarioPickerLauncher @Inject internal constructor(
-    private val backStack: OverlayBackStack,
-) {
+/** Entry point of the overlay scenario picker, for the service: its destination stays internal to its module. */
+interface ScenarioPickerNavigator {
 
     /**
      * Push the pick-only scenario list on the overlay back stack. It is popped before any callback is called, and at
@@ -40,12 +33,9 @@ class ScenarioPickerLauncher @Inject internal constructor(
      * [currentScenario] picked.
      */
     @MainThread
-    fun show(currentScenario: ScenarioRef, onPicked: (ScenarioRef) -> Unit, onDismissed: () -> Unit) {
-        backStack.push(ScenarioPickerDestination(currentScenario, onPicked, onDismissed))
-    }
+    fun show(currentScenario: ScenarioRef, onPicked: (ScenarioRef) -> Unit, onDismissed: () -> Unit)
 
     /** @return true if the picker is the top destination of the overlay back stack. */
     @MainThread
-    fun isShown(): Boolean =
-        backStack.topDestination.value is ScenarioPickerDestination
+    fun isShown(): Boolean
 }

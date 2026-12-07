@@ -16,9 +16,11 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.di
 
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.TutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.feature.tutorial.navigation.TutorialNavigatorImpl
+import com.buzbuz.smartautoclicker.feature.tutorial.navigation.TutorialScreenEntries
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialOverlayEntries
 
 import dagger.Binds
@@ -38,4 +40,7 @@ internal abstract class TutorialNavigationModule {
 
     @Binds @IntoSet
     abstract fun bindsTutorialOverlayEntries(entries: TutorialOverlayEntries): OverlayEntries
+
+    @Binds @IntoSet
+    abstract fun bindsTutorialScreenEntries(entries: TutorialScreenEntries): ScreenEntries
 }

@@ -21,7 +21,7 @@ import android.util.Log
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.alphabet.AreRequiredAlphabetModelsInstalledUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.navigation.SmartConfigNavigatorImpl
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,7 +58,7 @@ import javax.inject.Inject
 
 /** View model for the [MainMenu]. */
 @OverlayViewModel
-class MainMenuModel @Inject constructor(
+internal class MainMenuModel @Inject constructor(
     private val smartProcessingRepository: SmartProcessingRepository,
     private val editionRepository: EditionRepository,
     private val tutorialRepository: TutorialRepository,
@@ -65,7 +66,7 @@ class MainMenuModel @Inject constructor(
     private val overlayWindowsController: OverlayWindowsController,
     private val debuggingRepository: DebuggingRepository,
     areRequiredAlphabetModelsInstalledUseCase: AreRequiredAlphabetModelsInstalledUseCase,
-    mainMenuLauncher: SmartMainMenuLauncher,
+    smartConfigNavigator: SmartConfigNavigatorImpl,
 ) : ViewModel() {
 
     private val scenarioDbId: StateFlow<Long?> = smartProcessingRepository.scenarioId
@@ -79,8 +80,8 @@ class MainMenuModel @Inject constructor(
     private var paywallResultJob: Job? = null
 
     init {
-        // The dialogs over the menu are closed by the launcher, the edition they were doing must be cancelled
-        mainMenuLauncher.overMainMenuClosed
+        // The dialogs over the menu are closed by the navigator, the edition they were doing must be cancelled
+        smartConfigNavigator.overMainMenuClosed
             .onEach { cancelScenarioChanges() }
             .launchIn(viewModelScope)
     }

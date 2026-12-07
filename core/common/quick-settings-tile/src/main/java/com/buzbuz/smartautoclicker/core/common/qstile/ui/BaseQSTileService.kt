@@ -27,7 +27,7 @@ import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.Main
 import com.buzbuz.smartautoclicker.core.base.extensions.startActivityAndCollapseCompat
-import com.buzbuz.smartautoclicker.core.common.navigation.QSTileNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.QSTileNavigator
 import com.buzbuz.smartautoclicker.core.common.qstile.R
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileSlotState

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,16 +14,22 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.navigation
+package com.buzbuz.smartautoclicker.feature.backup.di
 
-import android.content.Context
-import dagger.hilt.EntryPoints
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
+import com.buzbuz.smartautoclicker.feature.backup.navigation.BackupScreenEntries
 
-interface ReviewNavigator {
-    fun startReviewActivity(context: Context)
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class BackupScreensModule {
+
+    @Binds
+    @IntoSet
+    abstract fun bindsBackupScreenEntries(entries: BackupScreenEntries): ScreenEntries
 }
-
-fun Context.getReviewNavigator(): ReviewNavigator =
-    EntryPoints
-        .get(applicationContext, NavigationEntryPoint::class.java)
-        .reviewNavigator()

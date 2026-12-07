@@ -23,6 +23,9 @@ import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.ScenarioRef
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
@@ -34,9 +37,6 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
-import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsent
 
 import io.mockk.Runs
@@ -84,13 +84,13 @@ class ScenarioSwitcherTest {
         }
     }
     private val mockWindowsController: OverlayWindowsController = mockk(relaxed = true)
-    private val mockSmartMainMenuLauncher: SmartMainMenuLauncher = mockk(relaxed = true) {
+    private val mockSmartConfigNavigator: SmartConfigNavigator = mockk(relaxed = true) {
         every { isEditingScenario() } returns false
     }
-    private val mockDumbMainMenuLauncher: DumbMainMenuLauncher = mockk(relaxed = true) {
+    private val mockDumbConfigNavigator: DumbConfigNavigator = mockk(relaxed = true) {
         every { isEditingScenario() } returns false
     }
-    private val mockPickerLauncher: ScenarioPickerLauncher = mockk {
+    private val mockPickerNavigator: ScenarioPickerNavigator = mockk {
         every { isShown() } returns false
         every { show(any(), capture(onPicked), capture(onDismissed)) } just Runs
     }
@@ -118,9 +118,9 @@ class ScenarioSwitcherTest {
             scope = testScope,
             overlayBackStack = mockBackStack,
             overlayWindowsController = mockWindowsController,
-            smartMainMenuLauncher = mockSmartMainMenuLauncher,
-            dumbMainMenuLauncher = mockDumbMainMenuLauncher,
-            scenarioPickerLauncher = mockPickerLauncher,
+            smartConfigNavigator = mockSmartConfigNavigator,
+            dumbConfigNavigator = mockDumbConfigNavigator,
+            scenarioPickerNavigator = mockPickerNavigator,
             smartProcessingRepository = mockSmartProcessingRepository,
             dumbEngine = mockDumbEngine,
             smartRepository = mockSmartRepository,
@@ -142,7 +142,7 @@ class ScenarioSwitcherTest {
         verifyOrder {
             mockDumbEngine.stopDumbScenario()
             mockWindowsController.setSuspended(false)
-            mockPickerLauncher.show(CURRENT_DUMB, any(), any())
+            mockPickerNavigator.show(CURRENT_DUMB, any(), any())
         }
     }
 
@@ -154,7 +154,7 @@ class ScenarioSwitcherTest {
         switcher.showScenarioPicker()
 
         verify(exactly = 1) { mockSmartProcessingRepository.stopDetection() }
-        verify(exactly = 1) { mockPickerLauncher.show(CURRENT_SMART, any(), any()) }
+        verify(exactly = 1) { mockPickerNavigator.show(CURRENT_SMART, any(), any()) }
     }
 
     @Test
@@ -162,7 +162,7 @@ class ScenarioSwitcherTest {
         switcher.showScenarioPicker()
 
         verify(exactly = 0) { mockWindowsController.setSuspended(any()) }
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
@@ -172,18 +172,18 @@ class ScenarioSwitcherTest {
 
         switcher.showScenarioPicker()
 
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
     fun `show picker doesn't open a second picker`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockPickerLauncher.isShown() } returns true
+        every { mockPickerNavigator.isShown() } returns true
 
         switcher.showScenarioPicker()
 
         verify(exactly = 1) { mockWindowsController.setSuspended(false) }
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
@@ -208,8 +208,8 @@ class ScenarioSwitcherTest {
 
         assertTrue(pushedDestinations.none { it is AlertDialogDestination })
         verifyOrder {
-            mockSmartMainMenuLauncher.closeOverMainMenu()
-            mockPickerLauncher.show(CURRENT_SMART, any(), any())
+            mockSmartConfigNavigator.closeOverMainMenu()
+            mockPickerNavigator.show(CURRENT_SMART, any(), any())
         }
     }
 
@@ -221,78 +221,78 @@ class ScenarioSwitcherTest {
 
         assertTrue(pushedDestinations.none { it is AlertDialogDestination })
         verifyOrder {
-            mockDumbMainMenuLauncher.closeOverMainMenu()
-            mockPickerLauncher.show(CURRENT_DUMB, any(), any())
+            mockDumbConfigNavigator.closeOverMainMenu()
+            mockPickerNavigator.show(CURRENT_DUMB, any(), any())
         }
     }
 
     @Test
     fun `smart edition shows the discard alert instead of the picker`() {
         switcher.onScenarioLoaded(CURRENT_SMART)
-        every { mockSmartMainMenuLauncher.isEditingScenario() } returns true
+        every { mockSmartConfigNavigator.isEditingScenario() } returns true
 
         switcher.showScenarioPicker()
 
         assertTrue(pushedDestinations.single() is AlertDialogDestination)
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
     fun `discard confirmed closes the smart edition then opens the picker`() {
         switcher.onScenarioLoaded(CURRENT_SMART)
-        every { mockSmartMainMenuLauncher.isEditingScenario() } returns true
+        every { mockSmartConfigNavigator.isEditingScenario() } returns true
         switcher.showScenarioPicker()
 
         (pushedDestinations.single() as AlertDialogDestination).confirmButton.onClick()
 
         verifyOrder {
-            mockSmartMainMenuLauncher.closeOverMainMenu()
-            mockPickerLauncher.show(CURRENT_SMART, any(), any())
+            mockSmartConfigNavigator.closeOverMainMenu()
+            mockPickerNavigator.show(CURRENT_SMART, any(), any())
         }
     }
 
     @Test
     fun `discard confirmed closes the dumb edition then opens the picker`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockDumbMainMenuLauncher.isEditingScenario() } returns true
+        every { mockDumbConfigNavigator.isEditingScenario() } returns true
         switcher.showScenarioPicker()
 
         (pushedDestinations.single() as AlertDialogDestination).confirmButton.onClick()
 
         verifyOrder {
-            mockDumbMainMenuLauncher.closeOverMainMenu()
-            mockPickerLauncher.show(CURRENT_DUMB, any(), any())
+            mockDumbConfigNavigator.closeOverMainMenu()
+            mockPickerNavigator.show(CURRENT_DUMB, any(), any())
         }
     }
 
     @Test
     fun `dumb edition shows the discard alert instead of the picker`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockDumbMainMenuLauncher.isEditingScenario() } returns true
+        every { mockDumbConfigNavigator.isEditingScenario() } returns true
 
         switcher.showScenarioPicker()
 
         assertTrue(pushedDestinations.single() is AlertDialogDestination)
-        verify(exactly = 0) { mockDumbMainMenuLauncher.closeOverMainMenu() }
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockDumbConfigNavigator.closeOverMainMenu() }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
     fun `discard cancelled keeps the edition and opens nothing`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockDumbMainMenuLauncher.isEditingScenario() } returns true
+        every { mockDumbConfigNavigator.isEditingScenario() } returns true
         switcher.showScenarioPicker()
 
         (pushedDestinations.single() as AlertDialogDestination).dismissButton!!.onClick()
 
-        verify(exactly = 0) { mockDumbMainMenuLauncher.closeOverMainMenu() }
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockDumbConfigNavigator.closeOverMainMenu() }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
     fun `show picker while the discard alert is shown doesn't push a second alert`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockDumbMainMenuLauncher.isEditingScenario() } returns true
+        every { mockDumbConfigNavigator.isEditingScenario() } returns true
 
         switcher.showScenarioPicker()
         switcher.showScenarioPicker()
@@ -303,13 +303,13 @@ class ScenarioSwitcherTest {
     @Test
     fun `discard confirmed after a stop does nothing`() {
         switcher.onScenarioLoaded(CURRENT_DUMB)
-        every { mockDumbMainMenuLauncher.isEditingScenario() } returns true
+        every { mockDumbConfigNavigator.isEditingScenario() } returns true
         switcher.showScenarioPicker()
         switcher.release()
 
         (pushedDestinations.single() as AlertDialogDestination).confirmButton.onClick()
 
-        verify(exactly = 0) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 0) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     // --- Smart to smart
@@ -361,7 +361,7 @@ class ScenarioSwitcherTest {
             mockListener.onScenarioSwitched(OTHER_DUMB.name, isSmart = false, isTypeChanged = false)
         }
         verify(exactly = 0) { mockBackStack.clear() }
-        verify(exactly = 0) { mockDumbMainMenuLauncher.showMainMenu(any()) }
+        verify(exactly = 0) { mockDumbConfigNavigator.showMainMenu(any()) }
         assertEquals(OTHER_DUMB_REF, switcher.loadedScenario)
     }
 
@@ -376,7 +376,7 @@ class ScenarioSwitcherTest {
             mockBackStack.clear()
             mockDumbEngine.init(OTHER_DUMB)
             mockListener.onScenarioSwitched(OTHER_DUMB.name, isSmart = false, isTypeChanged = true)
-            mockDumbMainMenuLauncher.showMainMenu(any())
+            mockDumbConfigNavigator.showMainMenu(any())
         }
         assertEquals(OTHER_DUMB_REF, switcher.loadedScenario)
     }
@@ -384,7 +384,7 @@ class ScenarioSwitcherTest {
     @Test
     fun `stop from the new dumb main menu is given to the listener`() {
         val onStopClicked = slot<() -> Unit>()
-        every { mockDumbMainMenuLauncher.showMainMenu(capture(onStopClicked)) } just Runs
+        every { mockDumbConfigNavigator.showMainMenu(capture(onStopClicked)) } just Runs
         openPickerAndPick(CURRENT_SMART, OTHER_DUMB_REF)
 
         onStopClicked.captured()
@@ -417,7 +417,7 @@ class ScenarioSwitcherTest {
             mockListener.onScenarioSwitched(OTHER_SMART.name, isSmart = true, isTypeChanged = true)
             mockSmartProcessingRepository.setScenarioId(OTHER_SMART.id, true)
             mockSmartProcessingRepository.setProjectionErrorHandler(any())
-            mockSmartMainMenuLauncher.showMainMenu(any())
+            mockSmartConfigNavigator.showMainMenu(any())
             mockSmartProcessingRepository.startScreenRecord(Activity.RESULT_OK, consentData)
         }
         assertEquals(OTHER_SMART_REF, switcher.loadedScenario)
@@ -446,7 +446,7 @@ class ScenarioSwitcherTest {
 
         switcher.showScenarioPicker()
 
-        verify(exactly = 1) { mockPickerLauncher.show(any(), any(), any()) }
+        verify(exactly = 1) { mockPickerNavigator.show(any(), any(), any()) }
     }
 
     @Test
@@ -468,7 +468,7 @@ class ScenarioSwitcherTest {
 
         switcher.showScenarioPicker()
 
-        verify(exactly = 2) { mockPickerLauncher.show(CURRENT_DUMB, any(), any()) }
+        verify(exactly = 2) { mockPickerNavigator.show(CURRENT_DUMB, any(), any()) }
     }
 
     private fun openPickerAndPick(current: ScenarioRef, picked: ScenarioRef) {

@@ -28,7 +28,10 @@ import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStar
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
-import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
@@ -41,9 +44,6 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
 import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
@@ -66,9 +66,9 @@ class LocalService(
     private val context: Context,
     private val overlayWindowsController: OverlayWindowsController,
     private val overlayBackStack: OverlayBackStack,
-    private val smartMainMenuLauncher: SmartMainMenuLauncher,
-    private val dumbMainMenuLauncher: DumbMainMenuLauncher,
-    scenarioPickerLauncher: ScenarioPickerLauncher,
+    private val smartConfigNavigator: SmartConfigNavigator,
+    private val dumbConfigNavigator: DumbConfigNavigator,
+    scenarioPickerNavigator: ScenarioPickerNavigator,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val dumbEngine: DumbEngine,
@@ -114,9 +114,9 @@ class LocalService(
         scope = serviceScope,
         overlayBackStack = overlayBackStack,
         overlayWindowsController = overlayWindowsController,
-        smartMainMenuLauncher = smartMainMenuLauncher,
-        dumbMainMenuLauncher = dumbMainMenuLauncher,
-        scenarioPickerLauncher = scenarioPickerLauncher,
+        smartConfigNavigator = smartConfigNavigator,
+        dumbConfigNavigator = dumbConfigNavigator,
+        scenarioPickerNavigator = scenarioPickerNavigator,
         smartProcessingRepository = smartProcessingRepository,
         dumbEngine = dumbEngine,
         smartRepository = smartRepository,
@@ -177,7 +177,7 @@ class LocalService(
             overlayWindowsController.start(context)
             dumbEngine.init(dumbScenario)
 
-            dumbMainMenuLauncher.showMainMenu { stopScenario() }
+            dumbConfigNavigator.showMainMenu { stopScenario() }
 
             if (options.autoStart) {
                 dumbEngine.startDumbScenario()
@@ -229,10 +229,10 @@ class LocalService(
 
             smartProcessingRepository.apply {
                 setScenarioId(scenario.id, markAsUsed = true)
-                setProjectionErrorHandler { smartMainMenuLauncher.onMediaProjectionLost() }
+                setProjectionErrorHandler { smartConfigNavigator.onMediaProjectionLost() }
             }
 
-            smartMainMenuLauncher.showMainMenu { stopScenario() }
+            smartConfigNavigator.showMainMenu { stopScenario() }
 
             smartProcessingRepository.startScreenRecord(
                 resultCode = resultCode,

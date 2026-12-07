@@ -56,7 +56,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 import kotlinx.coroutines.launch
 
 /**
- * Pick-only list of the scenarios, displayed over the overlay. Pushed through the [ScenarioPickerLauncher].
+ * Pick-only list of the scenarios, displayed over the overlay. Pushed through the [ScenarioPickerNavigatorImpl].
  *
  * The overlay windows are not restored after a process death, holding the callbacks in the destination is safe.
  * Each callback is called once the picker is closed, and at most one of them is called.

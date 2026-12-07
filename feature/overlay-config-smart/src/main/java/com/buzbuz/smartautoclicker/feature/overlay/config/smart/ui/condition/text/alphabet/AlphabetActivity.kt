@@ -59,7 +59,7 @@ class AlphabetActivity : ComponentActivity() {
         private const val EXTRA_SHEET =
             "com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.EXTRA_ALPHABET_SHEET"
 
-        fun getStartIntent(context: Context, sheet: AlphabetSheet): Intent =
+        internal fun getStartIntent(context: Context, sheet: AlphabetSheet): Intent =
             Intent(context, AlphabetActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EXTRA_SHEET, sheet.name)

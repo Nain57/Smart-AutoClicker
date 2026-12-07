@@ -14,41 +14,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu
+package com.buzbuz.smartautoclicker.core.common.navigation.navigator
 
 import androidx.annotation.MainThread
 
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.domain.DumbEditionRepository
-
-import javax.inject.Inject
-import javax.inject.Singleton
-
-/** Entry point of the dumb scenario overlay UI, for the service: the destinations stay internal to this module. */
-@Singleton
-class DumbMainMenuLauncher @Inject internal constructor(
-    private val backStack: OverlayBackStack,
-    private val dumbEditionRepository: DumbEditionRepository,
-) {
+/** Entry point of the dumb scenario overlay UI, for the service: the destinations stay internal to their module. */
+interface DumbConfigNavigator {
 
     /** @param onStopClicked called when the user stops the scenario from the menu. */
     @MainThread
-    fun showMainMenu(onStopClicked: () -> Unit) {
-        backStack.push(DumbMainMenuDestination(onStopClicked))
-    }
+    fun showMainMenu(onStopClicked: () -> Unit)
 
     /** @return true if the user is editing the scenario: closing the overlays above the main menu loses changes. */
     @MainThread
-    fun isEditingScenario(): Boolean =
-        dumbEditionRepository.editedDumbScenario.value != null
+    fun isEditingScenario(): Boolean
 
     /**
      * Go back to the main menu, closing everything above it and cancelling the current scenario edition, if any. Nothing
      * is done if the main menu is not displayed.
      */
     @MainThread
-    fun closeOverMainMenu() {
-        val isEditing = isEditingScenario()
-        if (backStack.popUpTo { it is DumbMainMenuDestination } && isEditing) dumbEditionRepository.stopEdition()
-    }
+    fun closeOverMainMenu()
 }

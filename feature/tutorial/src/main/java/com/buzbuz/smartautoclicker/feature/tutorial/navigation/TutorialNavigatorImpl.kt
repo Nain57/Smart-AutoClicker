@@ -16,16 +16,13 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.navigation
 
-import android.content.Context
-import android.content.Intent
 import android.util.Log
 
-import com.buzbuz.smartautoclicker.core.common.navigation.TutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.TutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialSlideshowUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialActivity
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.StopWithVolumeDownTipDestination
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowDestination
 
@@ -34,10 +31,6 @@ import javax.inject.Inject
 internal class TutorialNavigatorImpl @Inject constructor(
     private val getTutorialSlideshow: GetTutorialSlideshowUseCase,
 ) : TutorialNavigator {
-
-    override fun startTutorialActivity(context: Context) {
-        context.startActivity(Intent(context, TutorialActivity::class.java))
-    }
 
     override fun pushTip(backStack: OverlayBackStack, tip: Tip, onDismissed: () -> Unit) {
         when (tip) {

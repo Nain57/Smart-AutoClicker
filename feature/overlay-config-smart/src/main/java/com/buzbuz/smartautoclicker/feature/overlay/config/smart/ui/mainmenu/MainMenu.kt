@@ -63,7 +63,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
@@ -78,8 +78,8 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogButton
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushAlphabetSheet
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.starters.pushRestartMediaProjection
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetActivity
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.text.alphabet.AlphabetSheet
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging.LiveDebuggingActionsItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.debugging.LiveDebuggingDisplayConfig
@@ -150,7 +150,7 @@ internal fun MainMenuScreen(
 private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, viewModel: MainMenuModel) {
     when {
         viewModel.shouldDownloadModels() ->
-            context.startActivity(AlphabetActivity.getStartIntent(context, AlphabetSheet.REQUIRED))
+            backStack.pushAlphabetSheet(context, AlphabetSheet.REQUIRED)
 
         viewModel.shouldRestartMediaProjection() -> backStack.pushRestartMediaProjection(context)
 

@@ -22,6 +22,9 @@ import androidx.annotation.MainThread
 
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.base.ScenarioRef
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
@@ -31,9 +34,6 @@ import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogButton
 import com.buzbuz.smartautoclicker.core.ui.navigation.AlertDialogDestination
-import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsent
 
 import kotlinx.coroutines.CoroutineScope
@@ -54,9 +54,9 @@ internal class ScenarioSwitcher(
     private val scope: CoroutineScope,
     private val overlayBackStack: OverlayBackStack,
     private val overlayWindowsController: OverlayWindowsController,
-    private val smartMainMenuLauncher: SmartMainMenuLauncher,
-    private val dumbMainMenuLauncher: DumbMainMenuLauncher,
-    private val scenarioPickerLauncher: ScenarioPickerLauncher,
+    private val smartConfigNavigator: SmartConfigNavigator,
+    private val dumbConfigNavigator: DumbConfigNavigator,
+    private val scenarioPickerNavigator: ScenarioPickerNavigator,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val dumbEngine: DumbEngine,
     private val smartRepository: SmartRepository,
@@ -115,7 +115,7 @@ internal class ScenarioSwitcher(
 
         val topDestination = overlayBackStack.topDestination.value
         when {
-            scenarioPickerLauncher.isShown() -> Unit
+            scenarioPickerNavigator.isShown() -> Unit
             discardAlert != null && topDestination === discardAlert -> Unit
             isEditingScenario(current) -> pushDiscardAlert(current)
             else -> {
@@ -133,14 +133,14 @@ internal class ScenarioSwitcher(
 
     private fun isEditingScenario(current: ScenarioRef): Boolean =
         when (current) {
-            is ScenarioRef.Smart -> smartMainMenuLauncher.isEditingScenario()
-            is ScenarioRef.Dumb -> dumbMainMenuLauncher.isEditingScenario()
+            is ScenarioRef.Smart -> smartConfigNavigator.isEditingScenario()
+            is ScenarioRef.Dumb -> dumbConfigNavigator.isEditingScenario()
         }
 
     private fun closeOverMainMenu(current: ScenarioRef) {
         when (current) {
-            is ScenarioRef.Smart -> smartMainMenuLauncher.closeOverMainMenu()
-            is ScenarioRef.Dumb -> dumbMainMenuLauncher.closeOverMainMenu()
+            is ScenarioRef.Smart -> smartConfigNavigator.closeOverMainMenu()
+            is ScenarioRef.Dumb -> dumbConfigNavigator.closeOverMainMenu()
         }
     }
 
@@ -163,7 +163,7 @@ internal class ScenarioSwitcher(
     }
 
     private fun pushScenarioPicker(current: ScenarioRef) {
-        scenarioPickerLauncher.show(
+        scenarioPickerNavigator.show(
             currentScenario = current,
             onPicked = ::switchScenario,
             onDismissed = {},
@@ -217,7 +217,7 @@ internal class ScenarioSwitcher(
 
         loadedScenario = target
         listener.onScenarioSwitched(scenario.name, isSmart = false, isTypeChanged = true)
-        dumbMainMenuLauncher.showMainMenu(listener::onStopClicked)
+        dumbConfigNavigator.showMainMenu(listener::onStopClicked)
     }
 
     private suspend fun switchDumbToSmart(target: ScenarioRef.Smart) {
@@ -244,9 +244,9 @@ internal class ScenarioSwitcher(
 
         smartProcessingRepository.apply {
             setScenarioId(scenario.id, markAsUsed = true)
-            setProjectionErrorHandler { smartMainMenuLauncher.onMediaProjectionLost() }
+            setProjectionErrorHandler { smartConfigNavigator.onMediaProjectionLost() }
         }
-        smartMainMenuLauncher.showMainMenu(listener::onStopClicked)
+        smartConfigNavigator.showMainMenu(listener::onStopClicked)
         smartProcessingRepository.startScreenRecord(consent.resultCode, consent.data)
     }
 

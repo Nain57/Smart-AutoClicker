@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.di
 
-import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.navigation.DebuggingNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.SmartDebuggingOverlayEntries

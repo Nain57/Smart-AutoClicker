@@ -16,7 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.di
 
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
+import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.navigation.DumbConfigNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.DumbConfigOverlayEntries
 
 import dagger.Binds
@@ -25,9 +27,15 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 
+import javax.inject.Singleton
+
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class DumbConfigOverlaysModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindDumbConfigNavigator(impl: DumbConfigNavigatorImpl): DumbConfigNavigator
 
     @Binds @IntoSet
     abstract fun bindsDumbConfigOverlayEntries(entries: DumbConfigOverlayEntries): OverlayEntries

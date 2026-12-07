@@ -16,6 +16,14 @@
  */
 package com.buzbuz.smartautoclicker.core.common.navigation
 
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.QSTileNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ReviewNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.TutorialNavigator
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -25,7 +33,11 @@ import dagger.hilt.components.SingletonComponent
 interface NavigationEntryPoint {
 
     fun debuggingNavigator(): DebuggingNavigator
+    fun dumbConfigNavigator(): DumbConfigNavigator
+    fun qsTileNavigator(): QSTileNavigator
     fun revenueNavigator(): RevenueNavigator
     fun reviewNavigator(): ReviewNavigator
+    fun scenarioPickerNavigator(): ScenarioPickerNavigator
+    fun smartConfigNavigator(): SmartConfigNavigator
     fun tutorialNavigator(): TutorialNavigator
 }

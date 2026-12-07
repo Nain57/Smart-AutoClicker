@@ -38,7 +38,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.O
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.overlay.OverlayMenuSurface
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.navigation.getTutorialNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler

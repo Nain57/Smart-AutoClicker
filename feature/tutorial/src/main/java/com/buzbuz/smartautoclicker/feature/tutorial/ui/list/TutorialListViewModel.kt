@@ -30,7 +30,7 @@ import com.buzbuz.smartautoclicker.feature.tutorial.data.mapping.toTutorialItem
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialCategoryUseCase
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategoryUiState
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialListRoute
+import com.buzbuz.smartautoclicker.feature.tutorial.navigation.TutorialListRoute
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 

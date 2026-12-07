@@ -19,15 +19,18 @@ package com.buzbuz.smartautoclicker.feature.launcher.navigation
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.DialogProperties
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogProperties
+import com.buzbuz.smartautoclicker.core.common.navigation.BackupRoute
+import com.buzbuz.smartautoclicker.core.common.navigation.ScenarioTileRoute
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
+import com.buzbuz.smartautoclicker.core.common.navigation.TutorialRoute
 
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.copy.ScenarioCopyScreen
@@ -55,21 +58,13 @@ internal data object SettingsRoute
 
 /**
  * Screens of the [com.buzbuz.smartautoclicker.scenarios.ScenarioActivity].
- * The navigation to the screens that are not migrated to Compose yet, or that are outside of this graph, is
- * delegated to the caller.
  *
- * @param onScenarioTileClicked navigates to the screen binding a scenario to a Quick Settings tile, added to the graph
- * by [externalDestinations].
- * @param onBackupClicked navigates to the backup screen, added to the graph by [externalDestinations].
- * @param externalDestinations the destinations of the graph provided by other feature modules.
+ * @param screenEntries the screens contributed to this graph by other feature modules.
  */
 @Composable
 fun ScenarioNavHost(
     onStartScenario: (scenario: Identifiable) -> Unit,
-    onTutorialsClicked: () -> Unit,
-    onScenarioTileClicked: NavController.(scenarioId: Long, isSmart: Boolean, scenarioName: String) -> Unit,
-    onBackupClicked: NavController.() -> Unit,
-    externalDestinations: NavGraphBuilder.(NavController) -> Unit,
+    screenEntries: Set<ScreenEntries>,
 ) {
     val navController = rememberNavController()
 
@@ -105,18 +100,20 @@ fun ScenarioNavHost(
                     )
                 },
                 onTileClicked = { item ->
-                    navController.onScenarioTileClicked(
-                        item.scenario.id.databaseId,
-                        item is ScenarioListUiState.Item.ScenarioItem.Smart,
-                        item.displayName,
+                    navController.navigate(
+                        ScenarioTileRoute(
+                            scenarioId = item.scenario.id.databaseId,
+                            isSmart = item is ScenarioListUiState.Item.ScenarioItem.Smart,
+                            scenarioName = item.displayName,
+                        )
                     )
                 },
-                onBackupClicked = { navController.onBackupClicked() },
+                onBackupClicked = { navController.navigate(BackupRoute) },
                 onConditionMigrationRequired = {
                     // The list requests it again when the Activity is recreated, the dialog is already shown
                     navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
                 },
-                onTutorialsClicked = onTutorialsClicked,
+                onTutorialsClicked = { navController.navigate(TutorialRoute) },
                 onSettingsClicked = { navController.navigate(SettingsRoute) },
             )
         }
@@ -145,7 +142,7 @@ fun ScenarioNavHost(
                 onDismiss = { navController.popBackStack<ConditionsMigrationRoute>(inclusive = true) },
             )
         }
-        externalDestinations(navController)
+        screenEntries.forEach { entries -> with(entries) { register(navController) } }
     }
 }
 

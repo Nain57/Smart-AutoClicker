@@ -16,13 +16,16 @@
  */
 package com.buzbuz.smartautoclicker.feature.qstile.di
 
-import com.buzbuz.smartautoclicker.core.common.navigation.QSTileNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.QSTileNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
 import com.buzbuz.smartautoclicker.feature.qstile.navigation.QSTileNavigatorImpl
+import com.buzbuz.smartautoclicker.feature.qstile.navigation.ScenarioTileScreenEntries
 
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 
 import javax.inject.Singleton
 
@@ -33,4 +36,8 @@ internal abstract class QSTileNavigationModule {
     @Binds
     @Singleton
     abstract fun bindQSTileNavigator(impl: QSTileNavigatorImpl): QSTileNavigator
+
+    @Binds
+    @IntoSet
+    abstract fun bindsScenarioTileScreenEntries(entries: ScenarioTileScreenEntries): ScreenEntries
 }

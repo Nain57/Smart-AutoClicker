@@ -14,10 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.navigation
+package com.buzbuz.smartautoclicker.core.common.navigation.navigator
 
 import android.content.Context
 import androidx.annotation.MainThread
+import com.buzbuz.smartautoclicker.core.common.navigation.NavigationEntryPoint
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event

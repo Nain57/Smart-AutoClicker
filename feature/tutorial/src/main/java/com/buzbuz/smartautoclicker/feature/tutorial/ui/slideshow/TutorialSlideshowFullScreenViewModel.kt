@@ -21,7 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.toRoute
 
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.GetTutorialSlideshowUseCase
-import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialSlideshowRoute
+import com.buzbuz.smartautoclicker.feature.tutorial.navigation.TutorialSlideshowRoute
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 

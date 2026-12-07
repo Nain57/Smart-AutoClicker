@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.debugging.navigation
 
-import com.buzbuz.smartautoclicker.core.common.navigation.DebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event

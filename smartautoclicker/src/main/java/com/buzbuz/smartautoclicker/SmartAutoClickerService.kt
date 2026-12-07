@@ -43,7 +43,10 @@ import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMoni
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileActionHandler
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
-import com.buzbuz.smartautoclicker.core.common.navigation.getReviewNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getReviewNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.review.ReviewRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
@@ -56,9 +59,6 @@ import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.picker.ScenarioPickerLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuLauncher
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu.SmartMainMenuLauncher
 import com.buzbuz.smartautoclicker.localservice.LocalService
 import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
 
@@ -88,9 +88,9 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var localServiceConnection: LocalAccessibilityServiceConnection
     @Inject lateinit var overlayWindowsController: OverlayWindowsController
     @Inject lateinit var overlayBackStack: OverlayBackStack
-    @Inject lateinit var smartMainMenuLauncher: SmartMainMenuLauncher
-    @Inject lateinit var dumbMainMenuLauncher: DumbMainMenuLauncher
-    @Inject lateinit var scenarioPickerLauncher: ScenarioPickerLauncher
+    @Inject lateinit var smartConfigNavigator: SmartConfigNavigator
+    @Inject lateinit var dumbConfigNavigator: DumbConfigNavigator
+    @Inject lateinit var scenarioPickerNavigator: ScenarioPickerNavigator
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
@@ -143,9 +143,9 @@ class SmartAutoClickerService : AccessibilityService() {
                 context = this,
                 overlayWindowsController = overlayWindowsController,
                 overlayBackStack = overlayBackStack,
-                smartMainMenuLauncher = smartMainMenuLauncher,
-                dumbMainMenuLauncher = dumbMainMenuLauncher,
-                scenarioPickerLauncher = scenarioPickerLauncher,
+                smartConfigNavigator = smartConfigNavigator,
+                dumbConfigNavigator = dumbConfigNavigator,
+                scenarioPickerNavigator = scenarioPickerNavigator,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,
                 smartRepository = smartRepository,

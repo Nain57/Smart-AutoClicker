@@ -19,8 +19,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.mainmenu
 import android.content.Context
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
@@ -28,6 +28,7 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingReposit
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.navigation.SmartConfigNavigatorImpl
 
 import io.mockk.coVerify
 import io.mockk.every
@@ -85,7 +86,7 @@ class MainMenuModelTest {
     private val mockDebuggingRepository: DebuggingRepository = mockk(relaxed = true) {
         every { isLiveDebugging } returns flowOf(false)
     }
-    private val mockMainMenuLauncher: SmartMainMenuLauncher = mockk {
+    private val mockSmartConfigNavigator: SmartConfigNavigatorImpl = mockk {
         every { overMainMenuClosed } returns MutableSharedFlow()
     }
 
@@ -94,7 +95,7 @@ class MainMenuModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        mockkStatic(REVENUE_NAVIGATOR_FILE)
+        mockkStatic(Context::getRevenueNavigator)
         every { any<Context>().getRevenueNavigator() } returns mockRevenueNavigator
 
         viewModel = MainMenuModel(
@@ -105,13 +106,13 @@ class MainMenuModelTest {
             mockk(relaxed = true),
             mockDebuggingRepository,
             mockk(relaxed = true),
-            mockMainMenuLauncher,
+            mockSmartConfigNavigator,
         )
     }
 
     @After
     fun tearDown() {
-        unmockkStatic(REVENUE_NAVIGATOR_FILE)
+        unmockkStatic(Context::getRevenueNavigator)
         Dispatchers.resetMain()
     }
 
@@ -156,5 +157,3 @@ class MainMenuModelTest {
         override fun consumeTrial(): Duration? = null
     }
 }
-
-private const val REVENUE_NAVIGATOR_FILE = "com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigatorKt"

@@ -22,11 +22,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
+import com.buzbuz.smartautoclicker.core.common.navigation.ScenarioTileRoute
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
-import com.buzbuz.smartautoclicker.feature.qstile.navigation.ScenarioTileRoute
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 

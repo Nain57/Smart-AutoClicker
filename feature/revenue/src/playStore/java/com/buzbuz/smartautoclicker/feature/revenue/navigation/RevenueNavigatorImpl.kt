@@ -16,25 +16,13 @@
  */
 package com.buzbuz.smartautoclicker.feature.revenue.navigation
 
-import android.app.Activity
 import android.content.Context
-import com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigator
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
 import com.buzbuz.smartautoclicker.feature.revenue.ui.BillingActivity
 import com.buzbuz.smartautoclicker.feature.revenue.ui.BillingSheet
 import javax.inject.Inject
 
-internal class RevenueNavigatorImpl @Inject constructor(
-    private val revenueRepository: IRevenueRepository,
-): RevenueNavigator {
-
-    override fun startUserConsentRequestUiFlowIfNeeded(activity: Activity) {
-        revenueRepository.startUserConsentRequestUiFlowIfNeeded(activity)
-    }
-
-    override fun startPrivacySettingUiFlow(activity: Activity) {
-        revenueRepository.startPrivacySettingUiFlow(activity)
-    }
+internal class RevenueNavigatorImpl @Inject constructor(): RevenueNavigator {
 
     override fun startPaywallActivity(context: Context) {
         context.startActivity(BillingActivity.getStartIntent(context, BillingSheet.PAYWALL))

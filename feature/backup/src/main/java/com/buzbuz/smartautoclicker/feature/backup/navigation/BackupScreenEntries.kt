@@ -21,6 +21,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 
+import com.buzbuz.smartautoclicker.core.common.navigation.BackupRoute
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
 import com.buzbuz.smartautoclicker.feature.backup.ui.export.ExportScreen
 import com.buzbuz.smartautoclicker.feature.backup.ui.home.BackupHomeScreen
 import com.buzbuz.smartautoclicker.feature.backup.ui.importing.ImportScreen
@@ -28,9 +30,7 @@ import com.buzbuz.smartautoclicker.feature.backup.ui.importing.rememberBackupFil
 
 import kotlinx.serialization.Serializable
 
-/** Route of the backup home screen, the entry point of the backup graph added by [backupGraph]. */
-@Serializable
-data object BackupHomeRoute
+import javax.inject.Inject
 
 @Serializable
 internal data object ExportRoute
@@ -39,33 +39,31 @@ internal data object ExportRoute
 @Serializable
 internal data class ImportRoute(val fileUri: String)
 
-/** Open the backup home screen, added to the graph by [backupGraph]. */
-fun NavController.navigateToBackup() {
-    navigate(BackupHomeRoute)
-}
+/** The backup screens (home, export, import), entered with [BackupRoute]. */
+internal class BackupScreenEntries @Inject constructor() : ScreenEntries {
 
-/** Add the backup screens (home, export, import) to the graph of [navController]. */
-fun NavGraphBuilder.backupGraph(navController: NavController) {
-    composable<BackupHomeRoute> {
-        val pickBackupFile = rememberBackupFilePicker { fileUri ->
-            navController.navigate(ImportRoute(fileUri.toString()))
+    override fun NavGraphBuilder.register(navController: NavController) {
+        composable<BackupRoute> {
+            val pickBackupFile = rememberBackupFilePicker { fileUri ->
+                navController.navigate(ImportRoute(fileUri.toString()))
+            }
+
+            BackupHomeScreen(
+                onNavigateUp = dropUnlessResumed { navController.popBackStack<BackupRoute>(inclusive = true) },
+                onExportClick = dropUnlessResumed { navController.navigate(ExportRoute) },
+                onImportClick = dropUnlessResumed(block = pickBackupFile),
+            )
         }
-
-        BackupHomeScreen(
-            onNavigateUp = dropUnlessResumed { navController.popBackStack<BackupHomeRoute>(inclusive = true) },
-            onExportClick = dropUnlessResumed { navController.navigate(ExportRoute) },
-            onImportClick = dropUnlessResumed(block = pickBackupFile),
-        )
-    }
-    composable<ExportRoute> {
-        ExportScreen(
-            onClose = { navController.popBackStack<ExportRoute>(inclusive = true) },
-        )
-    }
-    composable<ImportRoute> {
-        ImportScreen(
-            onNavigateUp = { navController.popBackStack<ImportRoute>(inclusive = true) },
-            onImportFinished = { navController.popBackStack<BackupHomeRoute>(inclusive = true) },
-        )
+        composable<ExportRoute> {
+            ExportScreen(
+                onClose = { navController.popBackStack<ExportRoute>(inclusive = true) },
+            )
+        }
+        composable<ImportRoute> {
+            ImportScreen(
+                onNavigateUp = { navController.popBackStack<ImportRoute>(inclusive = true) },
+                onImportFinished = { navController.popBackStack<BackupRoute>(inclusive = true) },
+            )
+        }
     }
 }

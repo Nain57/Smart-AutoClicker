@@ -42,6 +42,7 @@ dependencies {
     implementation(project(":core:common:base"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
+    implementation(project(":core:common:navigation"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:dumb"))
     implementation(project(":core:smart:domain"))

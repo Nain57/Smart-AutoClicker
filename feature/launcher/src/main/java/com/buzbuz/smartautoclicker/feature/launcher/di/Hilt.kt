@@ -16,7 +16,9 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.di
 
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayEntries
+import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioPickerNavigatorImpl
 import com.buzbuz.smartautoclicker.feature.launcher.ui.overlay.LauncherOverlayEntries
 
 import dagger.Binds
@@ -25,9 +27,15 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 
+import javax.inject.Singleton
+
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class LauncherOverlaysModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindScenarioPickerNavigator(impl: ScenarioPickerNavigatorImpl): ScenarioPickerNavigator
 
     @Binds @IntoSet
     abstract fun bindsLauncherOverlayEntries(entries: LauncherOverlayEntries): OverlayEntries

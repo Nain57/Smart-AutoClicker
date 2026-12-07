@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,6 +48,7 @@ class ScenarioViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val serviceConnection: LocalAccessibilityServiceConnection,
     private val startScenario: StartScenarioUseCase,
+    private val tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
     val userConsentState: StateFlow<UserConsentState> = revenueRepository.userConsentState
@@ -85,7 +87,12 @@ class ScenarioViewModel @Inject constructor(
         startScenario.startDumbScenario(scenario)
 
     /** Stop the overlay UI and release all associated resources. */
+    /**
+     * Stop the scenario running over the activity, if any.
+     * A tutorial game runs its scenario over the activity too: it is stopped by the tutorial screens instead.
+     */
     fun stopScenario() {
+        if (tutorialRepository.isTutorialStarted()) return
         serviceConnection.getLocalService()?.stopScenario()
     }
 }

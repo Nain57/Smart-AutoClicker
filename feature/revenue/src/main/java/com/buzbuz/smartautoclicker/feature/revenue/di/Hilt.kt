@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.revenue.di
 
-import com.buzbuz.smartautoclicker.core.common.navigation.RevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
 import com.buzbuz.smartautoclicker.feature.revenue.navigation.RevenueNavigatorImpl
 import dagger.Binds
 import dagger.Module

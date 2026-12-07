@@ -49,7 +49,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.Sw
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
 
 /** Displays the application settings. */
 @Composable

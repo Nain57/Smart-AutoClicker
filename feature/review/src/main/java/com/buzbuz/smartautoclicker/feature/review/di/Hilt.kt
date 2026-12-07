@@ -16,7 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.review.di
 
-import com.buzbuz.smartautoclicker.core.common.navigation.ReviewNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ReviewNavigator
 import com.buzbuz.smartautoclicker.feature.review.navigation.ReviewNavigatorImpl
 
 import dagger.Binds

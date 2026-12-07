@@ -26,38 +26,31 @@ import androidx.navigation.compose.dialog
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogProperties
+import com.buzbuz.smartautoclicker.core.common.navigation.ScenarioTileRoute
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
 import com.buzbuz.smartautoclicker.feature.qstile.ui.binding.ScenarioTileScreen
 import com.buzbuz.smartautoclicker.feature.qstile.ui.binding.ScenarioTileViewModel
 
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.Serializable
 
-/**
- * Navigation route of the [ScenarioTileScreen].
- *
- * @param scenarioName the name of the scenario to bind to a tile.
- */
-@Serializable
-internal data class ScenarioTileRoute(val scenarioId: Long, val isSmart: Boolean, val scenarioName: String)
+import javax.inject.Inject
 
-/** Open the sheet binding a scenario to a Quick Settings tile slot, added to the graph by [scenarioTileSheet]. */
-fun NavController.navigateToScenarioTile(scenarioId: Long, isSmart: Boolean, scenarioName: String) {
-    navigate(ScenarioTileRoute(scenarioId = scenarioId, isSmart = isSmart, scenarioName = scenarioName))
-}
+/** The sheet binding a scenario to a Quick Settings tile slot, entered with [ScenarioTileRoute]. */
+internal class ScenarioTileScreenEntries @Inject constructor() : ScreenEntries {
 
-/** Add the sheet binding a scenario to a Quick Settings tile slot to the graph of [navController]. */
-fun NavGraphBuilder.scenarioTileSheet(navController: NavController) {
-    dialog<ScenarioTileRoute>(dialogProperties = SheetDialogProperties) {
-        val viewModel: ScenarioTileViewModel = hiltViewModel()
-        val isLoaded by remember { viewModel.uiState.map { it != null } }.collectAsStateWithLifecycle(false)
+    override fun NavGraphBuilder.register(navController: NavController) {
+        dialog<ScenarioTileRoute>(dialogProperties = SheetDialogProperties) {
+            val viewModel: ScenarioTileViewModel = hiltViewModel()
+            val isLoaded by remember { viewModel.uiState.map { it != null } }.collectAsStateWithLifecycle(false)
 
-        // The sheet slides in from its height when composed: it must wait for its content to be loaded
-        if (!isLoaded) return@dialog
-        SheetDialogContainer {
-            ScenarioTileScreen(
-                onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
-                viewModel = viewModel,
-            )
+            // The sheet slides in from its height when composed: it must wait for its content to be loaded
+            if (!isLoaded) return@dialog
+            SheetDialogContainer {
+                ScenarioTileScreen(
+                    onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
+                    viewModel = viewModel,
+                )
+            }
         }
     }
 }

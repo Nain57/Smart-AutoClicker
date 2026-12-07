@@ -1,5 +1,5 @@
-﻿/*
- * Copyright (C) 2026 Kevin Buzeau
+/*
+ * Copyright (C) 2024 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,29 +14,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.navigation
+package com.buzbuz.smartautoclicker.core.common.navigation.navigator
 
 import android.content.Context
-import androidx.annotation.MainThread
-import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
-import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
+import com.buzbuz.smartautoclicker.core.common.navigation.NavigationEntryPoint
 import dagger.hilt.EntryPoints
 
-interface TutorialNavigator {
-
-    fun startTutorialActivity(context: Context)
-
-    /**
-     * Push the dialog of a tip in the Compose overlays.
-     *
-     * @param onDismissed called once the tip is closed, after it is popped: it can navigate.
-     */
-    @MainThread
-    fun pushTip(backStack: OverlayBackStack, tip: Tip, onDismissed: () -> Unit = {})
-
+interface ReviewNavigator {
+    fun startReviewActivity(context: Context)
 }
 
-fun Context.getTutorialNavigator(): TutorialNavigator =
+fun Context.getReviewNavigator(): ReviewNavigator =
     EntryPoints
         .get(applicationContext, NavigationEntryPoint::class.java)
-        .tutorialNavigator()
+        .reviewNavigator()

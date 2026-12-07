@@ -14,24 +14,29 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.ui
+package com.buzbuz.smartautoclicker.feature.tutorial.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.compose.NavHost
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.navigation
 import androidx.window.core.layout.WindowSizeClass
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.appbar.AppTopBar
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
+import com.buzbuz.smartautoclicker.core.common.navigation.TutorialRoute
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
@@ -41,6 +46,8 @@ import com.buzbuz.smartautoclicker.feature.tutorial.ui.list.TutorialListScreen
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.slideshow.TutorialSlideshowFullScreen
 
 import kotlinx.serialization.Serializable
+
+import javax.inject.Inject
 
 @Serializable
 internal data class TutorialListRoute(val categoryType: TutorialCategory.Type = TutorialCategory.Type.ROOT)
@@ -55,64 +62,69 @@ internal data object ClickCountGameRoute
 internal data object TimingGameRoute
 
 /**
- * Screens of the [TutorialActivity].
+ * The tutorial screens, entered with [TutorialRoute] on the root category.
  *
- * @param onExit finishes the activity, when navigating up from the root category.
+ * They are a nested graph: navigating up from the root category pops the whole graph, back to the host screen.
  */
-@Composable
-internal fun TutorialNavHost(onExit: () -> Unit) {
-    val navController = rememberNavController()
-    val onNavigateUp: () -> Unit = {
-        if (navController.previousBackStackEntry != null) navController.popBackStack()
-        else onExit()
-    }
+internal class TutorialScreenEntries @Inject constructor() : ScreenEntries {
 
-    NavHost(
-        navController = navController,
-        startDestination = TutorialListRoute(),
-        enterTransition = { slideIntoContainer(SlideDirection.Start) },
-        exitTransition = { slideOutOfContainer(SlideDirection.Start) },
-        popEnterTransition = { slideIntoContainer(SlideDirection.End) },
-        popExitTransition = { slideOutOfContainer(SlideDirection.End) },
-    ) {
-        composable<TutorialListRoute> {
-            TutorialScaffold(onNavigateUp = onNavigateUp, isScrollable = true) { contentModifier ->
-                TutorialListScreen(
-                    onCategoryClicked = { categoryType -> navController.navigate(TutorialListRoute(categoryType)) },
-                    onSlideshowClicked = { slideshowType ->
-                        navController.navigate(TutorialSlideshowRoute(slideshowType))
-                    },
-                    onClickCountGameStarted = { navController.navigate(ClickCountGameRoute) },
-                    onTimingGameStarted = { navController.navigate(TimingGameRoute) },
-                    onExit = onExit,
-                    modifier = contentModifier,
-                )
+    override fun NavGraphBuilder.register(navController: NavController) {
+        navigation<TutorialRoute>(startDestination = TutorialListRoute()) {
+            composable<TutorialListRoute> {
+                TutorialScaffold(navController = navController, isScrollable = true) { contentModifier ->
+                    TutorialListScreen(
+                        onCategoryClicked = { categoryType ->
+                            navController.navigate(TutorialListRoute(categoryType))
+                        },
+                        onSlideshowClicked = { slideshowType ->
+                            navController.navigate(TutorialSlideshowRoute(slideshowType))
+                        },
+                        onClickCountGameStarted = { navController.navigate(ClickCountGameRoute) },
+                        onTimingGameStarted = { navController.navigate(TimingGameRoute) },
+                        onExit = { navController.popBackStack<TutorialRoute>(inclusive = true) },
+                        modifier = contentModifier,
+                    )
+                }
+            }
+            composable<TutorialSlideshowRoute> {
+                TutorialScaffold(navController = navController) { contentModifier ->
+                    TutorialSlideshowFullScreen(
+                        onDismissed = { navController.popBackStack<TutorialSlideshowRoute>(inclusive = true) },
+                        modifier = contentModifier,
+                    )
+                }
+            }
+            composable<ClickCountGameRoute> {
+                KeepScreenOn()
+                TutorialScaffold(navController = navController, isTopBarHiddenOnCompactHeight = true) {
+                    contentModifier ->
+                    ClickCountGameScreen(
+                        onExit = { navController.popBackStack<ClickCountGameRoute>(inclusive = true) },
+                        modifier = contentModifier,
+                    )
+                }
+            }
+            composable<TimingGameRoute> {
+                KeepScreenOn()
+                TutorialScaffold(navController = navController, isTopBarHiddenOnCompactHeight = true) {
+                    contentModifier ->
+                    TimingGameScreen(
+                        onExit = { navController.popBackStack<TimingGameRoute>(inclusive = true) },
+                        modifier = contentModifier,
+                    )
+                }
             }
         }
-        composable<TutorialSlideshowRoute> {
-            TutorialScaffold(onNavigateUp = onNavigateUp) { contentModifier ->
-                TutorialSlideshowFullScreen(
-                    onDismissed = { navController.popBackStack() },
-                    modifier = contentModifier,
-                )
-            }
-        }
-        composable<ClickCountGameRoute> {
-            TutorialScaffold(onNavigateUp = onNavigateUp, isTopBarHiddenOnCompactHeight = true) { contentModifier ->
-                ClickCountGameScreen(
-                    onExit = { navController.popBackStack<ClickCountGameRoute>(inclusive = true) },
-                    modifier = contentModifier,
-                )
-            }
-        }
-        composable<TimingGameRoute> {
-            TutorialScaffold(onNavigateUp = onNavigateUp, isTopBarHiddenOnCompactHeight = true) { contentModifier ->
-                TimingGameScreen(
-                    onExit = { navController.popBackStack<TimingGameRoute>(inclusive = true) },
-                    modifier = contentModifier,
-                )
-            }
-        }
+    }
+}
+
+/** The game runs with a scenario and no user input for a while: the screen must not turn off meanwhile. */
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
     }
 }
 
@@ -127,7 +139,7 @@ internal fun TutorialNavHost(onExit: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TutorialScaffold(
-    onNavigateUp: () -> Unit,
+    navController: NavController,
     isScrollable: Boolean = false,
     isTopBarHiddenOnCompactHeight: Boolean = false,
     content: @Composable (Modifier) -> Unit,
@@ -142,7 +154,8 @@ private fun TutorialScaffold(
             if (isTopBarVisible) {
                 AppTopBar(
                     title = stringResource(R.string.activity_tutorial_name),
-                    onNavigateUp = onNavigateUp,
+                    // Popping the root category also pops the now empty tutorial graph
+                    onNavigateUp = dropUnlessResumed { navController.popBackStack() },
                     scrollBehavior = scrollBehavior,
                 )
             }
