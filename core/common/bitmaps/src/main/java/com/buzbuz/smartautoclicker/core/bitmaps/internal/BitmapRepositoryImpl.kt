@@ -14,12 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.bitmaps
+package com.buzbuz.smartautoclicker.core.bitmaps.internal
 
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.core.graphics.createBitmap
 import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
+import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
+import com.buzbuz.smartautoclicker.core.bitmaps.CONDITION_FILE_PREFIX
 import kotlinx.coroutines.runBlocking
 import java.io.PrintWriter
 import javax.inject.Inject

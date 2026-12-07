@@ -17,11 +17,12 @@
 package com.buzbuz.smartautoclicker.core.bitmaps.di
 
 import android.content.Context
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapLRUCache
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
-import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepositoryImpl
-import com.buzbuz.smartautoclicker.core.bitmaps.ConditionBitmapsDataSource
 
+import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
+import com.buzbuz.smartautoclicker.core.bitmaps.internal.AppDataDir
+import com.buzbuz.smartautoclicker.core.bitmaps.internal.BitmapRepositoryImpl
+
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,17 +34,17 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object BitmapsHiltModule {
+internal abstract class BitmapsModule {
 
-    @Provides
+    @Binds
     @Singleton
-    fun providesAppDataDir(@ApplicationContext context: Context): File =
-        context.filesDir
+    abstract fun bindBitmapRepository(impl: BitmapRepositoryImpl): BitmapRepository
 
-    @Provides
-    @Singleton
-    internal fun providesBitmapRepository(
-        bitmapLRUCache: BitmapLRUCache,
-        conditionBitmapsDataSource: ConditionBitmapsDataSource,
-    ): BitmapRepository = BitmapRepositoryImpl(bitmapLRUCache, conditionBitmapsDataSource)
+    companion object {
+
+        @Provides
+        @AppDataDir
+        fun providesAppDataDir(@ApplicationContext context: Context): File =
+            context.filesDir
+    }
 }

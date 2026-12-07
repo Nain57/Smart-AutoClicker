@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.bitmaps
+package com.buzbuz.smartautoclicker.core.bitmaps.internal
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -36,7 +36,7 @@ import javax.inject.Inject
 
 internal class ConditionBitmapsDataSource @Inject constructor(
     @param:Dispatcher(HiltCoroutineDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
-    private val appDataDir: File,
+    @param:AppDataDir private val appDataDir: File,
 ) {
 
     suspend fun saveBitmap(bitmap: Bitmap, prefix: String) : String {

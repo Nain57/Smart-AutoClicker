@@ -20,14 +20,20 @@ import android.graphics.Bitmap
 import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.FILE_EXTENSION_PNG
 
-/** Manages the bitmaps for the application. */
+/**
+ * Manages the bitmaps for the application.
+ *
+ * Image condition bitmaps are stored as PNG files in the application files directory, and referenced by their path
+ * relative to it. Loaded bitmaps are kept in a memory cache, shared with the display recorder bitmaps.
+ */
 interface BitmapRepository : Dumpable {
 
     /**
      * Save the provided bitmap into the persistent memory.
-     * If the bitmap is already saved, does nothing.
+     * The file name is derived from the bitmap content: if an identical bitmap is already saved, does nothing.
      *
      * @param bitmap the bitmap to be saved on the persistent memory.
+     * @param prefix the prefix of the file name, usually [CONDITION_FILE_PREFIX].
      *
      * @return the path of the bitmap.
      */
@@ -36,7 +42,7 @@ interface BitmapRepository : Dumpable {
     /**
      * Load a bitmap.
      * If it was already loaded, returns immediately with the value from the cache. If not, load it from the persistent
-     * memory.
+     * memory, downsampled as close as possible to the requested size without being smaller.
      *
      * @param path the path of the bitmap.
      * @param width the width of the bitmap.
@@ -47,12 +53,15 @@ interface BitmapRepository : Dumpable {
     suspend fun getImageConditionBitmap(path: String, width: Int, height: Int) : Bitmap?
 
     /**
-     * Get the bitmap for the display recorder
+     * Get the bitmap for the display recorder.
+     * The same bitmap instance is returned for a given size while it stays in the cache, allowing to reuse it for
+     * each captured frame.
      *
      * @param width the width of the bitmap.
      * @param height the height of the bitmap.
      *
-     * @return the loaded bitmap, or null if the path is invalid
+     * @return the bitmap for the display recorder.
+     * @throws IllegalStateException if the bitmap can't be created.
      */
     fun getDisplayRecorderBitmap(width: Int, height: Int): Bitmap
 
@@ -64,13 +73,14 @@ interface BitmapRepository : Dumpable {
     suspend fun deleteImageConditionBitmaps(paths: List<String>)
 
     /**
-     * Migrate the provided legacy bitmap into the new format.
+     * Migrate the provided legacy bitmap (raw pixel data, pre 3.4.0) into the PNG format.
+     * The legacy file is deleted once loaded.
      *
      * @param path the path of the bitmap to be migrated.
      * @param width the width of the bitmap.
      * @param height the height of the bitmap.
      *
-     * @return true if the migration was successful, false otherwise.
+     * @return the path of the migrated bitmap, or null if the legacy bitmap can't be loaded.
      */
     suspend fun migrateImageConditionBitmap(path: String, width: Int, height: Int): String?
 
