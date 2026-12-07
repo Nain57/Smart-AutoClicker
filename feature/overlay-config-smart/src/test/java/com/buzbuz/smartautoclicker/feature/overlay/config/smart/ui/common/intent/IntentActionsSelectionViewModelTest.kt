@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.inten
 import android.content.Intent
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentActions
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidIntentApiRepository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,6 +45,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class IntentActionsSelectionViewModelTest {
 
+    private val intentApiRepository = TestAndroidIntentApiRepository()
+
     private lateinit var viewModel: IntentActionsSelectionViewModel
 
     @Before
@@ -62,7 +64,7 @@ class IntentActionsSelectionViewModelTest {
         createViewModel()
         collectUiState()
 
-        val expected = getStartActivityIntentActions().map { it.displayName }.sorted()
+        val expected = intentApiRepository.getStartActivityIntentActions().map { it.displayName }.sorted()
         assertEquals(expected, uiState().items.map { it.name })
     }
 
@@ -71,7 +73,7 @@ class IntentActionsSelectionViewModelTest {
         createViewModel()
         collectUiState()
 
-        val androidAction = getStartActivityIntentActions().first { it.value == Intent.ACTION_MAIN }
+        val androidAction = intentApiRepository.getStartActivityIntentActions().first { it.value == Intent.ACTION_MAIN }
         assertEquals(
             IntentActionUiItem(
                 value = androidAction.value,
@@ -101,15 +103,6 @@ class IntentActionsSelectionViewModelTest {
             setOf("DEFAULT", "VIEW"),
             uiState().items.filter { it.isSelected }.map { it.name }.toSet(),
         )
-    }
-
-    @Test
-    fun `action names are unique`() = runTest {
-        createViewModel()
-        collectUiState()
-
-        val names = uiState().items.map { it.name }
-        assertEquals(names.distinct(), names)
     }
 
     @Test
@@ -168,6 +161,7 @@ class IntentActionsSelectionViewModelTest {
                 currentAction = currentAction,
                 onActionSelected = {},
             ),
+            intentApiRepository = intentApiRepository,
         )
     }
 

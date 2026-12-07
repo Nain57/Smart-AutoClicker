@@ -19,8 +19,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.inten
 import android.content.Intent
 import android.os.Build
 
-import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastIntentFlags
-import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentFlags
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidIntentApiRepository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,6 +45,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class FlagsSelectionViewModelTest {
 
+    private val intentApiRepository = TestAndroidIntentApiRepository()
+
     private lateinit var viewModel: FlagsSelectionViewModel
 
     @Before
@@ -63,7 +64,7 @@ class FlagsSelectionViewModelTest {
         createViewModel(startActivityFlags = true)
         collectUiState()
 
-        val expected = getStartActivityIntentFlags().map { it.displayName }.sorted()
+        val expected = intentApiRepository.getStartActivityIntentFlags().map { it.displayName }.sorted()
         assertEquals(expected, uiState().items.map { it.name })
     }
 
@@ -72,7 +73,7 @@ class FlagsSelectionViewModelTest {
         createViewModel(startActivityFlags = false)
         collectUiState()
 
-        val expected = getBroadcastIntentFlags().map { it.displayName }.sorted()
+        val expected = intentApiRepository.getBroadcastIntentFlags().map { it.displayName }.sorted()
         assertEquals(expected, uiState().items.map { it.name })
     }
 
@@ -81,7 +82,8 @@ class FlagsSelectionViewModelTest {
         createViewModel(startActivityFlags = true)
         collectUiState()
 
-        val androidFlag = getStartActivityIntentFlags().first { it.value == Intent.FLAG_ACTIVITY_NEW_TASK }
+        val androidFlag = intentApiRepository.getStartActivityIntentFlags()
+            .first { it.value == Intent.FLAG_ACTIVITY_NEW_TASK }
         assertEquals(
             FlagUiItem(
                 value = androidFlag.value,
@@ -140,7 +142,7 @@ class FlagsSelectionViewModelTest {
 
     @Test
     fun `flags without android flag are kept`() = runTest {
-        val androidFlags = getStartActivityIntentFlags().fold(0) { acc, flag -> acc or flag.value }
+        val androidFlags = intentApiRepository.getStartActivityIntentFlags().fold(0) { acc, flag -> acc or flag.value }
         val unknownFlag = (0 until Int.SIZE_BITS).map { 1 shl it }.first { (it and androidFlags) == 0 }
         createViewModel(currentFlags = unknownFlag or Intent.FLAG_ACTIVITY_NEW_TASK)
 
@@ -156,6 +158,7 @@ class FlagsSelectionViewModelTest {
                 startActivityFlags = startActivityFlags,
                 onFlagsSelected = {},
             ),
+            intentApiRepository = intentApiRepository,
         )
     }
 

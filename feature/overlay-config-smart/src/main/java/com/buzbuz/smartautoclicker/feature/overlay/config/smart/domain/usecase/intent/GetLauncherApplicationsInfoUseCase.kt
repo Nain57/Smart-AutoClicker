@@ -16,14 +16,10 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent
 
-import android.content.Context
-
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.common.intents.application.getAllAndroidApplicationsInfo
-
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -32,14 +28,14 @@ import javax.inject.Inject
 
 /** Lists the activities visible on the Android launcher, from the caller coroutine. */
 class GetLauncherApplicationsInfoUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    private val applicationsRepository: AndroidApplicationsRepository,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     /** @return the info of the launcher activities, sorted by application name, ignoring the case. */
     suspend operator fun invoke(): List<AndroidApplicationInfo> =
         withContext(ioDispatcher) {
-            context.packageManager.getAllAndroidApplicationsInfo()
+            applicationsRepository.getLauncherApplicationsInfo()
                 .sortedBy { it.name.lowercase() }
         }
 }

@@ -14,32 +14,41 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.intents.application
+package com.buzbuz.smartautoclicker.core.common.intents.internal.application
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
-import android.graphics.drawable.Drawable
 import android.os.Build
 
-data class AndroidApplicationInfo(
-    val componentName: ComponentName,
-    val name: String,
-    val icon: Drawable,
-)
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 
-fun PackageManager.getApplicationLabel(intent: Intent): String? =
-    resolveActivityCompat(intent, 0)?.loadLabel(this)?.toString()
+import dagger.hilt.android.qualifiers.ApplicationContext
 
-fun PackageManager.getAndroidApplicationInfo(intent: Intent): AndroidApplicationInfo? =
-    resolveActivityCompat(intent, 0)?.toAndroidApplicationInfo(this)
+import javax.inject.Inject
 
-fun PackageManager.getAllAndroidApplicationsInfo(): List<AndroidApplicationInfo> =
-    queryIntentActivitiesCompat(
-        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-        0,
-    ).mapNotNull { it.toAndroidApplicationInfo(this) }
+internal class AndroidApplicationsRepositoryImpl @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : AndroidApplicationsRepository {
+
+    private val packageManager: PackageManager
+        get() = context.packageManager
+
+    override fun getApplicationLabel(intent: Intent): String? =
+        packageManager.resolveActivityCompat(intent, 0)?.loadLabel(packageManager)?.toString()
+
+    override fun getApplicationInfo(intent: Intent): AndroidApplicationInfo? =
+        packageManager.resolveActivityCompat(intent, 0)?.toAndroidApplicationInfo(packageManager)
+
+    override fun getLauncherApplicationsInfo(): List<AndroidApplicationInfo> =
+        packageManager.queryIntentActivitiesCompat(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+            0,
+        ).mapNotNull { it.toAndroidApplicationInfo(packageManager) }
+}
 
 private fun ResolveInfo.toAndroidApplicationInfo(packageManager: PackageManager): AndroidApplicationInfo? =
     activityInfo?.let { info ->

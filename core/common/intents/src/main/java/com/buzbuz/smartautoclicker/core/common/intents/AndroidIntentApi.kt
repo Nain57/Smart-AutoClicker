@@ -18,23 +18,16 @@ package com.buzbuz.smartautoclicker.core.common.intents
 
 import android.net.Uri
 
-import com.buzbuz.smartautoclicker.core.common.intents.actions.getAndroidAPIStartActivityIntentActions
-import com.buzbuz.smartautoclicker.core.common.intents.actions.toAndroidIntentActions
-import com.buzbuz.smartautoclicker.core.common.intents.flags.getAndroidAPIBroadcastIntentFlags
-import com.buzbuz.smartautoclicker.core.common.intents.flags.getAndroidAPIStartActivityIntentFlags
-import com.buzbuz.smartautoclicker.core.common.intents.flags.toAndroidIntentFlags
-
+/**
+ * A constant of the Android [android.content.Intent] API, such as an action or a flag.
+ *
+ * @param Value the type of the constant: [String] for an action, [Int] for a flag.
+ * @param value the value of the constant, as used in an intent.
+ * @param displayName the name of the constant to display to the user, without its prefix.
+ * @param helpUri the Android documentation of the constant.
+ */
 data class AndroidIntentApi<Value>(
     val value: Value,
     val displayName: String,
     val helpUri: Uri,
 )
-
-fun getStartActivityIntentActions(): List<AndroidIntentApi<String>> =
-    getAndroidAPIStartActivityIntentActions().toAndroidIntentActions()
-
-fun getStartActivityIntentFlags(): List<AndroidIntentApi<Int>> =
-    getAndroidAPIStartActivityIntentFlags().toAndroidIntentFlags()
-
-fun getBroadcastIntentFlags(): List<AndroidIntentApi<Int>> =
-    getAndroidAPIBroadcastIntentFlags().toAndroidIntentFlags()

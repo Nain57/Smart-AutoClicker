@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.intents.flags
+package com.buzbuz.smartautoclicker.core.common.intents.internal.flags
 
 import android.content.Intent
 import android.os.Build

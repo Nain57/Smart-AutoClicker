@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.action.ActionUiItem
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidApplicationsRepository
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,7 +47,7 @@ class GetActionUiItemUseCaseTest {
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        useCase = GetActionUiItemUseCase(context)
+        useCase = GetActionUiItemUseCase(context, TestAndroidApplicationsRepository())
     }
 
     @Test

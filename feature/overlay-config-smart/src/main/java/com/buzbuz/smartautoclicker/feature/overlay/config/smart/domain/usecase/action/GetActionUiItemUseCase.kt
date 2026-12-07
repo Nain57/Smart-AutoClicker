@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import android.content.Context
 
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.action.ActionUiItem
@@ -29,6 +30,7 @@ import javax.inject.Inject
 
 class GetActionUiItemUseCase @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val applicationsRepository: AndroidApplicationsRepository,
 ) {
 
     /**
@@ -40,7 +42,7 @@ class GetActionUiItemUseCase @Inject constructor(
             id = action.id,
             icon = action.getIconRes(),
             name = action.name.orEmpty(),
-            description = action.getActionDescription(context, parent, isInError),
+            description = action.getActionDescription(context, applicationsRepository, parent, isInError),
             isInError = isInError,
         )
 }

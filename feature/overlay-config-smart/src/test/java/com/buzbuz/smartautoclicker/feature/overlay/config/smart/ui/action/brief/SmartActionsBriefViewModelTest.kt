@@ -52,6 +52,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.select
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.CreateNewActionUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.GetActionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.action.GetEditedEventActionsUseCase
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidApplicationsRepository
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -542,7 +543,10 @@ class SmartActionsBriefViewModelTest {
             destination = SmartActionsBriefDestination(initialFocusedIndex),
             editionRepository = mockEditionRepository,
             smartProcessingRepository = mockSmartProcessingRepository,
-            getEditedEventActions = GetEditedEventActionsUseCase(mockEditionRepository, GetActionUiItemUseCase(context)),
+            getEditedEventActions = GetEditedEventActionsUseCase(
+                mockEditionRepository,
+                GetActionUiItemUseCase(context, TestAndroidApplicationsRepository()),
+            ),
             getActionBriefVisualization = mockGetActionBriefVisualization,
             getImageConditionBitmap = mockGetImageConditionBitmap,
             tutorialRepository = mockTutorialRepository,

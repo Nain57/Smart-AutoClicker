@@ -16,11 +16,15 @@
  */
 package com.buzbuz.smartautoclicker.core.common.intents.di
 
+import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApiRepository
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
+import com.buzbuz.smartautoclicker.core.common.intents.internal.AndroidIntentApiRepositoryImpl
+import com.buzbuz.smartautoclicker.core.common.intents.internal.application.AndroidApplicationsRepositoryImpl
+import com.buzbuz.smartautoclicker.core.common.intents.internal.thirdparty.MacroDroidConnector
+import com.buzbuz.smartautoclicker.core.common.intents.internal.thirdparty.TaskerConnector
+import com.buzbuz.smartautoclicker.core.common.intents.internal.thirdparty.ThirdPartyRepositoryImpl
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyConnector
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
-import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.MacroDroidConnector
-import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.TaskerConnector
-import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal.ThirdPartyRepositoryImpl
 
 import dagger.Binds
 import dagger.Module
@@ -31,6 +35,12 @@ import dagger.multibindings.IntoSet
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class IntentsModule {
+
+    @Binds
+    abstract fun bindAndroidIntentApiRepository(impl: AndroidIntentApiRepositoryImpl): AndroidIntentApiRepository
+
+    @Binds
+    abstract fun bindAndroidApplicationsRepository(impl: AndroidApplicationsRepositoryImpl): AndroidApplicationsRepository
 
     @Binds
     abstract fun bindThirdPartyRepository(impl: ThirdPartyRepositoryImpl): ThirdPartyRepository

@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatte
 
 import android.content.Context
 import androidx.annotation.DrawableRes
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -44,11 +45,16 @@ internal fun Action.getIconRes(): Int = when (this) {
     is SetText -> getSetTextIconRes()
 }
 
-internal fun Action.getActionDescription(context: Context, parent: Event?, inError: Boolean): String = when (this) {
+internal fun Action.getActionDescription(
+    context: Context,
+    applicationsRepository: AndroidApplicationsRepository,
+    parent: Event?,
+    inError: Boolean,
+): String = when (this) {
     is Click -> getDescription(context, parent, inError)
     is Gesture -> getDescription(context, inError)
     is Pause -> getDescription(context, inError)
-    is Intent -> getDescription(context, inError)
+    is Intent -> getDescription(context, applicationsRepository, inError)
     is ToggleEvent -> getDescription(context, inError)
     is ChangeCounter -> getDescription(context, parent, inError)
     is Notification -> getDescription(context, inError)

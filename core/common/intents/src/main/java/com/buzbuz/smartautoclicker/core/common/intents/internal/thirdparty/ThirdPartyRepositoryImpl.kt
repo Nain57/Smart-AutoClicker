@@ -14,24 +14,22 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal
+package com.buzbuz.smartautoclicker.core.common.intents.internal.thirdparty
 
-import android.content.Context
-
-import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
-import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyConnector
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
+import javax.inject.Singleton
 
-internal class MacroDroidConnector @Inject constructor(
-    @ApplicationContext context: Context,
-    @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
-) : BroadcastThirdPartyConnector(
-    context = context,
-    ioDispatcher = ioDispatcher,
-    app = ThirdPartyApp.MACRODROID,
-    packageNames = listOf("com.arlosoft.macrodroid"),
-)
+@Singleton
+internal class ThirdPartyRepositoryImpl @Inject constructor(
+    connectors: Set<@JvmSuppressWildcards ThirdPartyConnector>,
+) : ThirdPartyRepository {
+
+    private val connectorByApp: Map<ThirdPartyApp, ThirdPartyConnector> = connectors.associateBy { it.app }
+
+    override fun getConnector(app: ThirdPartyApp): ThirdPartyConnector =
+        connectorByApp.getValue(app)
+}

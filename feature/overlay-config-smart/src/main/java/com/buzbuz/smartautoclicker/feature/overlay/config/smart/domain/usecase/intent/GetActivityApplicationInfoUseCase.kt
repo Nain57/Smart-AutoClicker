@@ -17,15 +17,12 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.intent
 
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
-import com.buzbuz.smartautoclicker.core.common.intents.application.getAndroidApplicationInfo
-
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -34,14 +31,14 @@ import javax.inject.Inject
 
 /** Resolves the name and icon of the application owning an activity, from the caller coroutine. */
 class GetActivityApplicationInfoUseCase @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+    private val applicationsRepository: AndroidApplicationsRepository,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     /** @return the info of the application of the activity, or null if it can't be found on the device. */
     suspend operator fun invoke(componentName: ComponentName): AndroidApplicationInfo? =
         withContext(ioDispatcher) {
-            context.packageManager.getAndroidApplicationInfo(
+            applicationsRepository.getApplicationInfo(
                 Intent(Intent.ACTION_MAIN).setComponent(componentName)
             )
         }

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.intents.thirdparty.internal
+package com.buzbuz.smartautoclicker.core.common.intents.internal.thirdparty
 
 import android.app.Application
 import android.content.ComponentName

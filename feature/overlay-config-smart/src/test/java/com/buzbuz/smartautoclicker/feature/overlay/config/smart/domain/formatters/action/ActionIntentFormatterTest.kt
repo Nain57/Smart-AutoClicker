@@ -16,14 +16,20 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.action
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent as AndroidIntent
 import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationInfo
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentTarget
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getTexts
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidApplicationsRepository
+
+import io.mockk.mockk
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -37,6 +43,7 @@ import org.robolectric.annotation.Config
 class ActionIntentFormatterTest {
 
     private val context: Context = RuntimeEnvironment.getApplication()
+    private val applicationsRepository = TestAndroidApplicationsRepository()
 
     @Test
     fun `third party app intent is described with its app and message`() {
@@ -45,7 +52,8 @@ class ActionIntentFormatterTest {
 
             assertEquals(
                 "${context.getString(app.getTexts().nameRes)} · Morning routine",
-                intent(target, appMessage = "Morning routine").getDescription(context, inError = false),
+                intent(target, appMessage = "Morning routine")
+                    .getDescription(context, applicationsRepository, inError = false),
             )
         }
     }
@@ -54,7 +62,23 @@ class ActionIntentFormatterTest {
     fun `custom intent is described with its action`() {
         assertEquals(
             context.getString(R.string.item_intent_details, "ACTION"),
-            intent(IntentTarget.RAW, intentAction = "com.example.ACTION").getDescription(context, inError = false),
+            intent(IntentTarget.RAW, intentAction = "com.example.ACTION")
+                .getDescription(context, applicationsRepository, inError = false),
+        )
+    }
+
+    @Test
+    fun `start activity intent is described with the application of its component`() {
+        applicationsRepository.testApplications = listOf(AndroidApplicationInfo(COMPONENT_NAME, "Example", mockk()))
+
+        assertEquals(
+            context.getString(R.string.item_intent_details_start_activity, "Example"),
+            intent(
+                target = IntentTarget.RAW,
+                intentAction = AndroidIntent.ACTION_MAIN,
+                isBroadcast = false,
+                componentName = COMPONENT_NAME,
+            ).getDescription(context, applicationsRepository, inError = false),
         )
     }
 
@@ -63,19 +87,28 @@ class ActionIntentFormatterTest {
         IntentTarget.entries.forEach { target ->
             assertEquals(
                 context.getString(R.string.item_error_action_invalid_generic),
-                intent(target).getDescription(context, inError = true),
+                intent(target).getDescription(context, applicationsRepository, inError = true),
             )
         }
     }
 
-    private fun intent(target: IntentTarget, intentAction: String? = null, appMessage: String? = null) = Intent(
+    private fun intent(
+        target: IntentTarget,
+        intentAction: String? = null,
+        appMessage: String? = null,
+        isBroadcast: Boolean = true,
+        componentName: ComponentName? = null,
+    ) = Intent(
         id = Identifier(id = 1L),
         eventId = Identifier(id = 2L),
         name = "Intent",
         priority = 0,
         target = target,
-        isBroadcast = true,
+        isBroadcast = isBroadcast,
         intentAction = intentAction,
         appMessage = appMessage,
+        componentName = componentName,
     )
 }
+
+private val COMPONENT_NAME = ComponentName("com.example.app", "com.example.app.MainActivity")

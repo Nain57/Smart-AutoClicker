@@ -21,7 +21,7 @@ import android.content.Intent as AndroidIntent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 
-import com.buzbuz.smartautoclicker.core.common.intents.application.getApplicationLabel
+import com.buzbuz.smartautoclicker.core.common.intents.application.AndroidApplicationsRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.formatters.getMessageDisplayName
@@ -33,7 +33,11 @@ import kotlin.reflect.KClass
 internal fun getIntentIconRes(): Int =
     R.drawable.ic_action_send_intent
 
-internal fun Intent.getDescription(context: Context, inError: Boolean): String {
+internal fun Intent.getDescription(
+    context: Context,
+    applicationsRepository: AndroidApplicationsRepository,
+    inError: Boolean,
+): String {
     if (inError) {
         return context.getString(R.string.item_error_action_invalid_generic)
     }
@@ -42,7 +46,7 @@ internal fun Intent.getDescription(context: Context, inError: Boolean): String {
 
     val compName = componentName
     if (!isBroadcast && compName != null) {
-        val appName = context.packageManager.getApplicationLabel(AndroidIntent(intentAction).setComponent(compName))
+        val appName = applicationsRepository.getApplicationLabel(AndroidIntent(intentAction).setComponent(compName))
         if (appName != null) {
             return context.getString(R.string.item_intent_details_start_activity, appName)
         }

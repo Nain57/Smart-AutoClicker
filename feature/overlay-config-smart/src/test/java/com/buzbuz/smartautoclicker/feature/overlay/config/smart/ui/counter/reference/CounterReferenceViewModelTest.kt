@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.a
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetScreenConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.condition.GetTriggerConditionUiItemUseCase
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testEvent
+import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.TestAndroidApplicationsRepository
 
 import io.mockk.every
 import io.mockk.mockk
@@ -99,7 +100,8 @@ class CounterReferenceViewModelTest {
         collectUiState()
         referencedCountersFlow.emit(listOf(referencedCounterA()))
 
-        val item = GetActionUiItemUseCase(context)(changeCounterAction(COUNTER_A), event)
+        val getActionUiItem = GetActionUiItemUseCase(context, TestAndroidApplicationsRepository())
+        val item = getActionUiItem(changeCounterAction(COUNTER_A), event)
         assertEquals(
             listOf(
                 CounterReferenceUiItem(
@@ -180,7 +182,7 @@ class CounterReferenceViewModelTest {
         viewModel = CounterReferenceViewModel(
             destination = CounterReferenceDestination(counterName, type),
             getReferencedCountersUseCase = mockGetReferencedCounters,
-            getActionUiItem = GetActionUiItemUseCase(context),
+            getActionUiItem = GetActionUiItemUseCase(context, TestAndroidApplicationsRepository()),
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
         )

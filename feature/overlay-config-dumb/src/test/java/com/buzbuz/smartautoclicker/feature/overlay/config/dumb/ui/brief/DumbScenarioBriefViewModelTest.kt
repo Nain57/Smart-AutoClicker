@@ -41,8 +41,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.actions.copy.t
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.actions.gesture.toGestureDescription
 import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.actions.selection.DumbActionType
 
+import io.mockk.Deregisterable
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.registerInstanceFactory
 import io.mockk.slot
 import io.mockk.verify
 
@@ -98,8 +100,15 @@ class DumbScenarioBriefViewModelTest {
     private lateinit var context: Context
     private lateinit var viewModel: DumbScenarioBriefViewModel
 
+    /**
+     * Matching a `() -> Unit` argument needs a placeholder instance of Function0. Under Robolectric, MockK's
+     * proxy for it can fail and fall back to instantiating the interface itself, depending on test order.
+     */
+    private lateinit var listenerFactory: Deregisterable
+
     @Before
     fun setUp() {
+        listenerFactory = registerInstanceFactory<() -> Unit> { object : () -> Unit { override fun invoke() = Unit } }
         Dispatchers.setMain(testDispatcher)
         context = RuntimeEnvironment.getApplication()
         viewModel = DumbScenarioBriefViewModel(
@@ -111,6 +120,7 @@ class DumbScenarioBriefViewModelTest {
 
     @After
     fun tearDown() {
+        listenerFactory.deregister()
         Dispatchers.resetMain()
     }
 

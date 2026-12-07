@@ -20,7 +20,11 @@ import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.core.common.intents.R
 
-/** Groups of [SystemBroadcast], in display order. */
+/**
+ * Groups of [SystemBroadcast], in display order.
+ *
+ * @param nameRes the name of the group.
+ */
 enum class SystemBroadcastCategory(@param:StringRes val nameRes: Int) {
     SCREEN(R.string.system_broadcast_category_screen),
     POWER(R.string.system_broadcast_category_power),

@@ -20,8 +20,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApi
-import com.buzbuz.smartautoclicker.core.common.intents.getBroadcastIntentFlags
-import com.buzbuz.smartautoclicker.core.common.intents.getStartActivityIntentFlags
+import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApiRepository
 import com.buzbuz.smartautoclicker.core.common.overlays.di.OverlayViewModel
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayDestination
 
@@ -38,12 +37,14 @@ import javax.inject.Inject
 @OverlayViewModel
 class FlagsSelectionViewModel @Inject constructor(
     destination: OverlayDestination,
+    intentApiRepository: AndroidIntentApiRepository,
 ) : ViewModel() {
 
     private val args = destination as FlagsSelectionDestination
 
     private val androidFlags: List<AndroidIntentApi<Int>> =
-        (if (args.startActivityFlags) getStartActivityIntentFlags() else getBroadcastIntentFlags())
+        (if (args.startActivityFlags) intentApiRepository.getStartActivityIntentFlags()
+        else intentApiRepository.getBroadcastIntentFlags())
             .sortedBy { flag -> flag.displayName }
 
     private val selectedFlags: MutableStateFlow<Int> = MutableStateFlow(args.currentFlags)
