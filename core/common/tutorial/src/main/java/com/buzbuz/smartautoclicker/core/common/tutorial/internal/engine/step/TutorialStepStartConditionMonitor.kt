@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step
+package com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
@@ -22,8 +22,8 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectController
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.subject.QuickClickGameEngine
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.subject.QuickClickGameEngine
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.monitoredOverlayType
 
 import kotlinx.coroutines.CoroutineDispatcher

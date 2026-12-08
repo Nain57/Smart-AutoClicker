@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.tutorial.impl
+package com.buzbuz.smartautoclicker.core.common.tutorial.internal
 
 import android.content.Intent
 import android.util.Log
@@ -32,10 +32,10 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialSubjectCo
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.data.TipsStateDataSource
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.data.TutorialCompletionStateDataSource
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.TutorialEngine
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TipsStateDataSource
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TutorialCompletionStateDataSource
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.TutorialEngine
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

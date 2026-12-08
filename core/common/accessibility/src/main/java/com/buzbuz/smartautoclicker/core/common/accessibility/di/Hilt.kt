@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.accessibility.di
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
-import com.buzbuz.smartautoclicker.core.common.accessibility.impl.LocalAccessibilityServiceConnectionImpl
+import com.buzbuz.smartautoclicker.core.common.accessibility.internal.LocalAccessibilityServiceConnectionImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

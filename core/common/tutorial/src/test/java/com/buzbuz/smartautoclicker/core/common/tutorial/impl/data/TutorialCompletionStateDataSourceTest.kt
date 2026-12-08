@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.base.PreferencesDataStore
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.TutorialSubject
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TutorialCompletionStateDataSource
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

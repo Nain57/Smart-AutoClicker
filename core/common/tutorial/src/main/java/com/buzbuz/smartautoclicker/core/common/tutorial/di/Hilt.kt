@@ -18,8 +18,8 @@ package com.buzbuz.smartautoclicker.core.common.tutorial.di
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.TutorialRepositoryImpl
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.TutorialRepositoryImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
 
 import dagger.Module
 import dagger.Provides

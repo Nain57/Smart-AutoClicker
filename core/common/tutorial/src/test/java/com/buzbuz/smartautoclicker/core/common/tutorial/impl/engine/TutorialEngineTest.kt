@@ -29,13 +29,14 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.st
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.TutorialSubject
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.quickclickgame.QuickClickGameRules
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.data.TutorialCompletionStateDataSource
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TutorialCompletionStateDataSource
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepEndConditionMonitor
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepStartConditionMonitor
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepsOrchestrator
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.TutorialEngine
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepEndConditionMonitor
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepStartConditionMonitor
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepsOrchestrator
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi

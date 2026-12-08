@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.accessibility.impl
+package com.buzbuz.smartautoclicker.core.common.accessibility.internal
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
@@ -25,7 +25,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class LocalAccessibilityServiceConnectionImpl @Inject constructor() : LocalAccessibilityServiceConnection {
+internal class LocalAccessibilityServiceConnectionImpl @Inject constructor() : LocalAccessibilityServiceConnection {
 
     private val _localServiceFlow: MutableStateFlow<LocalAccessibilityService?> = MutableStateFlow(null)
     override val localServiceFlow: StateFlow<LocalAccessibilityService?> = _localServiceFlow

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine
+package com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine
 
 import android.util.Log
 
@@ -27,13 +27,13 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.st
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.TutorialSubject
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.data.TutorialCompletionStateDataSource
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepEndConditionMonitor
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepStartConditionMonitor
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.step.TutorialStepsOrchestrator
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.subject.QuickClickGameEngine
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.engine.subject.TimingGameEngine
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TutorialCompletionStateDataSource
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepEndConditionMonitor
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepStartConditionMonitor
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step.TutorialStepsOrchestrator
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.subject.QuickClickGameEngine
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.subject.TimingGameEngine
+import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
