@@ -53,7 +53,7 @@ class DumbGestureResolverTests {
             isRepeatInfinite = false,
             repeatDelayMs = 0L,
             fingers = fingers.toList(),
-        ).toResolvedFingers(AndroidGestureBuilder.createNewBuilder(random = null))
+        ).toResolvedFingers(AndroidGestureBuilder(random = null))
 
     private fun finger(startTimeMs: Long = 0L, vararg motions: DumbGestureFingerMotion): DumbGestureFinger =
         DumbGestureFinger(ID, startTimeMs, motions.toList())
@@ -104,7 +104,7 @@ class DumbGestureResolverTests {
             repeatDelayMs = 0L,
             position = Point(10, 20),
             pressDurationMs = 150L,
-        ).toResolvedFinger(AndroidGestureBuilder.createNewBuilder(random = null))
+        ).toResolvedFinger(AndroidGestureBuilder(random = null))
 
         val segment = finger!!.segments.single()
         assertEquals(FIRST_FINGER_INDEX, finger.index)

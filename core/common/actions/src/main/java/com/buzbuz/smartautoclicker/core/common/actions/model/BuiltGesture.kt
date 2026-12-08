@@ -18,14 +18,20 @@ package com.buzbuz.smartautoclicker.core.common.actions.model
 
 import android.accessibilityservice.GestureDescription
 
+import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
+import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
+
 /**
  * A gesture resolved into what has to be dispatched to the system.
  *
- * @param chains the gestures to dispatch, in order. The gestures of a same chain must be dispatched in one go.
- * @param heldPointer the pointer left down on the screen once the whole gesture is played, or null when the gesture
- * leaves nothing behind.
+ * Only [AndroidGestureBuilder.build] creates one, and it is meant to be given to
+ * [AndroidActionExecutor.dispatchBuiltGesture].
  */
-class BuiltGesture internal constructor(
-    val chains: List<List<GestureDescription>>,
-    val heldPointer: HeldPointer?,
-)
+interface BuiltGesture {
+
+    /** The gestures to dispatch, in order. The gestures of a same chain must be dispatched in one go. */
+    val chains: List<List<GestureDescription>>
+
+    /** The pointer left down on the screen once the whole gesture is played, or null when it leaves nothing behind. */
+    val heldPointer: HeldPointer?
+}

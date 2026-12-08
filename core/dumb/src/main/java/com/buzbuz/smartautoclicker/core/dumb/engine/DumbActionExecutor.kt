@@ -79,7 +79,7 @@ class DumbActionExecutor @Inject constructor(
         name: String,
         resolveFingers: (AndroidGestureBuilder) -> List<ResolvedFinger>,
     ) {
-        val gestureBuilder = AndroidGestureBuilder.createNewBuilder(if (randomize) random else null)
+        val gestureBuilder = AndroidGestureBuilder(if (randomize) random else null)
         val builtGesture = gestureBuilder.build(resolveFingers(gestureBuilder), name) ?: return
 
         repeatable.repeat {

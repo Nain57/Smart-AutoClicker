@@ -16,6 +16,25 @@
  */
 package com.buzbuz.smartautoclicker.core.common.actions.model
 
+import android.app.NotificationManager
+
+import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
+
+/**
+ * A notification to be posted by [AndroidActionExecutor.postNotification].
+ *
+ * The notifications of a same event are grouped together under a summary notification.
+ *
+ * @param actionId the identifier of the action posting the notification. A new notification from the same action
+ * replaces the previous one.
+ * @param eventId the identifier of the event of the action, defining the notification group.
+ * @param title the title of the notification.
+ * @param message the text content of the notification.
+ * @param groupName the name of the notification group, displayed as the title of the summary notification.
+ * @param importance the importance of the notification, defining the channel it is posted on. Must be one of
+ * [NotificationManager.IMPORTANCE_LOW], [NotificationManager.IMPORTANCE_DEFAULT] or
+ * [NotificationManager.IMPORTANCE_HIGH], the notification is dropped otherwise.
+ */
 data class ActionNotificationRequest(
     val actionId: Long,
     val eventId: Long,

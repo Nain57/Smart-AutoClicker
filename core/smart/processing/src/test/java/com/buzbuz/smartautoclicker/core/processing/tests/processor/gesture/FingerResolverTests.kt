@@ -64,7 +64,7 @@ class FingerResolverTests {
 
     @Before
     fun setUp() {
-        resolver = FingerResolver(newProcessingState(), AndroidGestureBuilder.createNewBuilder(random = null))
+        resolver = FingerResolver(newProcessingState(), AndroidGestureBuilder(random = null))
     }
 
     private fun resolve(gesture: Gesture, event: Event = newScreenEvent(), results: ConditionsResults? = null): List<ResolvedFinger> =

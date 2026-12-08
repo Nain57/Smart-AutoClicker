@@ -20,11 +20,18 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 
 import com.buzbuz.smartautoclicker.core.base.Dumpable
+import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
 import com.buzbuz.smartautoclicker.core.common.actions.model.ActionNotificationRequest
 import com.buzbuz.smartautoclicker.core.common.actions.model.BuiltGesture
 import com.buzbuz.smartautoclicker.core.common.actions.model.HeldPointer
 
-interface AndroidActionExecutor: Dumpable {
+/**
+ * Executes the actions of a scenario on the device, through the Android AccessibilityService.
+ *
+ * Gestures are built with an [AndroidGestureBuilder] and dispatched here. The executor also keeps track of the pointer
+ * a gesture may leave down on the screen, which must be carried along by every following gesture until it is released.
+ */
+interface AndroidActionExecutor : Dumpable {
 
     /**
      * Initialize the executor.
@@ -49,14 +56,14 @@ interface AndroidActionExecutor: Dumpable {
     /**
      * The pointer a gesture holding its first finger left down on the screen, or null when nothing is held.
      *
-     * It must be given to AndroidGestureBuilder.build for every gesture dispatched while it is held: the system only
+     * It must be given to [AndroidGestureBuilder.build] for every gesture dispatched while it is held: the system only
      * honours a continuation when the first step of the dispatched gesture holds exactly one stroke for each pointer
      * currently down, so a gesture built without it would have the hold cancelled.
      */
     fun getHeldPointer(): HeldPointer?
 
     /**
-     * Dispatch a gesture built by an AndroidGestureBuilder, and keep track of the pointer it leaves down.
+     * Dispatch a gesture built by an [AndroidGestureBuilder], and keep track of the pointer it leaves down.
      *
      * Method will return only once the whole gesture is dispatched.
      *

@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.common.actions.model
 
 import android.graphics.Point
 
+import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.ResolvedFingerBuilder
+
 import kotlin.math.roundToInt
 
 
@@ -27,8 +29,8 @@ const val FIRST_FINGER_INDEX: Int = 0
 /**
  * A finger with all its positions and durations resolved into the gesture timeline.
  *
- * Randomization is already applied, those values are final. Instances can only be obtained from a
- * [com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.ResolvedFingerBuilder], which guarantees that consecutive segments share their junction point: a continued stroke
+ * Randomization is already applied, those values are final. Instances should be obtained from a
+ * [ResolvedFingerBuilder], which guarantees that consecutive segments share their junction point: a continued stroke
  * is refused by the system unless it starts exactly where the previous one ended.
  *
  * @param index the position of the finger in its gesture, for logging and slicing purposes.

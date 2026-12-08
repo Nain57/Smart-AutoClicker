@@ -76,7 +76,7 @@ internal class ActionExecutor(
     private val random: Random? =
         if (randomize) Random(System.currentTimeMillis()) else null
 
-    private val gestureBuilder: AndroidGestureBuilder = AndroidGestureBuilder.createNewBuilder(random)
+    private val gestureBuilder: AndroidGestureBuilder = AndroidGestureBuilder(random)
     private val fingerResolver: FingerResolver = FingerResolver(processingState, gestureBuilder)
 
 

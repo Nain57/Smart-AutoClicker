@@ -17,20 +17,17 @@
 package com.buzbuz.smartautoclicker.core.common.actions.di
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
-import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutorImpl
+import com.buzbuz.smartautoclicker.core.common.actions.internal.AndroidActionExecutorImpl
+
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object ActionHiltModule {
+internal abstract class ActionsModule {
 
-    @Provides
-    @Singleton
-    internal fun providesActionExecutor(actionExecutor: AndroidActionExecutorImpl): AndroidActionExecutor =
-        actionExecutor
-
+    @Binds
+    abstract fun bindAndroidActionExecutor(impl: AndroidActionExecutorImpl): AndroidActionExecutor
 }
