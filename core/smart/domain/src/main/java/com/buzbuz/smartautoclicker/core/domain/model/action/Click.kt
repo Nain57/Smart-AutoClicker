@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.core.domain.model.action
 import android.graphics.Point
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
-import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.isConditionTargetValidIn
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.literal
@@ -50,9 +49,6 @@ data class Click(
 
     override fun hashCodeNoIds(): Int =
         name.hashCode() + pressDuration.hashCode() + position.hashCode() + offset.hashCode()
-
-
-    override fun deepCopy(): Click = copy(name = "" + name)
 
     /** The click position, or null if it is not a pair of literal coordinates. */
     fun getLiteralPosition(): Point? {

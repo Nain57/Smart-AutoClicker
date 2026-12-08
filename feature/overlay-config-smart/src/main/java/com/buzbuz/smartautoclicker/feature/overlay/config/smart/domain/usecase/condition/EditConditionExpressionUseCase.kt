@@ -60,19 +60,6 @@ class EditConditionExpressionUseCase @Inject constructor(
         }
     }
 
-    /**
-     * Set the same operator between all conditions, keeping the parentheses. It is also set on the first condition,
-     * where it is ignored, for the next new conditions to use it.
-     */
-    fun setAllOperators(@ConditionOperator operator: Int) {
-        updateLinks { conditions ->
-            conditions.map { condition ->
-                if (condition.link.operator == operator) condition
-                else condition.copyWithLink(condition.link.copy(operator = operator))
-            }
-        }
-    }
-
     private fun updateLinks(transform: (List<Condition>) -> List<Condition>) {
         val conditions = editionRepository.editionState.getEditedEventConditions<Condition>() ?: return
         if (conditions.isEmpty()) return

@@ -66,8 +66,6 @@ data class Gesture(
     override fun hashCodeNoIds(): Int =
         name.hashCode() + priority.hashCode() + fingers.hashCode()
 
-    override fun deepCopy(): Gesture = copy(name = "" + name)
-
     /** @return the total duration of the gesture in milliseconds, from its start to the release of the last finger. */
     fun getDurationMs(): Long =
         fingers.maxOfOrNull { finger -> finger.getDurationMs() } ?: 0L

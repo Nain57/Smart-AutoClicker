@@ -631,7 +631,7 @@ class ScreenConditionsBriefViewModelTest {
             getImageConditionBitmap = mockGetImageConditionBitmap,
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
-            getConditionExpression = GetConditionExpressionUseCase(mockEditionRepository),
+            getConditionExpression = GetConditionExpressionUseCase(),
             editConditionExpression = EditConditionExpressionUseCase(mockEditionRepository),
             tutorialRepository = mockTutorialRepository,
         )

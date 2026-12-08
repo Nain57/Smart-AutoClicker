@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.core.common.navigation
 
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DebuggingNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.navigator.QSTileNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.RevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ReviewNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
@@ -34,7 +33,6 @@ interface NavigationEntryPoint {
 
     fun debuggingNavigator(): DebuggingNavigator
     fun dumbConfigNavigator(): DumbConfigNavigator
-    fun qsTileNavigator(): QSTileNavigator
     fun revenueNavigator(): RevenueNavigator
     fun reviewNavigator(): ReviewNavigator
     fun scenarioPickerNavigator(): ScenarioPickerNavigator

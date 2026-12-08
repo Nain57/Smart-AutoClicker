@@ -118,15 +118,6 @@ class ConditionExpressionTests {
     }
 
     @Test
-    fun `move keeps the links in place`() {
-        val moved = example.moveConditionKeepingLinks(from = 0, to = 3)
-
-        assertEquals(listOf("B", "C", "D", "A"), moved.map { it.name })
-        assertEquals(example.map { it.link }, moved.map { it.link })
-        assertEquals("((B OR C) AND D) OR A", moved.text())
-    }
-
-    @Test
     fun `remove cancels the parentheses surrounding only the removed condition`() {
         val conditions = listOf(condition("A"), condition("B", OR, open = 1, close = 1), condition("C", AND))
         assertEquals("A OR C", conditions.removeConditionMergingLinks(1).text())
@@ -282,12 +273,6 @@ class ConditionExpressionTests {
     }
 
     @Test
-    fun `move toward the start keeps the links in place`() {
-        val moved = example.moveConditionKeepingLinks(from = 3, to = 1)
-        assertEquals("((A OR D) AND B) OR C", moved.text())
-    }
-
-    @Test
     fun `remove the first or last condition`() {
         val conditions = listOf(condition("A", open = 1), condition("B", OR, close = 1), condition("C", AND))
         assertEquals("(B) AND C", conditions.removeConditionMergingLinks(0).text())
@@ -304,6 +289,5 @@ class ConditionExpressionTests {
     @Test
     fun `invalid indexes are ignored`() {
         assertSame(example, example.removeConditionMergingLinks(4))
-        assertSame(example, example.moveConditionKeepingLinks(0, 4))
     }
 }

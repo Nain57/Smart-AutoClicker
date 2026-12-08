@@ -122,8 +122,6 @@ class EditedDumbActionsBuilder(
             )
         }
 
-    fun newGestureMotionIdentifier(): Identifier = gestureMotionIdCreator.generateNewIdentifier()
-
     fun createNewDumbGestureFinger(): DumbGestureFinger =
         DumbGestureFinger(
             id = gestureFingerIdCreator.generateNewIdentifier(),

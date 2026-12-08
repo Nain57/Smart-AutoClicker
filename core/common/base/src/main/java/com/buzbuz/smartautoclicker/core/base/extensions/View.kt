@@ -20,23 +20,6 @@ import android.view.View
 import android.view.ViewTreeObserver
 
 
-fun View.doWhenMeasured(closure: () -> Unit) {
-    if (width != 0 && height != 0) {
-        closure()
-        return
-    }
-
-    viewTreeObserver.addOnGlobalLayoutListener(
-        object : ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
-                if (width == 0 && height == 0) return
-                viewTreeObserver.removeOnGlobalLayoutListener(this)
-                closure()
-            }
-        }
-    )
-}
-
 fun View.delayDrawUntil(timeOutMs: Long = DEFAULT_DRAW_DELAY_TIMEOUT_MS, closure: () -> Boolean) {
     val timeOutTs = System.currentTimeMillis() + timeOutMs
 

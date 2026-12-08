@@ -163,7 +163,7 @@ class PlayAssetsModelRemoteDataSourceTest {
         dataSource.downloadRecognitionModel(TEST_ALPHABET) {}
         listenerSlot.captured.onStateUpdate(mockState(AssetPackStatus.COMPLETED))
 
-        val destDir = File(tempFolder.root, TEST_ALPHABET.recognitionModelDataDirPath())
+        val destDir = File(tempFolder.root, "$OCR_MODELS_DATA_DIR/$OCR_RECOGNITION_MODEL_DIR/${TEST_ALPHABET.toRecognitionModelDataDirName()}")
         MODEL_FILES.forEach { file ->
             assertTrue("$file not found in destination", File(destDir, file).exists())
         }

@@ -18,22 +18,11 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.usecase.
 
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
-import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionExpressionValidity.ParenthesesSide
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.EditedListState
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.IEditionState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionError
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiToken
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.utils.testLinkedCondition
-
-import io.mockk.every
-import io.mockk.mockk
-
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,18 +32,11 @@ import org.junit.Test
 
 class GetConditionExpressionUseCaseTest {
 
-    private val conditionsStateFlow = MutableStateFlow(EditedListState<Condition>(null, emptyList(), false, false))
-
-    private val mockEditionState: IEditionState = mockk(relaxed = true)
-    private val mockEditionRepository: EditionRepository = mockk(relaxed = true)
-
     private lateinit var useCase: GetConditionExpressionUseCase
 
     @Before
     fun setUp() {
-        every { mockEditionRepository.editionState } returns mockEditionState
-        every { mockEditionState.editedEventConditionsState } returns conditionsStateFlow
-        useCase = GetConditionExpressionUseCase(mockEditionRepository)
+        useCase = GetConditionExpressionUseCase()
     }
 
     @Test
@@ -133,21 +115,5 @@ class GetConditionExpressionUseCaseTest {
         val closing = useCase(listOf(testLinkedCondition(1L, opening = 1), testLinkedCondition(2L, closing = 4)))
         assertEquals(ConditionExpressionError.TooManyParentheses(1, "C2", ParenthesesSide.CLOSING), closing.error)
         assertEquals(listOf(false, false, true), closing.connectors.map { it.isInError })
-    }
-
-    @Test
-    fun `edited event expression follows the edited conditions`() = runTest {
-        assertNull(useCase.editedEventExpression.first())
-
-        conditionsStateFlow.value = EditedListState(
-            value = listOf(testLinkedCondition(1L), testLinkedCondition(2L, OR)),
-            itemValidity = listOf(true, true),
-            hasChanged = true,
-            canBeSaved = true,
-        )
-
-        val expression = useCase.editedEventExpression.first()!!
-        assertEquals(3, expression.tokens.size)
-        assertEquals(3, expression.connectors.size)
     }
 }

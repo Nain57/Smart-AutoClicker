@@ -24,11 +24,7 @@ interface OCRModelsRepository {
 
     val recognitionModels: Flow<Set<OCRModel.Recognition>>
 
-    fun refreshOcrModels()
-
     suspend fun getDetectionModel(): OCRModel.Detection?
-
-    suspend fun getRecognitionModel(alphabet: OCRAlphabet): OCRModel.Recognition?
 
     suspend fun getRecognitionModelPath(alphabet: OCRAlphabet): String?
 

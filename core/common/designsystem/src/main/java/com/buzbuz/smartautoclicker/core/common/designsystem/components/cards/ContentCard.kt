@@ -48,7 +48,7 @@ enum class CardStyle { Elevated, Filled, Outlined }
  * Clickable when [onClick] is set.
  *
  * @param titleAction displayed at the end of the [title], usually a [TitleIconButton]. Ignored without title.
- * @param contentPadding padding around the title and the content. Use [NoCardPadding] for edge to edge content.
+ * @param contentPadding padding around the title and the content.
  * @param border border drawn around the card, replacing the default one of the [CardStyle.Outlined] style.
  */
 @Composable
@@ -137,8 +137,6 @@ private fun CardTitle(title: String, action: (@Composable () -> Unit)?) {
         action()
     }
 }
-
-val NoCardPadding: PaddingValues = PaddingValues()
 
 private val CardDefaultPadding: PaddingValues
     @Composable get() = PaddingValues(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m)

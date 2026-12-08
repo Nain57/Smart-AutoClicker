@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,10 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action
+package com.buzbuz.smartautoclicker.core.database.backup
 
-interface OnActionConfigCompleteListener {
-    fun onConfirmClicked()
-    fun onDeleteClicked()
-    fun onDismissClicked()
-}
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
+import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackupDecodeResult
+
+internal fun SmartScenarioBackupDecodeResult.backupOrNull(): SmartScenarioBackup? =
+    (this as? SmartScenarioBackupDecodeResult.Decoded)?.backup

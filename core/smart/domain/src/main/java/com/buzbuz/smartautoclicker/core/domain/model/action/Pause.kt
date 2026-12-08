@@ -38,7 +38,4 @@ data class Pause(
 
     override fun hashCodeNoIds(): Int =
         name.hashCode() + pauseDuration.hashCode()
-
-
-    override fun deepCopy(): Pause = copy(name = "" + name)
 }

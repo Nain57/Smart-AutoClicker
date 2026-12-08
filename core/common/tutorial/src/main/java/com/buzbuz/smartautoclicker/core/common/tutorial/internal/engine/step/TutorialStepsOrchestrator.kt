@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.step
 
-import android.util.Log
-
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,14 +51,6 @@ internal class TutorialStepsOrchestrator @Inject constructor() {
         if (index == INDEX_NO_STEPS) return
 
         setStepIndex(index + 1)
-    }
-
-    fun lastStep() {
-        val index = stepIndex.value
-        if (index == INDEX_NO_STEPS) return
-
-        Log.d(TAG, "Go to last step")
-        setStepIndex(tutorialSteps.value.lastIndex)
     }
 
     fun setStepIndex(newIndex: Int) {
@@ -100,4 +90,3 @@ internal class TutorialStepsOrchestrator @Inject constructor() {
 }
 
 private const val INDEX_NO_STEPS = -1
-private const val TAG = "TutorialStepsOrchestrator"

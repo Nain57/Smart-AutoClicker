@@ -288,13 +288,6 @@ class EditedDumbActionsBuilderTest {
     }
 
     @Test
-    fun ids_motionsIdsSharedWithNewGestureMotionIdentifier() {
-        assertEquals(tempId(1), builder.newGestureMotionIdentifier())
-        assertEquals(tempId(2), builder.createNewDumbGestureMotionMove().id)
-        assertEquals(tempId(3), builder.newGestureMotionIdentifier())
-    }
-
-    @Test
     fun ids_resetOnStartEdition() {
         builder.createNewDumbClick(context)
         builder.createNewDumbGestureFinger()
@@ -303,7 +296,6 @@ class EditedDumbActionsBuilderTest {
 
         assertEquals(tempId(1), builder.createNewDumbClick(context).id)
         assertEquals(tempId(1), builder.createNewDumbGestureFinger().id)
-        assertEquals(tempId(3), builder.newGestureMotionIdentifier())
     }
 
     @Test

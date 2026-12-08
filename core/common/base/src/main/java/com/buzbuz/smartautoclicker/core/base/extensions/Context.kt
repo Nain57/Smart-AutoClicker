@@ -23,21 +23,9 @@ import android.net.Uri
 import android.util.Log
 
 import androidx.core.net.toUri
-import android.util.TypedValue
-
-import androidx.annotation.AttrRes
-import androidx.annotation.ColorInt
 
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserIntent
 import com.buzbuz.smartautoclicker.core.base.data.getOpenWebBrowserPickerIntent
-
-@ColorInt
-fun Context.getThemeColor(@AttrRes colorAttr: Int): Int {
-    val typedValue = TypedValue()
-    theme.resolveAttribute(colorAttr, typedValue, true)
-    return typedValue.data
-}
-
 
 fun Context.safeStartWebBrowserActivity(url: String): Boolean =
     safeStartWebBrowserActivity(url.toUri())

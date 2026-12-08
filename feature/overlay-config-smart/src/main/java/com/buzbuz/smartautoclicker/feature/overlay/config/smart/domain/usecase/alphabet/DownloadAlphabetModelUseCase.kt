@@ -29,7 +29,6 @@ class DownloadAlphabetModelUseCase @Inject constructor(
 
     /** Download the recognition model of [alphabet]. Ignored if it is already installed or downloading. */
     suspend operator fun invoke(alphabet: OCRAlphabet) {
-        // OCRModelsRepository.getRecognitionModel reports a model being downloaded as Downloadable, use the flow instead
         val model = ocrModelsRepository.recognitionModels.first().find { it.alphabet == alphabet } ?: return
         if (model.state != OCRModelState.Downloadable) return
 

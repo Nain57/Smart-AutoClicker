@@ -30,6 +30,4 @@ data class SetText(
 
     override fun hashCodeNoIds(): Int =
         name.hashCode() + text.hashCode() + validateInput.hashCode()
-
-    override fun deepCopy(): SetText = copy(name = "" + name)
 }

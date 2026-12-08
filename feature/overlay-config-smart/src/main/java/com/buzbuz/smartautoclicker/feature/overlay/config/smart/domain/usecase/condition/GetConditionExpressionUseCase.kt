@@ -21,26 +21,15 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionExpressi
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionExpressionValidity
 import com.buzbuz.smartautoclicker.core.domain.model.condition.toConditionExpressionTokens
 import com.buzbuz.smartautoclicker.core.domain.model.condition.validateConditionExpression
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.EditionRepository
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionError
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiState
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionExpressionUiToken
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-
 import javax.inject.Inject
 
 /** Creates the [ConditionExpressionUiState] of a list of conditions. */
-class GetConditionExpressionUseCase @Inject constructor(
-    editionRepository: EditionRepository,
-) {
-
-    /** The expression of the conditions of the edited event. Null while there is no edited event. */
-    val editedEventExpression: Flow<ConditionExpressionUiState?> =
-        editionRepository.editionState.editedEventConditionsState
-            .map { state -> state.value?.let(::invoke) }
+class GetConditionExpressionUseCase @Inject constructor() {
 
     operator fun invoke(conditions: List<Condition>): ConditionExpressionUiState {
         val validity = conditions.validateConditionExpression()

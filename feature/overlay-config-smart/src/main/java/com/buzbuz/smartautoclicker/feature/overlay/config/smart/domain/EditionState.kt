@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
-import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.EventToggle
 import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.IntentExtra
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
@@ -81,17 +80,11 @@ internal class EditionState internal constructor(
     override val allEditedCountersFlow: Flow<List<Counter>> =
         editor.allEditedCounters.filterNotNull()
 
-    override val editedCountersState: Flow<EditedListState<Counter>> =
-        editor.editedCountersListState
-
     override val editedEventGroupState: Flow<EditedElementState<EventGroup>> =
         editor.editedEventGroupState
 
     override val allEditedEventsFlow: Flow<List<Event>> =
         editor.allEditedEvents
-
-    override val editedEventsState: Flow<EditedListState<Event>> =
-        editor.editedEventListState
 
     override val editedEventState: Flow<EditedElementState<Event>> =
         editor.editedEventState
@@ -107,9 +100,6 @@ internal class EditionState internal constructor(
     override val editedScreenConditionState: Flow<EditedElementState<ScreenCondition>> =
         editedConditionState<ScreenCondition>()
 
-    override val editedEventTriggerConditionsState: Flow<EditedListState<TriggerCondition>> =
-        editedEventConditionsState.map { listState -> listState.filterIsInstance<TriggerCondition>() }
-
     override val editedTriggerConditionState: Flow<EditedElementState<TriggerCondition>> =
         editedConditionState<TriggerCondition>()
 
@@ -123,19 +113,9 @@ internal class EditionState internal constructor(
             eventEditor?.actionsEditor?.editedItemState ?: emptyFlow()
         }
 
-    override val editedActionIntentExtrasState: Flow<EditedListState<IntentExtra<out Any>>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor?.actionsEditor?.intentExtraEditor?.listState  ?: emptyFlow()
-        }
-
     override val editedIntentExtraState: Flow<EditedElementState<IntentExtra<out Any>>> =
         editor.currentEventEditor.flatMapLatest { eventEditor ->
             eventEditor?.actionsEditor?.intentExtraEditor?.editedItemState  ?: emptyFlow()
-        }
-
-    override val editedActionEventTogglesState: Flow<EditedListState<EventToggle>> =
-        editor.currentEventEditor.flatMapLatest { eventEditor ->
-            eventEditor?.actionsEditor?.eventToggleEditor?.listState  ?: emptyFlow()
         }
 
     override fun getScenario(): Scenario? =
@@ -180,18 +160,6 @@ internal class EditionState internal constructor(
 
     override fun getEditedIntentExtra(): IntentExtra<out Any>? =
         editor.currentEventEditor.value?.actionsEditor?.intentExtraEditor?.editedItem?.value
-
-    override fun getEditedActionEventToggles(): List<EventToggle>? =
-        editor.currentEventEditor.value?.actionsEditor?.editedItem?.value?.let { action ->
-            if (action is ToggleEvent) action.eventToggles
-            else null
-        }
-
-    override fun isEventIdValidInEditedScenario(eventId: Identifier): Boolean =
-        getAllEditedEvents().find { eventId == it.id } != null
-
-    override fun isEventGroupIdValidInEditedScenario(groupId: Identifier): Boolean =
-        getAllEditedEventGroups().any { groupId == it.id }
 
     override fun isEditedEventReferencedByAction(): Boolean {
         val event = getEditedEvent() ?: return false

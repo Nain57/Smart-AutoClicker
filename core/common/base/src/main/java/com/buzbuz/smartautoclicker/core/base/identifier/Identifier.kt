@@ -45,8 +45,6 @@ data class Identifier(
         if (databaseId != DATABASE_ID_INSERTION && tempId != null)
                 throw IllegalArgumentException("Both ids can't be set")
     }
-
-    fun isInDatabase(): Boolean = databaseId != DATABASE_ID_INSERTION
 }
 
 /** Value to set to [Identifier.databaseId] when willing to insert an item in database. */

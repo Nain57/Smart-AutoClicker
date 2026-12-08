@@ -183,57 +183,6 @@ class TutorialStepsOrchestratorTest {
         assertEquals(emptyList<TutorialStep>(), onNewStep)
     }
 
-    // --- lastStep ---
-
-    @Test
-    fun `lastStep jumps to last step`() {
-        val step2 = makeStep(2)
-        initWith(makeStep(0), makeStep(1), step2)
-
-        orchestrator.lastStep()
-
-        assertEquals(step2, orchestrator.getCurrentStep())
-    }
-
-    @Test
-    fun `lastStep invokes onStepEnded with previous step`() {
-        val step0 = makeStep(0)
-        initWith(step0, makeStep(1), makeStep(2))
-
-        orchestrator.lastStep()
-
-        assertEquals(step0, onStepEnded.first())
-    }
-
-    @Test
-    fun `lastStep invokes onNewStep with last step`() {
-        val step2 = makeStep(2)
-        initWith(makeStep(0), makeStep(1), step2)
-        onNewStep.clear()
-
-        orchestrator.lastStep()
-
-        assertEquals(listOf(step2), onNewStep)
-    }
-
-    @Test
-    fun `lastStep when already on last step invokes onStepEnded again`() {
-        val step0 = makeStep(0)
-        initWith(step0)
-
-        orchestrator.lastStep()
-
-        assertEquals(listOf(step0), onStepEnded)
-    }
-
-    @Test
-    fun `lastStep before init does nothing`() {
-        orchestrator.lastStep()
-
-        assertEquals(0, completionCount)
-        assertEquals(emptyList<TutorialStep>(), onNewStep)
-    }
-
     // --- setStepIndex ---
 
     @Test

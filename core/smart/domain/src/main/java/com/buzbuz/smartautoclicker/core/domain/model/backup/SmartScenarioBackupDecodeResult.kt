@@ -35,6 +35,3 @@ sealed interface SmartScenarioBackupDecodeResult {
      */
     data class Unreadable(val scenarioName: String?) : SmartScenarioBackupDecodeResult
 }
-
-fun SmartScenarioBackupDecodeResult.backupOrNull(): SmartScenarioBackup? =
-    (this as? SmartScenarioBackupDecodeResult.Decoded)?.backup

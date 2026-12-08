@@ -100,29 +100,8 @@ class EditConditionExpressionUseCaseTest {
         conditions = listOf(testLinkedCondition(1L, opening = 1), testLinkedCondition(2L, closing = 1))
 
         useCase.setStartParentheses(1)
-        useCase.setAllOperators(AND)
 
         verify(exactly = 0) { mockEditionRepository.updateEditedEventConditions(any()) }
-    }
-
-    @Test
-    fun `all operators are set, keeping the parentheses`() {
-        conditions = listOf(
-            testLinkedCondition(1L, opening = 1),
-            testLinkedCondition(2L, closing = 1),
-            testLinkedCondition(3L, operator = AND),
-        )
-
-        useCase.setAllOperators(OR)
-
-        assertEquals(
-            listOf(
-                ConditionLink(OR, openingParentheses = 1, closingParentheses = 0),
-                ConditionLink(OR, openingParentheses = 0, closingParentheses = 1),
-                ConditionLink(OR, openingParentheses = 0, closingParentheses = 0),
-            ),
-            links(),
-        )
     }
 
     @Test

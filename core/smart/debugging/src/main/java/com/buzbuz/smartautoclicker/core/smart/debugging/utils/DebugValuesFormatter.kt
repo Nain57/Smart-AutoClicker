@@ -17,23 +17,8 @@
 package com.buzbuz.smartautoclicker.core.smart.debugging.utils
 
 import android.annotation.SuppressLint
-import com.buzbuz.smartautoclicker.core.smart.debugging.domain.model.live.DebugLiveEventOccurrence
 
 /** Format this value as a displayable confidence rate. */
 @SuppressLint("DefaultLocale")
 fun Double.formatDebugConfidenceRate(): String =
     "${String.format("%.2f", (this * 100).coerceIn(0.0, 100.0))} % "
-
-/**
- * Format this image event occurrence conditions results as a displayable text.
- * If only one condition have been fulfilled, use its name. If more are fulfilled, use 'fulfilled/conditionsCount'.
- */
-fun DebugLiveEventOccurrence.formatConditionResultsDisplayText(): String =
-    if (event.conditions.size == 1) {
-        conditionsResults.first().condition.name
-    } else {
-        val fulfilled = conditionsResults.fold(0) { acc, result ->
-            acc + (if (result.isFulfilled) 1 else 0)
-        }
-        "$fulfilled/${event.conditions.size}"
-    }

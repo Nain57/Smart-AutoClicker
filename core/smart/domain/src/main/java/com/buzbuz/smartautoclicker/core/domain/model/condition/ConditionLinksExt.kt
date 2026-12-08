@@ -17,21 +17,6 @@
 package com.buzbuz.smartautoclicker.core.domain.model.condition
 
 /**
- * Move a condition while keeping the expression structure in place: only the conditions move, each position keeps its
- * link.
- *
- * @return the new list, or this list if an index is out of bounds.
- */
-fun List<Condition>.moveConditionKeepingLinks(from: Int, to: Int): List<Condition> {
-    if (from !in indices || to !in indices) return this
-    if (from == to) return this
-
-    val moved = toMutableList()
-    moved.add(to, moved.removeAt(from))
-    return moved.withLinksByPosition(this)
-}
-
-/**
  * Apply the links of [previousOrder] to this list, by position. To be used after a reorder of the conditions, so the
  * expression structure stays in place and only the conditions move.
  */

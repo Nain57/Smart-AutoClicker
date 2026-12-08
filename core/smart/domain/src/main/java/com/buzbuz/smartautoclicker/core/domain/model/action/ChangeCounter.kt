@@ -52,11 +52,6 @@ data class ChangeCounter(
     override fun hashCodeNoIds(): Int =
         name.hashCode() + counterName.hashCode() + operation.hashCode() + operationValue.hashCode()
 
-    override fun deepCopy(): ChangeCounter = copy(
-        name = "" + name,
-        counterName = "" + counterName,
-    )
-
     /**
      * @param conditions the conditions of the event owning this action.
      * @return true if the operand is not a condition, or if its target [isValidIn] [conditions] and, for

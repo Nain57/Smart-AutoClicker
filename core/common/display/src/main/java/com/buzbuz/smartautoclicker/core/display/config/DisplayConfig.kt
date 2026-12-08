@@ -54,8 +54,3 @@ enum class Corner {
     BOTTOM_LEFT,
     BOTTOM_RIGHT,
 }
-
-/** @return true if at least one corner of the display is rounded, false if not. */
-fun DisplayConfig.haveRoundedCorner(): Boolean =
-    if (roundedCorners.isEmpty()) false
-    else roundedCorners.values.find { corner -> corner != null } != null

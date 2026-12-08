@@ -87,7 +87,6 @@ class ObfuscationPlugin : Plugin<Project> {
             shouldRandomize = configPluginExtension.randomize,
             regularApplicationId = configPluginExtension.originalApplicationId,
         )
-        target.setExtraOriginalApplicationId(configPluginExtension.originalApplicationId)
         target.setExtraActualApplicationId(actualAppId)
 
         // Get the component configuration file for references in the code

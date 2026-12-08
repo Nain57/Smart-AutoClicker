@@ -34,9 +34,6 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.condition.ConditionConnectorUiState
@@ -125,10 +122,6 @@ private fun LazyListScope.conditionItem(
         }
     }
 }
-
-@ConditionOperator
-private fun Int.toConditionOperator(): Int =
-    if (this == 0) AND else OR
 
 private const val START_CONNECTOR_KEY = "connectorStart"
 private const val BETWEEN_CONNECTOR_KEY = "connectorBetween"

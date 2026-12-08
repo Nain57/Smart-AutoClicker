@@ -47,9 +47,6 @@ internal fun OCRAlphabet.toRecognitionModelDataDirName(): String =
 internal fun File.recognitionModelDataDir(alphabet: OCRAlphabet): File =
     File(this, alphabet.toRecognitionModelDataDirName())
 
-internal fun OCRAlphabet.recognitionModelDataDirPath(): String =
-    "$OCR_MODELS_DATA_DIR/${OCR_RECOGNITION_MODEL_DIR}/${toRecognitionModelDataDirName()}"
-
 internal fun OCRAlphabet.recognitionModelAssetPackName(): String =
     "$ASSET_PACK_RECOGNITION_MODEL_PREFIX${toRecognitionModelDataDirName()}"
 

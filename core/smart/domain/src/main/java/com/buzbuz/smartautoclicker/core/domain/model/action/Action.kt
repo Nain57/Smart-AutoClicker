@@ -34,9 +34,6 @@ sealed class Action : Identifiable, Completable, Prioritizable {
 
     abstract fun hashCodeNoIds(): Int
 
-    /** @return creates a deep copy of this action. */
-    abstract fun deepCopy(): Action
-
     fun copyBase(
         id: Identifier = this.id,
         eventId: Identifier = this.eventId,

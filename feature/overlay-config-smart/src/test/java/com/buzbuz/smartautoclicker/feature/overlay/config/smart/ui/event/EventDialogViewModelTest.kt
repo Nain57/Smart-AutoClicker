@@ -479,7 +479,7 @@ class EventDialogViewModelTest {
         viewModel = EventDialogViewModel(
             getScreenConditionUiItem = GetScreenConditionUiItemUseCase(context),
             getTriggerConditionUiItem = GetTriggerConditionUiItemUseCase(context),
-            getConditionExpression = GetConditionExpressionUseCase(mockEditionRepository),
+            getConditionExpression = GetConditionExpressionUseCase(),
             getImageConditionBitmap = mockGetImageConditionBitmap,
             editionRepository = mockEditionRepository,
             settingsRepository = mockSettingsRepository,

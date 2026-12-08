@@ -109,10 +109,6 @@ class QSTileRepository @Inject internal constructor(
         bindingsDataSource.bind(binding)
     }
 
-    suspend fun unbindTile(slot: Int) {
-        bindingsDataSource.unbindSlot(slot)
-    }
-
     suspend fun unbindScenarioTile(scenarioId: Long, isSmart: Boolean) {
         bindingsDataSource.unbindScenario(scenarioId, isSmart)
     }

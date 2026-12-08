@@ -121,18 +121,6 @@ class TileBindingsDataSourceTests {
     }
 
     @Test
-    fun `unbind slot removes only that slot`() = runTest(testDispatcher) {
-        val dataSource = createDataSource()
-        dataSource.bind(binding(slot = 1, scenarioId = 10, isSmart = true))
-        dataSource.bind(binding(slot = 2, scenarioId = 20, isSmart = true))
-
-        dataSource.unbindSlot(1)
-        dataSource.unbindSlot(4)
-
-        assertEquals(listOf(binding(slot = 2, scenarioId = 20, isSmart = true)), dataSource.bindings.first())
-    }
-
-    @Test
     fun `unbind scenario removes its slot only`() = runTest(testDispatcher) {
         val dataSource = createDataSource()
         dataSource.bind(binding(slot = 1, scenarioId = 10, isSmart = true))

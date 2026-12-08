@@ -42,6 +42,4 @@ data class SystemAction(
 
     override fun hashCodeNoIds(): Int =
         name.hashCode() + type.hashCode()
-
-    override fun deepCopy(): SystemAction = copy(name = "" + name)
 }

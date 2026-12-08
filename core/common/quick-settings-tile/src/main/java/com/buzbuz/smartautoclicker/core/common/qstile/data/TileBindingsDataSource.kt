@@ -78,10 +78,6 @@ internal class TileBindingsDataSource @Inject constructor(
         }
     }
 
-    suspend fun unbindSlot(slot: Int) {
-        dataStore.edit { preferences -> preferences.removeSlot(slot) }
-    }
-
     suspend fun unbindScenario(scenarioId: Long, isSmart: Boolean) {
         dataStore.edit { preferences ->
             preferences.getBindings()

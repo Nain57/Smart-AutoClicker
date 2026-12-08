@@ -154,13 +154,6 @@ class QSTileRepositoryTests {
     }
 
     @Test
-    fun `unbind tile unbinds the slot`() = runTest {
-        repository.unbindTile(2)
-
-        coVerify(exactly = 1) { mockDataSource.unbindSlot(2) }
-    }
-
-    @Test
     fun `unbind scenario tile unbinds the scenario`() = runTest {
         repository.unbindScenarioTile(scenarioId = 10, isSmart = true)
 

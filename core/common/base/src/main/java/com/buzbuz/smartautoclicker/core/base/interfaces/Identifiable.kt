@@ -23,5 +23,4 @@ interface Identifiable {
 
     fun getDatabaseId(): Long = id.databaseId
     fun getDomainId(): Long? = id.tempId
-    fun getValidId(): Long = id.validId
 }
