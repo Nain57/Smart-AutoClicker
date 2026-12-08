@@ -21,10 +21,10 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.BackupRepository
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportProgress
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportStep
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.BackupRepository
+import com.buzbuz.smartautoclicker.core.common.backup.model.ExportProgress
+import com.buzbuz.smartautoclicker.core.common.backup.model.ExportStep
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType

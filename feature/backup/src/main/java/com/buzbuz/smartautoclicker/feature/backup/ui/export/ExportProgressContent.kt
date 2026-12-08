@@ -43,9 +43,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportStep
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.ExportStep
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.countText
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.numberText
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews

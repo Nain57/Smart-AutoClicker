@@ -16,12 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.feature.backup.ui.importing
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemStatus
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemSummary
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportStatus
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupItemStatus
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupItemSummary
+import com.buzbuz.smartautoclicker.core.common.backup.model.ImportStatus
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 
 /** Ui state of the [ImportScreen]: reading the backup, choosing the scenarios, then the import itself. */
 sealed interface ImportUiState {

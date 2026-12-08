@@ -20,14 +20,14 @@ import android.content.ContentResolver
 import android.graphics.Point
 import android.net.Uri
 
-import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbScenarioBackup
-import com.buzbuz.smartautoclicker.core.common.backup.data.dumb.DumbScenarioSerializer
-import com.buzbuz.smartautoclicker.core.common.backup.data.file.BackupFileInfoReader
-import com.buzbuz.smartautoclicker.core.common.backup.data.reader.BackupReader
-import com.buzbuz.smartautoclicker.core.common.backup.data.smart.ScenarioSerializer
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupContent
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupReadResult
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.internal.dumb.DumbScenarioBackup
+import com.buzbuz.smartautoclicker.core.common.backup.internal.dumb.DumbScenarioSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.internal.file.BackupFileInfoReader
+import com.buzbuz.smartautoclicker.core.common.backup.internal.model.BackupContentImpl
+import com.buzbuz.smartautoclicker.core.common.backup.internal.reader.BackupReader
+import com.buzbuz.smartautoclicker.core.common.backup.internal.smart.ScenarioSerializer
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupReadResult
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartBackupScenario
 import com.buzbuz.smartautoclicker.core.domain.model.backup.SmartScenarioBackup
 import com.buzbuz.smartautoclicker.core.dumb.data.database.DUMB_DATABASE_VERSION
@@ -78,5 +78,5 @@ internal fun createBackupReader(contentResolver: ContentResolver, codec: FakeSma
         dumbSerializer = DumbScenarioSerializer(),
     )
 
-internal suspend fun BackupReader.readContent(uri: Uri, screenSize: Point = TEST_SCREEN_SIZE): BackupContent =
-    (read(uri, screenSize) as BackupReadResult.Success).content
+internal suspend fun BackupReader.readContent(uri: Uri, screenSize: Point = TEST_SCREEN_SIZE): BackupContentImpl =
+    (read(uri, screenSize) as BackupReadResult.Success).content as BackupContentImpl

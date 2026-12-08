@@ -21,8 +21,8 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.common.backup.domain.ImportedScenariosHolder
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.ImportedScenariosHolder
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item

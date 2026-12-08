@@ -19,12 +19,12 @@ package com.buzbuz.smartautoclicker.feature.backup.ui.export
 import android.graphics.Point
 import android.net.Uri
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.BackupRepository
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportProgress
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ExportStep
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.BackupRepository
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.ExportProgress
+import com.buzbuz.smartautoclicker.core.common.backup.model.ExportStep
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings

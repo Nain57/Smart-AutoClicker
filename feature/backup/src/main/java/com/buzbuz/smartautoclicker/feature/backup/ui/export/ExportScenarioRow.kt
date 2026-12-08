@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.ScenarioTypeAvatar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.dumbScenarioSummaryText
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scenario.smartScenarioSummaryText

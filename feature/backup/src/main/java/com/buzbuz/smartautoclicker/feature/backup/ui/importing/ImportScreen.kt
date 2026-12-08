@@ -62,9 +62,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportStatus
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.ImportStatus
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.FastScroller
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.rememberFastScrollerState

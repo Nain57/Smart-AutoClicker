@@ -21,18 +21,18 @@ import android.net.Uri
 
 import androidx.lifecycle.SavedStateHandle
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.BackupRepository
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupContent
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupError
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItem
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemStatus
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupItemSummary
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupReadResult
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportProgress
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportSelection
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ImportStatus
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.ScenarioKey
+import com.buzbuz.smartautoclicker.core.common.backup.BackupRepository
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupContent
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupError
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupItem
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupItemStatus
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupItemSummary
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupReadResult
+import com.buzbuz.smartautoclicker.core.common.backup.model.ImportProgress
+import com.buzbuz.smartautoclicker.core.common.backup.model.ImportSelection
+import com.buzbuz.smartautoclicker.core.common.backup.model.ImportStatus
+import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
 import io.mockk.coEvery

@@ -23,7 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 
-import com.buzbuz.smartautoclicker.core.common.backup.domain.model.BackupFileInfo
+import com.buzbuz.smartautoclicker.core.common.backup.model.BackupFileInfo
 import com.buzbuz.smartautoclicker.feature.backup.R
 
 /** A file size with the unit and the digits of the current locale: "14 MB". */
