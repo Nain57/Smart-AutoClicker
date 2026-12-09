@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.color
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.number
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo
@@ -26,30 +26,32 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.su
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.feature.tutorial.R
-import com.buzbuz.smartautoclicker.feature.tutorial.data.subjects.quickcountgame.image.OneStillTargetRules
+import com.buzbuz.smartautoclicker.feature.tutorial.data.subjects.quickcountgame.number.OneStillChangingNumberClickWhenOverRules
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
 
-
-object ColorConditionsTutorial : TutorialItem {
+object NumberConditionsStaticValueTutorial : TutorialItem {
 
     override fun getType(): TutorialItem.Type =
-        TutorialItem.Type.COLOR_CONDITION
+        TutorialItem.Type.NUMBER_CONDITION_STATIC_VALUE
 
     override fun getTutorialInfo(): TutorialInfo =
         TutorialInfo(
             id = getType().toTutorialId(),
-            nameResId = R.string.item_title_tutorial_color_conditions,
-            descResId = R.string.item_desc_tutorial_color_conditions,
+            nameResId = R.string.item_title_tutorial_number_conditions_static_value,
+            descResId = R.string.item_desc_tutorial_number_conditions_static_value,
         )
 
     override fun getTutorial(): Tutorial =
         Tutorial(
             info = getTutorialInfo(),
             subject = TutorialSubject.QuickClickGame(
-                instructionsResId = R.string.message_game_tutorial_color_conditions,
-                scoreToReach = 100,
-                durationSeconds = 10,
-                rules = OneStillTargetRules(),
+                instructionsResId = R.string.message_game_tutorial_number_conditions_static_value,
+                scoreToReach = 30,
+                durationSeconds = 20,
+                rules = OneStillChangingNumberClickWhenOverRules(
+                    validWhenClickIsOver = 9000,
+                    maxValue = 18000,
+                ),
             ),
             steps = listOf(
                 // Beginning, hide the overlay for now
@@ -59,7 +61,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Open edit scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_1,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_1,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),
@@ -67,7 +69,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Create Event
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_2,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_2,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
@@ -77,7 +79,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Select condition tab
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_3,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_3,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -87,7 +89,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Create a new condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_4,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_4,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
@@ -95,63 +97,86 @@ object ColorConditionsTutorial : TutorialItem {
                         MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE,
                     ),
                 ),
-                // Select Color Condition type
+                // Select Text Condition type
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_5,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_5,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITION_TYPE_SELECTION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_COLOR,
+                        MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_NUMBER,
                     ),
                 ),
-                // Take a screenshot
+                // Input the text to detect
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_6,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_6,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_capture,
-                        imageDescResId = R.string.message_tutorial_color_conditions_step_secondary_6,
+                        imageResId = R.drawable.ic_condition_counter_reached,
+                        imageDescResId = R.string.message_tutorial_number_conditions_static_value_step_secondary_6,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.COLOR_CAPTURE_MENU,
+                        MonitoredOverlayType.NUMBER_CONDITION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // Ensure target is captured or retry
+                // Click on the operator dropdown
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_7,
-                    image = TutorialStepImage(
-                        imageResId = R.drawable.tutorial_instructions_pixel_picker,
-                        imageDescResId = R.string.message_tutorial_color_conditions_step_secondary_7,
-                    ),
-                    stepStartCondition = TutorialStepStartCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE,
-                    ),
-                    stepEndCondition = TutorialStepEndCondition.NextButton,
-                ),
-                // Adjust screenshot
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_8,
-                    image = TutorialStepImage(
-                        imageResId = R.drawable.ic_color_validate,
-                        imageDescResId = R.string.message_tutorial_color_conditions_step_secondary_8,
-                    ),
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_7,
                     stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN,
+                    ),
+                ),
+                // Select Greater Item
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_8,
+                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_OPERATOR_DROPDOWN_ITEM_GREATER,
+                    ),
+                ),
+                // Select Greater Item
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_9,
+                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepEndCondition = TutorialStepEndCondition.NextButton,
+                ),
+                // Open the detection area selector
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_10,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredNumberInput(
+                        type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT,
+                        expectedNumber = 9000.0,
+                    ),
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_AREA_SELECTOR,
+                    ),
+                ),
+                // Select the detection area
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_11,
+                    image = TutorialStepImage(
+                        imageResId = R.drawable.tutorial_instructions_number_capture_sizing,
+                        imageDescResId = R.string.message_tutorial_number_conditions_static_value_step_secondary_11,
+                    ),
+                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
+                        MonitoredOverlayType.CONDITION_AREA_SELECTOR_MENU,
+                    ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
                 // Save condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_9,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_12,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.COLOR_CONDITION,
+                        MonitoredOverlayType.NUMBER_CONDITION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE,
+                        MonitoredViewType.NUMBER_CONDITION_DIALOG_BUTTON_SAVE,
                     ),
                 ),
                 // Close condition list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_10,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_13,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
@@ -161,7 +186,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Select action tab
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_11,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_14,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -171,7 +196,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Create a new action
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_12,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_15,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU,
                     ),
@@ -181,7 +206,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Create a new click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_13,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_16,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.ACTION_TYPE_SELECTION,
                     ),
@@ -189,9 +214,9 @@ object ColorConditionsTutorial : TutorialItem {
                         MonitoredViewType.ACTION_TYPE_DIALOG_CLICK_ACTION,
                     ),
                 ),
-                // Select click location
+                // Select position type
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_14,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_17,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK,
                     ),
@@ -199,12 +224,12 @@ object ColorConditionsTutorial : TutorialItem {
                         MonitoredViewType.CLICK_DIALOG_BUTTON_POSITION,
                     ),
                 ),
-                // Pick location
+                // Select a position for the click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_15,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_18,
                     image = TutorialStepImage(
                         imageResId = R.drawable.ds_ic_visible_on,
-                        imageDescResId = R.string.message_tutorial_color_conditions_step_secondary_15,
+                        imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_17,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK_POSITION,
@@ -213,7 +238,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Save click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_16,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_19,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK,
                     ),
@@ -223,7 +248,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Close action list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_17,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_20,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU,
                     ),
@@ -233,7 +258,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Save event
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_18,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_21,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -243,7 +268,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Save scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_19,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_22,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
@@ -253,7 +278,7 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Play scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_20,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_23,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),
@@ -263,16 +288,17 @@ object ColorConditionsTutorial : TutorialItem {
                 ),
                 // Start game
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_21,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_24,
                     stepStartCondition = TutorialStepStartCondition.Immediate,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
                 // Game won
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_color_conditions_step_22,
+                    contentTextResId = R.string.message_tutorial_number_conditions_static_value_step_25,
                     stepStartCondition = TutorialStepStartCondition.GameWon,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
+
             )
         )
 }

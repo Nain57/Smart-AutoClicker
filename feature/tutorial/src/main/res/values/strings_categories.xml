@@ -40,15 +40,15 @@
     <string name="tutorial_category_basics_name">Scenario Basics</string>
     <string name="tutorial_category_basics_desc_short">Learn how to use each Scenario element</string>
     <string name="tutorial_category_basics_desc_long">A Scenario is the root element of your automation script. It
-        contains a list of ScreenEvents and a list of TriggerEvents.\nAn Event is a list of
-        ScreenConditions/TriggerConditions to fulfill in order to execute a list of Actions.\n\n Learn here how to use
+        contains a list of Events executed as a loop on each frame displayed by your screen device.\nAn Event is a list
+        of Conditions (if) to fulfill in order to execute a list of Actions (then).\n\n Learn here how to use
         each element of a Scenario.</string>
 
-    <string name="tutorial_category_screen_condition_name">Screen Conditions</string>
-    <string name="tutorial_category_screen_condition_desc_short">Verify what\'s displayed on your screen</string>
-    <string name="tutorial_category_screen_condition_desc_long">A Screen Condition is the \"when\" part of your Screen
-        Event: When an Event\'s Screen Conditions are fulfilled, then this Event\'s Actions are executed.\nFor a Screen
-        Condition to be fulfilled, the content of your device screen must match a given color, image, text or number.
+    <string name="tutorial_category_screen_condition_name">Conditions</string>
+    <string name="tutorial_category_screen_condition_desc_short">What needs to be fulfilled to execute an Action.</string>
+    <string name="tutorial_category_screen_condition_desc_long">A Screen Condition is the \"if\" part of your Event:
+        When an Event\'s Conditions are fulfilled, then this Event\'s Actions are executed.\nA Condition can be based
+        on screen content (image, color, text…) or non-visual things like a timer or a variable.
         \n\n Learn here how to use them with simple interactive use cases.</string>
 
     <string name="tutorial_category_color_condition_name">Color Conditions</string>
@@ -88,13 +88,6 @@
     <string name="tutorial_category_combine_conditions_desc_long">Each Event has a condition operator:AND requires all
         conditions to be fulfilled, while OR requires at least one. Mixing condition types and operators lets you handle
         complex real-world scenarios.\n\n Learn here how to combine conditions effectively.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Trigger Conditions</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Verify the state of the Scenario</string>
-    <string name="tutorial_category_trigger_condition_desc_long">A Trigger Condition is the \"when\" part of a Trigger
-        Event: it fires based on non-visual signals such as a timer expiring, a Counter reaching a value, or an
-        Android broadcast being received.\n\n Learn here how to use them to build time-based or state-driven
-        automation flows.</string>
 
     <string name="tutorial_category_action_name">Actions</string>
     <string name="tutorial_category_action_desc_short">Execute something once your conditions are fulfilled</string>

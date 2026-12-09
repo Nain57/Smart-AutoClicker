@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.image
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo

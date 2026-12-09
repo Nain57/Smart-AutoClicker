@@ -23,16 +23,11 @@
 
     <string name="tutorial_category_basics_name">Noções básicas de um Cenário</string>
     <string name="tutorial_category_basics_desc_short">Aprenda a usar cada elemento de um Cenário</string>
-    <string name="tutorial_category_basics_desc_long">Um Cenário é o elemento raiz do seu script de automação. Ele
-        contém uma lista de Eventos de tela e uma lista de Eventos de gatilho. Um Evento é uma lista de Condições a
-        serem cumpridas para executar uma lista de Ações.\n\n Aprenda aqui a usar cada elemento de um Cenário.</string>
+    <string name="tutorial_category_basics_desc_long">Um Cenário é o elemento raiz do seu script de automação. Ele contém uma lista de Eventos executados em loop a cada quadro exibido pela tela do seu dispositivo.\nUm Evento é uma lista de Condições (se) a serem cumpridas para executar uma lista de Ações (então).\n\n Aprenda aqui a usar cada elemento de um Cenário.</string>
 
-    <string name="tutorial_category_screen_condition_name">Condições de tela</string>
-    <string name="tutorial_category_screen_condition_desc_short">Verifique o que é exibido na sua tela</string>
-    <string name="tutorial_category_screen_condition_desc_long">Uma Condição de tela é a parte «quando» do seu Evento
-        de tela: quando as Condições de tela de um Evento são cumpridas, suas Ações são executadas. Para que uma
-        Condição de tela seja cumprida, o conteúdo da tela deve corresponder a uma cor, imagem, texto ou número.\n\n
-        Aprenda aqui a usá-las com casos de uso interativos simples.</string>
+    <string name="tutorial_category_screen_condition_name">Condições</string>
+    <string name="tutorial_category_screen_condition_desc_short">O que precisa ser cumprido para executar uma Ação.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Uma Condição é a parte «se» do seu Evento: quando as Condições de um Evento são cumpridas, suas Ações são executadas.\nUma Condição pode ser baseada no conteúdo da tela (imagem, cor, texto…) ou em elementos não visuais, como um temporizador ou uma variável.\n\n Aprenda aqui a usá-las com casos de uso interativos simples.</string>
 
     <string name="tutorial_category_color_condition_name">Condições de cor</string>
     <string name="tutorial_category_color_condition_desc_short">Verifique se uma cor específica é exibida</string>
@@ -91,13 +86,6 @@
         execução usando a Ação Alterar estado do evento. Isso permite criar fluxos de automação em várias etapas onde certos eventos
         só ficam ativos sob condições específicas.\n\n Aprenda aqui a controlar o estado dos Eventos para criar
         Cenários avançados.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Condições de gatilho</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Verifique o estado do Cenário</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Uma Condição de gatilho é a parte «quando» de um
-        Evento de gatilho: ela é acionada com base em sinais não visuais, como um temporizador expirando, um Contador
-        atingindo um valor ou o recebimento de um broadcast Android.\n\n Aprenda aqui a usá-las para criar fluxos de
-        automação baseados em tempo ou em estado.</string>
 
     <string name="tutorial_category_action_name">Ações</string>
     <string name="tutorial_category_action_desc_short">Execute algo quando suas condições forem cumpridas</string>

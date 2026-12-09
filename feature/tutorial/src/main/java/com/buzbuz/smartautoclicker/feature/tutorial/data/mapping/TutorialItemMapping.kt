@@ -16,13 +16,13 @@
  */
 package com.buzbuz.smartautoclicker.feature.tutorial.data.mapping
 
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.color.ColorConditionsTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image.ImageConditionsMovingTargetTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image.ImageConditionsStillTargetTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.number.NumberConditionsStaticValueTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.text.TextConditionsMovingTextTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.text.TextConditionsStillTextTutorial
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.triggerconditions.TimerReachedConditionTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.color.ColorConditionsTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.image.ImageConditionsMovingTargetTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.image.ImageConditionsStillTargetTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.number.NumberConditionsStaticValueTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text.TextConditionsMovingTextTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text.TextConditionsStillTextTutorial
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.TimerReachedConditionTutorial
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.combineconditions.CombineConditionsNotVisibleTargetTutorial
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.combineconditions.CombineConditionsOperatorAndTutorial
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.combineconditions.CombineConditionsOperatorOrTutorial

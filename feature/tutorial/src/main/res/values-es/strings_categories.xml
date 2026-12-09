@@ -24,17 +24,11 @@
 
     <string name="tutorial_category_basics_name">Conceptos básicos de un Escenario</string>
     <string name="tutorial_category_basics_desc_short">Aprende a usar cada elemento de un Escenario</string>
-    <string name="tutorial_category_basics_desc_long">Un Escenario es el elemento raíz de tu script de automatización.
-        Contiene una lista de Eventos de pantalla y una lista de Eventos de disparo. Un Evento es una lista de
-        Condiciones que deben cumplirse para ejecutar una lista de Acciones.\n\n Aprende aquí a usar cada elemento de
-        un Escenario.</string>
+    <string name="tutorial_category_basics_desc_long">Un Escenario es el elemento raíz de tu script de automatización. Contiene una lista de Eventos ejecutados en bucle en cada fotograma mostrado por la pantalla de tu dispositivo.\nUn Evento es una lista de Condiciones (si) que deben cumplirse para ejecutar una lista de Acciones (entonces).\n\n Aprende aquí a usar cada elemento de un Escenario.</string>
 
-    <string name="tutorial_category_screen_condition_name">Condiciones de pantalla</string>
-    <string name="tutorial_category_screen_condition_desc_short">Verifica lo que se muestra en tu pantalla</string>
-    <string name="tutorial_category_screen_condition_desc_long">Una Condición de pantalla es la parte «cuándo» de tu
-        Evento de pantalla: cuando se cumplen las Condiciones de pantalla de un Evento, se ejecutan sus Acciones. Para
-        que se cumpla una Condición de pantalla, el contenido de la pantalla debe coincidir con un color, imagen, texto
-        o número.\n\n Aprende aquí a usarlas con casos de uso interactivos simples.</string>
+    <string name="tutorial_category_screen_condition_name">Condiciones</string>
+    <string name="tutorial_category_screen_condition_desc_short">Lo que debe cumplirse para ejecutar una Acción.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Una Condición es la parte «si» de tu Evento: cuando se cumplen las Condiciones de un Evento, se ejecutan sus Acciones.\nUna Condición puede basarse en el contenido de la pantalla (imagen, color, texto…) o en elementos no visuales como un temporizador o una variable.\n\n Aprende aquí a usarlas con casos de uso interactivos simples.</string>
 
     <string name="tutorial_category_color_condition_name">Condiciones de color</string>
     <string name="tutorial_category_color_condition_desc_short">Verifica si se muestra un color específico</string>
@@ -94,12 +88,6 @@
         ejecución mediante la Acción Cambiar el estado del evento. Esto permite crear flujos de automatización de varios pasos donde
         ciertos eventos solo están activos bajo condiciones específicas.\n\n Aprende aquí a controlar el estado de los
         Eventos para crear Escenarios avanzados.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Condiciones de disparo</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Verifica el estado del Escenario</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Una Condición de disparo es la parte «cuándo» de un Evento de disparo: se dispara basándose en señales no visuales como un temporizador que expira, un Contador
-        que alcanza un valor, o la recepción de un Broadcast de Android.\n\n Aprende aquí a usarlas para crear flujos
-        de automatización basados en tiempo o en estado.</string>
 
     <string name="tutorial_category_action_name">Acciones</string>
     <string name="tutorial_category_action_desc_short">Ejecuta algo una vez que se cumplan tus condiciones</string>

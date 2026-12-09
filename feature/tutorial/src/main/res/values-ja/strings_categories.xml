@@ -22,12 +22,11 @@
 
     <string name="tutorial_category_basics_name">シナリオの基本</string>
     <string name="tutorial_category_basics_desc_short">シナリオの各要素の使い方を学ぶ</string>
-    <string name="tutorial_category_basics_desc_long">シナリオは自動化スクリプトのルート要素です。画面イベントのリストとトリガーイベントのリストを含んでいます。イベントはアクションのリストを実行するために満たすべき条件のリストです。\n\n
-        ここでシナリオの各要素の使い方を学びましょう。</string>
+    <string name="tutorial_category_basics_desc_long">シナリオは自動化スクリプトのルート要素です。デバイスの画面に表示されるフレームごとにループで実行されるイベントのリストを含んでいます。\nイベントは、アクションのリスト（ならば）を実行するために満たすべき条件のリスト（もし）です。\n\n ここでシナリオの各要素の使い方を学びましょう。</string>
 
-    <string name="tutorial_category_screen_condition_name">画面条件</string>
-    <string name="tutorial_category_screen_condition_desc_short">画面に表示されている内容を確認する</string>
-    <string name="tutorial_category_screen_condition_desc_long">画面条件は画面イベントの「いつ」の部分です：イベントの画面条件が満たされると、そのアクションが実行されます。画面条件が満たされるには、画面の内容が指定した色、画像、テキスト、または数値と一致する必要があります。\n\n ここでシンプルなインタラクティブな例を使って学びましょう。</string>
+    <string name="tutorial_category_screen_condition_name">条件</string>
+    <string name="tutorial_category_screen_condition_desc_short">アクションを実行するために満たすべきもの。</string>
+    <string name="tutorial_category_screen_condition_desc_long">条件はイベントの「もし」の部分です：イベントの条件が満たされると、そのイベントのアクションが実行されます。\n条件は画面の内容（画像、色、テキスト…）や、タイマーや変数などの視覚的でない要素に基づくことができます。\n\n ここでシンプルなインタラクティブな例を使って学びましょう。</string>
 
     <string name="tutorial_category_color_condition_name">色の条件</string>
     <string name="tutorial_category_color_condition_desc_short">特定の色が表示されているか確認する</string>
@@ -67,11 +66,6 @@
     <string name="tutorial_category_events_state_name">イベントの状態管理</string>
     <string name="tutorial_category_events_state_desc_short">イベントを動的に有効化・無効化する</string>
     <string name="tutorial_category_events_state_desc_long">イベントはイベントの状態を変更するアクションを使って実行中に有効化・無効化できます。これにより、特定の条件下でのみ特定のイベントが有効になる多段階の自動化フローを構築できます。\n\n ここでイベントの状態を制御して高度なシナリオを作る方法を学びましょう。</string>
-
-    <string name="tutorial_category_trigger_condition_name">トリガー条件</string>
-    <string name="tutorial_category_trigger_condition_desc_short">シナリオの状態を確認する</string>
-    <string name="tutorial_category_trigger_condition_desc_long">トリガー条件はトリガーイベントの「いつ」の部分です：タイマーの満了、カウンターが値に達した時、またはAndroidのブロードキャストを受信した時など、非視覚的なシグナルに基づいて起動します。
-        \n\n ここで時間ベースまたは状態ベースの自動化フローを作る方法を学びましょう。</string>
 
     <string name="tutorial_category_action_name">アクション</string>
     <string name="tutorial_category_action_desc_short">条件が満たされたときに何かを実行する</string>

@@ -23,15 +23,11 @@
 
     <string name="tutorial_category_basics_name">أساسيات السيناريو</string>
     <string name="tutorial_category_basics_desc_short">تعلّم كيفية استخدام كل عنصر من عناصر السيناريو</string>
-    <string name="tutorial_category_basics_desc_long">السيناريو هو العنصر الجذري في سكريبت الأتمتة الخاص بك. يحتوي
-        على قائمة من أحداث الشاشة وقائمة من أحداث المشغّل. الحدث هو قائمة من الشروط التي يجب استيفاؤها لتنفيذ
-        قائمة من الإجراءات.\n\n تعلّم هنا كيفية استخدام كل عنصر من عناصر السيناريو.</string>
+    <string name="tutorial_category_basics_desc_long">السيناريو هو العنصر الجذري في سكريبت الأتمتة الخاص بك. يحتوي على قائمة من الأحداث التي تُنفَّذ في حلقة مع كل إطار تعرضه شاشة جهازك.\nالحدث هو قائمة من الشروط (إذا) التي يجب استيفاؤها لتنفيذ قائمة من الإجراءات (عندئذٍ).\n\n تعلّم هنا كيفية استخدام كل عنصر من عناصر السيناريو.</string>
 
-    <string name="tutorial_category_screen_condition_name">شروط الشاشة</string>
-    <string name="tutorial_category_screen_condition_desc_short">تحقق مما يُعرض على شاشتك</string>
-    <string name="tutorial_category_screen_condition_desc_long">شرط الشاشة هو الجزء «متى» من حدث الشاشة الخاص بك:
-        عندما تُستوفى شروط الشاشة لحدث ما، يتم تنفيذ إجراءاته. لاستيفاء شرط الشاشة، يجب أن يتطابق محتوى الشاشة
-        مع لون أو صورة أو نص أو رقم معين.\n\n تعلّم هنا كيفية استخدامها مع حالات استخدام تفاعلية بسيطة.</string>
+    <string name="tutorial_category_screen_condition_name">الشروط</string>
+    <string name="tutorial_category_screen_condition_desc_short">ما يجب استيفاؤه لتنفيذ إجراء.</string>
+    <string name="tutorial_category_screen_condition_desc_long">الشرط هو الجزء «إذا» من حدثك: عندما تُستوفى شروط حدث ما، يتم تنفيذ إجراءاته.\nيمكن أن يعتمد الشرط على محتوى الشاشة (صورة، لون، نص…) أو على عناصر غير مرئية مثل مؤقت أو متغير.\n\n تعلّم هنا كيفية استخدامها مع حالات استخدام تفاعلية بسيطة.</string>
 
     <string name="tutorial_category_color_condition_name">شروط اللون</string>
     <string name="tutorial_category_color_condition_desc_short">تحقق مما إذا كان لون معين معروضاً</string>
@@ -86,12 +82,6 @@
     <string name="tutorial_category_events_state_desc_long">يمكن تفعيل الأحداث أو تعطيلها أثناء التشغيل باستخدام
         إجراء تغيير حالة الحدث. يتيح لك ذلك بناء تدفقات أتمتة متعددة الخطوات حيث تكون بعض الأحداث نشطة فقط في ظروف
         محددة.\n\n تعلّم هنا كيفية التحكم في حالة الأحداث لبناء سيناريوهات متقدمة.</string>
-
-    <string name="tutorial_category_trigger_condition_name">شروط المشغّل</string>
-    <string name="tutorial_category_trigger_condition_desc_short">تحقق من حالة السيناريو</string>
-    <string name="tutorial_category_trigger_condition_desc_long">شرط المشغّل هو الجزء «متى» من حدث المشغّل: يُطلق
-        بناءً على إشارات غير مرئية مثل انتهاء مؤقت، أو وصول عداد إلى قيمة، أو استقبال broadcast من Android.\n\n
-        تعلّم هنا كيفية استخدامها لبناء تدفقات أتمتة مبنية على الوقت أو الحالة.</string>
 
     <string name="tutorial_category_action_name">الإجراءات</string>
     <string name="tutorial_category_action_desc_short">نفّذ شيئاً عند استيفاء شروطك</string>

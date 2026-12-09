@@ -52,12 +52,11 @@ data class TutorialCategory(
         NUMBER_CONDITION,
         PAUSE_ACTION,
         ROOT,
-        SCREEN_CONDITIONS,
+        CONDITIONS,
         GESTURE_ACTION,
         SYSTEM_ACTION,
         TEXT_CONDITION,
         TOGGLE_EVENT_ACTION,
-        TRIGGER_CONDITIONS,
         WRITE_TEXT_ACTION,
     }
 }

@@ -24,17 +24,11 @@
 
     <string name="tutorial_category_basics_name">Les bases d\'un Scénario</string>
     <string name="tutorial_category_basics_desc_short">Apprenez à utiliser chaque élément d\'un Scénario</string>
-    <string name="tutorial_category_basics_desc_long">Un Scénario est l\'élément racine de votre script d\'automatisation.
-        Il contient une liste d\'évènements d\'écran et une liste d\'évènements de déclenchement. Un Évènement est une liste
-        de Conditions à remplir pour exécuter une liste d\'Actions.\n\n Apprenez ici à utiliser chaque élément d\'un
-        Scénario.</string>
+    <string name="tutorial_category_basics_desc_long">Un Scénario est l\'élément racine de votre script d\'automatisation. Il contient une liste d\'Évènements exécutés en boucle à chaque image affichée par l\'écran de votre appareil.\nUn Évènement est une liste de Conditions (si) à remplir pour exécuter une liste d\'Actions (alors).\n\n Apprenez ici à utiliser chaque élément d\'un Scénario.</string>
 
-    <string name="tutorial_category_screen_condition_name">Conditions d\'écran</string>
-    <string name="tutorial_category_screen_condition_desc_short">Vérifiez ce qui est affiché sur votre écran</string>
-    <string name="tutorial_category_screen_condition_desc_long">Une Condition d\'écran est la partie « quand » de votre
-        Évènement d\'écran : lorsque les Conditions d\'écran d\'un Évènement sont remplies, ses Actions sont exécutées.
-        Pour qu\'une Condition d\'écran soit remplie, le contenu de l\'écran doit correspondre à une couleur, une image,
-        un texte ou un nombre.\n\n Apprenez ici à les utiliser avec des cas d\'usage interactifs simples.</string>
+    <string name="tutorial_category_screen_condition_name">Conditions</string>
+    <string name="tutorial_category_screen_condition_desc_short">Ce qui doit être rempli pour exécuter une Action.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Une Condition est la partie « si » de votre Évènement : lorsque les Conditions d\'un Évènement sont remplies, ses Actions sont exécutées.\nUne Condition peut être basée sur le contenu de l\'écran (image, couleur, texte…) ou sur des éléments non visuels comme un minuteur ou une variable.\n\n Apprenez ici à les utiliser avec des cas d\'usage interactifs simples.</string>
 
     <string name="tutorial_category_color_condition_name">Conditions de couleur</string>
     <string name="tutorial_category_color_condition_desc_short">Vérifiez si une couleur spécifique est affichée</string>
@@ -97,13 +91,6 @@
         d\'exécution via l\'Action État d\'évènement. Cela permet de créer des flux d\'automatisation en plusieurs étapes où
         certains évènements n\'interviennent que sous des conditions spécifiques.\n\n Apprenez ici à contrôler l\'état
         des Évènements pour créer des Scénarios avancés.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Conditions de déclenchement</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Vérifiez l\'état du Scénario</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Une Condition de déclenchement est la partie « quand »
-        d\'un Évènement de déclenchement : elle se déclenche sur des signaux non visuels tels qu\'un minuteur expirant, un
-        Compteur atteignant une valeur, ou la réception d\'un Broadcast Android.\n\n Apprenez ici à les utiliser pour
-        créer des flux d\'automatisation basés sur le temps ou l\'état.</string>
 
     <string name="tutorial_category_action_name">Actions</string>
     <string name="tutorial_category_action_desc_short">Exécutez quelque chose une fois vos conditions remplies</string>

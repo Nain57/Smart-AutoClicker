@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tutorial
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo
@@ -26,61 +26,48 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.su
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.feature.tutorial.R
-import com.buzbuz.smartautoclicker.feature.tutorial.data.subjects.quickcountgame.image.OneStillTargetRules
+import com.buzbuz.smartautoclicker.feature.tutorial.data.subjects.quickcountgame.text.FourStillChangingTextRules
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
 
 
-object ImageConditionsStillTargetTutorial : TutorialItem {
+object TextConditionsMovingTextTutorial : TutorialItem {
 
     override fun getType(): TutorialItem.Type =
-        TutorialItem.Type.IMAGE_DETECTION_STILL_TARGET
+        TutorialItem.Type.TEXT_CONDITION_MOVING_TEXT
 
     override fun getTutorialInfo(): TutorialInfo =
         TutorialInfo(
             id = getType().toTutorialId(),
-            nameResId = R.string.item_title_tutorial_screen_condition_still_target,
-            descResId = R.string.item_desc_tutorial_screen_condition_still_target,
+            nameResId = R.string.item_title_tutorial_text_conditions_moving_text,
+            descResId = R.string.item_desc_tutorial_text_conditions_moving_text,
         )
 
     override fun getTutorial(): Tutorial =
         Tutorial(
             info = getTutorialInfo(),
             subject = TutorialSubject.QuickClickGame(
-                instructionsResId = R.string.message_game_tutorial_screen_condition_still_target,
-                scoreToReach = 100,
+                instructionsResId = R.string.message_game_tutorial_text_conditions_moving_text,
+                scoreToReach = 20,
                 durationSeconds = 10,
-                rules = OneStillTargetRules(),
+                rules = FourStillChangingTextRules(),
             ),
             steps = listOf(
                 // Beginning, hide the overlay for now
                 TutorialStep.ChangeFloatingUiVisibility(
+                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    newVisibility = true,
+                ),
+                // Open edit scenario
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_1,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),
-                    newVisibility = false,
-                ),
-                // Start screen, before first play
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_1,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // First play lost, make floating menu visible
-                TutorialStep.ChangeFloatingUiVisibility(
-                    stepStartCondition = TutorialStepStartCondition.GameLost,
-                    newVisibility = true,
-                ),
-                // First play lost, open edit scenario
+                // Create Event
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_3,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
-                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.MAIN_MENU_BUTTON_CONFIG,
-                    ),
-                ),
-                // Create a new event
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_4,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_2,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
@@ -90,7 +77,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Select condition tab
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_5,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_3,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -100,7 +87,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Create a new condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_6,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_4,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
@@ -108,63 +95,64 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                         MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE,
                     ),
                 ),
-                // Select Image Condition type
+                // Select Text Condition type
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_7,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_5,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITION_TYPE_SELECTION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_IMAGE,
+                        MonitoredViewType.SCREEN_CONDITION_TYPE_SELECTION_TEXT,
                     ),
                 ),
-                // Take a screenshot
+                // Input the text to detect
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_8,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_6,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.ic_capture,
-                        imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_8,
+                        imageResId = R.drawable.ic_condition_text,
+                        imageDescResId = R.string.message_tutorial_text_conditions_moving_text_step_secondary_6,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.CAPTURE_MENU,
+                        MonitoredOverlayType.TEXT_CONDITION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // Ensure target is captured or retry
+                // Open the detection area selector
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_9,
-                    image = TutorialStepImage(
-                        imageResId = R.drawable.ds_ic_cancel,
-                        imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_9,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_7,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredTextInput(
+                        type = MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_TEXT_TO_DETECT,
+                        expectedText = "Hello",
                     ),
-                    stepStartCondition = TutorialStepStartCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_CAPTURE_MENU_BUTTON_CAPTURE,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.TEXT_CONDITION_DIALOG_FIELD_AREA_SELECTOR,
                     ),
-                    stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // Adjust screenshot
+                // Select the detection area
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_10,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_8,
                     image = TutorialStepImage(
-                        imageResId = R.drawable.tutorial_instructions_capture_sizing,
-                        imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_10,
+                        imageResId = R.drawable.tutorial_instructions_text_capture_sizing_four,
+                        imageDescResId = R.string.message_tutorial_text_conditions_moving_text_step_secondary_8,
                     ),
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
+                        MonitoredOverlayType.CONDITION_AREA_SELECTOR_MENU,
+                    ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
                 // Save condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_11,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_9,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.IMAGE_CONDITION,
+                        MonitoredOverlayType.TEXT_CONDITION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCREEN_CONDITION_DIALOG_BUTTON_SAVE,
+                        MonitoredViewType.TEXT_CONDITION_DIALOG_BUTTON_SAVE,
                     ),
                 ),
                 // Close condition list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_12,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_10,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
@@ -174,7 +162,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Select action tab
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_13,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_11,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -184,7 +172,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Create a new action
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_14,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_12,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU,
                     ),
@@ -194,7 +182,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Create a new click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_15,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_13,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.ACTION_TYPE_SELECTION,
                     ),
@@ -202,31 +190,29 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                         MonitoredViewType.ACTION_TYPE_DIALOG_CLICK_ACTION,
                     ),
                 ),
-                // Select click location
+                // Select position type
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_16,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_14,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.CLICK_DIALOG_BUTTON_POSITION,
+                        MonitoredViewType.CLICK_DIALOG_BUTTON_CONDITION,
                     ),
                 ),
-                // Pick location
+                // Pick blue character
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_17,
-                    image = TutorialStepImage(
-                        imageResId = R.drawable.ds_ic_visible_on,
-                        imageDescResId = R.string.message_tutorial_screen_condition_still_target_step_secondary_17,
-                    ),
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_15,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.CLICK_POSITION,
+                        MonitoredOverlayType.SCREEN_CONDITION_SELECTION,
                     ),
-                    stepEndCondition = TutorialStepEndCondition.NextButton,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.CONDITION_SELECTOR_DIALOG_ITEM_FIRST,
+                    ),
                 ),
                 // Save click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_18,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_16,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK,
                     ),
@@ -236,7 +222,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Close action list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_19,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_17,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU,
                     ),
@@ -246,7 +232,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Save event
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_20,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_18,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -256,7 +242,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Save scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_21,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_19,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
@@ -266,7 +252,7 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Play scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_22,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_20,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),
@@ -276,13 +262,13 @@ object ImageConditionsStillTargetTutorial : TutorialItem {
                 ),
                 // Start game
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_23,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_21,
                     stepStartCondition = TutorialStepStartCondition.Immediate,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
                 // Game won
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_screen_condition_still_target_step_24,
+                    contentTextResId = R.string.message_tutorial_text_conditions_moving_text_step_22,
                     stepStartCondition = TutorialStepStartCondition.GameWon,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),

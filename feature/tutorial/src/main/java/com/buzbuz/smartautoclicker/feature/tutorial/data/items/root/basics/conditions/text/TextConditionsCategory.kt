@@ -14,26 +14,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text
 
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
-internal fun getImageConditionsCategory() =
+internal fun getTextConditionsCategory() =
     TutorialCategory(
-        type = TutorialCategory.Type.IMAGE_CONDITION,
-        nameRes = R.string.tutorial_category_image_condition_name,
-        shortDescriptionRes = R.string.tutorial_category_image_condition_desc_short,
-        longDescriptionRes = R.string.tutorial_category_image_condition_desc_long,
-        iconRes = R.drawable.ic_condition,
+        type = TutorialCategory.Type.TEXT_CONDITION,
+        nameRes = R.string.tutorial_category_text_condition_name,
+        shortDescriptionRes = R.string.tutorial_category_text_condition_desc_short,
+        longDescriptionRes = R.string.tutorial_category_text_condition_desc_long,
+        iconRes = R.drawable.ic_condition_text,
         content = listOf(
             TutorialCategory.Content.Divider,
-            TutorialCategory.Content.Tutorial(TutorialItem.Type.IMAGE_DETECTION_STILL_TARGET),
-            TutorialCategory.Content.Tutorial(TutorialItem.Type.IMAGE_DETECTION_MOVING_TARGET),
+            TutorialCategory.Content.Tutorial(TutorialItem.Type.TEXT_CONDITION_STILL_TEXT),
+            TutorialCategory.Content.Tutorial(TutorialItem.Type.TEXT_CONDITION_MOVING_TEXT),
             TutorialCategory.Content.Divider,
-            TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.IMAGE_CONDITION_CAPTURE),
-            TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.IMAGE_CONDITION_DETECTION_AREA),
+            TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.TEXT_CONDITION_DETECTION_AREA),
         ),
     )

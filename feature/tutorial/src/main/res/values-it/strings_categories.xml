@@ -24,18 +24,11 @@
 
     <string name="tutorial_category_basics_name">Le basi di uno Scenario</string>
     <string name="tutorial_category_basics_desc_short">Impara a usare ogni elemento di uno Scenario</string>
-    <string name="tutorial_category_basics_desc_long">Uno Scenario è l\'elemento radice del tuo script di automazione.
-        Contiene un elenco di Eventi dello schermo e un elenco di Eventi di attivazione. Un Evento è un elenco di
-        Condizioni da soddisfare per eseguire un elenco di Azioni.\n\n Impara qui a usare ogni elemento di uno
-        Scenario.</string>
+    <string name="tutorial_category_basics_desc_long">Uno Scenario è l\'elemento radice del tuo script di automazione. Contiene un elenco di Eventi eseguiti in ciclo a ogni fotogramma visualizzato dallo schermo del tuo dispositivo.\nUn Evento è un elenco di Condizioni (se) da soddisfare per eseguire un elenco di Azioni (allora).\n\n Impara qui a usare ogni elemento di uno Scenario.</string>
 
-    <string name="tutorial_category_screen_condition_name">Condizioni dello schermo</string>
-    <string name="tutorial_category_screen_condition_desc_short">Verifica cosa è visualizzato sullo schermo</string>
-    <string name="tutorial_category_screen_condition_desc_long">Una Condizione dello schermo è la parte «quando» del tuo
-        Evento dello schermo: quando le Condizioni dello schermo di un Evento sono soddisfatte, le sue Azioni vengono
-        eseguite. Perché una Condizione dello schermo sia soddisfatta, il contenuto dello schermo deve corrispondere a
-        un colore, un\'immagine, un testo o un numero.\n\n Impara qui a usarle con casi d\'uso interattivi
-        semplici.</string>
+    <string name="tutorial_category_screen_condition_name">Condizioni</string>
+    <string name="tutorial_category_screen_condition_desc_short">Cosa deve essere soddisfatto per eseguire un\'Azione.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Una Condizione è la parte «se» del tuo Evento: quando le Condizioni di un Evento sono soddisfatte, le sue Azioni vengono eseguite.\nUna Condizione può basarsi sul contenuto dello schermo (immagine, colore, testo…) o su elementi non visivi come un timer o una variabile.\n\n Impara qui a usarle con casi d\'uso interattivi semplici.</string>
 
     <string name="tutorial_category_color_condition_name">Condizioni di colore</string>
     <string name="tutorial_category_color_condition_desc_short">Verifica se un colore specifico è visualizzato</string>
@@ -97,13 +90,6 @@
         esecuzione tramite l\'Azione Cambia stato evento. Questo ti permette di creare flussi di automazione a più fasi in cui
         certi eventi sono attivi solo in condizioni specifiche.\n\n Impara qui a controllare lo stato degli Eventi per
         creare Scenari avanzati.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Condizioni di attivazione</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Verifica lo stato dello Scenario</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Una Condizione di attivazione è la parte «quando» di
-        un Evento di attivazione: si attiva in base a segnali non visivi come la scadenza di un timer, un Contatore che
-        raggiunge un valore, o la ricezione di un broadcast Android.\n\n Impara qui a usarle per creare flussi di
-        automazione basati sul tempo o sullo stato.</string>
 
     <string name="tutorial_category_action_name">Azioni</string>
     <string name="tutorial_category_action_desc_short">Esegui qualcosa quando le condizioni sono soddisfatte</string>

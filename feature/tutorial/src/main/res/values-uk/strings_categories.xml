@@ -24,16 +24,11 @@
 
     <string name="tutorial_category_basics_name">Основи сценарію</string>
     <string name="tutorial_category_basics_desc_short">Навчіться використовувати кожен елемент сценарію</string>
-    <string name="tutorial_category_basics_desc_long">Сценарій — це кореневий елемент вашого скрипту автоматизації.
-        Він містить список подій екрана та список тригерних подій. Подія — це список умов, які потрібно виконати, щоб
-        запустити список дій.\n\n Дізнайтеся тут, як використовувати кожен елемент сценарію.</string>
+    <string name="tutorial_category_basics_desc_long">Сценарій — це кореневий елемент вашого скрипту автоматизації. Він містить список подій, які виконуються в циклі на кожному кадрі, що відображається екраном вашого пристрою.\nПодія — це список умов (якщо), які потрібно виконати, щоб запустити список дій (тоді).\n\n Дізнайтеся тут, як використовувати кожен елемент сценарію.</string>
 
-    <string name="tutorial_category_screen_condition_name">Умови екрана</string>
-    <string name="tutorial_category_screen_condition_desc_short">Перевіряйте, що відображається на вашому екрані</string>
-    <string name="tutorial_category_screen_condition_desc_long">Умова екрана — це частина «коли» вашої події екрана:
-        коли умови екрана події виконані, її дії запускаються. Щоб умова екрана була виконана, вміст екрана повинен
-        відповідати заданому кольору, зображенню, тексту або числу.\n\n Дізнайтеся тут, як використовувати їх з
-        простими інтерактивними прикладами.</string>
+    <string name="tutorial_category_screen_condition_name">Умови</string>
+    <string name="tutorial_category_screen_condition_desc_short">Що має бути виконано для запуску дії.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Умова — це частина «якщо» вашої події: коли умови події виконані, її дії запускаються.\nУмова може ґрунтуватися на вмісті екрана (зображення, колір, текст…) або на невізуальних речах, таких як таймер чи змінна.\n\n Дізнайтеся тут, як використовувати їх з простими інтерактивними прикладами.</string>
 
     <string name="tutorial_category_color_condition_name">Кольорові умови</string>
     <string name="tutorial_category_color_condition_desc_short">Перевіряйте, чи відображається певний колір</string>
@@ -94,13 +89,6 @@
         допомогою дії Змінити стан події. Це дозволяє створювати багатоетапні потоки автоматизації, де певні події активні
         лише за конкретних умов.\n\n Дізнайтеся тут, як керувати станом подій для створення складних
         сценаріїв.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Тригерні умови</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Перевіряйте стан сценарію</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Тригерна умова — це частина «коли» тригерної події:
-        вона спрацьовує на основі невізуальних сигналів, таких як спрацювання таймера, досягнення лічильником певного
-        значення або отримання сигналу Android.\n\n Дізнайтеся тут, як використовувати їх для створення потоків
-        автоматизації, заснованих на часі або стані.</string>
 
     <string name="tutorial_category_action_name">Дії</string>
     <string name="tutorial_category_action_desc_short">Виконайте щось, коли умови виконані</string>

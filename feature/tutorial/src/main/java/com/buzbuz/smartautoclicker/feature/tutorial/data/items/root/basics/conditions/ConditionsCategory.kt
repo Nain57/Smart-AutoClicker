@@ -14,15 +14,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions
 
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialItem
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
-internal fun getScreenConditionsCategory() =
+internal fun getConditionsCategory() =
     TutorialCategory(
-        type = TutorialCategory.Type.SCREEN_CONDITIONS,
+        type = TutorialCategory.Type.CONDITIONS,
         nameRes = R.string.tutorial_category_screen_condition_name,
         shortDescriptionRes = R.string.tutorial_category_screen_condition_desc_short,
         longDescriptionRes = R.string.tutorial_category_screen_condition_desc_long,
@@ -33,6 +34,9 @@ internal fun getScreenConditionsCategory() =
             TutorialCategory.Content.Category(TutorialCategory.Type.COLOR_CONDITION),
             TutorialCategory.Content.Category(TutorialCategory.Type.TEXT_CONDITION),
             TutorialCategory.Content.Category(TutorialCategory.Type.NUMBER_CONDITION),
+            TutorialCategory.Content.Tutorial(TutorialItem.Type.TIMER_REACHED_CONDITION),
+            TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.COUNTER_REACHED_CONDITION),
+            TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.BROADCAST_RECEIVED_CONDITION),
             TutorialCategory.Content.Divider,
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.SCREEN_CONDITIONS_TYPE),
             TutorialCategory.Content.Slideshow(TutorialSlideshow.Type.SCREEN_CONDITIONS_DETECTION_THRESHOLD),

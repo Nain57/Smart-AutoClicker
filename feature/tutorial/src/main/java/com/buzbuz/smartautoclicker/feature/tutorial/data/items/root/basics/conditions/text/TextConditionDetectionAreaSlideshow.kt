@@ -14,26 +14,26 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text
 
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
-internal fun getScreenConditionsListSlideshow() =
+internal fun getTextConditionsDetectionAreaSlideshow() =
     TutorialSlideshow(
-        type = TutorialSlideshow.Type.SCREEN_CONDITIONS_LIST,
-        nameRes = R.string.tutorial_slideshow_conditions_list_title,
-        shortDescriptionRes = R.string.tutorial_slideshow_conditions_list_desc,
+        type = TutorialSlideshow.Type.TEXT_CONDITION_DETECTION_AREA,
+        nameRes = R.string.tutorial_slideshow_text_condition_area_title,
+        shortDescriptionRes = R.string.tutorial_slideshow_text_condition_area_desc,
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
-                tutorialTextRes = R.string.tutorial_slideshow_conditions_list_step_1_text,
-                tutorialImage = R.drawable.tutorial_instructions_action_order,
-                tutorialImageFormat = TutorialSlideshow.ImageFormat.IMAGE_LARGE,
+                tutorialTextRes = R.string.tutorial_slideshow_text_condition_area_step_1_text,
+                tutorialImage = R.drawable.tutorial_instructions_text_capture_sizing,
+                tutorialImageFormat = TutorialSlideshow.ImageFormat.IMAGE_SQUARE,
             ),
             TutorialSlideshow.SlideshowItem(
-                tutorialTextRes = R.string.tutorial_slideshow_conditions_list_step_2_text,
-                tutorialImage = R.drawable.ic_priority,
-                tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
+                tutorialTextRes = R.string.tutorial_slideshow_text_condition_area_step_2_text,
+                tutorialImage = R.drawable.tutorial_instructions_text_capture_sizing_four,
+                tutorialImageFormat = TutorialSlideshow.ImageFormat.IMAGE_LARGE,
             ),
         ),
     )

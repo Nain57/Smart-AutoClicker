@@ -21,10 +21,10 @@
     <string name="tutorial_category_root_desc_long">Tự động hóa Klick\'r dựa trên những gì được hiển thị trên màn hình của bạn, điều này khá khác so với trình nhấp chuột tự động thông thường dựa trên thời gian của bạn.\n\nTìm hiểu ở đây làm thế nào để sử dụng nó.</string>
     <string name="tutorial_category_basics_name">Kịch bản cơ bản</string>
     <string name="tutorial_category_basics_desc_short">Tìm hiểu cách sử dụng từng phần tử Kịch bản</string>
-    <string name="tutorial_category_basics_desc_long">Kịch bản là thành phần gốc của tự động hóa. Nó chứa một danh sách Sự kiện màn hình và một danh sách Sự kiện kích hoạt.\nMột Sự kiện là danh sách các điều kiện màn hình/điều kiện kích hoạt cần được đáp ứng để thực thi một danh sách Hành động.\n\nTìm hiểu ở đây cách sử dụng từng thành phần của Kịch bản.</string>
-    <string name="tutorial_category_screen_condition_name">Điều kiện màn hình</string>
-    <string name="tutorial_category_screen_condition_desc_short">Xác minh những gì hiển thị trên màn hình của bạn</string>
-    <string name="tutorial_category_screen_condition_desc_long">Điều kiện màn hình là phần \"khi nào\" của Sự kiện màn hình: khi các điều kiện màn hình của một Sự kiện được đáp ứng, các Hành động của Sự kiện đó sẽ được thực thi.\nĐể một điều kiện màn hình được đáp ứng, nội dung trên màn hình thiết bị phải khớp với một màu, hình ảnh, văn bản hoặc số nhất định.\n\nTìm hiểu ở đây cách sử dụng chúng qua các ví dụ tương tác đơn giản.</string>
+    <string name="tutorial_category_basics_desc_long">Kịch bản là thành phần gốc của tập lệnh tự động hóa. Nó chứa một danh sách Sự kiện được thực thi lặp lại trên mỗi khung hình hiển thị trên màn hình thiết bị của bạn.\nMột Sự kiện là danh sách các điều kiện (nếu) cần được đáp ứng để thực thi một danh sách Hành động (thì).\n\nTìm hiểu ở đây cách sử dụng từng thành phần của Kịch bản.</string>
+    <string name="tutorial_category_screen_condition_name">Điều kiện</string>
+    <string name="tutorial_category_screen_condition_desc_short">Những gì cần được đáp ứng để thực thi một Hành động.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Điều kiện là phần \"nếu\" của Sự kiện: khi các điều kiện của một Sự kiện được đáp ứng, các Hành động của Sự kiện đó sẽ được thực thi.\nMột điều kiện có thể dựa trên nội dung màn hình (hình ảnh, màu sắc, văn bản…) hoặc các yếu tố không nhìn thấy như bộ hẹn giờ hoặc biến.\n\nTìm hiểu ở đây cách sử dụng chúng qua các ví dụ tương tác đơn giản.</string>
     <string name="tutorial_category_color_condition_name">Điều kiện màu sắc</string>
     <string name="tutorial_category_color_condition_desc_short">Xác minh xem một màu cụ thể có được hiển thị hay không</string>
     <string name="tutorial_category_color_condition_desc_long">Điều kiện màu kiểm tra màu của một pixel cụ thể trên màn hình và so sánh nó với màu mục tiêu. Đây là loại điều kiện nhẹ nhất, không cần xử lý hình ảnh.\n\nTìm hiểu ở đây cách dùng nó để phản ứng khi màu trên màn hình thay đổi.</string>
@@ -43,9 +43,6 @@
     <string name="tutorial_category_combine_conditions_name">Kết hợp điều kiện</string>
     <string name="tutorial_category_combine_conditions_desc_short">Kích hoạt Sự kiện bằng nhiều điều kiện cùng lúc.</string>
     <string name="tutorial_category_combine_conditions_desc_long">Mỗi Sự kiện có một toán tử điều kiện: AND yêu cầu tất cả các điều kiện được đáp ứng, còn OR chỉ cần ít nhất một. Kết hợp các loại điều kiện và toán tử giúp bạn xử lý các tình huống phức tạp trong thực tế.\n\nTìm hiểu ở đây cách kết hợp các điều kiện hiệu quả.</string>
-    <string name="tutorial_category_trigger_condition_name">Điều kiện kích hoạt</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Xác minh trạng thái của Kịch bản</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Điều kiện kích hoạt là phần \"khi nào\" của Sự kiện kích hoạt: nó được đáp ứng dựa trên các tín hiệu không nhìn thấy, như bộ hẹn giờ hết giờ, Bộ đếm đạt đến một giá trị hoặc nhận được một phát sóng Android.\n\nTìm hiểu ở đây cách dùng chúng để tạo các luồng tự động hóa theo thời gian hoặc theo trạng thái.</string>
     <string name="tutorial_category_action_name">Hành động</string>
     <string name="tutorial_category_action_desc_short">Thực hiện việc gì đó khi các điều kiện của bạn được đáp ứng</string>
     <string name="tutorial_category_action_desc_long">Một Hành động được thực thi khi các điều kiện của một Sự kiện được đáp ứng. Các hành động bao gồm từ cử chỉ (Nhấp, Cử chỉ) đến điều khiển luồng (ToggleEvent, ChangeCounter, Tạm dừng) và tương tác hệ thống (Ý định, Thông báo, SystemAction, SetText).\n\nTìm hiểu ở đây cách sử dụng từng loại Hành động để xây dựng tập lệnh tự động hóa của bạn.</string>

@@ -29,12 +29,11 @@ import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.actio
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.actions.system.getSystemActionCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.actions.writetext.getWriteTextActionCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.getBasicsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.color.getColorConditionsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.getScreenConditionsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.image.getImageConditionsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.number.getNumberConditionsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions.text.getTextConditionsCategory
-import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.triggerconditions.getTriggerConditionsCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.color.getColorConditionsCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.getConditionsCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.image.getImageConditionsCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.number.getNumberConditionsCategory
+import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.text.getTextConditionsCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.combineconditions.getCombineConditionsCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.counters.getCountersCategory
 import com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.combineevents.getCombineEventsCategory
@@ -62,10 +61,9 @@ internal fun TutorialCategory.Type.toTutorialCategory(): TutorialCategory =
         NUMBER_CONDITION -> getNumberConditionsCategory()
         PAUSE_ACTION -> getPauseActionCategory()
         ROOT -> getRootCategory()
-        SCREEN_CONDITIONS -> getScreenConditionsCategory()
+        CONDITIONS -> getConditionsCategory()
         GESTURE_ACTION -> getGestureActionCategory()
         SYSTEM_ACTION -> getSystemActionCategory()
         TEXT_CONDITION -> getTextConditionsCategory()
-        TRIGGER_CONDITIONS -> getTriggerConditionsCategory()
         WRITE_TEXT_ACTION -> getWriteTextActionCategory()
     }

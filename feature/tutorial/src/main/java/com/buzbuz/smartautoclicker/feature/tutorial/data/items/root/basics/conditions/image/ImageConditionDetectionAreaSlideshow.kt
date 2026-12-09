@@ -14,30 +14,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.screenconditions
+package com.buzbuz.smartautoclicker.feature.tutorial.data.items.root.basics.conditions.image
 
 import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.domain.model.TutorialSlideshow
 
-internal fun getScreenConditionsTypeSlideshow() =
+internal fun getImageConditionsDetectionAreaSlideshow() =
     TutorialSlideshow(
-        type = TutorialSlideshow.Type.SCREEN_CONDITIONS_TYPE,
-        nameRes = R.string.tutorial_slideshow_screen_condition_type_title,
-        shortDescriptionRes = R.string.tutorial_slideshow_screen_condition_type_desc,
+        type = TutorialSlideshow.Type.IMAGE_CONDITION_DETECTION_AREA,
+        nameRes = R.string.tutorial_slideshow_image_condition_area_title,
+        shortDescriptionRes = R.string.tutorial_slideshow_image_condition_area_desc,
         slideshowItems = listOf(
             TutorialSlideshow.SlideshowItem(
-                tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_1_text,
-                tutorialImage = R.drawable.ic_condition_color,
+                tutorialTextRes = R.string.tutorial_slideshow_image_condition_area_step_1_text,
+                tutorialImage = R.drawable.ic_detect_exact,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
             TutorialSlideshow.SlideshowItem(
-                tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_2_text,
-                tutorialImage = R.drawable.ic_condition_image,
+                tutorialTextRes = R.string.tutorial_slideshow_image_condition_area_step_2_text,
+                tutorialImage = R.drawable.ic_detect_in_area,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
             TutorialSlideshow.SlideshowItem(
-                tutorialTextRes = R.string.tutorial_slideshow_screen_condition_type_step_3_text,
-                tutorialImage = R.drawable.ic_condition_text,
+                tutorialTextRes = R.string.tutorial_slideshow_image_condition_area_step_3_text,
+                tutorialImage = R.drawable.ic_detect_whole_screen,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
         ),
