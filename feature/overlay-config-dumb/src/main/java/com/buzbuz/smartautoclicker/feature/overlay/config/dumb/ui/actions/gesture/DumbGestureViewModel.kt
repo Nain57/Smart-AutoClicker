@@ -250,7 +250,7 @@ internal class DumbGestureViewModel @Inject constructor(
             repeatDelay = gesture.repeatDelayMs.toString(),
             repeatDelayError = !gesture.isRepeatDelayValid(),
             finger = gesture.toFingerUiState(finger, selectedIndex),
-            motions = finger?.motions?.mapIndexed { index, motion ->
+            motions = finger?.motions?.mapIndexedNotNull { index, motion ->
                 motion.toUiState(finger, index, isExpanded = motion.id in expandedMotions)
             } ?: emptyList(),
             isAddWaitVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O,
@@ -282,9 +282,9 @@ internal class DumbGestureViewModel @Inject constructor(
         finger: DumbGestureFinger,
         index: Int,
         isExpanded: Boolean,
-    ): DumbGestureMotionUiState =
-        when (this) {
-            is DumbGestureFingerMotion.Press -> DumbGestureMotionUiState.Press(
+    ): DumbGestureMotionUiState? =
+        when {
+            this is DumbGestureFingerMotion.Press -> DumbGestureMotionUiState.Press(
                 id = id,
                 isExpanded = isExpanded,
                 description = context.getString(
@@ -296,7 +296,7 @@ internal class DumbGestureViewModel @Inject constructor(
                 positionY = position.y.toString(),
             )
 
-            is DumbGestureFingerMotion.Move -> DumbGestureMotionUiState.Move(
+            this is DumbGestureFingerMotion.Move -> DumbGestureMotionUiState.Move(
                 id = id,
                 isExpanded = isExpanded,
                 description = context.getString(
@@ -312,20 +312,23 @@ internal class DumbGestureViewModel @Inject constructor(
                 durationMs = durationMs.toString(),
             )
 
-            is DumbGestureFingerMotion.Wait -> DumbGestureMotionUiState.Wait(
-                id = id,
-                isExpanded = isExpanded,
-                description = context.getString(R.string.item_desc_gesture_wait, durationMs),
-                isInError = !isValid(),
-                canMoveUp = finger.canSwap(index, index - 1),
-                canMoveDown = finger.canSwap(index, index + 1),
-                durationMs = durationMs.toString(),
-            )
-
-            is DumbGestureFingerMotion.Release -> DumbGestureMotionUiState.Release(
+            this is DumbGestureFingerMotion.Release -> DumbGestureMotionUiState.Release(
                 id = id,
                 description = context.getString(R.string.item_desc_gesture_release),
             )
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is DumbGestureFingerMotion.Wait ->
+                DumbGestureMotionUiState.Wait(
+                    id = id,
+                    isExpanded = isExpanded,
+                    description = context.getString(R.string.item_desc_gesture_wait, durationMs),
+                    isInError = !isValid(),
+                    canMoveUp = finger.canSwap(index, index - 1),
+                    canMoveDown = finger.canSwap(index, index + 1),
+                    durationMs = durationMs.toString(),
+                )
+
+            else -> null
         }
 }
 

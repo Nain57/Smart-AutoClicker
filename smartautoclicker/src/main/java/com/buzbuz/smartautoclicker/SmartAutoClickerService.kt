@@ -221,6 +221,8 @@ class SmartAutoClickerService : AccessibilityService() {
         }
     }
 
+    /** Below Android S, closing the system dialogs doesn't require BROADCAST_CLOSE_SYSTEM_DIALOGS. */
+    @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
     private fun collapseNotificationShade() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

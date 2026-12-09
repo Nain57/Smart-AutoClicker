@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.brief
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
+
 import androidx.core.graphics.toPoint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -265,7 +267,7 @@ class SmartActionsBriefViewModel @Inject constructor(
                         GestureFinger(
                             id = builder.newFingerIdentifier(),
                             startTimeMs = finger.pressedAtMs - gestureStartMs,
-                            motions = finger.motions.map { motion -> motion.toGestureFingerMotion() },
+                            motions = finger.motions.mapNotNull { motion -> motion.toGestureFingerMotion() },
                         )
                     }
                 )
@@ -273,29 +275,29 @@ class SmartActionsBriefViewModel @Inject constructor(
         }
     }
 
-    private fun RecordedGestureFingerMotion.toGestureFingerMotion(): GestureFingerMotion {
+    private fun RecordedGestureFingerMotion.toGestureFingerMotion(): GestureFingerMotion? {
         val builder = editionRepository.editedItemsBuilder
 
-        return when (this) {
-            is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
+        return when {
+            this is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
                 id = builder.newMotionIdentifier(),
                 position = position.toPoint().let { pt -> coordinates(pt.x, pt.y) },
                 offset = coordinates(0, 0),
             )
 
-            is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
+            this is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
                 id = builder.newMotionIdentifier(),
                 position = moveToPosition.toPoint().let { pt -> coordinates(pt.x, pt.y) },
                 offset = coordinates(0, 0),
                 durationMs = moveToDurationMs,
             )
 
-            is RecordedGestureFingerMotion.Wait -> GestureFingerMotion.Wait(
-                id = builder.newMotionIdentifier(),
-                durationMs = waitDurationMs,
-            )
+            this is RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(id = builder.newMotionIdentifier())
 
-            RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(id = builder.newMotionIdentifier())
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is RecordedGestureFingerMotion.Wait ->
+                GestureFingerMotion.Wait(id = builder.newMotionIdentifier(), durationMs = waitDurationMs)
+
+            else -> null
         }
     }
 

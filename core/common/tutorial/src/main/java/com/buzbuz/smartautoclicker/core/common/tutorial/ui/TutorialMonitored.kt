@@ -85,10 +85,6 @@ private class TutorialMonitoredNode(
         newText?.let { manager?.notifyTextChanged(type, it) }
     }
 
-    override fun onAttach() {
-        manager = currentValueOf(LocalMonitoredViewsManager)
-    }
-
     override fun onDetach() {
         manager?.detach(type)
         manager = null
@@ -96,6 +92,12 @@ private class TutorialMonitoredNode(
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val currentManager = currentValueOf(LocalMonitoredViewsManager)
+        if (currentManager !== manager) {
+            manager?.detach(type)
+            manager = currentManager
+        }
+
         val monitoredViewsManager = manager ?: return
         if (!monitoredViewsManager.attach(type, coordinates.screenPosition())) return
         text?.let { monitoredViewsManager.notifyTextChanged(type, it) }

@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.database.mapper
 
+import android.os.Build
 import android.util.Log
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
@@ -40,9 +41,9 @@ internal fun GestureFinger.toFingerEntity(actionId: Long, index: Int): GestureFi
         startTimeMs = startTimeMs,
     )
 
-internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): GestureFingerMotionEntity =
-    when (this) {
-        is GestureFingerMotion.Press -> GestureFingerMotionEntity(
+internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): GestureFingerMotionEntity? =
+    when {
+        this is GestureFingerMotion.Press -> GestureFingerMotionEntity(
             id = id.databaseId,
             fingerId = fingerId,
             index = index,
@@ -63,7 +64,7 @@ internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): Ges
             yOffsetCounter = (offset as? Position.Coordinates)?.y?.counter(),
         )
 
-        is GestureFingerMotion.Move -> GestureFingerMotionEntity(
+        this is GestureFingerMotion.Move -> GestureFingerMotionEntity(
             id = id.databaseId,
             fingerId = fingerId,
             index = index,
@@ -85,7 +86,19 @@ internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): Ges
             yOffsetCounter = (offset as? Position.Coordinates)?.y?.counter(),
         )
 
-        is GestureFingerMotion.Wait -> GestureFingerMotionEntity(
+        this is GestureFingerMotion.Release -> {
+            val hold = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) hold else GestureFingerMotion.Release.Hold.None
+            GestureFingerMotionEntity(
+                id = id.databaseId,
+                fingerId = fingerId,
+                index = index,
+                motionType = GestureFingerMotionType.RELEASE,
+                holdDurationMs = (hold as? GestureFingerMotion.Release.Hold.ForDuration)?.durationMs,
+                releaseHoldType = hold.toReleaseHoldType(),
+            )
+        }
+
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is GestureFingerMotion.Wait -> GestureFingerMotionEntity(
             id = id.databaseId,
             fingerId = fingerId,
             index = index,
@@ -93,14 +106,7 @@ internal fun GestureFingerMotion.toMotionEntity(fingerId: Long, index: Int): Ges
             durationMs = durationMs,
         )
 
-        is GestureFingerMotion.Release -> GestureFingerMotionEntity(
-            id = id.databaseId,
-            fingerId = fingerId,
-            index = index,
-            motionType = GestureFingerMotionType.RELEASE,
-            holdDurationMs = (hold as? GestureFingerMotion.Release.Hold.ForDuration)?.durationMs,
-            releaseHoldType = hold.toReleaseHoldType(),
-        )
+        else -> null
     }
 
 private fun GestureFingerMotion.Release.Hold.toReleaseHoldType(): GestureReleaseHoldType? =
@@ -119,10 +125,10 @@ internal fun GestureFingerWithMotions.toDomainGestureFinger(cleanIds: Boolean = 
         startTimeMs = finger.startTimeMs,
         motions = motions
             .sortedBy { it.index }
-            .map { it.toDomainGestureMotion(cleanIds) }
+            .mapNotNull { it.toDomainGestureMotion(cleanIds) }
     )
 
-private fun GestureFingerMotionEntity.toDomainGestureMotion(cleanIds: Boolean = false): GestureFingerMotion =
+private fun GestureFingerMotionEntity.toDomainGestureMotion(cleanIds: Boolean = false): GestureFingerMotion? =
     when (motionType) {
         GestureFingerMotionType.PRESS -> GestureFingerMotion.Press(
             id = Identifier(id, asTemporary = cleanIds),
@@ -135,14 +141,17 @@ private fun GestureFingerMotionEntity.toDomainGestureMotion(cleanIds: Boolean = 
             offset = toGestureOffset(),
             durationMs = durationMs ?: 0L,
         )
-        GestureFingerMotionType.WAIT -> GestureFingerMotion.Wait(
-            id = Identifier(id, asTemporary = cleanIds),
-            durationMs = durationMs ?: 0L,
-        )
         GestureFingerMotionType.RELEASE -> GestureFingerMotion.Release(
             id = Identifier(id, asTemporary = cleanIds),
             hold = toDomainReleaseHold(),
         )
+        GestureFingerMotionType.WAIT ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                GestureFingerMotion.Wait(
+                    id = Identifier(id, asTemporary = cleanIds),
+                    durationMs = durationMs ?: 0L,
+                )
+            else null
     }
 
 private fun GestureFingerMotionEntity.toDomainReleaseHold(): GestureFingerMotion.Release.Hold =

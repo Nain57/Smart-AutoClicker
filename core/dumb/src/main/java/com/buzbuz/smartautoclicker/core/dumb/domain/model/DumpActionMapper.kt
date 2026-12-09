@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.dumb.domain.model
 
 import android.graphics.Point
+import android.os.Build
 
 import com.buzbuz.smartautoclicker.core.base.identifier.DATABASE_ID_INSERTION
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
@@ -114,10 +115,10 @@ private fun DumbGestureFingerWithMotions.toDomain(asDomain: Boolean): DumbGestur
         startTimeMs = finger.startTimeMs,
         motions = motions
             .sortedBy { it.index }
-            .map { motion -> motion.toDomain(asDomain) },
+            .mapNotNull { motion -> motion.toDomain(asDomain) },
     )
 
-private fun DumbGestureFingerMotionEntity.toDomain(asDomain: Boolean): DumbGestureFingerMotion =
+private fun DumbGestureFingerMotionEntity.toDomain(asDomain: Boolean): DumbGestureFingerMotion? =
     when (motionType) {
         DumbGestureFingerMotionType.PRESS -> DumbGestureFingerMotion.Press(
             id = Identifier(id = id, asTemporary = asDomain),
@@ -128,13 +129,16 @@ private fun DumbGestureFingerMotionEntity.toDomain(asDomain: Boolean): DumbGestu
             position = Point(x!!, y!!),
             durationMs = durationMs!!,
         )
-        DumbGestureFingerMotionType.WAIT -> DumbGestureFingerMotion.Wait(
-            id = Identifier(id = id, asTemporary = asDomain),
-            durationMs = durationMs!!,
-        )
         DumbGestureFingerMotionType.RELEASE -> DumbGestureFingerMotion.Release(
             id = Identifier(id = id, asTemporary = asDomain),
         )
+        DumbGestureFingerMotionType.WAIT ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                DumbGestureFingerMotion.Wait(
+                    id = Identifier(id = id, asTemporary = asDomain),
+                    durationMs = durationMs!!,
+                )
+            else null
     }
 
 private fun DumbActionEntity.toDomainPause(asDomain: Boolean): DumbAction.DumbPause =

@@ -288,8 +288,7 @@
     <string name="item_image_condition_not_visible">Non visible</string>
     <string name="warning_dialog_message_event_delete_associated_action">Cet évènement est référencé par une ou plusieurs actions. Le supprimer supprimera aussi les actions associées.\nÊtes-vous sûr ?</string>
     <plurals name="warning_dialog_message_event_group_delete_events">
-        <item quantity="one">Supprimer ce groupe d\'évènements supprimera aussi l\'évènement qu\'il contient. Êtes-vous sûr ?</item>
-        <item quantity="many">Supprimer ce groupe d\'évènements supprimera aussi les %1$d d\'évènements qu\'il contient. Êtes-vous sûr ?</item>
+        <item quantity="one">Supprimer ce groupe d\'évènements supprimera aussi %1$d évènement. Êtes-vous sûr ?</item>
         <item quantity="other">Supprimer ce groupe d\'évènements supprimera aussi les %1$d évènements qu\'il contient. Êtes-vous sûr ?</item>
     </plurals>
     <string name="warning_dialog_message_event_group_delete_associated_action">Une ou plusieurs actions d\'autres groupes référencent les évènements de ce groupe. Supprimer ce groupe supprimera aussi les actions associées.\nÊtes-vous sûr ?</string>

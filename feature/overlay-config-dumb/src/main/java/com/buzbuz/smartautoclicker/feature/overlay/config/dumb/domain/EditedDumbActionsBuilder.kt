@@ -178,12 +178,17 @@ class EditedDumbActionsBuilder(
     private fun createNewDumbGestureFingerFrom(from: DumbGestureFinger): DumbGestureFinger =
         from.copy(
             id = gestureFingerIdCreator.generateNewIdentifier(),
-            motions = from.motions.map { motion ->
-                when (motion) {
-                    is DumbGestureFingerMotion.Press -> motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
-                    is DumbGestureFingerMotion.Move -> motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
-                    is DumbGestureFingerMotion.Wait -> motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
-                    is DumbGestureFingerMotion.Release -> motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
+            motions = from.motions.mapNotNull { motion ->
+                when {
+                    motion is DumbGestureFingerMotion.Press ->
+                        motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
+                    motion is DumbGestureFingerMotion.Move ->
+                        motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
+                    motion is DumbGestureFingerMotion.Release ->
+                        motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && motion is DumbGestureFingerMotion.Wait ->
+                        motion.copy(id = gestureMotionIdCreator.generateNewIdentifier())
+                    else -> null
                 }
             },
         )

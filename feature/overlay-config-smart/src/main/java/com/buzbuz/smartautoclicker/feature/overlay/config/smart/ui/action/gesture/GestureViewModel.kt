@@ -230,6 +230,7 @@ class GestureViewModel @Inject constructor(
     /** Set when the release happens. Only the first finger can hold, from Android O. */
     fun setReleaseWhen(motionId: Identifier, item: ReleaseWhenItem) {
         if (!canHold()) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
         updateMotion(motionId) { motion ->
             if (motion !is GestureFingerMotion.Release) return@updateMotion motion
@@ -247,6 +248,7 @@ class GestureViewModel @Inject constructor(
     /** @param value the hold duration in milliseconds, ignored if the release isn't after a duration. Empty is 0. */
     fun setReleaseHoldDuration(motionId: Identifier, value: String) {
         if (!canHold()) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
         val durationMs = value.toDurationMs() ?: return
         updateMotion(motionId) { motion ->
@@ -384,7 +386,7 @@ class GestureViewModel @Inject constructor(
             name = gesture.name ?: "",
             nameError = gesture.name.isNullOrEmpty(),
             finger = gesture.toFingerUiState(finger, selectedIndex),
-            motions = finger.motions.mapIndexed { index, motion ->
+            motions = finger.motions.mapIndexedNotNull { index, motion ->
                 motion.toUiState(
                     finger = finger,
                     index = index,
@@ -421,9 +423,9 @@ class GestureViewModel @Inject constructor(
         isExpanded: Boolean,
         canHold: Boolean,
         eventConditions: List<ScreenCondition>,
-    ): GestureMotionUiState =
-        when (this) {
-            is GestureFingerMotion.Press -> {
+    ): GestureMotionUiState? =
+        when {
+            this is GestureFingerMotion.Press -> {
                 val position = getGesturePositionUiState(position, eventConditions)
                 GestureMotionUiState.Press(
                     id = id,
@@ -435,7 +437,7 @@ class GestureViewModel @Inject constructor(
                 )
             }
 
-            is GestureFingerMotion.Move -> {
+            this is GestureFingerMotion.Move -> {
                 val position = getGesturePositionUiState(position, eventConditions)
                 val durationError = !isComplete()
                 GestureMotionUiState.Move(
@@ -452,19 +454,8 @@ class GestureViewModel @Inject constructor(
                 )
             }
 
-            is GestureFingerMotion.Wait -> GestureMotionUiState.Wait(
-                id = id,
-                isExpanded = isExpanded,
-                description = context.getString(R.string.item_desc_gesture_wait, durationMs),
-                isInError = !isComplete(),
-                canMoveUp = finger.canSwap(index, index - 1),
-                canMoveDown = finger.canSwap(index, index + 1),
-                durationMs = durationMs.toString(),
-                durationError = !isComplete(),
-            )
-
-            is GestureFingerMotion.Release -> {
-                val hold = if (canHold) hold else Hold.None
+            this is GestureFingerMotion.Release -> {
+                val hold = if (canHold && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) hold else Hold.None
                 val holdDurationError = !hold.isComplete()
                 GestureMotionUiState.Release(
                     id = id,
@@ -478,6 +469,20 @@ class GestureViewModel @Inject constructor(
                     holdDurationError = holdDurationError,
                 )
             }
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is GestureFingerMotion.Wait ->
+                GestureMotionUiState.Wait(
+                    id = id,
+                    isExpanded = isExpanded,
+                    description = context.getString(R.string.item_desc_gesture_wait, durationMs),
+                    isInError = !isComplete(),
+                    canMoveUp = finger.canSwap(index, index - 1),
+                    canMoveDown = finger.canSwap(index, index + 1),
+                    durationMs = durationMs.toString(),
+                    durationError = !isComplete(),
+                )
+
+            else -> null
         }
 
     private fun GesturePositionUiState.isInError(): Boolean =

@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.actions.gesture
 
+import android.os.Build
 import androidx.core.graphics.toPointF
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
@@ -49,26 +50,26 @@ private fun DumbGestureFinger.toFingerPath(singleEditableMotionId: Identifier?):
     var durationMs = 0L
 
     for (motion in motions) {
-        when (motion) {
-            is DumbGestureFingerMotion.Press -> {
+        when {
+            motion is DumbGestureFingerMotion.Press -> {
                 waypoints += motion.toWaypoint(singleEditableMotionId)
             }
 
-            is DumbGestureFingerMotion.Move -> {
+            motion is DumbGestureFingerMotion.Move -> {
                 val fromIdx = waypoints.size - 1
                 waypoints += motion.toWaypoint(singleEditableMotionId)
                 segments += GestureAnimationSegment.Move(fromIdx, waypoints.size - 1, motion.durationMs)
                 durationMs += motion.durationMs
             }
 
-            is DumbGestureFingerMotion.Wait -> {
+            motion is DumbGestureFingerMotion.Release -> Unit
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && motion is DumbGestureFingerMotion.Wait -> {
                 if (waypoints.isNotEmpty()) {
                     segments += GestureAnimationSegment.Wait(waypoints.size - 1, motion.durationMs)
                     durationMs += motion.durationMs
                 }
             }
-
-            is DumbGestureFingerMotion.Release -> Unit
         }
     }
 

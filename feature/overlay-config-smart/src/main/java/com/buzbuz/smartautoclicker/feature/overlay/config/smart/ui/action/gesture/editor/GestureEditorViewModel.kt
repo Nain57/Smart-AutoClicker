@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.gesture.editor
 
 import android.graphics.Point
+import android.os.Build
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -132,7 +133,7 @@ class GestureEditorViewModel @Inject constructor(
         isRecording.value = false
         if (recordedFinger == null || recordedFinger.motions.isEmpty()) return
 
-        val newMotions = recordedFinger.motions.map { motion -> motion.toGestureFingerMotion() }
+        val newMotions = recordedFinger.motions.mapNotNull { motion -> motion.toGestureFingerMotion() }
         editedGesture.value = editGesture.updateFinger(editedGesture.value, fingerIndex) { finger ->
             finger.copy(motions = newMotions)
         }
@@ -144,23 +145,27 @@ class GestureEditorViewModel @Inject constructor(
         isGestureVisible.value = !isGestureVisible.value
     }
 
-    private fun RecordedGestureFingerMotion.toGestureFingerMotion(): GestureFingerMotion {
+    private fun RecordedGestureFingerMotion.toGestureFingerMotion(): GestureFingerMotion? {
         val id = editionRepository.editedItemsBuilder.newMotionIdentifier()
 
-        return when (this) {
-            is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
+        return when {
+            this is RecordedGestureFingerMotion.Press -> GestureFingerMotion.Press(
                 id = id,
                 position = literalCoordinates(position.x.roundToInt(), position.y.roundToInt()),
                 offset = literalCoordinates(0, 0),
             )
-            is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
+            this is RecordedGestureFingerMotion.Move -> GestureFingerMotion.Move(
                 id = id,
                 position = literalCoordinates(moveToPosition.x.roundToInt(), moveToPosition.y.roundToInt()),
                 offset = literalCoordinates(0, 0),
                 durationMs = moveToDurationMs,
             )
-            is RecordedGestureFingerMotion.Wait -> GestureFingerMotion.Wait(id = id, durationMs = waitDurationMs)
-            RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(id = id)
+            this is RecordedGestureFingerMotion.Release -> GestureFingerMotion.Release(id = id)
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && this is RecordedGestureFingerMotion.Wait ->
+                GestureFingerMotion.Wait(id = id, durationMs = waitDurationMs)
+
+            else -> null
         }
     }
 

@@ -23,6 +23,9 @@ import com.buzbuz.smartautoclicker.core.database.entity.BroadcastSourceType
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionEntity
 import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.NumberFormatType as DbNumberFormatType
+import com.buzbuz.smartautoclicker.core.domain.model.AND
+import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
+import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.condition.BroadcastSource
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
@@ -167,7 +170,7 @@ internal fun ConditionEntity.toDomain(cleanIds: Boolean = false): Condition =
         ConditionType.ON_TIMER_REACHED -> toDomainTimerReached(cleanIds)
     }.copyWithLink(
         ConditionLink(
-            operator = operator,
+            operator = operator.toConditionOperator(),
             openingParentheses = openingParentheses,
             closingParentheses = closingParentheses,
         )
@@ -299,3 +302,7 @@ private fun ConditionEntity.getTextAlphabet(): OCRAlphabet =
             OCRAlphabet.valueOf(it)
         } catch (_: IllegalArgumentException) { OCRAlphabet.LATIN }
     } ?: OCRAlphabet.LATIN
+
+@ConditionOperator
+private fun Int.toConditionOperator(): Int =
+    if (this == OR) OR else AND

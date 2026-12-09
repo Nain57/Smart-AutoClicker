@@ -207,7 +207,7 @@ private fun GestureFinger.toFingerPath(
             }
 
             is GestureFingerMotion.Wait -> {
-                if (waypoints.isNotEmpty()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && waypoints.isNotEmpty()) {
                     segments += GestureAnimationSegment.Wait(waypoints.size - 1, motion.durationMs)
                     durationMs += motion.durationMs
                 }

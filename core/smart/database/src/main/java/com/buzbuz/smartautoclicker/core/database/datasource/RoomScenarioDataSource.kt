@@ -530,8 +530,8 @@ internal class RoomScenarioDataSource @Inject constructor(
         newFingers.forEachIndexed { fingerIndex, finger ->
             val fingerDbId = dao.addFinger(finger.toFingerEntity(actionId = actionDbId, index = fingerIndex))
             dao.addMotions(
-                finger.motions.mapIndexed { motionIndex, motion ->
-                    motion.toMotionEntity(fingerId = fingerDbId, index = motionIndex).apply {
+                finger.motions.mapIndexedNotNull { motionIndex, motion ->
+                    motion.toMotionEntity(fingerId = fingerDbId, index = motionIndex)?.apply {
                         conditionId = motion.getConditionIdentifier()?.let(scenarioUpdateState::getConditionDbId)
                     }
                 }

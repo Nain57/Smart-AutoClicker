@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.actions
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent as AndroidIntent
+import android.os.Build
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
@@ -179,8 +180,10 @@ internal class ActionExecutor(
 
     private suspend fun executeGesture(event: Event, gesture: Gesture, results: ConditionsResults?) {
         // Only the first finger of a gesture can be held
-        val hold = (gesture.fingers.firstOrNull()?.motions?.lastOrNull() as? GestureFingerMotion.Release)?.hold
-            ?: Hold.None
+        val hold =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) Hold.None
+            else (gesture.fingers.firstOrNull()?.motions?.lastOrNull() as? GestureFingerMotion.Release)?.hold
+                ?: Hold.None
 
         dispatchResolvedFingers(
             fingers = fingerResolver.resolve(gesture, event, results),

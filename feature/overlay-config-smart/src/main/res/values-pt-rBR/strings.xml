@@ -500,8 +500,7 @@
 
     <string name="warning_dialog_message_event_delete_associated_action">Este evento tem uma ou mais ações que se referem a ele. Excluir este evento excluirá as ações associadas também.\nVocê tem certeza?</string>
     <plurals name="warning_dialog_message_event_group_delete_events">
-        <item quantity="one">Excluir este grupo de eventos também excluirá o evento contido nele. Você tem certeza?</item>
-        <item quantity="many">Excluir este grupo de eventos também excluirá os %1$d de eventos contidos nele. Você tem certeza?</item>
+        <item quantity="one">Excluir este grupo de eventos também excluirá %1$d evento. Você tem certeza?</item>
         <item quantity="other">Excluir este grupo de eventos também excluirá os %1$d eventos contidos nele. Você tem certeza?</item>
     </plurals>
     <string name="warning_dialog_message_event_group_delete_associated_action">Uma ou mais ações de outros grupos se referem aos eventos deste grupo. Excluir este grupo excluirá as ações associadas também.\nVocê tem certeza?</string>

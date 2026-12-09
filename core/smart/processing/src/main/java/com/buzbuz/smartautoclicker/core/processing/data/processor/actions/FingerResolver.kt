@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.processing.data.processor.actions
 
 import android.graphics.Point
+import android.os.Build
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
@@ -105,9 +106,12 @@ internal class FingerResolver(
                     fingerBuilder.move(resolvedPosition, motion.durationMs)
                 }
                 is GestureFingerMotion.Wait ->
-                    fingerBuilder.wait(motion.durationMs)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) fingerBuilder.wait(motion.durationMs)
                 is GestureFingerMotion.Release ->
-                    fingerBuilder.release(hold = motion.hold != GestureFingerMotion.Release.Hold.None)
+                    fingerBuilder.release(
+                        hold = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                motion.hold != GestureFingerMotion.Release.Hold.None
+                    )
             }
         }
 

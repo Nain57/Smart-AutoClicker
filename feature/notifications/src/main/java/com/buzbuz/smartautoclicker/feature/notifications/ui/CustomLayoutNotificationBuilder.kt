@@ -37,6 +37,9 @@ internal class CustomLayoutNotificationBuilder(
     initialState: ServiceNotificationState,
 ) : ServiceNotificationBuilder(context, channelId) {
 
+    private lateinit var customContentView: RemoteViews
+    private lateinit var customBigContentView: RemoteViews
+
     init {
         setSmallIcon(notificationIconResId())
         setCategory(Notification.CATEGORY_SERVICE)
@@ -56,14 +59,16 @@ internal class CustomLayoutNotificationBuilder(
      */
     fun checkCustomViewsInflation(context: Context) {
         val parent = FrameLayout(context)
-        contentView?.apply(context, parent)
-        bigContentView?.apply(context, parent)
+        customContentView.apply(context, parent)
+        customBigContentView.apply(context, parent)
     }
 
     override fun updateState(context: Context, state: ServiceNotificationState) {
         val themedContext = context.withNightMode(state.isNightMode)
-        setCustomContentView(getCustomContentView(themedContext, state))
-        setCustomBigContentView(getCustomBigContentView(themedContext, state))
+        customContentView = getCustomContentView(themedContext, state)
+        customBigContentView = getCustomBigContentView(themedContext, state)
+        setCustomContentView(customContentView)
+        setCustomBigContentView(customBigContentView)
     }
 
     private fun getCustomContentView(context: Context, state: ServiceNotificationState): RemoteViews =
