@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,7 +116,11 @@ internal fun ConditionsMigrationDialog(
 private fun ConditionsMigrationUiState.stateText(): String =
     when (migrationState) {
         MigrationState.NOT_STARTED,
-        MigrationState.STARTED -> stringResource(R.string.message_condition_migration_count, conditionsCount)
+        MigrationState.STARTED -> pluralStringResource(
+            R.plurals.message_condition_migration_count,
+            conditionsCount,
+            conditionsCount,
+        )
         MigrationState.FINISHED -> stringResource(R.string.message_condition_migration_success)
         MigrationState.FINISHED_WITH_ERROR -> stringResource(R.string.message_condition_migration_error)
     }

@@ -199,7 +199,11 @@
     <string name="item_toggle_event_details_enable_all">Tout activer</string>
     <string name="item_toggle_event_details_disable_all">Tout désactiver</string>
     <string name="item_toggle_event_details_invert_all">Tout inverser</string>
-    <string name="item_toggle_event_details_manual">Changer %1$d évènements</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="one">Changer %1$d évènement</item>
+        <item quantity="many">Changer %1$d évènements</item>
+        <item quantity="other">Changer %1$d évènements</item>
+    </plurals>
     <string name="item_change_counter_desc">Modifier une valeur pour la vérifier plus tard</string>
     <string name="item_broadcast_received_details">%1$s reçu</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
@@ -289,6 +293,7 @@
     <string name="warning_dialog_message_event_delete_associated_action">Cet évènement est référencé par une ou plusieurs actions. Le supprimer supprimera aussi les actions associées.\nÊtes-vous sûr ?</string>
     <plurals name="warning_dialog_message_event_group_delete_events">
         <item quantity="one">Supprimer ce groupe d\'évènements supprimera aussi %1$d évènement. Êtes-vous sûr ?</item>
+        <item quantity="many">Supprimer ce groupe d\'évènements supprimera aussi les %1$d d\'évènements qu\'il contient. Êtes-vous sûr ?</item>
         <item quantity="other">Supprimer ce groupe d\'évènements supprimera aussi les %1$d évènements qu\'il contient. Êtes-vous sûr ?</item>
     </plurals>
     <string name="warning_dialog_message_event_group_delete_associated_action">Une ou plusieurs actions d\'autres groupes référencent les évènements de ce groupe. Supprimer ce groupe supprimera aussi les actions associées.\nÊtes-vous sûr ?</string>
@@ -577,7 +582,11 @@
 
     <string name="field_counters_title">Compteurs</string>
     <string name="field_counters_desc_empty">Aucun compteur défini</string>
-    <string name="field_counters_desc">%1$d compteurs définis</string>
+    <plurals name="field_counters_desc">
+        <item quantity="one">%1$d compteur défini</item>
+        <item quantity="many">%1$d compteurs définis</item>
+        <item quantity="other">%1$d compteurs définis</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">Type de condition</string>
 
@@ -630,13 +639,29 @@
     <string name="message_empty_counter_name_list_title">Aucun compteur défini</string>
     <string name="message_empty_counter_name_list_desc">Un compteur stocke une valeur numérique qui peut être modifiée, vérifiée ou utilisée dans vos actions ou conditions</string>
     <string name="item_counter_desc_collapsed_no_reference">Ce compteur n\'est pas utilisé. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">Ce compteur est référencé %1$d fois. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="one">Ce compteur est référencé %1$d fois. (%2$s)</item>
+        <item quantity="many">Ce compteur est référencé %1$d fois. (%2$s)</item>
+        <item quantity="other">Ce compteur est référencé %1$d fois. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">Ce compteur n\'est pas utilisé.</string>
-    <string name="item_counter_desc_expanded_referenced">Ce compteur est référencé %1$d fois.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="one">Ce compteur est référencé %1$d fois.</item>
+        <item quantity="many">Ce compteur est référencé %1$d fois.</item>
+        <item quantity="other">Ce compteur est référencé %1$d fois.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">Valeur initiale</string>
-    <string name="button_text_counter_actions_references">%1$d écriture(s)</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="one">%1$d écriture</item>
+        <item quantity="many">%1$d écriture(s)</item>
+        <item quantity="other">%1$d écriture(s)</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Jamais modifié</string>
-    <string name="button_text_counter_conditions_references">%1$d lecture(s)</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="one">%1$d lecture</item>
+        <item quantity="many">%1$d lecture(s)</item>
+        <item quantity="other">%1$d lecture(s)</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Jamais lu</string>
     <string name="button_text_counter_delete">Supprimer le compteur</string>
     <string name="button_text_counter_delete_and_replace">Remplacer et supprimer</string>

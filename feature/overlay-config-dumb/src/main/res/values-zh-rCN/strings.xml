@@ -10,7 +10,9 @@
     <string name="item_desc_dumb_click_details">于 [%2$d, %3$d] 持续 %1$s</string>
     <string name="item_desc_dumb_pause">暂停执行</string>
     <string name="item_desc_dumb_pause_details">持续 %1$s</string>
-    <string name="item_desc_dumb_repeat_count">重复 %1$d 次</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="other">重复 %1$d 次</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">无限重复</string>
     <string name="item_title_dumb_click">点击</string>
     <string name="item_title_dumb_gesture">手势</string>

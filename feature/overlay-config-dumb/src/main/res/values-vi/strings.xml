@@ -27,7 +27,9 @@
     <string name="item_desc_dumb_click_details">Trong %1$s lúc [%2$d, %3$d]</string>
     <string name="item_desc_dumb_pause">Tạm dừng thực hiện</string>
     <string name="item_desc_dumb_pause_details">Trong %1$s</string>
-    <string name="item_desc_dumb_repeat_count">Lặp lại %1$d lần</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="other">Lặp lại %1$d lần</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">Lặp lại vô hạn</string>
     <string name="item_title_dumb_click">Nhấp chuột</string>
     <string name="item_title_dumb_gesture">Cử chỉ</string>

@@ -35,7 +35,11 @@
     <string name="item_event_occurrence_frame_number">Image #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Remplie : %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Non remplie : %1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">%1$d conditions traitées</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="one">%1$d condition traitée</item>
+        <item quantity="many">%1$d conditions traitées</item>
+        <item quantity="other">%1$d conditions traitées</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">Durée de maintien %1$.1fs</string>
     <string name="item_event_occurrence_released">Relâché : %1$s</string>
@@ -65,7 +69,11 @@
     <string name="field_debug_filter_releases_show_desc_off">Masquer dans la chronologie les relâchements des gestes maintenus</string>
 
     <string name="field_debug_filter_events_show_title">Filtres</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d évènements</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="one">%1$d évènement</item>
+        <item quantity="many">%1$d évènements</item>
+        <item quantity="other">%1$d évènements</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">Aucun évènement</string>
 
 

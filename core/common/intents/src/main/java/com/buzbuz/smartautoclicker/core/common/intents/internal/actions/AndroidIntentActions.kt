@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.core.common.intents.internal.actions
 
 import android.net.Uri
+import androidx.core.net.toUri
+
 import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApi
 import kotlin.reflect.KProperty0
 
@@ -34,7 +36,7 @@ private fun String.toActionName(): String =
         .replace("_", " ")
 
 private fun KProperty0<String>.getActionDocumentationUri(): Uri =
-    Uri.parse("$PREFIX_ANDROID_DOCUMENTATION_INTENT_ACTIONS_URL$name")
+    "$PREFIX_ANDROID_DOCUMENTATION_INTENT_ACTIONS_URL$name".toUri()
 
 private const val PREFIX_INTENT_ACTION_VARIABLE_NAME = "ACTION_"
 private const val PREFIX_ANDROID_DOCUMENTATION_INTENT_ACTIONS_URL =

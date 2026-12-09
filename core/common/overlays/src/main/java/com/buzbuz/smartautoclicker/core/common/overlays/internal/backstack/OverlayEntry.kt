@@ -16,6 +16,7 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack
 
+import android.annotation.SuppressLint
 import android.util.Log
 
 import androidx.activity.OnBackPressedDispatcher
@@ -76,13 +77,12 @@ internal class OverlayEntry(
 ) : ViewModelStoreOwner, HasDefaultViewModelProviderFactory, SavedStateRegistryOwner, LifecycleOwner,
     OnBackPressedDispatcherOwner, Dumpable {
 
-    // Unsafe: no main thread check, allowing the back stack to be unit tested. It is only used on the main thread.
-    private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     private val savedStateController: SavedStateRegistryController = SavedStateRegistryController.create(this)
 
     override val viewModelStore: ViewModelStore = ViewModelStore()
+    // Unsafe: no main thread check, allowing the back stack to be unit tested. It is only used on the main thread.
     override val lifecycle: Lifecycle
-        get() = lifecycleRegistry
+        field: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateController.savedStateRegistry
 
@@ -107,7 +107,7 @@ internal class OverlayEntry(
         // The registry must be restored while INITIALIZED, and the SavedStateHandles enabled before STARTED
         savedStateController.performRestore(null)
         enableSavedStateHandles()
-        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+        lifecycle.currentState = Lifecycle.State.CREATED
     }
 
     internal val isResumed: Boolean
@@ -123,20 +123,20 @@ internal class OverlayEntry(
 
     /** Ignored once destroyed, and never destroys the entry: use [clear] for that. */
     internal fun setLifecycleState(state: Lifecycle.State) {
-        val currentState = lifecycleRegistry.currentState
+        val currentState = lifecycle.currentState
         val newState = state.coerceAtLeast(Lifecycle.State.CREATED)
         if (currentState == Lifecycle.State.DESTROYED || currentState == newState) return
 
         Log.d(TAG, "$this lifecycle: $currentState -> $newState")
-        lifecycleRegistry.currentState = newState
+        lifecycle.currentState = newState
     }
 
     /** Destroys the lifecycle and clears the ViewModels. Ignored once destroyed. */
     internal fun clear() {
-        if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) return
+        if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
 
-        Log.d(TAG, "$this cleared: ${lifecycleRegistry.currentState} -> DESTROYED")
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        Log.d(TAG, "$this cleared: ${lifecycle.currentState} -> DESTROYED")
+        lifecycle.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
     }
 
@@ -144,7 +144,7 @@ internal class OverlayEntry(
         writer.apply {
             append(prefix).println(this@OverlayEntry)
             append(prefix.addDumpTabulationLvl())
-                .append("lifecycle=${lifecycleRegistry.currentState}; ")
+                .append("lifecycle=${lifecycle.currentState}; ")
                 .append("isDisplayedOverPrevious=$isDisplayedOverPrevious; ")
                 .println()
         }

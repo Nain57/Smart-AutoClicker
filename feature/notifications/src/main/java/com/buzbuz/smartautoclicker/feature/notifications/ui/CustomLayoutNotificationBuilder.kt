@@ -98,10 +98,11 @@ internal class CustomLayoutNotificationBuilder(
     private fun getCustomBigContentView(context: Context, state: ServiceNotificationState): RemoteViews =
         RemoteViews(context.packageName, R.layout.notification_service_big).apply {
             setTextViewText(R.id.text_scenario_name, state.scenarioName)
-            setImageViewResource(
-                R.id.image_status_dot,
+            setTextViewCompoundDrawablesRelative(
+                R.id.text_status,
                 if (state.isScenarioRunning) R.drawable.ic_notification_status_dot_running
                 else R.drawable.ic_notification_status_dot_stopped,
+                0, 0, 0,
             )
             setTextViewText(R.id.text_status, context.getString(state.statusTextRes()))
             setTextColor(R.id.text_status, context.getColor(state.statusTextColorRes()))

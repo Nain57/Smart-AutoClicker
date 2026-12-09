@@ -337,7 +337,7 @@ private fun ReorderableGroupList(
             state = reorderState.lazyListState,
             contentPadding = PaddingValues(bottom = ListBottomPaddingWithFab),
         ) {
-            itemsIndexed(orderedGroups, key = { _, item -> item.group.id.groupListKey }) { index, item ->
+            itemsIndexed(orderedGroups, key = { _, item -> item.group.id.groupListKey }) { _, item ->
                 ReorderableItem(state = reorderState, key = item.group.id.groupListKey) { isDragged ->
                     Column {
                         EventGroupListItem(
@@ -489,7 +489,7 @@ private fun ReorderableEventList(
                             onClick =
                                 if (moveSelection != null) { { onEventMoveToggled(item) } }
                                 else dropUnlessResumed { onEventClicked(item.event) },
-                            modifier = monitoredEventModifier(index),
+                            modifier = Modifier.monitoredEvent(index),
                             isReorderable = moveSelection == null,
                             trailingContent = {
                                 if (moveSelection != null) {
@@ -553,10 +553,10 @@ private fun copyFab(isVisible: Boolean, onClick: () -> Unit): (@Composable () ->
         }
     } else null
 
-private fun monitoredEventModifier(index: Int): Modifier =
+private fun Modifier.monitoredEvent(index: Int): Modifier =
     MONITORED_EVENTS.getOrNull(index)
-        ?.let { type -> Modifier.tutorialMonitored(type) }
-        ?: Modifier
+        ?.let { type -> tutorialMonitored(type) }
+        ?: this
 
 /** The key of a group in the groups LazyColumn, distinct from the keys of the events. */
 private val Identifier.groupListKey: String

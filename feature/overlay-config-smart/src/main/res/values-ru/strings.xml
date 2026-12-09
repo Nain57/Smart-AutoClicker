@@ -76,7 +76,12 @@
     <string name="item_toggle_event_details_enable_all">Включить все</string>
     <string name="item_toggle_event_details_disable_all">Отключить все</string>
     <string name="item_toggle_event_details_invert_all">Инвертировать все</string>
-    <string name="item_toggle_event_details_manual">Изменить %1$d событий</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="one">Изменить %1$d событий</item>
+        <item quantity="few">Изменить %1$d событий</item>
+        <item quantity="many">Изменить %1$d событий</item>
+        <item quantity="other">Изменить %1$d событий</item>
+    </plurals>
     <string name="item_toggle_event_details_error">Целевое событие не найдено</string>
 
     <string name="item_intent_title">Намерение</string>
@@ -578,7 +583,12 @@
 
     <string name="field_counters_title">Счётчики</string>
     <string name="field_counters_desc_empty">Счётчики не определены</string>
-    <string name="field_counters_desc">%1$d счётчиков определено</string>
+    <plurals name="field_counters_desc">
+        <item quantity="one">%1$d счётчиков определено</item>
+        <item quantity="few">%1$d счётчиков определено</item>
+        <item quantity="many">%1$d счётчиков определено</item>
+        <item quantity="other">%1$d счётчиков определено</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">Тип условия</string>
 
@@ -632,13 +642,33 @@
     <string name="message_empty_counter_name_list_title">Счётчики не определены</string>
     <string name="message_empty_counter_name_list_desc">Счётчик хранит числовое значение, которое можно изменять, проверять или использовать в действиях или условиях</string>
     <string name="item_counter_desc_collapsed_no_reference">Этот счётчик не используется. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">На этот счётчик ссылаются %1$d раз. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="one">На этот счётчик ссылаются %1$d раз. (%2$s)</item>
+        <item quantity="few">На этот счётчик ссылаются %1$d раз. (%2$s)</item>
+        <item quantity="many">На этот счётчик ссылаются %1$d раз. (%2$s)</item>
+        <item quantity="other">На этот счётчик ссылаются %1$d раз. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">Этот счётчик не используется.</string>
-    <string name="item_counter_desc_expanded_referenced">На этот счётчик ссылаются %1$d раз.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="one">На этот счётчик ссылаются %1$d раз.</item>
+        <item quantity="few">На этот счётчик ссылаются %1$d раз.</item>
+        <item quantity="many">На этот счётчик ссылаются %1$d раз.</item>
+        <item quantity="other">На этот счётчик ссылаются %1$d раз.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">Начальное значение</string>
-    <string name="button_text_counter_actions_references">%1$d запись</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="one">%1$d запись</item>
+        <item quantity="few">%1$d запись</item>
+        <item quantity="many">%1$d запись</item>
+        <item quantity="other">%1$d запись</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Никогда не изменялся</string>
-    <string name="button_text_counter_conditions_references">%1$d чтение</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="one">%1$d чтение</item>
+        <item quantity="few">%1$d чтение</item>
+        <item quantity="many">%1$d чтение</item>
+        <item quantity="other">%1$d чтение</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Никогда не читался</string>
     <string name="button_text_counter_delete">Удалить счётчик</string>
     <string name="button_text_counter_delete_and_replace">Заменить и удалить</string>

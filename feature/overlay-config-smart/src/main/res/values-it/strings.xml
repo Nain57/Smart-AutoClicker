@@ -180,7 +180,11 @@
     <string name="item_toggle_event_details_enable_all">Abilita tutti</string>
     <string name="item_toggle_event_details_disable_all">Disabilita tutti</string>
     <string name="item_toggle_event_details_invert_all">Inverti tutti</string>
-    <string name="item_toggle_event_details_manual">Modifica di %1$d eventi</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="one">Modifica di %1$d evento</item>
+        <item quantity="many">Modifica di %1$d eventi</item>
+        <item quantity="other">Modifica di %1$d eventi</item>
+    </plurals>
     <string name="item_change_counter_desc">Modifica un valore per verificarlo in seguito</string>
     <string name="item_broadcast_received_details">%1$s ricevuto</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
@@ -548,7 +552,11 @@
 
     <string name="field_counters_title">Contatori</string>
     <string name="field_counters_desc_empty">Nessun contatore definito</string>
-    <string name="field_counters_desc">%1$d contatori definiti</string>
+    <plurals name="field_counters_desc">
+        <item quantity="one">%1$d contatore definito</item>
+        <item quantity="many">%1$d contatori definiti</item>
+        <item quantity="other">%1$d contatori definiti</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">Tipo di condizione</string>
 
@@ -600,13 +608,29 @@
 
     <string name="dialog_title_counters_config">Contatori</string>
     <string name="item_counter_desc_collapsed_no_reference">Questo contatore non è utilizzato. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">Questo contatore è referenziato %1$d volte. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="one">Questo contatore è referenziato %1$d volta. (%2$s)</item>
+        <item quantity="many">Questo contatore è referenziato %1$d volte. (%2$s)</item>
+        <item quantity="other">Questo contatore è referenziato %1$d volte. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">Questo contatore non è utilizzato.</string>
-    <string name="item_counter_desc_expanded_referenced">Questo contatore è referenziato %1$d volte.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="one">Questo contatore è referenziato %1$d volta.</item>
+        <item quantity="many">Questo contatore è referenziato %1$d volte.</item>
+        <item quantity="other">Questo contatore è referenziato %1$d volte.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">Valore iniziale</string>
-    <string name="button_text_counter_actions_references">%1$d scrittura/e</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="one">%1$d scrittura</item>
+        <item quantity="many">%1$d scrittura/e</item>
+        <item quantity="other">%1$d scrittura/e</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Mai modificato</string>
-    <string name="button_text_counter_conditions_references">%1$d lettura/e</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="one">%1$d lettura</item>
+        <item quantity="many">%1$d lettura/e</item>
+        <item quantity="other">%1$d lettura/e</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Mai letto</string>
     <string name="button_text_counter_delete">Elimina contatore</string>
     <string name="button_text_counter_delete_and_replace">Sostituisci ed elimina</string>

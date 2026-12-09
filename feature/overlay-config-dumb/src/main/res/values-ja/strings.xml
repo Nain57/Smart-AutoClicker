@@ -10,7 +10,9 @@
     <string name="item_desc_dumb_click_details">[%2$d, %3$d] で %1$s 間</string>
     <string name="item_desc_dumb_pause">実行を一時停止します</string>
     <string name="item_desc_dumb_pause_details">%1$s 間</string>
-    <string name="item_desc_dumb_repeat_count">%1$d 回繰り返す</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="other">%1$d 回繰り返す</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">無限に繰り返す</string>
     <string name="item_title_dumb_click">クリック</string>
     <string name="item_title_dumb_gesture">ジェスチャー</string>

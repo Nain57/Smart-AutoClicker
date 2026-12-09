@@ -135,8 +135,9 @@ class CountersConfigViewModelTest {
         assertTrue(item.writtenByEnabled)
         assertTrue(item.readByEnabled)
         assertTrue(item.deleteEnabled)
-        assertEquals(context.getString(R.string.button_text_counter_actions_references, 2), item.writtenByText)
-        assertEquals(context.getString(R.string.button_text_counter_conditions_references, 1), item.readByText)
+        val resources = context.resources
+        assertEquals(resources.getQuantityString(R.plurals.button_text_counter_actions_references, 2, 2), item.writtenByText)
+        assertEquals(resources.getQuantityString(R.plurals.button_text_counter_conditions_references, 1, 1), item.readByText)
         assertEquals(context.getString(R.string.button_text_counter_delete_and_replace), item.deleteText)
     }
 

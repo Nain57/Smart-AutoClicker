@@ -96,7 +96,9 @@
     <string name="dialog_title_rename_scenario">シナリオ名の変更</string>
     <string name="dialog_condition_migration_title">移行</string>
     <string name="message_condition_migration_desc">Klick\'r の画像形式が変更されたため、シナリオの更新が必要です。移行する条件の数により、数分かかる場合があります。</string>
-    <string name="message_condition_migration_count">移行対象の画像条件：%1$d 件</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="other">移行対象の画像条件：%1$d 件</item>
+    </plurals>
     <string name="message_condition_migration_success">すべての画像条件を移行しました。</string>
     <string name="message_condition_migration_error">一部の条件を移行できませんでした。シナリオをご確認ください。</string>
     <string name="button_condition_migration_start">移行する</string>

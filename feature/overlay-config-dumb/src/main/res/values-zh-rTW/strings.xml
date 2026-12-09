@@ -10,7 +10,9 @@
     <string name="item_desc_dumb_click_details">於 [%2$d, %3$d] 持續 %1$s</string>
     <string name="item_desc_dumb_pause">暫停執行</string>
     <string name="item_desc_dumb_pause_details">持續 %1$s</string>
-    <string name="item_desc_dumb_repeat_count">重複 %1$d 次</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="other">重複 %1$d 次</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">無限重複</string>
     <string name="item_title_dumb_click">點擊</string>
     <string name="item_title_dumb_gesture">手勢</string>

@@ -75,7 +75,11 @@
     <string name="item_toggle_event_details_enable_all">Activar todo</string>
     <string name="item_toggle_event_details_disable_all">Desactivar todo</string>
     <string name="item_toggle_event_details_invert_all">Invertir todo</string>
-    <string name="item_toggle_event_details_manual">Cambiar %1$d eventos</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="one">Cambiar %1$d evento</item>
+        <item quantity="many">Cambiar %1$d eventos</item>
+        <item quantity="other">Cambiar %1$d eventos</item>
+    </plurals>
     <string name="item_toggle_event_details_error">Evento de destino no encontrado</string>
 
     <string name="item_intent_title">Intent</string>
@@ -567,7 +571,11 @@
 
     <string name="field_counters_title">Contadores</string>
     <string name="field_counters_desc_empty">No hay contadores definidos</string>
-    <string name="field_counters_desc">%1$d contadores definidos</string>
+    <plurals name="field_counters_desc">
+        <item quantity="one">%1$d contador definido</item>
+        <item quantity="many">%1$d contadores definidos</item>
+        <item quantity="other">%1$d contadores definidos</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">Tipo de condición</string>
 
@@ -621,13 +629,29 @@
     <string name="message_empty_counter_name_list_title">No hay contadores definidos</string>
     <string name="message_empty_counter_name_list_desc">Un contador almacena un valor numérico que se puede modificar, verificar o utilizar en tus acciones o condiciones</string>
     <string name="item_counter_desc_collapsed_no_reference">Este contador no se usa. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">Este contador se referencia %1$d veces. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="one">Este contador se referencia %1$d vez. (%2$s)</item>
+        <item quantity="many">Este contador se referencia %1$d veces. (%2$s)</item>
+        <item quantity="other">Este contador se referencia %1$d veces. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">Este contador no se usa.</string>
-    <string name="item_counter_desc_expanded_referenced">Este contador se referencia %1$d veces.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="one">Este contador se referencia %1$d vez.</item>
+        <item quantity="many">Este contador se referencia %1$d veces.</item>
+        <item quantity="other">Este contador se referencia %1$d veces.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">Valor inicial</string>
-    <string name="button_text_counter_actions_references">%1$d escritura(s)</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="one">%1$d escritura</item>
+        <item quantity="many">%1$d escritura(s)</item>
+        <item quantity="other">%1$d escritura(s)</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Nunca cambiado</string>
-    <string name="button_text_counter_conditions_references">%1$d lectura(s)</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="one">%1$d lectura</item>
+        <item quantity="many">%1$d lectura(s)</item>
+        <item quantity="other">%1$d lectura(s)</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Nunca leído</string>
     <string name="button_text_counter_delete">Eliminar contador</string>
     <string name="button_text_counter_delete_and_replace">Reemplazar y eliminar</string>

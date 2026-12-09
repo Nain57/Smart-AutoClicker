@@ -43,7 +43,12 @@
     <string name="item_desc_dumb_click_details">Нажимает %1$s на точку [%2$d, %3$d]</string>
     <string name="item_desc_dumb_pause">Приостановить выполнение</string>
     <string name="item_desc_dumb_pause_details">Длительность: %1$s</string>
-    <string name="item_desc_dumb_repeat_count">Всего повторений: %1$d</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="one">Всего повторений: %1$d</item>
+        <item quantity="few">Всего повторений: %1$d</item>
+        <item quantity="many">Всего повторений: %1$d</item>
+        <item quantity="other">Всего повторений: %1$d</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">Повторяется бесконечно</string>
     <string name="item_title_dumb_click">Нажатие</string>
     <string name="item_title_dumb_gesture">Жест</string>

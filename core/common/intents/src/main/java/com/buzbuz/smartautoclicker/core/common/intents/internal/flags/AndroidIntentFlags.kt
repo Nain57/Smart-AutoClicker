@@ -17,6 +17,8 @@
 package com.buzbuz.smartautoclicker.core.common.intents.internal.flags
 
 import android.net.Uri
+import androidx.core.net.toUri
+
 import com.buzbuz.smartautoclicker.core.common.intents.AndroidIntentApi
 import kotlin.reflect.KProperty0
 
@@ -34,7 +36,7 @@ private fun String.toFlagName(): String =
         .replace("_", " ")
 
 private fun KProperty0<Int>.getFlagDocumentationUri(): Uri =
-    Uri.parse("$PREFIX_ANDROID_DOCUMENTATION_INTENT_FLAGS_URL$name")
+    "$PREFIX_ANDROID_DOCUMENTATION_INTENT_FLAGS_URL$name".toUri()
 
 private const val PREFIX_INTENT_FLAG_VARIABLE_NAME = "FLAG_"
 private const val PREFIX_ANDROID_DOCUMENTATION_INTENT_FLAGS_URL =

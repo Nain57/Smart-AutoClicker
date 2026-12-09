@@ -43,7 +43,14 @@
     <string name="item_desc_dumb_click_details">خلال %1$s في [%2$d، %3$d]</string>
     <string name="item_desc_dumb_pause">إيقاف التنفيذ مؤقتًا</string>
     <string name="item_desc_dumb_pause_details">خلال %1$s</string>
-    <string name="item_desc_dumb_repeat_count">تكرار %1$d مرة</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="zero">تكرار %1$d مرة</item>
+        <item quantity="one">تكرار %1$d مرة</item>
+        <item quantity="two">تكرار %1$d مرة</item>
+        <item quantity="few">تكرار %1$d مرة</item>
+        <item quantity="many">تكرار %1$d مرة</item>
+        <item quantity="other">تكرار %1$d مرة</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">تكرار بلا نهاية</string>
     <string name="item_title_dumb_click">نقرة</string>
     <string name="item_title_dumb_gesture">إيماءة</string>

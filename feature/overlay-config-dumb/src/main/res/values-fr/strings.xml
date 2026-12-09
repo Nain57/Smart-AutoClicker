@@ -43,7 +43,11 @@
     <string name="item_desc_dumb_click_details">Pendant %1$s sur [%2$d, %3$d]</string>
     <string name="item_desc_dumb_pause">Mettre l\'exécution en pause</string>
     <string name="item_desc_dumb_pause_details">Pendant %1$s</string>
-    <string name="item_desc_dumb_repeat_count">Répéter %1$d fois</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="one">Répéter %1$d fois</item>
+        <item quantity="many">Répéter %1$d fois</item>
+        <item quantity="other">Répéter %1$d fois</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">Répéter à l\'infini</string>
     <string name="item_title_dumb_click">Clic</string>
     <string name="item_title_dumb_gesture">Geste</string>

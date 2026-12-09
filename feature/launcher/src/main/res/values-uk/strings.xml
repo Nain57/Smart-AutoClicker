@@ -123,7 +123,12 @@
     <string name="dialog_title_rename_scenario">Перейменувати сценарій</string>
     <string name="dialog_condition_migration_title">Міграція</string>
     <string name="message_condition_migration_desc">Формат зображень Klick\'r змінився, і ваш сценарій потрібно оновити. Це може зайняти кілька хвилин, залежно від кількості умов, які потрібно перенести.</string>
-    <string name="message_condition_migration_count">%1$d Умови зображення для міграції.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="one">%1$d Умови зображення для міграції.</item>
+        <item quantity="few">%1$d Умови зображення для міграції.</item>
+        <item quantity="many">%1$d Умови зображення для міграції.</item>
+        <item quantity="other">%1$d Умови зображення для міграції.</item>
+    </plurals>
     <string name="message_condition_migration_success">Всі умови зображення перенесені.</string>
     <string name="message_condition_migration_error">Деякі умови не вдалося перенести. Перевірте свої сценарії.</string>
     <string name="button_condition_migration_start">Мігрувати</string>

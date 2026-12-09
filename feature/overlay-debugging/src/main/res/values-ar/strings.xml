@@ -35,7 +35,14 @@
     <string name="item_event_occurrence_frame_number">الإطار #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">مستوفى: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">غير مستوفى: %1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">عدد الشروط المعالجة: %1$d</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="zero">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="one">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="two">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="few">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="many">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="other">عدد الشروط المعالجة: %1$d</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">مدة الإبقاء %1$.1f ث</string>
     <string name="item_event_occurrence_released">تم الرفع: %1$s</string>
@@ -65,7 +72,14 @@
     <string name="field_debug_filter_releases_show_desc_off">إخفاء رفع الإيماءات المضغوطة في المخطط الزمني</string>
 
     <string name="field_debug_filter_events_show_title">عوامل التصفية</string>
-    <string name="field_debug_filter_events_show_select_desc">الأحداث: %1$d</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="zero">الأحداث: %1$d</item>
+        <item quantity="one">الأحداث: %1$d</item>
+        <item quantity="two">الأحداث: %1$d</item>
+        <item quantity="few">الأحداث: %1$d</item>
+        <item quantity="many">الأحداث: %1$d</item>
+        <item quantity="other">الأحداث: %1$d</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">لا توجد أحداث</string>
 
 

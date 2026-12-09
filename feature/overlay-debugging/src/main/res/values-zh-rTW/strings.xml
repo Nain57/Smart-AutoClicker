@@ -12,7 +12,9 @@
     <string name="item_event_occurrence_frame_number">影格 #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">已滿足：%1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">未滿足：%1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">已處理 %1$d 個條件</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="other">已處理 %1$d 個條件</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">已按住 %1$.1f 秒</string>
     <string name="item_event_occurrence_released">已放開：%1$s</string>
@@ -58,6 +60,8 @@
     <string name="field_debug_filter_releases_show_desc_on">在時間軸中顯示按住手勢的放開記錄</string>
     <string name="field_debug_filter_releases_show_desc_off">在時間軸中隱藏按住手勢的放開記錄</string>
     <string name="field_debug_filter_events_show_title">篩選</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d 個事件</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="other">%1$d 個事件</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">無事件</string>
 </resources>

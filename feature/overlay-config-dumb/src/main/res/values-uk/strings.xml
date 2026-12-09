@@ -89,7 +89,12 @@
       - Descriptions for repeat actions.
       - Indicate the number of repetitions or if it's infinite.
       -->
-    <string name="item_desc_dumb_repeat_count">Повторити %1$d разів</string>
+    <plurals name="item_desc_dumb_repeat_count">
+        <item quantity="one">Повторити %1$d разів</item>
+        <item quantity="few">Повторити %1$d разів</item>
+        <item quantity="many">Повторити %1$d разів</item>
+        <item quantity="other">Повторити %1$d разів</item>
+    </plurals>
     <string name="item_desc_dumb_repeat_infinite">Нескінченне повторення</string>
 
     <!--

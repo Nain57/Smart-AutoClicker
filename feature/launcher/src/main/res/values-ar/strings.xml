@@ -141,7 +141,14 @@
     <string name="dialog_title_rename_scenario">إعادة تسمية السيناريو</string>
     <string name="dialog_condition_migration_title">الترحيل</string>
     <string name="message_condition_migration_desc">تغير تنسيق صور Klick\'r ويحتاج السيناريو الخاص بك إلى تحديث. قد يستغرق هذا بضع دقائق حسب عدد الشروط المراد ترحيلها.</string>
-    <string name="message_condition_migration_count">عدد شروط الصور المراد ترحيلها: %1$d.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="zero">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="one">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="two">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="few">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="many">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="other">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+    </plurals>
     <string name="message_condition_migration_success">تم ترحيل جميع شروط الصور.</string>
     <string name="message_condition_migration_error">لم يتم ترحيل بعض الشروط. يرجى التحقق من السيناريوهات الخاصة بك.</string>
     <string name="button_condition_migration_start">ترحيل</string>

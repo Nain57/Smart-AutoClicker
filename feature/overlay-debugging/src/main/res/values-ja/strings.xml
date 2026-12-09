@@ -12,7 +12,9 @@
     <string name="item_event_occurrence_frame_number">フレーム #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">成立：%1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">不成立：%1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">条件を %1$d 件処理</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="other">条件を %1$d 件処理</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">押し続け %1$.1f 秒</string>
     <string name="item_event_occurrence_released">離した理由：%1$s</string>
@@ -58,6 +60,8 @@
     <string name="field_debug_filter_releases_show_desc_on">押し続けていたジェスチャーを離したタイミングをタイムラインに表示する</string>
     <string name="field_debug_filter_releases_show_desc_off">押し続けていたジェスチャーを離したタイミングをタイムラインに表示しない</string>
     <string name="field_debug_filter_events_show_title">フィルター</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d 件のイベント</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="other">%1$d 件のイベント</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">イベントなし</string>
 </resources>

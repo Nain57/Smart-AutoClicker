@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -227,7 +228,11 @@ private fun EventsFilterFields(
         enabled = uiState.isShown,
         description = FieldDescription.Single(
             if (uiState.filteredCount == 0) stringResource(R.string.field_debug_filter_events_show_select_desc_none)
-            else stringResource(R.string.field_debug_filter_events_show_select_desc, uiState.filteredCount)
+            else pluralStringResource(
+                R.plurals.field_debug_filter_events_show_select_desc,
+                uiState.filteredCount,
+                uiState.filteredCount,
+            )
         ),
     )
 }

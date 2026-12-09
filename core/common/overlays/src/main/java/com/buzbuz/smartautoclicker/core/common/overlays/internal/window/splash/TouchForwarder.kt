@@ -30,6 +30,7 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.platform.InspectorInfo
 
 import com.buzbuz.smartautoclicker.core.common.overlays.modifier.forwardTouchesToWindowsBelow
 
@@ -142,6 +143,11 @@ internal data class ForwardTouchesElement(
 
     override fun update(node: ForwardTouchesNode) {
         node.onGestureEnd = onGestureEnd
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "forwardTouchesToWindowsBelow"
+        properties["onGestureEnd"] = onGestureEnd
     }
 }
 

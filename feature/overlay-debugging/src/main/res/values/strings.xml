@@ -35,7 +35,10 @@
     <string name="item_event_occurrence_frame_number">Frame #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Fulfilled: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Unfulfilled: %1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">%1$d conditions processed</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="one">%1$d condition processed</item>
+        <item quantity="other">%1$d conditions processed</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">Hold duration %1$.1fs</string>
     <string name="item_event_occurrence_released">Released: %1$s</string>
@@ -66,7 +69,10 @@
     <string name="field_debug_filter_releases_show_desc_off">Hide the releases of held gestures in the timeline</string>
 
     <string name="field_debug_filter_events_show_title">Filters</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d events</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">No events</string>
 
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
@@ -59,6 +60,12 @@ private data class AnimateReorderElement(
     override fun update(node: AnimateReorderNode) {
         node.index = index
         node.listSize = listSize
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "animateReorder"
+        properties["index"] = index
+        properties["listSize"] = listSize
     }
 }
 

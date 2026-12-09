@@ -114,7 +114,11 @@
     <string name="dialog_title_rename_scenario">Rinomina scenario</string>
     <string name="dialog_condition_migration_title">Migrazione</string>
     <string name="message_condition_migration_desc">Il formato delle immagini Klick\'r è cambiato e il tuo scenario deve essere aggiornato. L\'operazione potrebbe richiedere alcuni minuti a seconda del numero di condizioni da migrare.</string>
-    <string name="message_condition_migration_count">%1$d condizioni immagine da migrare.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="one">%1$d condizione immagine da migrare.</item>
+        <item quantity="many">%1$d condizioni immagine da migrare.</item>
+        <item quantity="other">%1$d condizioni immagine da migrare.</item>
+    </plurals>
     <string name="message_condition_migration_success">Tutte le condizioni delle immagini sono state migrate.</string>
     <string name="message_condition_migration_error">Non è stato possibile migrare alcune condizioni. Controlla i tuoi scenari.</string>
     <string name="button_condition_migration_start">Migra</string>

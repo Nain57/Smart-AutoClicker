@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.core.common.quality.domain
 
 import android.app.ActivityManager
+import android.annotation.SuppressLint
 import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
@@ -139,6 +140,8 @@ private fun Int.toReasonName(): String = when (this) {
     else -> "UNKNOWN_$this"
 }
 
+// Compile time constants, only compared to the reasons of an ApplicationExitInfo, available from R.
+@SuppressLint("InlinedApi")
 private val REASONS_NOT_RECORDED = setOf(
     // Already reported by Crashlytics on its own
     ApplicationExitInfo.REASON_CRASH,

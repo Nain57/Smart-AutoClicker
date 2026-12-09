@@ -93,7 +93,10 @@
     <string name="item_toggle_event_details_enable_all">Enable all</string>
     <string name="item_toggle_event_details_disable_all">Disable all</string>
     <string name="item_toggle_event_details_invert_all">Invert all</string>
-    <string name="item_toggle_event_details_manual">Change %1$d events</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="one">Change %1$d event</item>
+        <item quantity="other">Change %1$d events</item>
+    </plurals>
     <string name="item_toggle_event_details_error">Target event not found</string>
 
     <string name="item_intent_title">Intent</string>
@@ -196,7 +199,10 @@
 
     <string name="field_counters_title">Counters</string>
     <string name="field_counters_desc_empty">No counters defined</string>
-    <string name="field_counters_desc">%1$d counters defined</string>
+    <plurals name="field_counters_desc">
+        <item quantity="one">%1$d counter defined</item>
+        <item quantity="other">%1$d counters defined</item>
+    </plurals>
 
     <string name="field_show_debug_view_title">Show debug view</string>
     <string name="field_show_debug_view_desc">Display the events triggered while detecting.</string>
@@ -662,15 +668,27 @@
     <string name="message_empty_counter_name_list_desc">A Counter stores a numeric value that can be changed, verified or used in your Actions or Conditions</string>
 
     <string name="item_counter_desc_collapsed_no_reference">This counter is unused. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">This counter is referenced %1$d times. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="one">This counter is referenced %1$d time. (%2$s)</item>
+        <item quantity="other">This counter is referenced %1$d times. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">This counter is unused.</string>
-    <string name="item_counter_desc_expanded_referenced">This counter is referenced %1$d times.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="one">This counter is referenced %1$d time.</item>
+        <item quantity="other">This counter is referenced %1$d times.</item>
+    </plurals>
 
     <string name="field_label_counter_starting_value">Starting value</string>
 
-    <string name="button_text_counter_actions_references">%1$d write</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="one">%1$d write</item>
+        <item quantity="other">%1$d write</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Never changed</string>
-    <string name="button_text_counter_conditions_references">%1$d read</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="one">%1$d read</item>
+        <item quantity="other">%1$d read</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Never read</string>
 
     <string name="button_text_counter_delete">Delete counter</string>

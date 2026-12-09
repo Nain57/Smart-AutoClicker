@@ -35,7 +35,12 @@
     <string name="item_event_occurrence_frame_number">Кадр № %1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Виконано: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Не виконано: %1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">%1$d умов оброблено</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="one">%1$d умов оброблено</item>
+        <item quantity="few">%1$d умов оброблено</item>
+        <item quantity="many">%1$d умов оброблено</item>
+        <item quantity="other">%1$d умов оброблено</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">Утримується %1$.1f с</string>
     <string name="item_event_occurrence_released">Відпущено: %1$s</string>
@@ -65,7 +70,12 @@
     <string name="field_debug_filter_releases_show_desc_off">Приховувати на часовій шкалі відпускання утримуваних жестів</string>
 
     <string name="field_debug_filter_events_show_title">Фільтр</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d події</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="one">%1$d події</item>
+        <item quantity="few">%1$d події</item>
+        <item quantity="many">%1$d події</item>
+        <item quantity="other">%1$d події</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">Подій немає</string>
 
     <!-- Debug Report Event Occurrence dialog ====================================================================== -->

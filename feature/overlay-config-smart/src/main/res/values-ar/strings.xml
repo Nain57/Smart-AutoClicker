@@ -78,7 +78,14 @@
     <string name="item_toggle_event_details_enable_all">تمكين الكل</string>
     <string name="item_toggle_event_details_disable_all">تعطيل الكل</string>
     <string name="item_toggle_event_details_invert_all">عكس الكل</string>
-    <string name="item_toggle_event_details_manual">تغيير الأحداث (%1$d)</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="zero">تغيير الأحداث (%1$d)</item>
+        <item quantity="one">تغيير الأحداث (%1$d)</item>
+        <item quantity="two">تغيير الأحداث (%1$d)</item>
+        <item quantity="few">تغيير الأحداث (%1$d)</item>
+        <item quantity="many">تغيير الأحداث (%1$d)</item>
+        <item quantity="other">تغيير الأحداث (%1$d)</item>
+    </plurals>
     <string name="item_toggle_event_details_error">لم يتم العثور على الحدث المستهدف</string>
 
     <string name="item_intent_title">نية</string>
@@ -587,7 +594,14 @@
 
     <string name="field_counters_title">العدادات</string>
     <string name="field_counters_desc_empty">لا توجد عدادات محددة</string>
-    <string name="field_counters_desc">عدد العدادات المحددة: %1$d</string>
+    <plurals name="field_counters_desc">
+        <item quantity="zero">عدد العدادات المحددة: %1$d</item>
+        <item quantity="one">عدد العدادات المحددة: %1$d</item>
+        <item quantity="two">عدد العدادات المحددة: %1$d</item>
+        <item quantity="few">عدد العدادات المحددة: %1$d</item>
+        <item quantity="many">عدد العدادات المحددة: %1$d</item>
+        <item quantity="other">عدد العدادات المحددة: %1$d</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">نوع الشرط</string>
 
@@ -641,13 +655,41 @@
     <string name="message_empty_counter_name_list_title">لا يوجد عداد محدد</string>
     <string name="message_empty_counter_name_list_desc">يخزّن العداد قيمة رقمية يمكن تغييرها أو التحقق منها أو استخدامها في الإجراءات أو الشروط</string>
     <string name="item_counter_desc_collapsed_no_reference">هذا العداد غير مستخدم. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">يُشار إلى هذا العداد %1$d مرة. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="zero">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+        <item quantity="one">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+        <item quantity="two">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+        <item quantity="few">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+        <item quantity="many">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+        <item quantity="other">يُشار إلى هذا العداد %1$d مرة. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">هذا العداد غير مستخدم.</string>
-    <string name="item_counter_desc_expanded_referenced">يُشار إلى هذا العداد %1$d مرة.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="zero">يُشار إلى هذا العداد %1$d مرة.</item>
+        <item quantity="one">يُشار إلى هذا العداد %1$d مرة.</item>
+        <item quantity="two">يُشار إلى هذا العداد %1$d مرة.</item>
+        <item quantity="few">يُشار إلى هذا العداد %1$d مرة.</item>
+        <item quantity="many">يُشار إلى هذا العداد %1$d مرة.</item>
+        <item quantity="other">يُشار إلى هذا العداد %1$d مرة.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">القيمة الابتدائية</string>
-    <string name="button_text_counter_actions_references">%1$d كتابة</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="zero">%1$d كتابة</item>
+        <item quantity="one">%1$d كتابة</item>
+        <item quantity="two">%1$d كتابة</item>
+        <item quantity="few">%1$d كتابة</item>
+        <item quantity="many">%1$d كتابة</item>
+        <item quantity="other">%1$d كتابة</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">لم يتغير أبداً</string>
-    <string name="button_text_counter_conditions_references">%1$d قراءة</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="zero">%1$d قراءة</item>
+        <item quantity="one">%1$d قراءة</item>
+        <item quantity="two">%1$d قراءة</item>
+        <item quantity="few">%1$d قراءة</item>
+        <item quantity="many">%1$d قراءة</item>
+        <item quantity="other">%1$d قراءة</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">لم يُقرأ أبداً</string>
     <string name="button_text_counter_delete">حذف العداد</string>
     <string name="button_text_counter_delete_and_replace">استبدال وحذف</string>

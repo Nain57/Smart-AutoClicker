@@ -27,8 +27,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -47,16 +47,19 @@ fun AlertDialogWindow(
     onDismissRequest: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    // Read from the Activity window: inside the Dialog, the window info is the one of the dialog itself.
+    val configuration = LocalConfiguration.current
+    val containerSize = LocalWindowInfo.current.containerSize
+    val (displayWidth, displayHeight) = with(LocalDensity.current) {
+        containerSize.width.toDp() to containerSize.height.toDp()
+    }
+    val isPortrait = containerSize.width < containerSize.height
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        val configuration = LocalConfiguration.current
-        val displayMetrics = LocalContext.current.resources.displayMetrics
-        val displayWidth = with(LocalDensity.current) { displayMetrics.widthPixels.toDp() }
-        val isPortrait = displayMetrics.widthPixels < displayMetrics.heightPixels
-
-        val isTallScreen = configuration.screenHeightDp >= TALL_SCREEN_MIN_HEIGHT_DP
+        val isTallScreen = displayHeight >= TALL_SCREEN_MIN_HEIGHT
         val horizontalInset = if (isTallScreen) TALL_SCREEN_HORIZONTAL_INSET else SHORT_SCREEN_INSET
         val verticalInset = if (isTallScreen) TALL_SCREEN_VERTICAL_INSET else SHORT_SCREEN_INSET
 
@@ -84,7 +87,7 @@ private fun Configuration.windowWidthFraction(isPortrait: Boolean): Float =
         else -> if (isPortrait) 0.95f else 0.65f
     }
 
-private const val TALL_SCREEN_MIN_HEIGHT_DP = 480
+private val TALL_SCREEN_MIN_HEIGHT: Dp = 480.dp
 private val TALL_SCREEN_HORIZONTAL_INSET: Dp = 24.dp
 private val TALL_SCREEN_VERTICAL_INSET: Dp = 80.dp
 private val SHORT_SCREEN_INSET: Dp = 10.dp

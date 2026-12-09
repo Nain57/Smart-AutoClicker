@@ -107,7 +107,7 @@ fun FastScroller(
             isActive = isActive || isScrolling,
             thumbOffset = { IntOffset(x = 0, y = (travelPx * state.progress).roundToInt()) },
             label = { label(state.labelItemIndex) },
-            thumbModifier = Modifier
+            modifier = Modifier
                 .systemGestureExclusion()
                 .draggable(
                     state = draggableState,
@@ -123,12 +123,13 @@ fun FastScroller(
     }
 }
 
+/** The [modifier] is applied to the thumb, the bubble only following its offset. */
 @Composable
 private fun BoxScope.FastScrollerContent(
     isActive: Boolean,
     thumbOffset: Density.() -> IntOffset,
     label: @Composable () -> String?,
-    thumbModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
         visible = isActive,
@@ -149,7 +150,7 @@ private fun BoxScope.FastScrollerContent(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .offset(thumbOffset)
-            .then(thumbModifier),
+            .then(modifier),
     )
 }
 

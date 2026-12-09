@@ -114,7 +114,11 @@
     <string name="dialog_title_rename_scenario">Renombrar escenario</string>
     <string name="dialog_condition_migration_title">Migración</string>
     <string name="message_condition_migration_desc">El formato de las imágenes de Klick\'r ha cambiado y es necesario actualizar tu escenario.         Esto puede tardar unos minutos dependiendo de la cantidad de condiciones para migrar.</string>
-    <string name="message_condition_migration_count">%1$d condiciones de imagen por migrar.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="one">%1$d condición de imagen por migrar.</item>
+        <item quantity="many">%1$d condiciones de imagen por migrar.</item>
+        <item quantity="other">%1$d condiciones de imagen por migrar.</item>
+    </plurals>
     <string name="message_condition_migration_success">Todas las condiciones de imagen se han migrado.</string>
     <string name="message_condition_migration_error">Algunas condiciones no se pudieron migrar. Revisa tus escenarios.</string>
     <string name="button_condition_migration_start">Migrar</string>

@@ -170,7 +170,9 @@
     <string name="item_toggle_event_details_enable_all">啟用所有</string>
     <string name="item_toggle_event_details_disable_all">全部停用</string>
     <string name="item_toggle_event_details_invert_all">全部反轉</string>
-    <string name="item_toggle_event_details_manual">更改 %1$d 個事件</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="other">更改 %1$d 個事件</item>
+    </plurals>
     <string name="item_change_counter_desc">更改數值以便稍後驗證</string>
     <string name="item_broadcast_received_details">已收到 %1$s</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
@@ -529,7 +531,9 @@
 
     <string name="field_counters_title">計數器</string>
     <string name="field_counters_desc_empty">未定義計數器</string>
-    <string name="field_counters_desc">已定義 %1$d 個計數器</string>
+    <plurals name="field_counters_desc">
+        <item quantity="other">已定義 %1$d 個計數器</item>
+    </plurals>
 
     <string name="dialog_title_screen_condition_type">條件類型</string>
 
@@ -583,13 +587,21 @@
     <string name="message_empty_counter_name_list_title">未定義計數器</string>
     <string name="message_empty_counter_name_list_desc">計數器用於儲存數值，該數值可在您的動作或條件中進行變更、驗證或使用</string>
     <string name="item_counter_desc_collapsed_no_reference">此計數器未被使用。(%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">此計數器被引用了 %1$d 次。(%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="other">此計數器被引用了 %1$d 次。(%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">此計數器未被使用。</string>
-    <string name="item_counter_desc_expanded_referenced">此計數器被引用了 %1$d 次。</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="other">此計數器被引用了 %1$d 次。</item>
+    </plurals>
     <string name="field_label_counter_starting_value">初始值</string>
-    <string name="button_text_counter_actions_references">%1$d 次寫入</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="other">%1$d 次寫入</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">從未更改</string>
-    <string name="button_text_counter_conditions_references">%1$d 次讀取</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="other">%1$d 次讀取</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">從未讀取</string>
     <string name="button_text_counter_delete">刪除計數器</string>
     <string name="button_text_counter_delete_and_replace">替換並刪除</string>

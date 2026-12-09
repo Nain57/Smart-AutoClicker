@@ -36,7 +36,11 @@
     <string name="item_event_occurrence_frame_number">Quadro #%1$d</string>
     <string name="item_event_occurrence_one_condition_fulfilled">Cumprido: %1$s</string>
     <string name="item_event_occurrence_one_condition_unfulfilled">Não cumprido: %1$s</string>
-    <string name="item_event_occurrence_several_condition_processed">%1$d condições processadas</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="one">%1$d condição processada</item>
+        <item quantity="many">%1$d condições processadas</item>
+        <item quantity="other">%1$d condições processadas</item>
+    </plurals>
     <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
     <string name="item_event_occurrence_hold_duration">Pressionado há %1$.1fs</string>
     <string name="item_event_occurrence_released">Solto: %1$s</string>
@@ -66,7 +70,11 @@
     <string name="field_debug_filter_releases_show_desc_off">Ocultar na linha do tempo quando os gestos pressionados são soltos</string>
 
     <string name="field_debug_filter_events_show_title">Filtro</string>
-    <string name="field_debug_filter_events_show_select_desc">%1$d eventos</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="many">%1$d eventos</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
     <string name="field_debug_filter_events_show_select_desc_none">Não há eventos</string>
 
 

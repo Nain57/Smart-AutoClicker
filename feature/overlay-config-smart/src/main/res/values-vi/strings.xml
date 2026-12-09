@@ -67,7 +67,9 @@
     <string name="item_toggle_event_details_enable_all">Bật tất cả</string>
     <string name="item_toggle_event_details_disable_all">Tắt tất cả</string>
     <string name="item_toggle_event_details_invert_all">Đảo ngược tất cả</string>
-    <string name="item_toggle_event_details_manual">Thay đổi %1$d Sự kiện</string>
+    <plurals name="item_toggle_event_details_manual">
+        <item quantity="other">Thay đổi %1$d Sự kiện</item>
+    </plurals>
     <string name="item_toggle_event_details_error">Không tìm thấy Sự kiện mục tiêu</string>
     <string name="item_intent_title">Ý định</string>
     <string name="item_intent_desc">Tương tác với ứng dụng khác</string>
@@ -125,7 +127,9 @@
     <string name="field_scenario_quality_description">Để tăng tốc độ phát hiện, Klick\'r sẽ giảm độ phân giải của hình ảnh trước khi quét.\n\nNếu bạn tăng độ phân giải, quá trình phát hiện sẽ chậm hơn nhưng chính xác hơn. Nếu giảm độ phân giải, tốc độ phát hiện sẽ nhanh hơn nhưng kém chính xác hơn. Hãy cân đối giữa độ phân giải phát hiện và ngưỡng điều kiện để kịch bản hoạt động tối ưu nhất!</string>
     <string name="field_counters_title">Bộ đếm</string>
     <string name="field_counters_desc_empty">Không có bộ đếm nào được xác định</string>
-    <string name="field_counters_desc">Đã xác định %1$d bộ đếm</string>
+    <plurals name="field_counters_desc">
+        <item quantity="other">Đã xác định %1$d bộ đếm</item>
+    </plurals>
     <string name="field_show_debug_view_title">Hiển thị chế độ xem gỡ lỗi</string>
     <string name="field_show_debug_view_desc">Hiển thị các Sự kiện được kích hoạt trong khi phát hiện.</string>
     <string name="item_title_debug_generate_report">Tạo báo cáo</string>
@@ -413,13 +417,21 @@
     <string name="message_empty_counter_name_list_title">Không có bộ đếm được xác định</string>
     <string name="message_empty_counter_name_list_desc">Bộ đếm lưu trữ một giá trị số có thể thay đổi, kiểm tra hoặc sử dụng trong các Hành động hoặc Điều kiện của bạn.</string>
     <string name="item_counter_desc_collapsed_no_reference">Bộ đếm này không được sử dụng. (%1$s)</string>
-    <string name="item_counter_desc_collapsed_referenced">Bộ đếm này được tham chiếu %1$d lần. (%2$s)</string>
+    <plurals name="item_counter_desc_collapsed_referenced">
+        <item quantity="other">Bộ đếm này được tham chiếu %1$d lần. (%2$s)</item>
+    </plurals>
     <string name="item_counter_desc_expanded_no_reference">Bộ đếm này không được sử dụng.</string>
-    <string name="item_counter_desc_expanded_referenced">Bộ đếm này được tham chiếu %1$d lần.</string>
+    <plurals name="item_counter_desc_expanded_referenced">
+        <item quantity="other">Bộ đếm này được tham chiếu %1$d lần.</item>
+    </plurals>
     <string name="field_label_counter_starting_value">Giá trị ban đầu</string>
-    <string name="button_text_counter_actions_references">%1$d lần ghi</string>
+    <plurals name="button_text_counter_actions_references">
+        <item quantity="other">%1$d lần ghi</item>
+    </plurals>
     <string name="button_text_counter_actions_no_reference">Chưa bao giờ thay đổi</string>
-    <string name="button_text_counter_conditions_references">%1$d lần đọc</string>
+    <plurals name="button_text_counter_conditions_references">
+        <item quantity="other">%1$d lần đọc</item>
+    </plurals>
     <string name="button_text_counter_conditions_no_reference">Chưa bao giờ đọc</string>
     <string name="button_text_counter_delete">Xóa bộ đếm</string>
     <string name="button_text_counter_delete_and_replace">Thay thế và xóa</string>

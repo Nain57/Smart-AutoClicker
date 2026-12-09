@@ -242,8 +242,11 @@ class SmartAutoClickerService : AccessibilityService() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
 
-        // UI_HIDDEN is ignored: it is sent each time the scenario activity closes, which isn't memory pressure.
         when (level) {
+            // UI_HIDDEN is sent each time the scenario activity closes, which isn't memory pressure.
+            TRIM_MEMORY_UI_HIDDEN,
+            TRIM_MEMORY_RUNNING_MODERATE -> Unit
+
             TRIM_MEMORY_RUNNING_LOW,
             TRIM_MEMORY_RUNNING_CRITICAL,
             TRIM_MEMORY_BACKGROUND,
