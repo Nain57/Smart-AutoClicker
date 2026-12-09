@@ -44,16 +44,14 @@
     <string name="message_tutorial_combine_conditions_operator_and_step_6">Same here; the red target should be
         visible, so the default settings are correct. Save this condition and go back to the Event.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_7">With two conditions set up, the condition
-        operator decides how they are combined. Select the operator using the selector shown above.
-        \n\n• AND: the event triggers only when ALL conditions are met.\n• OR: the event triggers as soon as the
-        ONE condition is met.\n\nFor our game, we need both targets on screen at the same time, so select
-        AND.</string>
-    <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">The condition operator
-        selector</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_7">With two conditions set up, we can now see
+        the operator between them; it decides how they are combined. Clicking on it allows you to change it or to
+        add parenthesis to handle complex boolean operations.\n\nFor our use case, AND is already the default operator, so
+        we\'re all set. \n\nClick on back to return to the Event dialog.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_and_step_8">AND is already the default operator, so
-        we\'re all set. \n\nNow open the Actions section and create a new click action.</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">The condition operator selector</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_8">Now open the Actions section and create a new click action.</string>
 
     <string name="message_tutorial_combine_conditions_operator_and_step_9">We want to click on the blue target, so
         select the \"On Condition\" position type and pick the blue target image condition.

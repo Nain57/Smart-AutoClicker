@@ -123,14 +123,18 @@ object CombineConditionsOperatorAndTutorial : TutorialItem {
                         imageDescResId = R.string.message_tutorial_combine_conditions_operator_and_step_secondary_7,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT,
+                        MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
-                    stepEndCondition = TutorialStepEndCondition.NextButton,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE,
+                    ),
                 ),
                 // Event dialog: open actions list and create new click
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_combine_conditions_operator_and_step_8,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
+                        MonitoredOverlayType.EVENT,
+                    ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS,
                     ),
