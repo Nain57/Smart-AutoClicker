@@ -38,20 +38,21 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_6">这里也一样，红色目标应该可见，所以默认设置是正确的。保存此条件。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_7">使用 OR 时，条件按顺序检查，一旦第一个匹配就触发事件，因此条件的顺序很重要。
-        \n\n红色目标得分更高，所以我们希望它被优先检查。使用 « 按钮将其移到蓝色条件之前，然后返回事件对话框。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_7">使用 OR 时，条件按顺序检查，一旦第一个匹配就触发事件，因此条件的顺序很重要。\n\n红色目标得分更高，所以我们希望它被优先检查。点击 « 按钮将其移到蓝色条件之前。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">现在将条件运算符设置为 OR。只要任一目标出现，事件就会触发。如果两个目标同时可见，红色条件将首先匹配，因为它的优先级更高。
-        \n\n选择 OR。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">现在红色目标会被优先检查。\n\n两个条件之间的是运算符，它决定条件如何组合。点击它进行修改。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">OR 运算符已设置好。打开"操作"部分，创建一个新的点击操作。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">条件运算符选择器</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">我们想点击触发事件的目标。选择位置类型"按条件"。使用 OR 时，每次只有一个条件能被正向检测到，因此无需选择特定条件。Klick\'r 会自动点击匹配条件的位置。
-        \n\n完成后，保存点击操作，然后保存事件和场景，并返回游戏。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">此开关用于选择两个条件之间的运算符：\n• AND：仅当两个条件都满足时，事件才会触发。\n• OR：只要其中一个条件满足，事件就会触发。\n\nAND 是默认运算符，但我们的目标从不需要同时可见。选择 OR，然后点击“完成”和返回按钮，回到事件对话框。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">启动你的场景并开始游戏以获胜！
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">现在打开“操作”部分，创建一个新的点击操作。</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">我们想点击触发事件的目标。选择位置类型“按条件”，然后选择“第一个检测到的”。使用 OR 时，匹配条件之后的条件不会被检查，因此 Klick\'r 会点击匹配目标的位置。\n\n完成后，保存点击操作，然后保存事件和场景，并返回游戏。</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">启动你的场景并开始游戏以获胜！
         \n\n如果无效，请检查你的条件是否正确捕获，以及点击时长是否设置为 1ms。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">恭喜！你已学会使用 OR 运算符，也明白了为什么条件优先级很重要。通过将红色条件排在第一位，当两个目标同时可见时，Klick\'r 始终优先选择得分更高的目标。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">恭喜！你已学会使用 OR 运算符，也明白了为什么条件优先级很重要。通过将红色条件排在第一位，当两个目标同时可见时，Klick\'r 始终优先选择得分更高的目标。</string>
 
 </resources>

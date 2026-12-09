@@ -56,9 +56,13 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.conditionOperatorText
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.expression.connector.connectorColors
 
-/** The AND | OR segmented selector, colored as the connector pills. */
+/**
+ * The AND | OR segmented selector, colored as the connector pills.
+ *
+ * @param orItemModifier applied to the OR segment.
+ */
 @Composable
-internal fun OperatorSelector(operator: Int, onOperatorChanged: (Int) -> Unit) {
+internal fun OperatorSelector(operator: Int, onOperatorChanged: (Int) -> Unit, orItemModifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -73,7 +77,7 @@ internal fun OperatorSelector(operator: Int, onOperatorChanged: (Int) -> Unit) {
                 val isSelected = operator == segmentOperator
                 val colors = connectorColors(segmentOperator)
                 Box(
-                    modifier = Modifier
+                    modifier = (if (segmentOperator == OR) orItemModifier else Modifier)
                         .size(width = 72.dp, height = 48.dp)
                         .background(if (isSelected) colors.pill else Color.Transparent)
                         .clickable(role = Role.RadioButton) { onOperatorChanged(segmentOperator) }

@@ -171,10 +171,15 @@ internal fun ScreenConditionsBriefScreen(
                         connector = connector,
                         isLandscape = isLandscape,
                         onClick = dropUnlessResumed { backStack.pushConditionConnector(connector, viewModel) },
+                        pillModifier =
+                            if (connector is ConditionConnectorUiState.Between && connector.index == 0)
+                                Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_FIRST_OPERATOR)
+                            else Modifier,
                     )
                 }
             }
         },
+        movePreviousButtonModifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITIONS_BRIEF_MOVE_PREVIOUS),
         visualization = {
             state.visualization?.let { visualization ->
                 ScreenConditionBriefCanvas(visualization = visualization, bitmapProvider = viewModel::getConditionBitmap)

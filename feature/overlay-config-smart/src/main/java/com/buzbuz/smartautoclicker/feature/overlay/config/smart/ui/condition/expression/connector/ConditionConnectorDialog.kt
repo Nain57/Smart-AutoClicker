@@ -54,6 +54,10 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.AlertDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
+import com.buzbuz.smartautoclicker.core.common.tutorial.ui.tutorialMonitored
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
@@ -77,7 +81,9 @@ internal class ConditionConnectorDestination(
     val connector: ConditionConnectorUiState,
     val conditionNames: List<String>,
     val onConnectorChanged: (closing: Int, operator: Int, opening: Int) -> Unit,
-) : AlertDestination
+) : AlertDestination, TutorialMonitoredDestination {
+    override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CONDITION_CONNECTOR
+}
 
 @Composable
 internal fun ConditionConnectorScreen(
@@ -163,7 +169,11 @@ internal fun ConditionConnectorDialog(
             }
 
             if (isBetween) {
-                OperatorSelector(operator = operator, onOperatorChanged = onOperatorChanged)
+                OperatorSelector(
+                    operator = operator,
+                    onOperatorChanged = onOperatorChanged,
+                    orItemModifier = Modifier.tutorialMonitored(MonitoredViewType.CONDITION_CONNECTOR_DIALOG_OPERATOR_ITEM_OR),
+                )
             }
 
             if (hasOpening) {

@@ -107,6 +107,7 @@ internal fun BoxScope.ItemBriefPanel(
     onPlayClicked: () -> Unit,
     onIndexClicked: () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
+    movePreviousButtonModifier: Modifier = Modifier,
 ) {
     val controls = ItemBriefControlsState(
         currentIndex = pagerState.currentPage,
@@ -116,6 +117,7 @@ internal fun BoxScope.ItemBriefPanel(
         onDeleteClicked = onDeleteClicked,
         onPlayClicked = onPlayClicked,
         onIndexClicked = onIndexClicked,
+        movePreviousButtonModifier = movePreviousButtonModifier,
     )
 
     if (isLandscape) {
@@ -314,6 +316,7 @@ private class ItemBriefControlsState(
     val onDeleteClicked: () -> Unit,
     val onPlayClicked: () -> Unit,
     val onIndexClicked: () -> Unit,
+    val movePreviousButtonModifier: Modifier,
 ) {
     val haveItems: Boolean = itemCount > 0
     val canMovePrevious: Boolean = haveItems && currentIndex > 0
@@ -331,6 +334,7 @@ private fun ItemBriefControls(
             icon = if (isLandscape) R.drawable.ds_ic_move_up else R.drawable.ds_ic_move_left,
             onClick = controls.onMovePreviousClicked,
             enabled = controls.canMovePrevious,
+            modifier = controls.movePreviousButtonModifier,
         )
         ControlButton(R.drawable.ds_ic_delete, controls.onDeleteClicked, enabled = controls.haveItems)
         ItemIndexCard(controls = controls, isLandscape = isLandscape, modifier = indexModifier)
@@ -362,11 +366,12 @@ private fun ItemBriefControls(
 }
 
 @Composable
-private fun ControlButton(icon: Int, onClick: () -> Unit, enabled: Boolean) {
+private fun ControlButton(icon: Int, onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     ActionIconButton(
         icon = icon,
         contentDescription = null,
         onClick = onClick,
+        modifier = modifier,
         style = IconButtonStyle.FilledTonal,
         enabled = enabled,
     )

@@ -47,26 +47,35 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_7">Con OR, le condizioni vengono verificate in
         ordine e l\'evento si attiva non appena la prima corrisponde, quindi l\'ordine delle condizioni è importante.
-        \n\nL\'obiettivo rosso assegna più punti, quindi vogliamo che venga verificato per primo. Usa il pulsante «
-        per spostarlo prima di quello blu, poi torna alla finestra Evento.</string>
+        \n\nL\'obiettivo rosso assegna più punti, quindi vogliamo che venga verificato per primo. Tocca il pulsante «
+        per spostarlo prima di quello blu.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">Ora imposta l\'operatore di condizione su OR. L\'evento si attiverà non appena uno dei due obiettivi apparirà. Se entrambi sono visibili contemporaneamente,
-        la condizione rossa verrà rilevata per prima poiché ha la priorità più alta. \n\nSeleziona OR.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">L\'obiettivo rosso ora viene verificato per
+        primo. \n\nTra le due condizioni si trova l\'operatore; decide come vengono combinate. Toccalo per
+        modificarlo.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">L\'operatore OR è ora impostato. Apri la
-        sezione Azioni e crea una nuova azione Clic.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">Il selettore dell\'operatore di
+        condizione</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">Vogliamo toccare l\'obiettivo che ha
-        attivato l\'evento. Seleziona il tipo di posizione «Su condizione». Con OR, solo una condizione può essere
-        rilevata positivamente alla volta, quindi non è necessario selezionare una condizione specifica. Klick\'r
-        toccherà automaticamente la posizione della condizione che ha corrisposto. \n\nQuando hai finito, salva il
-        tocco, poi il tuo evento e scenario, e torna al gioco.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">Questo selettore sceglie l\'operatore tra le
+        due condizioni:\n• AND: l\'evento si attiva solo quando entrambe le condizioni sono soddisfatte.\n• OR:
+        l\'evento si attiva non appena una delle due è soddisfatta.\n\nAND è l\'operatore predefinito, ma i nostri
+        obiettivi non devono mai essere visibili contemporaneamente. Seleziona OR, poi tocca Fatto e indietro per
+        tornare alla finestra Evento.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">Avvia il tuo scenario e lancia il gioco per
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Ora apri la sezione Azioni e crea una nuova
+        azione di tocco.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">Vogliamo toccare l\'obiettivo che ha attivato
+        l\'evento. Seleziona il tipo di posizione «Su condizione», poi scegli «Prima rilevata». Con OR, le condizioni
+        dopo quella che corrisponde non vengono verificate, quindi Klick\'r toccherà la posizione dell\'obiettivo che ha
+        corrisposto. \n\nQuando hai finito, salva il tocco, poi il tuo evento e scenario, e torna al gioco.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">Avvia il tuo scenario e lancia il gioco per
         vincere! \n\nSe non funziona, verifica che le tue condizioni siano acquisite correttamente e che la durata del
         tocco sia impostata su 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">Congratulazioni! Hai imparato a usare
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">Congratulazioni! Hai imparato a usare
         l\'operatore OR e perché la priorità delle condizioni è importante. Mettendo la condizione rossa per prima,
         Klick\'r favorisce sempre l\'obiettivo di valore più alto quando entrambi sono visibili allo stesso
         tempo.</string>

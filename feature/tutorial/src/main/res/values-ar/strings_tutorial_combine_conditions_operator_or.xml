@@ -43,25 +43,30 @@
         مرئيًا، لذا الإعدادات الافتراضية صحيحة. احفظ هذا الشرط.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_7">مع أو، تُفحص الشروط بالترتيب وينشّط الحدث
-        بمجرد تحقق أولها، لذا يهم ترتيب شروطك. \n\nالهدف الأحمر يمنح نقاطًا أكثر، لذا نريده أن يُفحص أولاً.
-        استخدم الزر « لتحريكه قبل الهدف الأزرق، ثم ارجع إلى مربع حوار الحدث.</string>
+        بمجرد تحقق أولها، لذا يهم ترتيب شروطك. \n\nالهدف الأحمر يمنح نقاطًا أكثر، لذا نريده أن يُفحص أولاً. انقر على
+        الزر « لتحريكه قبل الهدف الأزرق.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">الآن اضبط عامل الشروط على أو. سيُنشَّط
-        الحدث بمجرد ظهور أي من الهدفين. إذا كان كلاهما مرئيًا في الوقت ذاته، سيُكتشف الشرط الأحمر أولاً لأنه
-        ذو أولوية أعلى. \n\nاختر أو.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">أصبح الهدف الأحمر يُفحص أولاً. \n\nبين الشرطين
+        يوجد العامل؛ وهو يحدد كيفية دمجهما. انقر عليه لتغييره.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">تم تعيين العامل OR الآن. افتح قسم
-        الإجراءات وأنشئ إجراء نقر جديدًا.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">محدد عامل الشروط</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">نريد النقر على الهدف الذي نشّط الحدث.
-        اختر نوع الموضع «على الشرط». مع أو، يمكن اكتشاف شرط واحد فقط بشكل إيجابي في كل مرة، لذا لا داعي لاختيار
-        شرط محدد. سينقر Klick\'r تلقائيًا على موقع الشرط الذي تحقق. \n\nعند الانتهاء، احفظ النقر، ثم الحدث
-        والسيناريو، وارجع إلى اللعبة.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">يحدد هذا المبدّل العامل بين الشرطين:\n• AND
+        (و): يُنشَّط الحدث فقط عندما يتحقق الشرطان معًا.\n• OR (أو): يُنشَّط الحدث بمجرد تحقق أحدهما.\n\nAND هو العامل
+        الافتراضي، لكن هدفينا لا يحتاجان أبدًا إلى الظهور في الوقت ذاته. اختر OR، ثم انقر على تم وعلى رجوع للعودة إلى
+        مربع حوار الحدث.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">شغّل السيناريو وابدأ اللعبة للفوز!
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">الآن افتح قسم الإجراءات وأنشئ إجراء نقر
+        جديدًا.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">نريد النقر على الهدف الذي نشّط الحدث. اختر
+        نوع الموضع «على الشرط»، ثم اختر «أول ما يتم اكتشافه». مع أو، لا تُفحص الشروط التي تلي الشرط المتحقق، لذا سينقر
+        Klick\'r على موقع الهدف الذي تحقق. \n\nعند الانتهاء، احفظ النقر، ثم الحدث والسيناريو، وارجع إلى اللعبة.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">شغّل السيناريو وابدأ اللعبة للفوز!
         \n\nإن لم ينجح ذلك، تحقق من أن شروطك تم التقاطها بشكل صحيح وأن مدة النقر مضبوطة على 1 مللي ثانية.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">تهانينا! لقد تعلّمت استخدام العامل OR
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">تهانينا! لقد تعلّمت استخدام العامل OR
         وفهمت لماذا تهم أولوية الشروط. بوضع الشرط الأحمر أولاً، يعطي Klick\'r الأولوية دائمًا للهدف ذي القيمة
         الأعلى عندما يكون كلاهما مرئيًا في الوقت ذاته.</string>
 

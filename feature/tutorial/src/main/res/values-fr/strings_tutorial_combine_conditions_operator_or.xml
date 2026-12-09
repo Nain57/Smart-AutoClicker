@@ -47,27 +47,35 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_7">Avec OR, les conditions sont vérifiées dans
         l\'ordre et l\'évènement se déclenche dès que la première correspond, donc l\'ordre de vos conditions est
         important. \n\nLa cible rouge rapporte plus de points, donc nous voulons qu\'elle soit vérifiée en premier.
-        Utilisez le bouton « pour la déplacer avant la bleue, puis revenez à la boîte de dialogue Évènement.</string>
+        Cliquez sur le bouton « pour la déplacer avant la bleue.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">Réglez maintenant l\'opérateur de condition
-        sur OR. L\'évènement se déclenchera dès que l\'une ou l\'autre cible apparaît. Si les deux sont visibles en
-        même temps, la condition rouge sera détectée en premier car elle a la priorité la plus haute.
-        \n\nSélectionnez OR.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">La cible rouge est maintenant vérifiée en
+        premier. \n\nEntre les deux conditions se trouve l\'opérateur ; il décide comment elles sont combinées. Cliquez
+        dessus pour le modifier.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">L\'opérateur OR est maintenant défini. Ouvrez
-        la section Actions et créez une nouvelle action de clic.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">Le sélecteur d\'opérateur de
+        condition</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">Nous voulons cliquer sur la cible qui a
-        déclenché l\'évènement. Sélectionnez le type de position « Sur condition ». Avec OR, une seule condition peut
-        être détectée positivement à la fois, donc aucune condition spécifique n\'a besoin d\'être sélectionnée.
-        Klick\'r cliquera automatiquement à l\'emplacement de la condition qui a correspondu. \n\nUne fois terminé,
-        enregistrez le clic, puis votre évènement et votre scénario, et revenez au jeu.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">Ce sélecteur choisit l\'opérateur entre les
+        deux conditions :\n• AND : l\'évènement se déclenche uniquement quand les deux conditions sont remplies.\n• OR :
+        l\'évènement se déclenche dès que l\'une d\'elles est remplie.\n\nAND est l\'opérateur par défaut, mais nos
+        cibles n\'ont jamais besoin d\'être visibles en même temps. Sélectionnez OR, puis cliquez sur Terminé et sur
+        retour pour revenir à la boîte de dialogue Évènement.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">Démarrez votre scénario et lancez le jeu
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Ouvrez maintenant la section Actions et créez
+        une nouvelle action de clic.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">Nous voulons cliquer sur la cible qui a
+        déclenché l\'évènement. Sélectionnez le type de position « Sur condition », puis choisissez « Première détectée
+        ». Avec OR, les conditions situées après celle qui correspond ne sont pas vérifiées, donc Klick\'r cliquera à
+        l\'emplacement de la cible qui a correspondu. \n\nUne fois terminé, enregistrez le clic, puis votre évènement et
+        votre scénario, et revenez au jeu.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">Démarrez votre scénario et lancez le jeu
         pour gagner ! \n\nSi ça ne fonctionne pas, vérifiez que vos conditions sont bien capturées et que la durée
         du clic est réglée sur 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">Félicitations ! Vous avez appris à utiliser
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">Félicitations ! Vous avez appris à utiliser
         l\'opérateur OR et l\'importance de la priorité des conditions. En plaçant la condition rouge en premier,
         Klick\'r favorise toujours la cible à plus haute valeur quand les deux sont visibles en même temps.</string>
 

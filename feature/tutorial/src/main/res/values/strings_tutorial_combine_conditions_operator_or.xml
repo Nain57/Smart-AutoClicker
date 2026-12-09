@@ -46,27 +46,35 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_7">With OR, conditions are checked in order
         and the event triggers as soon as the first one matches, so the order of your conditions matters.
-        \n\nThe red target grants more points, so we want it to be checked first. Use the « button to move it
-        before the blue one, then return to the Event dialog.</string>
+        \n\nThe red target grants more points, so we want it to be checked first. Click on the « button to move
+        it before the blue one.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">Now set the condition operator to OR. The
-        event will trigger as soon as either target appears. If both are visible at the same time, the red
-        condition will be matched first since it has the higher priority. \n\nSelect OR.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">The red target is now checked first.
+        \n\nBetween the two conditions is the operator; it decides how they are combined. Click on it to change
+        it.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">The OR operator is now set. Open the
-        Actions section and create a new click action.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">The condition operator
+        selector</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">We want to click on whichever target
-        triggered the event. Select the \"On Condition\" position type. With OR, only one condition can be
-        positively detected at a time, so no specific condition needs to be selected. Klick\'r will automatically
-        click on the location of whichever condition matched. \n\nWhen you\'re done, save the click, then your
-        event and scenario, and head back to the game.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">This toggle selects the operator
+        between the two conditions:\n• AND: the event triggers only when both conditions are met.\n• OR: the event
+        triggers as soon as one of them is met.\n\nAND is the default, but our targets never need to be visible
+        at the same time. Select OR, then click on Done and on back to return to the Event dialog.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">Start your scenario and launch the game
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Now open the Actions section and create a
+        new click action.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">We want to click on whichever target
+        triggered the event. Select the \"On Condition\" position type, then pick \"First detected\". With OR,
+        conditions after the matching one are not checked, so Klick\'r will click on the location of whichever
+        target matched. \n\nWhen you\'re done, save the click, then your event and scenario, and head back to the
+        game.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">Start your scenario and launch the game
         to win! \n\nIf it doesn\'t work, double-check that your conditions are captured correctly and that the
         click duration is set to 1ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">Congratulations! You\'ve learned how to
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">Congratulations! You\'ve learned how to
         use the OR operator and why condition priority matters. By placing the red condition first, Klick\'r always
         favours the higher-value target when both are visible at the same time.</string>
 

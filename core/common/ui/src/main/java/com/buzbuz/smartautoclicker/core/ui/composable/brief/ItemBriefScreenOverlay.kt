@@ -71,6 +71,7 @@ import kotlin.time.Duration.Companion.seconds
  * to the focused one. Unspecified by default, for the items to fill the panel width minus a peek of their neighbours.
  * @param gaps the content displayed around the items in the panel, null for none. The unfocused items are dimmed when
  * it is set, in both orientations.
+ * @param movePreviousButtonModifier applied to the button moving the focused item before the previous one.
  * @param itemContent the item at the index in the panel, filling the space given to it.
  */
 @Composable
@@ -90,6 +91,7 @@ fun ItemBriefScreenOverlay(
     landscapeItemSize: DpSize = ItemSizeLandscape,
     portraitItemWidth: Dp = Dp.Unspecified,
     gaps: ItemBriefGaps? = null,
+    movePreviousButtonModifier: Modifier = Modifier,
     visualization: @Composable () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
 ) {
@@ -209,6 +211,7 @@ fun ItemBriefScreenOverlay(
                 itemKey = { index -> currentItemKey(index) },
                 onPagerMeasured = { pageCount -> measuredPageCount.intValue = pageCount },
                 onMovePreviousClicked = { panelAction { index -> onMoveClicked(index, index - 1) } },
+                movePreviousButtonModifier = movePreviousButtonModifier,
                 onMoveNextClicked = { panelAction { index -> onMoveClicked(index, index + 1) } },
                 onDeleteClicked = { panelAction(onDeleteClicked) },
                 onPlayClicked = { panelAction(onPlayClicked) },

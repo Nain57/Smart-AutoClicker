@@ -44,28 +44,37 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_6">Lo mismo aquí, el objetivo rojo debe ser
         visible, así que la configuración predeterminada es correcta. Guarda esta condición.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_7">Con OR, las condiciones se comprueban en
-        orden y el evento se activa en cuanto la primera coincide, así que el orden de tus condiciones importa.
-        \n\nEl objetivo rojo otorga más puntos, así que queremos que se compruebe primero. Usa el botón « para
-        moverlo antes del azul, luego vuelve al diálogo Evento.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_7">Con OR, las condiciones se comprueban en orden
+        y el evento se activa en cuanto la primera coincide, así que el orden de tus condiciones importa. \n\nEl
+        objetivo rojo otorga más puntos, así que queremos que se compruebe primero. Haz clic en el botón « para moverlo
+        antes del azul.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">Ahora establece el operador de condición en OR. El evento se activará en cuanto aparezca cualquiera de los objetivos. Si ambos son visibles al mismo
-        tiempo, la condición roja se detectará primero ya que tiene mayor prioridad. \n\nSelecciona OR.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">El objetivo rojo ahora se comprueba primero.
+        \n\nEntre las dos condiciones está el operador; decide cómo se combinan. Haz clic en él para cambiarlo.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">El operador OR ya está configurado. Abre la
-        sección Acciones y crea una nueva acción de clic.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">El selector del operador de
+        condición</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">Queremos hacer clic en el objetivo que
-        activó el evento. Selecciona el tipo de posición «En condición». Con OR, solo una condición puede detectarse
-        positivamente a la vez, así que no hace falta seleccionar ninguna condición específica. Klick\'r hará clic
-        automáticamente en la ubicación de la condición que coincidió. \n\nCuando hayas terminado, guarda el clic,
-        luego tu evento y escenario, y vuelve al juego.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">Este selector elige el operador entre las dos
+        condiciones:\n• AND: el evento se activa solo cuando se cumplen ambas condiciones.\n• OR: el evento se activa en
+        cuanto se cumple una de ellas.\n\nAND es el operador por defecto, pero nuestros objetivos nunca necesitan estar
+        visibles al mismo tiempo. Selecciona OR, luego haz clic en Listo y en atrás para volver al diálogo
+        Evento.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">¡Inicia tu escenario y lanza el juego para
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Ahora abre la sección Acciones y crea una
+        nueva acción de clic.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">Queremos hacer clic en el objetivo que activó
+        el evento. Selecciona el tipo de posición «En condición» y luego elige «Primera detectada». Con OR, las
+        condiciones situadas después de la que coincide no se comprueban, así que Klick\'r hará clic en la ubicación del
+        objetivo que coincidió. \n\nCuando hayas terminado, guarda el clic, luego tu evento y escenario, y vuelve al
+        juego.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">¡Inicia tu escenario y lanza el juego para
         ganar! \n\nSi no funciona, comprueba que tus condiciones estén capturadas correctamente y que la duración del
         clic esté ajustada a 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">¡Enhorabuena! Has aprendido a usar el operador OR y por qué importa la prioridad de las condiciones. Al colocar la condición roja primero, Klick\'r
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">¡Enhorabuena! Has aprendido a usar el operador OR y por qué importa la prioridad de las condiciones. Al colocar la condición roja primero, Klick\'r
         siempre prioriza el objetivo de mayor valor cuando ambos son visibles al mismo tiempo.</string>
 
 </resources>

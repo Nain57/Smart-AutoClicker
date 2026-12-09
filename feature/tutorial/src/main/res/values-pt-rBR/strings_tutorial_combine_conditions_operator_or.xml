@@ -44,29 +44,36 @@
     <string name="message_tutorial_combine_conditions_operator_or_step_6">O mesmo aqui, o alvo vermelho deve estar
         visível, então as configurações padrão estão corretas. Salve esta condição.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_7">Com OU, as condições são verificadas em
-        ordem e o evento é acionado assim que a primeira corresponde, então a ordem das suas condições importa.
-        \n\nO alvo vermelho concede mais pontos, então queremos que ele seja verificado primeiro. Use o botão « para
-        movê-lo antes do azul, depois retorne ao diálogo Evento.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_7">Com OU, as condições são verificadas em ordem
+        e o evento é acionado assim que a primeira corresponde, então a ordem das suas condições importa. \n\nO alvo
+        vermelho concede mais pontos, então queremos que ele seja verificado primeiro. Clique no botão « para movê-lo
+        antes do azul.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">Agora defina o operador de condição como OU.
-        O evento será acionado assim que qualquer um dos alvos aparecer. Se ambos estiverem visíveis ao mesmo tempo, a
-        condição vermelha será detectada primeiro, pois tem maior prioridade. \n\nSelecione OU.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">O alvo vermelho agora é verificado primeiro.
+        \n\nEntre as duas condições fica o operador; ele decide como elas são combinadas. Clique nele para
+        alterá-lo.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">O operador OU está configurado. Abra a seção
-        Ações e crie uma nova ação de clique.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">O seletor do operador de
+        condição</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">Queremos clicar no alvo que ativou o evento.
-        Selecione o tipo de posição «Na Condição». Com OU, apenas uma condição pode ser detectada positivamente de
-        cada vez, então não é necessário selecionar uma condição específica. O Klick\'r clicará automaticamente na
-        localização da condição que correspondeu. \n\nQuando terminar, salve o clique, depois seu evento e cenário,
-        e volte ao jogo.</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">Este seletor escolhe o operador entre as duas
+        condições:\n• AND: o evento é acionado somente quando as duas condições são cumpridas.\n• OR: o evento é
+        acionado assim que uma delas for cumprida.\n\nAND é o padrão, mas nossos alvos nunca precisam estar visíveis ao
+        mesmo tempo. Selecione OR, depois clique em Concluído e em voltar para retornar ao diálogo Evento.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">Inicie seu cenário e comece o jogo para
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Agora abra a seção Ações e crie uma nova ação
+        de clique.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">Queremos clicar no alvo que ativou o evento.
+        Selecione o tipo de posição «Na Condição» e depois escolha «Primeira detectada». Com OU, as condições após a que
+        corresponde não são verificadas, então o Klick\'r clicará na localização do alvo que correspondeu. \n\nQuando
+        terminar, salve o clique, depois seu evento e cenário, e volte ao jogo.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">Inicie seu cenário e comece o jogo para
         vencer! \n\nSe não funcionar, verifique se suas condições foram capturadas corretamente e se a duração do
         clique está definida como 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">Parabéns! Você aprendeu a usar o operador
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">Parabéns! Você aprendeu a usar o operador
         OU e por que a prioridade das condições é importante. Ao colocar a condição vermelha primeiro, o Klick\'r
         sempre favorece o alvo de maior valor quando ambos estão visíveis ao mesmo tempo.</string>
 

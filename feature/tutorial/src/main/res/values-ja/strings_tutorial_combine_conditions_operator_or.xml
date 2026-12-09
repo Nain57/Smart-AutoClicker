@@ -38,20 +38,21 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_6">こちらも同じです。赤いターゲットが表示されている必要があるので、デフォルト設定のままで問題ありません。この条件を保存してください。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_7">ORでは条件が順番にチェックされ、最初に一致した条件でイベントが発動するため、条件の順序が重要です。
-        \n\n赤いターゲットのほうがポイントが高いので、最初にチェックされるようにしたいです。«ボタンを使って赤い条件を青い条件の前に移動し、イベントダイアログに戻ってください。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_7">ORでは条件が順番にチェックされ、最初に一致した条件でイベントが発動するため、条件の順序が重要です。\n\n赤いターゲットのほうがポイントが高いので、最初にチェックされるようにしたいです。«ボタンをタップして、赤い条件を青い条件の前に移動してください。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_8">次に条件演算子をORに設定します。どちらかのターゲットが現れると即座にイベントが発動します。両方が同時に表示された場合は、優先度が高い赤い条件が先にマッチします。
-        \n\nORを選択してください。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">赤いターゲットが最初にチェックされるようになりました。\n\n2つの条件の間にあるのが演算子で、条件の組み合わせ方を決めます。タップして変更してください。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_9">OR演算子が設定されました。アクションセクションを開き、新しいタップアクションを作成してください。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_secondary_8">条件演算子セレクター</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_10">イベントを発動させたターゲットをタップしたいので、位置タイプ「条件の上」を選択してください。ORでは同時に正に検出できる条件は1つだけなので、特定の条件を選択する必要はありません。Klick\'rが一致した条件の場所に自動的にタップします。
-        \n\n完了したら、タップを保存し、イベントとシナリオも保存してゲームに戻りましょう。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">このトグルで2つの条件の間の演算子を選択します：\n• AND: 両方の条件が満たされたときだけイベントが発動します。\n• OR: どちらか1つの条件が満たされた時点でイベントが発動します。\n\nデフォルトはANDですが、今回のターゲットが同時に表示される必要はありません。ORを選択し、「完了」と戻るボタンをタップしてイベントダイアログに戻ってください。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_11">シナリオを開始してゲームを起動し、勝利を目指しましょう！
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">次に、アクションセクションを開き、新しいタップアクションを作成してください。</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">イベントを発動させたターゲットをタップしたいので、位置タイプ「条件の上」を選択し、「最初に検出」を選んでください。ORでは一致した条件より後の条件はチェックされないため、Klick\'rは一致したターゲットの場所をタップします。\n\n完了したら、タップを保存し、イベントとシナリオも保存してゲームに戻りましょう。</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">シナリオを開始してゲームを起動し、勝利を目指しましょう！
         \n\nうまくいかない場合は、条件が正しくキャプチャされているか、タップ時間が1msに設定されているかを確認してください。</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_12">おめでとうございます！OR演算子の使い方と条件の優先度がなぜ重要かを学びました。赤い条件を最初に配置することで、両方が同時に表示された場合でも、Klick\'rは常に高ポイントのターゲットを優先します。</string>
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">おめでとうございます！OR演算子の使い方と条件の優先度がなぜ重要かを学びました。赤い条件を最初に配置することで、両方が同時に表示された場合でも、Klick\'rは常に高ポイントのターゲットを優先します。</string>
 
 </resources>

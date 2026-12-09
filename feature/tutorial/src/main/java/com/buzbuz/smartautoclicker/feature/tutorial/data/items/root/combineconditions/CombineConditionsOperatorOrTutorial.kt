@@ -20,6 +20,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.Tu
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.TutorialInfo
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStep
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepEndCondition
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepImage
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.step.TutorialStepStartCondition
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.tutorial.subject.TutorialSubject
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
@@ -108,7 +109,7 @@ object CombineConditionsOperatorOrTutorial : TutorialItem {
                         MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE,
                     ),
                 ),
-                // Image condition dialog: Save red target condition and go back to condition list
+                // Image condition dialog: Save red target condition, back to condition list
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_6,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
@@ -124,29 +125,45 @@ object CombineConditionsOperatorOrTutorial : TutorialItem {
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
-                    stepEndCondition = TutorialStepEndCondition.NextButton,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.CONDITIONS_BRIEF_MOVE_PREVIOUS,
+                    ),
                 ),
-                // Event dialog: Note about AND or OR
+                // ScreenCondition List: open the operator between both conditions
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_8,
+                    image = TutorialStepImage(
+                        imageResId = R.drawable.tutorial_instructions_condition_operator_or,
+                        imageDescResId = R.string.message_tutorial_combine_conditions_operator_or_step_secondary_8,
+                    ),
+                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.CONDITIONS_BRIEF_FIRST_OPERATOR,
+                    ),
+                ),
+                // Condition connector dialog: select OR, then go back to the event dialog
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_9,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT,
+                        MonitoredOverlayType.CONDITION_CONNECTOR,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.EVENT_DIALOG_FIELD_OPERATOR_ITEM_OR
+                        MonitoredViewType.CONDITION_CONNECTOR_DIALOG_OPERATOR_ITEM_OR,
                     ),
                 ),
                 // Event dialog: open actions list and create new click
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_9,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
+                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_10,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
+                        MonitoredOverlayType.EVENT,
+                    ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS,
                     ),
                 ),
-                // Click Dialog: Select "click on condition". As the condition is OR, click on detected nothing to select
+                // Click Dialog: Select "click on condition", then the first detected condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_10,
+                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_11,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.CLICK,
                     ),
@@ -156,7 +173,7 @@ object CombineConditionsOperatorOrTutorial : TutorialItem {
                 ),
                 // Scenario saved, start it and start the game
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_11,
+                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_12,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),
@@ -164,7 +181,7 @@ object CombineConditionsOperatorOrTutorial : TutorialItem {
                 ),
                 // Game won
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_12,
+                    contentTextResId = R.string.message_tutorial_combine_conditions_operator_or_step_13,
                     stepStartCondition = TutorialStepStartCondition.GameWon,
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),

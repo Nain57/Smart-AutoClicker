@@ -54,6 +54,7 @@ enum class MonitoredOverlayType {
     TEXT_CONDITION,
     SCREEN_CONDITION_TYPE_SELECTION,
     SCREEN_CONDITION_SELECTION,
+    CONDITION_CONNECTOR,
 
     // Trigger condition config dialogs
     BROADCAST_RECEIVED_CONDITION,

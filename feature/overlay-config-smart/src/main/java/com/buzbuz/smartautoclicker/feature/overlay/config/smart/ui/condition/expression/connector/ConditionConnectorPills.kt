@@ -77,6 +77,7 @@ internal fun ConditionConnectorGap(
     isLandscape: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    pillModifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         val contentDescription = stringResource(
@@ -87,7 +88,7 @@ internal fun ConditionConnectorGap(
             }
         )
         val pillAlignment = if (isLandscape) Alignment.CenterStart else Alignment.Center
-        val touchTargetModifier = Modifier
+        val touchTargetModifier = pillModifier
             .align(pillAlignment)
             .padding(start = if (isLandscape) LandscapePillStart else 0.dp)
             .sizeIn(minWidth = PillTouchTarget, minHeight = PillTouchTarget)
