@@ -39,8 +39,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.google.material)
-
     implementation(project(":core:common:base"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))

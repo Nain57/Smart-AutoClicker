@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.event
 
-import androidx.annotation.ColorRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,34 +30,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
 /** A section of the event dialog, outlined with [color] and with a header of the same color. */
 @Composable
 internal fun EventSectionCard(
     title: String,
-    @ColorRes color: Int,
+    color: Color,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sectionColor = colorResource(color)
-
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.elevatedCardColors(),
         elevation = CardDefaults.elevatedCardElevation(),
-        border = BorderStroke(EventSectionBorderWidth, sectionColor),
+        border = BorderStroke(EventSectionBorderWidth, color),
     ) {
         Text(
             text = title,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(sectionColor)
+                .background(color)
                 .padding(vertical = KlickrTheme.spacing.xs),
             color = EventSectionTitleColor,
             style = KlickrTheme.typography.eventCardTitle,
@@ -85,13 +80,13 @@ private fun EventSectionCardPreview() {
                 modifier = Modifier.padding(KlickrTheme.spacing.l),
                 verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
             ) {
-                EventSectionCard(title = "Conditions", color = R.color.event_conditions_color) {
+                EventSectionCard(title = "Conditions", color = KlickrTheme.colors.eventConditions) {
                     Text("Conditions content")
                 }
-                EventSectionCard(title = "Actions", color = R.color.event_actions_color) {
+                EventSectionCard(title = "Actions", color = KlickrTheme.colors.eventActions) {
                     Text("Actions content")
                 }
-                EventSectionCard(title = "State", color = R.color.event_state_color) {
+                EventSectionCard(title = "State", color = KlickrTheme.colors.eventState) {
                     Text("State content")
                 }
             }

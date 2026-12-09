@@ -17,9 +17,7 @@
 -->
 <resources>
 
-    <style name="AppTheme.TranslucentActivity">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
+    <style name="RevenueTranslucentActivity" parent="DsAppTheme.TranslucentActivity">
         <item name="android:windowAnimationStyle">@style/Animation.Material3.BottomSheetDialog</item>
     </style>
 

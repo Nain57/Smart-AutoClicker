@@ -22,7 +22,8 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Material 3 schemes generated from the seed #006688.
- * Keep in sync with the md_theme_* colors of core:common:ui until the View based UI is removed.
+ * The ds_* colors of res/values-*-/ds_colors.xml mirror part of these schemes for the window theme and the
+ * notifications: keep them in sync.
  */
 internal val LightColorScheme = lightColorScheme(
     primary = Color(0xFF006688),

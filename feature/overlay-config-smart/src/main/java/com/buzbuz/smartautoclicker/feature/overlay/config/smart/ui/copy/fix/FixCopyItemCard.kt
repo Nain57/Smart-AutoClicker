@@ -36,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -173,7 +172,7 @@ private fun FixCopyItemCardPreview() {
                 MissingCopyReference.EventToggleReference(name = "Popup event"),
                 MissingCopyReference.ScreenConditionReference(name = "Button image", conditionId = Identifier(id = 10L)),
             ),
-            itemTypeColor = colorResource(R.color.event_actions_color),
+            itemTypeColor = KlickrTheme.colors.eventActions,
             onMissingReferenceClicked = {},
         )
     }

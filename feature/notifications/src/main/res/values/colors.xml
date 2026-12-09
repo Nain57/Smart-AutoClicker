@@ -16,15 +16,15 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <color name="notification_text_primary">@color/md_theme_light_onSurface</color>
-    <color name="notification_text_secondary">@color/md_theme_light_onSurfaceVariant</color>
-    <color name="notification_accent">@color/md_theme_light_primary</color>
-    <color name="notification_on_accent">@color/md_theme_light_onPrimary</color>
-    <color name="notification_tonal_container">@color/md_theme_light_secondaryContainer</color>
-    <color name="notification_tonal_content">@color/md_theme_light_onSecondaryContainer</color>
-    <color name="notification_error_container">@color/md_theme_light_errorContainer</color>
-    <color name="notification_error_content">@color/md_theme_light_onErrorContainer</color>
-    <color name="notification_status_stopped">@color/md_theme_light_outline</color>
+    <color name="notification_text_primary">@color/ds_on_surface</color>
+    <color name="notification_text_secondary">@color/ds_on_surface_variant</color>
+    <color name="notification_accent">@color/ds_primary</color>
+    <color name="notification_on_accent">@color/ds_on_primary</color>
+    <color name="notification_tonal_container">@color/ds_secondary_container</color>
+    <color name="notification_tonal_content">@color/ds_on_secondary_container</color>
+    <color name="notification_error_container">@color/ds_error_container</color>
+    <color name="notification_error_content">@color/ds_on_error_container</color>
+    <color name="notification_status_stopped">@color/ds_outline</color>
     <color name="notification_status_running">#00A37A</color>
     <color name="notification_ripple">#1F000000</color>
 </resources>

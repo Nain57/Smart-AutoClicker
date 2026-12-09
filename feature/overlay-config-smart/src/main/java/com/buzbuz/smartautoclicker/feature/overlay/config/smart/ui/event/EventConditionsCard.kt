@@ -60,7 +60,7 @@ internal fun EventConditionsCard(
 ) {
     EventSectionCard(
         title = stringResource(R.string.menu_item_title_conditions),
-        color = R.color.event_conditions_color,
+        color = KlickrTheme.colors.eventConditions,
         modifier = modifier,
     ) {
         val conditionsModifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_FIELD_CONDITIONS)

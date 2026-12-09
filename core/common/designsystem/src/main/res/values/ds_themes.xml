@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Activity window theme, drawn before KlickrTheme takes over. It also resolves the theme attributes of the
+         vector drawables. -->
+    <style name="DsAppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ds_primary</item>
+        <item name="colorOnPrimary">@color/ds_on_primary</item>
+        <item name="colorOnPrimaryContainer">@color/ds_on_primary_container</item>
+        <item name="android:colorBackground">@color/ds_background</item>
+        <item name="colorOnSurface">@color/ds_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/ds_on_surface_variant</item>
+        <item name="colorOutline">@color/ds_outline</item>
+        <item name="android:windowLightStatusBar">@bool/ds_light_system_bars</item>
+    </style>
+
+    <style name="DsAppTheme.TranslucentActivity">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <bool name="ds_light_system_bars">true</bool>
+
+</resources>

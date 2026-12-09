@@ -41,7 +41,7 @@ internal fun EventActionsCard(
 ) {
     EventSectionCard(
         title = stringResource(R.string.menu_item_title_actions),
-        color = R.color.event_actions_color,
+        color = KlickrTheme.colors.eventActions,
         modifier = modifier,
     ) {
         val actionsModifier = Modifier.tutorialMonitored(MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS)

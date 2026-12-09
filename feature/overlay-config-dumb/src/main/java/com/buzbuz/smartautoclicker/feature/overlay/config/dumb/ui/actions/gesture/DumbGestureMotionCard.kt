@@ -25,9 +25,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -74,7 +75,7 @@ internal fun DumbGestureMotionCard(
         onClick =
             if (isExpandable && !motion.isExpanded) { { callbacks.onExpandToggled(motion.id) } }
             else null,
-        border = BorderStroke(MotionBorderWidth, colorResource(motion.colorRes())),
+        border = BorderStroke(MotionBorderWidth, motion.color()),
     ) {
         DumbGestureMotionHeader(motion = motion, isExpandable = isExpandable, callbacks = callbacks)
 
@@ -223,12 +224,14 @@ private fun DumbGestureMotionUiState.titleRes(): Int =
         is DumbGestureMotionUiState.Release -> R.string.item_title_gesture_release
     }
 
-private fun DumbGestureMotionUiState.colorRes(): Int =
+@Composable
+@ReadOnlyComposable
+private fun DumbGestureMotionUiState.color(): Color =
     when (this) {
-        is DumbGestureMotionUiState.Press -> R.color.gesture_press_color
-        is DumbGestureMotionUiState.Move -> R.color.gesture_move_color
-        is DumbGestureMotionUiState.Wait -> R.color.gesture_wait_color
-        is DumbGestureMotionUiState.Release -> R.color.gesture_release_color
+        is DumbGestureMotionUiState.Press -> KlickrTheme.colors.gesturePress
+        is DumbGestureMotionUiState.Move -> KlickrTheme.colors.gestureMove
+        is DumbGestureMotionUiState.Wait -> KlickrTheme.colors.gestureWait
+        is DumbGestureMotionUiState.Release -> KlickrTheme.colors.gestureRelease
     }
 
 internal val MotionBorderWidth = 2.dp

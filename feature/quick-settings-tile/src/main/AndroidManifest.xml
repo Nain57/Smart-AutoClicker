@@ -97,7 +97,7 @@
 
         <activity
             android:name=".ui.QSTileLauncherActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:exported="false"
             android:excludeFromRecents="true"/>

@@ -34,7 +34,7 @@
         android:label="${appName}"
         android:roundIcon="@mipmap/ic_smart_auto_clicker_round"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme"
+        android:theme="@style/DsAppTheme"
         tools:ignore="DataExtractionRules">
 
         <activity
@@ -60,7 +60,7 @@
 
         <activity
             android:name=".localservice.projection.MediaProjectionConsentActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"/>

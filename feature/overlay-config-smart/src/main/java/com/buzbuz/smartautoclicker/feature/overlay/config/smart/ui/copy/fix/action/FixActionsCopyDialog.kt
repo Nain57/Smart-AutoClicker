@@ -20,7 +20,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,7 +32,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackSt
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
-import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.domain.model.copy.MissingCopyReference
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.legacy.previewActionItem
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.action.toggleevent.EventTogglesDestination
@@ -132,7 +130,7 @@ internal fun FixActionsCopyDialog(
     onMissingReferenceClicked: (actionId: Identifier, reference: MissingCopyReference) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val itemTypeColor = colorResource(R.color.event_actions_color)
+    val itemTypeColor = KlickrTheme.colors.eventActions
 
     FixCopyDialog(
         items = uiState?.items,

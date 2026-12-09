@@ -21,28 +21,28 @@
 
         <activity
             android:name=".ui.condition.text.alphabet.AlphabetActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"/>
 
         <activity
             android:name=".ui.common.starters.RequestThirdPartyPermissionActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"/>
 
         <activity
             android:name=".ui.common.starters.RequestNotificationPermissionActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"/>
 
         <activity
             android:name=".ui.common.starters.RestartMediaProjectionActivity"
-            android:theme="@style/AppTheme.TranslucentActivity"
+            android:theme="@style/DsAppTheme.TranslucentActivity"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="false"/>

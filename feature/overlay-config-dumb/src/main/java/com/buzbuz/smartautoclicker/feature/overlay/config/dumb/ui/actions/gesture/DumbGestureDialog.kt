@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -309,7 +308,7 @@ private fun AddMotionCard(
 ) {
     ContentCard(
         modifier = modifier.fillMaxWidth(),
-        border = BorderStroke(MotionBorderWidth, colorResource(R.color.gesture_add_color)),
+        border = BorderStroke(MotionBorderWidth, KlickrTheme.colors.gestureAdd),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.s)) {
             IconTextButton(

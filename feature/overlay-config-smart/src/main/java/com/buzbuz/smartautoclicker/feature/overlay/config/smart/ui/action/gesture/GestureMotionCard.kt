@@ -33,9 +33,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -101,7 +102,7 @@ internal fun GestureMotionCard(
         onClick =
             if (isExpandable && !motion.isExpanded) { { callbacks.onExpandToggled(motion.id) } }
             else null,
-        border = BorderStroke(MotionBorderWidth, colorResource(motion.colorRes())),
+        border = BorderStroke(MotionBorderWidth, motion.color()),
     ) {
         GestureMotionHeader(motion = motion, isExpandable = isExpandable, callbacks = callbacks)
 
@@ -321,12 +322,14 @@ private fun GestureMotionUiState.titleRes(): Int =
         is GestureMotionUiState.Release -> R.string.item_title_gesture_release
     }
 
-private fun GestureMotionUiState.colorRes(): Int =
+@Composable
+@ReadOnlyComposable
+private fun GestureMotionUiState.color(): Color =
     when (this) {
-        is GestureMotionUiState.Press -> R.color.gesture_press_color
-        is GestureMotionUiState.Move -> R.color.gesture_move_color
-        is GestureMotionUiState.Wait -> R.color.gesture_wait_color
-        is GestureMotionUiState.Release -> R.color.gesture_release_color
+        is GestureMotionUiState.Press -> KlickrTheme.colors.gesturePress
+        is GestureMotionUiState.Move -> KlickrTheme.colors.gestureMove
+        is GestureMotionUiState.Wait -> KlickrTheme.colors.gestureWait
+        is GestureMotionUiState.Release -> KlickrTheme.colors.gestureRelease
     }
 
 internal val MotionBorderWidth = 2.dp

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <!-- View counterpart of LightColorScheme in ColorSchemes.kt, which is the source of truth. Only the colors needed
+         outside of Compose are declared: the activity window theme and the notifications RemoteViews. -->
+    <color name="ds_primary">#006688</color>
+    <color name="ds_on_primary">#FFFFFF</color>
+    <color name="ds_on_primary_container">#001E2B</color>
+    <color name="ds_secondary_container">#D1E5F3</color>
+    <color name="ds_on_secondary_container">#091E28</color>
+    <color name="ds_error_container">#FFDAD6</color>
+    <color name="ds_on_error_container">#410002</color>
+    <color name="ds_background">#FBFCFE</color>
+    <color name="ds_on_surface">#191C1E</color>
+    <color name="ds_on_surface_variant">#40484D</color>
+    <color name="ds_outline">#71787D</color>
+</resources>

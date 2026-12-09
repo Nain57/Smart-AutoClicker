@@ -40,7 +40,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -266,7 +265,7 @@ internal fun EventDialog(
 private fun TryEventCard(canTryEvent: Boolean, onTryClicked: () -> Unit) {
     OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(TryEventCardBorderWidth, colorResource(R.color.event_test_color)),
+        border = BorderStroke(TryEventCardBorderWidth, KlickrTheme.colors.eventTest),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.s),

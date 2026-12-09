@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,7 +147,7 @@ private fun EventChips(
             icon = R.drawable.ic_condition,
             iconDescription = stringResource(R.string.content_desc_conditions_count),
             text = conditionsCount,
-            containerColor = colorResource(R.color.event_conditions_color),
+            containerColor = KlickrTheme.colors.eventConditions,
             contentColor = EventSectionChipContentColor,
         )
         FilledEventChip(
@@ -157,7 +156,7 @@ private fun EventChips(
             text = actionsCount,
             containerColor =
                 if (haveError) MaterialTheme.colorScheme.error
-                else colorResource(R.color.event_actions_color),
+                else KlickrTheme.colors.eventActions,
             contentColor =
                 if (haveError) MaterialTheme.colorScheme.onError
                 else EventSectionChipContentColor,

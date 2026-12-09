@@ -33,5 +33,6 @@ dependencies {
     playStoreImplementation(libs.androidx.activity.compose)
     playStoreImplementation(libs.androidx.lifecycle.viewmodel.ktx)
     playStoreImplementation(libs.google.play.review)
+    playStoreImplementation(project(":core:common:designsystem"))
     playStoreImplementation(project(":core:common:ui"))
 }

@@ -30,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.ActionIconButton
@@ -117,7 +116,7 @@ private fun FixCopyDialogPreview() {
                 icon = R.drawable.ic_action_change_counter,
                 name = name,
                 missingReferences = missingReferences,
-                itemTypeColor = colorResource(R.color.event_conditions_color),
+                itemTypeColor = KlickrTheme.colors.eventConditions,
                 onMissingReferenceClicked = {},
                 modifier = Modifier.animateItem(),
             )

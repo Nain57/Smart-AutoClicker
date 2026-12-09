@@ -70,7 +70,7 @@ internal fun EventStateCard(
 
     EventSectionCard(
         title = stringResource(R.string.menu_item_title_state),
-        color = R.color.event_state_color,
+        color = KlickrTheme.colors.eventState,
     ) {
         InitialStateField(
             enabledOnStart = uiState.enabledOnStart,

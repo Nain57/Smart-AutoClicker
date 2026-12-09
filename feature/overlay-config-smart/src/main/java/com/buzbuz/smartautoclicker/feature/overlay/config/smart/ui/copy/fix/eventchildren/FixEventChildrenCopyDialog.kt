@@ -20,7 +20,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -154,8 +153,8 @@ internal fun FixEventChildrenCopyDialog(
     onActionMissingReferenceClicked: (actionId: Identifier, reference: MissingCopyReference) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val conditionTypeColor = colorResource(R.color.event_conditions_color)
-    val actionTypeColor = colorResource(R.color.event_actions_color)
+    val conditionTypeColor = KlickrTheme.colors.eventConditions
+    val actionTypeColor = KlickrTheme.colors.eventActions
 
     FixCopyDialog(
         items = uiState?.items,

@@ -15,11 +15,17 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:startColor="@android:color/transparent"
-        android:centerColor="@color/fade_background_color"
-        android:endColor="@color/fade_background_color"
-        android:centerY="0.15"
-        android:angle="270"/>
-</shape>
+<resources>
+    <!-- View counterpart of DarkColorScheme in ColorSchemes.kt, which is the source of truth. -->
+    <color name="ds_primary">#75D1FF</color>
+    <color name="ds_on_primary">#003548</color>
+    <color name="ds_on_primary_container">#C2E8FF</color>
+    <color name="ds_secondary_container">#364954</color>
+    <color name="ds_on_secondary_container">#D1E5F3</color>
+    <color name="ds_error_container">#93000A</color>
+    <color name="ds_on_error_container">#FFDAD6</color>
+    <color name="ds_background">#191C1E</color>
+    <color name="ds_on_surface">#E1E2E5</color>
+    <color name="ds_on_surface_variant">#C0C7CD</color>
+    <color name="ds_outline">#8A9297</color>
+</resources>
