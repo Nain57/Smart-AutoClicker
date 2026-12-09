@@ -56,8 +56,7 @@
 
     <string name="tutorial_category_combine_conditions_name">组合条件</string>
     <string name="tutorial_category_combine_conditions_desc_short">使用多个条件组合触发事件</string>
-    <string name="tutorial_category_combine_conditions_desc_long">每个事件都有一个条件运算符：AND 要求满足所有条件，而 OR 只需满足
-        至少一个。混合使用条件类型和运算符可以应对复杂的现实场景。\n\n 在这里学习如何有效地组合条件。</string>
+    <string name="tutorial_category_combine_conditions_desc_long">每两个条件之间都有一个布尔运算符，用于描述应如何解读条件列表。该运算符有两个取值：AND 要求两个条件都满足，而 OR 只需满足至少一个。混合使用条件类型和运算符可以应对复杂的现实场景。\n\n在这里学习如何有效地组合条件。</string>
 
     <string name="tutorial_category_combine_event_name">组合事件</string>
     <string name="tutorial_category_combine_event_desc_short">协调多个事件以实现复杂的逻辑控制</string>

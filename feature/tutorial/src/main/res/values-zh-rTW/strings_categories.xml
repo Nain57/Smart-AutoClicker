@@ -56,8 +56,7 @@
 
     <string name="tutorial_category_combine_conditions_name">組合條件</string>
     <string name="tutorial_category_combine_conditions_desc_short">使用多個條件組合觸發事件</string>
-    <string name="tutorial_category_combine_conditions_desc_long">每個事件都有一個條件運算子：AND 要求滿足所有條件，而 OR 只需滿足
-        至少一個。混合使用條件類型和運算子可以應對複雜的現實情境。\n\n 在這裡學習如何有效地組合條件。</string>
+    <string name="tutorial_category_combine_conditions_desc_long">每兩個條件之間都有一個布林運算子，用於描述應如何解讀條件清單。該運算子有兩個值：AND 要求兩個條件都滿足，而 OR 只需滿足至少一個。混合使用條件類型和運算子可以應對複雜的現實情境。\n\n在這裡學習如何有效地組合條件。</string>
 
     <string name="tutorial_category_combine_event_name">組合事件</string>
     <string name="tutorial_category_combine_event_desc_short">協調多個事件以實現複雜的邏輯控制</string>

@@ -61,9 +61,10 @@
 
     <string name="tutorial_category_combine_conditions_name">دمج الشروط</string>
     <string name="tutorial_category_combine_conditions_desc_short">شغّل الأحداث باستخدام شروط متعددة معاً</string>
-    <string name="tutorial_category_combine_conditions_desc_long">لكل حدث عامل تشغيل للشروط: AND يتطلب استيفاء جميع
-        الشروط، بينما OR يتطلب استيفاء شرط واحد على الأقل. يتيح لك مزج أنواع الشروط والعوامل التعامل مع سيناريوهات
-        معقدة.\n\n تعلّم هنا كيفية دمج الشروط بفاعلية.</string>
+    <string name="tutorial_category_combine_conditions_desc_long">بين كل شرطين يتوفر عامل منطقي يصف كيفية تفسير قائمة
+        الشروط. يمكن أن يأخذ هذا العامل قيمتين: AND يتطلب استيفاء الشرطين معًا، بينما OR يتطلب استيفاء شرط واحد على
+        الأقل. يتيح لك مزج أنواع الشروط والعوامل التعامل مع سيناريوهات معقدة.\n\n تعلّم هنا كيفية دمج الشروط
+        بفاعلية.</string>
 
     <string name="tutorial_category_combine_event_name">دمج الأحداث</string>
     <string name="tutorial_category_combine_event_desc_short">نسّق أحداثاً متعددة للتحكم في منطق معقد</string>

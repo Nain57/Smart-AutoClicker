@@ -65,8 +65,9 @@
 
     <string name="tutorial_category_combine_conditions_name">Об\'єднання умов</string>
     <string name="tutorial_category_combine_conditions_desc_short">Запускайте події за допомогою кількох умов разом</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Кожна подія має оператор умов: І вимагає виконання
-        всіх умов, тоді як АБО вимагає лише однієї. Поєднання типів умов та операторів дозволяє вирішувати складні
+    <string name="tutorial_category_combine_conditions_desc_long">Між кожними двома умовами доступний логічний оператор,
+        який описує, як слід інтерпретувати список умов. Цей оператор може набувати двох значень: І вимагає виконання
+        обох умов, тоді як АБО вимагає хоча б однієї. Поєднання типів умов та операторів дозволяє вирішувати складні
         реальні сценарії.\n\n Дізнайтеся тут, як ефективно об\'єднувати умови.</string>
 
     <string name="tutorial_category_combine_event_name">Комбінування подій</string>

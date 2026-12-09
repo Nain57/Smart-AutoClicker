@@ -66,10 +66,11 @@
 
     <string name="tutorial_category_combine_conditions_name">Combiner les conditions</string>
     <string name="tutorial_category_combine_conditions_desc_short">Déclenchez des évènements avec plusieurs conditions</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Chaque Évènement possède un opérateur de condition : AND
-        exige que toutes les conditions soient remplies, tandis que OR n\'en requiert qu\'une seule. Mélanger les types
-        de conditions et les opérateurs vous permet de gérer des scénarios complexes.\n\n Apprenez ici à combiner
-        efficacement les conditions.</string>
+    <string name="tutorial_category_combine_conditions_desc_long">Entre chaque condition, un opérateur booléen est
+        disponible pour décrire comment la liste de conditions doit être interprétée. Cet opérateur peut prendre deux
+        valeurs : AND exige que les deux conditions soient remplies, tandis que OR n\'en requiert qu\'une seule.
+        Mélanger les types de conditions et les opérateurs vous permet de gérer des scénarios complexes.\n\n Apprenez
+        ici à combiner efficacement les conditions.</string>
 
     <string name="tutorial_category_combine_event_name">Combiner des Évènements</string>
     <string name="tutorial_category_combine_event_desc_short">Coordonnez plusieurs Évènements pour un contrôle avancé</string>

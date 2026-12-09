@@ -51,8 +51,7 @@
 
     <string name="tutorial_category_combine_conditions_name">条件の組み合わせ</string>
     <string name="tutorial_category_combine_conditions_desc_short">複数の条件を組み合わせてイベントを起動する</string>
-    <string name="tutorial_category_combine_conditions_desc_long">各イベントには条件演算子があります：AND はすべての条件が満たされることを要求し、OR は少なくとも1つを要求します。条件の種類と演算子を組み合わせることで、複雑なシナリオに対応できます。\n\n
-        ここで条件を効果的に組み合わせる方法を学びましょう。</string>
+    <string name="tutorial_category_combine_conditions_desc_long">各条件の間には、条件リストをどのように解釈するかを表すブール演算子があります。この演算子は2つの値を取ります：AND は両方の条件が満たされることを要求し、OR は少なくとも1つを要求します。条件の種類と演算子を組み合わせることで、複雑なシナリオに対応できます。\n\nここで条件を効果的に組み合わせる方法を学びましょう。</string>
 
     <string name="tutorial_category_combine_event_name">イベントの組み合わせ</string>
     <string name="tutorial_category_combine_event_desc_short">複数のイベントを連携して高度な制御を実現する</string>

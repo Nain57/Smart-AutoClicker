@@ -85,7 +85,8 @@
     <string name="tutorial_category_combine_conditions_name">Combine Conditions</string>
     <string name="tutorial_category_combine_conditions_desc_short">Trigger events using multiple conditions together.
     </string>
-    <string name="tutorial_category_combine_conditions_desc_long">Each Event has a condition operator:AND requires all
+    <string name="tutorial_category_combine_conditions_desc_long">Between each condition, a boolean operator is available
+        describing how the condition list should be interpreted. This operator can take two values: AND requires both
         conditions to be fulfilled, while OR requires at least one. Mixing condition types and operators lets you handle
         complex real-world scenarios.\n\n Learn here how to combine conditions effectively.</string>
 

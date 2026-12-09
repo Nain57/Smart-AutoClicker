@@ -65,9 +65,11 @@
 
     <string name="tutorial_category_combine_conditions_name">Combinare le condizioni</string>
     <string name="tutorial_category_combine_conditions_desc_short">Attiva eventi usando più condizioni insieme</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Ogni Evento ha un operatore di condizione: AND richiede che tutte le condizioni siano soddisfatte, mentre OR ne richiede almeno una. Combinare tipi di
-        condizioni e operatori ti permette di gestire scenari complessi.\n\n Impara qui a combinare le condizioni in
-        modo efficace.</string>
+    <string name="tutorial_category_combine_conditions_desc_long">Tra ogni condizione è disponibile un operatore
+        booleano che descrive come deve essere interpretata la lista delle condizioni. Questo operatore può assumere due
+        valori: AND richiede che entrambe le condizioni siano soddisfatte, mentre OR ne richiede almeno una. Combinare
+        tipi di condizioni e operatori ti permette di gestire scenari complessi.\n\n Impara qui a combinare le
+        condizioni in modo efficace.</string>
 
     <string name="tutorial_category_combine_event_name">Combinare gli Eventi</string>
     <string name="tutorial_category_combine_event_desc_short">Coordina più Eventi per un controllo avanzato</string>

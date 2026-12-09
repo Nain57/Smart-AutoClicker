@@ -65,9 +65,10 @@
 
     <string name="tutorial_category_combine_conditions_name">Объединение условий</string>
     <string name="tutorial_category_combine_conditions_desc_short">Запускайте события с помощью нескольких условий</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Каждое событие имеет оператор условий: И требует
-        выполнения всех условий, тогда как ИЛИ требует хотя бы одного. Сочетание типов условий и операторов позволяет
-        справляться со сложными сценариями.\n\n Узнайте здесь, как эффективно объединять условия.</string>
+    <string name="tutorial_category_combine_conditions_desc_long">Между каждыми двумя условиями доступен логический
+        оператор, описывающий, как следует интерпретировать список условий. Этот оператор может принимать два значения:
+        И требует выполнения обоих условий, тогда как ИЛИ требует хотя бы одного. Сочетание типов условий и операторов
+        позволяет справляться со сложными сценариями.\n\n Узнайте здесь, как эффективно объединять условия.</string>
 
     <string name="tutorial_category_combine_event_name">Объединение событий</string>
     <string name="tutorial_category_combine_event_desc_short">Координируйте несколько событий для сложной логики</string>
