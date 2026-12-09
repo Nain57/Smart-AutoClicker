@@ -25,48 +25,44 @@
         \n\nQui proverai ad attivare un\'azione a un ciclo specifico. Puoi prima provare a battere il gioco, oppure
         passare direttamente alla configurazione dello scenario per iniziare ad automatizzarlo.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_2">Gli Eventi di attivazione si trovano in un elenco separato
-        dagli Eventi schermo, fai clic sull\'icona Evento di attivazione per aprirlo.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_2">Fai clic su crea per creare un nuovo Evento.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_3">Ora fai clic su crea per creare un nuovo Evento di attivazione.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_3">Dobbiamo prima dichiarare quando vogliamo eseguire le nostre azioni.
+        \n\nFai clic sul campo Condizioni per aprire l\'elenco delle condizioni.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_4">Come puoi vedere, la struttura dell\'Evento di attivazione è
-        praticamente uguale a quella dell\'Evento schermo. Dobbiamo prima dichiarare quando vogliamo eseguire le nostre azioni.
-        \n\nFai clic sul campo Condizioni di attivazione per aprire l\'elenco delle condizioni.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_4">Per ora l\'elenco è vuoto. Fai clic sul pulsante crea
+        per creare una nuova Condizione.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_5">Per ora l\'elenco è vuoto. Fai clic sul pulsante crea
-        per creare una nuova Condizione di attivazione.</string>
-
-    <string name="message_tutorial_timer_reached_conditions_step_6">Per battere il gioco, dobbiamo fare clic in un momento specifico,
+    <string name="message_tutorial_timer_reached_conditions_step_5">Per battere il gioco, dobbiamo fare clic in un momento specifico,
         quindi seleziona il tipo di condizione Timer raggiunto.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_7">La condizione timer raggiunto è considerata soddisfatta dopo un
+    <string name="message_tutorial_timer_reached_conditions_step_6">La condizione timer raggiunto è considerata soddisfatta dopo un
         determinato periodo di tempo. Vogliamo fare clic ogni secondo, quindi usiamo 1000 ms.
         \n\nIl tutorial continuerà una volta inserito 1000 nella casella «Dopo».</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_8">Per impostazione predefinita, le condizioni Timer raggiunto
+    <string name="message_tutorial_timer_reached_conditions_step_7">Per impostazione predefinita, le condizioni Timer raggiunto
         vengono attivate solo una volta, ma qui vogliamo fare clic ogni secondo, non solo un secondo dopo l\'avvio.
         \n\nFai clic sulla casella di controllo per riavviare il timer della condizione una volta raggiunto.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_9">La nostra condizione è ora configurata per essere soddisfatta
+    <string name="message_tutorial_timer_reached_conditions_step_8">La nostra condizione è ora configurata per essere soddisfatta
         ogni secondo. Tieni presente che gli altri elementi del tuo scenario dovranno comunque essere elaborati, quindi uno
         scenario con molti Eventi abilitati può ritardare questa condizione.
-        \n\nFai clic su salva per chiudere la finestra di dialogo e tornare all\'elenco delle Condizioni di attivazione.</string>
+        \n\nFai clic su salva per chiudere la finestra di dialogo e tornare all\'elenco delle Condizioni.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_10">Queste sono tutte le condizioni di cui abbiamo bisogno. Chiudi
-        la finestra di dialogo per tornare alla configurazione dell\'Evento di attivazione.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_9">Queste sono tutte le condizioni di cui abbiamo bisogno. Chiudi
+        la finestra di dialogo per tornare alla configurazione dell\'Evento.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_11">Ora l\'evento sa quando attivare le sue azioni, ma dobbiamo
+    <string name="message_tutorial_timer_reached_conditions_step_10">Ora l\'evento sa quando attivare le sue azioni, ma dobbiamo
         ancora definire cosa attivare. Fai clic sul campo Azione per visualizzare l\'elenco delle azioni.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_12">Quando la condizione è soddisfatta (cioè ogni secondo),
+    <string name="message_tutorial_timer_reached_conditions_step_11">Quando la condizione è soddisfatta (cioè ogni secondo),
         dobbiamo fare clic sul pulsante del gioco. Crea semplicemente una nuova azione Clic e imposta la sua posizione sul
         pulsante del gioco. \n\nIl tutorial continuerà una volta tornato all\'elenco degli eventi con il tuo evento creato.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_13">Il nostro Evento di attivazione sa quando agire e cosa fare,
+    <string name="message_tutorial_timer_reached_conditions_step_12">Il nostro Evento sa quando agire e cosa fare,
         ora possiamo salvare il nostro scenario e provare a battere il gioco.
         \n\nIl tutorial continuerà una volta salvato lo scenario.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_14">Ora riavvia il gioco, avvia il tuo scenario e guarda
+    <string name="message_tutorial_timer_reached_conditions_step_13">Ora riavvia il gioco, avvia il tuo scenario e guarda
         Klick\'r battere il gioco per te!</string>
 </resources>

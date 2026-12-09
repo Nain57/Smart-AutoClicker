@@ -25,48 +25,44 @@
         \n\nIci, vous allez essayer de déclencher une action à un cycle donné. Vous pouvez d\'abord essayer de battre le jeu, ou
         passer directement à la configuration du scénario pour commencer à l\'automatiser.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_2">Les Évènements de déclenchement se trouvent dans une liste séparée
-        des Évènements d\'écran, cliquez sur l\'icône Évènement de déclenchement pour l\'ouvrir.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_2">Cliquez sur créer pour créer un nouvel Évènement.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_3">Maintenant, cliquez sur créer pour créer un nouvel Évènement de déclenchement.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_3">Nous devons d\'abord définir quand nous voulons exécuter nos actions.
+        \n\nCliquez sur le champ Conditions pour ouvrir la liste des conditions.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_4">Comme vous pouvez le voir, la structure de l\'Évènement de déclenchement
-        est à peu près la même que celle de l\'Évènement d\'écran. Nous devons d\'abord définir quand nous voulons exécuter nos actions.
-        \n\nCliquez sur le champ Conditions de déclenchement pour ouvrir la liste des conditions.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_4">Pour l\'instant, la liste est vide. Cliquez sur le bouton créer
+        pour créer une nouvelle Condition.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_5">Pour l\'instant, la liste est vide. Cliquez sur le bouton créer
-        pour créer une nouvelle Condition de déclenchement.</string>
-
-    <string name="message_tutorial_timer_reached_conditions_step_6">Pour battre le jeu, nous devons cliquer à un moment donné,
+    <string name="message_tutorial_timer_reached_conditions_step_5">Pour battre le jeu, nous devons cliquer à un moment donné,
         alors sélectionnez le type de condition Minuteur atteint.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_7">La condition Minuteur atteint est considérée comme remplie après
+    <string name="message_tutorial_timer_reached_conditions_step_6">La condition Minuteur atteint est considérée comme remplie après
         un certain temps. Nous voulons cliquer toutes les secondes, donc utilisons 1000 ms.
         \n\nLe tutoriel continuera une fois que vous aurez saisi 1000 dans la case « Après ».</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_8">Par défaut, les conditions Minuteur atteint ne se déclenchent
+    <string name="message_tutorial_timer_reached_conditions_step_7">Par défaut, les conditions Minuteur atteint ne se déclenchent
         qu\'une seule fois, mais ici nous voulons cliquer toutes les secondes, pas seulement une seconde après le démarrage.
         \n\nCliquez sur la case à cocher pour redémarrer le minuteur de condition une fois qu\'il a été atteint.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_9">Notre condition est maintenant configurée pour être remplie toutes
+    <string name="message_tutorial_timer_reached_conditions_step_8">Notre condition est maintenant configurée pour être remplie toutes
         les secondes. Gardez à l\'esprit que les autres éléments de votre scénario devront toujours être traités, donc un scénario
         avec de nombreux Évènements activés peut retarder cette condition.
-        \n\nCliquez sur enregistrer pour fermer la boîte de dialogue et revenir à la liste des Conditions de déclenchement.</string>
+        \n\nCliquez sur enregistrer pour fermer la boîte de dialogue et revenir à la liste des Conditions.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_10">C\'est tout ce dont nous avons besoin comme conditions. Fermez
-        la boîte de dialogue pour revenir à la configuration de l\'Évènement de déclenchement.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_9">C\'est tout ce dont nous avons besoin comme conditions. Fermez
+        la boîte de dialogue pour revenir à la configuration de l\'Évènement.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_11">Maintenant l\'évènement sait quand déclencher ses actions, mais
+    <string name="message_tutorial_timer_reached_conditions_step_10">Maintenant l\'évènement sait quand déclencher ses actions, mais
         nous devons encore définir quoi déclencher. Cliquez sur le champ Action pour afficher la liste des actions.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_12">Lorsque la condition est remplie (donc, toutes les secondes), nous
+    <string name="message_tutorial_timer_reached_conditions_step_11">Lorsque la condition est remplie (donc, toutes les secondes), nous
         devons cliquer sur le bouton du jeu. Créez simplement une nouvelle action Clic et définissez sa position sur le bouton du jeu.
         \n\nLe tutoriel continuera une fois que vous serez revenu à la liste des évènements avec votre évènement créé.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_13">Notre Évènement de déclenchement sait quand agir et quoi faire,
+    <string name="message_tutorial_timer_reached_conditions_step_12">Notre Évènement sait quand agir et quoi faire,
         nous pouvons maintenant sauvegarder notre scénario et essayer de battre le jeu.
         \n\nLe tutoriel continuera une fois que vous aurez sauvegardé le scénario.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_14">Maintenant redémarrez le jeu, lancez votre scénario et regardez
+    <string name="message_tutorial_timer_reached_conditions_step_13">Maintenant redémarrez le jeu, lancez votre scénario et regardez
         Klick\'r battre le jeu pour vous !</string>
 </resources>

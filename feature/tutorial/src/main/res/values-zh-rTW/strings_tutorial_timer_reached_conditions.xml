@@ -24,39 +24,37 @@
     <string name="message_tutorial_timer_reached_conditions_step_1">歡迎來到計時器到達條件教學！
         \n\n在這裡，您將嘗試在指定週期觸發動作。您可以先嘗試挑戰遊戲，或直接進入情境設定開始自動化。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_2">觸發器事件在與螢幕事件不同的清單中，點擊觸發器事件圖示將其開啟。</string>
+    <string name="message_tutorial_timer_reached_conditions_step_2">點擊建立以建立新的事件。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_3">現在，點擊建立以建立新的觸發器事件。</string>
+    <string name="message_tutorial_timer_reached_conditions_step_3">我們首先需要定義何時執行動作。
+        \n\n點擊條件欄位以開啟條件清單。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_4">如您所見，觸發器事件的結構與螢幕事件大致相同。我們首先需要定義何時執行動作。
-        \n\n點擊觸發器條件欄位以開啟條件清單。</string>
+    <string name="message_tutorial_timer_reached_conditions_step_4">目前清單為空。點擊建立按鈕以建立新的條件。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_5">目前清單為空。點擊建立按鈕以建立新的觸發器條件。</string>
+    <string name="message_tutorial_timer_reached_conditions_step_5">要贏得遊戲，我們需要在特定時間點擊，因此請選擇計時器到達條件類型。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_6">要贏得遊戲，我們需要在特定時間點擊，因此請選擇計時器到達條件類型。</string>
-
-    <string name="message_tutorial_timer_reached_conditions_step_7">計時器到達條件在指定時間過後被視為滿足。我們希望每秒點擊一次，所以使用1000毫秒。
+    <string name="message_tutorial_timer_reached_conditions_step_6">計時器到達條件在指定時間過後被視為滿足。我們希望每秒點擊一次，所以使用1000毫秒。
         \n\n在「之後」框中輸入1000後教學將繼續。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_8">預設情況下，計時器到達條件只觸發一次，但我們希望每秒點擊一次，
+    <string name="message_tutorial_timer_reached_conditions_step_7">預設情況下，計時器到達條件只觸發一次，但我們希望每秒點擊一次，
         而不僅僅是開始後一秒。
         \n\n點擊核取方塊以在條件到達後重新啟動條件計時器。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_9">我們的條件現在已設定為每秒滿足一次。請注意，您的其他情境元素仍需要處理，
+    <string name="message_tutorial_timer_reached_conditions_step_8">我們的條件現在已設定為每秒滿足一次。請注意，您的其他情境元素仍需要處理，
         因此啟用了大量事件的情境可能會延遲此條件。
-        \n\n點擊儲存關閉對話框並返回觸發器條件清單。</string>
+        \n\n點擊儲存關閉對話框並返回條件清單。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_10">這就是我們需要的所有條件。關閉對話框以返回觸發器事件設定。</string>
+    <string name="message_tutorial_timer_reached_conditions_step_9">這就是我們需要的所有條件。關閉對話框以返回事件設定。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_11">現在事件知道何時觸發其動作，但我們還需要定義觸發什麼。
+    <string name="message_tutorial_timer_reached_conditions_step_10">現在事件知道何時觸發其動作，但我們還需要定義觸發什麼。
         點擊動作欄位以顯示動作清單。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_12">當條件滿足時（即每秒），我們需要點擊遊戲按鈕。只需建立一個新的點擊動作
+    <string name="message_tutorial_timer_reached_conditions_step_11">當條件滿足時（即每秒），我們需要點擊遊戲按鈕。只需建立一個新的點擊動作
         並將其位置設定在遊戲按鈕上。
         \n\n建立事件後返回事件清單，教學將繼續。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_13">我們的觸發器事件知道何時行動以及做什麼，現在我們可以儲存情境並嘗試贏得遊戲。
+    <string name="message_tutorial_timer_reached_conditions_step_12">我們的事件知道何時行動以及做什麼，現在我們可以儲存情境並嘗試贏得遊戲。
         \n\n儲存情境後教學將繼續。</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_14">現在重啟遊戲，啟動您的情境，看著Klick\'r替您贏得遊戲！</string>
+    <string name="message_tutorial_timer_reached_conditions_step_13">現在重啟遊戲，啟動您的情境，看著Klick\'r替您贏得遊戲！</string>
 </resources>

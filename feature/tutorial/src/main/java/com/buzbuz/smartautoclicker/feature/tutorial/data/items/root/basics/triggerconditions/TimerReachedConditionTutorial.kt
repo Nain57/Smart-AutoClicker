@@ -61,27 +61,19 @@ object TimerReachedConditionTutorial : TutorialItem {
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // Click on Trigger Event tab
+                // Create a new event
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_2,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCENARIO_DIALOG_TRIGGER_EVENT_TAB,
-                    ),
-                ),
-                // Create a new condition
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_3,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
-                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.SCENARIO_DIALOG_BUTTON_CREATE_EVENT,
                     ),
                 ),
                 // Select condition tab
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_4,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_3,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -91,19 +83,19 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Create a new condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_5,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_4,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.TRIGGER_CONDITION_LIST,
+                        MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CREATE,
+                        MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE,
                     ),
                 ),
                 // Select Timer Condition type
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_6,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_5,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.TRIGGER_CONDITION_TYPE_SELECTION,
+                        MonitoredOverlayType.SCREEN_CONDITION_TYPE_SELECTION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.TRIGGER_CONDITION_TYPE_ON_TIMER_REACHED,
@@ -111,7 +103,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Talk about timing and prompt user to write 1000 ms
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_7,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_6,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.TIMER_REACHED_CONDITION,
                     ),
@@ -119,7 +111,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Change restart value
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_8,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_7,
                     stepStartCondition = TutorialStepStartCondition.MonitoredNumberInput(
                         type = MonitoredViewType.TIMER_REACHED_CONDITION_FIELD_AFTER,
                         expectedNumber = 1000.0,
@@ -130,7 +122,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Save condition
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_9,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_8,
                     stepStartCondition = TutorialStepStartCondition.Immediate,
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.TIMER_REACHED_CONDITION_BUTTON_SAVE,
@@ -138,17 +130,17 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Close condition list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_10,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_9,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.TRIGGER_CONDITION_LIST,
+                        MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.TRIGGER_CONDITION_LIST_DIALOG_BUTTON_CLOSE,
+                        MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_SAVE,
                     ),
                 ),
                 // Open actions list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_11,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_10,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -158,7 +150,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Create click action and return
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_12,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_11,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU,
                     ),
@@ -168,7 +160,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Save scenario
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_13,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_12,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
@@ -178,7 +170,7 @@ object TimerReachedConditionTutorial : TutorialItem {
                 ),
                 // Start game
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_14,
+                    contentTextResId = R.string.message_tutorial_timer_reached_conditions_step_13,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.MAIN_MENU,
                     ),

@@ -25,48 +25,44 @@
         \n\nТут ви спробуєте запустити дію через заданий цикл. Ви можете спочатку спробувати виграти гру або одразу
         перейти до налаштування сценарію та почати його автоматизацію.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_2">Тригерні події знаходяться в окремому списку від подій екрана.
-        Натисніть на значок тригерної події, щоб відкрити його.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_2">Натисніть «Створити», щоб створити нову подію.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_3">Тепер натисніть «Створити», щоб створити нову тригерну подію.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_3">Спочатку нам потрібно визначити, коли ми хочемо виконувати наші дії.
+        \n\nНатисніть на поле «Умови», щоб відкрити список умов.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_4">Як бачите, структура тригерної події приблизно така сама,
-        як і події екрана. Спочатку нам потрібно визначити, коли ми хочемо виконувати наші дії.
-        \n\nНатисніть на поле «Умови тригера», щоб відкрити список умов.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_4">Наразі список порожній. Натисніть кнопку «Створити», щоб
+        створити нову умову.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_5">Наразі список порожній. Натисніть кнопку «Створити», щоб
-        створити нову умову тригера.</string>
-
-    <string name="message_tutorial_timer_reached_conditions_step_6">Щоб виграти гру, нам потрібно натискати у певний час, тому
+    <string name="message_tutorial_timer_reached_conditions_step_5">Щоб виграти гру, нам потрібно натискати у певний час, тому
         виберіть тип умови «Таймер досягнуто».</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_7">Умова «Таймер досягнуто» вважається виконаною після закінчення
+    <string name="message_tutorial_timer_reached_conditions_step_6">Умова «Таймер досягнуто» вважається виконаною після закінчення
         заданого часу. Ми хочемо натискати кожну секунду, тому використаємо 1000 мс.
         \n\nНавчальний посібник продовжиться, коли ви введете 1000 у поле «Після».</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_8">За замовчуванням умови «Таймер досягнуто» спрацьовують лише
+    <string name="message_tutorial_timer_reached_conditions_step_7">За замовчуванням умови «Таймер досягнуто» спрацьовують лише
         один раз, але тут ми хочемо натискати кожну секунду, а не лише через секунду після старту.
         \n\nНатисніть на прапорець, щоб перезапустити таймер умови після його досягнення.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_9">Наша умова тепер налаштована для виконання кожну секунду.
+    <string name="message_tutorial_timer_reached_conditions_step_8">Наша умова тепер налаштована для виконання кожну секунду.
         Майте на увазі, що інші елементи вашого сценарію все одно потрібно буде обробити, тому сценарій із великою
         кількістю увімкнених подій може затримати цю умову.
-        \n\nНатисніть «Зберегти», щоб закрити діалог і повернутися до списку умов тригера.</string>
+        \n\nНатисніть «Зберегти», щоб закрити діалог і повернутися до списку умов.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_10">Це всі необхідні нам умови. Закрийте діалог, щоб
-        повернутися до налаштування тригерної події.</string>
+    <string name="message_tutorial_timer_reached_conditions_step_9">Це всі необхідні нам умови. Закрийте діалог, щоб
+        повернутися до налаштування події.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_11">Тепер подія знає, коли запускати свої дії, але нам ще
+    <string name="message_tutorial_timer_reached_conditions_step_10">Тепер подія знає, коли запускати свої дії, але нам ще
         потрібно визначити, що саме запускати. Натисніть на поле «Дія», щоб відобразити список дій.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_12">Коли умова виконана (тобто кожну секунду), нам потрібно
+    <string name="message_tutorial_timer_reached_conditions_step_11">Коли умова виконана (тобто кожну секунду), нам потрібно
         натискати на кнопку гри. Просто створіть нову дію «Клік» та встановіть її позицію на кнопці гри.
         \n\nНавчальний посібник продовжиться, коли ви повернетеся до списку подій зі створеною подією.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_13">Наша тригерна подія знає, коли діяти і що робити. Тепер ми
+    <string name="message_tutorial_timer_reached_conditions_step_12">Наша подія знає, коли діяти і що робити. Тепер ми
         можемо зберегти сценарій і спробувати виграти гру.
         \n\nНавчальний посібник продовжиться, коли ви збережете сценарій.</string>
 
-    <string name="message_tutorial_timer_reached_conditions_step_14">Тепер перезапустіть гру, запустіть сценарій і спостерігайте,
+    <string name="message_tutorial_timer_reached_conditions_step_13">Тепер перезапустіть гру, запустіть сценарій і спостерігайте,
         як Klick\'r виграє гру за вас!</string>
 </resources>

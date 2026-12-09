@@ -207,7 +207,7 @@ object CountersBasicsTutorial : TutorialItem {
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_16,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.TRIGGER_CONDITION_TYPE_SELECTION,
+                        MonitoredOverlayType.SCREEN_CONDITION_TYPE_SELECTION,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.TRIGGER_CONDITION_TYPE_ON_COUNTER_REACHED,
