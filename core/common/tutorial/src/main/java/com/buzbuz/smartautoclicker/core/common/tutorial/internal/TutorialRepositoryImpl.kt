@@ -36,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TipsStateD
 import com.buzbuz.smartautoclicker.core.common.tutorial.internal.data.TutorialCompletionStateDataSource
 import com.buzbuz.smartautoclicker.core.common.tutorial.internal.engine.TutorialEngine
 import com.buzbuz.smartautoclicker.core.common.tutorial.internal.monitoring.MonitoredViewsManagerImpl
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -99,6 +100,22 @@ internal class TutorialRepositoryImpl @Inject constructor(
             // Use the database identifier
             tutorialScenarioDbId.update { scenarioId }
             val insertedScenario = scenario.copy(id = scenarioId)
+
+            // Create an empty group by default
+            smartRepository.updateScenario(
+                scenario = insertedScenario,
+                eventGroups = listOf(
+                    EventGroup(
+                        id = Identifier(databaseId = DATABASE_ID_INSERTION, tempId = 0L),
+                        scenarioId = scenarioId,
+                        name = "Tutorial Group",
+                        enabledOnStart = true,
+                        priority = 0,
+                        events = emptyList(),
+                    )
+                ),
+                counters = emptyList(),
+            )
 
             // Load the scenario
             localService.startSmartScenario(
