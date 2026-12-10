@@ -34,6 +34,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.getConfiguredDurationMs
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
@@ -46,6 +47,7 @@ import com.buzbuz.smartautoclicker.feature.smart.debugging.R
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.DebugReportTimelineFilter
 import com.buzbuz.smartautoclicker.feature.smart.debugging.ui.dialog.report.timeline.filter.shouldFilter
 import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.findWithId
+import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.formatDebugDuration
 import com.buzbuz.smartautoclicker.feature.smart.debugging.utils.formatDebugTimelineTimestamp
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -130,17 +132,27 @@ class DebugReportTimelineViewModel @Inject constructor(
         screenEvents: List<ScreenEvent>,
         trigEvents: List<TriggerEvent>,
         filters: List<DebugReportTimelineFilter>,
-    ): List<DebugReportTimelineEventOccurrenceItem> =
-        mapIndexedNotNull { index, occurrence ->
-            if (filters.shouldFilter(occurrence))
-                return@mapIndexedNotNull null
+    ): List<DebugReportTimelineEventOccurrenceItem> {
+        var cumulativeDurationMs = 0L
 
+        return mapIndexedNotNull { index, occurrence ->
             val event = when (occurrence) {
                 is DebugReportEventOccurrence.ScreenEvent -> screenEvents.findWithId(occurrence.eventId)
                 is DebugReportEventOccurrence.TriggerEvent -> trigEvents.findWithId(occurrence.eventId)
                 is DebugReportEventOccurrence.HeldEventCheck.Screen -> screenEvents.findWithId(occurrence.eventId)
                 is DebugReportEventOccurrence.HeldEventCheck.Trigger -> trigEvents.findWithId(occurrence.eventId)
             } ?: return@mapIndexedNotNull null
+
+            // The occurrences are displayed filtered, but the cumulative duration always counts the whole run.
+            val actions =
+                if (occurrence is DebugReportEventOccurrence.HeldEventCheck) emptyList()
+                else event.actions.toUiStateItems(context) { actionDurationMs ->
+                    cumulativeDurationMs += actionDurationMs
+                    cumulativeDurationMs
+                }
+
+            if (filters.shouldFilter(occurrence))
+                return@mapIndexedNotNull null
 
             DebugReportTimelineEventOccurrenceItem(
                 id = index,
@@ -152,18 +164,26 @@ class DebugReportTimelineViewModel @Inject constructor(
                 timeText = occurrence.relativeTimestampMs.formatDebugTimelineTimestamp(),
                 occurrenceText = occurrence.getOccurrenceText(context),
                 conditionsText = occurrence.conditionsResults.getConditionFulfilledText(context, event.conditions),
-                actions =
-                    if (occurrence is DebugReportEventOccurrence.HeldEventCheck) emptyList()
-                    else event.actions.toUiStateItems(),
+                actions = actions,
                 occurrence = occurrence,
             )
         }
+    }
 
-    private fun List<Action>.toUiStateItems(): List<DebugReportTimelineEventActionItem> =
+    private fun List<Action>.toUiStateItems(
+        context: Context,
+        onDuration: (Long) -> Long,
+    ): List<DebugReportTimelineEventActionItem> =
         mapIndexed { index, action ->
+            val durationMs = action.getConfiguredDurationMs()
             DebugReportTimelineEventActionItem(
                 id = index,
                 iconRes = action.getDebugIconRes(),
+                durationText = durationMs.formatDebugDuration(),
+                cumulativeDurationText = context.getString(
+                    R.string.item_action_cumulative_duration,
+                    onDuration(durationMs).formatDebugDuration(),
+                ),
             )
         }
 

@@ -51,4 +51,8 @@ data class DebugReportTimelineEventOccurrenceItem(
 data class DebugReportTimelineEventActionItem(
     val id: Int,
     @field:DrawableRes val iconRes: Int,
+    /** The duration of this action, formatted for display. */
+    val durationText: String,
+    /** The total duration from the start of the run up to this action included, formatted for display. */
+    val cumulativeDurationText: String,
 )

@@ -33,6 +33,10 @@ class ItemTimelineEventActionsViewHolder private constructor(
     )
 
     fun bind(item: DebugReportTimelineEventActionItem) {
-        viewBinding.actionImage.setImageResource(item.iconRes)
+        viewBinding.apply {
+            actionImage.setImageResource(item.iconRes)
+            actionDuration.text = item.durationText
+            actionCumulativeDuration.text = item.cumulativeDurationText
+        }
     }
 }
