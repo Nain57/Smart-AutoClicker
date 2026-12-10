@@ -128,6 +128,7 @@
     <string name="field_privacy">Настройки конфиденциальности</string>
     <string name="field_remove_ads">Удалить рекламу</string>
     <string name="field_troubleshooting">Поиск неисправностей</string>
+    <string name="field_app_version">Версия приложения</string>
     <string name="dialog_title_backup">Резервная копия</string>
     <string name="dialog_title_delete_scenario">Удаление сценария</string>
     <string name="dialog_title_copy_scenario">Копирование сценария</string>

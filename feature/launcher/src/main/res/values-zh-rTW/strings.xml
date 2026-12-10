@@ -98,6 +98,7 @@
     <string name="field_privacy">隱私權設定</string>
     <string name="field_remove_ads">移除廣告</string>
     <string name="field_troubleshooting">疑難排解</string>
+    <string name="field_app_version">應用程式版本</string>
     <string name="dialog_title_backup">備份</string>
     <string name="dialog_title_delete_scenario">刪除情境</string>
     <string name="dialog_title_copy_scenario">複製情境</string>

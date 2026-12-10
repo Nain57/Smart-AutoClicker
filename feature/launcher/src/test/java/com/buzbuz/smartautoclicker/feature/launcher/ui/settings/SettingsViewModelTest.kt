@@ -71,6 +71,7 @@ class SettingsViewModelTest {
     private val mockRevenueRepository: IRevenueRepository = mockk(relaxed = true)
     private val mockSettingsRepository: SettingsRepository = mockk(relaxed = true)
     private val mockServicePermissions: ServicePermissionsUseCase = mockk()
+    private val mockAppVersionProvider: AppVersionProvider = mockk()
 
     private lateinit var viewModel: SettingsViewModel
 
@@ -89,6 +90,7 @@ class SettingsViewModelTest {
         every { mockRevenueRepository.isPrivacySettingRequired } returns privacySettingRequiredFlow
         every { mockRevenueRepository.userBillingState } returns userBillingStateFlow
         mockPermissionsStates(ServicePermission.entries.map { ServicePermissionState(it, isGranted = true) })
+        every { mockAppVersionProvider.getAppVersion() } returns APP_VERSION
 
         viewModel = createViewModel()
     }
@@ -253,12 +255,20 @@ class SettingsViewModelTest {
         verify(exactly = 1) { mockQualityRepository.startTroubleshootingUiFlow(activity, null) }
     }
 
+    @Test
+    fun `app version is provided`() = runTest {
+        collectUiState()
+
+        assertEquals(APP_VERSION, requireUiState().appVersion)
+    }
+
     private fun createViewModel(): SettingsViewModel =
         SettingsViewModel(
             qualityRepository = mockQualityRepository,
             revenueRepository = mockRevenueRepository,
             settingsRepository = mockSettingsRepository,
             servicePermissions = mockServicePermissions,
+            appVersionProvider = mockAppVersionProvider,
         )
 
     private fun mockPermissionsStates(states: List<ServicePermissionState>) {
@@ -271,4 +281,8 @@ class SettingsViewModelTest {
 
     private fun requireUiState(): SettingsUiState =
         checkNotNull(viewModel.uiState.value)
+
+    private companion object {
+        const val APP_VERSION = "1.2.3 - FDroid - com.buzbuz.smartautoclicker"
+    }
 }

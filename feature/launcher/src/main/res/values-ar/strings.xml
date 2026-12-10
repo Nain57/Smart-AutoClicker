@@ -148,6 +148,7 @@
     <string name="field_privacy">إعدادات الخصوصية</string>
     <string name="field_remove_ads">إزالة الإعلانات</string>
     <string name="field_troubleshooting">استكشاف الأخطاء وإصلاحها</string>
+    <string name="field_app_version">إصدار التطبيق</string>
     <string name="dialog_title_backup">نسخ احتياطي</string>
     <string name="dialog_title_delete_scenario">حذف السيناريو</string>
     <string name="dialog_title_copy_scenario">نسخ السيناريو</string>

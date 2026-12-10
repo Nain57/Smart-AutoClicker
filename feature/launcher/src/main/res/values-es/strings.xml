@@ -118,6 +118,7 @@
     <string name="field_privacy">Configuración de privacidad</string>
     <string name="field_remove_ads">Quitar anuncios</string>
     <string name="field_troubleshooting">Solución de problemas</string>
+    <string name="field_app_version">Versión de la aplicación</string>
     <string name="dialog_title_backup">Copia de seguridad</string>
     <string name="dialog_title_delete_scenario">Eliminar escenario</string>
     <string name="dialog_title_copy_scenario">Copiar escenario</string>

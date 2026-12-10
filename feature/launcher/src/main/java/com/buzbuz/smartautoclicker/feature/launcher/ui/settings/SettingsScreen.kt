@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import com.buzbuz.smartautoclicker.feature.launcher.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.appbar.AppTopBar
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.DataDisplayField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
@@ -160,6 +161,11 @@ internal fun Settings(
                     title = stringResource(R.string.field_troubleshooting),
                     onClick = onTroubleshootingClick,
                 )
+                HorizontalFieldDivider()
+                DataDisplayField(
+                    title = stringResource(R.string.field_app_version),
+                    description = FieldDescription.Single(uiState.appVersion),
+                )
             }
         }
     }
@@ -179,6 +185,7 @@ private fun SettingsPreview() {
                 showPrivacySettings = true,
                 showRemoveAds = true,
                 missingPermissionsCount = 1,
+                appVersion = "4.1.2 - PlayStore - com.buzbuz.smartautoclicker",
             ),
             onNavigateUp = {},
             onSwitchClick = {},

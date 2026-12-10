@@ -98,6 +98,7 @@
     <string name="field_privacy">プライバシー設定</string>
     <string name="field_remove_ads">広告を削除</string>
     <string name="field_troubleshooting">トラブルシューティング</string>
+    <string name="field_app_version">アプリのバージョン</string>
     <string name="dialog_title_backup">バックアップ</string>
     <string name="dialog_title_delete_scenario">シナリオの削除</string>
     <string name="dialog_title_copy_scenario">シナリオのコピー</string>

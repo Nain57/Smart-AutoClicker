@@ -118,6 +118,7 @@
     <string name="field_privacy">Paramètres de confidentialité</string>
     <string name="field_remove_ads">Supprimer les publicités</string>
     <string name="field_troubleshooting">Dépannage</string>
+    <string name="field_app_version">Version de l\'application</string>
     <string name="dialog_title_backup">Sauvegarde</string>
     <string name="dialog_title_delete_scenario">Supprimer le scénario</string>
     <string name="dialog_title_copy_scenario">Copier le scénario</string>

@@ -108,6 +108,7 @@
     <string name="field_privacy">Privacy settings</string>
     <string name="field_remove_ads">Remove ads</string>
     <string name="field_troubleshooting">Troubleshooting</string>
+    <string name="field_app_version">App version</string>
     <string name="dialog_title_backup">Backup</string>
     <string name="dialog_title_delete_scenario">Delete scenario</string>
     <string name="dialog_title_copy_scenario">Copy scenario</string>

@@ -28,6 +28,8 @@ data class SettingsUiState(
     val showRemoveAds: Boolean,
     /** The number of permissions not granted yet. */
     val missingPermissionsCount: Int,
+    /** Formatted as "versionName - distribution - packageName". */
+    val appVersion: String,
 ) {
 
     data class Switch(

@@ -48,7 +48,10 @@ class SettingsViewModel @Inject constructor(
     private val revenueRepository: IRevenueRepository,
     private val settingsRepository: SettingsRepository,
     private val servicePermissions: ServicePermissionsUseCase,
+    appVersionProvider: AppVersionProvider,
 ) : ViewModel() {
+
+    private val appVersion: String = appVersionProvider.getAppVersion()
 
     private val missingPermissionsCount: MutableStateFlow<Int> =
         MutableStateFlow(countMissingPermissions())
@@ -73,6 +76,7 @@ class SettingsViewModel @Inject constructor(
                 showPrivacySettings = isPrivacySettingRequired,
                 showRemoveAds = billingState != UserBillingState.PURCHASED,
                 missingPermissionsCount = missingPermissions,
+                appVersion = appVersion,
             )
         }.stateIn(
             scope = viewModelScope,
