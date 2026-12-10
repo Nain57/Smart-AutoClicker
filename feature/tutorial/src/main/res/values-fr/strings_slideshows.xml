@@ -357,9 +357,33 @@
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">Priorité des évènements</string>
-    <string name="tutorial_slideshow_events_priority_desc">Apprenez comment l\'ordre des évènements dans votre liste influence leur exécution</string>
-    <string name="tutorial_slideshow_events_priority_step_1_text">Chaque image capturée depuis votre écran est traitée en vérifiant vos évènements <b>un par un, de haut en bas</b>.\n\nLa position d\'un évènement dans votre liste détermine à quel moment il a la chance de s\'exécuter. Par défaut, dès qu\'un évènement voit ses conditions remplies et ses actions exécutées, <b>l\'image est considérée comme traitée</b>. Le traitement s\'arrête pour cette image et la suivante repart depuis le premier évènement de la liste.\n\nCela signifie qu\'un seul évènement peut s\'exécuter par image par défaut.</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">Vous pouvez modifier ce comportement via le champ <b>Continuer l\'exécution</b> dans les paramètres de l\'évènement. Lorsqu\'il est activé, après l\'exécution de cet évènement, le traitement <b>passe à l\'évènement suivant</b> dans la liste au lieu de s\'arrêter.\n\nCela permet à plusieurs évènements de s\'exécuter sur la même image.\n\n<b>Exemple :</b> votre liste contient l\'Évènement A suivi de l\'Évènement B. Si l\'Évènement A est toujours détecté et que <b>Continuer l\'exécution</b> n\'est pas activé, il s\'exécutera à chaque image et l\'Évènement B n\'aura jamais la chance de s\'exécuter.\n\nActivez <b>Continuer l\'exécution</b> sur l\'Évènement A et les deux évènements seront vérifiés à chaque image.\n\nUn tutoriel interactif est également disponible pour pratiquer ce concept.</string>
+    <string name="tutorial_slideshow_events_priority_desc">Apprenez comment l\'ordre des évènements dans votre liste
+        influence leur exécution</string>
+    <string name="tutorial_slideshow_events_priority_step_1_text">Chaque image capturée depuis votre écran est traitée
+        en vérifiant vos évènements <b>un par un, de haut en bas</b>.\n\nLa position d\'un évènement dans votre liste
+        détermine à quel moment il a la chance de s\'exécuter. Par défaut, dès qu\'un évènement voit ses conditions
+        remplies et ses actions exécutées, <b>l\'image est considérée comme traitée</b>. Le traitement s\'arrête pour
+        cette image et la suivante repart depuis le premier évènement de la liste.\n\nCela signifie qu\'un seul
+        évènement peut s\'exécuter par image par défaut.</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">Vos évènements sont rangés dans
+        des <b>groupes d\'évènements</b>. Un groupe rassemble des évènements qui fonctionnent ensemble, par exemple
+        tous les évènements qui gèrent un même écran d\'une application.\n\nÀ chaque image, Klick\'r parcourt vos
+        groupes <b>dans l\'ordre de la liste</b>. Il vérifie les évènements du premier groupe de haut en bas, puis
+        passe au groupe suivant, et ainsi de suite. Par défaut, dès qu\'un évènement s\'exécute, l\'image suivante
+        reprend depuis le premier évènement du premier groupe.\n\nLes groupes peuvent être <b>réordonnés comme les évènements</b> :
+        faites glisser la poignée à côté d\'un groupe pour le monter ou le descendre. Un groupe placé plus haut dans la
+        liste a sa chance de s\'exécuter avant les autres.</string>
+    <string name="tutorial_slideshow_events_priority_step_3_text">Vous pouvez choisir ce qui se passe après l\'exécution
+        d\'un évènement avec le champ <b>Après l\'exécution</b> dans les paramètres de l\'évènement. Il indique à
+        Klick\'r quoi faire une fois l\'évènement exécuté :\n\n• <b>Interrompre l\'image</b> : on s\'arrête là pour
+        cette image. L\'image suivante reprend depuis le haut de la liste. C\'est le choix par défaut.\n\n•
+        <b>Interrompre le groupe</b> : les autres évènements du même groupe sont ignorés et on passe au groupe
+        suivant.\n\n• <b>Continuer</b> : on poursuit avec l\'évènement suivant de la liste, ce qui permet à plusieurs
+        évènements de s\'exécuter sur la même image.\n\n<b>Exemple :</b> votre liste contient l\'Évènement A
+        suivi de l\'Évènement B. Si l\'Évènement A est trouvé à chaque image et réglé sur <b>Interrompre l\'image</b>,
+        il s\'exécute à chaque fois et l\'Évènement B n\'a jamais sa chance. Réglez l\'Évènement A sur <b>Continuer</b>,
+        et les deux évènements sont vérifiés à chaque image.\n\nUn tutoriel interactif est également disponible pour
+        pratiquer ces concepts.</string>
 
 
     <!-- Events reloading slideshow -->

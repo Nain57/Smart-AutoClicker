@@ -272,7 +272,9 @@
     <string name="tutorial_slideshow_events_priority_title">事件优先级</string>
     <string name="tutorial_slideshow_events_priority_desc">了解列表中事件的顺序如何影响哪些事件运行</string>
     <string name="tutorial_slideshow_events_priority_step_1_text">从屏幕捕获的每一帧都通过<b>从上到下逐一</b>检查事件来处理。\n\n事件在列表中的位置决定了它何时有机会运行。默认情况下，一旦事件的条件满足并执行了其操作，<b>该帧即视为处理完毕</b>。该帧的处理停止，下一帧从列表中的第一个事件重新开始。\n\n这意味着默认情况下每帧只能运行一个事件。</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">你可以通过事件设置中的<b>继续执行</b>字段来改变此行为。启用后，该事件运行之后，处理会<b>继续到列表中的下一个事件</b>而不是停止。\n\n这允许多个事件在同一帧中运行。\n\n<b>示例：</b>你的列表包含事件A，后面是事件B。如果事件A持续被检测到且没有启用<b>继续执行</b>，它将在每帧运行，而事件B永远没有机会执行。\n\n在事件A上启用<b>继续执行</b>，两个事件将在每帧都被检查。\n\n还有一个互动教程可供练习此概念。</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">你的事件被整理在<b>事件组</b>中。一个组把协同工作的事件放在一起，例如处理某个应用同一界面的所有事件。\n\n在每一帧中，Klick\'r <b>按照列表顺序</b>依次处理你的组。它从上到下检查第一个组的事件，然后转到下一个组，依此类推。默认情况下，一旦有事件运行，下一帧会从第一个组的第一个事件重新开始。\n\n组可以<b>像事件一样重新排序</b>：拖动组旁边的手柄即可将其上移或下移。在列表中位置越靠上的组，越先获得运行的机会。</string>
+
+    <string name="tutorial_slideshow_events_priority_step_3_text">你可以通过事件设置中的<b>执行后</b>字段选择事件运行后发生什么。它告诉 Klick\'r 在事件运行后该做什么：\n\n• <b>中断帧</b>：本帧的处理到此为止。下一帧从列表顶部重新开始。这是默认选项。\n\n• <b>中断组</b>：跳过同一组中的其余事件，继续处理下一个组。\n\n• <b>继续</b>：继续处理列表中的下一个事件，这样多个事件可以在同一帧中运行。\n\n<b>示例：</b>你的列表中事件 A 排在事件 B 前面。如果每一帧都能找到事件 A，并且它设置为<b>中断帧</b>，那么它每次都会运行，事件 B 永远没有机会。将事件 A 设置为<b>继续</b>，两个事件在每一帧都会被检查。\n\n还提供了交互式教程，供你练习这些概念。</string>
 
 
     <!-- Events reloading slideshow -->

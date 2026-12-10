@@ -272,7 +272,9 @@
     <string name="tutorial_slideshow_events_priority_title">事件優先順序</string>
     <string name="tutorial_slideshow_events_priority_desc">了解清單中事件的順序如何影響哪些事件執行</string>
     <string name="tutorial_slideshow_events_priority_step_1_text">從螢幕擷取的每一幀都透過<b>由上到下逐一</b>檢查事件來處理。\n\n事件在清單中的位置決定了它何時有機會執行。預設情況下，一旦事件的條件滿足並執行了其動作，<b>該幀即視為處理完畢</b>。該幀的處理停止，下一幀從清單中的第一個事件重新開始。\n\n這意味著預設情況下每幀只能執行一個事件。</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">你可以透過事件設定中的<b>繼續執行</b>欄位來改變此行為。啟用後，該事件執行之後，處理會<b>繼續到清單中的下一個事件</b>而不是停止。\n\n這允許多個事件在同一幀中執行。\n\n<b>範例：</b>你的清單包含事件A，後面是事件B。如果事件A持續被偵測到且沒有啟用<b>繼續執行</b>，它將在每幀執行，而事件B永遠沒有機會執行。\n\n在事件A上啟用<b>繼續執行</b>，兩個事件將在每幀都被檢查。\n\n還有一個互動教學可供練習此概念。</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">你的事件被整理在<b>事件群組</b>中。一個群組把協同運作的事件放在一起，例如處理某個應用程式同一畫面的所有事件。\n\n在每個影格中，Klick\'r <b>依照清單順序</b>處理你的群組。它由上而下檢查第一個群組的事件，接著轉到下一個群組，依此類推。預設情況下，一旦有事件執行，下一個影格會從第一個群組的第一個事件重新開始。\n\n群組可以<b>像事件一樣重新排序</b>：拖曳群組旁的把手即可將其上移或下移。在清單中位置越靠上的群組，越先獲得執行的機會。</string>
+
+    <string name="tutorial_slideshow_events_priority_step_3_text">你可以透過事件設定中的<b>執行後</b>欄位選擇事件執行後發生什麼。它告訴 Klick\'r 在事件執行後該做什麼：\n\n• <b>中斷影格</b>：此影格的處理到此為止。下一個影格從清單頂端重新開始。這是預設選項。\n\n• <b>中斷群組</b>：略過同一群組中的其餘事件，繼續處理下一個群組。\n\n• <b>繼續</b>：繼續處理清單中的下一個事件，如此多個事件可以在同一影格中執行。\n\n<b>範例：</b>你的清單中事件 A 排在事件 B 前面。如果每個影格都能找到事件 A，且它設定為<b>中斷影格</b>，那麼它每次都會執行，事件 B 永遠沒有機會。將事件 A 設定為<b>繼續</b>，兩個事件在每個影格都會被檢查。\n\n另外也提供互動式教學，讓你練習這些概念。</string>
 
 
     <!-- Events reloading slideshow -->

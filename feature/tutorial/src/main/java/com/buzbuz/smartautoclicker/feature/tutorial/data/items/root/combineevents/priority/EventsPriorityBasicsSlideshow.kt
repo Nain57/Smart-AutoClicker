@@ -32,6 +32,11 @@ internal fun getEventsPrioritySlideshow() =
             ),
             TutorialSlideshow.SlideshowItem(
                 tutorialTextRes = R.string.tutorial_slideshow_events_priority_step_2_text,
+                tutorialImage = R.drawable.tutorial_instructions_group_priority,
+                tutorialImageFormat = TutorialSlideshow.ImageFormat.IMAGE_LARGE,
+            ),
+            TutorialSlideshow.SlideshowItem(
+                tutorialTextRes = R.string.tutorial_slideshow_events_priority_step_3_text,
                 tutorialImage = R.drawable.tutorial_instructions_keep_executing,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.IMAGE_LARGE,
             ),

@@ -401,13 +401,23 @@
         and the next frame starts over from the first event in the list.\n\nThis means only one event can run per
         frame by default.</string>
 
-    <string name="tutorial_slideshow_events_priority_step_2_text">You can change this behavior using the
-        <b>Keep executing</b> field in the event settings. When enabled, after that event runs, processing
-        <b>continues to the next event</b> in the list instead of stopping.\n\nThis lets multiple events run on the
-        same frame.\n\n<b>Example:</b> your list contains Event A followed by Event B. If Event A keeps being detected
-        and does not have <b>Keep executing</b> enabled, it will run every frame and Event B will never get a chance
-        to execute.\n\nEnable <b>Keep executing</b> on Event A, and both events will be checked on every frame. \n\nAn
-        interactive tutorial is also available to practice this concept.</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">Your events are organized into <b>event
+        groups</b>. A group gathers events that work together, for example all the events handling the same screen
+        of an app.\n\nOn each frame, Klick\'r goes through your groups <b>in the order of the list</b>. It checks the
+        events of the first group from top to bottom, then moves on to the next group, and so on. By default, as
+        soon as an event runs, the next frame starts over from the first event of the first group.\n\nGroups can be
+        <b>reordered just like events</b>: drag the handle next to a group to move it up or down. A group placed
+        higher in the list gets its chance to run before the others.</string>
+
+    <string name="tutorial_slideshow_events_priority_step_3_text">You can choose what happens after an event runs with
+        the <b>After execution</b> field in the event settings. It tells Klick\'r what to do once the event has
+        run:\n\n• <b>Break frame</b>: stop here for this frame. The next frame starts over from the top of the list.
+        This is the default choice.\n\n• <b>Break group</b>: skip the other events of the same group and move on to
+        the next group.\n\n• <b>Continue</b>: go on with the next event in the list, so several events can run on the
+        same frame.\n\n<b>Example:</b> your list contains Event A followed by Event B. If Event A is found on every
+        frame and is set to <b>Break frame</b>, it runs every time and Event B never gets a chance. Set Event A to
+        <b>Continue</b>, and both events are checked on every frame.\n\nAn interactive tutorial is also available to
+        practice these concepts.</string>
 
 
     <!-- Events reloading slideshow -->
