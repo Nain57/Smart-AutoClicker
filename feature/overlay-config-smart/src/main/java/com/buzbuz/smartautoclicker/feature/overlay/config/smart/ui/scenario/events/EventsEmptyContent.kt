@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,7 +45,6 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
  * Displayed instead of the groups or the events lists when they are empty: an icon in a circle, a title and a
  * description, stacked or side by side.
  *
- * @param isWarning true to display it with the warning colors, when the scenario can't be executed as is.
  * @param isHorizontal true to display the icon next to the texts, when there is not enough height to stack them.
  */
 @Composable
@@ -55,7 +53,6 @@ internal fun EventsEmptyContent(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
-    isWarning: Boolean = false,
     isHorizontal: Boolean = false,
 ) {
     val textAlign = if (isHorizontal) TextAlign.Start else TextAlign.Center
@@ -81,7 +78,7 @@ internal fun EventsEmptyContent(
             horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.xl),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EmptyIcon(icon, isWarning)
+            EmptyIcon(icon)
             Column { texts() }
         }
     } else {
@@ -90,35 +87,25 @@ internal fun EventsEmptyContent(
             verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            EmptyIcon(icon, isWarning)
+            EmptyIcon(icon)
             Column(horizontalAlignment = Alignment.CenterHorizontally) { texts() }
         }
     }
 }
 
 @Composable
-private fun EmptyIcon(@DrawableRes icon: Int, isWarning: Boolean) {
-    val containerColor: Color
-    val iconColor: Color
-    if (isWarning) {
-        containerColor = KlickrTheme.colors.warningContainer
-        iconColor = KlickrTheme.colors.warning
-    } else {
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        iconColor = MaterialTheme.colorScheme.primary
-    }
-
+private fun EmptyIcon(@DrawableRes icon: Int) {
     Box(
         modifier = Modifier
             .size(EmptyIconContainerSize)
-            .background(color = containerColor, shape = CircleShape),
+            .background(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
             modifier = Modifier.size(EmptyIconSize),
-            tint = iconColor,
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -139,10 +126,9 @@ private fun EventsEmptyContentPreview() {
                 )
                 HorizontalDivider()
                 EventsEmptyContent(
-                    icon = R.drawable.ic_warning,
+                    icon = R.drawable.ic_folder_open,
                     title = "No events in this scenario",
                     description = "A scenario needs at least one event to be executed.",
-                    isWarning = true,
                     isHorizontal = true,
                 )
             }

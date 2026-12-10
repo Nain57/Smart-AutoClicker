@@ -35,12 +35,13 @@
     <string name="dialog_title_pause">Attendi</string>
     <string name="dialog_title_scenario_config">Scenario</string>
     <string name="menu_item_title_events">Eventi</string>
-    <string name="list_header_event_groups">Gruppi di eventi · %1$d</string>
-    <string name="message_event_groups_order">I gruppi vengono eseguiti in ordine a ogni fotogramma generato dal tuo dispositivo. Trascina la maniglia per cambiare l\'ordine.</string>
+    <string name="list_header_event_groups_loop">A ogni fotogramma dello schermo</string>
+    <string name="list_header_event_groups_loop_desc">I gruppi vengono eseguiti dall\'alto in basso, poi ricominciano</string>
+    <string name="message_event_groups_order">Trascina la maniglia per riordinare i gruppi.</string>
     <string name="message_empty_event_groups_title">Nessun gruppo di eventi</string>
     <string name="message_empty_event_groups_desc">Crea un gruppo con il pulsante + per iniziare ad aggiungere eventi a questo scenario.</string>
     <string name="message_empty_scenario_events_title">Nessun evento in questo scenario</string>
-    <string name="message_empty_scenario_events_desc">Uno scenario ha bisogno di almeno un evento per essere eseguito. Creane uno con il pulsante +.</string>
+    <string name="message_empty_scenario_events_desc">Un evento combina Condizioni da soddisfare (se) e Azioni da eseguire (allora).\n\nUno scenario ha bisogno di almeno un evento per essere eseguito. Creane uno con il pulsante +.</string>
     <string name="message_empty_event_group_title">Questo gruppo è vuoto</string>
     <string name="message_empty_event_group_desc">Crea un evento con il pulsante +.</string>
     <string name="message_no_event_group_selected">Nessun gruppo selezionato</string>

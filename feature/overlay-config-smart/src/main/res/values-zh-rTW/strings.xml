@@ -35,12 +35,13 @@
     <string name="dialog_title_pause">等待</string>
     <string name="dialog_title_scenario_config">情境</string>
     <string name="menu_item_title_events">事件</string>
-    <string name="list_header_event_groups">事件群組 · %1$d</string>
-    <string name="message_event_groups_order">裝置每產生一個畫面，各群組都會依序執行。拖曳控點即可調整順序。</string>
+    <string name="list_header_event_groups_loop">每一個螢幕畫面</string>
+    <string name="list_header_event_groups_loop_desc">各群組由上到下依序執行，然後重新開始</string>
+    <string name="message_event_groups_order">拖曳控點即可調整群組順序。</string>
     <string name="message_empty_event_groups_title">沒有事件群組</string>
     <string name="message_empty_event_groups_desc">使用 + 按鈕建立一個群組，即可開始為此情境新增事件。</string>
     <string name="message_empty_scenario_events_title">此情境中沒有事件</string>
-    <string name="message_empty_scenario_events_desc">情境至少需要一個事件才能執行。使用 + 按鈕建立一個事件。</string>
+    <string name="message_empty_scenario_events_desc">事件由需要滿足的條件（如果）和需要執行的動作（那麼）組成。\n\n情境至少需要一個事件才能執行。使用 + 按鈕建立一個事件。</string>
     <string name="message_empty_event_group_title">此群組是空的</string>
     <string name="message_empty_event_group_desc">使用 + 按鈕建立一個事件。</string>
     <string name="message_no_event_group_selected">未選擇群組</string>

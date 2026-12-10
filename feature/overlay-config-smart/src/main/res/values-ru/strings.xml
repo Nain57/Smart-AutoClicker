@@ -126,12 +126,13 @@
 
     <string name="dialog_title_scenario_config">Сценарий</string>
     <string name="menu_item_title_events">События</string>
-    <string name="list_header_event_groups">Группы событий · %1$d</string>
-    <string name="message_event_groups_order">Группы выполняются по порядку для каждого кадра, получаемого с устройства. Перетащите за маркер, чтобы изменить порядок.</string>
+    <string name="list_header_event_groups_loop">На каждом кадре экрана</string>
+    <string name="list_header_event_groups_loop_desc">Группы выполняются сверху вниз, затем всё начинается заново</string>
+    <string name="message_event_groups_order">Перетащите за маркер, чтобы изменить порядок групп.</string>
     <string name="message_empty_event_groups_title">Нет групп событий</string>
     <string name="message_empty_event_groups_desc">Создайте группу кнопкой +, чтобы добавить события в этот сценарий.</string>
     <string name="message_empty_scenario_events_title">В этом сценарии нет событий</string>
-    <string name="message_empty_scenario_events_desc">Для выполнения сценария нужно хотя бы одно событие. Создайте его кнопкой +.</string>
+    <string name="message_empty_scenario_events_desc">Событие объединяет Условия, которые должны выполниться (если), и Действия, которые нужно выполнить (то).\n\nДля выполнения сценария нужно хотя бы одно событие. Создайте его кнопкой +.</string>
     <string name="message_empty_event_group_title">Эта группа пуста</string>
     <string name="message_empty_event_group_desc">Создайте событие кнопкой +.</string>
     <string name="message_no_event_group_selected">Группа не выбрана</string>

@@ -248,16 +248,13 @@ private fun EventGroupsPane(
 ) {
     Box(modifier = modifier.fillMaxHeight()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.list_header_event_groups, groups.size).uppercase(),
+            EventGroupsLoopHeader(
                 modifier = Modifier.padding(
                     start = KlickrTheme.spacing.l,
                     end = KlickrTheme.spacing.l,
                     top = KlickrTheme.spacing.l,
                     bottom = KlickrTheme.spacing.s,
                 ),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (groups.isEmpty()) {
@@ -416,11 +413,10 @@ private fun GroupEventsPane(
                 )
 
                 else -> EventsEmptyContent(
-                    icon = R.drawable.ic_warning,
+                    icon = R.drawable.ic_folder_open,
                     title = stringResource(R.string.message_empty_scenario_events_title),
                     description = stringResource(R.string.message_empty_scenario_events_desc),
                     modifier = Modifier.align(Alignment.Center),
-                    isWarning = true,
                     isHorizontal = isTwoPanes,
                 )
             }

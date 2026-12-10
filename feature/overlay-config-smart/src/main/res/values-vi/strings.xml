@@ -102,12 +102,13 @@
     <string name="list_header_copy_event_group_other">Nhóm từ kịch bản khác</string>
     <string name="dialog_title_scenario_config">Kịch bản</string>
     <string name="menu_item_title_events">Sự kiện</string>
-    <string name="list_header_event_groups">Nhóm Sự kiện · %1$d</string>
-    <string name="message_event_groups_order">Các Nhóm được thực thi theo thứ tự trên mỗi khung hình do thiết bị của bạn tạo ra. Kéo tay cầm để sắp xếp lại.</string>
+    <string name="list_header_event_groups_loop">Trên mỗi khung hình màn hình</string>
+    <string name="list_header_event_groups_loop_desc">Các Nhóm chạy từ trên xuống dưới, rồi bắt đầu lại</string>
+    <string name="message_event_groups_order">Kéo tay cầm để sắp xếp lại các Nhóm.</string>
     <string name="message_empty_event_groups_title">Không có Nhóm Sự kiện nào</string>
     <string name="message_empty_event_groups_desc">Tạo một Nhóm bằng nút + để bắt đầu thêm Sự kiện vào kịch bản này.</string>
     <string name="message_empty_scenario_events_title">Không có Sự kiện nào trong kịch bản này</string>
-    <string name="message_empty_scenario_events_desc">Kịch bản cần ít nhất một Sự kiện để được thực thi. Hãy tạo một Sự kiện bằng nút +.</string>
+    <string name="message_empty_scenario_events_desc">Một Sự kiện kết hợp các Điều kiện cần thỏa mãn (nếu) và các Hành động cần thực hiện (thì).\n\nKịch bản cần ít nhất một Sự kiện để được thực thi. Hãy tạo một Sự kiện bằng nút +.</string>
     <string name="message_empty_event_group_title">Nhóm này đang trống</string>
     <string name="message_empty_event_group_desc">Tạo một Sự kiện bằng nút +.</string>
     <string name="message_no_event_group_selected">Chưa chọn Nhóm nào</string>

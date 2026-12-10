@@ -130,12 +130,13 @@
 
     <string name="dialog_title_scenario_config">سيناريو</string>
     <string name="menu_item_title_events">الأحداث</string>
-    <string name="list_header_event_groups">مجموعات الأحداث · %1$d</string>
-    <string name="message_event_groups_order">يتم تنفيذ المجموعات بالترتيب في كل إطار يُنتجه جهازك. اسحب المقبض لإعادة الترتيب.</string>
+    <string name="list_header_event_groups_loop">في كل إطار من الشاشة</string>
+    <string name="list_header_event_groups_loop_desc">تُنفَّذ المجموعات من الأعلى إلى الأسفل، ثم تبدأ من جديد</string>
+    <string name="message_event_groups_order">اسحب المقبض لإعادة ترتيب المجموعات.</string>
     <string name="message_empty_event_groups_title">لا توجد مجموعات أحداث</string>
     <string name="message_empty_event_groups_desc">أنشئ مجموعة باستخدام الزر + لبدء إضافة أحداث إلى هذا السيناريو.</string>
     <string name="message_empty_scenario_events_title">لا توجد أحداث في هذا السيناريو</string>
-    <string name="message_empty_scenario_events_desc">يحتاج السيناريو إلى حدث واحد على الأقل ليتم تنفيذه. أنشئ حدثًا باستخدام الزر +.</string>
+    <string name="message_empty_scenario_events_desc">يجمع الحدث بين الشروط التي يجب استيفاؤها (إذا) والإجراءات التي يجب تنفيذها (فإن).\n\nيحتاج السيناريو إلى حدث واحد على الأقل ليتم تنفيذه. أنشئ حدثًا باستخدام الزر +.</string>
     <string name="message_empty_event_group_title">هذه المجموعة فارغة</string>
     <string name="message_empty_event_group_desc">أنشئ حدثًا باستخدام الزر +.</string>
     <string name="message_no_event_group_selected">لم يتم تحديد أي مجموعة</string>

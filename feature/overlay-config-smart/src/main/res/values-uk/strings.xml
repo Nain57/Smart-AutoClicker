@@ -127,12 +127,13 @@
 
     <string name="dialog_title_scenario_config">Сценарій</string>
     <string name="menu_item_title_events">Події</string>
-    <string name="list_header_event_groups">Групи подій · %1$d</string>
-    <string name="message_event_groups_order">Групи виконуються по черзі для кожного кадру, отриманого з пристрою. Перетягніть за маркер, щоб змінити порядок.</string>
+    <string name="list_header_event_groups_loop">На кожному кадрі екрана</string>
+    <string name="list_header_event_groups_loop_desc">Групи виконуються згори донизу, потім усе починається знову</string>
+    <string name="message_event_groups_order">Перетягніть за маркер, щоб змінити порядок груп.</string>
     <string name="message_empty_event_groups_title">Немає груп подій</string>
     <string name="message_empty_event_groups_desc">Створіть групу кнопкою +, щоб додати події до цього сценарію.</string>
     <string name="message_empty_scenario_events_title">У цьому сценарії немає подій</string>
-    <string name="message_empty_scenario_events_desc">Для виконання сценарію потрібна хоча б одна подія. Створіть її кнопкою +.</string>
+    <string name="message_empty_scenario_events_desc">Подія поєднує Умови, які мають виконатися (якщо), і Дії, які потрібно виконати (то).\n\nДля виконання сценарію потрібна хоча б одна подія. Створіть її кнопкою +.</string>
     <string name="message_empty_event_group_title">Ця група порожня</string>
     <string name="message_empty_event_group_desc">Створіть подію кнопкою +.</string>
     <string name="message_no_event_group_selected">Групу не вибрано</string>

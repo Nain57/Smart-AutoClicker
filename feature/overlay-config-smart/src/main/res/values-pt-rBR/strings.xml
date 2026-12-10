@@ -123,12 +123,13 @@
 
     <string name="dialog_title_scenario_config">Cenário</string>
     <string name="menu_item_title_events">Eventos</string>
-    <string name="list_header_event_groups">Grupos de eventos · %1$d</string>
-    <string name="message_event_groups_order">Os grupos são executados em ordem a cada quadro gerado pelo seu dispositivo. Arraste a alça para reordenar.</string>
+    <string name="list_header_event_groups_loop">A cada quadro da tela</string>
+    <string name="list_header_event_groups_loop_desc">Os grupos são executados de cima para baixo e recomeçam</string>
+    <string name="message_event_groups_order">Arraste a alça para reordenar os grupos.</string>
     <string name="message_empty_event_groups_title">Nenhum grupo de eventos</string>
     <string name="message_empty_event_groups_desc">Crie um grupo com o botão + para começar a adicionar eventos a este cenário.</string>
     <string name="message_empty_scenario_events_title">Nenhum evento neste cenário</string>
-    <string name="message_empty_scenario_events_desc">Um cenário precisa de pelo menos um evento para ser executado. Crie um com o botão +.</string>
+    <string name="message_empty_scenario_events_desc">Um evento combina Condições a cumprir (se) e Ações a executar (então).\n\nUm cenário precisa de pelo menos um evento para ser executado. Crie um com o botão +.</string>
     <string name="message_empty_event_group_title">Este grupo está vazio</string>
     <string name="message_empty_event_group_desc">Crie um evento com o botão +.</string>
     <string name="message_no_event_group_selected">Nenhum grupo selecionado</string>

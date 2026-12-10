@@ -124,12 +124,13 @@
 
     <string name="dialog_title_scenario_config">Escenario</string>
     <string name="menu_item_title_events">Eventos</string>
-    <string name="list_header_event_groups">Grupos de eventos · %1$d</string>
-    <string name="message_event_groups_order">Los grupos se ejecutan en orden en cada fotograma generado por tu dispositivo. Arrastra el asa para cambiar el orden.</string>
+    <string name="list_header_event_groups_loop">En cada fotograma de la pantalla</string>
+    <string name="list_header_event_groups_loop_desc">Los grupos se ejecutan de arriba abajo y vuelven a empezar</string>
+    <string name="message_event_groups_order">Arrastra el controlador para reordenar los grupos.</string>
     <string name="message_empty_event_groups_title">Sin grupos de eventos</string>
     <string name="message_empty_event_groups_desc">Crea un grupo con el botón + para empezar a añadir eventos a este escenario.</string>
     <string name="message_empty_scenario_events_title">No hay eventos en este escenario</string>
-    <string name="message_empty_scenario_events_desc">Un escenario necesita al menos un evento para ejecutarse. Crea uno con el botón +.</string>
+    <string name="message_empty_scenario_events_desc">Un evento combina Condiciones a cumplir (si) y Acciones a ejecutar (entonces).\n\nUn escenario necesita al menos un evento para ejecutarse. Crea uno con el botón +.</string>
     <string name="message_empty_event_group_title">Este grupo está vacío</string>
     <string name="message_empty_event_group_desc">Crea un evento con el botón +.</string>
     <string name="message_no_event_group_selected">Ningún grupo seleccionado</string>

@@ -73,12 +73,13 @@
     <string name="list_header_copy_event_group_other">別のシナリオのグループ</string>
     <string name="dialog_title_scenario_config">シナリオ</string>
     <string name="menu_item_title_events">イベント</string>
-    <string name="list_header_event_groups">イベントグループ · %1$d</string>
-    <string name="message_event_groups_order">グループは、端末が生成する各フレームで順番に実行されます。ハンドルをドラッグして並べ替えます。</string>
+    <string name="list_header_event_groups_loop">画面のフレームごとに実行</string>
+    <string name="list_header_event_groups_loop_desc">グループは上から順に実行され、最後まで進むと最初に戻ります</string>
+    <string name="message_event_groups_order">ハンドルをドラッグしてグループを並べ替えます。</string>
     <string name="message_empty_event_groups_title">イベントグループがありません</string>
     <string name="message_empty_event_groups_desc">+ ボタンでグループを作成して、このシナリオにイベントを追加しましょう。</string>
     <string name="message_empty_scenario_events_title">このシナリオにはイベントがありません</string>
-    <string name="message_empty_scenario_events_desc">シナリオを実行するには、少なくとも 1 つのイベントが必要です。+ ボタンで作成してください。</string>
+    <string name="message_empty_scenario_events_desc">イベントは、満たすべき条件（もし）と実行するアクション（ならば）の組み合わせです。\n\nシナリオを実行するには、少なくとも 1 つのイベントが必要です。+ ボタンで作成してください。</string>
     <string name="message_empty_event_group_title">このグループは空です</string>
     <string name="message_empty_event_group_desc">+ ボタンでイベントを作成してください。</string>
     <string name="message_no_event_group_selected">グループが選択されていません</string>

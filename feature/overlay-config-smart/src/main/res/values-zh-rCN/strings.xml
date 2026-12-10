@@ -35,12 +35,13 @@
     <string name="dialog_title_pause">等待</string>
     <string name="dialog_title_scenario_config">场景</string>
     <string name="menu_item_title_events">事件</string>
-    <string name="list_header_event_groups">事件组 · %1$d</string>
-    <string name="message_event_groups_order">设备每生成一帧画面，各组都会按顺序执行。拖动手柄可调整顺序。</string>
+    <string name="list_header_event_groups_loop">每一帧屏幕画面</string>
+    <string name="list_header_event_groups_loop_desc">各组从上到下依次执行，然后重新开始</string>
+    <string name="message_event_groups_order">拖动手柄可调整组的顺序。</string>
     <string name="message_empty_event_groups_title">没有事件组</string>
     <string name="message_empty_event_groups_desc">使用 + 按钮创建一个组，即可开始为此场景添加事件。</string>
     <string name="message_empty_scenario_events_title">此场景中没有事件</string>
-    <string name="message_empty_scenario_events_desc">场景至少需要一个事件才能执行。使用 + 按钮创建一个事件。</string>
+    <string name="message_empty_scenario_events_desc">事件由需要满足的条件（如果）和需要执行的操作（那么）组成。\n\n场景至少需要一个事件才能执行。使用 + 按钮创建一个事件。</string>
     <string name="message_empty_event_group_title">此组为空</string>
     <string name="message_empty_event_group_desc">使用 + 按钮创建一个事件。</string>
     <string name="message_no_event_group_selected">未选择组</string>

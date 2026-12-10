@@ -37,12 +37,13 @@
     <string name="dialog_title_scenario_config">Scénario</string>
 
     <string name="menu_item_title_events">Évènements</string>
-    <string name="list_header_event_groups">Groupes d\'évènements · %1$d</string>
-    <string name="message_event_groups_order">Les groupes sont exécutés dans l\'ordre à chaque image générée par votre appareil. Faites glisser la poignée pour les réordonner.</string>
+    <string name="list_header_event_groups_loop">À chaque image de l\'écran</string>
+    <string name="list_header_event_groups_loop_desc">Les groupes s\'exécutent de haut en bas, puis recommencent</string>
+    <string name="message_event_groups_order">Faites glisser la poignée pour réordonner les groupes.</string>
     <string name="message_empty_event_groups_title">Aucun groupe d\'évènements</string>
     <string name="message_empty_event_groups_desc">Créez un groupe avec le bouton + pour commencer à ajouter des évènements à ce scénario.</string>
     <string name="message_empty_scenario_events_title">Aucun évènement dans ce scénario</string>
-    <string name="message_empty_scenario_events_desc">Un scénario a besoin d\'au moins un évènement pour être exécuté. Créez-en un avec le bouton +.</string>
+    <string name="message_empty_scenario_events_desc">Un évènement combine des Conditions à remplir (si) et des Actions à exécuter (alors).\n\nUn scénario a besoin d\'au moins un évènement pour être exécuté. Créez-en un avec le bouton +.</string>
     <string name="message_empty_event_group_title">Ce groupe est vide</string>
     <string name="message_empty_event_group_desc">Créez un évènement avec le bouton +.</string>
     <string name="message_no_event_group_selected">Aucun groupe sélectionné</string>
