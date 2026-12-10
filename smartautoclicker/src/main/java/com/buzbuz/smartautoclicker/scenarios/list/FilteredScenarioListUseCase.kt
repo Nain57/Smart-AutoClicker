@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.scenarios.list
 import android.content.Context
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.model.action.getConfiguredTotalDurationMs
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
@@ -28,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDurationOrZero
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -83,15 +85,24 @@ class FilteredScenarioListUseCase @Inject constructor(
         }
 
 
-    private suspend fun Scenario.toItem(): ScenarioListUiState.Item.ScenarioItem =
-        if (eventCount == 0) ScenarioListUiState.Item.ScenarioItem.Empty.Smart(
+    private suspend fun Scenario.toItem(): ScenarioListUiState.Item.ScenarioItem {
+        if (eventCount == 0) {
+            return ScenarioListUiState.Item.ScenarioItem.Empty.Smart(
+                scenario = this,
+                lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
+                startCount = stats?.startCount ?: 0
+            )
+        }
+
+        val screenEvents = smartRepository.getScreenEvents(id.databaseId)
+        val triggerEvents = smartRepository.getTriggerEvents(id.databaseId)
+        val estimatedDurationMs =
+            (screenEvents.flatMap { it.actions } + triggerEvents.flatMap { it.actions })
+                .getConfiguredTotalDurationMs()
+
+        return ScenarioListUiState.Item.ScenarioItem.Valid.Smart(
             scenario = this,
-            lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
-            startCount = stats?.startCount ?: 0
-        )
-        else ScenarioListUiState.Item.ScenarioItem.Valid.Smart(
-            scenario = this,
-            eventsItems = smartRepository.getScreenEvents(id.databaseId).map { event ->
+            eventsItems = screenEvents.map { event ->
                 ScenarioListUiState.Item.ScenarioItem.Valid.Smart.EventItem(
                     id = event.id.databaseId,
                     eventName = event.name,
@@ -100,11 +111,13 @@ class FilteredScenarioListUseCase @Inject constructor(
                     firstCondition = if (event.conditions.isNotEmpty()) event.conditions.first() else null,
                 )
             },
-            triggerEventCount = smartRepository.getTriggerEvents(id.databaseId).size,
+            triggerEventCount = triggerEvents.size,
             detectionQuality = detectionQuality,
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
-            startCount = stats?.startCount ?: 0
+            startCount = stats?.startCount ?: 0,
+            estimatedDurationText = formatDurationOrZero(estimatedDurationMs),
         )
+    }
 
     private fun DumbScenario.toItem(context: Context): ScenarioListUiState.Item.ScenarioItem =
         if (dumbActions.isEmpty()) ScenarioListUiState.Item.ScenarioItem.Empty.Dumb(

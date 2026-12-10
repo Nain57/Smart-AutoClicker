@@ -151,6 +151,10 @@ class SmartScenarioViewHolder(
             lastExecution.text = root.context.getTimeSinceString(scenarioItem.lastStartTimestamp)
             detectionQuality.text = String.format(Locale.getDefault(), "%d", scenarioItem.detectionQuality)
             triggerEventCount.text = String.format(Locale.getDefault(), "%d", scenarioItem.triggerEventCount)
+            estimatedDuration.text = root.context.getString(
+                R.string.item_desc_smart_scenario_estimated_duration,
+                scenarioItem.estimatedDurationText,
+            )
 
             eventsAdapter.submitList(scenarioItem.eventsItems)
             if (scenarioItem.eventsItems.isEmpty()) {
