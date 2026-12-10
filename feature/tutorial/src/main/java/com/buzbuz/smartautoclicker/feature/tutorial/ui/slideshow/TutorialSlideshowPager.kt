@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.scroll.verticalScrollbar
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.tutorial.R
@@ -97,10 +98,13 @@ internal fun ColumnScope.TutorialSlideshowPager(
 
 @Composable
 private fun TutorialSlideshowPage(page: TutorialSlideshowPageUiState, modifier: Modifier = Modifier) {
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScrollbar(scrollState, MaterialTheme.colorScheme.outline)
+            .verticalScroll(scrollState)
             .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.l),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

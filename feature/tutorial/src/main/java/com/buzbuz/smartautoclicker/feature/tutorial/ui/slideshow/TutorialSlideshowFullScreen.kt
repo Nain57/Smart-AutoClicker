@@ -24,8 +24,17 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +46,8 @@ import com.buzbuz.smartautoclicker.feature.tutorial.R
 import com.buzbuz.smartautoclicker.feature.tutorial.ui.TutorialHeaderCard
 
 import kotlinx.coroutines.launch
+
+import kotlin.math.roundToInt
 
 /**
  * Displays the pages of a tutorial slideshow in the tutorial activity, one at a time.
@@ -71,11 +82,27 @@ internal fun TutorialSlideshowFull(
     onNextClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
+    val headerScrollConnection = remember { CollapsingHeaderScrollConnection() }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(headerScrollConnection),
+    ) {
         TutorialHeaderCard(
             titleRes = uiState.titleRes,
             iconRes = R.drawable.ic_tutorial_slideshow,
-            modifier = Modifier.padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            modifier = Modifier
+                .clipToBounds()
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    headerScrollConnection.headerHeight = placeable.height
+                    val offset = headerScrollConnection.offset.roundToInt()
+                    layout(placeable.width, (placeable.height + offset).coerceAtLeast(0)) {
+                        placeable.place(0, offset)
+                    }
+                }
+                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
         )
 
         TutorialSlideshowPager(
@@ -83,6 +110,33 @@ internal fun TutorialSlideshowFull(
             pagerState = pagerState,
             onNextClicked = onNextClicked,
         )
+    }
+}
+
+/**
+ * Makes the header scroll with the page content: scrolling up hides it before the page scrolls, scrolling down
+ * reveals it once the page is back at its top.
+ */
+private class CollapsingHeaderScrollConnection : NestedScrollConnection {
+
+    /** Measured height of the header, in pixels. Written during the header measure pass. */
+    var headerHeight: Int = 0
+
+    /** Vertical offset of the header, from -[headerHeight] (hidden) to 0 (fully displayed). */
+    var offset: Float by mutableFloatStateOf(0f)
+        private set
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0) consume(available.y) else Offset.Zero
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y > 0) consume(available.y) else Offset.Zero
+
+    private fun consume(delta: Float): Offset {
+        val newOffset = (offset + delta).coerceIn(-headerHeight.toFloat(), 0f)
+        val consumed = newOffset - offset
+        offset = newOffset
+        return Offset(0f, consumed)
     }
 }
 

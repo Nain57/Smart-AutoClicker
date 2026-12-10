@@ -28,8 +28,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
@@ -47,6 +49,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.LocalDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.ProvideDialogSizeClass
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.isTwoPanes
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.display.recorder.launchScreenCapture
@@ -150,30 +155,37 @@ internal fun TutorialList(
             }
 
         is TutorialCategoryUiState.Loaded ->
-            LazyColumn(
-                modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(KlickrTheme.spacing.l),
-                verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
-            ) {
-                itemsIndexed(
-                    items = uiState.items,
-                    key = { index, item -> item.key(index) },
-                    contentType = { _, item -> item.javaClass },
-                ) { _, item ->
-                    when (item) {
-                        is TutorialCategoryUiItems.Header ->
-                            TutorialCategoryHeader(header = item)
+            ProvideDialogSizeClass(modifier = modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(if (LocalDialogSizeClass.current.isTwoPanes) TWO_PANES_COLUMN_COUNT else 1),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(KlickrTheme.spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
+                ) {
+                    itemsIndexed(
+                        items = uiState.items,
+                        key = { index, item -> item.key(index) },
+                        span = { _, item ->
+                            if (item is TutorialCategoryUiItems.Item) GridItemSpan(1) else GridItemSpan(maxLineSpan)
+                        },
+                        contentType = { _, item -> item.javaClass },
+                    ) { _, item ->
+                        when (item) {
+                            is TutorialCategoryUiItems.Header ->
+                                TutorialCategoryHeader(header = item)
 
-                        TutorialCategoryUiItems.SectionDivider ->
-                            HorizontalDivider(
-                                modifier = Modifier.padding(
-                                    horizontal = KlickrTheme.spacing.l,
-                                    vertical = KlickrTheme.spacing.l,
-                                ),
-                            )
+                            TutorialCategoryUiItems.SectionDivider ->
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(
+                                        horizontal = KlickrTheme.spacing.l,
+                                        vertical = KlickrTheme.spacing.l,
+                                    ),
+                                )
 
-                        is TutorialCategoryUiItems.Item ->
-                            TutorialListItem(item = item, onClick = { onItemClicked(item) })
+                            is TutorialCategoryUiItems.Item ->
+                                TutorialListItem(item = item, onClick = { onItemClicked(item) })
+                        }
                     }
                 }
             }
@@ -188,6 +200,8 @@ private fun TutorialCategoryUiItems.key(index: Int): String =
         is TutorialCategoryUiItems.Item.Tutorial -> "tutorial_${type.name}"
         is TutorialCategoryUiItems.Item.Slideshow -> "slideshow_${type.name}"
     }
+
+private const val TWO_PANES_COLUMN_COUNT = 2
 
 @ScreenPreviews
 @Composable
