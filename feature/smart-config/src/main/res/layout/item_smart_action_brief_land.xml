@@ -75,17 +75,29 @@
                 android:id="@+id/item_description"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_vertical_default"
                 app:layout_constraintStart_toStartOf="@id/item_name"
                 app:layout_constraintTop_toBottomOf="@id/item_name"
                 app:layout_constraintEnd_toEndOf="@+id/item_name"
-                app:layout_constraintBottom_toTopOf="@id/item_icon"
+                app:layout_constraintBottom_toTopOf="@id/item_duration"
                 android:gravity="center"
                 android:textSize="@dimen/text_size_list_item_text_small"
                 android:textStyle="italic"
                 android:maxLines="2"
                 android:ellipsize="end"
                 tools:text="During 10 ms"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/item_duration"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_vertical_default"
+                app:layout_constraintStart_toStartOf="@id/item_name"
+                app:layout_constraintTop_toBottomOf="@id/item_description"
+                app:layout_constraintEnd_toEndOf="@+id/item_name"
+                app:layout_constraintBottom_toTopOf="@id/item_icon"
+                android:gravity="center"
+                android:textSize="@dimen/text_size_list_item_text_small"
+                tools:text="Duration 250ms · Total 750ms"/>
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/item_icon"

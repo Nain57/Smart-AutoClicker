@@ -29,6 +29,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.action.getConfiguredDurationMs
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.model.EditedListState
 
@@ -39,6 +40,10 @@ data class UiAction(
     val description: String,
     val action: Action,
     val haveError: Boolean,
+    /** The time this action takes to be executed, in milliseconds, from its configuration. */
+    val durationMs: Long = 0L,
+    /** The total time of this action and all the ones before it in the event, in milliseconds. */
+    val cumulativeDurationMs: Long = 0L,
 )
 
 internal fun Action.toUiAction(context: Context, parent: Event? = null, inError: Boolean = !isComplete()): UiAction =
@@ -50,10 +55,23 @@ internal fun Action.toUiAction(context: Context, parent: Event? = null, inError:
         haveError = inError,
     )
 
-internal fun EditedListState<Action>.toItemBriefs(context: Context, parent: Event): List<ItemBrief> =
-    value?.mapIndexed { index, action ->
-        ItemBrief(action.id, action.toUiAction(context, parent, inError = !itemValidity[index]))
-    } ?: emptyList()
+internal fun EditedListState<Action>.toItemBriefs(context: Context, parent: Event): List<ItemBrief> {
+    val actions = value ?: return emptyList()
+    var cumulativeDurationMs = 0L
+
+    return actions.mapIndexed { index, action ->
+        val durationMs = action.getConfiguredDurationMs()
+        cumulativeDurationMs += durationMs
+
+        ItemBrief(
+            action.id,
+            action.toUiAction(context, parent, inError = !itemValidity[index]).copy(
+                durationMs = durationMs,
+                cumulativeDurationMs = cumulativeDurationMs,
+            ),
+        )
+    }
+}
 
 @DrawableRes
 internal fun Action.getIconRes(): Int = when (this) {
