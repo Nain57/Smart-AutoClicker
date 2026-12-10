@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,6 +37,8 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -108,9 +111,12 @@ private fun InstructionsImage(image: TutorialInstructionsImageUiState, modifier:
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        val painter = painterResource(image.imageRes)
         Image(
-            painter = painterResource(image.imageRes),
+            painter = painter,
             contentDescription = null,
+            // The icons tint from the overlay context theme, which doesn't follow the Compose night theme.
+            colorFilter = if (painter is VectorPainter) ColorFilter.tint(LocalContentColor.current) else null,
             modifier = Modifier
                 .padding(vertical = KlickrTheme.spacing.s)
                 .sizeIn(
