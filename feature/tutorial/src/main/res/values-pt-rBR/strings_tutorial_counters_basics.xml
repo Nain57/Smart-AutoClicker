@@ -27,7 +27,7 @@
         para validar sua contagem e ganhar 10 pontos. Você pode tentar o jogo primeiro ou ir direto para a configuração
         do cenário.</string>
 
-    <string name="message_tutorial_counters_basics_step_2">Primeiro, precisamos criar um Evento de Tela que detecta o
+    <string name="message_tutorial_counters_basics_step_2">Primeiro, precisamos criar um Evento que detecta o
         alvo azul e clica nele. \n\nClique em Criar Evento para começar.</string>
 
     <string name="message_tutorial_counters_basics_step_3">Vamos começar adicionando uma condição para detectar o alvo
@@ -63,19 +63,18 @@
     <string name="message_tutorial_counters_basics_step_11_secondary">O valor pode ser um número fixo ou o valor atual
         de outro contador.</string>
 
-    <string name="message_tutorial_counters_basics_step_12">Ótimo! Este Evento de Tela agora irá clicar no alvo azul e
+    <string name="message_tutorial_counters_basics_step_12">Ótimo! Este Evento agora irá clicar no alvo azul e
         incrementar seu contador a cada detecção. \n\nSalve o evento para voltar ao cenário.</string>
 
-    <string name="message_tutorial_counters_basics_step_13">Agora precisamos de um evento que reaja quando o contador
-        chegar a 10. Esse tipo de evento não é acionado pela tela, então é um Evento de gatilho.
-        \n\nClique na aba Eventos de gatilho para abrir a lista de Eventos de gatilho.</string>
+    <string name="message_tutorial_counters_basics_step_13">Agora precisamos de outro Evento que reaja quando o
+        contador chegar a 10. Este não é acionado pelo que é exibido na tela, mas pelo valor do contador.
+        \n\nClique no botão criar para adicionar um novo Evento.</string>
 
-    <string name="message_tutorial_counters_basics_step_14">Clique no botão criar para adicionar um novo Evento de
-        gatilho.</string>
+    <string name="message_tutorial_counters_basics_step_14">Assim como o primeiro, este Evento precisa de condições.
+        Clique no campo Condições para abrir a lista de condições.</string>
 
-    <string name="message_tutorial_counters_basics_step_15">Assim como um Evento de Tela, um Evento de gatilho precisa
-        de condições. Clique no campo Condições para abrir a lista de condições e criar uma nova condição de
-        gatilho.</string>
+    <string name="message_tutorial_counters_basics_step_15">Por enquanto, a lista está vazia. Clique no botão criar
+        para criar uma nova Condição.</string>
 
     <string name="message_tutorial_counters_basics_step_16">Selecione o tipo de condição Quando o contador for
         alcançado para acionar esse evento quando um contador atingir um valor específico.</string>
@@ -85,8 +84,8 @@
 
     <string name="message_tutorial_counters_basics_step_18">Agora defina a comparação para que a condição seja
         cumprida quando o contador for igual a 10. Há vários operadores de comparação, mas aqui precisamos verificar
-        a igualdade, então selecione \"=\". Depois insira 10 como valor, salve a condição e volte ao diálogo do
-        Evento.</string>
+        a igualdade, então selecione \"=\". Depois insira 10 como valor e salve a condição. \n\nPor fim, feche a
+        lista de condições para voltar ao diálogo do Evento.</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">O valor a comparar pode ser um número fixo ou o
         valor atual de outro contador.</string>
 
@@ -97,8 +96,8 @@
         sobre o alvo vermelho para validar a contagem.</string>
 
     <string name="message_tutorial_counters_basics_step_21">Configure o clique para tocar no alvo vermelho e salve a
-        ação. Observe que em um Evento de gatilho, a posição do clique deve sempre ser definida manualmente.
-        \n\nO tutorial continuará assim que o clique for salvo.</string>
+        ação. Observe que, como este Evento não tem condição de tela, a posição do clique deve ser definida
+        manualmente. \n\nO tutorial continuará assim que o clique for salvo.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Agora crie uma segunda ação para zerar o contador. Clique
         no botão criar novamente e selecione a ação Alterar contador.</string>
@@ -109,15 +108,14 @@
     <string name="message_tutorial_counters_basics_step_24">Defina o operador como = e o valor como 0 para zerar o
         contador após cada validação. Depois salve a ação e volte ao diálogo do Evento para continuar.</string>
 
-    <string name="message_tutorial_counters_basics_step_25">Este Evento de gatilho irá clicar no alvo vermelho e zerar
-        o contador toda vez que 10 cliques azuis forem contados. A lista de Eventos de gatilho é executada entre cada
-        quadro de tela, antes da lista de Eventos de tela, então assim que o contador chegar a 10, este evento é
-        executado imediatamente: o alvo vermelho é clicado e o contador zerado, pronto para recomeçar.
-        \n\nSalve o evento para voltar ao cenário.</string>
+    <string name="message_tutorial_counters_basics_step_25">Este Evento irá clicar no alvo vermelho e zerar o contador
+        toda vez que 10 cliques azuis forem contados. \n\nSalve o evento para voltar ao cenário.</string>
 
-    <string name="message_tutorial_counters_basics_step_26">O cenário está completo! Ele irá clicar no alvo azul,
-        contar cada clique e depois validar com o alvo vermelho a cada 10 cliques e recomeçar. \n\nSalve o cenário para
-        aplicar sua configuração.</string>
+    <string name="message_tutorial_counters_basics_step_26">Quase lá! A cada quadro de tela, os Eventos são verificados de
+        cima para baixo e, por padrão, o processamento para no primeiro Evento cujas condições são cumpridas. Como o
+        alvo azul está sempre visível, o Evento do contador colocado depois dele nunca seria verificado. \n\nUse a
+        alça de arrastar para mover o Evento do contador acima do Evento do alvo azul e, em seguida, salve o cenário
+        para aplicar sua configuração.</string>
 
     <string name="message_tutorial_counters_basics_step_27">Tudo pronto! Inicie o cenário, depois abra o jogo e veja o
         Klick\'r cuidar da contagem por você.</string>

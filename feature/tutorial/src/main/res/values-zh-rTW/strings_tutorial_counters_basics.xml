@@ -23,7 +23,7 @@
     <string name="message_tutorial_counters_basics_step_1">歡迎來到計數器教學！
         \n\n在這裡，您將自動化一個遊戲：點擊藍色目標10次，再點擊紅色目標一次以驗證計數並獲得10分。您可以先試玩遊戲，或直接進入情境設定。</string>
 
-    <string name="message_tutorial_counters_basics_step_2">首先，我們需要建立一個能偵測藍色目標並點擊它的螢幕事件。\n\n點擊「建立事件」開始。</string>
+    <string name="message_tutorial_counters_basics_step_2">首先，我們需要建立一個能偵測藍色目標並點擊它的事件。\n\n點擊「建立事件」開始。</string>
 
     <string name="message_tutorial_counters_basics_step_3">我們先新增一個條件來偵測藍色目標。點擊「條件」欄位以開啟條件清單並建立此條件。\n\n建立完成後教學將繼續。</string>
 
@@ -44,27 +44,26 @@
     <string name="message_tutorial_counters_basics_step_11">現在設定每次點擊藍色目標時計數器的變化方式。\n\n將運算符設為「+」，數值設為「1」，這樣每次點擊計數器就會增加1。\n\n儲存動作後返回事件對話框。</string>
     <string name="message_tutorial_counters_basics_step_11_secondary">數值可以是固定數字，也可以是另一個計數器的目前值。</string>
 
-    <string name="message_tutorial_counters_basics_step_12">太好了！這個螢幕事件現在會在每次偵測到藍色目標時點擊它並遞增計數器。\n\n儲存事件以返回情境。</string>
+    <string name="message_tutorial_counters_basics_step_12">太好了！這個事件現在會在每次偵測到藍色目標時點擊它並遞增計數器。\n\n儲存事件以返回情境。</string>
 
-    <string name="message_tutorial_counters_basics_step_13">現在我們需要一個在計數器達到10時做出反應的事件。這類事件不是由螢幕畫面觸發的，所以它是觸發器事件。
-        \n\n點擊「觸發器事件」分頁以開啟觸發器事件清單。</string>
+    <string name="message_tutorial_counters_basics_step_13">現在我們需要另一個在計數器達到10時做出反應的事件。它不是由螢幕上顯示的內容觸發，而是由計數器的數值觸發。\n\n點擊建立按鈕新增一個新的事件。</string>
 
-    <string name="message_tutorial_counters_basics_step_14">點擊建立按鈕新增一個新的觸發器事件。</string>
+    <string name="message_tutorial_counters_basics_step_14">就像第一個事件一樣，這個事件也需要條件。點擊「條件」欄位以開啟條件清單。</string>
 
-    <string name="message_tutorial_counters_basics_step_15">就像螢幕事件一樣，觸發器事件也需要條件。點擊「條件」欄位以開啟條件清單並建立新的觸發器條件。</string>
+    <string name="message_tutorial_counters_basics_step_15">目前清單為空。點擊建立按鈕以建立新的條件。</string>
 
     <string name="message_tutorial_counters_basics_step_16">選擇「計數器達到時」條件類型，讓此事件在計數器達到特定值時觸發。</string>
 
     <string name="message_tutorial_counters_basics_step_17">選擇您先前建立的計數器（用來計算藍色點擊次數的那個）作為觸發依據。</string>
 
-    <string name="message_tutorial_counters_basics_step_18">現在設定比較條件，使其在計數器等於10時滿足。有多種比較運算符，但這裡我們需要檢查相等，所以選擇「=」。然後輸入10作為數值，儲存條件並返回事件對話框。</string>
+    <string name="message_tutorial_counters_basics_step_18">現在設定比較條件，使其在計數器等於10時滿足。有多種比較運算符，但這裡我們需要檢查相等，所以選擇「=」。然後輸入10作為數值並儲存條件。\n\n最後，關閉條件清單以返回事件對話框。</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">要比較的數值可以是固定數字，也可以是另一個計數器的目前值。</string>
 
     <string name="message_tutorial_counters_basics_step_19">條件已設定！現在我們需要定義計數器達到10時要執行的動作。點擊「動作」欄位以開啟動作清單。</string>
 
     <string name="message_tutorial_counters_basics_step_20">首先，建立一個點擊動作並手動將位置設定在紅色目標上以驗證計數。</string>
 
-    <string name="message_tutorial_counters_basics_step_21">設定點擊位置為紅色目標，然後儲存動作。請注意，在觸發器事件中，點擊位置必須手動設定。\n\n儲存後教學將繼續。</string>
+    <string name="message_tutorial_counters_basics_step_21">設定點擊位置為紅色目標，然後儲存動作。請注意，由於此事件沒有螢幕條件，點擊位置必須手動設定。\n\n儲存後教學將繼續。</string>
 
     <string name="message_tutorial_counters_basics_step_22">現在建立第二個動作來重設計數器。再次點擊建立按鈕並選擇「更改計數器」動作。</string>
 
@@ -72,9 +71,9 @@
 
     <string name="message_tutorial_counters_basics_step_24">將運算符設為「=」，數值設為「0」，以便在每次驗證後重設計數器。然後儲存動作並返回事件對話框繼續。</string>
 
-    <string name="message_tutorial_counters_basics_step_25">這個觸發器事件會在每次計算到10次藍色點擊時點擊紅色目標並重設計數器。觸發器事件清單在每個螢幕幀之間執行，且先於螢幕事件清單，因此一旦計數器等於10，此事件立即執行：點擊紅色目標並重設計數器，準備重新開始。\n\n儲存事件以返回情境。</string>
+    <string name="message_tutorial_counters_basics_step_25">這個事件會在每次計算到10次藍色點擊時點擊紅色目標並重設計數器。\n\n儲存事件以返回情境。</string>
 
-    <string name="message_tutorial_counters_basics_step_26">情境已完成！它將點擊藍色目標、記錄每次點擊，然後每10次點擊用紅色目標驗證一次並重新開始。\n\n儲存情境以套用您的設定。</string>
+    <string name="message_tutorial_counters_basics_step_26">快完成了！在每個螢幕幀中，事件會由上到下依序檢查，預設情況下，處理會在第一個條件滿足的事件處停止。由於藍色目標始終可見，放在它之後的計數器事件將永遠不會被檢查。\n\n使用拖曳控點將計數器事件移到藍色目標事件之上，然後儲存情境以套用設定。</string>
 
     <string name="message_tutorial_counters_basics_step_27">一切準備就緒！啟動情境，然後開啟遊戲，看著Klick\'r替您自動計數。</string>
 

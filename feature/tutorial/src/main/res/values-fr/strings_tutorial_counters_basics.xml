@@ -27,7 +27,7 @@
         une fois pour valider votre décompte et gagner 10 points. Vous pouvez d\'abord essayer le jeu, ou passer
         directement à la configuration du scénario.</string>
 
-    <string name="message_tutorial_counters_basics_step_2">Nous allons d\'abord créer un Évènement d\'écran qui détecte la
+    <string name="message_tutorial_counters_basics_step_2">Nous allons d\'abord créer un Évènement qui détecte la
         cible bleue et clique dessus. \n\nCliquez sur Créer un évènement pour commencer.</string>
 
     <string name="message_tutorial_counters_basics_step_3">Commençons par ajouter une condition pour détecter la cible
@@ -63,20 +63,19 @@
     <string name="message_tutorial_counters_basics_step_11_secondary">La valeur peut être un nombre fixe, ou la valeur
         actuelle d\'un autre compteur.</string>
 
-    <string name="message_tutorial_counters_basics_step_12">Parfait ! Cet Évènement d\'écran va maintenant cliquer sur la
+    <string name="message_tutorial_counters_basics_step_12">Parfait ! Cet Évènement va maintenant cliquer sur la
         cible bleue et incrémenter votre compteur à chaque détection. \n\nEnregistrez l\'évènement pour revenir au
         scénario.</string>
 
-    <string name="message_tutorial_counters_basics_step_13">Nous avons maintenant besoin d\'un évènement qui réagit quand
-        le compteur atteint 10. Ce type d\'évènement n\'est pas déclenché par l\'écran, c\'est donc un Évènement de
-        déclenchement. \n\nCliquez sur l\'onglet Évènements de déclenchement pour ouvrir la liste correspondante.</string>
+    <string name="message_tutorial_counters_basics_step_13">Nous avons maintenant besoin d\'un autre Évènement qui réagit
+        quand le compteur atteint 10. Celui-ci n\'est pas déclenché par ce qui est affiché à l\'écran, mais par la
+        valeur du compteur. \n\nCliquez sur le bouton créer pour ajouter un nouvel Évènement.</string>
 
-    <string name="message_tutorial_counters_basics_step_14">Cliquez sur le bouton créer pour ajouter un nouvel Évènement
-        de déclenchement.</string>
+    <string name="message_tutorial_counters_basics_step_14">Tout comme le premier, cet Évènement a besoin de conditions.
+        Cliquez sur le champ Conditions pour ouvrir la liste des conditions.</string>
 
-    <string name="message_tutorial_counters_basics_step_15">Tout comme un Évènement d\'écran, un Évènement de
-        déclenchement a besoin de conditions. Cliquez sur le champ Conditions pour ouvrir la liste des conditions et en
-        créer une nouvelle.</string>
+    <string name="message_tutorial_counters_basics_step_15">Pour l\'instant, la liste est vide. Cliquez sur le bouton
+        créer pour créer une nouvelle Condition.</string>
 
     <string name="message_tutorial_counters_basics_step_16">Sélectionnez le type de condition Compteur atteint pour
         déclencher cet évènement lorsqu\'un compteur atteint une valeur précise.</string>
@@ -86,8 +85,8 @@
 
     <string name="message_tutorial_counters_basics_step_18">Définissez maintenant la comparaison pour que la condition
         soit remplie lorsque le compteur est égal à 10. Il existe plusieurs opérateurs de comparaison, mais ici nous
-        devons vérifier l\'égalité, donc sélectionnez « = ». Entrez ensuite 10 comme valeur, enregistrez la condition
-        et revenez au dialogue Évènement.</string>
+        devons vérifier l\'égalité, donc sélectionnez « = ». Entrez ensuite 10 comme valeur et enregistrez la
+        condition. \n\nEnfin, fermez la liste des conditions pour revenir au dialogue Évènement.</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">La valeur à comparer peut être un nombre fixe, ou
         la valeur actuelle d\'un autre compteur.</string>
 
@@ -98,8 +97,8 @@
         la cible rouge pour valider le décompte.</string>
 
     <string name="message_tutorial_counters_basics_step_21">Configurez le clic pour appuyer sur la cible rouge, puis
-        enregistrez l\'action. Notez que dans un Évènement de déclenchement, la position du clic doit toujours être
-        définie manuellement. \n\nLe tutoriel avancera une fois le clic enregistré.</string>
+        enregistrez l\'action. Notez que cet Évènement n\'ayant pas de condition d\'écran, la position du clic doit
+        être définie manuellement. \n\nLe tutoriel avancera une fois le clic enregistré.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Créez maintenant une deuxième action pour remettre le
         compteur à zéro. Cliquez à nouveau sur le bouton créer et sélectionnez l\'action Modifier compteur.</string>
@@ -111,15 +110,15 @@
         remettre le compteur à zéro après chaque validation. Enregistrez ensuite l\'action et revenez au dialogue
         Évènement pour continuer.</string>
 
-    <string name="message_tutorial_counters_basics_step_25">Cet Évènement de déclenchement va cliquer sur la cible rouge
-        et remettre le compteur à zéro chaque fois que 10 clics bleus sont comptés. La liste des Évènements de
-        déclenchement est traitée entre chaque image d\'écran, avant la liste des Évènements d\'écran ; ainsi, dès que
-        le compteur atteint 10, cet évènement s\'exécute immédiatement : la cible rouge est cliquée et le compteur
-        remis à zéro, prêt à repartir. \n\nEnregistrez l\'évènement pour revenir au scénario.</string>
+    <string name="message_tutorial_counters_basics_step_25">Cet Évènement va cliquer sur la cible rouge et remettre le
+        compteur à zéro chaque fois que 10 clics bleus sont comptés. \n\nEnregistrez l\'évènement pour revenir au
+        scénario.</string>
 
-    <string name="message_tutorial_counters_basics_step_26">Le scénario est complet ! Il va cliquer sur la cible bleue,
-        compter chaque clic, puis valider sur la cible rouge tous les 10 clics et recommencer. \n\nEnregistrez le
-        scénario pour appliquer votre configuration.</string>
+    <string name="message_tutorial_counters_basics_step_26">Presque terminé ! À chaque image de l\'écran, les Évènements
+        sont vérifiés de haut en bas et, par défaut, le traitement s\'arrête au premier Évènement dont les conditions
+        sont remplies. Comme la cible bleue est toujours visible, l\'Évènement du compteur placé après elle ne serait
+        jamais vérifié. \n\nUtilisez la poignée de déplacement pour placer l\'Évènement du compteur au-dessus de
+        l\'Évènement de la cible bleue, puis enregistrez le scénario pour appliquer votre configuration.</string>
 
     <string name="message_tutorial_counters_basics_step_27">Tout est prêt ! Démarrez le scénario, puis lancez le jeu et
         regardez Klick\'r gérer le décompte à votre place.</string>

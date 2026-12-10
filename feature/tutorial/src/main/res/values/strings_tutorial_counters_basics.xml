@@ -27,8 +27,8 @@
         validate your count and earn 10 points. You can try the game first, or jump straight into the scenario
         configuration.</string>
 
-    <string name="message_tutorial_counters_basics_step_2">First, we need to create a Screen Event that detects the blue
-        target and clicks on it. \n\nClick on Create Event to get started.</string>
+    <string name="message_tutorial_counters_basics_step_2">First, we need to create an Event that detects the blue target and
+        clicks on it. \n\nClick on Create Event to get started.</string>
 
     <string name="message_tutorial_counters_basics_step_3">Let\'s start by adding a condition to detect the blue target.
         Click on the Conditions field to open the condition list and create this condition. \n\nTutorial will proceed
@@ -62,17 +62,18 @@
     <string name="message_tutorial_counters_basics_step_11_secondary">The value can be a fixed number, or the current
         value of another counter.</string>
 
-    <string name="message_tutorial_counters_basics_step_12">Great! This Screen Event will now click the blue target and
-        increment your counter on every detection. \n\nSave the event to return to the scenario.</string>
+    <string name="message_tutorial_counters_basics_step_12">Great! This Event will now click the blue target and increment
+        your counter on every detection. \n\nSave the event to return to the scenario.</string>
 
-    <string name="message_tutorial_counters_basics_step_13">Now we need an event that reacts when the counter reaches
-        10. That kind of event is not triggered by the screen, so it\'s a Trigger Event.
-        \n\nClick on the Trigger Events tab to open the Trigger Events list.</string>
+    <string name="message_tutorial_counters_basics_step_13">Now we need another Event that reacts when the counter reaches
+        10. This one is not triggered by what is displayed on the screen, but by the value of the counter.
+        \n\nClick on the create button to add a new Event.</string>
 
-    <string name="message_tutorial_counters_basics_step_14">Click on the create button to add a new Trigger Event.</string>
+    <string name="message_tutorial_counters_basics_step_14">Just like the first one, this Event needs conditions. Click on
+        the Conditions field to open the condition list.</string>
 
-    <string name="message_tutorial_counters_basics_step_15">Just like a Screen Event, a Trigger Event needs conditions.
-        Click on the Conditions field to open the condition list and create a new trigger condition.</string>
+    <string name="message_tutorial_counters_basics_step_15">For now, the list is empty. Click on the create button to
+        create a new Condition.</string>
 
     <string name="message_tutorial_counters_basics_step_16">Select the Counter Reached condition type to trigger this
         event when a counter hits a specific value.</string>
@@ -82,7 +83,8 @@
 
     <string name="message_tutorial_counters_basics_step_18">Now set the comparison so the condition is fulfilled when
         the counter equals 10. There are several comparison operators, but here we need to check when it is equal, so
-        select \"=\". Then enter 10 as value, save the condition and return to the Event dialog.</string>
+        select \"=\". Then enter 10 as value and save the condition. \n\nFinally, close the condition list to return
+        to the Event dialog.</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">The value to compare against can be a fixed number,
         or the current value of another counter.</string>
 
@@ -93,8 +95,8 @@
         red target to validate the count.</string>
 
     <string name="message_tutorial_counters_basics_step_21">Configure the click to tap the red target, then save the
-        action. Note that in a Trigger Event, the click position must always be set manually. \n\nTutorial will proceed
-        once the click is saved.</string>
+        action. Note that as this Event has no screen condition, the click position must be set manually.
+        \n\nTutorial will proceed once the click is saved.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Now create a second action to reset the counter. Click the
         create button again and select the Change Counter action.</string>
@@ -105,14 +107,14 @@
     <string name="message_tutorial_counters_basics_step_24">Set the operator to = and the value to 0 to reset the
         counter after each validation. Then save the action and return to the Event dialog to proceed.</string>
 
-    <string name="message_tutorial_counters_basics_step_25">This Trigger Event will click the red target and reset the
-        counter every time 10 blue clicks are counted. The Trigger Event list is executed between each screen frame,
-        before the Screen Event list, so once the counter equals 10, this event runs immediately: the red target is
-        clicked and the counter reset, ready to start over. \n\nSave the event to return to the scenario.</string>
+    <string name="message_tutorial_counters_basics_step_25">This Event will click the red target and reset the counter
+        every time 10 blue clicks are counted. \n\nSave the event to return to the scenario.</string>
 
-    <string name="message_tutorial_counters_basics_step_26">The scenario is complete! It will click the blue target,
-        count each click, then validate with the red target every 10 clicks and start over. \n\nSave the scenario to
-        apply your configuration.</string>
+    <string name="message_tutorial_counters_basics_step_26">Almost done! On each screen frame, Events are checked from top
+        to bottom, and by default the processing stops at the first Event whose conditions are fulfilled. As the blue
+        target is always visible, the counter Event placed after it would never be checked. \n\nUse the drag handle
+        to move the counter Event above the blue target Event, then save the scenario to apply your
+        configuration.</string>
 
     <string name="message_tutorial_counters_basics_step_27">Everything is ready! Start the scenario, then launch the
         game and watch Klick\'r handle the counting for you.</string>

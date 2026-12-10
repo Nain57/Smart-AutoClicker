@@ -27,7 +27,7 @@
         volta per convalidare il conteggio e guadagnare 10 punti. Puoi prima provare il gioco, oppure passare
         direttamente alla configurazione dello scenario.</string>
 
-    <string name="message_tutorial_counters_basics_step_2">Per prima cosa, dobbiamo creare un Evento schermo che rilevi
+    <string name="message_tutorial_counters_basics_step_2">Per prima cosa, dobbiamo creare un Evento che rilevi
         il bersaglio blu e ci clicchi sopra. \n\nFai clic su Crea evento per iniziare.</string>
 
     <string name="message_tutorial_counters_basics_step_3">Iniziamo aggiungendo una condizione per rilevare il bersaglio
@@ -63,19 +63,18 @@
     <string name="message_tutorial_counters_basics_step_11_secondary">Il valore può essere un numero fisso, o il valore
         attuale di un altro contatore.</string>
 
-    <string name="message_tutorial_counters_basics_step_12">Ottimo! Questo Evento schermo cliccherà ora il bersaglio blu
+    <string name="message_tutorial_counters_basics_step_12">Ottimo! Questo Evento cliccherà ora il bersaglio blu
         e incrementerà il contatore ad ogni rilevamento. \n\nSalva l\'evento per tornare allo scenario.</string>
 
-    <string name="message_tutorial_counters_basics_step_13">Ora abbiamo bisogno di un evento che reagisca quando il
-        contatore raggiunge 10. Questo tipo di evento non è attivato dallo schermo, quindi è un Evento di attivazione.
-        \n\nFai clic sulla scheda Eventi di attivazione per aprire l\'elenco degli Eventi di attivazione.</string>
+    <string name="message_tutorial_counters_basics_step_13">Ora abbiamo bisogno di un altro Evento che reagisca quando il
+        contatore raggiunge 10. Questo non è attivato da ciò che è visualizzato sullo schermo, ma dal valore del
+        contatore. \n\nFai clic sul pulsante crea per aggiungere un nuovo Evento.</string>
 
-    <string name="message_tutorial_counters_basics_step_14">Fai clic sul pulsante crea per aggiungere un nuovo Evento
-        di attivazione.</string>
+    <string name="message_tutorial_counters_basics_step_14">Proprio come il primo, questo Evento ha bisogno di condizioni.
+        Fai clic sul campo Condizioni per aprire l\'elenco delle condizioni.</string>
 
-    <string name="message_tutorial_counters_basics_step_15">Proprio come un Evento schermo, un Evento di attivazione
-        ha bisogno di condizioni. Fai clic sul campo Condizioni per aprire l\'elenco delle condizioni e crea una nuova
-        condizione di attivazione.</string>
+    <string name="message_tutorial_counters_basics_step_15">Per ora l\'elenco è vuoto. Fai clic sul pulsante crea
+        per creare una nuova Condizione.</string>
 
     <string name="message_tutorial_counters_basics_step_16">Seleziona il tipo di condizione Valore del contatore per
         attivare questo evento quando un contatore raggiunge un valore specifico.</string>
@@ -85,8 +84,8 @@
 
     <string name="message_tutorial_counters_basics_step_18">Ora imposta il confronto in modo che la condizione sia
         soddisfatta quando il contatore è uguale a 10. Ci sono diversi operatori di confronto, ma qui dobbiamo
-        verificare quando è uguale, quindi seleziona \"=\". Poi inserisci 10 come valore, salva la condizione e torna
-        alla finestra di dialogo dell\'Evento.</string>
+        verificare quando è uguale, quindi seleziona \"=\". Poi inserisci 10 come valore e salva la condizione.
+        \n\nInfine, chiudi l\'elenco delle condizioni per tornare alla finestra di dialogo dell\'Evento.</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">Il valore da confrontare può essere un numero
         fisso, o il valore attuale di un altro contatore.</string>
 
@@ -97,8 +96,8 @@
         manualmente sul bersaglio rosso per convalidare il conteggio.</string>
 
     <string name="message_tutorial_counters_basics_step_21">Configura il clic per toccare il bersaglio rosso, poi salva
-        l\'azione. Tieni presente che in un Evento di attivazione la posizione del clic deve essere sempre impostata
-        manualmente. \n\nIl tutorial continuerà una volta salvato il clic.</string>
+        l\'azione. Tieni presente che, poiché questo Evento non ha condizioni schermo, la posizione del clic deve essere
+        impostata manualmente. \n\nIl tutorial continuerà una volta salvato il clic.</string>
 
     <string name="message_tutorial_counters_basics_step_22">Ora crea una seconda azione per azzerare il contatore. Fai
         clic di nuovo sul pulsante crea e seleziona l\'azione Modifica contatore.</string>
@@ -110,15 +109,14 @@
         contatore dopo ogni convalida. Poi salva l\'azione e torna alla finestra di dialogo dell\'Evento per
         procedere.</string>
 
-    <string name="message_tutorial_counters_basics_step_25">Questo Evento di attivazione cliccherà il bersaglio rosso e
-        azzererà il contatore ogni volta che vengono contati 10 clic blu. L\'elenco degli Eventi di attivazione viene
-        eseguito tra un fotogramma e l\'altro, prima dell\'elenco degli Eventi schermo, quindi non appena il contatore
-        è uguale a 10, questo evento si esegue immediatamente: il bersaglio rosso viene cliccato e il contatore
-        azzerato, pronto a ricominciare. \n\nSalva l\'evento per tornare allo scenario.</string>
+    <string name="message_tutorial_counters_basics_step_25">Questo Evento cliccherà il bersaglio rosso e azzererà il
+        contatore ogni volta che vengono contati 10 clic blu. \n\nSalva l\'evento per tornare allo scenario.</string>
 
-    <string name="message_tutorial_counters_basics_step_26">Lo scenario è completo! Cliccherà il bersaglio blu, conterà
-        ogni clic, poi convaliderà con il bersaglio rosso ogni 10 clic e ricomincia da capo. \n\nSalva lo scenario per
-        applicare la tua configurazione.</string>
+    <string name="message_tutorial_counters_basics_step_26">Quasi fatto! A ogni fotogramma dello schermo, gli Eventi
+        vengono verificati dall\'alto verso il basso e, per impostazione predefinita, l\'elaborazione si ferma al primo
+        Evento le cui condizioni sono soddisfatte. Poiché il bersaglio blu è sempre visibile, l\'Evento del contatore
+        posto dopo di esso non verrebbe mai verificato. \n\nUsa la maniglia di trascinamento per spostare l\'Evento
+        del contatore sopra l\'Evento del bersaglio blu, poi salva lo scenario per applicare la configurazione.</string>
 
     <string name="message_tutorial_counters_basics_step_27">Tutto è pronto! Avvia lo scenario, poi lancia il gioco e
         guarda Klick\'r gestire il conteggio per te.</string>

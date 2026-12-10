@@ -23,7 +23,7 @@
     <string name="message_tutorial_counters_basics_step_1">カウンターのチュートリアルへようこそ！
         \n\nここでは、青いターゲットを10回クリックし、その後赤いターゲットを1回クリックしてカウントを確認し10ポイントを獲得するゲームを自動化します。先にゲームを試してみるか、直接シナリオの設定に進むことができます。</string>
 
-    <string name="message_tutorial_counters_basics_step_2">まず、青いターゲットを検出してクリックする画面イベントを作成する必要があります。\n\n「イベントを作成」をタップして始めましょう。</string>
+    <string name="message_tutorial_counters_basics_step_2">まず、青いターゲットを検出してクリックするイベントを作成する必要があります。\n\n「イベントを作成」をタップして始めましょう。</string>
 
     <string name="message_tutorial_counters_basics_step_3">まず、青いターゲットを検出する条件を追加しましょう。「条件」フィールドをタップして条件リストを開き、条件を作成してください。\n\n条件が作成されるとチュートリアルが続きます。</string>
 
@@ -44,26 +44,26 @@
     <string name="message_tutorial_counters_basics_step_11">次に、青いターゲットがクリックされるたびにカウンターがどのように変化するかを設定します。\n\n演算子を「+」に、値を「1」に設定して、クリックのたびにカウンターが1増えるようにしてください。\n\nその後、アクションを保存してイベントのダイアログに戻ってください。</string>
     <string name="message_tutorial_counters_basics_step_11_secondary">値には固定の数値か、別のカウンターの現在の値を使用できます。</string>
 
-    <string name="message_tutorial_counters_basics_step_12">すばらしい！この画面イベントは、検出のたびに青いターゲットをクリックしてカウンターを増やします。\n\nイベントを保存してシナリオに戻ってください。</string>
+    <string name="message_tutorial_counters_basics_step_12">すばらしい！このイベントは、検出のたびに青いターゲットをクリックしてカウンターを増やします。\n\nイベントを保存してシナリオに戻ってください。</string>
 
-    <string name="message_tutorial_counters_basics_step_13">次に、カウンターが10に達したときに反応するイベントが必要です。このようなイベントは画面によってトリガーされないため、トリガーイベントになります。\n\n「トリガー」タブをタップしてトリガーイベントのリストを開いてください。</string>
+    <string name="message_tutorial_counters_basics_step_13">次に、カウンターが10に達したときに反応する別のイベントが必要です。このイベントは画面に表示される内容ではなく、カウンターの値によってトリガーされます。\n\n「作成」ボタンをタップして新しいイベントを追加してください。</string>
 
-    <string name="message_tutorial_counters_basics_step_14">「作成」ボタンをタップして新しいトリガーイベントを追加してください。</string>
+    <string name="message_tutorial_counters_basics_step_14">最初のイベントと同様に、このイベントにも条件が必要です。「条件」フィールドをタップして条件リストを開いてください。</string>
 
-    <string name="message_tutorial_counters_basics_step_15">画面イベントと同様に、トリガーイベントにも条件が必要です。「条件」フィールドをタップして条件リストを開き、新しいトリガー条件を作成してください。</string>
+    <string name="message_tutorial_counters_basics_step_15">現在、リストは空です。「作成」ボタンをタップして新しい条件を作成してください。</string>
 
     <string name="message_tutorial_counters_basics_step_16">カウンターが特定の値に達したときにこのイベントをトリガーするため、「カウンター到達時」条件タイプを選択してください。</string>
 
     <string name="message_tutorial_counters_basics_step_17">先ほど作成したカウンター（青いクリック数を数えているもの）を選択してトリガーとして使用してください。</string>
 
-    <string name="message_tutorial_counters_basics_step_18">カウンターが10と等しいときに条件が満たされるように比較を設定してください。いくつかの比較演算子がありますが、ここでは等しいかどうかを確認するため「=」を選択してください。次に値として10を入力し、条件を保存してイベントのダイアログに戻ってください。</string>
+    <string name="message_tutorial_counters_basics_step_18">カウンターが10と等しいときに条件が満たされるように比較を設定してください。いくつかの比較演算子がありますが、ここでは等しいかどうかを確認するため「=」を選択してください。次に値として10を入力し、条件を保存してください。\n\n最後に、条件リストを閉じてイベントのダイアログに戻ってください。</string>
     <string name="message_tutorial_counters_basics_step_18_secondary">比較する値には固定の数値か、別のカウンターの現在の値を使用できます。</string>
 
     <string name="message_tutorial_counters_basics_step_19">条件が設定されました！次に、カウンターが10に達したときに何が起こるかを定義する必要があります。「アクション」フィールドをタップしてアクションリストを開いてください。</string>
 
     <string name="message_tutorial_counters_basics_step_20">まず、クリックアクションを作成し、カウントを確認するために赤いターゲットの位置に手動で配置してください。</string>
 
-    <string name="message_tutorial_counters_basics_step_21">赤いターゲットをタップするようにクリックを設定し、アクションを保存してください。トリガーイベントでは、クリック位置は常に手動で設定する必要があることに注意してください。\n\nクリックが保存されるとチュートリアルが続きます。</string>
+    <string name="message_tutorial_counters_basics_step_21">赤いターゲットをタップするようにクリックを設定し、アクションを保存してください。このイベントには画面条件がないため、クリック位置は手動で設定する必要があることに注意してください。\n\nクリックが保存されるとチュートリアルが続きます。</string>
 
     <string name="message_tutorial_counters_basics_step_22">次に、カウンターをリセットする2つ目のアクションを作成します。「作成」ボタンをもう一度タップして「カウンターを変更する」アクションを選択してください。</string>
 
@@ -71,9 +71,9 @@
 
     <string name="message_tutorial_counters_basics_step_24">演算子を「=」に、値を「0」に設定して、確認のたびにカウンターをリセットしてください。その後、アクションを保存してイベントのダイアログに戻って続けてください。</string>
 
-    <string name="message_tutorial_counters_basics_step_25">このトリガーイベントは、青いクリックが10回カウントされるたびに赤いターゲットをクリックしてカウンターをリセットします。トリガーイベントリストは各画面フレームの間、画面イベントリストの前に実行されるため、カウンターが10になるとすぐにこのイベントが実行されます。赤いターゲットがクリックされてカウンターがリセットされ、また最初から始める準備が整います。\n\nイベントを保存してシナリオに戻ってください。</string>
+    <string name="message_tutorial_counters_basics_step_25">このイベントは、青いクリックが10回カウントされるたびに赤いターゲットをクリックしてカウンターをリセットします。\n\nイベントを保存してシナリオに戻ってください。</string>
 
-    <string name="message_tutorial_counters_basics_step_26">シナリオが完成しました！青いターゲットをクリックして各クリックをカウントし、10回クリックするごとに赤いターゲットで確認してまた最初から始めます。\n\nシナリオを保存して設定を適用してください。</string>
+    <string name="message_tutorial_counters_basics_step_26">もう少しです！各画面フレームで、イベントは上から順にチェックされ、デフォルトでは条件が満たされた最初のイベントで処理が停止します。青いターゲットは常に表示されているため、その後に配置されたカウンターのイベントはチェックされることがありません。\n\nドラッグハンドルを使ってカウンターのイベントを青いターゲットのイベントの上に移動し、シナリオを保存して設定を適用してください。</string>
 
     <string name="message_tutorial_counters_basics_step_27">準備完了です！シナリオを開始し、ゲームを起動して、Klick\'rがカウントを代わりに処理するのを見てください。</string>
 

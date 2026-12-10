@@ -175,32 +175,34 @@ object CountersBasicsTutorial : TutorialItem {
                         MonitoredViewType.EVENT_DIALOG_BUTTON_SAVE,
                     ),
                 ),
-                // Scenario dialog: Need to act when counter = 10, click on trigger event tab
+                // Scenario dialog: Need to act when counter = 10, create a new Event
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_13,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCENARIO_DIALOG_TRIGGER_EVENT_TAB,
-                    ),
-                ),
-                // Scenario dialog: Create a new TriggerEvent
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_counters_basics_step_14,
-                    stepStartCondition = TutorialStepStartCondition.Immediate,
-                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.SCENARIO_DIALOG_BUTTON_CREATE_EVENT,
                     ),
                 ),
-                // Event dialog: First, create a new Counter Reached condition
+                // Event dialog: open the condition list
                 TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_counters_basics_step_15,
+                    contentTextResId = R.string.message_tutorial_counters_basics_step_14,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.EVENT,
                     ),
                     stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
                         MonitoredViewType.EVENT_DIALOG_FIELD_CONDITIONS,
+                    ),
+                ),
+                // Condition list: create a new condition
+                TutorialStep.TutorialOverlay(
+                    contentTextResId = R.string.message_tutorial_counters_basics_step_15,
+                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
+                        MonitoredOverlayType.SCREEN_CONDITIONS_BRIEF_MENU,
+                    ),
+                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
+                        MonitoredViewType.CONDITIONS_BRIEF_MENU_BUTTON_CREATE,
                     ),
                 ),
                 // Condition type dialog: Pick counter reached
@@ -223,8 +225,8 @@ object CountersBasicsTutorial : TutorialItem {
                         MonitoredViewType.COUNTER_REACHED_DIALOG_FIELD_COUNTER_SELECTION,
                     ),
                 ),
-                // Counter reached dialog: explain comparison operation. Ask to verify = 10
-                // Image shows selection between static & other counter value.
+                // Counter reached dialog: explain comparison operation. Ask to verify = 10, save and close the
+                // condition list. Image shows selection between static & other counter value.
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_18,
                     image = TutorialStepImage(
@@ -256,8 +258,8 @@ object CountersBasicsTutorial : TutorialItem {
                         MonitoredViewType.ACTIONS_BRIEF_MENU_BUTTON_CREATE_ACTION,
                     ),
                 ),
-                // Click dialog: configure to click on the red target and save. As this is trigger event, can't
-                // click on condition
+                // Click dialog: configure to click on the red target and save. As this event has no screen
+                // condition, can't click on condition
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_21,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
@@ -293,7 +295,7 @@ object CountersBasicsTutorial : TutorialItem {
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
-                // Event dialog: Trigger event is ok, triggers when 10, clicks on red and reset
+                // Event dialog: Counter event is ok, triggers when 10, clicks on red and reset
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_25,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
@@ -303,15 +305,14 @@ object CountersBasicsTutorial : TutorialItem {
                         MonitoredViewType.EVENT_DIALOG_BUTTON_SAVE,
                     ),
                 ),
-                // Scenario dialog: scenario is complete, when click & count, then reset; save it.
+                // Scenario dialog: the blue target is always visible and its event stops the frame processing, so the
+                // counter event must be moved first to ever be checked. Then save the scenario.
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_counters_basics_step_26,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
                         MonitoredOverlayType.SCENARIO,
                     ),
-                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.SCENARIO_DIALOG_BUTTON_SAVE,
-                    ),
+                    stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
                 // Game: Start the scenario and start the game
                 TutorialStep.TutorialOverlay(
