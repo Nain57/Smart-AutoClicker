@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
@@ -45,17 +44,13 @@ internal fun TutorialGameMenuPlaceholder(
     onPositioned: (Point) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val density = LocalDensity.current
-    val offsetX = with(density) { KlickrTheme.spacing.l.roundToPx() }
-    val offsetY = with(density) { KlickrTheme.spacing.m.roundToPx() }
-
     OutlinedCard(
         modifier = modifier
             .size(width = MENU_PLACEHOLDER_WIDTH, height = MENU_PLACEHOLDER_HEIGHT)
             .alpha(if (isVisible) 1f else 0f)
             .onGloballyPositioned { coordinates ->
                 val position = coordinates.positionInWindow()
-                onPositioned(Point(position.x.roundToInt() + offsetX, position.y.roundToInt() + offsetY))
+                onPositioned(Point(position.x.roundToInt(), position.y.roundToInt()))
             },
     ) {}
 }
