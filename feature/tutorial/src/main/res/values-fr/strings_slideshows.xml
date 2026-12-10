@@ -354,6 +354,12 @@
         fonctionnent les Intents.\n\nDavantage de modèles prêts à l\'emploi seront ajoutés dans les futures mises à jour
         pour faciliter les cas d\'utilisation courants sans recourir aux options avancées.</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r peut aussi fonctionner main dans la main avec des applications d\'automatisation tierces.
+        Tasker et MacroDroid sont actuellement pris en charge : votre scénario peut lancer une tâche Tasker ou envoyer
+        un événement à une macro MacroDroid, et réagir aux événements qu\'elles lui renvoient.\n\nCes applications
+        n\'apparaissent dans la boîte de dialogue de l\'action Intent, sous Applications tierces, que si elles sont
+        installées sur votre appareil.</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">Priorité des évènements</string>

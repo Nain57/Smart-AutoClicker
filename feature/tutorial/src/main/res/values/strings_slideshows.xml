@@ -323,6 +323,11 @@
         templates will be added in future updates to make common use cases easier to set up without going into the
         advanced options.</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r can also work hand in hand with third party automation apps. Tasker and MacroDroid are
+        currently supported: your scenario can run a Tasker task or send an event to a MacroDroid macro, and react to
+        events sent back by them.\n\nThese apps only appear in the Intent action dialog, under Third party apps, if they
+        are installed on your device.</string>
+
 
     <!-- Actions List slideshow -->
     <string name="tutorial_slideshow_actions_list_title">Action list</string>

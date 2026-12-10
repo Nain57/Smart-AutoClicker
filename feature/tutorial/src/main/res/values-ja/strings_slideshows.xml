@@ -209,6 +209,8 @@
         Intent アクションを使うと、シナリオから直接このシステムを活用できます。\n\n使いやすくするための定義済みテンプレートが用意されています。最も一般的なのは「アプリを起動」で、ランチャーからアイコンをタップしたときと全く同じように、デバイス上の別のアプリを起動します。</string>
     <string name="tutorial_slideshow_intent_action_step_2_text">「詳細設定」タブでは、生の Intent を手動で定義し、アクション、カテゴリ、データ、extras を完全に制御できます。これは一般ユーザーには推奨されません——Intent の仕組みをすでに知っている Android 開発者向けです。\n\n将来のアップデートでは、詳細設定に頼らずに一般的なユースケースを簡単に設定できるよう、すぐに使えるテンプレートが追加される予定です。</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r はサードパーティの自動化アプリと連携することもできます。現在 Tasker と MacroDroid に対応しています。シナリオから Tasker のタスクを実行したり、MacroDroid のマクロにイベントを送信したりでき、それらから送り返されたイベントに反応することもできます。\n\nこれらのアプリは、端末にインストールされている場合にのみ、Intent アクションのダイアログの「サードパーティアプリ」に表示されます。</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">イベントの優先順位</string>

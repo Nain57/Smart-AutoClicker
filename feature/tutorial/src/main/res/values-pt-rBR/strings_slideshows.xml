@@ -342,6 +342,11 @@
         para usar serão adicionados em atualizações futuras para facilitar os casos de uso comuns sem precisar recorrer
         às opções avançadas.</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">O Klick\'r também pode trabalhar em conjunto com aplicativos de automação de terceiros. Tasker e
+        MacroDroid são compatíveis no momento: seu cenário pode executar uma tarefa do Tasker ou enviar um evento para
+        uma macro do MacroDroid, e reagir aos eventos enviados de volta por eles.\n\nEsses aplicativos só aparecem na
+        caixa de diálogo da ação Intent, em Aplicativos de terceiros, se estiverem instalados no seu dispositivo.</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">Prioridade dos eventos</string>

@@ -267,6 +267,10 @@
         类别、数据和 extras。这不建议普通用户使用——面向已了解 Intent 工作原理的 Android 开发者。\n\n未来更新中将添加更多
         开箱即用的模板，以便在不使用高级选项的情况下更轻松地设置常见用例。</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r 还可以与第三方自动化应用协同工作。目前支持 Tasker 和 MacroDroid：您的场景可以运行 Tasker 任务或向
+        MacroDroid 宏发送事件，并对它们回传的事件做出响应。\n\n只有当这些应用已安装在您的设备上时，它们才会出现在 Intent
+        操作对话框的“第三方应用”中。</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">事件优先级</string>

@@ -314,6 +314,11 @@
         بل هو موجَّه لمطوري Android الذين يعرفون كيف تعمل Intents.\n\nستُضاف المزيد من القوالب الجاهزة في تحديثات
         مستقبلية لتسهيل حالات الاستخدام الشائعة دون الحاجة إلى الخيارات المتقدمة.</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">يمكن لـ Klick\'r أيضًا العمل جنبًا إلى جنب مع تطبيقات الأتمتة التابعة لجهات خارجية. يدعم حاليًا
+        Tasker وMacroDroid: يمكن لسيناريوك تشغيل مهمة Tasker أو إرسال حدث إلى ماكرو MacroDroid، والتفاعل مع الأحداث
+        التي يعيدان إرسالها.\n\nلا تظهر هذه التطبيقات في مربع حوار إجراء Intent، ضمن تطبيقات الجهات الخارجية، إلا إذا
+        كانت مثبتة على جهازك.</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">أولوية الأحداث</string>

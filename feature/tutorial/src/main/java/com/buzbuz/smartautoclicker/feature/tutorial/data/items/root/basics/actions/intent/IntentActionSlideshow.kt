@@ -35,5 +35,10 @@ internal fun getIntentActionSlideshow() =
                 tutorialImage = R.drawable.ic_warning,
                 tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
             ),
+            TutorialSlideshow.SlideshowItem(
+                tutorialTextRes = R.string.tutorial_slideshow_intent_action_step_3_text,
+                tutorialImage = R.drawable.ic_third_party_apps,
+                tutorialImageFormat = TutorialSlideshow.ImageFormat.ICON,
+            ),
         ),
     )

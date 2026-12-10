@@ -349,6 +349,11 @@
         modelli pronti all\'uso saranno aggiunti nei futuri aggiornamenti per rendere più semplici i casi d\'uso comuni
         senza dover ricorrere alle opzioni avanzate.</string>
 
+    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r può anche lavorare insieme ad app di automazione di terze parti. Attualmente sono supportate
+        Tasker e MacroDroid: il tuo scenario può eseguire un\'attività di Tasker o inviare un evento a una macro di
+        MacroDroid, e reagire agli eventi che queste gli rimandano.\n\nQueste app compaiono nella finestra dell\'azione
+        Intent, sotto App di terze parti, solo se sono installate sul tuo dispositivo.</string>
+
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">Priorità degli eventi</string>
