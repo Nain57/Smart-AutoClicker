@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 data class KlickrTypography(
     val topBarTitle: TextStyle,
     val cardTitle: TextStyle,
+    val sectionHeader: TextStyle,
     val listItemTitle: TextStyle,
     val listItemDescription: TextStyle,
     val fieldTitle: TextStyle,
@@ -48,6 +49,7 @@ internal fun klickrTypography(material: Typography): KlickrTypography =
     KlickrTypography(
         topBarTitle = material.titleLarge,
         cardTitle = material.titleMedium,
+        sectionHeader = material.titleMedium,
         listItemTitle = material.titleMedium,
         listItemDescription = material.bodyMedium,
         fieldTitle = material.bodyLarge,

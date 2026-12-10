@@ -99,6 +99,9 @@
     <string name="field_remove_ads">Xóa quảng cáo</string>
     <string name="field_troubleshooting">Khắc phục sự cố</string>
     <string name="field_app_version">Phiên bản ứng dụng</string>
+    <string name="list_header_settings_permissions">Quyền</string>
+    <string name="list_header_settings_ui">Giao diện</string>
+    <string name="list_header_settings_app">Ứng dụng</string>
     <string name="dialog_title_backup">Sao lưu</string>
     <string name="dialog_title_delete_scenario">Xóa kịch bản</string>
     <string name="dialog_title_copy_scenario">Sao chép kịch bản</string>

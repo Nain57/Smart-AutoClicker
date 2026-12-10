@@ -119,6 +119,9 @@
     <string name="field_remove_ads">Rimuovi gli annunci</string>
     <string name="field_troubleshooting">Risoluzione dei problemi</string>
     <string name="field_app_version">Versione dell\'app</string>
+    <string name="list_header_settings_permissions">Autorizzazioni</string>
+    <string name="list_header_settings_ui">Interfaccia</string>
+    <string name="list_header_settings_app">App</string>
     <string name="dialog_title_backup">Backup</string>
     <string name="dialog_title_delete_scenario">Elimina scenario</string>
     <string name="dialog_title_copy_scenario">Copia scenario</string>

@@ -129,6 +129,9 @@
     <string name="field_remove_ads">Удалить рекламу</string>
     <string name="field_troubleshooting">Поиск неисправностей</string>
     <string name="field_app_version">Версия приложения</string>
+    <string name="list_header_settings_permissions">Разрешения</string>
+    <string name="list_header_settings_ui">Интерфейс</string>
+    <string name="list_header_settings_app">Приложение</string>
     <string name="dialog_title_backup">Резервная копия</string>
     <string name="dialog_title_delete_scenario">Удаление сценария</string>
     <string name="dialog_title_copy_scenario">Копирование сценария</string>

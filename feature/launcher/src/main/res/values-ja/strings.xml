@@ -99,6 +99,9 @@
     <string name="field_remove_ads">広告を削除</string>
     <string name="field_troubleshooting">トラブルシューティング</string>
     <string name="field_app_version">アプリのバージョン</string>
+    <string name="list_header_settings_permissions">権限</string>
+    <string name="list_header_settings_ui">インターフェース</string>
+    <string name="list_header_settings_app">アプリ</string>
     <string name="dialog_title_backup">バックアップ</string>
     <string name="dialog_title_delete_scenario">シナリオの削除</string>
     <string name="dialog_title_copy_scenario">シナリオのコピー</string>

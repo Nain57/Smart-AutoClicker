@@ -50,6 +50,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.DataDisplayField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.lists.SectionHeader
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
@@ -119,18 +120,10 @@ internal fun Settings(
                     .fillMaxWidth()
                     .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.m),
             ) {
-                // Scenario filters switch is available on all devices, the list is never empty
-                uiState.switches.forEachIndexed { index, switch ->
-                    if (index != 0) HorizontalFieldDivider()
-                    SwitchField(
-                        title = stringResource(switch.type.title),
-                        description = FieldDescription.Single(stringResource(switch.type.description)),
-                        checked = switch.checked,
-                        onCheckedChange = { onSwitchClick(switch.type) },
-                    )
-                }
-
-                HorizontalFieldDivider()
+                SectionHeader(
+                    title = stringResource(R.string.list_header_settings_permissions),
+                    icon = R.drawable.ic_settings_section_permissions,
+                )
                 SelectorField(
                     title = stringResource(R.string.field_permissions_state_title),
                     description = FieldDescription.Single(
@@ -147,7 +140,30 @@ internal fun Settings(
                     isError = uiState.missingPermissionsCount != 0,
                     onClick = onPermissionsClick,
                 )
+                SettingsSwitches(
+                    switches = uiState.switches.filter { it.type.section == SettingsSection.PERMISSIONS },
+                    onSwitchClick = onSwitchClick,
+                    showFirstDivider = true,
+                )
 
+                // Scenario filters switch is available on all devices, the section is never empty
+                SectionHeader(
+                    title = stringResource(R.string.list_header_settings_ui),
+                    icon = R.drawable.ic_settings_section_ui,
+                )
+                SettingsSwitches(
+                    switches = uiState.switches.filter { it.type.section == SettingsSection.UI },
+                    onSwitchClick = onSwitchClick,
+                )
+
+                SectionHeader(
+                    title = stringResource(R.string.list_header_settings_app),
+                    icon = R.drawable.ic_settings_section_app,
+                )
+                SelectorField(
+                    title = stringResource(R.string.field_troubleshooting),
+                    onClick = onTroubleshootingClick,
+                )
                 if (uiState.showPrivacySettings) {
                     HorizontalFieldDivider()
                     SelectorField(title = stringResource(R.string.field_privacy), onClick = onPrivacySettingsClick)
@@ -157,17 +173,29 @@ internal fun Settings(
                     SelectorField(title = stringResource(R.string.field_remove_ads), onClick = onRemoveAdsClick)
                 }
                 HorizontalFieldDivider()
-                SelectorField(
-                    title = stringResource(R.string.field_troubleshooting),
-                    onClick = onTroubleshootingClick,
-                )
-                HorizontalFieldDivider()
                 DataDisplayField(
                     title = stringResource(R.string.field_app_version),
                     description = FieldDescription.Single(uiState.appVersion),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsSwitches(
+    switches: List<SettingsUiState.Switch>,
+    onSwitchClick: (SettingsSwitch) -> Unit,
+    showFirstDivider: Boolean = false,
+) {
+    switches.forEachIndexed { index, switch ->
+        if (index != 0 || showFirstDivider) HorizontalFieldDivider()
+        SwitchField(
+            title = stringResource(switch.type.title),
+            description = FieldDescription.Single(stringResource(switch.type.description)),
+            checked = switch.checked,
+            onCheckedChange = { onSwitchClick(switch.type) },
+        )
     }
 }
 

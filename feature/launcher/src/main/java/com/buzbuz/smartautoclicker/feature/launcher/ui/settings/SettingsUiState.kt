@@ -38,14 +38,45 @@ data class SettingsUiState(
     )
 }
 
+enum class SettingsSection {
+    PERMISSIONS,
+    UI,
+}
+
+/** Declared in display order within their [section]. */
 enum class SettingsSwitch(
+    val section: SettingsSection,
     @param:StringRes val title: Int,
     @param:StringRes val description: Int,
 ) {
-    SCENARIO_FILTERS_UI(R.string.field_show_scenario_filters_ui_title, R.string.field_show_scenario_filters_ui_desc),
-    FORCE_ENTIRE_SCREEN(R.string.field_force_entire_screen_title, R.string.field_force_entire_screen_desc),
-    SHOW_ON_LOCK_SCREEN(R.string.field_show_on_lock_screen_title, R.string.field_show_on_lock_screen_desc),
-    LEGACY_ACTION_UI(R.string.field_legacy_action_ui_title, R.string.field_legacy_action_ui_desc),
-    LEGACY_NOTIFICATION_UI(R.string.field_legacy_notification_ui_title, R.string.field_legacy_notification_ui_desc),
-    INPUT_BLOCK_WORKAROUND(R.string.field_input_block_workaround_title, R.string.field_input_block_workaround_desc),
+    FORCE_ENTIRE_SCREEN(
+        SettingsSection.PERMISSIONS,
+        R.string.field_force_entire_screen_title,
+        R.string.field_force_entire_screen_desc,
+    ),
+    INPUT_BLOCK_WORKAROUND(
+        SettingsSection.PERMISSIONS,
+        R.string.field_input_block_workaround_title,
+        R.string.field_input_block_workaround_desc,
+    ),
+    SCENARIO_FILTERS_UI(
+        SettingsSection.UI,
+        R.string.field_show_scenario_filters_ui_title,
+        R.string.field_show_scenario_filters_ui_desc,
+    ),
+    SHOW_ON_LOCK_SCREEN(
+        SettingsSection.UI,
+        R.string.field_show_on_lock_screen_title,
+        R.string.field_show_on_lock_screen_desc,
+    ),
+    LEGACY_ACTION_UI(
+        SettingsSection.UI,
+        R.string.field_legacy_action_ui_title,
+        R.string.field_legacy_action_ui_desc,
+    ),
+    LEGACY_NOTIFICATION_UI(
+        SettingsSection.UI,
+        R.string.field_legacy_notification_ui_title,
+        R.string.field_legacy_notification_ui_desc,
+    ),
 }

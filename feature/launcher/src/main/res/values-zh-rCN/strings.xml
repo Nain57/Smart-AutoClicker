@@ -99,6 +99,9 @@
     <string name="field_remove_ads">移除广告</string>
     <string name="field_troubleshooting">疑难解答</string>
     <string name="field_app_version">应用版本</string>
+    <string name="list_header_settings_permissions">权限</string>
+    <string name="list_header_settings_ui">界面</string>
+    <string name="list_header_settings_app">应用</string>
     <string name="dialog_title_backup">备份</string>
     <string name="dialog_title_delete_scenario">删除场景</string>
     <string name="dialog_title_copy_scenario">复制场景</string>

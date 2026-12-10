@@ -129,12 +129,14 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `input block workaround switch is displayed last on impacted devices`() = runTest {
+    fun `input block workaround switch is displayed in the permissions section on impacted devices`() = runTest {
         every { isImpactedByInputBlock() } returns true
         viewModel = createViewModel()
         collectUiState()
 
-        assertEquals(SettingsSwitch.INPUT_BLOCK_WORKAROUND, requireUiState().switches.last().type)
+        val switch = requireUiState().switches.first()
+        assertEquals(SettingsSwitch.INPUT_BLOCK_WORKAROUND, switch.type)
+        assertEquals(SettingsSection.PERMISSIONS, switch.type.section)
     }
 
     @Test

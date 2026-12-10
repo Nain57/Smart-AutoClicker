@@ -99,6 +99,9 @@
     <string name="field_remove_ads">移除廣告</string>
     <string name="field_troubleshooting">疑難排解</string>
     <string name="field_app_version">應用程式版本</string>
+    <string name="list_header_settings_permissions">權限</string>
+    <string name="list_header_settings_ui">介面</string>
+    <string name="list_header_settings_app">應用程式</string>
     <string name="dialog_title_backup">備份</string>
     <string name="dialog_title_delete_scenario">刪除情境</string>
     <string name="dialog_title_copy_scenario">複製情境</string>
