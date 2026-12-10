@@ -25,6 +25,9 @@ import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermission
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionState
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionsUseCase
 
 import io.mockk.every
 import io.mockk.mockk
@@ -67,6 +70,7 @@ class SettingsViewModelTest {
     private val mockQualityRepository: QualityRepository = mockk(relaxed = true)
     private val mockRevenueRepository: IRevenueRepository = mockk(relaxed = true)
     private val mockSettingsRepository: SettingsRepository = mockk(relaxed = true)
+    private val mockServicePermissions: ServicePermissionsUseCase = mockk()
 
     private lateinit var viewModel: SettingsViewModel
 
@@ -84,6 +88,7 @@ class SettingsViewModelTest {
         every { mockSettingsRepository.isInputBlockWorkaroundEnabledFlow } returns inputBlockWorkaroundFlow
         every { mockRevenueRepository.isPrivacySettingRequired } returns privacySettingRequiredFlow
         every { mockRevenueRepository.userBillingState } returns userBillingStateFlow
+        mockPermissionsStates(ServicePermission.entries.map { ServicePermissionState(it, isGranted = true) })
 
         viewModel = createViewModel()
     }
@@ -187,6 +192,38 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `no permissions are missing when all are granted`() = runTest {
+        collectUiState()
+
+        assertEquals(0, requireUiState().missingPermissionsCount)
+    }
+
+    @Test
+    fun `missing permissions are counted`() = runTest {
+        mockPermissionsStates(
+            listOf(
+                ServicePermissionState(ServicePermission.OVERLAY, isGranted = false),
+                ServicePermissionState(ServicePermission.ACCESSIBILITY_SERVICE, isGranted = false),
+                ServicePermissionState(ServicePermission.NOTIFICATION, isGranted = true),
+            )
+        )
+        viewModel = createViewModel()
+        collectUiState()
+
+        assertEquals(2, requireUiState().missingPermissionsCount)
+    }
+
+    @Test
+    fun `refreshPermissions updates the missing permissions count`() = runTest {
+        collectUiState()
+
+        mockPermissionsStates(listOf(ServicePermissionState(ServicePermission.OVERLAY, isGranted = false)))
+        viewModel.refreshPermissions()
+
+        assertEquals(1, requireUiState().missingPermissionsCount)
+    }
+
+    @Test
     fun `toggle updates the matching setting`() {
         SettingsSwitch.entries.forEach(viewModel::toggle)
 
@@ -221,7 +258,12 @@ class SettingsViewModelTest {
             qualityRepository = mockQualityRepository,
             revenueRepository = mockRevenueRepository,
             settingsRepository = mockSettingsRepository,
+            servicePermissions = mockServicePermissions,
         )
+
+    private fun mockPermissionsStates(states: List<ServicePermissionState>) {
+        every { mockServicePermissions.getStates() } returns states
+    }
 
     private fun TestScope.collectUiState() {
         backgroundScope.launch(testDispatcher) { viewModel.uiState.collect {} }

@@ -28,10 +28,12 @@ import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
+import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionsUseCase
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -45,7 +47,11 @@ class SettingsViewModel @Inject constructor(
     private val qualityRepository: QualityRepository,
     private val revenueRepository: IRevenueRepository,
     private val settingsRepository: SettingsRepository,
+    private val servicePermissions: ServicePermissionsUseCase,
 ) : ViewModel() {
+
+    private val missingPermissionsCount: MutableStateFlow<Int> =
+        MutableStateFlow(countMissingPermissions())
 
     private val switches: Flow<List<SettingsUiState.Switch>> =
         combine(
@@ -60,11 +66,13 @@ class SettingsViewModel @Inject constructor(
             switches,
             revenueRepository.isPrivacySettingRequired,
             revenueRepository.userBillingState,
-        ) { switchItems, isPrivacySettingRequired, billingState ->
+            missingPermissionsCount,
+        ) { switchItems, isPrivacySettingRequired, billingState, missingPermissions ->
             SettingsUiState(
                 switches = switchItems,
                 showPrivacySettings = isPrivacySettingRequired,
                 showRemoveAds = billingState != UserBillingState.PURCHASED,
+                missingPermissionsCount = missingPermissions,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -83,6 +91,11 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** The user may come back from the permissions screen or the settings of the device. */
+    fun refreshPermissions() {
+        missingPermissionsCount.value = countMissingPermissions()
+    }
+
     fun showPrivacySettings(activity: Activity) {
         revenueRepository.startPrivacySettingUiFlow(activity)
     }
@@ -90,6 +103,9 @@ class SettingsViewModel @Inject constructor(
     fun showTroubleshootingDialog(activity: ComponentActivity) {
         qualityRepository.startTroubleshootingUiFlow(activity)
     }
+
+    private fun countMissingPermissions(): Int =
+        servicePermissions.getStates().count { !it.isGranted }
 
     private fun SettingsSwitch.isAvailable(): Boolean =
         when (this) {

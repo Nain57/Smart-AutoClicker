@@ -19,6 +19,17 @@
 
     <string name="activity_scenario_title">Сценарії</string>
     <string name="activity_settings_title">Налаштування</string>
+    <string name="activity_permissions_title">Дозволи</string>
+    <string name="field_permissions_state_title">Стан дозволів</string>
+    <string name="field_permissions_state_all_granted">Усі надано</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="one">Бракує %1$d</item>
+        <item quantity="few">Бракує %1$d</item>
+        <item quantity="many">Бракує %1$d</item>
+        <item quantity="other">Бракує %1$d</item>
+    </plurals>
+    <string name="field_permission_granted">Надано</string>
+    <string name="field_permission_not_granted">Не надано</string>
     <string name="dialog_title_add_scenario">Новий сценарій</string>
     <string name="menu_item_title_search">Пошук</string>
     <string name="menu_item_title_settings">Налаштування</string>

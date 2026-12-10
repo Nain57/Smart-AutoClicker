@@ -40,12 +40,14 @@ dependencies {
 
     implementation(libs.airbnb.lottie.compose)
 
+    implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:backup"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:overlays"))
+    implementation(project(":core:common:permissions"))
     implementation(project(":core:common:quality"))
     implementation(project(":core:common:quick-settings-tile"))
     implementation(project(":core:common:revenue"))

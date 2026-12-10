@@ -19,6 +19,19 @@
 
     <string name="activity_scenario_title">السيناريوهات</string>
     <string name="activity_settings_title">الإعدادات</string>
+    <string name="activity_permissions_title">الأذونات</string>
+    <string name="field_permissions_state_title">حالة الأذونات</string>
+    <string name="field_permissions_state_all_granted">جميعها ممنوحة</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="zero">%1$d مفقود</item>
+        <item quantity="one">%1$d مفقود</item>
+        <item quantity="two">%1$d مفقودان</item>
+        <item quantity="few">%1$d مفقودة</item>
+        <item quantity="many">%1$d مفقودًا</item>
+        <item quantity="other">%1$d مفقود</item>
+    </plurals>
+    <string name="field_permission_granted">ممنوح</string>
+    <string name="field_permission_not_granted">غير ممنوح</string>
     <string name="dialog_title_add_scenario">سيناريو جديد</string>
     <string name="menu_item_title_search">بحث</string>
     <string name="menu_item_title_settings">الإعدادات</string>

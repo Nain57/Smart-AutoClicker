@@ -52,6 +52,9 @@ internal class PermissionsControllerImpl @Inject constructor(
         MutableStateFlow(null)
     internal val currentStep: StateFlow<PermissionFlowStep?> = _currentStep.asStateFlow()
 
+    /** True when the user has explicitly asked for the permissions: none of them can be skipped. */
+    private var isUserRequest: Boolean = false
+
     private var allGrantedCallback: (() -> Unit)? = null
     private var mandatoryDeniedCallback: (() -> Unit)? = null
 
@@ -78,9 +81,24 @@ internal class PermissionsControllerImpl @Inject constructor(
         onAllGranted: () -> Unit,
         onMandatoryDenied: (() -> Unit)?,
     ) {
+        startFlow(activity, permissions, onAllGranted, onMandatoryDenied, isUserRequest = false)
+    }
+
+    override fun startPermissionUiFlow(activity: ComponentActivity, permission: Permission) {
+        startFlow(activity, listOf(permission), onAllGranted = {}, onMandatoryDenied = null, isUserRequest = true)
+    }
+
+    private fun startFlow(
+        activity: ComponentActivity,
+        permissions: List<Permission>,
+        onAllGranted: () -> Unit,
+        onMandatoryDenied: (() -> Unit)?,
+        isUserRequest: Boolean,
+    ) {
         if (permissions.isEmpty()) return
 
         clear()
+        this.isUserRequest = isUserRequest
         allGrantedCallback = onAllGranted
         mandatoryDeniedCallback = onMandatoryDenied
         activityLifecycle = activity.lifecycle.also { it.addObserver(activityObserver) }
@@ -123,7 +141,7 @@ internal class PermissionsControllerImpl @Inject constructor(
         val nextPermission = permissionsRequestedLeft.popFirst()
 
         // This permission is optional and has already been requested, skip it
-        if (nextPermission.isOptionalAndRequestedBefore(context)) {
+        if (!isUserRequest && nextPermission.isOptionalAndRequestedBefore(context)) {
             Log.d(TAG, "Skipping already requested permission $nextPermission")
             handleNextPermission()
             return
@@ -150,6 +168,7 @@ internal class PermissionsControllerImpl @Inject constructor(
         clearCallbacks()
         _currentStep.value = null
         permissionsRequestedLeft.clear()
+        isUserRequest = false
     }
 
     private fun clearCallbacks() {

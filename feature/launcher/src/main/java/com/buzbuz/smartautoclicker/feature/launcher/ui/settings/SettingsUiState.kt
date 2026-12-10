@@ -26,6 +26,8 @@ data class SettingsUiState(
     val switches: List<Switch>,
     val showPrivacySettings: Boolean,
     val showRemoveAds: Boolean,
+    /** The number of permissions not granted yet. */
+    val missingPermissionsCount: Int,
 ) {
 
     data class Switch(

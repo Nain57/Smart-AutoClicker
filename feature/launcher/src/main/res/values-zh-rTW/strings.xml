@@ -19,6 +19,14 @@
 
     <string name="activity_scenario_title">情境</string>
     <string name="activity_settings_title">設定</string>
+    <string name="activity_permissions_title">權限</string>
+    <string name="field_permissions_state_title">權限狀態</string>
+    <string name="field_permissions_state_all_granted">全部已授予</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="other">缺少 %1$d 項</item>
+    </plurals>
+    <string name="field_permission_granted">已授予</string>
+    <string name="field_permission_not_granted">未授予</string>
     <string name="dialog_title_add_scenario">新增情境</string>
     <string name="menu_item_title_search">搜尋</string>
     <string name="menu_item_title_settings">設定</string>

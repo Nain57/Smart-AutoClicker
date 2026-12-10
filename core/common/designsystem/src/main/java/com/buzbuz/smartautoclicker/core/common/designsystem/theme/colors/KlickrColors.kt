@@ -41,6 +41,7 @@ data class KlickrColors(
     val fadeBackground: Color,
     val warning: Color,
     val warningContainer: Color,
+    val success: Color,
 )
 
 @Immutable
@@ -76,6 +77,7 @@ internal val LightKlickrColors = KlickrColors(
     fadeBackground = Color(0xBBFFFFFF),
     warning = Color(0xFF9A6200),
     warningContainer = Color(0xFFFFE6C2),
+    success = Color(0xFF007E2B),
 )
 
 internal val DarkKlickrColors = LightKlickrColors.copy(
@@ -91,6 +93,7 @@ internal val DarkKlickrColors = LightKlickrColors.copy(
     fadeBackground = Color(0xBB000000),
     warning = Color(0xFFFFC266),
     warningContainer = Color(0xFF3A2E14),
+    success = Color(0xFF05A142),
 )
 
 internal val LocalKlickrColors = staticCompositionLocalOf { LightKlickrColors }

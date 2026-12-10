@@ -19,6 +19,16 @@
 
     <string name="activity_scenario_title">Scénarios</string>
     <string name="activity_settings_title">Paramètres</string>
+    <string name="activity_permissions_title">Permissions</string>
+    <string name="field_permissions_state_title">État des permissions</string>
+    <string name="field_permissions_state_all_granted">Toutes accordées</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="one">%1$d manquante</item>
+        <item quantity="many">%1$d manquantes</item>
+        <item quantity="other">%1$d manquantes</item>
+    </plurals>
+    <string name="field_permission_granted">Accordée</string>
+    <string name="field_permission_not_granted">Non accordée</string>
     <string name="dialog_title_add_scenario">Nouveau scénario</string>
     <string name="menu_item_title_search">Rechercher</string>
     <string name="menu_item_title_settings">Paramètres</string>

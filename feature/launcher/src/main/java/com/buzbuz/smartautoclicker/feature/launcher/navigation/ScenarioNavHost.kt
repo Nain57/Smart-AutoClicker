@@ -41,6 +41,7 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.migration.Condi
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameRoute
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.rename.ScenarioRenameScreen
 import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.SettingsScreen
+import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.permissions.PermissionsScreen
 
 import kotlinx.serialization.Serializable
 
@@ -55,6 +56,9 @@ internal data object ConditionsMigrationRoute
 
 @Serializable
 internal data object SettingsRoute
+
+@Serializable
+internal data object PermissionsRoute
 
 /**
  * Screens of the [com.buzbuz.smartautoclicker.scenarios.ScenarioActivity].
@@ -118,7 +122,13 @@ fun ScenarioNavHost(
             )
         }
         composable<SettingsRoute> {
-            SettingsScreen(onNavigateUp = { navController.popBackStack<SettingsRoute>(inclusive = true) })
+            SettingsScreen(
+                onNavigateUp = { navController.popBackStack<SettingsRoute>(inclusive = true) },
+                onPermissionsClick = { navController.navigate(PermissionsRoute) },
+            )
+        }
+        composable<PermissionsRoute> {
+            PermissionsScreen(onNavigateUp = { navController.popBackStack<PermissionsRoute>(inclusive = true) })
         }
         dialog<ScenarioCreationRoute>(dialogProperties = SheetDialogProperties) {
             SheetDialogContainer {

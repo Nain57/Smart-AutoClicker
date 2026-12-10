@@ -35,9 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
@@ -55,16 +58,20 @@ import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNa
 @Composable
 fun SettingsScreen(
     onNavigateUp: () -> Unit,
+    onPermissionsClick: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current as? ComponentActivity
     val context = LocalContext.current
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshPermissions() }
+
     Settings(
         uiState = uiState,
         onNavigateUp = dropUnlessResumed(block = onNavigateUp),
         onSwitchClick = viewModel::toggle,
+        onPermissionsClick = dropUnlessResumed(block = onPermissionsClick),
         onPrivacySettingsClick = dropUnlessResumed { activity?.let(viewModel::showPrivacySettings) },
         onRemoveAdsClick = dropUnlessResumed { context.getRevenueNavigator().startPurchaseActivity(context) },
         onTroubleshootingClick = dropUnlessResumed { activity?.let(viewModel::showTroubleshootingDialog) },
@@ -78,6 +85,7 @@ internal fun Settings(
     uiState: SettingsUiState?,
     onNavigateUp: () -> Unit,
     onSwitchClick: (SettingsSwitch) -> Unit,
+    onPermissionsClick: () -> Unit,
     onPrivacySettingsClick: () -> Unit,
     onRemoveAdsClick: () -> Unit,
     onTroubleshootingClick: () -> Unit,
@@ -121,6 +129,24 @@ internal fun Settings(
                     )
                 }
 
+                HorizontalFieldDivider()
+                SelectorField(
+                    title = stringResource(R.string.field_permissions_state_title),
+                    description = FieldDescription.Single(
+                        if (uiState.missingPermissionsCount == 0) {
+                            stringResource(R.string.field_permissions_state_all_granted)
+                        } else {
+                            pluralStringResource(
+                                R.plurals.field_permissions_state_missing,
+                                uiState.missingPermissionsCount,
+                                uiState.missingPermissionsCount,
+                            )
+                        }
+                    ),
+                    isError = uiState.missingPermissionsCount != 0,
+                    onClick = onPermissionsClick,
+                )
+
                 if (uiState.showPrivacySettings) {
                     HorizontalFieldDivider()
                     SelectorField(title = stringResource(R.string.field_privacy), onClick = onPrivacySettingsClick)
@@ -152,9 +178,11 @@ private fun SettingsPreview() {
                 },
                 showPrivacySettings = true,
                 showRemoveAds = true,
+                missingPermissionsCount = 1,
             ),
             onNavigateUp = {},
             onSwitchClick = {},
+            onPermissionsClick = {},
             onPrivacySettingsClick = {},
             onRemoveAdsClick = {},
             onTroubleshootingClick = {},
