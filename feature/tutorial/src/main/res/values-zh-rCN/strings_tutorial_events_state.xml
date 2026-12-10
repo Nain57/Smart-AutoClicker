@@ -66,14 +66,10 @@
 
     <string name="message_tutorial_events_state_step_14">选择操作类型"更改事件状态"。</string>
 
-    <string name="message_tutorial_events_state_step_15">此操作允许你在该事件被触发时更改场景中任意事件的状态。点击
-        "无变化"字段以选择要更改的事件。</string>
-
-    <string name="message_tutorial_events_state_step_16">对于列表中的每个事件，可以设置以下三种状态之一：\n• 启用：事件
-        变为活动状态，每帧都会被检查 \n• 禁用：事件变为非活动状态，完全跳过 \n• 反转：每次在活动和非活动之间切换
-        \n\n由于蓝色刚刚被点击，启用红色目标事件并禁用所有其他事件。完成后点击"下一步"。</string>
-    <string name="message_tutorial_events_state_step_16_secondary">每个事件行显示三个选项：启用、禁用和切换。点击你希望
-        在执行此操作时应用的选项。</string>
+    <string name="message_tutorial_events_state_step_15">该事件被触发时，此操作会更改场景中分组和事件的状态。对于列表中的每个事件，可以选择以下三种状态之一：\n•
+        启用：事件变为活动状态，每帧都会被检查 \n• 反转：每次在活动和非活动之间切换 \n• 禁用：事件变为非活动状态，完全跳过
+        \n\n由于蓝色刚刚被点击，启用红色目标事件并禁用所有其他事件。不要更改分组，否则其所有事件都会受到影响。完成后点击\"下一步\"，然后保存该操作。</string>
+    <string name="message_tutorial_events_state_step_15_secondary">每一行显示三个按钮：启用、反转和禁用。点击你希望在执行此操作时应用的选项。</string>
 
     <string name="message_tutorial_events_state_step_17">完美！保存蓝色目标事件。</string>
 
@@ -85,8 +81,7 @@
     <string name="message_tutorial_events_state_step_20">现在添加"更改事件状态"操作，使得点击此目标时启用下一个目标的事件
         并禁用其他事件。点击操作区域。</string>
 
-    <string name="message_tutorial_events_state_step_21">设置切换：启用绿色目标并禁用所有其他目标。完成后点击
-        "下一步"。</string>
+    <string name="message_tutorial_events_state_step_21">设置切换：启用绿色目标并禁用所有其他目标。完成后点击\"下一步\"，然后保存该操作。</string>
 
     <string name="message_tutorial_events_state_step_22">干得好！现在打开绿色目标事件，以同样的方式进行配置。</string>
 
@@ -96,8 +91,7 @@
     <string name="message_tutorial_events_state_step_24">现在添加"更改事件状态"操作，使得点击绿色目标时启用黄色目标的事件
         并禁用其他事件。点击操作区域。</string>
 
-    <string name="message_tutorial_events_state_step_25">设置切换：启用黄色目标并禁用所有其他目标。完成后点击
-        "下一步"。</string>
+    <string name="message_tutorial_events_state_step_25">设置切换：启用黄色目标并禁用所有其他目标。完成后点击\"下一步\"，然后保存该操作。</string>
 
     <string name="message_tutorial_events_state_step_26">快完成了！打开黄色目标事件以完成配置。</string>
 
@@ -108,7 +102,7 @@
         起点：启用蓝色目标并禁用所有其他目标。点击操作区域。</string>
 
     <string name="message_tutorial_events_state_step_29">设置切换：启用蓝色目标并禁用所有其他目标。这样序列将无限循环。
-        完成后点击"下一步"。</string>
+        完成后点击\"下一步\"，然后保存该操作。</string>
 
     <string name="message_tutorial_events_state_step_30">所有事件现在已完全配置完毕。保存场景以应用更改。</string>
 

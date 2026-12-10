@@ -188,26 +188,15 @@ object EventsStateTutorial : TutorialItem {
                         MonitoredViewType.ACTION_TYPE_DIALOG_TOGGLE_EVENT_ACTION,
                     ),
                 ),
-                // Toggle Event dialog: blue target: explain toggle dialog, select changes
+                // Toggle Event dialog: blue target: explain the 3 values, enable red, disable others, then save
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_events_state_step_15,
-                    stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.TOGGLE_EVENT,
-                    ),
-                    stepEndCondition = TutorialStepEndCondition.MonitoredViewClicked(
-                        MonitoredViewType.TOGGLE_EVENT_DIALOG_SELECT_TOGGLES,
-                    ),
-                ),
-                // Toggle selection: blue target: enable red, disable others. Secondary show toggle ui and explain the
-                // 3 values
-                TutorialStep.TutorialOverlay(
-                    contentTextResId = R.string.message_tutorial_events_state_step_16,
                     image = TutorialStepImage(
                         imageResId = R.drawable.tutorial_instructions_toggle_event,
-                        imageDescResId = R.string.message_tutorial_events_state_step_16_secondary,
+                        imageDescResId = R.string.message_tutorial_events_state_step_15_secondary,
                     ),
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT_TOGGLES,
+                        MonitoredOverlayType.TOGGLE_EVENT,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
@@ -249,11 +238,11 @@ object EventsStateTutorial : TutorialItem {
                         MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS,
                     ),
                 ),
-                // Toggle selection: red target: enable green, disable others
+                // Toggle Event dialog: red target: enable green, disable others
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_events_state_step_21,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT_TOGGLES,
+                        MonitoredOverlayType.TOGGLE_EVENT,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
@@ -285,11 +274,11 @@ object EventsStateTutorial : TutorialItem {
                         MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS,
                     ),
                 ),
-                // Toggle selection: green target: enable yellow, disable others
+                // Toggle Event dialog: green target: enable yellow, disable others
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_events_state_step_25,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT_TOGGLES,
+                        MonitoredOverlayType.TOGGLE_EVENT,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),
@@ -321,11 +310,11 @@ object EventsStateTutorial : TutorialItem {
                         MonitoredViewType.EVENT_DIALOG_FIELD_ACTIONS,
                     ),
                 ),
-                // Toggle selection: yellow target: enable blue (as we want to loop) and disable others
+                // Toggle Event dialog: yellow target: enable blue (as we want to loop) and disable others
                 TutorialStep.TutorialOverlay(
                     contentTextResId = R.string.message_tutorial_events_state_step_29,
                     stepStartCondition = TutorialStepStartCondition.MonitoredOverlayDisplayed(
-                        MonitoredOverlayType.EVENT_TOGGLES,
+                        MonitoredOverlayType.TOGGLE_EVENT,
                     ),
                     stepEndCondition = TutorialStepEndCondition.NextButton,
                 ),

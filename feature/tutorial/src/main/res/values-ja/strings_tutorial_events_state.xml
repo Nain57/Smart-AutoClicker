@@ -50,11 +50,10 @@
 
     <string name="message_tutorial_events_state_step_14">アクションタイプ「イベントの状態を変更する」を選択してください。</string>
 
-    <string name="message_tutorial_events_state_step_15">このアクションを使うと、このイベントが発動したときにシナリオ内の任意のイベントの状態を変更できます。「変更なし」フィールドをタップして変更するイベントを選びましょう。</string>
-
-    <string name="message_tutorial_events_state_step_16">リスト内の各イベントに3つの状態のいずれかを設定できます：
-        \n• 有効化：イベントがアクティブになり毎フレームチェックされます \n• 無効化：イベントが非アクティブになり完全にスキップされます \n• 反転：毎回アクティブと非アクティブを切り替えます \n\n青がクリックされたので、赤いターゲットのイベントを有効にして他をすべて無効にしてください。完了したら「次へ」をタップしてください。</string>
-    <string name="message_tutorial_events_state_step_16_secondary">各イベント行には「有効化」「無効化」「切替」の3つのオプションが表示されます。このアクションが実行されたときに適用したいものをタップしてください。</string>
+    <string name="message_tutorial_events_state_step_15">このアクションは、このイベントが発動したときにシナリオ内のグループとイベントの状態を変更します。リスト内の各イベントに3つの状態のいずれかを設定できます：
+        \n• 有効化：イベントがアクティブになり毎フレームチェックされます \n• 反転：毎回アクティブと非アクティブを切り替えます \n• 無効化：イベントが非アクティブになり完全にスキップされます
+        \n\n青がクリックされたので、赤いターゲットのイベントを有効にして他をすべて無効にしてください。グループは変更しないでください。変更するとそのすべてのイベントに影響します。完了したら「次へ」をタップし、アクションを保存してください。</string>
+    <string name="message_tutorial_events_state_step_15_secondary">各行には「有効化」「反転」「無効化」の3つのボタンが表示されます。このアクションが実行されたときに適用したいものをタップしてください。</string>
 
     <string name="message_tutorial_events_state_step_17">完璧です！青いターゲットのイベントを保存してください。</string>
 
@@ -64,7 +63,7 @@
 
     <string name="message_tutorial_events_state_step_20">このターゲットをクリックしたときに次のターゲットのイベントを有効にして他を無効にする「イベントの状態を変更する」アクションを追加してください。アクションエリアをタップしてください。</string>
 
-    <string name="message_tutorial_events_state_step_21">切替を設定してください：緑のターゲットを有効にして他をすべて無効にしてください。完了したら「次へ」をタップしてください。</string>
+    <string name="message_tutorial_events_state_step_21">切替を設定してください：緑のターゲットを有効にして他をすべて無効にしてください。完了したら「次へ」をタップし、アクションを保存してください。</string>
 
     <string name="message_tutorial_events_state_step_22">よくできました！次は緑のターゲットのイベントを開いて同じように設定してください。</string>
 
@@ -72,7 +71,7 @@
 
     <string name="message_tutorial_events_state_step_24">緑のターゲットをクリックしたときに黄色のターゲットのイベントを有効にして他を無効にする「イベントの状態を変更する」アクションを追加してください。アクションエリアをタップしてください。</string>
 
-    <string name="message_tutorial_events_state_step_25">切替を設定してください：黄色のターゲットを有効にして他をすべて無効にしてください。完了したら「次へ」をタップしてください。</string>
+    <string name="message_tutorial_events_state_step_25">切替を設定してください：黄色のターゲットを有効にして他をすべて無効にしてください。完了したら「次へ」をタップし、アクションを保存してください。</string>
 
     <string name="message_tutorial_events_state_step_26">もう少しです！設定を完了するために黄色のターゲットのイベントを開いてください。</string>
 
@@ -80,7 +79,7 @@
 
     <string name="message_tutorial_events_state_step_28">黄色のターゲットのイベントにも「イベントの状態を変更する」アクションを追加してください。黄色をクリックしたら最初に戻りたいので：青いターゲットを有効にして他をすべて無効にしてください。アクションエリアをタップしてください。</string>
 
-    <string name="message_tutorial_events_state_step_29">切替を設定してください：青いターゲットを有効にして他をすべて無効にしてください。これにより、シーケンスが無限に繰り返されます。完了したら「次へ」をタップしてください。</string>
+    <string name="message_tutorial_events_state_step_29">切替を設定してください：青いターゲットを有効にして他をすべて無効にしてください。これにより、シーケンスが無限に繰り返されます。完了したら「次へ」をタップし、アクションを保存してください。</string>
 
     <string name="message_tutorial_events_state_step_30">すべてのイベントの設定が完了しました。変更を適用するにはシナリオを保存してください。</string>
 

@@ -66,14 +66,10 @@
 
     <string name="message_tutorial_events_state_step_14">選擇動作類型「變更事件狀態」。</string>
 
-    <string name="message_tutorial_events_state_step_15">此動作允許你在該事件被觸發時更改情境中任意事件的狀態。點擊
-        「無變化」欄位以選擇要更改的事件。</string>
-
-    <string name="message_tutorial_events_state_step_16">對於清單中的每個事件，可以設定以下三種狀態之一：\n• 啟用：事件
-        變為活動狀態，每幀都會被檢查 \n• 停用：事件變為非活動狀態，完全跳過 \n• 反轉：每次在活動和非活動之間切換
-        \n\n由於藍色剛剛被點擊，啟用紅色目標事件並停用所有其他事件。完成後點擊「下一步」。</string>
-    <string name="message_tutorial_events_state_step_16_secondary">每個事件列顯示三個選項：啟用、停用和切換。點擊你希望
-        在執行此動作時套用的選項。</string>
+    <string name="message_tutorial_events_state_step_15">該事件被觸發時，此動作會更改情境中群組和事件的狀態。對於清單中的每個事件，可以選擇以下三種狀態之一：\n•
+        啟用：事件變為活動狀態，每幀都會被檢查 \n• 反轉：每次在活動和非活動之間切換 \n• 停用：事件變為非活動狀態，完全跳過
+        \n\n由於藍色剛剛被點擊，啟用紅色目標事件並停用所有其他事件。不要更改群組，否則其所有事件都會受到影響。完成後點擊「下一步」，然後儲存該動作。</string>
+    <string name="message_tutorial_events_state_step_15_secondary">每一列顯示三個按鈕：啟用、反轉和停用。點擊你希望在執行此動作時套用的選項。</string>
 
     <string name="message_tutorial_events_state_step_17">完美！儲存藍色目標事件。</string>
 
@@ -85,8 +81,7 @@
     <string name="message_tutorial_events_state_step_20">現在新增「變更事件狀態」動作，使得點擊此目標時啟用下一個目標的事件
         並停用其他事件。點擊動作區域。</string>
 
-    <string name="message_tutorial_events_state_step_21">設定切換：啟用綠色目標並停用所有其他目標。完成後點擊
-        「下一步」。</string>
+    <string name="message_tutorial_events_state_step_21">設定切換：啟用綠色目標並停用所有其他目標。完成後點擊「下一步」，然後儲存該動作。</string>
 
     <string name="message_tutorial_events_state_step_22">做得好！現在開啟綠色目標事件，以同樣的方式進行設定。</string>
 
@@ -96,8 +91,7 @@
     <string name="message_tutorial_events_state_step_24">現在新增「變更事件狀態」動作，使得點擊綠色目標時啟用黃色目標的事件
         並停用其他事件。點擊動作區域。</string>
 
-    <string name="message_tutorial_events_state_step_25">設定切換：啟用黃色目標並停用所有其他目標。完成後點擊
-        「下一步」。</string>
+    <string name="message_tutorial_events_state_step_25">設定切換：啟用黃色目標並停用所有其他目標。完成後點擊「下一步」，然後儲存該動作。</string>
 
     <string name="message_tutorial_events_state_step_26">快完成了！開啟黃色目標事件以完成設定。</string>
 
@@ -108,7 +102,7 @@
         起點：啟用藍色目標並停用所有其他目標。點擊動作區域。</string>
 
     <string name="message_tutorial_events_state_step_29">設定切換：啟用藍色目標並停用所有其他目標。這樣序列將無限循環。
-        完成後點擊「下一步」。</string>
+        完成後點擊「下一步」，然後儲存該動作。</string>
 
     <string name="message_tutorial_events_state_step_30">所有事件現在已完全設定完畢。儲存情境以套用變更。</string>
 

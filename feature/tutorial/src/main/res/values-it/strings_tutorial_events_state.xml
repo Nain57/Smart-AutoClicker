@@ -79,17 +79,15 @@
 
     <string name="message_tutorial_events_state_step_14">Seleziona il tipo di azione \"Cambia stato evento\".</string>
 
-    <string name="message_tutorial_events_state_step_15">Questa azione ti permette di cambiare lo stato di qualsiasi
-        Evento nel tuo scenario quando questo Evento viene attivato. Tocca il campo \"Nessuna modifica\" per selezionare
-        quali Eventi modificare.</string>
-
-    <string name="message_tutorial_events_state_step_16">Per ogni Evento nella lista, puoi impostare uno di tre stati:
-        \n• Abilita: l\'Evento diventa attivo e verrà controllato ad ogni fotogramma \n• Disabilita: l\'Evento diventa
-        inattivo e viene saltato completamente \n• Invertire: alterna tra attivo e inattivo ogni volta \n\nPoiché blu è
-        stato appena cliccato, abilita l\'Evento del bersaglio rosso e disabilita tutti gli altri. Tocca Avanti quando
-        hai finito.</string>
-    <string name="message_tutorial_events_state_step_16_secondary">Ogni riga Evento mostra tre opzioni: Abilita,
-        Disabilita e Commuta. Tocca quella che vuoi applicare quando questa azione viene eseguita.</string>
+    <string name="message_tutorial_events_state_step_15">Questa azione cambia lo stato dei gruppi e degli Eventi del tuo
+        scenario quando questo Evento viene attivato. Per ogni Evento nella lista, puoi scegliere uno di tre stati: \n•
+        Abilita: l\'Evento diventa attivo e viene controllato ad ogni fotogramma \n• Inverti: alterna tra attivo e
+        inattivo ogni volta \n• Disabilita: l\'Evento diventa inattivo e viene saltato completamente \n\nPoiché blu è
+        stato appena cliccato, abilita l\'Evento del bersaglio rosso e disabilita tutti gli altri. Non modificare il
+        gruppo, altrimenti tutti i suoi Eventi ne sarebbero influenzati. Tocca Avanti quando hai finito, poi salva
+        l\'azione.</string>
+    <string name="message_tutorial_events_state_step_15_secondary">Ogni riga mostra tre pulsanti: Abilita, Inverti e
+        Disabilita. Tocca quello che vuoi applicare quando questa azione viene eseguita.</string>
 
     <string name="message_tutorial_events_state_step_17">Perfetto! Salva l\'Evento del bersaglio blu.</string>
 
@@ -105,7 +103,7 @@
         disabilitati. Tocca l\'area Azioni.</string>
 
     <string name="message_tutorial_events_state_step_21">Imposta le attivazioni: abilita il bersaglio verde e disabilita
-        tutti gli altri. Tocca Avanti quando hai finito.</string>
+        tutti gli altri. Tocca Avanti quando hai finito, poi salva l\'azione.</string>
 
     <string name="message_tutorial_events_state_step_22">Ottimo lavoro! Ora apri l\'Evento del bersaglio verde per
         configurarlo nello stesso modo.</string>
@@ -118,7 +116,7 @@
         disabilitati. Tocca l\'area Azioni.</string>
 
     <string name="message_tutorial_events_state_step_25">Imposta le attivazioni: abilita il bersaglio giallo e
-        disabilita tutti gli altri. Tocca Avanti quando hai finito.</string>
+        disabilita tutti gli altri. Tocca Avanti quando hai finito, poi salva l\'azione.</string>
 
     <string name="message_tutorial_events_state_step_26">Quasi finito! Apri l\'Evento del bersaglio giallo per
         completare la configurazione.</string>
@@ -131,7 +129,8 @@
         blu e disabilita tutti gli altri. Tocca l\'area Azioni.</string>
 
     <string name="message_tutorial_events_state_step_29">Imposta le attivazioni: abilita il bersaglio blu e disabilita
-        tutti gli altri. In questo modo, la sequenza si ripeterà indefinitamente. Tocca Avanti quando hai finito.</string>
+        tutti gli altri. In questo modo, la sequenza si ripeterà indefinitamente. Tocca Avanti quando hai finito, poi
+        salva l\'azione.</string>
 
     <string name="message_tutorial_events_state_step_30">Tutti gli Eventi sono ora completamente configurati. Salva il
         tuo Scenario per applicare le modifiche.</string>

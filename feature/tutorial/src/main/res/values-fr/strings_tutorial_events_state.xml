@@ -81,17 +81,15 @@
 
     <string name="message_tutorial_events_state_step_14">Sélectionnez le type d\'action « État d\'évènement ».</string>
 
-    <string name="message_tutorial_events_state_step_15">Cette action vous permet de modifier l\'état de n\'importe quel
-        Évènement de votre scénario lorsque cet Évènement est déclenché. Appuyez sur le champ « Aucun changement » pour
-        choisir quels Évènements modifier.</string>
-
-    <string name="message_tutorial_events_state_step_16">Pour chaque Évènement de la liste, vous pouvez définir l\'un
-        des trois états : \n• Activer : l\'Évènement devient actif et sera vérifié à chaque image \n• Désactiver :
-        l\'Évènement devient inactif et est entièrement ignoré \n• Inverser : alterne entre actif et inactif à chaque
-        fois \n\nPuisque bleu vient d\'être cliqué, activez l\'Évènement de la cible rouge et désactivez tous les
-        autres. Appuyez sur Suivant quand vous avez terminé.</string>
-    <string name="message_tutorial_events_state_step_16_secondary">Chaque ligne d\'Évènement affiche trois options :
-        Activer, Désactiver et Basculer. Appuyez sur celle que vous souhaitez appliquer lors de l\'exécution de cette
+    <string name="message_tutorial_events_state_step_15">Cette action modifie l\'état des groupes et des Évènements de
+        votre scénario lorsque cet Évènement est déclenché. Pour chaque Évènement de la liste, vous pouvez choisir l\'un
+        des trois états : \n• Activer : l\'Évènement devient actif et est vérifié à chaque image \n• Inverser : alterne
+        entre actif et inactif à chaque fois \n• Désactiver : l\'Évènement devient inactif et est entièrement ignoré
+        \n\nPuisque bleu vient d\'être cliqué, activez l\'Évènement de la cible rouge et désactivez tous les autres. Ne
+        modifiez pas le groupe, sinon tous ses Évènements seraient affectés. Appuyez sur Suivant quand vous avez
+        terminé, puis enregistrez l\'action.</string>
+    <string name="message_tutorial_events_state_step_15_secondary">Chaque ligne affiche trois boutons : Activer,
+        Inverser et Désactiver. Appuyez sur celui que vous souhaitez appliquer lors de l\'exécution de cette
         action.</string>
 
     <string name="message_tutorial_events_state_step_17">Parfait ! Enregistrez l\'Évènement de la cible bleue.</string>
@@ -107,8 +105,8 @@
         que, quand cette cible est cliquée, l\'Évènement de la prochaine cible soit activé et les autres désactivés.
         Appuyez sur la zone Actions.</string>
 
-    <string name="message_tutorial_events_state_step_21">Définissez les changements : activez la cible verte et désactivez
-        toutes les autres. Appuyez sur Suivant quand vous avez terminé.</string>
+    <string name="message_tutorial_events_state_step_21">Définissez les changements : activez la cible verte et
+        désactivez toutes les autres. Appuyez sur Suivant quand vous avez terminé, puis enregistrez l\'action.</string>
 
     <string name="message_tutorial_events_state_step_22">Bien joué ! Ouvrez maintenant l\'Évènement de la cible verte
         pour le configurer de la même façon.</string>
@@ -120,8 +118,8 @@
         que, quand la cible verte est cliquée, l\'Évènement de la cible jaune soit activé et les autres désactivés.
         Appuyez sur la zone Actions.</string>
 
-    <string name="message_tutorial_events_state_step_25">Définissez les changements : activez la cible jaune et désactivez
-        toutes les autres. Appuyez sur Suivant quand vous avez terminé.</string>
+    <string name="message_tutorial_events_state_step_25">Définissez les changements : activez la cible jaune et
+        désactivez toutes les autres. Appuyez sur Suivant quand vous avez terminé, puis enregistrez l\'action.</string>
 
     <string name="message_tutorial_events_state_step_26">Presque fini ! Ouvrez l\'Évènement de la cible jaune pour
         terminer la configuration.</string>
@@ -133,8 +131,9 @@
         l\'Évènement de la cible jaune. Quand jaune est cliqué, nous voulons revenir au début : activez la cible bleue
         et désactivez toutes les autres. Appuyez sur la zone Actions.</string>
 
-    <string name="message_tutorial_events_state_step_29">Définissez les changements : activez la cible bleue et désactivez
-        toutes les autres. Ainsi, la séquence bouclera indéfiniment. Appuyez sur Suivant quand vous avez terminé.</string>
+    <string name="message_tutorial_events_state_step_29">Définissez les changements : activez la cible bleue et
+        désactivez toutes les autres. Ainsi, la séquence bouclera indéfiniment. Appuyez sur Suivant quand vous avez
+        terminé, puis enregistrez l\'action.</string>
 
     <string name="message_tutorial_events_state_step_30">Tous les Évènements sont maintenant entièrement configurés.
         Enregistrez votre Scénario pour appliquer les modifications.</string>

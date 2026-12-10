@@ -77,15 +77,14 @@
 
     <string name="message_tutorial_events_state_step_14">Select the \"Change event state\" action type.</string>
 
-    <string name="message_tutorial_events_state_step_15">This action lets you change the state of any Event in your
-        scenario when this Event is triggered. Tap the \"No changes\" field to select which Events to change.</string>
-
-    <string name="message_tutorial_events_state_step_16">For each Event in the list, you can set one of three states:
-        \n• Enable: the Event becomes active and will be checked on every frame \n• Disable: the Event becomes inactive
-        and is skipped entirely \n• Invert: switches between active and inactive each time \n\nSince blue was just
-        clicked, enable the red target Event and disable all the others. Tap Next when you are done.</string>
-    <string name="message_tutorial_events_state_step_16_secondary">Each Event row shows three options: Enable, Disable,
-        and Toggle. Tap the one you want to apply when this action is executed.</string>
+    <string name="message_tutorial_events_state_step_15">This action changes the state of the groups and Events of your
+        scenario when this Event is triggered. For each Event in the list, you can pick one of three states: \n• Enable:
+        the Event becomes active and is checked on every frame \n• Invert: switches between active and inactive each
+        time \n• Disable: the Event becomes inactive and is skipped entirely \n\nSince blue was just clicked, enable the
+        red target Event and disable all the others. Leave the group unchanged, or all of its Events would be affected.
+        Tap Next when you are done, then save the action.</string>
+    <string name="message_tutorial_events_state_step_15_secondary">Each row shows three buttons: Enable, Invert and
+        Disable. Tap the one you want to apply when this action is executed.</string>
 
     <string name="message_tutorial_events_state_step_17">Perfect! Save the blue target Event.</string>
 
@@ -99,7 +98,7 @@
         clicked, the next target\'s Event is enabled and the others are disabled. Tap the Actions area.</string>
 
     <string name="message_tutorial_events_state_step_21">Set the toggles: enable the green target and disable all the
-        others. Tap Next when you are done.</string>
+        others. Tap Next when you are done, then save the action.</string>
 
     <string name="message_tutorial_events_state_step_22">Good job! Now open the green target Event to configure it the
         same way.</string>
@@ -111,7 +110,7 @@
         is clicked, the yellow target\'s Event is enabled and the others are disabled. Tap the Actions area.</string>
 
     <string name="message_tutorial_events_state_step_25">Set the toggles: enable the yellow target and disable all the
-        others. Tap Next when you are done.</string>
+        others. Tap Next when you are done, then save the action.</string>
 
     <string name="message_tutorial_events_state_step_26">Almost done! Open the yellow target Event to finish the
         configuration.</string>
@@ -124,7 +123,8 @@
         others. Tap the Actions area.</string>
 
     <string name="message_tutorial_events_state_step_29">Set the toggles: enable the blue target and disable all the
-        others. This way, the sequence will loop indefinitely. Tap Next when you are done.</string>
+        others. This way, the sequence will loop indefinitely. Tap Next when you are done, then save the
+        action.</string>
 
     <string name="message_tutorial_events_state_step_30">All Events are now fully configured. Save your Scenario to
         apply the changes.</string>

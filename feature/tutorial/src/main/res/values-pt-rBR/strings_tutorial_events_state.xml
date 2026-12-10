@@ -78,16 +78,14 @@
 
     <string name="message_tutorial_events_state_step_14">Selecione o tipo de ação \"Alterar estado do evento\".</string>
 
-    <string name="message_tutorial_events_state_step_15">Esta ação permite alterar o estado de qualquer Evento do seu
-        cenário quando este Evento for acionado. Toque no campo \"Nenhuma alteração\" para selecionar quais Eventos
-        alterar.</string>
-
-    <string name="message_tutorial_events_state_step_16">Para cada Evento da lista, você pode definir um de três
-        estados: \n• Ativar: o Evento fica ativo e será verificado em cada quadro \n• Desativar: o Evento fica inativo
-        e é completamente ignorado \n• Inverter: alterna entre ativo e inativo a cada vez \n\nComo azul acabou de ser
-        clicado, ative o Evento do alvo vermelho e desative todos os outros. Toque em Próximo quando terminar.</string>
-    <string name="message_tutorial_events_state_step_16_secondary">Cada linha de Evento mostra três opções: Ativar,
-        Desativar e Alternar. Toque na que deseja aplicar quando esta ação for executada.</string>
+    <string name="message_tutorial_events_state_step_15">Esta ação altera o estado dos grupos e Eventos do seu cenário
+        quando este Evento for acionado. Para cada Evento da lista, você pode escolher um de três estados: \n• Ativar: o
+        Evento fica ativo e é verificado em cada quadro \n• Inverter: alterna entre ativo e inativo a cada vez \n•
+        Desativar: o Evento fica inativo e é completamente ignorado \n\nComo azul acabou de ser clicado, ative o Evento
+        do alvo vermelho e desative todos os outros. Não altere o grupo, ou todos os seus Eventos seriam afetados. Toque
+        em Próximo quando terminar e depois salve a ação.</string>
+    <string name="message_tutorial_events_state_step_15_secondary">Cada linha mostra três botões: Ativar, Inverter e
+        Desativar. Toque no que deseja aplicar quando esta ação for executada.</string>
 
     <string name="message_tutorial_events_state_step_17">Perfeito! Salve o Evento do alvo azul.</string>
 
@@ -101,7 +99,7 @@
         este alvo for clicado, o Evento do próximo alvo seja ativado e os outros desativados. Toque na área Ações.</string>
 
     <string name="message_tutorial_events_state_step_21">Defina as alternâncias: ative o alvo verde e desative todos os
-        outros. Toque em Próximo quando terminar.</string>
+        outros. Toque em Próximo quando terminar e depois salve a ação.</string>
 
     <string name="message_tutorial_events_state_step_22">Bom trabalho! Agora abra o Evento do alvo verde para
         configurá-lo da mesma forma.</string>
@@ -113,7 +111,7 @@
         alvo verde for clicado, o Evento do alvo amarelo seja ativado e os outros desativados. Toque na área Ações.</string>
 
     <string name="message_tutorial_events_state_step_25">Defina as alternâncias: ative o alvo amarelo e desative todos
-        os outros. Toque em Próximo quando terminar.</string>
+        os outros. Toque em Próximo quando terminar e depois salve a ação.</string>
 
     <string name="message_tutorial_events_state_step_26">Quase pronto! Abra o Evento do alvo amarelo para concluir a
         configuração.</string>
@@ -126,7 +124,8 @@
         Toque na área Ações.</string>
 
     <string name="message_tutorial_events_state_step_29">Defina as alternâncias: ative o alvo azul e desative todos os
-        outros. Dessa forma, a sequência se repetirá indefinidamente. Toque em Próximo quando terminar.</string>
+        outros. Dessa forma, a sequência se repetirá indefinidamente. Toque em Próximo quando terminar e depois salve a
+        ação.</string>
 
     <string name="message_tutorial_events_state_step_30">Todos os Eventos estão agora completamente configurados. Salve
         seu Cenário para aplicar as alterações.</string>
