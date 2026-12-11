@@ -376,6 +376,89 @@ class GestureFingerStateTests {
         assertEquals(listOf(press(0f, 0f), moveTo(200f, 0f, durationMs = 200L)), state.motions)
     }
 
+    // --- Event times ---
+
+    @Test
+    fun moveInSamePressMillisecond_startsOnNextEvent() {
+        val state = newState(x = 0f, y = 0f, timeMs = 100L)
+
+        state.move(50f, 0f, timeMs = 100L)
+        assertEquals(listOf(press(0f, 0f)), state.motions)
+
+        state.move(100f, 0f, timeMs = 120L)
+        assertEquals(listOf(press(0f, 0f), moveTo(100f, 0f, durationMs = 20L)), state.motions)
+    }
+
+    @Test
+    fun moveInSameMillisecondAsWaitEnd_startsOnNextEvent() {
+        val state = newState(x = 10f, y = 10f, timeMs = 0L)
+        state.move(11f, 10f, timeMs = 250L)
+
+        state.move(100f, 10f, timeMs = 250L)
+        assertEquals(listOf(press(10f, 10f), wait(durationMs = 250L)), state.motions)
+
+        state.move(150f, 10f, timeMs = 300L)
+        assertEquals(
+            listOf(press(10f, 10f), wait(durationMs = 250L), moveTo(150f, 10f, durationMs = 50L)),
+            state.motions,
+        )
+    }
+
+    @Test
+    fun turnInSameMillisecond_extendsCurrentMove() {
+        val state = newState(x = 0f, y = 0f, timeMs = 0L)
+        state.move(100f, 0f, timeMs = 50L)
+
+        state.move(100f, 100f, timeMs = 50L)
+
+        assertEquals(listOf(press(0f, 0f), moveTo(100f, 100f, durationMs = 50L)), state.motions)
+    }
+
+    @Test
+    fun eventOlderThanPrevious_neverGivesNegativeDuration() {
+        val state = newState(x = 0f, y = 0f, timeMs = 0L)
+        state.move(100f, 0f, timeMs = 50L)
+
+        state.move(100f, 100f, timeMs = 45L)
+        state.move(100f, 200f, timeMs = 60L)
+
+        assertEquals(
+            listOf(press(0f, 0f), moveTo(100f, 100f, durationMs = 50L), moveTo(100f, 200f, durationMs = 10L)),
+            state.motions,
+        )
+    }
+
+    @Test
+    fun stillEventOlderThanPrevious_doesNotShortenWait() {
+        val state = newState(x = 10f, y = 10f, timeMs = 0L)
+        state.move(11f, 10f, timeMs = 300L)
+
+        state.move(10f, 11f, timeMs = 280L)
+
+        assertEquals(listOf(press(10f, 10f), wait(durationMs = 300L)), state.motions)
+    }
+
+    @Test
+    fun releaseOlderThanLastEvent_keepsLastEventTime() {
+        val state = newState(x = 0f, y = 0f, timeMs = 0L)
+        state.move(100f, 0f, timeMs = 50L)
+
+        state.addRelease(eventTime = 40L)
+
+        assertEquals(listOf(press(0f, 0f), moveTo(100f, 0f, durationMs = 50L), release()), state.motions)
+        assertEquals(50L, state.pressDurationMs)
+    }
+
+    @Test
+    fun releaseOlderThanLastEvent_doesNotShortenWait() {
+        val state = newState(x = 10f, y = 10f, timeMs = 0L)
+        state.move(11f, 10f, timeMs = 300L)
+
+        state.addRelease(eventTime = 280L)
+
+        assertEquals(listOf(press(10f, 10f), wait(durationMs = 300L), release()), state.motions)
+    }
+
     // --- Release & conversion ---
 
     @Test

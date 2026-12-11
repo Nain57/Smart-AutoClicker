@@ -72,11 +72,12 @@ internal class GestureFingerState(
     private var lastEventTimeMs: Long = initialEventTime
 
     fun addMoveOrWait(newPosition: PointF, eventTime: Long) {
+        val eventTimeMs = toMonotonicEventTime(eventTime)
         val previousEventTimeMs = latestEventTimeMs
-        latestEventTimeMs = eventTime
+        latestEventTimeMs = eventTimeMs
 
         val last = motions.lastOrNull()
-        val dtStill = eventTime - stillStartEventTimeMs
+        val dtStill = eventTimeMs - stillStartEventTimeMs
         val dxStill = newPosition.x - stillStartPosition.x
         val dyStill = newPosition.y - stillStartPosition.y
         val distanceFromStill = sqrt(dxStill * dxStill + dyStill * dyStill)
@@ -88,12 +89,15 @@ internal class GestureFingerState(
         }
 
         // Going past the threshold. A pending wait ended with the last still event, the move starts from there.
-        if (last is RecordedGestureFingerMotion.Wait) lastEventTimeMs = previousEventTimeMs
-        stillStartPosition = newPosition
-        stillStartEventTimeMs = eventTime
+        val moveStartTimeMs = if (last is RecordedGestureFingerMotion.Wait) previousEventTimeMs else lastEventTimeMs
+        val dtLast = eventTimeMs - moveStartTimeMs
 
-        val dtLast = eventTime - lastEventTimeMs
-        lastEventTimeMs = eventTime
+        // A gesture can't contain a 0ms move: with no move to extend, the next event will start it.
+        if (dtLast <= 0 && last !is RecordedGestureFingerMotion.Move) return
+
+        stillStartPosition = newPosition
+        stillStartEventTimeMs = eventTimeMs
+        lastEventTimeMs = eventTimeMs
 
         val dxRef = newPosition.x - moveStartPosition.x
         val dyRef = newPosition.y - moveStartPosition.y
@@ -133,7 +137,8 @@ internal class GestureFingerState(
         // cosAngle, close to 1 for parallel directions and decreases toward 0 as the deviation grows.
         val cosAngle = directionFromRef.x * segmentDirection.x + directionFromRef.y * segmentDirection.y
         val distance = distanceFromRef - previousDistanceFromMoveStart
-        if (cosAngle >= DIRECTION_SIMILARITY_THRESHOLD && distance > -stillThresholdPx) {
+        // A turn within the same millisecond can't be a new 0ms move, the current one is extended instead.
+        if (dtLast <= 0 || (cosAngle >= DIRECTION_SIMILARITY_THRESHOLD && distance > -stillThresholdPx)) {
             Log.d(TAG, "Motion is a move in the same direction, new position = $newPosition")
             motions[motions.lastIndex] = RecordedGestureFingerMotion.Move(
                 moveToPosition = newPosition,
@@ -149,9 +154,9 @@ internal class GestureFingerState(
     }
 
     fun addRelease(eventTime: Long) {
-        latestEventTimeMs = eventTime
+        latestEventTimeMs = toMonotonicEventTime(eventTime)
         // The finger has been still since the still start, even if no event was received in the meantime.
-        recordWaitIfLongEnough(durationMs = eventTime - stillStartEventTimeMs)
+        recordWaitIfLongEnough(durationMs = latestEventTimeMs - stillStartEventTimeMs)
         motions.add(RecordedGestureFingerMotion.Release)
     }
 
@@ -159,6 +164,13 @@ internal class GestureFingerState(
         pressedAtMs = initialEventTime,
         motions = motions.toList(),
     )
+
+    /**
+     * Input resampling can deliver an event timestamped before the previous one, which would give a motion a negative
+     * duration. The time of this finger never goes back.
+     */
+    private fun toMonotonicEventTime(eventTime: Long): Long =
+        maxOf(eventTime, latestEventTimeMs)
 
     /**
      * Records the still period from the still start as a wait. A pending wait is extended to the new duration;

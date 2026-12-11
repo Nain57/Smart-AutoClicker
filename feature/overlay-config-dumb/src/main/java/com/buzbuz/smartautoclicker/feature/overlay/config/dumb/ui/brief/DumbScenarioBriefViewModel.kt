@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.brief
 
 import android.content.Context
+import android.util.Log
 
 import androidx.core.graphics.toPoint
 import androidx.core.graphics.toPointF
@@ -194,7 +195,10 @@ internal class DumbScenarioBriefViewModel @Inject constructor(
     fun endGestureCapture(context: Context, gesture: RecordedGesture?) {
         if (!briefState.value.isGestureCaptureStarted) return
 
-        val action = gesture?.toDumbAction(context)
+        // The scenario is saved when the brief is closed, and an invalid action can't be saved.
+        val action = gesture?.toDumbAction(context)?.takeIf { action ->
+            action.isValid().also { isValid -> if (!isValid) Log.w(TAG, "Dropping invalid recorded action $action") }
+        }
         val insertionIndex = dumbEditionRepository.editedDumbScenario.value?.dumbActions
             ?.let(::getNewActionInsertionIndex)
         briefState.update { state ->
@@ -251,3 +255,6 @@ private fun RecordedGesture.toBriefVisualization(): DumbActionBriefVisualization
     }
 
 private val ACTION_TRY_DELAY = 500.milliseconds
+
+/** Tag for logs. */
+private const val TAG = "DumbScenarioBriefViewModel"

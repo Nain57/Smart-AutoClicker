@@ -404,7 +404,7 @@ class DumbScenarioBriefViewModelTest {
                 ),
             ),
         )
-        val recordedGesture = testDumbGesture(id = 10L)
+        val recordedGesture = testDumbGesture(testDumbGestureFinger(1L, testDumbMove(11L)), id = 10L)
         every { mockActionsBuilder.createNewDumbGesture(context, recordedFingers) } returns recordedGesture
         setActions(emptyList())
 
@@ -417,6 +417,30 @@ class DumbScenarioBriefViewModelTest {
 
         viewModel.endGestureCapture(context, RecordedGesture.Gesture(recordedFingers))
         verify { mockDumbEditionRepository.addNewDumbAction(recordedGesture, 0) }
+    }
+
+    @Test
+    fun endGestureCapture_invalidRecordedGesture_nothingAdded() = runUiStateTest {
+        val recordedFingers = listOf(
+            RecordedGestureFinger(
+                pressedAtMs = 0L,
+                motions = listOf(
+                    RecordedGestureFingerMotion.Press(PointF(10f, 20f)),
+                    RecordedGestureFingerMotion.Move(PointF(30f, 40f), moveToDurationMs = 0L),
+                    RecordedGestureFingerMotion.Release,
+                ),
+            ),
+        )
+        val invalidGesture = testDumbGesture(testDumbGestureFinger(1L, testDumbMove(11L, durationMs = 0L)), id = 10L)
+        every { mockActionsBuilder.createNewDumbGesture(context, recordedFingers) } returns invalidGesture
+        setActions(listOf(testDumbPause()))
+
+        viewModel.startGestureCapture()
+        viewModel.endGestureCapture(context, RecordedGesture.Gesture(recordedFingers))
+
+        verify(exactly = 0) { mockDumbEditionRepository.addNewDumbAction(any(), any()) }
+        assertEquals(DumbScenarioBriefMode.IDLE, uiState().mode)
+        assertEquals(DumbActionBriefVisualization.Pause(1000), uiState().visualization)
     }
 
     @Test
