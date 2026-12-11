@@ -42,6 +42,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -251,6 +252,12 @@ internal class NewPurchaseManager @Inject constructor(
         }
 
         val now = currentTimeMs()
+        if (cachedPurchase.missingSinceMs == null && cachedPurchase.isConfirmedRecently(now)) {
+            Log.i(TAG, "Product purchase not found but confirmed recently, Google Play is not up to date yet")
+            _state.emit(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED)
+            return
+        }
+
         val missingSince = cachedPurchase.missingSinceMs
             ?: now.also {
                 purchaseCache.setMissingSince(it)
@@ -344,6 +351,13 @@ private data class PurchaseExtras(
     val isQueryFailing: Boolean = false,
 )
 
+/**
+ * Right after a purchase, the purchases query is answered from a Google Play cache that doesn't have it yet. The
+ * difference is checked as a range, so a clock set back after the confirmation can't delay the grace period forever.
+ */
+private fun CachedPurchase.isConfirmedRecently(now: Long): Boolean =
+    lastVerifiedMs?.let { verifiedMs -> now - verifiedMs in 0 until RECENTLY_CONFIRMED_PURCHASE_MS } ?: false
+
 private fun Long.toDaysString(): String =
     "%.1f days".format(Locale.US, milliseconds.toDouble(DurationUnit.DAYS))
 
@@ -356,6 +370,9 @@ internal enum class InAppPurchaseState {
 }
 
 internal val MISSING_PURCHASE_GRACE_MS = 30.days.inWholeMilliseconds
+/** Time after a confirmation from Google Play during which a missing purchase is not handled as missing. */
+@VisibleForTesting
+internal val RECENTLY_CONFIRMED_PURCHASE_MS = 1.hours.inWholeMilliseconds
 /**
  * Attempts to find a purchase reported as already owned by the billing flow. With the doubling delay, the last attempt
  * is made ~2.5 minutes after the first one.

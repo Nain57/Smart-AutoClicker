@@ -189,6 +189,63 @@ class PurchaseManagerTests {
     }
 
     @Test
+    fun `purchase missing right after a new purchase does not start grace period`() = runTest {
+        currentTimeMs = 1_000L
+        purchaseManager.handleUiFlowPurchase(purchase(acknowledged = false), ::ackSuccess)
+
+        currentTimeMs += RECENTLY_CONFIRMED_PURCHASE_MS - 1
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        assertEquals(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED, purchaseManager.state.value)
+        assertNull(purchaseCache.cached?.missingSinceMs)
+        assertNull(purchaseManager.details.first().missingSinceMs)
+        verify(mockIssueReporter, never()).report(eq(BillingIssue.CACHED_PURCHASE_MISSING), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `purchase found after missing right after a new purchase is not reported as recovered`() = runTest {
+        purchaseManager.handleUiFlowPurchase(purchase(), ::ackSuccess)
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        verify(mockIssueReporter, never()).report(eq(BillingIssue.MISSING_PURCHASE_RECOVERED), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `purchase missing once the recent confirmation window ended starts grace period`() = runTest {
+        currentTimeMs = 1_000L
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        currentTimeMs += RECENTLY_CONFIRMED_PURCHASE_MS
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        assertEquals(currentTimeMs, purchaseCache.cached?.missingSinceMs)
+        verify(mockIssueReporter).report(eq(BillingIssue.CACHED_PURCHASE_MISSING), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `purchase missing with a confirmation in the future starts grace period`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null, lastVerifiedMs = 10_000L)
+        currentTimeMs = 1_000L
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        assertEquals(1_000L, purchaseCache.cached?.missingSinceMs)
+    }
+
+    @Test
+    fun `recent confirmation does not stop an already started grace period`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, missingSinceMs = 0L,
+            lastVerifiedMs = MISSING_PURCHASE_GRACE_MS - 1)
+        currentTimeMs = MISSING_PURCHASE_GRACE_MS
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        assertEquals(InAppPurchaseState.NOT_PURCHASED, purchaseManager.state.value)
+    }
+
+    @Test
     fun `confirmed purchase resets grace period`() = runTest {
         purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null)
         currentTimeMs = 1_000L
