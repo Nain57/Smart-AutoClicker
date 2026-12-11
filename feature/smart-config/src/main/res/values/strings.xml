@@ -208,6 +208,7 @@
     <string name="menu_item_title_state">State</string>
 
     <string name="item_action_duration_details">Duration %1$s · Total %2$s</string>
+    <string name="field_event_actions_duration">Actions duration: %1$s</string>
 
     <string name="field_event_state_title">Initial state</string>
     <string name="field_event_state_desc_enabled">This event will be interpreted normally when playing the scenario</string>

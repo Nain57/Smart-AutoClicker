@@ -263,6 +263,7 @@ class EventDialog(
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect(::updateUiState) }
+                launch { viewModel.actionsDurationText.collect { text -> viewBinding.eventActionsDuration.text = text } }
             }
         }
     }
