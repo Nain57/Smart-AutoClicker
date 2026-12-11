@@ -116,7 +116,6 @@
     <string name="field_input_block_workaround_title">Desbloquear pantalla táctil</string>
     <string name="field_input_block_workaround_desc">En dispositivos Pixel con Android 15, el uso de un control automático puede bloquear la pantalla táctil.\nPara desbloquearla, debes tocar la pantalla con varios dedos al mismo tiempo. Esta configuración intenta simular esto cada 10 segundos.</string>
     <string name="field_privacy">Configuración de privacidad</string>
-    <string name="field_remove_ads">Quitar anuncios</string>
     <string name="field_troubleshooting">Solución de problemas</string>
     <string name="field_app_version">Versión de la aplicación</string>
     <string name="list_header_settings_permissions">Permisos</string>

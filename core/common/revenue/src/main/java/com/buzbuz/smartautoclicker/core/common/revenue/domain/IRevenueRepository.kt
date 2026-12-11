@@ -22,7 +22,9 @@ import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.base.dumpWithTimeout
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.AdState
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProDiagnostics
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProModeInfo
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
@@ -42,6 +44,7 @@ interface IRevenueRepository : Dumpable {
     val proModeInfo: Flow<ProModeInfo?>
     val adsState: StateFlow<AdState>
     val purchaseState: StateFlow<PurchaseState>
+    val proStatus: StateFlow<ProStatus>
     val trialAvailable: Flow<Boolean>
 
     val paywallFinished: SharedFlow<Unit>
@@ -59,6 +62,13 @@ interface IRevenueRepository : Dumpable {
      * state. Call this before showing the paywall to ask Play again, waiting for a short time for its answer.
      */
     suspend fun refreshUnsettledPurchases()
+    /**
+     * Asks Google Play for the purchases once, waiting a few seconds for its answer, and updates [proStatus].
+     * Returns true if Google Play answered.
+     */
+    suspend fun checkPurchasesAgain(): Boolean
+    /** Null when the app flavour has no billing. */
+    fun getProDiagnostics(): ProDiagnostics?
 
     fun loadAdIfNeeded(context: Context)
     fun showAd(activity: Activity)

@@ -31,6 +31,11 @@ internal enum class BillingIssue {
     CACHED_PURCHASE_REVOKED,
     /** The billing flow reported the product as owned, but the purchases query never returned it. */
     OWNED_PURCHASE_NOT_FOUND,
+    /**
+     * Google Play returned a purchase that was missing during the grace period, or revoked after it. Measures how
+     * often a missing purchase is a Play cache issue rather than a refund.
+     */
+    MISSING_PURCHASE_RECOVERED,
 }
 
 /** True if the issue is worth a non fatal, false if it is only kept as context for other reports. */

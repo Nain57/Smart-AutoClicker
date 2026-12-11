@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">広告を削除</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">Klick\'r をご支援いただきありがとうございます！</string>
+    <string name="field_pro_purchase_date">購入日: %1$s</string>
+    <string name="field_pro_last_verified">Google Play による最終確認: %1$s</string>
+    <string name="field_pro_not_verified_yet">Google Play による確認はまだ行われていません</string>
+    <string name="field_pro_grace_period_title">購入が見つかりません</string>
+    <string name="field_pro_grace_period_desc">Google Play で購入が見つかりません。Pro は %1$s まで有効です。</string>
+    <string name="field_pro_revoked_title">購入が確認されていません</string>
+    <string name="field_pro_revoked_desc">以前の Pro の購入を Google Play で確認できなくなりました。</string>
+    <string name="field_pro_payment_pending">支払い保留中: Google Play で完了してください。</string>
+    <string name="field_pro_finalizing">購入を確定しています…</string>
+    <string name="field_pro_finalizing_failing">購入をまだ確定できていません。Google Play は未確定の購入を約 3 日後に払い戻します。オンライン状態で Klick\'r を開いて完了してください。</string>
+    <string name="field_pro_checking">Google Play で購入を確認しています…</string>
+    <string name="field_pro_billing_unavailable">Google Play の課金を利用できません</string>
+    <string name="field_pro_error">購入を確認できませんでした</string>
+    <string name="button_pro_retry">再試行</string>
+    <string name="button_pro_manage">Google Play で管理</string>
+    <string name="button_pro_copy_info">購入情報をコピー</string>
+    <string name="button_pro_buy">購入</string>
+    <string name="button_pro_buy_with_price">購入 (%1$s)</string>
+    <string name="button_pro_grace_dismiss">閉じる</string>
+    <string name="button_pro_grace_settings">設定</string>
+    <string name="toast_pro_info_copied">購入情報をコピーしました</string>
+
+</resources>

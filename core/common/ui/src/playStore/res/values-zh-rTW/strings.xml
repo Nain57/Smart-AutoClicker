@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">購買項目未送達</string>
+    <string name="field_pro_owned_not_delivered_desc">您已擁有 Pro，但 Google Play 尚未將其送達此裝置。</string>
+    <string name="field_pro_cause_installer_account">這通常是因為安裝 Klick\'r 所用的 Google 帳戶與購買時使用的帳戶不同。</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r 並非從 Google Play 安裝，而 Google Play 只能將您的購買項目送達從 Google Play 安裝的應用程式。</string>
+    <string name="button_pro_help">如何修正</string>
+    <string name="toast_pro_no_app">找不到可開啟此連結的應用程式</string>
+    <string name="dialog_title_pro_help">還原您的 Pro 購買項目</string>
+    <string name="message_pro_help">Google Play 會將購買項目送達安裝 Klick\'r 的 Google 帳戶。在 Play 商店應用程式中切換帳戶並不會改變這一點。\n\n若要還原您的購買項目：\n1. 使用情境清單中的「備份」按鈕匯出您的情境。\n2. 解除安裝 Klick\'r。\n3. 在網頁瀏覽器中，使用購買時的 Google 帳戶登入 play.google.com，開啟 Klick\'r 頁面並從該處安裝 Klick\'r。\n4. 開啟 Klick\'r 並匯入您的情境。</string>
+    <string name="button_pro_help_open_play">開啟 Google Play</string>
+    <string name="field_pro_check_play_unreachable">無法連線至 Google Play。請檢查網路連線後再試一次。</string>
+    <string name="field_pro_check_still_not_found">Google Play 仍找不到您的購買項目。</string>
+    <string name="button_pro_check_again">再次檢查</string>
+
+</resources>

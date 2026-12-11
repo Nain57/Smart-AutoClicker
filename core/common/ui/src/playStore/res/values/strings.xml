@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">Purchase not delivered</string>
+    <string name="field_pro_owned_not_delivered_desc">You already own Pro, but Google Play hasn\'t delivered it to this device yet.</string>
+    <string name="field_pro_cause_installer_account">This usually happens when Klick\'r was installed with a different Google account than the one used for the purchase.</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r wasn\'t installed from Google Play, which can only deliver your purchase to an app installed from Google Play.</string>
+    <string name="button_pro_help">How to fix</string>
+    <string name="toast_pro_no_app">No app found to open this link</string>
+    <string name="dialog_title_pro_help">Restore your Pro purchase</string>
+    <string name="message_pro_help">Google Play delivers purchases to the Google account that installed Klick\'r. Switching account in the Play Store app doesn\'t change it.\n\nTo restore your purchase:\n1. Export your scenarios with the Backup button of the scenario list.\n2. Uninstall Klick\'r.\n3. In a web browser, open the Klick\'r page on play.google.com, signed in with the Google account used for the purchase, and install Klick\'r from there.\n4. Open Klick\'r and import your scenarios.</string>
+    <string name="button_pro_help_open_play">Open Google Play</string>
+    <string name="field_pro_check_play_unreachable">Couldn\'t reach Google Play. Check your connection and try again.</string>
+    <string name="field_pro_check_still_not_found">Google Play still can\'t find your purchase.</string>
+    <string name="button_pro_check_again">Check again</string>
+
+</resources>

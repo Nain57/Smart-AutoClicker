@@ -96,7 +96,6 @@
     <string name="field_input_block_workaround_title">解除觸控阻塞</string>
     <string name="field_input_block_workaround_desc">於部分搭載 Android 15 的 Pixel 裝置上，使用自動點擊器可能導致觸控暫時無回應。\n可同時以多指觸碰螢幕以恢復。本設定將嘗試每 10 秒模擬該操作。</string>
     <string name="field_privacy">隱私權設定</string>
-    <string name="field_remove_ads">移除廣告</string>
     <string name="field_troubleshooting">疑難排解</string>
     <string name="field_app_version">應用程式版本</string>
     <string name="list_header_settings_permissions">權限</string>

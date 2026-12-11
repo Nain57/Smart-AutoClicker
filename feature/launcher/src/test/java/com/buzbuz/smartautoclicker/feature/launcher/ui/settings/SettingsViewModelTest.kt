@@ -23,12 +23,18 @@ import androidx.activity.ComponentActivity
 import com.buzbuz.smartautoclicker.core.base.workarounds.isImpactedByInputBlock
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProDiagnostics
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProPurchase
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermission
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionState
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionsUseCase
+import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.ProCheckState
+import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.ProFieldUiState
 
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -36,6 +42,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -65,7 +72,7 @@ class SettingsViewModelTest {
     private val legacyNotificationUiFlow = MutableStateFlow(false)
     private val inputBlockWorkaroundFlow = MutableStateFlow(false)
     private val privacySettingRequiredFlow = MutableStateFlow(false)
-    private val userBillingStateFlow = MutableStateFlow(UserBillingState.AD_REQUESTED)
+    private val proStatusFlow = MutableStateFlow<ProStatus>(ProStatus.NotPurchased(PRICE))
 
     private val mockQualityRepository: QualityRepository = mockk(relaxed = true)
     private val mockRevenueRepository: IRevenueRepository = mockk(relaxed = true)
@@ -88,7 +95,7 @@ class SettingsViewModelTest {
         every { mockSettingsRepository.isLegacyNotificationUiEnabledFlow } returns legacyNotificationUiFlow
         every { mockSettingsRepository.isInputBlockWorkaroundEnabledFlow } returns inputBlockWorkaroundFlow
         every { mockRevenueRepository.isPrivacySettingRequired } returns privacySettingRequiredFlow
-        every { mockRevenueRepository.userBillingState } returns userBillingStateFlow
+        every { mockRevenueRepository.proStatus } returns proStatusFlow
         mockPermissionsStates(ServicePermission.entries.map { ServicePermissionState(it, isGranted = true) })
         every { mockAppVersionProvider.getAppVersion() } returns APP_VERSION
 
@@ -180,19 +187,135 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `remove ads is displayed when pro mode is not purchased`() = runTest {
+    fun `pro field displays the pro status`() = runTest {
         collectUiState()
 
-        assertTrue(requireUiState().showRemoveAds)
+        assertEquals(
+            ProFieldUiState(ProStatus.NotPurchased(PRICE), ProCheckState.IDLE),
+            requireUiState().pro,
+        )
     }
 
     @Test
-    fun `remove ads is hidden when pro mode is purchased`() = runTest {
+    fun `pro field is updated when the pro status changes`() = runTest {
         collectUiState()
 
-        userBillingStateFlow.value = UserBillingState.PURCHASED
+        proStatusFlow.value = ProStatus.Verified(PURCHASE)
 
-        assertFalse(requireUiState().showRemoveAds)
+        assertEquals(ProStatus.Verified(PURCHASE), requireUiState().pro?.status)
+    }
+
+    @Test
+    fun `pro field is hidden when billing is not available`() = runTest {
+        proStatusFlow.value = ProStatus.NotAvailable
+        collectUiState()
+
+        assertNull(requireUiState().pro)
+    }
+
+    @Test
+    fun `pro check is in progress until Google Play answers`() = runTest {
+        val answer = CompletableDeferred<Boolean>()
+        coEvery { mockRevenueRepository.checkPurchasesAgain() } coAnswers { answer.await() }
+        collectUiState()
+
+        viewModel.checkPurchasesAgain()
+        assertEquals(ProCheckState.CHECKING, requireUiState().pro?.check)
+
+        proStatusFlow.value = ProStatus.Verified(PURCHASE)
+        answer.complete(true)
+        assertEquals(ProCheckState.IDLE, requireUiState().pro?.check)
+    }
+
+    @Test
+    fun `pro check is not started twice`() = runTest {
+        val answer = CompletableDeferred<Boolean>()
+        coEvery { mockRevenueRepository.checkPurchasesAgain() } coAnswers { answer.await() }
+        collectUiState()
+
+        viewModel.checkPurchasesAgain()
+        viewModel.checkPurchasesAgain()
+        answer.complete(true)
+
+        coVerify(exactly = 1) { mockRevenueRepository.checkPurchasesAgain() }
+    }
+
+    @Test
+    fun `pro check reports Google Play as unreachable when it doesn't answer`() = runTest {
+        coEvery { mockRevenueRepository.checkPurchasesAgain() } returns false
+        proStatusFlow.value = GRACE_PERIOD
+        collectUiState()
+
+        viewModel.checkPurchasesAgain()
+
+        assertEquals(ProCheckState.PLAY_UNREACHABLE, requireUiState().pro?.check)
+    }
+
+    @Test
+    fun `pro check result is cleared when the pro status changes`() = runTest {
+        coEvery { mockRevenueRepository.checkPurchasesAgain() } returns false
+        proStatusFlow.value = GRACE_PERIOD
+        collectUiState()
+        viewModel.checkPurchasesAgain()
+
+        proStatusFlow.value = ProStatus.Finalizing(PURCHASE, isAcknowledgeFailing = true)
+        assertEquals(ProCheckState.IDLE, requireUiState().pro?.check)
+
+        proStatusFlow.value = GRACE_PERIOD
+        assertEquals(ProCheckState.IDLE, requireUiState().pro?.check)
+    }
+
+    @Test
+    fun `pro check reports the purchase as still missing when Google Play doesn't find it`() = runTest {
+        coEvery { mockRevenueRepository.checkPurchasesAgain() } returns true
+        collectUiState()
+
+        listOf(
+            GRACE_PERIOD,
+            ProStatus.Revoked(PURCHASE, revokedAtMs = 3_000L, price = PRICE, isInstalledFromPlay = true),
+            ProStatus.OwnedNotDelivered(isInstalledFromPlay = false),
+        ).forEach { status ->
+            proStatusFlow.value = status
+            viewModel.checkPurchasesAgain()
+
+            assertEquals(ProCheckState.STILL_NOT_FOUND, requireUiState().pro?.check)
+        }
+    }
+
+    @Test
+    fun `purchase info contains the diagnostics and the app version`() {
+        every { mockRevenueRepository.getProDiagnostics() } returns ProDiagnostics(
+            status = "GRACE_PERIOD",
+            orderId = "GPA.1234",
+            purchaseTimeMs = 0L,
+            lastVerifiedMs = 86_400_000L,
+            missingSinceMs = null,
+            revokedAtMs = null,
+            lastBillingIssue = "CACHED_PURCHASE_MISSING/null",
+            installerPackageName = "com.android.vending",
+        )
+
+        assertEquals(
+            """
+                Status: GRACE_PERIOD
+                Order id: GPA.1234
+                Purchase date: 1970-01-01 00:00 UTC
+                Last verified: 1970-01-02 00:00 UTC
+                Missing since: -
+                Revoked at: -
+                Last billing issue: CACHED_PURCHASE_MISSING/null
+                Installer: com.android.vending
+                App version: $APP_VERSION
+            """.trimIndent(),
+            viewModel.getPurchaseInfo(),
+        )
+    }
+
+    @Test
+    fun `purchase info is null when billing is not available`() {
+        every { mockRevenueRepository.getProDiagnostics() } returns null
+
+        assertNull(viewModel.getPurchaseInfo())
     }
 
     @Test
@@ -286,5 +409,14 @@ class SettingsViewModelTest {
 
     private companion object {
         const val APP_VERSION = "1.2.3 - FDroid - com.buzbuz.smartautoclicker"
+        const val PRICE = "4.99 €"
+        val PURCHASE = ProPurchase(orderId = "GPA.1234", purchaseTimeMs = 1_000L)
+        val GRACE_PERIOD = ProStatus.GracePeriod(
+            purchase = PURCHASE,
+            lastVerifiedMs = 1_000L,
+            missingSinceMs = 2_000L,
+            graceEndMs = 3_000L,
+            isInstalledFromPlay = true,
+        )
     }
 }

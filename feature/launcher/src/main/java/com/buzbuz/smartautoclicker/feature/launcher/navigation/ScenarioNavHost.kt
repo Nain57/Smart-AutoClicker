@@ -23,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.SheetDialogContainer
@@ -54,8 +55,9 @@ internal data object ScenarioCreationRoute
 @Serializable
 internal data object ConditionsMigrationRoute
 
+/** @param scrollToPro true to show the Pro purchase field, at the bottom of the settings. */
 @Serializable
-internal data object SettingsRoute
+internal data class SettingsRoute(val scrollToPro: Boolean = false)
 
 @Serializable
 internal data object PermissionsRoute
@@ -118,13 +120,15 @@ fun ScenarioNavHost(
                     navController.navigate(ConditionsMigrationRoute) { launchSingleTop = true }
                 },
                 onTutorialsClicked = { navController.navigate(TutorialRoute) },
-                onSettingsClicked = { navController.navigate(SettingsRoute) },
+                onSettingsClicked = { navController.navigate(SettingsRoute()) },
+                onProSettingsClicked = { navController.navigate(SettingsRoute(scrollToPro = true)) },
             )
         }
-        composable<SettingsRoute> {
+        composable<SettingsRoute> { backStackEntry ->
             SettingsScreen(
                 onNavigateUp = { navController.popBackStack<SettingsRoute>(inclusive = true) },
                 onPermissionsClick = { navController.navigate(PermissionsRoute) },
+                scrollToPro = backStackEntry.toRoute<SettingsRoute>().scrollToPro,
             )
         }
         composable<PermissionsRoute> {

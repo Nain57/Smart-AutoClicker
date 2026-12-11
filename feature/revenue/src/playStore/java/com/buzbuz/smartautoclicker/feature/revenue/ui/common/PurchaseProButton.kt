@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.LoadableButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.ui.R as UiR
 import com.buzbuz.smartautoclicker.feature.revenue.R
 import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
 
@@ -36,12 +37,14 @@ import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
  *
  * @param onBuyClicked called when the pro mode is available and the user wants to buy it.
  * @param onUnderstoodClicked called when the pro mode is purchased and the user acknowledged it.
+ * @param onHelpClicked called when the pro mode is owned but not delivered, to explain how to get it.
  */
 @Composable
 internal fun PurchaseProButton(
     state: ProModePurchaseState,
     onBuyClicked: () -> Unit,
     onUnderstoodClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -63,6 +66,12 @@ internal fun PurchaseProButton(
             onClick = {},
             modifier = modifier,
             enabled = false,
+        )
+
+        is ProModePurchaseState.OwnedNotDelivered -> LoadableButton(
+            text = stringResource(UiR.string.button_pro_help),
+            onClick = onHelpClicked,
+            modifier = modifier,
         )
 
         ProModePurchaseState.Unavailable -> LoadableButton(
@@ -93,6 +102,7 @@ private fun PurchaseProButtonPreview() {
                     ProModePurchaseState.Loading,
                     ProModePurchaseState.Available(price = "4,99 €"),
                     ProModePurchaseState.Pending,
+                    ProModePurchaseState.OwnedNotDelivered(isInstalledFromPlay = true),
                     ProModePurchaseState.Unavailable,
                     ProModePurchaseState.Purchased,
                 ).forEach { state ->
@@ -100,6 +110,7 @@ private fun PurchaseProButtonPreview() {
                         state = state,
                         onBuyClicked = {},
                         onUnderstoodClicked = {},
+                        onHelpClicked = {},
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

@@ -19,7 +19,9 @@ package com.buzbuz.smartautoclicker.core.common.revenue.domain
 import android.app.Activity
 import android.content.Context
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.AdState
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProDiagnostics
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProModeInfo
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
@@ -40,6 +42,7 @@ internal class RevenueRepository @Inject constructor() : IRevenueRepository {
     override val proModeInfo: Flow<ProModeInfo?> = flowOf(null)
     override val adsState: StateFlow<AdState> = MutableStateFlow(AdState.NOT_INITIALIZED)
     override val purchaseState: StateFlow<PurchaseState> = MutableStateFlow(PurchaseState.PURCHASED)
+    override val proStatus: StateFlow<ProStatus> = MutableStateFlow(ProStatus.NotAvailable)
     override val trialAvailable: Flow<Boolean> = flowOf(false)
     override val paywallFinished: SharedFlow<Unit> = MutableSharedFlow()
 
@@ -49,6 +52,8 @@ internal class RevenueRepository @Inject constructor() : IRevenueRepository {
     override fun notifyPaywallFinished() = Unit
     override fun refreshPurchases() = Unit
     override suspend fun refreshUnsettledPurchases() = Unit
+    override suspend fun checkPurchasesAgain(): Boolean = false
+    override fun getProDiagnostics(): ProDiagnostics? = null
     override fun loadAdIfNeeded(context: Context) = Unit
     override fun showAd(activity: Activity) = Unit
     override fun requestTrial() = Unit

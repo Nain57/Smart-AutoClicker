@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">Xóa quảng cáo</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">Cảm ơn bạn đã ủng hộ Klick\'r!</string>
+    <string name="field_pro_purchase_date">Đã mua vào %1$s</string>
+    <string name="field_pro_last_verified">Google Play xác minh lần cuối vào %1$s</string>
+    <string name="field_pro_not_verified_yet">Chưa được Google Play xác minh</string>
+    <string name="field_pro_grace_period_title">Không tìm thấy giao dịch mua</string>
+    <string name="field_pro_grace_period_desc">Google Play không tìm thấy giao dịch mua của bạn. Pro vẫn hoạt động đến %1$s.</string>
+    <string name="field_pro_revoked_title">Giao dịch mua chưa được xác minh</string>
+    <string name="field_pro_revoked_desc">Google Play không còn xác minh được một giao dịch mua Pro trước đây.</string>
+    <string name="field_pro_payment_pending">Đang chờ thanh toán: hãy hoàn tất trong Google Play.</string>
+    <string name="field_pro_finalizing">Đang hoàn tất giao dịch mua…</string>
+    <string name="field_pro_finalizing_failing">Chưa thể xác nhận giao dịch mua của bạn. Google Play sẽ hoàn tiền cho các giao dịch mua chưa được xác nhận sau khoảng 3 ngày: hãy mở Klick\'r khi có kết nối mạng để hoàn tất.</string>
+    <string name="field_pro_checking">Đang kiểm tra giao dịch mua với Google Play…</string>
+    <string name="field_pro_billing_unavailable">Thanh toán qua Google Play không khả dụng</string>
+    <string name="field_pro_error">Không thể xác minh giao dịch mua của bạn</string>
+    <string name="button_pro_retry">Thử lại</string>
+    <string name="button_pro_manage">Quản lý trong Google Play</string>
+    <string name="button_pro_copy_info">Sao chép thông tin mua hàng</string>
+    <string name="button_pro_buy">Mua</string>
+    <string name="button_pro_buy_with_price">Mua (%1$s)</string>
+    <string name="button_pro_grace_dismiss">Bỏ qua</string>
+    <string name="button_pro_grace_settings">Cài đặt</string>
+    <string name="toast_pro_info_copied">Đã sao chép thông tin mua hàng</string>
+
+</resources>

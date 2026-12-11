@@ -146,7 +146,6 @@
     <string name="field_input_block_workaround_title">إلغاء حظر شاشة اللمس</string>
     <string name="field_input_block_workaround_desc">على أجهزة Pixel التي تعمل بنظام Android 15، قد يؤدي استخدام النقر التلقائي إلى تعطيل استجابة الشاشة للمس.\nلإعادة تشغيلها، يجب لمس الشاشة بعدة أصابع في نفس الوقت. يحاول هذا الإعداد محاكاة ذلك كل 10 ثوانٍ.</string>
     <string name="field_privacy">إعدادات الخصوصية</string>
-    <string name="field_remove_ads">إزالة الإعلانات</string>
     <string name="field_troubleshooting">استكشاف الأخطاء وإصلاحها</string>
     <string name="field_app_version">إصدار التطبيق</string>
     <string name="list_header_settings_permissions">الأذونات</string>

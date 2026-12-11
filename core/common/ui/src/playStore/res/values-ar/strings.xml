@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">لم يتم تسليم عملية الشراء</string>
+    <string name="field_pro_owned_not_delivered_desc">أنت تملك Pro بالفعل، لكن Google Play لم يسلّمه إلى هذا الجهاز بعد.</string>
+    <string name="field_pro_cause_installer_account">يحدث هذا عادةً عندما يتم تثبيت Klick\'r باستخدام حساب Google مختلف عن الحساب المستخدم في الشراء.</string>
+    <string name="field_pro_cause_not_from_play">لم يتم تثبيت Klick\'r من Google Play، ولا يمكن لـ Google Play تسليم عملية الشراء إلا إلى تطبيق مثبّت من Google Play.</string>
+    <string name="button_pro_help">طريقة الإصلاح</string>
+    <string name="toast_pro_no_app">لم يتم العثور على تطبيق لفتح هذا الرابط</string>
+    <string name="dialog_title_pro_help">استعادة عملية شراء Pro</string>
+    <string name="message_pro_help">يسلّم Google Play عمليات الشراء إلى حساب Google الذي ثبّت Klick\'r. تبديل الحساب في تطبيق Play Store لا يغيّر ذلك.\n\nلاستعادة عملية الشراء:\n1. صدّر السيناريوهات باستخدام زر النسخ الاحتياطي في قائمة السيناريوهات.\n2. ألغِ تثبيت Klick\'r.\n3. في متصفح الويب، افتح صفحة Klick\'r على play.google.com بعد تسجيل الدخول بحساب Google المستخدم في الشراء، وثبّت Klick\'r من هناك.\n4. افتح Klick\'r واستورد السيناريوهات.</string>
+    <string name="button_pro_help_open_play">فتح Google Play</string>
+    <string name="field_pro_check_play_unreachable">تعذّر الوصول إلى Google Play. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="field_pro_check_still_not_found">لا يزال Google Play غير قادر على العثور على عملية الشراء.</string>
+    <string name="button_pro_check_again">التحقق مرة أخرى</string>
+
+</resources>

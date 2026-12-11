@@ -27,12 +27,14 @@ import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.BillingC
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.BillingServiceConnection
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.BillingUiFlowState
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.InAppProduct
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.PurchasesQueryResult
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,11 +66,15 @@ internal class BillingDataSource @Inject constructor(
         debugDetails ?: details
     }
 
-    private val debugPurchaseState: MutableStateFlow<InAppPurchaseState?> =
+    private val debugBillingState: MutableStateFlow<DebugBillingState?> =
         MutableStateFlow(null)
-    val purchaseState: Flow<InAppPurchaseState> = combine(purchaseManager.state, debugPurchaseState) { state, debugState ->
-        debugState ?: state
+    val purchaseState: Flow<InAppPurchaseState> = combine(purchaseManager.state, debugBillingState) { state, debugState ->
+        debugState?.state ?: state
     }
+    val purchaseDetails: Flow<PurchaseDetails> =
+        combine(purchaseManager.details, debugBillingState) { details, debugState ->
+            debugState?.applyTo(details) ?: details
+        }
 
     private var debugReceiver: DebugBillingStateReceiver? = null
 
@@ -84,7 +90,7 @@ internal class BillingDataSource @Inject constructor(
 
         if (BuildConfig.DEBUG) {
             debugReceiver = DebugBillingStateReceiver { billingState ->
-                debugPurchaseState.value = billingState
+                debugBillingState.value = billingState
                 debugProduct.value =
                     if (billingState == null) null
                     else InAppProduct.Debug()
@@ -125,6 +131,20 @@ internal class BillingDataSource @Inject constructor(
         return coroutineScopeIo.launch {
             purchaseManager.handlePurchasesQueryResult(client.fetchInAppPurchases(), client::acknowledgePurchase)
         }
+    }
+
+    /**
+     * Queries the purchases once and handles the result. Returns true if Google Play answered the query, even if the
+     * purchase acknowledgement failed. Cancelling the wait doesn't cancel the handling of the result.
+     */
+    suspend fun checkPurchases(): Boolean {
+        val client = billingClient ?: return false
+
+        return coroutineScopeIo.async {
+            val result = client.fetchInAppPurchases()
+            purchaseManager.handlePurchasesQueryResult(result, client::acknowledgePurchase)
+            result is PurchasesQueryResult.Success
+        }.await()
     }
 
     /**

@@ -29,14 +29,21 @@ import com.buzbuz.smartautoclicker.core.common.quality.domain.Quality
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
+import com.buzbuz.smartautoclicker.core.common.revenue.data.InstallSourceDataSource
 import com.buzbuz.smartautoclicker.core.common.revenue.data.UserConsentDataSource
 import com.buzbuz.smartautoclicker.core.common.revenue.data.ads.InterstitialAdsDataSource
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.RemoteAdState
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.BillingDataSource
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.InAppPurchaseState
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.MISSING_PURCHASE_GRACE_MS
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.PurchaseDetails
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.issue.BillingIssueReporter
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.InAppProduct
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.AdState
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProDiagnostics
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProModeInfo
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProPurchase
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -76,6 +83,8 @@ internal class RevenueRepository @Inject constructor(
     private val userConsentDataSource: UserConsentDataSource,
     private val adsDataSource: InterstitialAdsDataSource,
     private val billingDataSource: BillingDataSource,
+    private val installSourceDataSource: InstallSourceDataSource,
+    private val billingIssueReporter: BillingIssueReporter,
     qualityRepository: QualityRepository,
 ): IRevenueRepository {
 
@@ -129,6 +138,12 @@ internal class RevenueRepository @Inject constructor(
         qualityRepository.quality,
         ::toUserBillingState,
     ).stateIn(coroutineScopeIo, SharingStarted.Eagerly, UserBillingState.AD_REQUESTED)
+
+    override val proStatus: StateFlow<ProStatus> = combine(
+        billingDataSource.purchaseDetails,
+        billingDataSource.product,
+        ::toProStatus,
+    ).stateIn(coroutineScopeIo, SharingStarted.Eagerly, ProStatus.BillingUnavailable(isVerifying = true))
 
 
     init {
@@ -195,6 +210,27 @@ internal class RevenueRepository @Inject constructor(
         }
     }
 
+    override suspend fun checkPurchasesAgain(): Boolean =
+        withTimeoutOrNull(CHECK_PURCHASES_AGAIN_TIMEOUT) { billingDataSource.checkPurchases() } ?: false
+
+    override fun getProDiagnostics(): ProDiagnostics {
+        val status = proStatus.value
+        return ProDiagnostics(
+            status = status.diagnosticName(),
+            orderId = status.purchase()?.orderId,
+            purchaseTimeMs = status.purchase()?.purchaseTimeMs,
+            lastVerifiedMs = when (status) {
+                is ProStatus.Cached -> status.lastVerifiedMs
+                is ProStatus.GracePeriod -> status.lastVerifiedMs
+                else -> null
+            },
+            missingSinceMs = (status as? ProStatus.GracePeriod)?.missingSinceMs,
+            revokedAtMs = (status as? ProStatus.Revoked)?.revokedAtMs,
+            lastBillingIssue = billingIssueReporter.lastIssueKey,
+            installerPackageName = installSourceDataSource.installerPackageName,
+        )
+    }
+
     override fun consumeTrial(): Duration? {
         if (!trialRequest.value) return null
 
@@ -205,6 +241,38 @@ internal class RevenueRepository @Inject constructor(
         return TRIAL_SESSION_DURATION_DURATION
     }
 
+
+    private fun toProStatus(details: PurchaseDetails, product: InAppProduct?): ProStatus =
+        when (details.state) {
+            InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED -> when {
+                details.missingSinceMs != null -> ProStatus.GracePeriod(
+                    purchase = details.purchase,
+                    lastVerifiedMs = details.lastVerifiedMs,
+                    missingSinceMs = details.missingSinceMs,
+                    graceEndMs = details.missingSinceMs + MISSING_PURCHASE_GRACE_MS,
+                    isInstalledFromPlay = installSourceDataSource.isInstalledFromPlay,
+                )
+                details.isSettled -> ProStatus.Verified(details.purchase)
+                else -> ProStatus.Cached(details.purchase, details.lastVerifiedMs)
+            }
+
+            InAppPurchaseState.PURCHASED -> ProStatus.Finalizing(details.purchase, details.isAcknowledgeFailing)
+            InAppPurchaseState.PENDING -> ProStatus.PaymentPending
+            InAppPurchaseState.ERROR -> ProStatus.Error
+
+            InAppPurchaseState.NOT_PURCHASED -> when {
+                details.isOwnedPurchaseNotFound ->
+                    ProStatus.OwnedNotDelivered(installSourceDataSource.isInstalledFromPlay)
+                details.revoked != null -> ProStatus.Revoked(
+                    purchase = details.revoked.purchase,
+                    revokedAtMs = details.revoked.revokedAtMs,
+                    price = product?.price,
+                    isInstalledFromPlay = installSourceDataSource.isInstalledFromPlay,
+                )
+                product != null -> ProStatus.NotPurchased(product.price)
+                else -> ProStatus.BillingUnavailable(isVerifying = !details.isSettled && !details.isQueryFailing)
+            }
+        }
 
     private fun toProModeInfo(product: InAppProduct?): ProModeInfo? =
         product?.let { ProModeInfo(it.title, it.description, it.price) }
@@ -242,6 +310,7 @@ internal class RevenueRepository @Inject constructor(
                 .append("- userConsentState=${userConsentState.dumpWithTimeout()}; ")
                 .append("adsState=${adsState.value}; ")
                 .append("purchaseState=${purchaseState.value}; ")
+                .append("proStatus=${proStatus.value.diagnosticName()}; ")
                 .println()
             append(contentPrefix)
                 .append("- proModeInfo=${proModeInfo.dumpWithTimeout()}; ")
@@ -290,10 +359,37 @@ private fun toUserBillingState(adState: AdState, purchaseState: PurchaseState, t
         else -> UserBillingState.AD_REQUESTED
     }
 
+private fun ProStatus.purchase(): ProPurchase? =
+    when (this) {
+        is ProStatus.Verified -> purchase
+        is ProStatus.Cached -> purchase
+        is ProStatus.GracePeriod -> purchase
+        is ProStatus.Revoked -> purchase
+        is ProStatus.Finalizing -> purchase
+        else -> null
+    }
+
+/** Class names are obfuscated in release builds. */
+private fun ProStatus.diagnosticName(): String =
+    when (this) {
+        ProStatus.NotAvailable -> "NOT_AVAILABLE"
+        is ProStatus.Verified -> "VERIFIED"
+        is ProStatus.Cached -> "CACHED"
+        is ProStatus.GracePeriod -> "GRACE_PERIOD"
+        is ProStatus.Revoked -> "REVOKED"
+        ProStatus.PaymentPending -> "PAYMENT_PENDING"
+        is ProStatus.Finalizing -> if (isAcknowledgeFailing) "FINALIZING_ACK_FAILING" else "FINALIZING"
+        is ProStatus.OwnedNotDelivered -> "OWNED_NOT_DELIVERED"
+        is ProStatus.BillingUnavailable -> if (isVerifying) "BILLING_UNAVAILABLE_VERIFYING" else "BILLING_UNAVAILABLE"
+        ProStatus.Error -> "ERROR"
+        is ProStatus.NotPurchased -> "NOT_PURCHASED"
+    }
+
 val TRIAL_SESSION_DURATION_DURATION = 30.minutes
 @VisibleForTesting internal val AD_WATCHED_STATE_DURATION = 30.minutes
 /** Keeps the user waiting before the paywall only for a short time when Google Play is slow or unreachable. */
 @VisibleForTesting internal val UNSETTLED_PURCHASES_REFRESH_TIMEOUT = 5.seconds
+@VisibleForTesting internal val CHECK_PURCHASES_AGAIN_TIMEOUT = 10.seconds
 
 private const val MAX_TRIAL_COUNT = 3
 private const val TAG = "RevenueRepository"

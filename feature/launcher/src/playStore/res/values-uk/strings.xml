@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">Видалити рекламу</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">Дякуємо за підтримку Klick\'r!</string>
+    <string name="field_pro_purchase_date">Придбано %1$s</string>
+    <string name="field_pro_last_verified">Остання перевірка Google Play: %1$s</string>
+    <string name="field_pro_not_verified_yet">Ще не перевірено Google Play</string>
+    <string name="field_pro_grace_period_title">Покупку не знайдено</string>
+    <string name="field_pro_grace_period_desc">Google Play не знаходить вашу покупку. Pro залишатиметься активним до %1$s.</string>
+    <string name="field_pro_revoked_title">Покупку не підтверджено</string>
+    <string name="field_pro_revoked_desc">Google Play більше не може підтвердити попередню покупку Pro.</string>
+    <string name="field_pro_payment_pending">Очікується оплата: завершіть її в Google Play.</string>
+    <string name="field_pro_finalizing">Завершення покупки…</string>
+    <string name="field_pro_finalizing_failing">Вашу покупку ще не вдалося підтвердити. Google Play повертає кошти за непідтверджені покупки приблизно через 3 дні: відкрийте Klick\'r за наявності підключення до інтернету, щоб завершити її.</string>
+    <string name="field_pro_checking">Перевірка покупки в Google Play…</string>
+    <string name="field_pro_billing_unavailable">Оплата через Google Play недоступна</string>
+    <string name="field_pro_error">Не вдалося перевірити покупку</string>
+    <string name="button_pro_retry">Повторити</string>
+    <string name="button_pro_manage">Керувати в Google Play</string>
+    <string name="button_pro_copy_info">Копіювати дані покупки</string>
+    <string name="button_pro_buy">Купити</string>
+    <string name="button_pro_buy_with_price">Купити (%1$s)</string>
+    <string name="button_pro_grace_dismiss">Закрити</string>
+    <string name="button_pro_grace_settings">Налаштування</string>
+    <string name="toast_pro_info_copied">Дані покупки скопійовано</string>
+
+</resources>

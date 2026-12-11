@@ -96,7 +96,6 @@
     <string name="field_input_block_workaround_title">Bỏ chặn màn hình cảm ứng</string>
     <string name="field_input_block_workaround_desc">Trên thiết bị Pixel chạy Android 15, việc sử dụng trình nhấp chuột tự động có thể chặn màn hình cảm ứng.\nĐể bỏ chặn, bạn cần chạm vào màn hình bằng nhiều ngón tay cùng lúc. Cài đặt này cố gắng mô phỏng điều này cứ sau 10 giây.</string>
     <string name="field_privacy">Cài đặt quyền riêng tư</string>
-    <string name="field_remove_ads">Xóa quảng cáo</string>
     <string name="field_troubleshooting">Khắc phục sự cố</string>
     <string name="field_app_version">Phiên bản ứng dụng</string>
     <string name="list_header_settings_permissions">Quyền</string>

@@ -17,12 +17,14 @@
 package com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.buzbuz.smartautoclicker.core.base.PreferencesDataStore
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProPurchase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
@@ -45,14 +47,17 @@ internal class PurchaseCacheDataSource @Inject constructor(
             originalJson = preferences[KEY_ORIGINAL_JSON] ?: return null,
             signature = preferences[KEY_SIGNATURE] ?: return null,
             missingSinceMs = preferences[KEY_MISSING_SINCE],
+            lastVerifiedMs = preferences[KEY_LAST_VERIFIED],
         )
     }
 
-    override suspend fun save(originalJson: String, signature: String) {
+    override suspend fun save(originalJson: String, signature: String, verifiedAtMs: Long) {
         dataStore.edit { preferences ->
             preferences[KEY_ORIGINAL_JSON] = originalJson
             preferences[KEY_SIGNATURE] = signature
+            preferences[KEY_LAST_VERIFIED] = verifiedAtMs
             preferences.remove(KEY_MISSING_SINCE)
+            preferences.removeRevoked()
         }
     }
 
@@ -61,7 +66,41 @@ internal class PurchaseCacheDataSource @Inject constructor(
     }
 
     override suspend fun clear() {
-        dataStore.edit { preferences -> preferences.clear() }
+        dataStore.edit { preferences -> preferences.removePurchase() }
+    }
+
+    override suspend fun getRevoked(): RevokedPurchase? {
+        val preferences = dataStore.data.first()
+        return RevokedPurchase(
+            purchase = ProPurchase(
+                orderId = preferences[KEY_REVOKED_ORDER_ID],
+                purchaseTimeMs = preferences[KEY_REVOKED_PURCHASE_TIME],
+            ),
+            revokedAtMs = preferences[KEY_REVOKED_AT] ?: return null,
+        )
+    }
+
+    override suspend fun revoke(revoked: RevokedPurchase) {
+        dataStore.edit { preferences ->
+            preferences.removePurchase()
+            preferences.removeRevoked()
+            preferences[KEY_REVOKED_AT] = revoked.revokedAtMs
+            revoked.purchase.orderId?.let { preferences[KEY_REVOKED_ORDER_ID] = it }
+            revoked.purchase.purchaseTimeMs?.let { preferences[KEY_REVOKED_PURCHASE_TIME] = it }
+        }
+    }
+
+    private fun MutablePreferences.removePurchase() {
+        remove(KEY_ORIGINAL_JSON)
+        remove(KEY_SIGNATURE)
+        remove(KEY_MISSING_SINCE)
+        remove(KEY_LAST_VERIFIED)
+    }
+
+    private fun MutablePreferences.removeRevoked() {
+        remove(KEY_REVOKED_AT)
+        remove(KEY_REVOKED_ORDER_ID)
+        remove(KEY_REVOKED_PURCHASE_TIME)
     }
 }
 
@@ -69,3 +108,7 @@ private const val PREFERENCES_FILE_NAME = "billing_cache"
 private val KEY_ORIGINAL_JSON: Preferences.Key<String> = stringPreferencesKey("purchaseOriginalJson")
 private val KEY_SIGNATURE: Preferences.Key<String> = stringPreferencesKey("purchaseSignature")
 private val KEY_MISSING_SINCE: Preferences.Key<Long> = longPreferencesKey("purchaseMissingSince")
+private val KEY_LAST_VERIFIED: Preferences.Key<Long> = longPreferencesKey("purchaseLastVerified")
+private val KEY_REVOKED_AT: Preferences.Key<Long> = longPreferencesKey("revokedAt")
+private val KEY_REVOKED_ORDER_ID: Preferences.Key<String> = stringPreferencesKey("revokedOrderId")
+private val KEY_REVOKED_PURCHASE_TIME: Preferences.Key<Long> = longPreferencesKey("revokedPurchaseTime")

@@ -64,12 +64,14 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPrevie
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.dialogs.DeleteScenarioDialog
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ProGraceBanner
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.ScenarioRow
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewDumbScenarioItem
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewEmptySmartScenarioItem
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewEventGroups
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewSmartScenarioItem
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.items.previewSortItem
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ProGraceReminderUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 
@@ -93,6 +95,7 @@ fun ScenarioListScreen(
     onConditionMigrationRequired: () -> Unit,
     onTutorialsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
+    onProSettingsClicked: () -> Unit,
     viewModel: ScenarioListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,6 +133,8 @@ fun ScenarioListScreen(
         onSmartChipClick = viewModel::updateSmartVisible,
         onDumbChipClick = viewModel::updateDumbVisible,
         onSortOrderClick = viewModel::updateSortOrder,
+        onProSettingsClick = dropUnlessResumed(block = onProSettingsClicked),
+        onProReminderDismissClick = viewModel::dismissProGraceReminder,
     )
 
     when (val dialog = uiState?.dialog) {
@@ -165,6 +170,8 @@ internal fun ScenarioList(
     onSmartChipClick: (Boolean) -> Unit,
     onDumbChipClick: (Boolean) -> Unit,
     onSortOrderClick: (Boolean) -> Unit,
+    onProSettingsClick: () -> Unit,
+    onProReminderDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -189,9 +196,12 @@ internal fun ScenarioList(
         }
     }
 
+    val proGraceReminder = uiState?.proGraceReminder
+
     FirstItemChangedEffect(
         items = uiState?.listContent,
         gridState = gridState,
+        hasHeader = proGraceReminder != null,
         onSortRowShown = {
             coroutineScope.launch {
                 // The grid ignores requestScrollToItem if it is scrolled with its first item still visible
@@ -257,6 +267,16 @@ internal fun ScenarioList(
                 onSmartChipClick = onSmartChipClick,
                 onDumbChipClick = onDumbChipClick,
                 onSortOrderClick = onSortOrderClick,
+                header = proGraceReminder?.let { reminder ->
+                    { headerModifier ->
+                        ProGraceBanner(
+                            reminder = reminder,
+                            onSettingsClick = onProSettingsClick,
+                            onDismissClick = onProReminderDismissClick,
+                            modifier = headerModifier,
+                        )
+                    }
+                },
             ) { item, position, itemModifier ->
                 ScenarioRow(
                     item = item,
@@ -332,6 +352,11 @@ private class ScenarioListPreviewProvider : PreviewParameterProvider<ScenarioLis
             previewSortItem(),
             previewSmartScenarioItem(id = 1, tileSlot = 1, expanded = true),
         ),
+        previewUiState(
+            previewSortItem(),
+            previewSmartScenarioItem(id = 1, tileSlot = 1),
+            previewDumbScenarioItem(id = 2),
+        ).copy(proGraceReminder = ProGraceReminderUiState(graceEndMs = 1_760_000_000_000)),
     )
 
     private fun previewUiState(
@@ -372,6 +397,8 @@ private fun ScenarioListPreview(
             onSmartChipClick = {},
             onDumbChipClick = {},
             onSortOrderClick = {},
+            onProSettingsClick = {},
+            onProReminderDismissClick = {},
         )
     }
 }

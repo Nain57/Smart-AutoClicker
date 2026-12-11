@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.revenue.domain
 
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProModeInfo
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 
 import io.mockk.every
@@ -35,6 +36,7 @@ class GetProModePurchaseStateUseCaseTest {
 
     private val purchaseStateFlow = MutableStateFlow(PurchaseState.NOT_PURCHASED)
     private val proModeInfoFlow = MutableStateFlow<ProModeInfo?>(null)
+    private val proStatusFlow = MutableStateFlow<ProStatus>(ProStatus.BillingUnavailable(isVerifying = true))
 
     private lateinit var useCase: GetProModePurchaseStateUseCase
 
@@ -43,6 +45,7 @@ class GetProModePurchaseStateUseCaseTest {
         val mockRevenueRepository: IRevenueRepository = mockk {
             every { purchaseState } returns purchaseStateFlow
             every { proModeInfo } returns proModeInfoFlow
+            every { proStatus } returns proStatusFlow
         }
         useCase = GetProModePurchaseStateUseCase(mockRevenueRepository)
     }
@@ -89,6 +92,37 @@ class GetProModePurchaseStateUseCaseTest {
         proModeInfoFlow.value = PRO_MODE_INFO
 
         assertState(ProModePurchaseState.Unavailable)
+    }
+
+    @Test
+    fun `owned not delivered instead of available`() = runTest {
+        proModeInfoFlow.value = PRO_MODE_INFO
+        proStatusFlow.value = ProStatus.OwnedNotDelivered(isInstalledFromPlay = false)
+
+        assertState(ProModePurchaseState.OwnedNotDelivered(isInstalledFromPlay = false))
+    }
+
+    @Test
+    fun `owned not delivered, even without product info`() = runTest {
+        proStatusFlow.value = ProStatus.OwnedNotDelivered(isInstalledFromPlay = true)
+
+        assertState(ProModePurchaseState.OwnedNotDelivered(isInstalledFromPlay = true))
+    }
+
+    @Test
+    fun `purchased wins over owned not delivered`() = runTest {
+        purchaseStateFlow.value = PurchaseState.PURCHASED
+        proStatusFlow.value = ProStatus.OwnedNotDelivered(isInstalledFromPlay = true)
+
+        assertState(ProModePurchaseState.Purchased)
+    }
+
+    @Test
+    fun `pending wins over owned not delivered`() = runTest {
+        purchaseStateFlow.value = PurchaseState.PENDING
+        proStatusFlow.value = ProStatus.OwnedNotDelivered(isInstalledFromPlay = true)
+
+        assertState(ProModePurchaseState.Pending)
     }
 }
 

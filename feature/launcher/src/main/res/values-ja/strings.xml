@@ -96,7 +96,6 @@
     <string name="field_input_block_workaround_title">タッチ画面のブロック解除</string>
     <string name="field_input_block_workaround_desc">Android 15 を搭載した一部の Pixel 端末では、オートクリッカーの使用によりタッチが反応しなくなることがあります。\n複数指で画面に触れると回復します。本設定は 10 秒ごとにその操作を試みます。</string>
     <string name="field_privacy">プライバシー設定</string>
-    <string name="field_remove_ads">広告を削除</string>
     <string name="field_troubleshooting">トラブルシューティング</string>
     <string name="field_app_version">アプリのバージョン</string>
     <string name="list_header_settings_permissions">権限</string>

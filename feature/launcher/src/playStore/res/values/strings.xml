@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">Remove ads</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">Thank you for supporting Klick\'r!</string>
+    <string name="field_pro_purchase_date">Purchased on %1$s</string>
+    <string name="field_pro_last_verified">Last verified by Google Play on %1$s</string>
+    <string name="field_pro_not_verified_yet">Not verified by Google Play yet</string>
+    <string name="field_pro_grace_period_title">Purchase not found</string>
+    <string name="field_pro_grace_period_desc">Google Play can\'t find your purchase. Pro stays active until %1$s.</string>
+    <string name="field_pro_revoked_title">Purchase not verified</string>
+    <string name="field_pro_revoked_desc">A previous Pro purchase could no longer be verified by Google Play.</string>
+    <string name="field_pro_payment_pending">Payment pending: complete it in Google Play.</string>
+    <string name="field_pro_finalizing">Finalizing your purchase…</string>
+    <string name="field_pro_finalizing_failing">Your purchase couldn\'t be confirmed yet. Google Play refunds unconfirmed purchases after about 3 days: open Klick\'r while online to complete it.</string>
+    <string name="field_pro_checking">Checking your purchase with Google Play…</string>
+    <string name="field_pro_billing_unavailable">Google Play billing unavailable</string>
+    <string name="field_pro_error">Couldn\'t verify your purchase</string>
+    <string name="button_pro_retry">Retry</string>
+    <string name="button_pro_manage">Manage in Google Play</string>
+    <string name="button_pro_copy_info">Copy purchase info</string>
+    <string name="button_pro_buy">Buy</string>
+    <string name="button_pro_buy_with_price">Buy (%1$s)</string>
+    <string name="button_pro_grace_dismiss">Dismiss</string>
+    <string name="button_pro_grace_settings">Settings</string>
+    <string name="toast_pro_info_copied">Purchase info copied</string>
+
+</resources>

@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.core.settings.engine.data
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 
 import com.buzbuz.smartautoclicker.core.base.PreferencesDataStore
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
@@ -56,6 +57,9 @@ internal class SettingsDataSource @Inject constructor(
 
         val KEY_SHOW_ON_LOCKSCREEN: Preferences.Key<Boolean> =
             booleanPreferencesKey("showOnLockScreen")
+
+        val KEY_PRO_GRACE_REMINDER_DISMISSED_AT: Preferences.Key<Long> =
+            longPreferencesKey("proGraceReminderDismissedAt")
     }
 
     private val dataStore: PreferencesDataStore =
@@ -110,6 +114,13 @@ internal class SettingsDataSource @Inject constructor(
 
     internal fun showOnLockScreen(): Flow<Boolean> =
         dataStore.data.map { preferences -> preferences[KEY_SHOW_ON_LOCKSCREEN] ?: false }
+
+    internal fun proGraceReminderDismissedAt(): Flow<Long> =
+        dataStore.data.map { preferences -> preferences[KEY_PRO_GRACE_REMINDER_DISMISSED_AT] ?: 0L }
+
+    internal suspend fun setProGraceReminderDismissedAt(timeMs: Long) {
+        dataStore.edit { preferences -> preferences[KEY_PRO_GRACE_REMINDER_DISMISSED_AT] = timeMs }
+    }
 
     internal suspend fun toggleShowOnLockScreen() {
         dataStore.edit { preferences ->

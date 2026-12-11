@@ -70,6 +70,8 @@ internal class SettingsRepositoryImpl @Inject constructor(
         .stateIn(coroutineScope, SharingStarted.Eagerly, false)
     override val showOnLockScreenFlow: Flow<Boolean> = _showOnLockScreenFlow
 
+    override val proGraceReminderDismissedAtMs: Flow<Long> = dataSource.proGraceReminderDismissedAt()
+
     override val scenarioSortSettings: Flow<ScenarioSortSettings> = scenarioSortSettingsDatasource.getSortConfig()
 
     override fun toggleFilterScenarioUi() {
@@ -127,6 +129,10 @@ internal class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
+
+    override fun setProGraceReminderDismissedAt(timeMs: Long) {
+        coroutineScope.launch { dataSource.setProGraceReminderDismissedAt(timeMs) }
+    }
 
     override fun setScenarioSortType(type: ScenarioSortType) {
         coroutineScope.launch { scenarioSortSettingsDatasource.setSortType(type) }

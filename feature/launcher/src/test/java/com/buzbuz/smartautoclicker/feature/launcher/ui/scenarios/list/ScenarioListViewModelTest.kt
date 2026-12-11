@@ -20,6 +20,8 @@ import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.common.backup.ImportedScenariosHolder
 import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroupSummary
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -29,6 +31,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioList
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.FilteredScenarioListUseCase
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ProGraceReminderUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
 
@@ -60,6 +63,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScenarioListViewModelTest {
 
@@ -68,6 +74,8 @@ class ScenarioListViewModelTest {
     private val listItemsFlow = MutableStateFlow<List<Item>>(emptyList())
     private val legacyConditionsCountFlow = MutableStateFlow(0)
     private val importedScenariosFlow = MutableStateFlow<Set<ScenarioKey>>(emptySet())
+    private val proStatusFlow = MutableStateFlow<ProStatus>(ProStatus.NotPurchased(price = "4,99 €"))
+    private val proGraceReminderDismissedAtFlow = MutableStateFlow(0L)
     /** The number of scenarios hidden by the filters. */
     private var hiddenScenarioCount = 0
 
@@ -77,6 +85,7 @@ class ScenarioListViewModelTest {
     private val mockDumbRepository: IDumbRepository = mockk()
     private val mockQSTileRepository: QSTileRepository = mockk()
     private val mockImportedScenariosHolder: ImportedScenariosHolder = mockk()
+    private val mockRevenueRepository: IRevenueRepository = mockk()
 
     private lateinit var viewModel: ScenarioListViewModel
 
@@ -101,6 +110,11 @@ class ScenarioListViewModelTest {
         coEvery { mockQSTileRepository.unbindScenarioTile(any(), any()) } just runs
         every { mockImportedScenariosHolder.importedScenarios } returns importedScenariosFlow
         every { mockImportedScenariosHolder.clear() } answers { importedScenariosFlow.value = emptySet() }
+        every { mockRevenueRepository.proStatus } returns proStatusFlow
+        every { mockSettingsRepository.proGraceReminderDismissedAtMs } returns proGraceReminderDismissedAtFlow
+        every { mockSettingsRepository.setProGraceReminderDismissedAt(any()) } answers {
+            proGraceReminderDismissedAtFlow.value = firstArg()
+        }
 
         viewModel = ScenarioListViewModel(
             ioDispatcher = testDispatcher,
@@ -110,6 +124,7 @@ class ScenarioListViewModelTest {
             dumbRepository = mockDumbRepository,
             qsTileRepository = mockQSTileRepository,
             importedScenariosHolder = mockImportedScenariosHolder,
+            revenueRepository = mockRevenueRepository,
         )
     }
 
@@ -475,7 +490,66 @@ class ScenarioListViewModelTest {
 
     // endregion
 
+    // region pro grace reminder
+
+    @Test
+    fun `no grace reminder when Pro is fine`() = runTest {
+        collectUiState()
+        proStatusFlow.value = ProStatus.Verified(purchase = null)
+
+        assertNull(currentState().proGraceReminder)
+    }
+
+    @Test
+    fun `no grace reminder before the last days of the grace period`() = runTest {
+        collectUiState()
+        proStatusFlow.value = gracePeriod(graceEndMs = System.currentTimeMillis() + 8.days.inWholeMilliseconds)
+
+        assertNull(currentState().proGraceReminder)
+    }
+
+    @Test
+    fun `grace reminder during the last days of the grace period`() = runTest {
+        val graceEndMs = System.currentTimeMillis() + 3.days.inWholeMilliseconds
+        collectUiState()
+        proStatusFlow.value = gracePeriod(graceEndMs)
+
+        assertEquals(ProGraceReminderUiState(graceEndMs), currentState().proGraceReminder)
+    }
+
+    @Test
+    fun `dismissed grace reminder is hidden`() = runTest {
+        collectUiState()
+        proStatusFlow.value = gracePeriod(graceEndMs = System.currentTimeMillis() + 3.days.inWholeMilliseconds)
+
+        viewModel.dismissProGraceReminder()
+
+        assertNull(currentState().proGraceReminder)
+        verify { mockSettingsRepository.setProGraceReminderDismissedAt(any()) }
+    }
+
+    @Test
+    fun `grace reminder dismissed more than a day ago is displayed`() = runTest {
+        val nowMs = System.currentTimeMillis()
+        proGraceReminderDismissedAtFlow.value = nowMs - 25.hours.inWholeMilliseconds
+        collectUiState()
+        proStatusFlow.value = gracePeriod(graceEndMs = nowMs + 3.days.inWholeMilliseconds)
+
+        assertEquals(ProGraceReminderUiState(nowMs + 3.days.inWholeMilliseconds), currentState().proGraceReminder)
+    }
+
+    // endregion
+
     // region helpers
+
+    private fun gracePeriod(graceEndMs: Long): ProStatus.GracePeriod =
+        ProStatus.GracePeriod(
+            purchase = null,
+            lastVerifiedMs = null,
+            missingSinceMs = graceEndMs - 30.days.inWholeMilliseconds,
+            graceEndMs = graceEndMs,
+            isInstalledFromPlay = true,
+        )
 
     private fun TestScope.collectUiState() {
         backgroundScope.launch(testDispatcher) { viewModel.uiState.collect {} }

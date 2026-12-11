@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.revenue.domain
 
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.PurchaseState
 
 import kotlinx.coroutines.flow.Flow
@@ -24,17 +25,26 @@ import kotlinx.coroutines.flow.combine
 
 import javax.inject.Inject
 
-/** Combines the purchase state and the pro mode product information into the state of the purchase. */
+/**
+ * Combines the purchase state, the pro mode product information and the pro status into the state of the purchase.
+ * A purchase owned but not delivered can't be bought again: Google Play would answer that it is already owned.
+ */
 internal class GetProModePurchaseStateUseCase @Inject constructor(
     private val revenueRepository: IRevenueRepository,
 ) {
 
     operator fun invoke(): Flow<ProModePurchaseState> =
-        combine(revenueRepository.purchaseState, revenueRepository.proModeInfo) { purchaseState, info ->
+        combine(
+            revenueRepository.purchaseState,
+            revenueRepository.proModeInfo,
+            revenueRepository.proStatus,
+        ) { purchaseState, info, proStatus ->
             val price = info?.price
             when {
                 purchaseState == PurchaseState.PURCHASED -> ProModePurchaseState.Purchased
                 purchaseState == PurchaseState.PENDING -> ProModePurchaseState.Pending
+                proStatus is ProStatus.OwnedNotDelivered ->
+                    ProModePurchaseState.OwnedNotDelivered(proStatus.isInstalledFromPlay)
                 purchaseState == PurchaseState.CANNOT_PURCHASE -> ProModePurchaseState.Unavailable
                 price.isNullOrEmpty() -> ProModePurchaseState.Loading
                 else -> ProModePurchaseState.Available(price)
@@ -52,6 +62,12 @@ internal sealed interface ProModePurchaseState {
 
     /** The purchase is waiting for the payment validation. */
     data object Pending : ProModePurchaseState
+
+    /**
+     * Google Play says the pro mode is already owned, but doesn't deliver the purchase to this app.
+     * @param isInstalledFromPlay false if the app wasn't installed by Google Play, which explains the issue.
+     */
+    data class OwnedNotDelivered(val isInstalledFromPlay: Boolean) : ProModePurchaseState
 
     /** The pro mode can't be bought on this device. */
     data object Unavailable : ProModePurchaseState

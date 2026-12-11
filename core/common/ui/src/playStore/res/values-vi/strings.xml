@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">Giao dịch mua chưa được chuyển giao</string>
+    <string name="field_pro_owned_not_delivered_desc">Bạn đã sở hữu Pro, nhưng Google Play chưa chuyển giao cho thiết bị này.</string>
+    <string name="field_pro_cause_installer_account">Điều này thường xảy ra khi Klick\'r được cài đặt bằng một tài khoản Google khác với tài khoản đã dùng để mua.</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r không được cài đặt từ Google Play, mà Google Play chỉ có thể chuyển giao giao dịch mua cho ứng dụng được cài đặt từ Google Play.</string>
+    <string name="button_pro_help">Cách khắc phục</string>
+    <string name="toast_pro_no_app">Không tìm thấy ứng dụng để mở liên kết này</string>
+    <string name="dialog_title_pro_help">Khôi phục giao dịch mua Pro</string>
+    <string name="message_pro_help">Google Play chuyển giao giao dịch mua cho tài khoản Google đã cài đặt Klick\'r. Việc chuyển tài khoản trong ứng dụng Play Store không thay đổi điều này.\n\nĐể khôi phục giao dịch mua:\n1. Xuất các kịch bản bằng nút Sao lưu trong danh sách kịch bản.\n2. Gỡ cài đặt Klick\'r.\n3. Trong trình duyệt web, mở trang Klick\'r trên play.google.com khi đã đăng nhập bằng tài khoản Google dùng để mua, rồi cài đặt Klick\'r từ đó.\n4. Mở Klick\'r và nhập các kịch bản.</string>
+    <string name="button_pro_help_open_play">Mở Google Play</string>
+    <string name="field_pro_check_play_unreachable">Không thể kết nối với Google Play. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="field_pro_check_still_not_found">Google Play vẫn không tìm thấy giao dịch mua của bạn.</string>
+    <string name="button_pro_check_again">Kiểm tra lại</string>
+
+</resources>

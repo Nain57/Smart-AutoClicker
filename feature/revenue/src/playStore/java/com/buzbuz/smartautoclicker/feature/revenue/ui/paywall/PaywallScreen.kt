@@ -31,7 +31,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,10 +47,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.OutlinedLoadableButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.ui.composable.pro.ProHelpDialog
 import com.buzbuz.smartautoclicker.feature.revenue.R
 import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
 import com.buzbuz.smartautoclicker.feature.revenue.ui.common.BillingBanner
 import com.buzbuz.smartautoclicker.feature.revenue.ui.common.BillingSheetLayout
+import com.buzbuz.smartautoclicker.feature.revenue.ui.common.OwnedNotDeliveredNotice
 import com.buzbuz.smartautoclicker.feature.revenue.ui.common.PurchaseProButton
 
 /**
@@ -65,6 +70,8 @@ internal fun PaywallScreen(
     val context = LocalContext.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
+    var showProHelp by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(Unit) { viewModel.loadAdIfNeeded(context) }
     LaunchedEffect(uiState) {
         if (uiState == PaywallUiState.Finished) currentOnDismiss()
@@ -76,7 +83,12 @@ internal fun PaywallScreen(
         onWatchAdClicked = { activity?.let(viewModel::showAd) },
         onBuyClicked = { activity?.let(viewModel::launchPlayStoreBillingFlow) },
         onUnderstoodClicked = onDismiss,
+        onHelpClicked = { showProHelp = true },
     )
+
+    if (showProHelp) {
+        ProHelpDialog(onDismiss = { showProHelp = false })
+    }
 }
 
 @Composable
@@ -86,10 +98,17 @@ internal fun PaywallSheet(
     onWatchAdClicked: () -> Unit,
     onBuyClicked: () -> Unit,
     onUnderstoodClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (uiState) {
-        is PaywallUiState.NotPurchased -> BillingSheetLayout(isPurchased = false, modifier = modifier) {
+        is PaywallUiState.NotPurchased -> BillingSheetLayout(
+            isPurchased = false,
+            modifier = modifier,
+            notice = (uiState.purchase as? ProModePurchaseState.OwnedNotDelivered)?.let { state ->
+                { OwnedNotDeliveredNotice(isInstalledFromPlay = state.isInstalledFromPlay, checkResult = null) }
+            },
+        ) {
             OutlinedLoadableButton(
                 text = stringResource(R.string.button_text_trial, uiState.trial.durationMinutes),
                 onClick = onTrialClicked,
@@ -114,6 +133,7 @@ internal fun PaywallSheet(
                 state = uiState.purchase,
                 onBuyClicked = onBuyClicked,
                 onUnderstoodClicked = onUnderstoodClicked,
+                onHelpClicked = onHelpClicked,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -123,6 +143,7 @@ internal fun PaywallSheet(
                 state = ProModePurchaseState.Purchased,
                 onBuyClicked = onBuyClicked,
                 onUnderstoodClicked = onUnderstoodClicked,
+                onHelpClicked = onHelpClicked,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -178,6 +199,7 @@ private fun PaywallSheetPreview() {
                 onWatchAdClicked = {},
                 onBuyClicked = {},
                 onUnderstoodClicked = {},
+                onHelpClicked = {},
             )
         }
     }

@@ -25,8 +25,11 @@ import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.issue.Billin
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.issue.BillingIssueReporter
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.CachedPurchase
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.PurchaseCache
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.RevokedPurchase
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.PurchasesQueryResult
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProPurchase
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
@@ -227,6 +230,15 @@ class PurchaseManagerTests {
     @Test
     fun `query result is not settled on query failure`() = runTest {
         assertFalse(purchaseManager.handlePurchasesQueryResult(queryFailure(), ::ackSuccess))
+    }
+
+    @Test
+    fun `query failure is reported in details until play answers`() = runTest {
+        purchaseManager.handlePurchasesQueryResult(queryFailure(), ::ackSuccess)
+        assertTrue(purchaseManager.details.first().isQueryFailing)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+        assertFalse(purchaseManager.details.first().isQueryFailing)
     }
 
     @Test
@@ -452,6 +464,153 @@ class PurchaseManagerTests {
     }
 
 
+    @Test
+    fun `confirmation from play saves the verification time`() = runTest {
+        currentTimeMs = 5_000L
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        assertEquals(5_000L, purchaseCache.cached?.lastVerifiedMs)
+        val details = purchaseManager.details.first()
+        assertEquals(5_000L, details.lastVerifiedMs)
+        assertEquals(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), details.purchase)
+        assertTrue(details.isSettled)
+    }
+
+    @Test
+    fun `restored cached purchase details`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null, lastVerifiedMs = 42L)
+
+        purchaseManager.restoreCachedPurchase()
+
+        val details = purchaseManager.details.first()
+        assertEquals(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED, details.state)
+        assertFalse(details.isSettled)
+        assertEquals(42L, details.lastVerifiedMs)
+        assertEquals(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), details.purchase)
+    }
+
+    @Test
+    fun `cached purchase without order info has no purchase details`() = runTest {
+        purchaseCache.cached = CachedPurchase(CACHED_JSON, SIGNATURE, null)
+
+        purchaseManager.restoreCachedPurchase()
+
+        assertEquals(ProPurchase(null, null), purchaseManager.details.first().purchase)
+    }
+
+    @Test
+    fun `missing cached purchase details during grace period`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null)
+        currentTimeMs = 1_000L
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        val details = purchaseManager.details.first()
+        assertEquals(1_000L, details.missingSinceMs)
+        assertEquals(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), details.purchase)
+    }
+
+    @Test
+    fun `revoked cached purchase is kept as tombstone`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null)
+        currentTimeMs = 1_000L
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+        currentTimeMs += MISSING_PURCHASE_GRACE_MS
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        val expectedRevoked = RevokedPurchase(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), currentTimeMs)
+        assertEquals(expectedRevoked, purchaseCache.revoked)
+        val details = purchaseManager.details.first()
+        assertEquals(expectedRevoked, details.revoked)
+        assertNull(details.purchase)
+        assertNull(details.missingSinceMs)
+        verify(mockIssueReporter).report(eq(BillingIssue.CACHED_PURCHASE_REVOKED), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `tombstone is restored on start`() = runTest {
+        val revoked = RevokedPurchase(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), 1_000L)
+        purchaseCache.revoked = revoked
+
+        purchaseManager.restoreCachedPurchase()
+
+        assertEquals(revoked, purchaseManager.details.first().revoked)
+        assertEquals(InAppPurchaseState.NOT_PURCHASED, purchaseManager.state.value)
+    }
+
+    @Test
+    fun `purchase found again during grace period is reported as recovered`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null)
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        verify(mockIssueReporter).report(eq(BillingIssue.MISSING_PURCHASE_RECOVERED), anyOrNull(), anyOrNull())
+        assertNull(purchaseManager.details.first().missingSinceMs)
+    }
+
+    @Test
+    fun `purchase found again after revocation clears tombstone and is reported as recovered`() = runTest {
+        purchaseCache.revoked = RevokedPurchase(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), 1_000L)
+        purchaseManager.restoreCachedPurchase()
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        verify(mockIssueReporter).report(eq(BillingIssue.MISSING_PURCHASE_RECOVERED), anyOrNull(), anyOrNull())
+        assertNull(purchaseCache.revoked)
+        assertNull(purchaseManager.details.first().revoked)
+        assertEquals(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED, purchaseManager.state.value)
+    }
+
+    @Test
+    fun `confirmed purchase is not reported as recovered`() = runTest {
+        purchaseCache.cached = CachedPurchase(purchase().originalJson, SIGNATURE, null)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        verify(mockIssueReporter, never()).report(eq(BillingIssue.MISSING_PURCHASE_RECOVERED), anyOrNull(), anyOrNull())
+    }
+
+    @Test
+    fun `acknowledge failure is exposed until an acknowledgement succeeds`() = runTest {
+        purchaseManager.handleUiFlowPurchase(purchase(acknowledged = false), ::ackFailure)
+
+        val failingDetails = purchaseManager.details.first()
+        assertTrue(failingDetails.isAcknowledgeFailing)
+        assertEquals(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), failingDetails.purchase)
+
+        purchaseManager.handleUiFlowPurchase(purchase(acknowledged = false), ::ackSuccess)
+
+        assertFalse(purchaseManager.details.first().isAcknowledgeFailing)
+    }
+
+    @Test
+    fun `owned purchase never found is exposed until a purchase is found`() = runTest {
+        purchaseManager.refreshPurchasesUntilFound(
+            purchasesQuery = { PurchasesQueryResult.Success(null) },
+            ackQuery = ::ackSuccess,
+        )
+
+        assertTrue(purchaseManager.details.first().isOwnedPurchaseNotFound)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase()), ::ackSuccess)
+
+        assertFalse(purchaseManager.details.first().isOwnedPurchaseNotFound)
+    }
+
+    @Test
+    fun `missing purchase clears the play purchase details`() = runTest {
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(purchase(pending = true)), ::ackSuccess)
+        assertEquals(ProPurchase(ORDER_ID, PURCHASE_TIME_MS), purchaseManager.details.first().purchase)
+
+        purchaseManager.handlePurchasesQueryResult(PurchasesQueryResult.Success(null), ::ackSuccess)
+
+        assertNull(purchaseManager.details.first().purchase)
+    }
+
+
     @Suppress("UNUSED_PARAMETER")
     private fun ackSuccess(purchase: Purchase): BillingResult =
         BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.OK).build()
@@ -470,8 +629,8 @@ class PurchaseManagerTests {
 
     private fun purchase(acknowledged: Boolean = true, pending: Boolean = false): Purchase =
         Purchase(
-            """{"orderId":"GPA.0000","packageName":"com.buzbuz.smartautoclicker","productId":"sac_pro",""" +
-                    """"purchaseTime":1,"purchaseState":${if (pending) 4 else 0},"purchaseToken":"token",""" +
+            """{"orderId":"$ORDER_ID","packageName":"com.buzbuz.smartautoclicker","productId":"sac_pro",""" +
+                    """"purchaseTime":$PURCHASE_TIME_MS,"purchaseState":${if (pending) 4 else 0},"purchaseToken":"token",""" +
                     """"acknowledged":$acknowledged}""",
             SIGNATURE,
         )
@@ -479,11 +638,13 @@ class PurchaseManagerTests {
     private class FakePurchaseCache : PurchaseCache {
 
         var cached: CachedPurchase? = null
+        var revoked: RevokedPurchase? = null
 
         override suspend fun get(): CachedPurchase? = cached
 
-        override suspend fun save(originalJson: String, signature: String) {
-            cached = CachedPurchase(originalJson, signature, null)
+        override suspend fun save(originalJson: String, signature: String, verifiedAtMs: Long) {
+            cached = CachedPurchase(originalJson, signature, null, verifiedAtMs)
+            revoked = null
         }
 
         override suspend fun setMissingSince(timestampMs: Long) {
@@ -493,8 +654,17 @@ class PurchaseManagerTests {
         override suspend fun clear() {
             cached = null
         }
+
+        override suspend fun getRevoked(): RevokedPurchase? = revoked
+
+        override suspend fun revoke(revoked: RevokedPurchase) {
+            cached = null
+            this.revoked = revoked
+        }
     }
 }
 
 private const val SIGNATURE = "signature"
+private const val ORDER_ID = "GPA.0000"
+private const val PURCHASE_TIME_MS = 1L
 private const val CACHED_JSON = """{"productId":"sac_pro","cached":true}"""

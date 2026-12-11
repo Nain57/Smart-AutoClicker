@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">購入が反映されていません</string>
+    <string name="field_pro_owned_not_delivered_desc">Pro はすでに購入済みですが、Google Play からこのデバイスにまだ反映されていません。</string>
+    <string name="field_pro_cause_installer_account">通常、購入に使用したものとは別の Google アカウントで Klick\'r をインストールした場合に発生します。</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r が Google Play からインストールされていません。Google Play は、Google Play からインストールされたアプリにのみ購入を反映できます。</string>
+    <string name="button_pro_help">解決方法</string>
+    <string name="toast_pro_no_app">このリンクを開くアプリが見つかりません</string>
+    <string name="dialog_title_pro_help">Pro の購入を復元</string>
+    <string name="message_pro_help">Google Play は、Klick\'r をインストールした Google アカウントに購入を反映します。Play ストアアプリでアカウントを切り替えても、これは変わりません。\n\n購入を復元するには:\n1. シナリオリストの「バックアップ」ボタンからシナリオをエクスポートします。\n2. Klick\'r をアンインストールします。\n3. ウェブブラウザで、購入に使用した Google アカウントでログインした状態で play.google.com の Klick\'r のページを開き、そこから Klick\'r をインストールします。\n4. Klick\'r を開き、シナリオをインポートします。</string>
+    <string name="button_pro_help_open_play">Google Play を開く</string>
+    <string name="field_pro_check_play_unreachable">Google Play に接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="field_pro_check_still_not_found">Google Play で購入がまだ見つかりません。</string>
+    <string name="button_pro_check_again">再確認</string>
+
+</resources>

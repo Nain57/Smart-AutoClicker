@@ -29,6 +29,11 @@ internal class BillingIssueReporter @Inject constructor() {
 
     private val reportedIssues: MutableSet<String> = mutableSetOf()
 
+    /** Last issue reported in this process, as "ISSUE/responseCode". */
+    @Volatile
+    var lastIssueKey: String? = null
+        private set
+
     /**
      * Keep a billing issue as context for the next Crashlytics report, and send it as a non fatal if it is worth one.
      * Each issue/code pair is sent once per process.
@@ -37,6 +42,7 @@ internal class BillingIssueReporter @Inject constructor() {
         val issueKey = "$issue/$responseCode"
         logCrashBreadcrumb("Billing issue $issueKey: $debugMessage")
         setCrashKey(KEY_LAST_BILLING_ISSUE, issueKey)
+        lastIssueKey = issueKey
 
         if (!issue.isNonFatal(responseCode)) return
         synchronized(reportedIssues) {

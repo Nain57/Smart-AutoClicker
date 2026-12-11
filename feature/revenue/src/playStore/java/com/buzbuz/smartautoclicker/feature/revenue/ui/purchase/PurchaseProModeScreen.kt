@@ -23,6 +23,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,15 +34,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 
 import com.buzbuz.smartautoclicker.core.base.extensions.safeStartWebBrowserActivity
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.buttons.OutlinedLoadableButton
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.ui.R as UiR
+import com.buzbuz.smartautoclicker.core.ui.composable.pro.ProHelpDialog
 import com.buzbuz.smartautoclicker.feature.revenue.R
 import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
 import com.buzbuz.smartautoclicker.feature.revenue.ui.common.BillingSheetLayout
+import com.buzbuz.smartautoclicker.feature.revenue.ui.common.OwnedNotDeliveredNotice
 import com.buzbuz.smartautoclicker.feature.revenue.ui.common.PurchaseProButton
 
 /**
  * Purchase of the pro mode, requested by the user from the settings.
+ * When Google Play says it is already owned but doesn't deliver it, explains how to get it instead of buying again.
  *
  * @param onDismiss hides the sheet, once the user acknowledged the purchase.
  */
@@ -52,37 +60,75 @@ internal fun PurchaseProModeScreen(
     val activity = LocalActivity.current
     val context = LocalContext.current
 
+    var showProHelp by rememberSaveable { mutableStateOf(false) }
+
     PurchaseProModeSheet(
         uiState = uiState,
         onGitHubClicked = dropUnlessResumed { context.safeStartWebBrowserActivity(GITHUB_URL) },
         onBuyClicked = { activity?.let(viewModel::launchPlayStoreBillingFlow) },
         onUnderstoodClicked = onDismiss,
+        onHelpClicked = { showProHelp = true },
+        onCheckAgainClicked = viewModel::checkPurchasesAgain,
     )
+
+    if (showProHelp) {
+        ProHelpDialog(onDismiss = { showProHelp = false })
+    }
 }
 
 @Composable
 internal fun PurchaseProModeSheet(
-    uiState: ProModePurchaseState,
+    uiState: PurchaseProModeUiState,
     onGitHubClicked: () -> Unit,
     onBuyClicked: () -> Unit,
     onUnderstoodClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
+    onCheckAgainClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ownedNotDelivered = uiState.purchase as? ProModePurchaseState.OwnedNotDelivered
+
     BillingSheetLayout(
-        isPurchased = uiState == ProModePurchaseState.Purchased,
+        isPurchased = uiState.purchase == ProModePurchaseState.Purchased,
         modifier = modifier,
+        notice = ownedNotDelivered?.let { state ->
+            {
+                OwnedNotDeliveredNotice(
+                    isInstalledFromPlay = state.isInstalledFromPlay,
+                    checkResult = uiState.check.toResultText(),
+                )
+            }
+        },
     ) {
-        OutlinedButton(onClick = onGitHubClicked, modifier = Modifier.fillMaxWidth()) {
-            Text(text = stringResource(R.string.button_text_visit_github))
+        if (ownedNotDelivered != null) {
+            OutlinedLoadableButton(
+                text = stringResource(UiR.string.button_pro_check_again),
+                onClick = onCheckAgainClicked,
+                modifier = Modifier.fillMaxWidth(),
+                loading = uiState.check == PurchaseCheckState.CHECKING,
+            )
+        } else {
+            OutlinedButton(onClick = onGitHubClicked, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.button_text_visit_github))
+            }
         }
         PurchaseProButton(
-            state = uiState,
+            state = uiState.purchase,
             onBuyClicked = onBuyClicked,
             onUnderstoodClicked = onUnderstoodClicked,
+            onHelpClicked = onHelpClicked,
             modifier = Modifier.fillMaxWidth(),
         )
     }
 }
+
+@Composable
+private fun PurchaseCheckState.toResultText(): String? =
+    when (this) {
+        PurchaseCheckState.PLAY_UNREACHABLE -> stringResource(UiR.string.field_pro_check_play_unreachable)
+        PurchaseCheckState.STILL_NOT_DELIVERED -> stringResource(UiR.string.field_pro_check_still_not_found)
+        PurchaseCheckState.IDLE, PurchaseCheckState.CHECKING -> null
+    }
 
 private const val GITHUB_URL = "https://github.com/Nain57/Smart-AutoClicker"
 
@@ -92,10 +138,15 @@ private fun PurchaseProModeSheetPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
             PurchaseProModeSheet(
-                uiState = ProModePurchaseState.Purchased,
+                uiState = PurchaseProModeUiState(
+                    purchase = ProModePurchaseState.OwnedNotDelivered(isInstalledFromPlay = true),
+                    check = PurchaseCheckState.STILL_NOT_DELIVERED,
+                ),
                 onGitHubClicked = {},
                 onBuyClicked = {},
                 onUnderstoodClicked = {},
+                onHelpClicked = {},
+                onCheckAgainClicked = {},
             )
         }
     }

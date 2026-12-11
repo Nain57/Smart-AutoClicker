@@ -126,7 +126,6 @@
     <string name="field_input_block_workaround_title">Разблокировать сенсорный экран</string>
     <string name="field_input_block_workaround_desc">На устройствах Pixel с Android 15 использование автоматического кликера может заблокировать сенсорный экран.\nЧтобы разблокировать его, необходимо одновременно коснуться экрана несколькими пальцами. Этот параметр пытается имитировать это каждые 10 секунд.</string>
     <string name="field_privacy">Настройки конфиденциальности</string>
-    <string name="field_remove_ads">Удалить рекламу</string>
     <string name="field_troubleshooting">Поиск неисправностей</string>
     <string name="field_app_version">Версия приложения</string>
     <string name="list_header_settings_permissions">Разрешения</string>

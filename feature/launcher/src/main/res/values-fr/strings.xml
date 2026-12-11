@@ -116,7 +116,6 @@
     <string name="field_input_block_workaround_title">Débloquer l\'écran tactile</string>
     <string name="field_input_block_workaround_desc">Sur les appareils Pixel équipés d\'Android 15, l\'utilisation d\'un auto-cliqueur peut bloquer l\'écran tactile.\nPour le débloquer, vous devez toucher l\'écran avec plusieurs doigts en même temps. Ce paramètre tente de simuler cela toutes les 10 secondes.</string>
     <string name="field_privacy">Paramètres de confidentialité</string>
-    <string name="field_remove_ads">Supprimer les publicités</string>
     <string name="field_troubleshooting">Dépannage</string>
     <string name="field_app_version">Version de l\'application</string>
     <string name="list_header_settings_permissions">Permissions</string>

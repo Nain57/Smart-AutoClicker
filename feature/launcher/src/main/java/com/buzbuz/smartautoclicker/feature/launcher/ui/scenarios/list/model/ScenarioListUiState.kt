@@ -30,6 +30,7 @@ import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
  * @param listContent the content of the scenario list.
  * @param dialog the dialog displayed above the list, null if there is none.
  * @param needsConditionMigration true if the legacy image conditions must be migrated.
+ * @param proGraceReminder warns that the Pro purchase is missing and will end soon. Null if there is nothing to tell.
  */
 data class ScenarioListUiState(
     val type: Type,
@@ -37,6 +38,7 @@ data class ScenarioListUiState(
     val listContent: List<Item>,
     val dialog: Dialog?,
     val needsConditionMigration: Boolean,
+    val proGraceReminder: ProGraceReminderUiState? = null,
 ) {
 
     /** True when there is no scenario at all, the user can only create one. */

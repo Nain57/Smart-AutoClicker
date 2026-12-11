@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">购买内容未送达</string>
+    <string name="field_pro_owned_not_delivered_desc">您已拥有 Pro，但 Google Play 尚未将其送达此设备。</string>
+    <string name="field_pro_cause_installer_account">这通常是因为安装 Klick\'r 所用的 Google 账号与购买时使用的账号不同。</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r 并非从 Google Play 安装，而 Google Play 只能将您的购买内容送达从 Google Play 安装的应用。</string>
+    <string name="button_pro_help">如何解决</string>
+    <string name="toast_pro_no_app">找不到可打开此链接的应用</string>
+    <string name="dialog_title_pro_help">恢复您的 Pro 购买</string>
+    <string name="message_pro_help">Google Play 会将购买内容送达安装 Klick\'r 的 Google 账号。在 Play 商店应用中切换账号不会改变这一点。\n\n要恢复您的购买：\n1. 使用场景列表中的“备份”按钮导出您的场景。\n2. 卸载 Klick\'r。\n3. 在网页浏览器中，使用购买时的 Google 账号登录 play.google.com，打开 Klick\'r 页面并从那里安装 Klick\'r。\n4. 打开 Klick\'r 并导入您的场景。</string>
+    <string name="button_pro_help_open_play">打开 Google Play</string>
+    <string name="field_pro_check_play_unreachable">无法连接到 Google Play。请检查网络连接后重试。</string>
+    <string name="field_pro_check_still_not_found">Google Play 仍然找不到您的购买记录。</string>
+    <string name="button_pro_check_again">再次检查</string>
+
+</resources>

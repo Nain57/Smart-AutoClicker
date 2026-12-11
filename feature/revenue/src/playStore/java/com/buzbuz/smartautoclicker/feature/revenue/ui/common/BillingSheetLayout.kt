@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.revenue.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,12 +43,14 @@ import com.buzbuz.smartautoclicker.feature.revenue.domain.ProModePurchaseState
  * Scrollable content of a billing sheet: the banner, the billing message and the buttons.
  *
  * @param isPurchased true to thank the user instead of explaining the pro mode.
+ * @param notice displayed in place of the billing message, to warn the user about a purchase issue.
  * @param buttons the actions of the sheet, stacked under the message.
  */
 @Composable
 internal fun BillingSheetLayout(
     isPurchased: Boolean,
     modifier: Modifier = Modifier,
+    notice: (@Composable () -> Unit)? = null,
     buttons: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -58,14 +61,24 @@ internal fun BillingSheetLayout(
     ) {
         BillingBanner()
 
-        Text(
-            text = stringResource(if (isPurchased) R.string.message_billing_success else R.string.message_billing),
-            style = if (isPurchased) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
-        )
+        if (notice != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = KlickrTheme.spacing.xxl, vertical = KlickrTheme.spacing.xl),
+            ) {
+                notice()
+            }
+        } else {
+            Text(
+                text = stringResource(if (isPurchased) R.string.message_billing_success else R.string.message_billing),
+                style = if (isPurchased) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = KlickrTheme.spacing.l, vertical = KlickrTheme.spacing.xl),
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -91,6 +104,7 @@ private fun BillingSheetLayoutPreview() {
                     state = ProModePurchaseState.Available(price = "4,99 €"),
                     onBuyClicked = {},
                     onUnderstoodClicked = {},
+                    onHelpClicked = {},
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

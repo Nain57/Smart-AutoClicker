@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">Compra no entregada</string>
+    <string name="field_pro_owned_not_delivered_desc">Ya tienes Pro, pero Google Play aún no lo ha entregado en este dispositivo.</string>
+    <string name="field_pro_cause_installer_account">Esto suele ocurrir cuando Klick\'r se instaló con una cuenta de Google distinta a la usada para la compra.</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r no se instaló desde Google Play, que solo puede entregar tu compra a una aplicación instalada desde Google Play.</string>
+    <string name="button_pro_help">Cómo solucionarlo</string>
+    <string name="toast_pro_no_app">No se encontró ninguna aplicación para abrir este enlace</string>
+    <string name="dialog_title_pro_help">Restaurar tu compra Pro</string>
+    <string name="message_pro_help">Google Play entrega las compras a la cuenta de Google que instaló Klick\'r. Cambiar de cuenta en la app Play Store no lo cambia.\n\nPara restaurar tu compra:\n1. Exporta tus escenarios con el botón Copia de seguridad de la lista de escenarios.\n2. Desinstala Klick\'r.\n3. En un navegador web, abre la página de Klick\'r en play.google.com con la sesión iniciada en la cuenta de Google usada para la compra, e instala Klick\'r desde allí.\n4. Abre Klick\'r e importa tus escenarios.</string>
+    <string name="button_pro_help_open_play">Abrir Google Play</string>
+    <string name="field_pro_check_play_unreachable">No se pudo conectar con Google Play. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="field_pro_check_still_not_found">Google Play sigue sin encontrar tu compra.</string>
+    <string name="button_pro_check_again">Volver a comprobar</string>
+
+</resources>

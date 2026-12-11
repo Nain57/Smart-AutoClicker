@@ -26,18 +26,26 @@ import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.issue.Billin
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.issue.BillingIssueReporter
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.CachedPurchase
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.PurchaseCache
+import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.cache.RevokedPurchase
 import com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk.PurchasesQueryResult
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProPurchase
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 internal class NewPurchaseManager @Inject constructor(
     private val purchaseCache: PurchaseCache,
@@ -58,14 +66,31 @@ internal class NewPurchaseManager @Inject constructor(
     private val _isStateSettled = MutableStateFlow(false)
     val isStateSettled: StateFlow<Boolean> = _isStateSettled
 
+    private val extras = MutableStateFlow(PurchaseExtras())
+
+    /** [state] with the information needed to explain it to the user. */
+    val details: Flow<PurchaseDetails> = combine(_state, _isStateSettled, extras) { state, isSettled, extras ->
+        PurchaseDetails(
+            state = state,
+            isSettled = isSettled,
+            purchase = extras.playPurchase ?: extras.cachedPurchase,
+            lastVerifiedMs = extras.lastVerifiedMs,
+            missingSinceMs = extras.missingSinceMs,
+            revoked = extras.revoked,
+            isAcknowledgeFailing = extras.isAcknowledgeFailing,
+            isOwnedPurchaseNotFound = extras.isOwnedPurchaseNotFound,
+            isQueryFailing = extras.isQueryFailing,
+        )
+    }
+
     /** Grant the last confirmed purchase until Google Play can be reached. */
     suspend fun restoreCachedPurchase() {
         mutex.withLock {
-            if (_state.value != InAppPurchaseState.NOT_PURCHASED) return
-            if (getValidCachedPurchase() == null) return
-
-            Log.i(TAG, "Restoring cached purchase")
-            _state.emit(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED)
+            if (_state.value == InAppPurchaseState.NOT_PURCHASED && getValidCachedPurchase() != null) {
+                Log.i(TAG, "Restoring cached purchase")
+                _state.emit(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED)
+            }
+            updateCacheExtras()
         }
     }
 
@@ -107,6 +132,7 @@ internal class NewPurchaseManager @Inject constructor(
         if (!isSettled && isPurchaseMissing) {
             Log.w(TAG, "Product is already owned but its purchase was never found")
             issueReporter.report(BillingIssue.OWNED_PURCHASE_NOT_FOUND)
+            extras.update { it.copy(isOwnedPurchaseNotFound = true) }
         }
     }
 
@@ -120,18 +146,22 @@ internal class NewPurchaseManager @Inject constructor(
                 is PurchasesQueryResult.Failure -> {
                     Log.w(TAG, "Purchases query failed with code ${result.responseCode}, keeping state ${_state.value}")
                     issueReporter.report(BillingIssue.PURCHASES_QUERY_FAILED, result.responseCode, result.debugMessage)
+                    extras.update { it.copy(isQueryFailing = true) }
                     false
                 }
 
-                is PurchasesQueryResult.Success ->
+                is PurchasesQueryResult.Success -> {
+                    extras.update { it.copy(isQueryFailing = false) }
                     if (result.purchase != null) handlePurchase(result.purchase, ackQuery)
                     else {
                         handleMissingPurchase()
                         true
                     }
+                }
             }
 
             if (isSettled) _isStateSettled.value = true
+            updateCacheExtras()
             isSettled
         }
 
@@ -143,6 +173,7 @@ internal class NewPurchaseManager @Inject constructor(
             }
 
             handlePurchase(purchase, ackQuery)
+            updateCacheExtras()
         }
     }
 
@@ -166,6 +197,8 @@ internal class NewPurchaseManager @Inject constructor(
 
     /** Returns false if the purchase couldn't be acknowledged. */
     private suspend fun handlePurchase(purchase: Purchase, ackQuery: suspend (Purchase) -> BillingResult): Boolean {
+        extras.update { it.copy(playPurchase = purchase.toProPurchase(), isOwnedPurchaseNotFound = false) }
+
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) {
             Log.i(TAG, "Product purchase state: ${purchase.purchaseState}")
             _state.emit(purchase.toPurchaseState())
@@ -191,11 +224,13 @@ internal class NewPurchaseManager @Inject constructor(
             if (ackResult.responseCode != BillingClient.BillingResponseCode.OK) {
                 Log.w(TAG, "Purchase acknowledgement failed with code ${ackResult.responseCode}")
                 issueReporter.report(BillingIssue.ACKNOWLEDGE_FAILED, ackResult.responseCode, ackResult.debugMessage)
+                extras.update { it.copy(isAcknowledgeFailing = true) }
                 return false
             }
             Log.i(TAG, "Product purchase state: PURCHASED_AND_ACKNOWLEDGED")
         }
 
+        extras.update { it.copy(isAcknowledgeFailing = false) }
         _state.emit(InAppPurchaseState.PURCHASED_AND_ACKNOWLEDGED)
         cachePurchase(purchase)
         return true
@@ -206,6 +241,8 @@ internal class NewPurchaseManager @Inject constructor(
      * confirmed purchase, only revoke it once Play has consistently reported it missing for [MISSING_PURCHASE_GRACE_MS].
      */
     private suspend fun handleMissingPurchase() {
+        extras.update { it.copy(playPurchase = null) }
+
         val cachedPurchase = getValidCachedPurchase()
         if (cachedPurchase == null) {
             Log.i(TAG, "Product purchase not found")
@@ -228,7 +265,12 @@ internal class NewPurchaseManager @Inject constructor(
 
         Log.w(TAG, "Product purchase not found for too long, revoking cached purchase")
         issueReporter.report(BillingIssue.CACHED_PURCHASE_REVOKED)
-        purchaseCache.clear()
+        purchaseCache.revoke(
+            RevokedPurchase(
+                purchase = cachedPurchase.toProPurchase() ?: ProPurchase(orderId = null, purchaseTimeMs = null),
+                revokedAtMs = now,
+            )
+        )
         _state.emit(InAppPurchaseState.NOT_PURCHASED)
     }
 
@@ -241,13 +283,37 @@ internal class NewPurchaseManager @Inject constructor(
         return null
     }
 
+    /** Also saves the verification time, so the cache is written on each confirmation from Google Play. */
     private suspend fun cachePurchase(purchase: Purchase) {
-        val cachedPurchase = purchaseCache.get()
-        if (cachedPurchase?.originalJson == purchase.originalJson
-            && cachedPurchase.signature == purchase.signature
-            && cachedPurchase.missingSinceMs == null) return
+        val now = currentTimeMs()
+        reportRecoveredPurchase(now)
+        purchaseCache.save(purchase.originalJson, purchase.signature, now)
+    }
 
-        purchaseCache.save(purchase.originalJson, purchase.signature)
+    private suspend fun reportRecoveredPurchase(now: Long) {
+        val missingSinceMs = purchaseCache.get()?.missingSinceMs
+        val debugMessage = when {
+            missingSinceMs != null -> "during grace period, missing for ${(now - missingSinceMs).toDaysString()}"
+            else -> purchaseCache.getRevoked()?.let { revoked ->
+                "after revocation, revoked for ${(now - revoked.revokedAtMs).toDaysString()}"
+            }
+        } ?: return
+
+        Log.i(TAG, "Missing purchase found again $debugMessage")
+        issueReporter.report(BillingIssue.MISSING_PURCHASE_RECOVERED, debugMessage = debugMessage)
+    }
+
+    private suspend fun updateCacheExtras() {
+        val cachedPurchase = purchaseCache.get()
+        val revoked = purchaseCache.getRevoked()
+        extras.update { extras ->
+            extras.copy(
+                cachedPurchase = cachedPurchase?.toProPurchase(),
+                lastVerifiedMs = cachedPurchase?.lastVerifiedMs,
+                missingSinceMs = cachedPurchase?.missingSinceMs,
+                revoked = revoked,
+            )
+        }
     }
 
     private fun Purchase.toPurchaseState(): InAppPurchaseState =
@@ -266,6 +332,21 @@ internal class NewPurchaseManager @Inject constructor(
         }
 }
 
+private data class PurchaseExtras(
+    /** Last purchase returned by Google Play in this process, whatever its state. */
+    val playPurchase: ProPurchase? = null,
+    val cachedPurchase: ProPurchase? = null,
+    val lastVerifiedMs: Long? = null,
+    val missingSinceMs: Long? = null,
+    val revoked: RevokedPurchase? = null,
+    val isAcknowledgeFailing: Boolean = false,
+    val isOwnedPurchaseNotFound: Boolean = false,
+    val isQueryFailing: Boolean = false,
+)
+
+private fun Long.toDaysString(): String =
+    "%.1f days".format(Locale.US, milliseconds.toDouble(DurationUnit.DAYS))
+
 internal enum class InAppPurchaseState {
     NOT_PURCHASED,
     PENDING,
@@ -274,7 +355,6 @@ internal enum class InAppPurchaseState {
     ERROR
 }
 
-@VisibleForTesting
 internal val MISSING_PURCHASE_GRACE_MS = 30.days.inWholeMilliseconds
 /**
  * Attempts to find a purchase reported as already owned by the billing flow. With the doubling delay, the last attempt

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">移除廣告</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">感謝您支持 Klick\'r！</string>
+    <string name="field_pro_purchase_date">購買日期：%1$s</string>
+    <string name="field_pro_last_verified">Google Play 上次驗證時間：%1$s</string>
+    <string name="field_pro_not_verified_yet">尚未經 Google Play 驗證</string>
+    <string name="field_pro_grace_period_title">找不到購買項目</string>
+    <string name="field_pro_grace_period_desc">Google Play 找不到您的購買項目。Pro 將維持有效至 %1$s。</string>
+    <string name="field_pro_revoked_title">購買項目未驗證</string>
+    <string name="field_pro_revoked_desc">Google Play 已無法驗證先前的一筆 Pro 購買項目。</string>
+    <string name="field_pro_payment_pending">付款處理中：請在 Google Play 中完成付款。</string>
+    <string name="field_pro_finalizing">正在完成您的購買…</string>
+    <string name="field_pro_finalizing_failing">您的購買尚未確認。Google Play 會在約 3 天後退款未確認的購買：請在連網狀態下開啟 Klick\'r 以完成購買。</string>
+    <string name="field_pro_checking">正在透過 Google Play 檢查您的購買…</string>
+    <string name="field_pro_billing_unavailable">無法使用 Google Play 帳單服務</string>
+    <string name="field_pro_error">無法驗證您的購買</string>
+    <string name="button_pro_retry">重試</string>
+    <string name="button_pro_manage">在 Google Play 中管理</string>
+    <string name="button_pro_copy_info">複製購買資訊</string>
+    <string name="button_pro_buy">購買</string>
+    <string name="button_pro_buy_with_price">購買 (%1$s)</string>
+    <string name="button_pro_grace_dismiss">關閉</string>
+    <string name="button_pro_grace_settings">設定</string>
+    <string name="toast_pro_info_copied">已複製購買資訊</string>
+
+</resources>

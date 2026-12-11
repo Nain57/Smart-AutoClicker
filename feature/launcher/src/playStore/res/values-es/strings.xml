@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">Quitar anuncios</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">¡Gracias por apoyar Klick\'r!</string>
+    <string name="field_pro_purchase_date">Comprado el %1$s</string>
+    <string name="field_pro_last_verified">Última verificación de Google Play el %1$s</string>
+    <string name="field_pro_not_verified_yet">Aún no verificado por Google Play</string>
+    <string name="field_pro_grace_period_title">Compra no encontrada</string>
+    <string name="field_pro_grace_period_desc">Google Play no encuentra tu compra. Pro sigue activo hasta el %1$s.</string>
+    <string name="field_pro_revoked_title">Compra no verificada</string>
+    <string name="field_pro_revoked_desc">Google Play ya no ha podido verificar una compra Pro anterior.</string>
+    <string name="field_pro_payment_pending">Pago pendiente: complétalo en Google Play.</string>
+    <string name="field_pro_finalizing">Finalizando tu compra…</string>
+    <string name="field_pro_finalizing_failing">Tu compra aún no se ha podido confirmar. Google Play reembolsa las compras no confirmadas tras unos 3 días: abre Klick\'r con conexión a Internet para completarla.</string>
+    <string name="field_pro_checking">Comprobando tu compra con Google Play…</string>
+    <string name="field_pro_billing_unavailable">Facturación de Google Play no disponible</string>
+    <string name="field_pro_error">No se pudo verificar tu compra</string>
+    <string name="button_pro_retry">Reintentar</string>
+    <string name="button_pro_manage">Gestionar en Google Play</string>
+    <string name="button_pro_copy_info">Copiar información de compra</string>
+    <string name="button_pro_buy">Comprar</string>
+    <string name="button_pro_buy_with_price">Comprar (%1$s)</string>
+    <string name="button_pro_grace_dismiss">Descartar</string>
+    <string name="button_pro_grace_settings">Ajustes</string>
+    <string name="toast_pro_info_copied">Información de compra copiada</string>
+
+</resources>

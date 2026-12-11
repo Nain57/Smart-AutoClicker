@@ -24,8 +24,10 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.common.backup.ImportedScenariosHolder
 import com.buzbuz.smartautoclicker.core.common.backup.model.ScenarioKey
 import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.ScenarioListUiState.Item
+import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.toGraceReminder
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -58,6 +60,7 @@ class ScenarioListViewModel @Inject constructor(
     private val dumbRepository: IDumbRepository,
     private val qsTileRepository: QSTileRepository,
     private val importedScenariosHolder: ImportedScenariosHolder,
+    revenueRepository: IRevenueRepository,
 ) : ViewModel() {
 
     /** Current state type of the ui. */
@@ -85,18 +88,27 @@ class ScenarioListViewModel @Inject constructor(
         )
     }
 
+    private val proGraceReminder = combine(
+        revenueRepository.proStatus,
+        settingsRepository.proGraceReminderDismissedAtMs,
+    ) { proStatus, dismissedAtMs ->
+        proStatus.toGraceReminder(dismissedAtMs, nowMs = System.currentTimeMillis())
+    }
+
     /** The state of the ui. Null while loading. */
     val uiState: StateFlow<ScenarioListUiState?> = combine(
         listContent,
         dialog,
         smartRepository.legacyConditionsCount.map { it != 0 },
-    ) { content, currentDialog, needsMigration ->
+        proGraceReminder,
+    ) { content, currentDialog, needsMigration, graceReminder ->
         ScenarioListUiState(
             type = content.type,
             isSearchAvailable = content.isSearchAvailable,
             listContent = content.displayedItems,
             dialog = currentDialog,
             needsConditionMigration = needsMigration,
+            proGraceReminder = graceReminder,
         )
     }.stateIn(
         viewModelScope,
@@ -170,6 +182,11 @@ class ScenarioListViewModel @Inject constructor(
 
     fun dismissDialog() {
         dialog.value = null
+    }
+
+    /** Hide the Pro grace period reminder for a day. */
+    fun dismissProGraceReminder() {
+        settingsRepository.setProGraceReminderDismissedAt(System.currentTimeMillis())
     }
 
     /** Stop highlighting the scenarios inserted by the last backup import, once the user has left the list. */

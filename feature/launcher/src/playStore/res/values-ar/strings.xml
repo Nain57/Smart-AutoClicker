@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_remove_ads">إزالة الإعلانات</string>
+    <string name="field_pro_title">Klick\'r Pro</string>
+    <string name="field_pro_verified">شكرًا لدعمك Klick\'r!</string>
+    <string name="field_pro_purchase_date">تم الشراء في %1$s</string>
+    <string name="field_pro_last_verified">آخر تحقق من Google Play في %1$s</string>
+    <string name="field_pro_not_verified_yet">لم يتحقق Google Play منه بعد</string>
+    <string name="field_pro_grace_period_title">لم يتم العثور على عملية الشراء</string>
+    <string name="field_pro_grace_period_desc">لا يستطيع Google Play العثور على عملية الشراء. يظل Pro نشطًا حتى %1$s.</string>
+    <string name="field_pro_revoked_title">لم يتم التحقق من عملية الشراء</string>
+    <string name="field_pro_revoked_desc">لم يعد بإمكان Google Play التحقق من عملية شراء Pro سابقة.</string>
+    <string name="field_pro_payment_pending">الدفع معلّق: أكمله في Google Play.</string>
+    <string name="field_pro_finalizing">جارٍ إتمام عملية الشراء…</string>
+    <string name="field_pro_finalizing_failing">تعذّر تأكيد عملية الشراء حتى الآن. يسترد Google Play المبالغ المدفوعة لعمليات الشراء غير المؤكدة بعد 3 أيام تقريبًا: افتح Klick\'r أثناء الاتصال بالإنترنت لإتمامها.</string>
+    <string name="field_pro_checking">جارٍ التحقق من عملية الشراء مع Google Play…</string>
+    <string name="field_pro_billing_unavailable">الفوترة عبر Google Play غير متاحة</string>
+    <string name="field_pro_error">تعذّر التحقق من عملية الشراء</string>
+    <string name="button_pro_retry">إعادة المحاولة</string>
+    <string name="button_pro_manage">الإدارة في Google Play</string>
+    <string name="button_pro_copy_info">نسخ معلومات الشراء</string>
+    <string name="button_pro_buy">شراء</string>
+    <string name="button_pro_buy_with_price">شراء (%1$s)</string>
+    <string name="button_pro_grace_dismiss">تجاهل</string>
+    <string name="button_pro_grace_settings">الإعدادات</string>
+    <string name="toast_pro_info_copied">تم نسخ معلومات الشراء</string>
+
+</resources>

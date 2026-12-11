@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="field_pro_owned_not_delivered_title">Покупка не доставлена</string>
+    <string name="field_pro_owned_not_delivered_desc">Вы уже приобрели Pro, но Google Play ещё не доставил покупку на это устройство.</string>
+    <string name="field_pro_cause_installer_account">Обычно это происходит, когда Klick\'r установлен с другого аккаунта Google, чем тот, с которого была совершена покупка.</string>
+    <string name="field_pro_cause_not_from_play">Klick\'r установлен не из Google Play, а Google Play может доставить покупку только в приложение, установленное из Google Play.</string>
+    <string name="button_pro_help">Как исправить</string>
+    <string name="toast_pro_no_app">Не найдено приложение для открытия этой ссылки</string>
+    <string name="dialog_title_pro_help">Восстановление покупки Pro</string>
+    <string name="message_pro_help">Google Play доставляет покупки на аккаунт Google, с которого установлен Klick\'r. Смена аккаунта в приложении Play Store этого не меняет.\n\nЧтобы восстановить покупку:\n1. Экспортируйте сценарии с помощью кнопки «Резервная копия» в списке сценариев.\n2. Удалите Klick\'r.\n3. В браузере откройте страницу Klick\'r на play.google.com, войдя в аккаунт Google, с которого была совершена покупка, и установите Klick\'r оттуда.\n4. Откройте Klick\'r и импортируйте сценарии.</string>
+    <string name="button_pro_help_open_play">Открыть Google Play</string>
+    <string name="field_pro_check_play_unreachable">Не удалось подключиться к Google Play. Проверьте соединение и повторите попытку.</string>
+    <string name="field_pro_check_still_not_found">Google Play по-прежнему не находит вашу покупку.</string>
+    <string name="button_pro_check_again">Проверить снова</string>
+
+</resources>

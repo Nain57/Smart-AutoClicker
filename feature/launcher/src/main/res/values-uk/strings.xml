@@ -126,7 +126,6 @@
     <string name="field_input_block_workaround_title">Розблокувати сенсорний екран</string>
     <string name="field_input_block_workaround_desc">На пристроях Pixel з Android 15 використання автоклікера може заблокувати сенсорний екран.\nЩоб розблокувати його, потрібно доторкнутися до екрана кількома пальцями одночасно. Це налаштування намагається імітувати це кожні 10 секунд.</string>
     <string name="field_privacy">Налаштування приватності</string>
-    <string name="field_remove_ads">Видалити рекламу</string>
     <string name="field_troubleshooting">Усунення несправностей</string>
     <string name="field_app_version">Версія застосунку</string>
     <string name="list_header_settings_permissions">Дозволи</string>
