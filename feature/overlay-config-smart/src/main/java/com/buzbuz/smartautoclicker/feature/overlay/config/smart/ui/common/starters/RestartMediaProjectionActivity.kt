@@ -75,7 +75,6 @@ class RestartMediaProjectionActivity : AppCompatActivity() {
 
         mediaProjectionRequest.registerForActivityResult(this)
         mediaProjectionRequest.showMediaProjectionWarning(
-            context = this,
             forceEntireScreen = forceEntireScreen,
             onSuccess = { resultCode, data -> restartScreenRecord(resultCode, data) },
             onFailure = { showProjectionDeniedToast() },

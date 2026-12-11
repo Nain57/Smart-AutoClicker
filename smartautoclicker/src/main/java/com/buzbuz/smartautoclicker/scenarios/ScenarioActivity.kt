@@ -121,7 +121,6 @@ class ScenarioActivity : AppCompatActivity() {
             when (val scenario = requestedItem) {
                 is DumbScenario -> startDumbScenario(scenario)
                 is Scenario -> mediaProjectionRequest.showMediaProjectionWarning(
-                    context = this,
                     forceEntireScreen = scenarioViewModel.isEntireScreenCaptureForced(),
                     onSuccess = { resultCode, data -> startSmartScenario(resultCode, data, scenario) },
                     onFailure = { showProjectionDeniedToast() },

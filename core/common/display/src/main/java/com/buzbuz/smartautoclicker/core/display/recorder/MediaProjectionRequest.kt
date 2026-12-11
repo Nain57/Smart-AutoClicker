@@ -16,34 +16,32 @@
  */
 package com.buzbuz.smartautoclicker.core.display.recorder
 
-import android.content.Context
 import android.content.Intent
-import androidx.activity.result.ActivityResultCaller
+import androidx.activity.ComponentActivity
 
 import com.buzbuz.smartautoclicker.core.display.internal.recorder.MediaProjectionRequestImpl
 
 /**
  * Handles the request for MediaProjection.
- * Basically a wrapper over the ActivityResult API dedicated to the Media Projection request.
+ * A wrapper over [ScreenCaptureRequest], with the result listeners defined for each request.
  *
- * - First [registerForActivityResult] should be called in the onCreate method of your [ActivityResultCaller].
+ * - First [registerForActivityResult] should be called in the onCreate method of your activity.
  * - Then call [showMediaProjectionWarning] to display the projection dialog and define your request results callbacks.
  */
 interface MediaProjectionRequest {
 
     /**
      * Register the activity result callback for the projection request.
-     * Must be called before the [resultCaller] is started, typically in its onCreate.
+     * Must be called before the [activity] is started, typically in its onCreate.
      *
-     * @param resultCaller the activity or fragment displaying the projection request.
+     * @param activity the activity displaying the projection request.
      */
-    fun registerForActivityResult(resultCaller: ActivityResultCaller)
+    fun registerForActivityResult(activity: ComponentActivity)
 
     /**
      * Show the system dialog warning the user about the screen capture, and asking for the projection permission.
      * [registerForActivityResult] must have been called before.
      *
-     * @param context the Android context.
      * @param forceEntireScreen true to prevent the user from selecting a single app to share, when supported.
      * @param onSuccess called when the user accepted the projection, with the result code and data intent to provide
      * to [DisplayRecorder.startProjection].
@@ -52,7 +50,6 @@ interface MediaProjectionRequest {
      * screen capture then.
      */
     fun showMediaProjectionWarning(
-        context: Context,
         forceEntireScreen: Boolean,
         onSuccess: (resultCode: Int, data: Intent) -> Unit,
         onFailure: () -> Unit,
@@ -60,5 +57,5 @@ interface MediaProjectionRequest {
     )
 }
 
-/** Creates a new [MediaProjectionRequest], bound to the lifecycle of the [ActivityResultCaller] it is registered on. */
+/** Creates a new [MediaProjectionRequest], bound to the lifecycle of the activity it is registered on. */
 fun MediaProjectionRequest(): MediaProjectionRequest = MediaProjectionRequestImpl()

@@ -19,15 +19,10 @@ package com.buzbuz.smartautoclicker.localservice.projection
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.media.projection.MediaProjectionManager
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 
 import androidx.activity.compose.setContent
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +30,7 @@ import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
-import com.buzbuz.smartautoclicker.core.display.recorder.createScreenCaptureIntentCompat
+import com.buzbuz.smartautoclicker.core.display.recorder.ScreenCaptureRequest
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 
@@ -59,8 +54,7 @@ class MediaProjectionConsentActivity : AppCompatActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
 
     // Registered on each creation, unlike MediaProjectionRequest listeners: the result reaches a recreated activity.
-    private val projectionLauncher: ActivityResultLauncher<Intent> =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult(), ::onProjectionResult)
+    private val screenCaptureRequest: ScreenCaptureRequest = ScreenCaptureRequest(this, ::onProjectionResult)
 
     private var isUnsupportedDeviceDialogVisible by mutableStateOf(false)
     private var isResultSent: Boolean = false
@@ -83,23 +77,14 @@ class MediaProjectionConsentActivity : AppCompatActivity() {
     }
 
     private fun requestProjection() {
-        val projectionManager = getSystemService(MediaProjectionManager::class.java)
-
-        // Some devices have an invalid projection dialog component, see MediaProjectionRequest
-        try {
-            projectionLauncher.launch(
-                projectionManager.createScreenCaptureIntentCompat(settingsRepository.isEntireScreenCaptureForced())
-            )
-        } catch (ex: Exception) {
-            Log.e(TAG, "Can't start projection permission screen", ex)
+        if (!screenCaptureRequest.launch(settingsRepository.isEntireScreenCaptureForced())) {
             isUnsupportedDeviceDialogVisible = true
         }
     }
 
-    private fun onProjectionResult(result: ActivityResult) {
-        val data = result.data
-        if (result.resultCode == Activity.RESULT_OK && data != null) {
-            finishWithResult(MediaProjectionConsent(result.resultCode, data))
+    private fun onProjectionResult(resultCode: Int, data: Intent?) {
+        if (resultCode == Activity.RESULT_OK && data != null) {
+            finishWithResult(MediaProjectionConsent(resultCode, data))
         } else {
             Toast.makeText(this, R.string.toast_denied_screen_sharing_permission, Toast.LENGTH_SHORT).show()
             finishWithResult(null)
@@ -117,5 +102,3 @@ class MediaProjectionConsentActivity : AppCompatActivity() {
         consentRequester.onConsentResult(consent)
     }
 }
-
-private const val TAG = "MediaProjectionConsentActivity"

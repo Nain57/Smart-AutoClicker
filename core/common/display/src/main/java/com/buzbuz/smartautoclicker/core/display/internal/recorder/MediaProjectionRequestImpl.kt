@@ -17,62 +17,42 @@
 package com.buzbuz.smartautoclicker.core.display.internal.recorder
 
 import android.app.Activity.RESULT_OK
-import android.content.Context
 import android.content.Intent
-import android.media.projection.MediaProjectionManager
-import android.util.Log
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultCaller
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import androidx.activity.ComponentActivity
 
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
-import com.buzbuz.smartautoclicker.core.display.recorder.createScreenCaptureIntentCompat
+import com.buzbuz.smartautoclicker.core.display.recorder.ScreenCaptureRequest
 
 
 internal class MediaProjectionRequestImpl : MediaProjectionRequest {
 
-    private lateinit var resultLauncher: ActivityResultLauncher<Intent>
+    private lateinit var screenCaptureRequest: ScreenCaptureRequest
 
     private var successListener: ((resultCode: Int, data: Intent) -> Unit)? = null
     private var failureListener: (() -> Unit)? = null
 
-    override fun registerForActivityResult(resultCaller: ActivityResultCaller) {
-        val contract = ActivityResultContracts.StartActivityForResult()
-        resultLauncher = resultCaller.registerForActivityResult(contract) { result -> onResult(result) }
+    override fun registerForActivityResult(activity: ComponentActivity) {
+        screenCaptureRequest = ScreenCaptureRequest(activity, ::onResult)
     }
 
     override fun showMediaProjectionWarning(
-        context: Context,
         forceEntireScreen: Boolean,
         onSuccess: (resultCode: Int, data: Intent) -> Unit,
         onFailure: () -> Unit,
         onError: () -> Unit,
     ) {
-        val projectionManager = ContextCompat
-            .getSystemService(context, MediaProjectionManager::class.java) ?: return
+        successListener = onSuccess
+        failureListener = onFailure
+        if (screenCaptureRequest.launch(forceEntireScreen)) return
 
-        // The component name defined in com.android.internal.R.string.config_mediaProjectionPermissionDialogComponent
-        // specifying the dialog to start to request the permission is invalid on some devices (Chinese Honor6X Android 10).
-        // There is nothing to do in those cases, the app can't be used.
-        try {
-            Log.i(TAG, "Requesting MediaProjection")
-            successListener = onSuccess
-            failureListener = onFailure
-            resultLauncher.launch(projectionManager.createScreenCaptureIntentCompat(forceEntireScreen))
-        } catch (ex: Exception) {
-            Log.e(TAG, "Can't start projection permission screen", ex)
-            successListener = null
-            failureListener = null
-            onError()
-        }
+        successListener = null
+        failureListener = null
+        onError()
     }
 
-    private fun onResult(result: ActivityResult) {
-        val projectionIntent = result.data
-        if (result.resultCode == RESULT_OK && projectionIntent != null) {
-            successListener?.invoke(result.resultCode, projectionIntent)
+    private fun onResult(resultCode: Int, data: Intent?) {
+        if (resultCode == RESULT_OK && data != null) {
+            successListener?.invoke(resultCode, data)
         } else {
             failureListener?.invoke()
         }
@@ -81,5 +61,3 @@ internal class MediaProjectionRequestImpl : MediaProjectionRequest {
         failureListener = null
     }
 }
-
-private const val TAG = "MediaProjectionRequest"

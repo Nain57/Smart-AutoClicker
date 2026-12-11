@@ -21,10 +21,12 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
+import com.buzbuz.smartautoclicker.core.display.recorder.ScreenCaptureRequest
 
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -33,6 +35,12 @@ import javax.inject.Inject
 class QSTileLauncherActivity : ComponentActivity() {
 
     @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
+
+    private val viewModel: QSTileLauncherViewModel by viewModels()
+
+    private val screenCaptureRequest: ScreenCaptureRequest = ScreenCaptureRequest(this) { resultCode, data ->
+        viewModel.onMediaProjectionResult(resultCode, data)
+    }
 
     companion object {
 
@@ -50,6 +58,8 @@ class QSTileLauncherActivity : ComponentActivity() {
                 QSTileLauncherScreen(
                     onScenarioStarted = ::onScenarioStarted,
                     onFinished = ::finish,
+                    launchScreenCapture = screenCaptureRequest::launch,
+                    viewModel = viewModel,
                 )
                 PermissionDialogHost()
             }

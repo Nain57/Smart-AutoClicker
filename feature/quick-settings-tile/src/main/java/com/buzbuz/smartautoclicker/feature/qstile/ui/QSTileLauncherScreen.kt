@@ -19,8 +19,6 @@ package com.buzbuz.smartautoclicker.feature.qstile.ui
 import android.widget.Toast
 
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-import com.buzbuz.smartautoclicker.core.display.recorder.launchScreenCapture
 import com.buzbuz.smartautoclicker.core.ui.R as UiR
 import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
 
@@ -41,11 +38,14 @@ import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
  * @param onScenarioStarted closes the launcher and the other activities of the application, once the scenario is
  * started.
  * @param onFinished closes the launcher, when the scenario can't be started.
+ * @param launchScreenCapture shows the screen capture permission screen, returns false if it can't be displayed. Its
+ * result is given to the [viewModel] by the activity.
  */
 @Composable
 internal fun QSTileLauncherScreen(
     onScenarioStarted: () -> Unit,
     onFinished: () -> Unit,
+    launchScreenCapture: (forceEntireScreen: Boolean) -> Boolean,
     viewModel: QSTileLauncherViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -54,10 +54,6 @@ internal fun QSTileLauncherScreen(
     val currentOnScenarioStarted by rememberUpdatedState(onScenarioStarted)
     val currentOnFinished by rememberUpdatedState(onFinished)
 
-    val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        result -> viewModel.onMediaProjectionResult(result.resultCode, result.data)
-    }
-
     LaunchedEffect(uiState) {
         when (val state = uiState) {
             QSTileLauncherUiState.RequestPermissions ->
@@ -65,7 +61,7 @@ internal fun QSTileLauncherScreen(
                 else currentOnFinished()
 
             is QSTileLauncherUiState.RequestMediaProjection ->
-                if (projectionLauncher.launchScreenCapture(context, state.forceEntireScreen)) {
+                if (launchScreenCapture(state.forceEntireScreen)) {
                     viewModel.onMediaProjectionRequested()
                 } else {
                     viewModel.onMediaProjectionUnavailable()
