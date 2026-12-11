@@ -26,14 +26,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.integerResource
@@ -106,7 +108,7 @@ internal fun ScenarioConfig(
             value = uiState.name,
             onValueChange = onNameChanged,
             label = stringResource(R.string.input_field_label_scenario_name),
-            inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+            inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
         )
 
         if (isTwoPanes) {
@@ -381,13 +383,17 @@ private fun DetectionQualitySelector(
         }
 
         // No steps to avoid drawing a tick per value on large ranges, the value is rounded instead.
+        // Not rememberSliderState: it ignores later value/range changes, but this slider is controlled by the caller.
+        val trackRange = state.min..maxOf(state.min, state.max)
+        val sliderState = remember(trackRange) { SliderState(value = state.qualityValue, trackRange = trackRange) }
+        sliderState.value = state.qualityValue
+
         Slider(
-            value = state.qualityValue,
+            state = sliderState,
             onValueChange = { onQualityChanged(it.roundToInt()) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = KlickrTheme.spacing.s),
-            valueRange = state.min..maxOf(state.min, state.max),
         )
     }
 }

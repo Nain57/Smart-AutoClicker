@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -58,7 +58,7 @@ internal fun CoordinateField(
     val interactionSource = remember { MutableInteractionSource() }
     val inputTransformation = remember(allowNegative) {
         val maxLength = if (allowNegative) COORDINATE_MAX_LENGTH + 1 else COORDINATE_MAX_LENGTH
-        CoordinateInputTransformation(allowNegative).then(InputTransformation.maxLength(maxLength))
+        CoordinateInputTransformation(allowNegative).then(InputTransformation.maxLengthReject(maxLength))
     }
 
     TextInputWithButtonField(

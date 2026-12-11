@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -279,7 +279,7 @@ private fun DurationField(
         label = stringResource(R.string.field_title_duration_ms),
         modifier = modifier,
         isError = isError,
-        inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(DURATION_MAX_LENGTH)),
+        inputTransformation = InputTransformation.digits().then(InputTransformation.maxLengthReject(DURATION_MAX_LENGTH)),
     )
 }
 
@@ -299,7 +299,7 @@ private fun ReleaseFields(release: GestureMotionUiState.Release, callbacks: Gest
             label = stringResource(R.string.field_gesture_release_hold_duration_title),
             isError = release.holdDurationError,
             inputTransformation = InputTransformation.digits()
-                .then(InputTransformation.maxLength(HOLD_DURATION_MAX_LENGTH)),
+                .then(InputTransformation.maxLengthReject(HOLD_DURATION_MAX_LENGTH)),
         )
     }
 

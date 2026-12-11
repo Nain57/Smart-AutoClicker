@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -135,7 +135,7 @@ internal fun DumbPauseDialog(
                 onValueChange = onNameChanged,
                 label = stringResource(R.string.input_field_label_name),
                 isError = uiState.nameError,
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
             )
 
             Row(
@@ -149,7 +149,7 @@ internal fun DumbPauseDialog(
                     modifier = Modifier.weight(0.6f),
                     isError = uiState.durationError,
                     inputTransformation = InputTransformation.digits()
-                        .then(InputTransformation.maxLength(DURATION_VALUE_MAX_LENGTH)),
+                        .then(InputTransformation.maxLengthReject(DURATION_VALUE_MAX_LENGTH)),
                 )
 
                 TimeUnitDropdownField(

@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.core.ui.internal.moveto
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -103,7 +103,7 @@ internal fun MoveToDialog(
             isError = !uiState.isPositionValid,
             errorText = "1 - ${uiState.maxPosition}",
             inputTransformation = InputTransformation.digits()
-                .then(InputTransformation.maxLength(uiState.maxPosition.toString().length)),
+                .then(InputTransformation.maxLengthReject(uiState.maxPosition.toString().length)),
         )
     }
 }

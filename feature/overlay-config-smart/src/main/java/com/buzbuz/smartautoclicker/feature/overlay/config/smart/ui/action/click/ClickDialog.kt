@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -225,7 +225,7 @@ internal fun ClickDialog(
                 onValueChange = onNameChanged,
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
             )
 
             TextInputField(
@@ -234,7 +234,7 @@ internal fun ClickDialog(
                 label = stringResource(R.string.input_field_label_click_press_duration),
                 isError = uiState.pressDurationError,
                 inputTransformation = InputTransformation.digits()
-                    .then(InputTransformation.maxLength(PRESS_DURATION_MAX_LENGTH)),
+                    .then(InputTransformation.maxLengthReject(PRESS_DURATION_MAX_LENGTH)),
             )
 
             ContentCard(modifier = Modifier.fillMaxWidth()) {

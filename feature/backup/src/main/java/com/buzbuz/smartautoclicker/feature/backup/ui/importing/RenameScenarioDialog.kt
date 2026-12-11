@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.backup.ui.importing
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
@@ -111,7 +111,7 @@ private fun RenameScenarioDialogContent(
                 modifier = Modifier.focusRequester(focusRequester),
                 isError = !state.isNameValid,
                 errorText = stringResource(R.string.backup_import_rename_error),
-                inputTransformation = InputTransformation.maxLength(SCENARIO_NAME_MAX_LENGTH),
+                inputTransformation = InputTransformation.maxLengthReject(SCENARIO_NAME_MAX_LENGTH),
                 interactionSource = interactionSource,
             )
         }

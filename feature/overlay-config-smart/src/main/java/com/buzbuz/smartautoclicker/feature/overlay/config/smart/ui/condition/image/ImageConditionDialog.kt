@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -200,7 +200,7 @@ internal fun ImageConditionDialog(
                 onValueChange = onNameChanged,
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
             )
 
             if (LocalDialogSizeClass.current.isTwoPanes) {

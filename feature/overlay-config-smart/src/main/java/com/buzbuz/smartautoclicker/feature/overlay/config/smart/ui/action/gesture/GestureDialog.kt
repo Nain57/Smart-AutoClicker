@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -256,7 +256,7 @@ internal fun GestureDialog(
                 onValueChange = onNameChanged,
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
             )
 
             GestureFingerCard(
@@ -341,7 +341,7 @@ private fun GestureFingerCard(
                 onValueChange = onStartTimeChanged,
                 label = stringResource(R.string.item_header_finger_start_at),
                 enabled = finger.isStartTimeEditable,
-                inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(DURATION_MAX_LENGTH)),
+                inputTransformation = InputTransformation.digits().then(InputTransformation.maxLengthReject(DURATION_MAX_LENGTH)),
             )
         }
     }

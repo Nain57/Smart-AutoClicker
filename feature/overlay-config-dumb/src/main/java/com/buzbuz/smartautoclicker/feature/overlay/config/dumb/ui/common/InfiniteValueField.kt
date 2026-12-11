@@ -17,7 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.common
 
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -61,7 +61,7 @@ internal fun InfiniteValueField(
         modifier = modifier,
         buttonChecked = state.isInfinite,
         isError = state.isInError,
-        inputTransformation = InputTransformation.digits().then(InputTransformation.maxLength(maxLength)),
+        inputTransformation = InputTransformation.digits().then(InputTransformation.maxLengthReject(maxLength)),
     )
 }
 

@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -226,7 +226,7 @@ private fun CooldownInput(
             enabled = cooldown.isEnabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             inputTransformation = InputTransformation.digits()
-                .then(InputTransformation.maxLength(COOLDOWN_VALUE_MAX_LENGTH)),
+                .then(InputTransformation.maxLengthReject(COOLDOWN_VALUE_MAX_LENGTH)),
         )
 
         TimeUnitDropdownField(

@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -109,7 +109,7 @@ internal fun CounterCreationDialog(
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
                 errorText = stringResource(R.string.field_counter_name_already_declared),
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.counter_name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.counter_name_max_length)),
             )
 
             TextInputField(

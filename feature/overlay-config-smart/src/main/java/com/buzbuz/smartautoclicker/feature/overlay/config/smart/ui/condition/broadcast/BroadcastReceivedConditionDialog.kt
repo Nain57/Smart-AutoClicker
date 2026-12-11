@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -196,7 +196,7 @@ internal fun BroadcastReceivedConditionDialog(
                 onValueChange = onNameChanged,
                 label = stringResource(R.string.generic_name),
                 isError = uiState.nameError,
-                inputTransformation = InputTransformation.maxLength(maxLength),
+                inputTransformation = InputTransformation.maxLengthReject(maxLength),
             )
 
             TargetDropdownField(
@@ -219,7 +219,7 @@ internal fun BroadcastReceivedConditionDialog(
                         onValueChange = onIntentActionChanged,
                         label = stringResource(R.string.field_intent_broadcast_action_label),
                         isError = content.intentActionError,
-                        inputTransformation = InputTransformation.maxLength(maxLength),
+                        inputTransformation = InputTransformation.maxLengthReject(maxLength),
                     )
 
                     is BroadcastContentUiState.App -> ThirdPartyAppContent(

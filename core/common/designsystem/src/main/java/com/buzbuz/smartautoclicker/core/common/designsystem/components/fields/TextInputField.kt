@@ -28,7 +28,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
@@ -183,7 +183,7 @@ private fun TextInputFieldPreview() {
                     onValueChange = { name = it },
                     label = "Text input",
                     helperText = "Helper text",
-                    inputTransformation = InputTransformation.maxLength(30),
+                    inputTransformation = InputTransformation.maxLengthReject(30),
                 )
 
                 var duration by remember { mutableStateOf("") }

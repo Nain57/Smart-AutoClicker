@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -90,7 +91,7 @@ internal fun ConditionAreaSelectorScreen(
         isSelectorVisible = isSelectorVisible,
         isHelpVisible = destination.helpTip != null,
         onConfirmClicked = dropUnlessResumed {
-            selectorState?.let { destination.onAreaSelected(it.selectedArea.toAndroidRect()) }
+            selectorState?.let { destination.onAreaSelected(it.selectedArea.roundToIntRect().toAndroidRect()) }
             close()
         },
         onCancelClicked = dropUnlessResumed(block = close),

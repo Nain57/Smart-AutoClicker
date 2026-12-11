@@ -18,7 +18,7 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.common
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Surface
@@ -99,7 +99,7 @@ internal fun ScenarioNameDialog(
                 label = stringResource(R.string.input_field_label_scenario_name),
                 modifier = Modifier.focusRequester(focusRequester),
                 isError = nameError,
-                inputTransformation = InputTransformation.maxLength(integerResource(R.integer.name_max_length)),
+                inputTransformation = InputTransformation.maxLengthReject(integerResource(R.integer.name_max_length)),
                 interactionSource = interactionSource,
             )
         }

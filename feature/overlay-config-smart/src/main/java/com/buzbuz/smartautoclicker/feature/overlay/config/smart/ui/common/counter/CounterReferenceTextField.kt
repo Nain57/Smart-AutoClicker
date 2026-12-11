@@ -20,7 +20,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.count
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -64,7 +64,7 @@ internal fun CounterReferenceTextField(
         },
         modifier = modifier,
         isError = isError,
-        inputTransformation = InputTransformation.maxLength(maxLength),
+        inputTransformation = InputTransformation.maxLengthReject(maxLength),
         interactionSource = interactionSource,
     )
 }
