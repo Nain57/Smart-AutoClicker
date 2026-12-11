@@ -38,6 +38,8 @@
       -  * Error have the same space as desc
       -->
     <string name="item_desc_dumb_action_duration">During %1$s</string>
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Total %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Total ∞</string>
     <string name="item_desc_dumb_click">Click somewhere on the screen</string>
     <string name="item_desc_dumb_gesture">Execute a complex gesture on the screen</string>
     <string name="item_desc_dumb_click_details">During %1$s at [%2$d, %3$d]</string>

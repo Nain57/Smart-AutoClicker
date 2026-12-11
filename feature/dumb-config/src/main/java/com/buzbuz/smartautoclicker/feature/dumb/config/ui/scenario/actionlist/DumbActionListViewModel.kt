@@ -25,7 +25,6 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.toDumbActionDetails
-
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +42,7 @@ class DumbActionListViewModel @Inject constructor(
     /** The list of dumb actions for the scenario. */
     val dumbActionsDetails: Flow<List<DumbActionDetails>> = userModifications
         .map { dumbScenario ->
-            dumbScenario?.dumbActions?.map { it.toDumbActionDetails(context) } ?: emptyList()
+            dumbScenario?.dumbActions?.toDumbActionDetails(context) ?: emptyList()
         }
 
     val canCopyAction: Flow<Boolean> = dumbEditionRepository.actionsToCopy
