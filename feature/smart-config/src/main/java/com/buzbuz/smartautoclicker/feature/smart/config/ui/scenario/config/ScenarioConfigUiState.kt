@@ -26,6 +26,8 @@ data class ScenarioConfigUiState(
     val keepScreenOnChecked: Boolean,
     val computeRateState: ComputeRateLimitUiState,
     val qualityUiState: DetectionQualityUiState,
+    /** The estimated duration of one pass over all the scenario events, formatted for display. */
+    val estimatedLoopDurationText: String,
 )
 
 data class ComputeRateLimitUiState(

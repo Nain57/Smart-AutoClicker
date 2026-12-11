@@ -140,6 +140,8 @@ class ScenarioConfigContent(appContext: Context) : NavBarDialogContent(appContex
         viewBinding.apply {
             fieldScenarioName.setText(uiState.name)
 
+            estimatedLoopDuration.text = uiState.estimatedLoopDurationText
+
             fieldAntiDetection.setChecked(uiState.randomizeChecked)
             fieldAntiDetection.setDescription(if (uiState.randomizeChecked) 1 else 0)
 
