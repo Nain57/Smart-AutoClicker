@@ -198,6 +198,13 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     tools:text="Stop after 10min" />
 
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/estimated_duration"
+                    style="@style/AppTheme.TextAppearance.BodyLarge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="Est. duration: 19m 25s" />
+
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

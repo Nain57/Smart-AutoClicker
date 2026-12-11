@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.Repeatable
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.getEstimatedRunDurationMs
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortSettings
 import com.buzbuz.smartautoclicker.core.settings.domain.model.ScenarioSortType
@@ -133,7 +134,8 @@ class FilteredScenarioListUseCase @Inject constructor(
             repeatText = getRepeatDisplayText(context),
             maxDurationText = getMaxDurationDisplayText(context),
             lastStartTimestamp = stats?.lastStartTimestampMs ?: 0,
-            startCount = stats?.startCount ?: 0
+            startCount = stats?.startCount ?: 0,
+            estimatedDurationText = getEstimatedRunDurationMs()?.let { formatDurationOrZero(it) },
         )
 }
 

@@ -94,6 +94,17 @@ class DumbScenarioViewHolder(
 
             repeatLimit.text = scenarioItem.repeatText
             durationLimit.text = scenarioItem.maxDurationText
+            estimatedDuration.apply {
+                if (scenarioItem.estimatedDurationText != null) {
+                    text = root.context.getString(
+                        R.string.item_desc_scenario_estimated_duration,
+                        scenarioItem.estimatedDurationText,
+                    )
+                    visibility = View.VISIBLE
+                } else {
+                    visibility = View.GONE
+                }
+            }
         } else {
             buttonExpandCollapse.setIconResource(R.drawable.ic_chevron_down)
             scenarioDetails.visibility = View.GONE
@@ -152,7 +163,7 @@ class SmartScenarioViewHolder(
             detectionQuality.text = String.format(Locale.getDefault(), "%d", scenarioItem.detectionQuality)
             triggerEventCount.text = String.format(Locale.getDefault(), "%d", scenarioItem.triggerEventCount)
             estimatedDuration.text = root.context.getString(
-                R.string.item_desc_smart_scenario_estimated_duration,
+                R.string.item_desc_scenario_estimated_duration,
                 scenarioItem.estimatedDurationText,
             )
 
