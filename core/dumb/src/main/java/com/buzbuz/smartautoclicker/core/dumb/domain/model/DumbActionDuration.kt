@@ -43,16 +43,27 @@ fun DumbAction.getConfiguredTotalDurationMs(): Long? {
 }
 
 /**
- * The estimated duration of a full run of this scenario, in milliseconds.
+ * The estimated duration of a single loop of this scenario, in milliseconds: all its actions executed once.
  *
- * @return the total duration, or null if it can't be estimated because of infinite repeats.
+ * @return the loop duration, or null if it can't be estimated because of infinite action repeats.
  */
-fun DumbScenario.getEstimatedRunDurationMs(): Long? {
+fun DumbScenario.getLoopDurationMs(): Long? {
     var loopDurationMs = 0L
     dumbActions.forEach { action ->
         loopDurationMs += action.getConfiguredTotalDurationMs() ?: return null
     }
 
+    return loopDurationMs
+}
+
+/**
+ * The estimated duration of a full run of this scenario, in milliseconds.
+ *
+ * @return the total duration, or null if it can't be estimated because of infinite repeats.
+ */
+fun DumbScenario.getEstimatedRunDurationMs(): Long? {
+    val loopDurationMs = getLoopDurationMs() ?: return null
     if (isRepeatInfinite) return null
+
     return loopDurationMs * repeatCount
 }

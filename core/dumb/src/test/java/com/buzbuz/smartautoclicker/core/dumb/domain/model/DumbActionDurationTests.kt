@@ -141,6 +141,16 @@ class DumbActionDurationTests {
     }
 
     @Test
+    fun scenarioLoopDuration_countsActionsWithoutScenarioRepeats() {
+        val scenario = newScenario(
+            actions = listOf(newClick(), newPause(), newGesture()),
+            repeatCount = 3,
+        )
+
+        assertEquals(645L + 15_000L + 300L, scenario.getLoopDurationMs())
+    }
+
+    @Test
     fun scenarioRunDuration_countsActionsAndScenarioRepeats() {
         val scenario = newScenario(
             actions = listOf(newClick(), newPause(), newGesture()),
