@@ -19,6 +19,8 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config
 import androidx.lifecycle.ViewModel
 
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.getEstimatedRunDurationMs
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.getLoopDurationMs
 import com.buzbuz.smartautoclicker.feature.dumb.config.domain.DumbEditionRepository
 
 import kotlinx.coroutines.flow.Flow
@@ -72,6 +74,17 @@ class DumbScenarioConfigContentViewModel @Inject constructor(
     val randomization: Flow<Boolean> = userModifications
         .map { it?.randomize == true }
 
+    /** The estimated durations of the scenario, computed from its configuration. */
+    val estimatedDurations: Flow<EstimatedDurations> = userModifications
+        .map { scenario ->
+            if (scenario == null) EstimatedDurations()
+            else EstimatedDurations(
+                loopDurationMs = scenario.getLoopDurationMs(),
+                totalDurationMs = if (scenario.repeatCount > 1) scenario.getEstimatedRunDurationMs() else null,
+                repeatCount = scenario.repeatCount,
+            )
+        }
+
     fun setDumbScenarioName(name: String) {
         userModifications.value?.copy(name = name)?.let {
             dumbEditionRepository.updateDumbScenario(it)
@@ -110,3 +123,10 @@ class DumbScenarioConfigContentViewModel @Inject constructor(
         }
     }
 }
+
+/** The estimated durations of the scenario being configured. Values are null when they can't be estimated. */
+data class EstimatedDurations(
+    val loopDurationMs: Long? = null,
+    val totalDurationMs: Long? = null,
+    val repeatCount: Int = 0,
+)

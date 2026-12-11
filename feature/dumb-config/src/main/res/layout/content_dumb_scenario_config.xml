@@ -17,6 +17,8 @@
 -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_marginTop="@dimen/margin_vertical_large"
@@ -48,7 +50,27 @@
             android:id="@+id/field_max_duration"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_vertical_large"/>
+            android:layout_marginBottom="@dimen/margin_vertical_small"/>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/loop_duration"
+            style="@style/AppTheme.TextAppearance.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_vertical_mini"
+            android:drawablePadding="@dimen/margin_horizontal_mini"
+            app:drawableStartCompat="@drawable/ic_duration"
+            tools:text="Loop duration: 58s 290ms" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/total_duration"
+            style="@style/AppTheme.TextAppearance.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_vertical_large"
+            android:drawablePadding="@dimen/margin_horizontal_mini"
+            app:drawableStartCompat="@drawable/ic_duration"
+            tools:text="Total duration (20 loops): 19m 25s 800ms" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/AppTheme.Widget.Card"
