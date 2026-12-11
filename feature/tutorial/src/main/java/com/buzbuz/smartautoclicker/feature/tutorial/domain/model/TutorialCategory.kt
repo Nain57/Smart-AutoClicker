@@ -17,6 +17,7 @@
 package com.buzbuz.smartautoclicker.feature.tutorial.domain.model
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 
 data class TutorialCategory(
@@ -35,6 +36,8 @@ data class TutorialCategory(
         data class Slideshow(val type: TutorialSlideshow.Type) : Content
     }
 
+    /** Used as a navigation route argument: Navigation resolves it by class name, so R8 must keep it. */
+    @Keep
     enum class Type {
         ACTIONS,
         BASICS,
