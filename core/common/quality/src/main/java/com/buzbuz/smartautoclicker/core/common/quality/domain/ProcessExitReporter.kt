@@ -32,6 +32,8 @@ import com.buzbuz.smartautoclicker.core.common.quality.data.QualityDataSource
 
 import dagger.hilt.android.qualifiers.ApplicationContext
 
+import java.io.IOException
+
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +47,10 @@ import javax.inject.Singleton
  * Logs the reasons of the previous process deaths, as provided by Android.
  *
  * The exit that ended a running scenario is also recorded as a non fatal, to know which manufacturers kill the app.
- * Crashes and ANRs are left out, as Crashlytics already reports them on its own, as well as exits caused by the user.
+ * Crashes are left out, as Crashlytics already reports them on its own, as well as exits caused by the user.
+ *
+ * ANRs are also reported by Crashlytics, but without the reason given by the system: when the main thread is idle in
+ * the trace, Crashlytics has no root cause. Each ANR is recorded as a non fatal grouped by that reason.
  */
 @Singleton
 class ProcessExitReporter @Inject constructor(
@@ -83,10 +88,37 @@ class ProcessExitReporter @Inject constructor(
                 Log.i(TAG, "Previous process exit: ${exit.toLogString()}, duringScenario=$isScenarioExit")
 
                 // Without a previous check, the history can hold exits from long ago.
-                if (lastCheckTimeMs != null && isScenarioExit && exit.reason.isRecordedReason()) {
+                if (lastCheckTimeMs == null) return@forEach
+
+                if (exit.reason == ApplicationExitInfo.REASON_ANR) {
+                    recordAnrExit(exit, isScenarioExit)
+                } else if (isScenarioExit && exit.reason.isRecordedReason()) {
                     recordScenarioExit(exit, scenarioStartTimeMs)
                 }
             }
+    }
+
+    /**
+     * The description can be replaced by the message of the kill that followed the ANR ("bg anr" for a background
+     * process): the subject written by the system at the top of the trace is the reason of the ANR.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun recordAnrExit(exit: ApplicationExitInfo, isScenarioExit: Boolean) {
+        val subject = exit.readTraceSubject()
+        val anrType = (subject ?: exit.description).toAnrType()
+        Log.i(TAG, "Previous ANR: type=$anrType, subject=$subject")
+
+        ProcessAnrException(anrType, subject ?: exit.description).recordNonFatal(
+            mapOf(
+                "anr_type" to anrType,
+                "anr_subject" to subject.orEmpty(),
+                "exit_description" to exit.description.orEmpty(),
+                "exit_importance" to exit.importance.toString(),
+                "exit_pss_kb" to exit.pss.toString(),
+                "exit_rss_kb" to exit.rss.toString(),
+                "during_scenario" to isScenarioExit.toString(),
+            )
+        )
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -114,6 +146,60 @@ internal class ScenarioProcessKilledException(reasonName: String, description: S
         stackTrace = arrayOf(StackTraceElement("ProcessExit", reasonName, null, -1))
     }
 }
+
+/** Grouped like [ScenarioProcessKilledException]: each ANR type gets its own frame, and so its own issue. */
+internal class ProcessAnrException(anrType: String, reason: String?) :
+    Exception("Process not responding: type=$anrType, reason=$reason") {
+
+    init {
+        stackTrace = arrayOf(StackTraceElement("ProcessAnr", anrType, null, -1))
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.R)
+private fun ApplicationExitInfo.readTraceSubject(): String? =
+    try {
+        traceInputStream?.bufferedReader()?.useLines { lines -> lines.findTraceSubject() }
+    } catch (ex: IOException) {
+        Log.w(TAG, "Can't read the ANR trace", ex)
+        null
+    }
+
+/** The subject line is part of the header of the trace, written before the threads dumps. */
+internal fun Sequence<String>.findTraceSubject(): String? =
+    take(TRACE_HEADER_MAX_LINES)
+        .firstOrNull { line -> line.startsWith(TRACE_SUBJECT_PREFIX) }
+        ?.removePrefix(TRACE_SUBJECT_PREFIX)
+        ?.trim()
+        ?.ifBlank { null }
+
+private const val TRACE_SUBJECT_PREFIX = "Subject:"
+private const val TRACE_HEADER_MAX_LINES = 50
+
+/**
+ * The type of an ANR, from the reason the system gives it (e.g. "Input dispatching timed out (...)",
+ * "executing service com.package/.Service", "Broadcast of Intent { act=... }").
+ *
+ * The details after the type and the words naming a component, a process or a duration are dropped: they would
+ * split a same type into several issues. They remain in the subject and description keys of the record.
+ */
+internal fun String?.toAnrType(): String {
+    if (isNullOrBlank()) return ANR_TYPE_UNKNOWN
+
+    val type = ANR_DETAILS_SEPARATORS
+        .fold(this) { text, separator -> text.substringBefore(separator) }
+        .split(' ')
+        .filter { word -> word.isNotBlank() && ANR_IDENTIFIER_CHARS.none { char -> char in word } }
+        .joinToString(" ")
+        .take(ANR_TYPE_MAX_LENGTH)
+
+    return type.ifBlank { ANR_TYPE_UNKNOWN }
+}
+
+private val ANR_DETAILS_SEPARATORS = listOf(" (", " {", ": ")
+private val ANR_IDENTIFIER_CHARS = "/{}=:0123456789".toSet()
+private const val ANR_TYPE_MAX_LENGTH = 100
+internal const val ANR_TYPE_UNKNOWN = "UNKNOWN"
 
 @RequiresApi(Build.VERSION_CODES.R)
 private fun ApplicationExitInfo.toLogString(): String =
