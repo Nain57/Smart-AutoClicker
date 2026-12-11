@@ -23,6 +23,7 @@ import com.buzbuz.smartautoclicker.core.detection.NumberFormatType as DetectionN
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType as DomainNumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionExpression
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.toConditionExpression
@@ -34,6 +35,8 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListene
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
 import kotlinx.coroutines.yield
+
+import java.util.IdentityHashMap
 
 import kotlin.math.abs
 
@@ -57,6 +60,15 @@ internal class ConditionsVerifier(
     private var currentVerificationTsMs: Long? = null
 
     /**
+     * The expression of each event, keyed by the instance of its conditions list. Conditions can't change during
+     * the detection, so they are parsed once instead of on every loop. An invalid expression is stored as null.
+     */
+    private val eventsExpressions: Map<List<Condition>, ConditionExpression?> =
+        IdentityHashMap<List<Condition>, ConditionExpression?>().apply {
+            state.getEvents().forEach { event -> put(event.conditions, event.conditions.toConditionExpression()) }
+        }
+
+    /**
      * Verify the expression formed by [conditions], from left to right.
      *
      * A condition that can't change the expression result anymore is not verified, and has no result. An invalid
@@ -66,7 +78,9 @@ internal class ConditionsVerifier(
         verificationResults.reset()
         currentVerificationTsMs = System.currentTimeMillis()
 
-        val expression = conditions.toConditionExpression()
+        val expression =
+            if (eventsExpressions.containsKey(conditions)) eventsExpressions[conditions]
+            else conditions.toConditionExpression()
         val fulfilled = expression?.evaluate { condition ->
             val verificationResult = verifyCondition(condition)
             verificationResults.addResult(condition.id, verificationResult)

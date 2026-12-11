@@ -32,6 +32,8 @@ import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsVerifier
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -470,6 +472,59 @@ class ConditionsVerifierTests {
         assertFulfilled(true, results)
         assertEvaluated(results, a)
         verifyNoInteractions(mockImageDetector, mockScalingManager)
+    }
+
+    @Test
+    fun eventExpression_builtAtCreation_isReused() = runTest {
+        // A AND B, with B replaced after the verifier creation: the expression built at creation still holds B
+        val a = condition(1, fulfilled = true)
+        val b = condition(2, fulfilled = false)
+        val conditions = mutableListOf<Condition>(a, b)
+        val cachingVerifier = newVerifierWithEvents(event(conditions))
+
+        conditions[1] = condition(3, fulfilled = true)
+        val results = cachingVerifier.verifyConditions(conditions)
+
+        assertFulfilled(false, results)
+        assertEvaluated(results, a, b)
+    }
+
+    @Test
+    fun eventExpression_invalidAtCreation_staysNotFulfilled() = runTest {
+        // (A AND B, the parenthesis is never closed. Fixing it after the verifier creation has no effect.
+        val a = condition(1, fulfilled = true, open = 1)
+        val b = condition(2, fulfilled = true)
+        val conditions = mutableListOf<Condition>(a, b)
+        val cachingVerifier = newVerifierWithEvents(event(conditions))
+
+        conditions[0] = condition(1, fulfilled = true)
+        val results = cachingVerifier.verifyConditions(conditions)
+
+        assertFulfilled(false, results)
+        assertEvaluated(results)
+    }
+
+    private fun event(conditions: List<Condition>): Event =
+        Event(
+            id = EVENT_ID,
+            groupId = Identifier(databaseId = 1L),
+            name = "Event",
+            enabledOnStart = true,
+            actions = emptyList(),
+            conditions = conditions,
+            executionFlow = EventExecutionFlow.CONTINUE,
+            cooldownMs = 0,
+            priority = 0,
+        )
+
+    private fun newVerifierWithEvents(vararg events: Event): ConditionsVerifier {
+        whenever(mockProcessingState.getEvents()).thenReturn(events.toList())
+        return ConditionsVerifier(
+            state = mockProcessingState,
+            imageDetector = mockImageDetector,
+            scalingManager = mockScalingManager,
+            bitmapSupplier = { _, _, _ -> null },
+        )
     }
 }
 
