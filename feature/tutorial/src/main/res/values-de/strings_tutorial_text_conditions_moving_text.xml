@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_text_conditions_moving_text">Einen bewegten Text auf dem Bildschirm erkennen</string>
+    <string name="item_desc_tutorial_text_conditions_moving_text">Lerne, ein Event zu erstellen, das auf einen zufällig bewegten Text klickt</string>
+    <string name="message_game_tutorial_text_conditions_moving_text">Klicke so schnell wie möglich nur auf die Schaltfläche \"Hello\"</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_1">Willkommen beim Tutorial zur bewegten Text-Bedingung!\n\nHier
+        versuchst du, den Highscore eines Spiels mit Hilfe von Klick\'r zu schlagen.\n\nDu kannst es zuerst selbst
+        mit „Spiel starten" probieren oder direkt zur Szenario-Konfiguration übergehen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_2">Wie bei jeder anderen Screen-Bedingung müssen wir zuerst ein
+        Screen-Event erstellen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_3">Klicke jetzt auf das Feld „Bedingungen", um die Bedingungsliste zu öffnen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_4">Wir müssen die Bedingung erstellen. Klicke auf „Erstellen".</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_5">In diesem Tutorial wollen wir lernen, einen
+        Text auf dem Bildschirm zu erkennen, also wähle „Text-Bedingung"</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_6">Eine Text-Bedingung wird durch den zu erkennenden Text und den
+        Bereich des Bildschirms, in dem gesucht wird, definiert.\n\nDa wir auf die Spiel-Schaltfläche klicken wollen, wenn sie \"Hello" anzeigt,
+        gib Hello in das Feld für den zu erkennenden Text ein.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_secondary_6">Das Alphabet-Feld legt das Schriftsystem des
+        zu erkennenden Textes fest. \"Hello\" nutzt das lateinische Alphabet, du kannst hier also den Standardwert behalten – aber vergiss nicht,
+        ihn bei nicht-lateinischen Texten zu ändern.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_7">Jetzt müssen wir Klick\'r sagen, wo nach dem
+        Text gesucht werden soll.\n\nKlicke auf den Auswähler für den Erkennungsbereich, um ihn festzulegen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_8">Positioniere und vergrößere das Erkennungsrechteck so, dass es
+        die vier Schaltflächen abdeckt, da \"Hello\" zufällig an diesen 4 Stellen erscheinen kann. Wenn der Bereich stimmt, drücke die Bestätigen-Schaltfläche, um ihn zu speichern.</string>
+    <string name="message_tutorial_text_conditions_moving_text_step_secondary_8">Nutze wie üblich das kleinstmögliche Kästchen
+        und lass dabei einen Rand um den zu erkennenden Text. Je kleiner der Bereich, desto schneller die Erkennung.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_9">Deine Bedingung ist jetzt konfiguriert!\n\nEs gibt jetzt mehrere
+        Einstellungen, die du anpassen könntest, aber die Standardwerte passen für unseren einfachen Anwendungsfall.\n\nKlicke auf die Speichern-
+        Schaltfläche, um sie zu übernehmen und zur Bedingungsliste zurückzukehren.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_10">Schließe die Bedingungsliste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_11">Mit dieser Bedingung weiß das Szenario, wann es die Actions auslösen soll.\n\n
+        Du musst jetzt festlegen, welche Actions ausgelöst werden – für dieses Spiel also ein Klick auf die Schaltfläche \"Hello".\n\nKlicke auf
+        das Feld „Actions", um die Action-Liste anzuzeigen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_12">Eine Action wird ausgeführt, sobald die Bedingungen ihres Events
+        erfüllt sind.\n\nSie kann ein Klick, eine Geste, eine Wartezeit, ein Intent (eine Interaktion mit einer anderen Anwendung) oder eine
+        Änderung im Szenario-Ablauf sein – und für dasselbe Event können mehrere Actions definiert werden.\n\nKlicke auf die
+        Action-erstellen-Schaltfläche, um deine erste Action zu erstellen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_13">Zuerst brauchen wir einen Typ für deine Action.\n\nFür dieses Spiel
+        müssen wir einfach auf die Schaltfläche klicken, also wähle „Klick", um eine neue Klick-Action zu erstellen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_14">Da sich das \"Hello" bewegt, können wir keine
+        feste Position nutzen.\n\nDrücke die Schaltfläche \"Bedingung wählen\", um dort zu klicken, wo die erkannte Bedingung
+        gefunden wird.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_15">Für unseren Anwendungsfall ist es einfach, wir haben nur eine Bedingung, den \"Hello\"-Text.
+        \n\nWähle sie aus, um auf diese Bedingungsposition zu klicken, wenn sie auf deinem Bildschirm erkannt wird.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_16">Das war\'s!\nDeine Klick-Action ist jetzt korrekt konfiguriert, um das
+        Spiel zu gewinnen.\n\nKlicke auf die Speichern-Schaltfläche, um sie zu übernehmen und zur Action-Liste zurückzukehren.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_17">Schließe die Action-Liste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_18">Dein Event hat jetzt eine Bedingung und eine Action, weiß also, was
+        ausgeführt werden soll und wann.\n\nKlicke auf die Speichern-Schaltfläche, um es zu übernehmen und zum Szenario-Dialog zurückzukehren.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_19">Die einzige Voraussetzung für ein Szenario ist mindestens ein Event.\n
+        Da unser Event bereits abdeckt, wie man das Spiel gewinnt, brauchen wir nichts weiter.\n\nKlicke auf die Speichern-Schaltfläche,
+        um das Szenario in der Datenbank zu speichern und die Konfigurationsdialoge zu schließen.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_20">Wie du siehst, ist die Play-Schaltfläche jetzt verfügbar – dein
+        Szenario ist gültig und kann zur Erkennung genutzt werden.\n\nKlicke darauf, um die Erkennung zu starten.</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_21">Es läuft, aber nichts passiert?\n\nDas ist normal: Es klickt erst,
+        wenn die Schaltfläche \"Hello\" anzeigt, erinnerst du dich? Drücke bei laufendem Szenario auf „Spiel starten"
+        und schau einfach zu, wie Klick\'r das Spiel für dich gewinnt!</string>
+
+    <string name="message_tutorial_text_conditions_moving_text_step_22">Glückwunsch!\n\nDu weißt jetzt, wie man einen bewegten Text auf dem
+        Bildschirm erkennt.\nSchau dir die anderen Tutorials an, um mehr Anwendungsfälle zu entdecken.</string>
+</resources>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_color_conditions">Eine Farbe an einem Pixel erkennen</string>
+    <string name="item_desc_tutorial_color_conditions">Lerne, eine bestimmte Farbe auf dem Bildschirm zu erkennen und zu klicken, wenn sie erscheint</string>
+    <string name="message_game_tutorial_color_conditions">Klicke so schnell wie möglich auf die blaue Schaltfläche</string>
+
+    <string name="message_tutorial_color_conditions_step_1">Willkommen beim Tutorial zur Farb-Bedingung!\n\nHier
+        versuchst du, den Highscore eines Spiels mit Hilfe von Klick\'r zu schlagen.\n\nDu kannst es zuerst selbst
+        mit „Spiel starten" probieren oder direkt zur Szenario-Konfiguration übergehen.</string>
+
+    <string name="message_tutorial_color_conditions_step_2">Wie bei jeder anderen Screen-Bedingung müssen wir zuerst ein
+        Screen-Event erstellen.</string>
+
+    <string name="message_tutorial_color_conditions_step_3">Klicke jetzt auf das Feld „Bedingungen", um die Bedingungsliste zu öffnen.</string>
+
+    <string name="message_tutorial_color_conditions_step_4">Wir müssen die Bedingung erstellen. Klicke auf „Erstellen".</string>
+
+    <string name="message_tutorial_color_conditions_step_5">In diesem Tutorial wollen wir lernen, eine
+        Farbe auf dem Bildschirm zu erkennen, also wähle „Farb-Bedingung"</string>
+
+    <string name="message_tutorial_color_conditions_step_6">Der erste Schritt beim Erstellen einer Bedingung ist ein
+        Screenshot, aus dem du dann eine Farbe auswählst.\n\nDa wir klicken wollen, wenn die blaue Schaltfläche sichtbar ist,
+        muss der Screenshot sie enthalten. Starte das Spiel erneut, um sie anzuzeigen, und mache dann den Screenshot.</string>
+    <string name="message_tutorial_color_conditions_step_secondary_6">Nutze die Aufnahme-Schaltfläche im schwebenden Menü, um den Screenshot zu machen.</string>
+
+    <string name="message_tutorial_color_conditions_step_7">Jetzt kannst du das Pixel auswählen, dessen Farbe überwacht wird.
+        Du kannst direkt auf den Bildschirm drücken, um ein Pixel zu wählen – die Zoom-Ansicht erscheint, um dir zu zeigen,
+        was passiert.</string>
+    <string name="message_tutorial_color_conditions_step_secondary_7">Du kannst auf die Zoom-Ansicht drücken, um ein Pixel
+        präziser auszuwählen.</string>
+
+    <string name="message_tutorial_color_conditions_step_8">Versuche, eine Stelle im grünen oder blauen Teil des Ziels zu
+        wählen – das wollen wir erkennen, um das Spiel zu gewinnen.</string>
+    <string name="message_tutorial_color_conditions_step_secondary_8">Sobald das Pixel korrekt ausgewählt ist, klicke auf
+        dieses Symbol, um zu bestätigen.</string>
+
+    <string name="message_tutorial_color_conditions_step_9">Die Farbe deiner Bedingung ist gespeichert!\n\nEs gibt jetzt
+        mehrere Einstellungen, die du anpassen könntest, aber die Standardwerte passen für unseren einfachen
+        Anwendungsfall.\n\nKlicke auf die Speichern-Schaltfläche, um sie zu übernehmen und zur Bedingungsliste zurückzukehren.</string>
+
+    <string name="message_tutorial_color_conditions_step_10">Schließe die Bedingungsliste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_color_conditions_step_11">Mit dieser Bedingung weiß das Szenario, wann es die Actions auslösen soll.\n\n
+        Du musst jetzt festlegen, welche Actions ausgelöst werden – für dieses Spiel also ein Klick auf die blaue Schaltfläche.\n\nKlicke auf
+        das Feld „Actions", um die Action-Liste anzuzeigen.</string>
+
+    <string name="message_tutorial_color_conditions_step_12">Eine Action wird ausgeführt, sobald die Bedingungen ihres Events
+        erfüllt sind.\n\nSie kann ein Klick, eine Geste, eine Wartezeit, ein Intent (eine Interaktion mit einer anderen Anwendung) oder eine
+        Änderung im Szenario-Ablauf sein – und für dasselbe Event können mehrere Actions definiert werden.\n\nKlicke auf die
+        Action-erstellen-Schaltfläche, um deine erste Action zu erstellen.</string>
+
+    <string name="message_tutorial_color_conditions_step_13">Zuerst brauchen wir einen Typ für deine Action.\n\nFür dieses Spiel
+        müssen wir einfach auf die blaue Schaltfläche klicken, also wähle „Klick", um eine neue Klick-Action zu erstellen.</string>
+
+    <string name="message_tutorial_color_conditions_step_14">Eine Klick-Action wird durch eine Position und eine Druckdauer definiert.\n\nDa
+        wir so schnell wie möglich klicken wollen, können wir die Standard-Druckdauer von 1 ms behalten – das ist der kleinste
+        mögliche Wert. Wir müssen also nur eine Position festlegen.\n\nKlicke auf die Positionsauswahl-Schaltfläche, um die
+        Position der Klick-Action zu wählen.</string>
+
+    <string name="message_tutorial_color_conditions_step_15">Du musst die exakte Position für den Klick wählen – starte also
+        das Spiel erneut, um die blaue Schaltfläche anzuzeigen, und wähle dann ihre Position.\n\nSobald die Position stimmt,
+        klicke auf die Bestätigen-Schaltfläche, um sie zu speichern.</string>
+    <string name="message_tutorial_color_conditions_step_secondary_15">Während die Positionsauswahl sichtbar ist, kannst du nicht
+        mit dem Spiel interagieren – aber du kannst diese Schaltfläche nutzen, um sie ein- und auszublenden und die Einschränkung nach Belieben aufzuheben.</string>
+
+    <string name="message_tutorial_color_conditions_step_16">Der Klick ist jetzt korrekt konfiguriert!\n\nKlicke auf die Speichern-Schaltfläche,
+        um ihn zu übernehmen und zur Action-Liste zurückzukehren.</string>
+
+    <string name="message_tutorial_color_conditions_step_17">Schließe die Action-Liste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_color_conditions_step_18">Dein Event hat jetzt eine Bedingung und eine Action, weiß also, was
+        ausgeführt werden soll und wann.\n\nKlicke auf die Speichern-Schaltfläche, um es zu übernehmen und zum Szenario-Dialog zurückzukehren.</string>
+
+    <string name="message_tutorial_color_conditions_step_19">Die einzige Voraussetzung für ein Szenario ist mindestens ein Event.\n
+        Da unser Event bereits abdeckt, wie man das Spiel gewinnt, brauchen wir nichts weiter.\n\nKlicke auf die Speichern-Schaltfläche,
+        um das Szenario in der Datenbank zu speichern und die Konfigurationsdialoge zu schließen.</string>
+
+    <string name="message_tutorial_color_conditions_step_20">Wie du siehst, ist die Play-Schaltfläche jetzt verfügbar – dein
+        Szenario ist gültig und kann zur Erkennung genutzt werden.\n\nKlicke darauf, um die Erkennung zu starten.</string>
+
+    <string name="message_tutorial_color_conditions_step_21">Es läuft, aber nichts passiert?\n\nDas ist normal: Es klickt erst,
+        wenn die blaue Schaltfläche sichtbar ist, erinnerst du dich? Drücke bei laufendem Szenario auf „Spiel starten"
+        und schau einfach zu, wie Klick\'r das Spiel für dich gewinnt!</string>
+
+    <string name="message_tutorial_color_conditions_step_22">Glückwunsch!\n\nDu kennst jetzt die Grundlagen von Klick\'r, aber nicht
+        alle Anwendungsfälle sind so einfach wie dieses Spiel.\nSchau dir die anderen Tutorials an, um mehr zu entdecken.</string>
+</resources>

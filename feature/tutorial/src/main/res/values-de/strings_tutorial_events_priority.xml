@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_events_priority">Ein Event priorisieren</string>
+    <string name="item_desc_tutorial_events_priority">Ein Event gegenüber einem anderen priorisieren</string>
+    <string name="message_game_tutorial_events_priority">Klicke so schnell wie möglich auf die Ziele. Blau = 1 Punkt;
+        Rot = 10 Punkte</string>
+
+    <string name="message_tutorial_events_priority_step_1">Neues Spiel: Wir müssen so schnell wie möglich auf beliebige Ziele
+        klicken, aber das rote bringt mehr Belohnung. Du kannst das Spiel zuerst testen oder das Szenario-Konfigurationsmenü öffnen,
+        um dieses Spiel zu automatisieren.</string>
+
+    <string name="message_tutorial_events_priority_step_2">Wir wollen zwei verschiedene Ziele erkennen, das blaue und das rote.
+        Für dieses Tutorial erstellen wir zwei getrennte Events: ein erstes für das blaue Ziel und ein zweites
+        für das rote Ziel. \n\nErstelle zuerst das Event für das blaue Ziel; es muss darauf klicken, wenn es erkannt wird.
+        Vergiss nicht die Testfunktionen, um sicherzugehen, dass deine Bedingung korrekt erkannt wird. \n\nDas Tutorial
+        geht weiter, sobald dein Event für das blaue Ziel gespeichert ist.</string>
+
+    <string name="message_tutorial_events_priority_step_3">Super! Jetzt das Gleiche für das rote Ziel.
+        Klicke auf die Event-erstellen-Schaltfläche und erstelle eines für das rote Ziel; es muss darauf klicken, wenn es erkannt wird.
+        \n\nDas Tutorial geht weiter, sobald dein Event für das rote Ziel gespeichert ist.</string>
+
+    <string name="message_tutorial_events_priority_step_4">Unsere Liste hat jetzt zwei Events, eines pro Ziel. Speichere dein
+        Szenario und teste es gegen das Spiel.</string>
+
+    <string name="message_tutorial_events_priority_step_5">Etwas scheint nicht zu stimmen. Das Szenario klickt nur auf das blaue
+        Ziel und ignoriert das rote völlig – so können wir das Spiel nicht gewinnen. \n\nWarum passiert das?
+        Weil das blaue Event vor dem roten steht und immer ausgelöst wird: Das aktuelle Frame wird nicht weiter
+        ausgewertet, und das nächste Frame beginnt wieder am Anfang der Event-Liste. \n\nEs gibt mehrere Wege, das
+        zu beheben. Öffne den Szenario-Konfigurationsdialog, um mehr zu erfahren.</string>
+
+    <string name="message_tutorial_events_priority_step_6">Wir können das Problem auf zwei Arten beheben: \n\nWir können die
+        Option \"Weiter ausführen\" des blauen Ziel-Events aktivieren, damit dasselbe Frame weiterverarbeitet und auch das
+        rote Event ausgeführt wird. Dann lösen beide Klicks aus, wenn beide Ziele gleichzeitig sichtbar sind. \n\nOder wir verschieben das
+        rote Ziel-Event an den Anfang der Event-Liste, sodass es zuerst geprüft und – wenn sichtbar – immer geklickt wird; das
+        blaue Ziel wird dann aber nicht mehr geklickt, solange das rote Ziel angezeigt wird. \n\nDer entscheidende Unterschied zwischen beiden
+        Lösungen ist die Geschwindigkeit: Mit dem roten Event zuerst reagieren wir möglichst schnell, wenn es erscheint, sind aber
+        etwas langsamer, wenn nur das blaue Ziel sichtbar ist.</string>
+
+    <string name="message_tutorial_events_priority_step_7">Da das Spiel für das rote Ziel 10 Punkte gibt, wollen wir
+        möglichst schnell reagieren, wenn es erscheint – verschieben wir das rote Event an den Anfang der Event-Liste. \n\nVerschiebe das
+        rote Event nach vorne und speichere das Szenario. Jetzt solltest du das Spiel gewinnen können.</string>
+    <string name="message_tutorial_events_priority_step_7_secondary">Du kannst Events neu anordnen, indem du lange auf dieses
+        Symbol drückst und das Event an die richtige Stelle ziehst.</string>
+
+    <string name="message_tutorial_events_priority_step_8">Starte wie immer zuerst dein Szenario und dann das Spiel.
+        \n\nWenn du immer noch nicht gewinnst, prüfe mit den Testfunktionen, ob jedes Event für sich funktioniert.</string>
+
+    <string name="message_tutorial_events_priority_step_9">Super! Du verstehst jetzt, wie Event-Prioritäten funktionieren und wie
+        sich die Screen-Event-Schleife verhält. Das ist entscheidend für den Bau und die Verwaltung komplexer Szenarien.</string>
+
+</resources>

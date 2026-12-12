@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2023 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">Szenarien</string>
+    <string name="accessibility_service_description">Diese Anwendung benötigt diesen Dienst, um die von dir erstellten Klicks in die anderen Anwendungen einzuspeisen, sobald die Bedingungen erkannt wurden.\n\nEs werden keine Daten von dieser Anwendung gesammelt. Besuche gern unser GitHub, der Code ist Open Source!</string>
+
+    <!--
+      - Titles for the dialogs displayed from the activity.
+      - Regular Android dialog title characters size.
+      -->
+    <string name="dialog_title_add_scenario">Neues Szenario</string>
+
+    <!--
+      - Text for menu items.
+      - Should be short and concise.
+      -->
+    <string name="menu_item_title_export">Exportieren</string>
+    <string name="menu_item_title_import">Importieren</string>
+    <string name="menu_item_title_select_all">Alle auswählen</string>
+    <string name="menu_item_title_cancel">Abbrechen</string>
+    <string name="menu_item_title_search">Suchen</string>
+    <string name="menu_item_title_settings">Einstellungen</string>
+
+    <string name="item_scenario_filter_by_name">Name</string>
+    <string name="item_scenario_filter_by_recent">Zuletzt</string>
+    <string name="item_scenario_filter_by_most_used">Nutzung</string>
+
+    <string name="item_scenario_last_used_never">Nie benutzt</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="one">vor %1$d Min.</item>
+        <item quantity="other">vor %1$d Min.</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="one">vor %1$d Stunde</item>
+        <item quantity="other">vor %1$d Stunden</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+
+    <!--
+      - Text for items in a list or vertical layout.
+      -  * Title should be short and concise.
+      -  * Desc can have more space to describe the title
+      -  * Error have the same space as desc
+      -->
+    <string name="item_desc_dumb_scenario">Das klassische Auto-Clicker-Erlebnis.\nSetze einfach Klicks und Gesten auf dem Bildschirm.</string>
+    <string name="item_desc_dumb_scenario_max_duration">Stopp nach %1$s</string>
+    <string name="item_desc_dumb_scenario_max_duration_infinite">Keine maximale Dauer</string>
+    <string name="item_desc_dumb_scenario_repeat_count">%1$d-mal wiederholen</string>
+    <string name="item_desc_dumb_scenario_repeat_infinite">Unendlich wiederholen</string>
+    <string name="item_desc_smart_scenario">Nutze die Bilderkennung für komplexe Anwendungsfälle.</string>
+    
+    <string name="item_desc_smart_scenario_pro_mode">Erfordert das Ansehen einer Werbung oder den Pro-Modus</string>
+    <string name="item_title_dumb_scenario">Simple</string>
+    <string name="item_title_smart_scenario">Smart</string>
+
+    <!--
+      - Empty list messages.
+      - Views handles any length here, but try to be concise.
+      -->
+    <string name="message_empty_scenario_list">Erstelle dein erstes Szenario und automatisiere Aufgaben auf deinem Telefon</string>
+
+    <!--
+      - Messages.
+      - Views handles any length here, so no limitations.
+      -->
+    <string name="message_delete_scenario">Dadurch wird %1$s gelöscht. Bist du sicher?</string>
+
+    <!--
+      - Toast messages.
+      - Can be pretty long (2 lines).
+      -->
+    <string name="toast_denied_foreground_permission">Der Nutzer hat die Vordergrunddienst-Berechtigung verweigert</string>
+
+    <!--
+      - TextButton content.
+      - Should be short and concise.
+      -->
+    <string name="button_text_create_scenario">Szenario erstellen</string>
+
+    <!--
+      - Content description texts.
+      - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
+      -->
+    <string name="content_desc_add_scenario">Ein neues Szenario erstellen</string>
+
+
+    <!-- Default name when creating a new scenario -->
+    <string name="default_scenario_name">Standardname</string>
+    <string name="message_empty_image_events_scenario_list">Keine Image-Events</string>
+
+
+    <!-- Settings Activity  ======================================================================================== -->
+
+    <string name="activity_settings_title">Einstellungen</string>
+
+    <string name="field_show_scenario_filters_ui_title">Szenario-Filter anzeigen</string>
+    <string name="field_show_scenario_filters_ui_desc">Die Filter im Szenario-Listenbildschirm anzeigen oder ausblenden.</string>
+
+    <string name="field_legacy_action_ui_title">Legacy-Action-UI</string>
+    <string name="field_legacy_action_ui_desc">Die Action-Anzeige als Liste darstellen. Nützlich für komplexe Szenarien.</string>
+
+    <string name="field_legacy_notification_ui_title">Legacy-Benachrichtigungs-UI</string>
+    <string name="field_legacy_notification_ui_desc">Systemschaltflächen statt Symbolschaltflächen in der Benachrichtigung verwenden.</string>
+
+    <string name="field_force_entire_screen_title">Gesamten Bildschirm erzwingen</string>
+    <string name="field_force_entire_screen_desc">Erzwingt \"Gesamter Bildschirm\" im Auswahl-Dialog der Bildschirmaufnahme. Funktioniert je nach Gerät möglicherweise nicht</string>
+
+    <string name="field_show_on_lock_screen_title">Auf Sperrbildschirm anzeigen</string>
+    <string name="field_show_on_lock_screen_desc">Das schwebende Menü sichtbar lassen, wenn das Gerät gesperrt ist.</string>
+
+    <string name="field_input_block_workaround_title">Touchscreen entsperren</string>
+    <string name="field_input_block_workaround_desc">Auf Pixel-Geräten mit Android 15 kann ein Auto-Clicker den Touchscreen blockieren.\nZum Entsperren musst du den Bildschirm mit mehreren Fingern gleichzeitig berühren. Diese Einstellung versucht, das alle 10 s zu simulieren.</string>
+
+    <string name="field_privacy">Datenschutz-Einstellungen</string>
+    <string name="field_remove_ads">Werbung entfernen</string>
+    <string name="field_troubleshooting">Fehlerbehebung</string>
+
+
+    <!-- Legacy condition migration dialog  ======================================================================== -->
+    <string name="dialog_condition_migration_title">Migration</string>
+
+    <string name="message_condition_migration_desc">Das Bildformat von Klick\'r hat sich geändert und dein Szenario muss aktualisiert werden. Das kann je nach Anzahl der zu migrierenden Bedingungen einige Minuten dauern.</string>
+    <string name="message_condition_migration_count">%1$d Bild-Bedingungen zu migrieren.</string>
+    <string name="message_condition_migration_success">Alle Bild-Bedingungen migriert.</string>
+    <string name="message_condition_migration_error">Einige Bedingungen konnten nicht migriert werden. Bitte prüfe deine Szenarien.</string>
+
+    <string name="button_condition_migration_start">Migrieren</string>
+    <string name="button_condition_migration_running">Migration läuft</string>
+    <string name="button_condition_migration_finished">OK</string>
+
+
+    <string name="dialog_title_backup">Sicherung</string>
+    <string name="message_backup">Ein Zip-Archiv der Szenarien erstellen oder importieren</string>
+    <string name="button_import">Importieren</string>
+    <string name="button_export">Exportieren</string>
+
+</resources>

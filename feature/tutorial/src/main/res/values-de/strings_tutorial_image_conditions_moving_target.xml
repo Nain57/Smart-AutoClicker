@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2023 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <!-- One moving target tutorial -->
+    <string name="item_title_tutorial_screen_condition_moving_target">Ein bewegtes Ziel treffen</string>
+    <string name="item_desc_tutorial_screen_condition_moving_target">Lerne, ein Event zu erstellen, das auf ein zufällig bewegtes Ziel klickt</string>
+    <string name="message_game_tutorial_screen_condition_moving_target">Klicke so schnell wie möglich auf die blaue, sich bewegende Schaltfläche</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_1">Willkommen bei deinem zweiten Tutorial!\n\nDiesmal bewegt sich das Ziel zufällig
+        auf dem Bildschirm.\n\nStarte zuerst das Spiel und schau, ob du selbst gewinnen kannst.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_3">Schwierig, oder?\nGewinnen wir mit Klick\'r!\n\n
+        Klicke auf das Szenario-Konfigurationssymbol, um dein neues Szenario zu bearbeiten.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_4">Ein Szenario ist die Wurzelstruktur der Klick\'r-Automatisierung.\n\n
+        Es enthält die allgemeinen Erkennungseinstellungen und eine Liste von Events, die beschreiben, was beim Ausführen
+        deines Szenarios passiert.\n\nKlicke auf die Event-erstellen-Schaltfläche, um dein erstes Event zu erstellen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_5">Ein Event beschreibt, welche Actions (Klick, Geste…) ausgeführt werden, wenn bestimmte
+        Bedingungen erfüllt sind.\n\nUm dieses Spiel zu gewinnen, müssen wir den blauen Charakter erkennen, während er sich über den Bildschirm bewegt.
+        \n\nKlicke auf das Feld „Bedingungen", um die Bedingungsliste anzuzeigen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_6">Eine Bild-Bedingung ist ein Teil eines Screenshots, der mit jedem Bildschirm-
+        Frame deines Geräts verglichen wird.\n\nUm das Spiel zu gewinnen, wollen wir auf den blauen Charakter klicken, wenn er sichtbar ist – wir brauchen also
+        eine Bedingung, die erfüllt ist, wenn der Charakter auf deinem Bildschirm zu sehen ist.\n\nKlicke auf die Bedingung-
+        erstellen-Schaltfläche, um deine erste Bedingung zu erstellen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_7">In diesem Tutorial wollen wir lernen, ein
+        Bild auf dem Bildschirm zu erkennen, also wähle „Bild-Bedingung"</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_8">Der erste Schritt beim Erstellen einer Screen-Bedingung ist ein Screenshot.\n\n
+        Da wir klicken wollen, wenn der blaue Charakter sichtbar ist, muss der Screenshot ihn enthalten. Starte das Spiel erneut,
+        um ihn anzuzeigen, und mache dann den Screenshot.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_8">Nutze die Aufnahme-Schaltfläche im schwebenden Menü, um den Screenshot zu machen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_9">Nach dem Screenshot kannst du ihn zuschneiden, um nur den Teil zu behalten,
+        der für die Erkennung interessant ist.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_9">Wenn dein Screenshot den blauen Charakter nicht enthält, kannst du
+        diese Schaltfläche drücken, um einen neuen zu machen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_10">In diesem Spiel ist der blaue Charakter der interessante Teil, schneide deinen
+        Screenshot also so zu, dass nur er übrig bleibt.\n\nDu kannst den Screenshot mit einer Zwei-Finger-Geste zoomen, um genauer
+        zuzuschneiden.</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_10">Achte darauf, dass der Charakter vollständig im Auswähler liegt. Schneide
+        außerdem möglichst knapp um ihn herum, um die Bilderkennung zu erleichtern.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_11">Dein Bedingungsbild ist jetzt aufgenommen!\n\nStandardmäßig ist der Erkennungstyp
+        auf \"Exakt\" gesetzt – Klick\'r sucht es dann nur an der Aufnahmeposition. Da der blaue Charakter
+        überall im Spielbereich erscheinen kann, wähle \"Im Bereich\".</string>
+    <string name="message_tutorial_screen_condition_moving_target_step_secondary_11">Die dritte Option ist \"Ganzer Bildschirm\". Je größer der Erkennungs-
+        bereich, desto langsamer die Erkennung. Bedenke das, wenn das Timing deines Szenarios wichtig ist.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_12">Klicke auf den Bereichsauswähler, um den Erkennungsbereich zu ändern.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_13">Passe das Erkennungsrechteck an die Größe des Spielbereichs an, da die
+        Ziele außerhalb nicht erscheinen. Wenn die Größe stimmt, drücke die Bestätigen-Schaltfläche, um sie zu speichern.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_14">Das war\'s!\nWir mussten nur den Erkennungsbereich festlegen, damit
+        deine Bedingung zu unseren Anforderungen passt.\n\nKlicke auf die Speichern-Schaltfläche, um sie zu übernehmen und zur Bedingungsliste zurückzukehren.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_15">Schließe die Bedingungsliste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_16">Deine Bedingung ist jetzt konfiguriert! Damit weiß das Szenario, wann der
+        blaue Charakter irgendwo auf dem Bildschirm sichtbar ist.\n\nDa er jedoch überall erscheinen kann, können wir
+        keine feste Klickposition nutzen – wir müssen dort klicken, wo die Bedingung erkannt wird.\n\n
+        Klicke auf das Feld „Actions", um die Action-Liste anzuzeigen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_17">Eine Action wird ausgeführt, sobald die Bedingungen ihres Events
+        erfüllt sind.\n\nFür dieses Spiel brauchen wir eine Klick-Action, die dort klickt, wo der blaue Charakter erkannt wird.
+        \n\nKlicke auf die Action-erstellen-Schaltfläche, um eine neue Action zu erstellen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_18">Zuerst brauchen wir einen Typ für deine Action.\n\nFür dieses Spiel müssen
+        wir auf den blauen Charakter klicken, also wähle „Klick", um eine neue Klick-Action zu erstellen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_19">Eine Klick-Action wird durch eine Position und eine Druckdauer definiert.\n\nDa
+        sich der blaue Charakter bewegt, können wir keine feste Position nutzen.\n\nDrücke die Schaltfläche \"Bedingung wählen\",
+        um dort zu klicken, wo eine erkannte Bedingung gefunden wird.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_20">Für unseren Anwendungsfall ist es einfach, wir haben nur eine Bedingung, den blauen
+        Charakter.\n\nWähle sie aus, um auf diese Bedingung zu klicken, wenn sie auf deinem Bildschirm erkannt wird.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_21">Das war\'s!\nDeine Klick-Action ist jetzt korrekt konfiguriert, um das
+        Spiel zu gewinnen.\n\nKlicke auf die Speichern-Schaltfläche, um sie zu übernehmen und zur Action-Liste zurückzukehren.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_22">Schließe die Action-Liste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_23">Dein Event hat jetzt eine Bedingung und eine Action, weiß also, was
+        ausgeführt werden soll und wann.\n\nKlicke auf die Speichern-Schaltfläche, um es zu übernehmen und zum Szenario-Dialog zurückzukehren.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_24">Die einzige Voraussetzung für ein Szenario ist mindestens ein Event.\n
+        Da unser Event bereits abdeckt, wie man das Spiel gewinnt, brauchen wir nichts weiter.\n\nKlicke auf die Speichern-Schaltfläche,
+        um das Szenario in der Datenbank zu speichern und die Konfigurationsdialoge zu schließen.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_25">Wie du siehst, ist die Play-Schaltfläche jetzt verfügbar – dein
+        Szenario ist gültig und kann zur Erkennung genutzt werden.\n\nKlicke darauf, um die Erkennung zu starten, und starte dann das Spiel.</string>
+
+    <string name="message_tutorial_screen_condition_moving_target_step_26">Glückwunsch!\n\nDu weißt jetzt, wie man ein bewegtes Ziel mit dem
+        Erkennungstyp \"Ganzer Bildschirm\" und der Funktion \"Auf Bedingung klicken\" verfolgt!</string>
+</resources>

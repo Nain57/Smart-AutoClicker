@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Debug Report root dialog ================================================================================== -->
+
+    <string name="dialog_overlay_title_debug_report">Debug-Bericht</string>
+    <string name="menu_item_debug_report_overview">Übersicht</string>
+    <string name="menu_item_debug_report_timeline">Zeitleiste</string>
+
+    <!-- Debug Report Overview Tab-->
+    <string name="item_title_report_total_duration">Gesamtdauer</string>
+    <string name="item_title_report_frame_processed">Verarbeitete Frames</string>
+    <string name="item_title_report_avg_image_processing_duration">Durchschnittliche Verarbeitungsdauer</string>
+    <string name="item_title_report_image_event_fulfilled">Erfüllte Screen-Events</string>
+    <string name="item_title_report_trigger_event_fulfilled">Erfüllte Trigger-Events</string>
+
+    <!-- Debug Report Timeline Tab -->
+    <string name="title_event_occurrence_empty">Keine Events</string>
+    <string name="desc_event_occurrence_empty">Während der letzten Szenario-Sitzung wurden keine Events ausgeführt.</string>
+    <string name="item_event_occurrence_frame_number">Frame #%1$d</string>
+    <string name="item_event_occurrence_trigger">Trigger</string>
+    <string name="item_event_occurrence_one_condition_fulfilled">Erfüllt: %1$s</string>
+    <string name="item_event_occurrence_one_condition_unfulfilled">Nicht erfüllt: %1$s</string>
+    <string name="item_event_occurrence_several_condition_processed">%1$d Bedingungen verarbeitet</string>
+    <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
+    <string name="item_event_occurrence_hold_duration">Haltedauer %1$.1fs</string>
+    <string name="item_event_occurrence_released">Freigegeben: %1$s</string>
+    <string name="item_event_occurrence_release_reason_unfulfilled">Nicht erfüllt</string>
+    <string name="item_event_occurrence_release_reason_actions_completed">Actions abgeschlossen</string>
+    <string name="item_event_occurrence_release_reason_duration_elapsed">Dauer abgelaufen</string>
+    <string name="item_event_occurrence_release_reason_interrupted">Unterbrochen</string>
+    <string name="item_event_occurrence_release_reason_event_disabled">Event deaktiviert</string>
+    <string name="item_event_occurrence_release_reason_other_event">Anderes Event</string>
+    <string name="item_event_occurrence_release_reason_screen_rotation">Bildschirmdrehung</string>
+    <string name="item_event_occurrence_release_reason_scenario_stopped">Szenario gestoppt</string>
+
+
+    <!-- Debug Report Timeline filters dialog ====================================================================== -->
+
+    <string name="dialog_overlay_title_timeline_filters">Zeitleisten-Filter</string>
+
+    <string name="field_debug_filter_image_events_title">Image Events</string>
+    <string name="field_debug_filter_image_events_show_desc_on">Image-Event-Vorkommen in der Zeitleiste anzeigen</string>
+    <string name="field_debug_filter_image_events_show_desc_off">Alle Image-Event-Vorkommen in der Zeitleiste ausblenden</string>
+
+    <string name="field_debug_filter_trigger_events_title">Trigger Events</string>
+    <string name="field_debug_filter_trigger_events_show_desc_on">Trigger-Event-Vorkommen in der Zeitleiste anzeigen</string>
+    <string name="field_debug_filter_trigger_events_show_desc_off">Alle Trigger-Event-Vorkommen in der Zeitleiste ausblenden</string>
+
+    <string name="field_debug_filter_hold_checks_title">Prüfungen der Gesten-Haltephase anzeigen</string>
+    <string name="field_debug_filter_hold_checks_show_desc_on">Die Prüfungen, die eine Geste gehalten halten, in der Zeitleiste anzeigen</string>
+    <string name="field_debug_filter_hold_checks_show_desc_off">Die Prüfungen, die eine Geste gehalten halten, in der Zeitleiste ausblenden</string>
+    <string name="field_debug_filter_releases_title">Freigabe der Geste anzeigen</string>
+    <string name="field_debug_filter_releases_show_desc_on">Die Freigaben gehaltener Gesten in der Zeitleiste anzeigen</string>
+    <string name="field_debug_filter_releases_show_desc_off">Die Freigaben gehaltener Gesten in der Zeitleiste ausblenden</string>
+
+    <string name="field_debug_filter_events_show_title">Filter</string>
+    <string name="field_debug_filter_events_show_select_desc">%1$d Events</string>
+    <string name="field_debug_filter_events_show_select_desc_none">Keine Events</string>
+
+
+    <!-- Debug Report Event Occurrence dialog ====================================================================== -->
+
+    <string name="menu_item_debug_event_occurrence_conditions">Bedingungen</string>
+    <string name="menu_item_debug_event_occurrence_counters">Zähler</string>
+    <string name="menu_item_debug_event_occurrence_events_state">Zustände</string>
+
+    <!-- Debug Report Event Occurrence conditions Tab -->
+    <string name="item_event_occurrence_details_header_title">Bedingungsoperator</string>
+    <string name="item_event_occurrence_details_image_confidence">Übereinstimmung: %1$.2f/%2$.2f</string>
+    <string name="item_event_occurrence_details_image_should_be_detected">Soll erkannt werden?</string>
+    <string name="item_event_occurrence_details_image_fulfilled">Ist erfüllt?</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">Broadcast empfangen: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_timer">Timer erreicht: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_counter">Zähler erreicht: %1$s %2$s %3$s</string>
+
+    <!-- Debug Report Event Occurrence counters Tab -->
+    <string name="title_event_occurrence_counters_empty">Keine Zähler</string>
+    <string name="desc_event_occurrence_counters_empty">Für dieses Szenario wurden keine Zähler definiert.</string>
+
+    <!-- Debug Report Event Occurrence events state Tab -->
+    <string name="item_event_state_header_image">Image-Events</string>
+    <string name="item_event_state_header_trigger">Trigger-Events</string>
+
+
+    <!-- Overlay texts ============================================================================================ -->
+
+    <string name="overlay_title_results">Ergebnisse</string>
+    <string name="overlay_title_threshold">Schwellenwert</string>
+
+</resources>

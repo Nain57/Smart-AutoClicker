@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2023 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!--
+      - Titles for the dialogs displayed from the activity.
+      - Regular Android dialog title characters size.
+      -->
+    <string name="dialog_title_create_backup">Sicherung erstellen</string>
+    <string name="dialog_title_delete_scenario">Szenario löschen</string>
+    <string name="dialog_title_import_backup">Sicherung importieren</string>
+
+
+    <!--
+      - Text for items in a list or vertical layout.
+      -  * Title should be short and concise.
+      -  * Desc can have more space to describe the title
+      -  * Error have the same space as desc
+      -->
+    <string name="item_title_backup_create_select_file">Zieldatei auswählen</string>
+    <string name="item_title_backup_import_select_file">Sicherungsdatei auswählen</string>
+
+
+    <!--
+      - Messages.
+      - Views handles any length here, so no limitations.
+      -->
+    <string name="message_backup_create_progress">Sicherung wird erstellt: %1$d/%2$d</string>
+    <string name="message_backup_create_completed">Sicherung abgeschlossen</string>
+    <string name="message_backup_create_error">Es ist ein Fehler aufgetreten und der Export der Sicherung wurde abgebrochen</string>
+    <string name="message_backup_import_progress">Sicherung wird importiert: %1$d</string>
+    <string name="message_backup_import_verification">Datenprüfung</string>
+    <string name="message_backup_import_completed">Import abgeschlossen\n%1$d Szenario importiert</string>
+    <string name="message_backup_import_completed_with_error">Import abgeschlossen\n%1$d Szenarien importiert\n%2$d Fehler</string>
+    <string name="message_backup_import_error">Es ist ein Fehler aufgetreten und der Import der Sicherung wurde abgebrochen</string>
+    <string name="message_backup_import_compatibility">Einige der importierten Szenarien stammen von einem Gerät mit einem anderen Bildschirm – das kann bei der Erkennung und den Action-Koordinaten zu Problemen führen.\n\nUm das zu beheben, musst du neue Screenshots für deine Bedingungen aufnehmen und die Klick-/Gestenpositionen anpassen.</string>
+    <string name="message_backup_error_no_zip_app">Auf dem Gerät wurde keine App zum Speichern/Laden einer Zip-Datei gefunden.</string>
+
+
+    <!--
+      - Content description texts.
+      - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
+      -->
+    <string name="content_desc_backup_state">Der Zustand der Sicherung</string>
+
+</resources>

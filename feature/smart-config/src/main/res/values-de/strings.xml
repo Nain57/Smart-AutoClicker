@@ -1,0 +1,577 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+* Copyright (C) 2024 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Generic =================================================================================================== -->
+    <!-- Those values are shared between several dialogs due to their generic meaning, such as name or formatting -->
+
+    <string name="generic_name">Name</string>
+    <string name="generic_select_the_position">Position auswählen</string>
+    <string name="generic_config">Konfiguration</string>
+    <string name="generic_counters">Zähler</string>
+    <string name="generic_modify">Bearbeiten</string>
+
+    <string name="generic_detection_area_title">Erkennungsbereich</string>
+    <string name="generic_detection_area_desc_empty">Du musst einen Erkennungsbereich festlegen. Tippe hier, um einen festzulegen</string>
+    <string name="generic_condition_threshold_title">Tolerierte Abweichung</string>
+
+
+    <!-- Scenario Items ============================================================================================ -->
+
+    <string name="item_event_desc_enabled_children">Aktiviert</string>
+    <string name="item_event_desc_disabled_children">Deaktiviert</string>
+
+    <string name="item_image_condition_desc_threshold">%1$d%%</string>
+    <string name="item_image_condition_desc_complete_threshold">Abweichung: %1$d%%</string>
+
+    <string name="item_image_condition_visible">Sichtbar</string>
+    <string name="item_image_condition_not_visible">Nicht sichtbar</string>
+
+    <string name="item_counter_reached_title">Bei Zählerstand erreicht</string>
+    <string name="item_counter_reached_desc">Den Wert eines durch eine Action geänderten Zählers prüfen</string>
+    <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
+
+    <string name="item_timer_reached_title">Bei Timer erreicht</string>
+    <string name="item_timer_reached_desc">Erfüllt nach einer festgelegten Zeit ab Aktivierung dieses Triggers</string>
+    <string name="item_timer_reached_details">%1$s nachdem das Event aktiviert wurde</string>
+
+    <string name="item_broadcast_received_title">Bei Broadcast empfangen</string>
+    <string name="item_broadcast_received_desc">Erfüllt, wenn ein Broadcast empfangen wird</string>
+    <string name="item_broadcast_received_details">%1$s empfangen</string>
+
+    <string name="item_color_condition_title">Bei Farbe erkannt</string>
+    <string name="item_color_condition_desc">Erfüllt, wenn eine Farbe irgendwo auf dem Bildschirm sichtbar ist</string>
+
+    <string name="item_image_condition_title">Bei Bild erkannt</string>
+    <string name="item_image_condition_desc">Erfüllt, wenn ein Bild irgendwo auf dem Bildschirm sichtbar ist</string>
+
+    <string name="item_text_condition_title">Bei Text erkannt</string>
+    <string name="item_text_condition_desc">Erfüllt, wenn ein Text irgendwo auf dem Bildschirm sichtbar ist</string>
+
+    <string name="item_number_condition_title">Bei Zahl erkannt</string>
+    <string name="item_number_condition_desc">Erfüllt, wenn eine Zahl irgendwo auf dem Bildschirm sichtbar ist</string>
+
+    <string name="item_copy_title">Kopieren</string>
+    <string name="item_copy_desc">Eine bestehende Action aus einem Szenario kopieren</string>
+
+    <string name="item_click_title">Klick</string>
+    <string name="item_click_desc">Klicke irgendwo auf den Bildschirm</string>
+    <string name="item_click_details_on_condition">Dauer %1$s auf %2$s</string>
+    <string name="item_click_details_on_condition_unknown">Dauer %1$s auf erkannter Bedingung</string>
+    <string name="item_click_details_at_position">Dauer %1$s</string>
+
+    <string name="item_gesture_title">Geste</string>
+    <string name="item_gesture_desc">Führe eine komplexe Geste auf dem Bildschirm aus</string>
+    <plurals name="item_gesture_details">
+        <item quantity="one">Mit %1$d Finger, %2$s lang</item>
+        <item quantity="other">Mit %1$d Fingern, %2$s lang</item>
+    </plurals>
+
+    <string name="item_pause_title">Warten</string>
+    <string name="item_pause_desc">Die Erkennung pausieren</string>
+    <string name="item_pause_details">Dauer %1$s</string>
+
+    <string name="item_change_counter_title">Zähler ändern</string>
+    <string name="item_change_counter_desc">Einen Wert ändern, um ihn später zu prüfen</string>
+    <string name="item_change_counter_details_error">Zähler ist ungültig</string>
+
+    <string name="item_toggle_event_title">Event-Zustand ändern</string>
+    <string name="item_toggle_event_desc">Den Aktivierungszustand eines Events ändern</string>
+    <string name="item_toggle_event_details_enable_all">Alle aktivieren</string>
+    <string name="item_toggle_event_details_disable_all">Alle deaktivieren</string>
+    <string name="item_toggle_event_details_invert_all">Alle umkehren</string>
+    <string name="item_toggle_event_details_manual">%1$d Events ändern</string>
+    <string name="item_toggle_event_details_error">Ziel-Event nicht gefunden</string>
+
+    <string name="item_intent_title">Intent</string>
+    <string name="item_intent_desc">Mit einer anderen Anwendung interagieren</string>
+    <string name="item_intent_details">%1$s senden</string>
+    <string name="item_intent_details_component_name">%1$s an %2$s senden</string>
+    <string name="item_intent_details_start_activity">%1$s starten</string>
+
+    <string name="item_notification_title">Benachrichtigung</string>
+    <string name="item_notification_desc">Eine Benachrichtigung an dein Gerät senden</string>
+    <string name="item_notification_details_text">\"%1$s\" senden</string>
+
+    <string name="item_system_action_title">System-Action</string>
+    <string name="item_system_action_desc">Eine Android-System-Action verwenden (Zurück, Home oder letzte Apps)</string>
+    <string name="item_system_action_details_text">%1$s</string>
+
+    <string name="item_set_text_title">Text schreiben</string>
+    <string name="item_set_text_desc">Einen Text in die aktuell fokussierte Ansicht schreiben</string>
+    <string name="item_set_text_details_text">%1$s</string>
+    <string name="item_set_text_details_text_empty">Text löschen</string>
+
+    <!-- Dialog Copy =============================================================================================== -->
+
+    <string name="search_view_hint_event_copy">Nach Event-Namen suchen</string>
+    <string name="search_view_hint_action_copy">Nach Action-Namen suchen</string>
+    <string name="search_view_hint_condition_copy">Nach Bedingungsnamen suchen</string>
+
+    <string name="list_header_copy_conditions_this">Bedingungen aus diesem Event</string>
+    <string name="list_header_copy_conditions_this_scenario">Bedingungen aus diesem Szenario</string>
+    <string name="list_header_copy_conditions_all">Bedingungen aus allen Szenarien</string>
+
+    <string name="list_header_copy_action_this">Actions aus diesem Event</string>
+    <string name="list_header_copy_action_this_scenario">Actions aus diesem Szenario</string>
+    <string name="list_header_copy_action_all">Actions aus allen Szenarien</string>
+
+    <string name="list_header_copy_event_this">Events aus diesem Szenario</string>
+    <string name="list_header_copy_event_all">Events aus allen Szenarien</string>
+
+
+    <!-- Dialog Scenario =========================================================================================== -->
+
+    <string name="dialog_title_scenario_config">Szenario</string>
+
+    <string name="message_empty_screen_event_title">Keine Screen-Events!</string>
+    <string name="message_empty_screen_event_desc">Ein Screen-Event enthält eine Reihe von Actions, die ausgeführt werden, wenn eine bestimmte Bedingung auf dem Bildschirm erkannt wird.\nDu brauchst mindestens ein Screen- oder Trigger-Event in deinem Szenario, um es auszuführen.</string>
+    <string name="message_empty_trigger_event_list_title">Keine Trigger-Events!</string>
+    <string name="message_empty_trigger_event_list_desc">Ein Trigger-Event enthält eine Reihe von Actions, die ausgeführt werden, wenn eine Reihe eigener Bedingungen erfüllt ist.\nDu brauchst mindestens ein Screen- oder Trigger-Event in deinem Szenario, um es auszuführen.</string>
+
+    <string name="menu_item_title_image_events">Screen</string>
+    <string name="menu_item_title_trigger_events">Trigger</string>
+    <string name="menu_item_title_more">Mehr</string>
+
+    <string name="field_scenario_keep_screen_on_title">Bildschirm anlassen</string>
+    <string name="field_scenario_keep_screen_on_enabled">Den Bildschirm während der Erkennung eingeschaltet lassen.</string>
+    <string name="field_scenario_keep_screen_on_disabled">Normales Bildschirmverhalten des Geräts verwenden.</string>
+
+    <string name="field_scenario_fps_limit_title">Ausführungsbegrenzung</string>
+    <string name="field_scenario_fps_limit_desc">Die Verarbeitungsfrequenz des Szenarios begrenzen, um Akku zu sparen. Die Erkennung wird langsamer.</string>
+    <string name="field_scenario_fps_rate_label">Ausführungen</string>
+    <string name="field_scenario_fps_rate_unit_label">Pro</string>
+    <string name="field_scenario_fps_dropdown_item_second">Sekunde</string>
+    <string name="field_scenario_fps_dropdown_item_minute">Minute</string>
+
+    <string name="field_scenario_quality_title">Erkennungsauflösung</string>
+    <string name="field_scenario_quality_description">Um eine schnellere Erkennung zu erreichen, skaliert Klick\'r die Bilder vor der Erkennung herunter.\n\nWenn du die Auflösung erhöhst, wird die Erkennung langsamer, aber genauer. Wenn du sie verringerst, wird die Erkennung schneller, aber ungenauer. Finde das gute Verhältnis zwischen Erkennungsauflösung und den Schwellenwerten der Bedingungen, um das Beste aus deinen Szenarien herauszuholen!</string>
+
+    <string name="field_counters_title">Zähler</string>
+    <string name="field_counters_desc_empty">Keine Zähler definiert</string>
+    <string name="field_counters_desc">%1$d Zähler definiert</string>
+
+    <string name="field_show_debug_view_title">Debug-Ansicht anzeigen</string>
+    <string name="field_show_debug_view_desc">Die während der Erkennung ausgelösten Events anzeigen.</string>
+    <string name="item_title_debug_generate_report">Einen Bericht erstellen</string>
+    <string name="item_desc_debug_generate_report">Das Szenario-Verhalten während der Erkennung aufzeichnen, um einen Bericht zu erstellen.</string>
+
+    <string name="field_debug_view_settings_title">Debug-Ansicht-Einstellungen</string>
+    <string name="field_debug_view_settings_desc">Wähle die in der Debug-Ansicht angezeigten Informationen.</string>
+
+    <string name="dialog_title_debug_view_settings">Debug-Ansicht</string>
+    <string name="field_debug_view_show_event_stats_title">Event-Statistiken anzeigen</string>
+    <string name="field_debug_view_show_actions_title">Event-Actions anzeigen</string>
+    <string name="field_debug_view_show_held_finger_title">Gehaltenen Finger anzeigen</string>
+
+    <string name="field_show_debug_report_title">Bericht anzeigen</string>
+    <string name="field_show_debug_report_desc_available">Debug-Bericht ist verfügbar</string>
+    <string name="field_show_debug_report_desc_not_available">Kein Debug-Bericht verfügbar</string>
+
+
+    <!-- Dialog Event ============================================================================================== -->
+
+    <string name="dialog_title_image_event">Screen-Event</string>
+    <string name="dialog_title_trigger_event">Trigger</string>
+    <string name="dialog_title_action_type">Action-Typ</string>
+    <string name="dialog_title_screen_condition_type">Bedingungstyp</string>
+    <string name="dialog_title_trigger_condition_type">Trigger-Typ</string>
+
+    <string name="field_condition_selector_desc">%1$d Bedingungen</string>
+    <string name="message_empty_screen_condition_list_title">Keine Bildschirm-Bedingungen!</string>
+    <string name="message_empty_screen_condition_list_desc">Eine Bildschirm-Bedingung ist ein Teil eines Screenshots, der in jedem vom Bildschirm deines Telefons angezeigten Frame gesucht wird.</string>
+    <string name="message_empty_trigger_condition_list_title">Keine Bedingungen!</string>
+    <string name="message_empty_trigger_condition_list_desc">Eine Bedingung ist ein eigenes Kriterium für den Start einer Action.</string>
+    <string name="message_empty_action_list_title">Keine Actions!</string>
+    <string name="message_empty_action_list_desc">Eine Action ist eine Interaktion (Klick, Geste…) mit deinem Telefon, die ausgelöst wird, wenn die erstellten Bedingungen erfüllt sind.</string>
+
+    <string name="menu_item_title_conditions">Bedingungen</string>
+    <string name="menu_item_title_actions">Actions</string>
+    <string name="menu_item_title_state">Zustand</string>
+
+    
+    
+
+    <string name="field_event_state_title">Anfangs-Zustand</string>
+    <string name="field_event_state_desc_enabled">Dieses Event wird beim Abspielen des Szenarios normal ausgewertet</string>
+    <string name="field_event_state_desc_disabled">Dieses Event muss durch eine Action aktiviert werden, um beim Abspielen des Szenarios ausgewertet zu werden</string>
+
+    <string name="field_event_keep_detecting_title">Weiter ausführen</string>
+    <string name="field_event_keep_detecting_desc_enabled">Wenn dieses Event ausgelöst wird, die Ausführung mit dem nächsten Event in der Liste fortsetzen</string>
+    <string name="field_event_keep_detecting_desc_disabled">Wenn dieses Event ausgelöst wird, die Ausführung beim ersten Event in der Liste neu starten</string>
+
+    <string name="field_event_cooldown_title">Nachladen</string>
+    <string name="field_event_cooldown_desc">Dieses Event nach seiner Erfüllung für eine bestimmte Dauer ignorieren.</string>
+    <string name="field_event_cooldown_edit_label">Dauer</string>
+
+    <string name="field_operator_title">Operator</string>
+    <string name="field_operator_desc_or">Nur eine Bedingung muss erfüllt sein, um die Actions auszulösen</string>
+    <string name="field_operator_desc_and">Alle Bedingungen müssen erfüllt sein, um die Actions auszulösen</string>
+
+
+    <!-- Brief overlays ============================================================================================ -->
+
+    <string name="brief_empty_actions">Keine Actions. Du brauchst mindestens eine Action, um ein gültiges Event zu erstellen</string>
+    <string name="brief_empty_image_conditions">Keine Screen-Bedingung. Du brauchst mindestens eine Bedingung, um ein gültiges Event zu erstellen</string>
+    <string name="brief_overlay_number_condition_format">%1$s %2$s</string><!-- Ex: "= Hello!"; "< 18" -->
+
+    <!-- Dialog Condition Color ==================================================================================== -->
+
+    <string name="overlay_pixel_selector_title">Wähle ein Pixel</string>
+    <string name="dialog_title_condition_color_config">Bedingung</string>
+
+
+    <!-- Dialog Condition Image ==================================================================================== -->
+
+    <string name="dialog_title_condition_config">Bedingung</string>
+
+    <string name="field_condition_visibility_title">Sichtbarkeit</string>
+    <string name="field_condition_visibility_desc_present">Die Bedingung muss erkannt werden</string>
+    <string name="field_condition_visibility_desc_absent">Die Bedingung darf nicht erkannt werden</string>
+
+    <string name="field_detection_type_title">Erkennungstyp</string>
+    <string name="field_detection_type_desc_exact">Erkennung an der aufgenommenen Position</string>
+    <string name="field_detection_type_desc_screen">Erkennung auf dem gesamten Bildschirm</string>
+    <string name="field_detection_type_desc_area">Erkennung in einem ausgewählten Bereich</string>
+
+    <string name="field_select_detection_area_title">Erkennungsbereich</string>
+    <string name="field_select_detection_area_desc">In [%1$d, %2$d, %3$d, %4$d]</string>
+
+    <string name="toast_capture_failed">Screenshot fehlgeschlagen, es wurden keine Frames erzeugt.</string>
+
+
+    <!-- Dialog Condition Text ==================================================================================== -->
+
+    <string name="field_text_to_detect_label">Zu erkennender Text</string>
+    <string name="field_text_detection_alphabet_title">Alphabet</string>
+
+
+    <!-- Dialog Condition Number ==================================================================================== -->
+
+    <string name="field_number_condition_number_format_label">Zahlenformat der Erkennung</string>
+    <string name="dropdown_item_number_format_auto">Automatisch erkennen</string>
+    <string name="dropdown_item_number_format_auto_helper">Separatoren werden aus der Zahlenstruktur abgeleitet</string>
+    <string name="dropdown_item_number_format_dot_decimal">Punkt als Dezimaltrennzeichen</string>
+    <string name="dropdown_item_number_format_dot_decimal_helper">Der Punkt ist das Dezimaltrennzeichen (z. B. 1,234.56)</string>
+    <string name="dropdown_item_number_format_comma_decimal">Komma als Dezimaltrennzeichen</string>
+    <string name="dropdown_item_number_format_comma_decimal_helper">Das Komma ist das Dezimaltrennzeichen (z. B. 1.234,56)</string>
+
+    <string name="field_number_condition_effect_title">Bedingungseffekt</string>
+    <!--Ex: The detected number must be greater than 10 -->
+    <string name="message_number_condition_static_value_desc">Die erkannte Zahl muss %1$s %2$s sein</string>
+    <!--Ex: The detected number must be greater than counter "My counter" value -->
+    <string name="message_number_condition_counter_value_desc">Die erkannte Zahl muss %1$s Zählerwert \"%2$s\" sein</string>
+
+    <string name="comparison_operator_greater_or_equals_full">größer oder gleich</string>
+    <string name="comparison_operator_greater_full">größer als</string>
+    <string name="comparison_operator_equals_full">gleich</string>
+    <string name="comparison_operator_lower_or_equals_full">kleiner oder gleich</string>
+    <string name="comparison_operator_lower_full">kleiner als</string>
+
+
+    <!-- Dialog Alphabet selection ================================================================================= -->
+
+    <string name="item_alphabet_selection_header">Um die Texterkennung in deinem Szenario zu nutzen, musst du das passende Alphabet-Modell herunterladen.\n\nJedes Modell kann bis zu 5 MB groß sein.</string>
+    <string name="item_alphabet_required_header">Um dieses Szenario auszuführen, musst du die folgenden Alphabet-Modelle herunterladen.\n\nJedes Modell kann bis zu 5 MB groß sein.</string>
+
+    <string name="item_alphabet_name_arabic">Arabisch</string>
+    <string name="item_alphabet_name_chinese_simplified">Vereinfachtes Chinesisch</string>
+    <string name="item_alphabet_name_chinese_traditional">Traditionelles Chinesisch</string>
+    <string name="item_alphabet_name_cyrillic">Kyrillisch</string>
+    <string name="item_alphabet_name_devanagari">Devanagari</string>
+    <string name="item_alphabet_name_japanese">Japanisch</string>
+    <string name="item_alphabet_name_kannada">Kannada</string>
+    <string name="item_alphabet_name_korean">Koreanisch</string>
+    <string name="item_alphabet_name_latin">Lateinisch</string>
+    <string name="item_alphabet_name_tamil">Tamil</string>
+    <string name="item_alphabet_name_telugu">Telugu</string>
+
+
+    <!-- Dialog Condition Counter Reached ========================================================================== -->
+
+    <string name="dialog_title_counter_reached">Zählerwert erreicht</string>
+
+    <string name="field_counter_name_label">Zähler-Name</string>
+    <string name="field_counter_comparison_value_label">Wert</string>
+    <string name="dropdown_comparison_operator_label">Operator</string>
+
+    <string name="field_change_counter_check_effect_title">Bedingungseffekt</string>
+    <string name="field_change_counter_check_effect_desc">%1$s %2$s %3$s</string> <!-- Toto = Tata; Toto <= Tata... -->
+
+    <!-- Dialog Condition Timer Reached ============================================================================ -->
+
+    <string name="dialog_title_timer_reached">Timer erreicht</string>
+
+    <string name="input_field_label_timer_duration_no_unit">Nach</string>
+
+    <string name="field_timer_restart_title">Bei Erreichen neu starten</string>
+    <string name="field_timer_restart_desc_on">Nach dem Erreichen startet der Timer neu, sodass diese Bedingung erneut erfüllt werden kann</string>
+    <string name="field_timer_restart_desc_off">Nach dem Erreichen wird der Timer nicht neu gestartet, diese Bedingung kann also nur einmal erfüllt werden</string>
+
+
+    <!-- Dialog Condition broadcast received ======================================================================= -->
+
+    <string name="dialog_title_broadcast_received">Broadcast empfangen</string>
+
+
+    <!-- Dialog Action Click ======================================================================================= -->
+
+    <string name="dialog_title_click">Klick</string>
+    <string name="dialog_title_condition_selection">Bedingung auswählen</string>
+
+    <string name="field_click_type_title">Klicken auf</string>
+    <string name="field_click_type_desc_on_condition">Auf die erkannte Bedingung klicken</string>
+    <string name="field_click_type_desc_on_position">Auf die ausgewählte Position klicken</string>
+
+    <string name="field_condition_selection_title_and_operator">Auf eine Bedingung klicken</string>
+    <string name="field_condition_selection_desc_and_operator">%1$s</string>
+    <string name="field_condition_selection_desc_and_operator_not_found">Keine Bedingung ausgewählt</string>
+
+    <string name="field_condition_selection_title_or_operator">Auf die erste erkannte Bedingung klicken</string>
+    <string name="field_condition_selection_desc_or_operator">Der Bedingungsoperator des Events ist \"OR\", der Klick erfolgt auf der ersten erkannten Bedingung</string>
+
+    <string name="field_click_position_desc">Klicken auf %1$d, %2$d</string>
+
+    <string name="field_click_offset_title">Versatz</string>
+    <string name="field_click_offset_desc_none">Keiner</string>
+
+
+    <!-- Dialog Action Gesture ======================================================================================= -->
+    <!-- Smart specific keys for gesture. Base keys are shared with dumb, in core:ui module -->
+
+    <string name="item_desc_gesture_press_condition">Drücken auf [%1$s]</string>
+    <string name="item_desc_gesture_press_condition_or">Auf die erste erkannte Bedingung drücken</string>
+    <string name="item_desc_gesture_press_condition_error">Keine Bedingung zum Drücken</string>
+
+    <string name="item_desc_gesture_move_condition">Bewegen auf [%1$s]</string>
+    <string name="item_desc_gesture_move_condition_or">Auf die erste erkannte Bedingung bewegen</string>
+    <string name="item_desc_gesture_move_condition_error">Keine Bedingung zum Bewegen</string>
+
+    <string name="message_title_gesture_on_condition_and">Auf eine Bedingung klicken</string>
+    <string name="message_desc_gesture_on_condition_and">%1$s</string>
+    <string name="message_title_gesture_on_condition_or">OR-Bedingungsoperator</string>
+    <string name="message_desc_gesture_on_condition_or">Position der ersten erkannten Bedingung</string>
+    <string name="message_title_gesture_on_condition_error">Keine Bedingung ausgewählt</string>
+    <string name="message_desc_gesture_on_condition_error">Du brauchst eine Bedingung, auf der die Geste ausgeführt wird</string>
+
+    <string name="button_title_condition_pick">Bedingung wählen</string>
+    <string name="button_title_condition_remove">Bedingung entfernen</string>
+
+    <string name="field_gesture_release_when_title">Wann</string>
+    <string name="field_gesture_release_when_item_now">Sofort</string>
+    <string name="field_gesture_release_when_item_until_actions_end">Actions-Ende</string>
+    <string name="field_gesture_release_when_item_once_unfulfilled">Event nicht mehr erfüllt</string>
+    <string name="field_gesture_release_when_item_for_duration">Nach einer Dauer</string>
+    <string name="field_gesture_release_hold_duration_title">Haltedauer (ms)</string>
+    <string name="field_gesture_release_desc_now">Den Finger sofort loslassen.</string>
+    <string name="field_gesture_release_desc_until_actions_end">Den Finger loslassen, sobald alle Actions in diesem Event ausgeführt wurden. Entspricht \"Sofort\", wenn diese Action die letzte in der Liste ist.</string>
+    <string name="field_gesture_release_desc_once_unfulfilled">Den Finger loslassen, sobald dieses Event nicht mehr erfüllt ist.</string>
+    <string name="field_gesture_release_desc_for_duration">Den Finger nach %1$d ms loslassen.</string>
+    <string name="item_desc_gesture_release_now">Sofort loslassen</string>
+    <string name="item_desc_gesture_release_until_actions_end">Loslassen am Actions-Ende</string>
+    <string name="item_desc_gesture_release_once_unfulfilled">Loslassen, wenn Event nicht mehr erfüllt</string>
+    <string name="item_desc_gesture_release_for_duration">Nach %1$d ms loslassen</string>
+    <string name="field_gesture_release_hold_behaviour">• Es wird immer nur eine Haltephase gleichzeitig unterstützt; das Starten einer neuen gibt die aktuelle frei.\n• Während ein Finger hält, wird das zugehörige Event nicht erneut ausgelöst, bis der gehaltene Finger losgelassen wird.\n• Wenn du den Bildschirm manuell berührst, wird die Haltephase unterbrochen.\n• Die maximale Haltedauer hängt von deinem System und der aktuell automatisierten Anwendung ab. Manche Systeme erlauben unendliche Dauern, andere nicht.</string>
+
+
+    <!-- Dialog Action Pause ======================================================================================= -->
+
+    <string name="dialog_title_pause">Warten</string>
+
+
+    <!-- Dialog Action Intent ====================================================================================== -->
+
+    <string name="dialog_title_application_selection">Anwendung auswählen</string>
+
+    <string name="menu_item_title_advanced">Erweitert</string>
+    <string name="menu_item_title_simple">Einfach</string>
+
+    <string name="field_application_selection_title">Anwendung auswählen</string>
+    <string name="field_application_selection_desc">Eine Anwendung starten, wenn diese Action ausgeführt wird</string>
+
+    <string name="dropdown_intent_sending_type_label">Typ</string>
+
+    <string name="field_intent_extra_key_label">Schlüssel</string>
+    <string name="field_intent_extra_value_title">Wert</string>
+
+    <string name="dropdown_intent_extra_type_title">Werttyp</string>
+
+
+    <!-- Dialog Action Change Counter ============================================================================== -->
+
+    <string name="dialog_title_change_counter">Zähler ändern</string>
+
+    <string name="field_counter_operation_value_label">Wert</string>
+
+    <string name="dropdown_counter_operation_label">Operation</string>
+
+    <string name="field_change_counter_effect_title">Action-Effekt</string>
+    <string name="field_change_counter_effect_desc_set">%1$s = %2$s</string> <!-- Toto = Tata -->
+    <string name="field_change_counter_effect_desc_operation">%1$s = %1$s %2$s %3$s</string> <!-- Toto = Toto + Tata -->
+
+    <string name="field_counter_operation_condition_selection_title_empty">Keine Bedingung ausgewählt</string>
+    <string name="field_counter_operation_condition_selection_desc_empty">Tippe hier, um eine Bedingung auszuwählen</string>
+    <string name="field_counter_operation_condition_selection_desc">Wenn erkannt, wird ihre Position auf dem Bildschirm als Wert verwendet</string>
+    <string name="field_counter_operation_condition_selection_title_none">Keine Bedingung verfügbar</string>
+    <string name="field_counter_operation_condition_selection_desc_none">Erstelle eine Bildschirm-Bedingung, die in diesem Event erkannt werden soll, um ihre Position zu nutzen</string>
+
+    <string name="dropdown_condition_position_type_label">Position</string>
+    <string name="dropdown_condition_position_type_item_left">Links</string>
+    <string name="dropdown_condition_position_type_item_left_desc">X-Koordinate der linken Kante</string>
+    <string name="dropdown_condition_position_type_item_center_x">Mitte X</string>
+    <string name="dropdown_condition_position_type_item_center_x_desc">X-Koordinate der Mitte</string>
+    <string name="dropdown_condition_position_type_item_right">Rechts</string>
+    <string name="dropdown_condition_position_type_item_right_desc">X-Koordinate der rechten Kante</string>
+    <string name="dropdown_condition_position_type_item_top">Oben</string>
+    <string name="dropdown_condition_position_type_item_top_desc">Y-Koordinate der oberen Kante</string>
+    <string name="dropdown_condition_position_type_item_center_y">Mitte Y</string>
+    <string name="dropdown_condition_position_type_item_center_y_desc">Y-Koordinate der Mitte</string>
+    <string name="dropdown_condition_position_type_item_bottom">Unten</string>
+    <string name="dropdown_condition_position_type_item_bottom_desc">Y-Koordinate der unteren Kante</string>
+
+
+    <!-- Dialogs Action ToggleEvent ================================================================================ -->
+
+    <string name="dialog_title_toggle_event">Event-Zustand</string>
+    <string name="dialog_title_events_toggle">Events umschalten</string>
+
+    <string name="list_header_image_events">Screen-Events</string>
+    <string name="list_header_trigger_events">Trigger-Events</string>
+
+    <string name="field_change_all_title">Alle ändern</string>
+    <string name="field_change_all_desc_manual">Die zu ändernden Events manuell festlegen</string>
+    <string name="field_change_all_desc_enable_all">Alle Events in diesem Szenario aktivieren</string>
+    <string name="field_change_all_desc_invert_all">Den Zustand aller Events in diesem Szenario umkehren</string>
+    <string name="field_change_all_desc_disable_all">Alle Events in diesem Szenario deaktivieren. Wenn alle Events deaktiviert sind, wird das Szenario automatisch gestoppt.</string>
+
+    <string name="field_select_toggle_events_title">%1$d Änderungen</string>
+    <string name="field_select_toggle_events_title_empty">Keine Änderungen</string>
+    <string name="field_select_toggle_events_desc_empty">Wähle mindestens ein Event aus, dessen Zustand geändert werden soll</string>
+
+
+    <!-- Dialogs Notification ===================================================================================== -->
+
+    <string name="dialog_title_notification">Benachrichtigung</string>
+
+    <string name="field_notification_title_label">Titel</string>
+
+    <string name="field_notification_message_title">Nachricht</string>
+    <string name="field_dropdown_notification_message_type_title">Typ</string>
+    <string name="field_dropdown_item_notification_message_type_text">Text</string>
+    <string name="field_dropdown_item_notification_message_type_counter">Zählerwert</string>
+    <string name="field_notification_message_text_label">Inhalt</string>
+    <string name="field_notification_message_counter_label">Zähler-Name</string>
+
+    <string name="field_dropdown_notification_importance_title">Wichtigkeit</string>
+    <string name="field_dropdown_item_notification_importance_type_low">Niedrig</string>
+    <string name="field_dropdown_item_notification_importance_type_low_desc">Macht kein Geräusch.</string>
+    <string name="field_dropdown_item_notification_importance_type_default">Normal</string>
+    <string name="field_dropdown_item_notification_importance_type_default_desc">Macht ein Geräusch.</string>
+    <string name="field_dropdown_item_notification_importance_type_high">Hoch</string>
+    <string name="field_dropdown_item_notification_importance_type_high_desc">Macht ein Geräusch und erscheint als Heads-up.</string>
+
+    <string name="button_notification_config">Einstellungen öffnen</string>
+    <string name="message_notification_config">Das Benachrichtigungsverhalten hängt vom Betriebssystem deines Geräts ab. Du kannst die Behandlung von Benachrichtigungen in den Geräteeinstellungen konfigurieren.</string>
+
+
+    <!-- Dialogs Action System ===================================================================================== -->
+
+    <string name="dialog_title_system_action">System-Action</string>
+
+    <string name="field_dropdown_system_action_type_title">Typ</string>
+    <string name="field_dropdown_system_action_type_back">Zurück</string>
+    <string name="field_dropdown_system_action_type_home">Home</string>
+    <string name="field_dropdown_system_action_type_recent_apps">Letzte Apps</string>
+
+
+    <!-- Dialogs Action WriteText ================================================================================== -->
+
+    <string name="dialog_title_set_text_action">Text schreiben</string>
+
+    <string name="field_input_set_text_text_to_write_title">Text</string>
+    <string name="field_set_text_validate_title">Text bestätigen</string>
+    <string name="field_set_text_validate_desc_enabled">Nach dem Schreiben des Textes \"Enter\" drücken</string>
+    <string name="field_set_text_validate_desc_disabled">Nur den Text schreiben</string>
+    <string name="message_set_text_focus">Um den Text an der gewünschten Stelle zu schreiben, musst du zuerst das Textfeld fokussieren, indem du darauf klickst.\n\nBeachte, dass du je nach Anwendung nach dem Klicken kurz warten musst, sonst wird der Text zu früh geschrieben.\n\nIn Anwendungen, die das standardmäßige Schreiben von Text nicht unterstützen, funktioniert das möglicherweise nicht – teste deine Action daher immer zuerst!</string>
+
+
+    <!-- Dialogs Counters ========================================================================================== -->
+
+    <string name="dialog_title_counters_config">Zähler</string>
+
+    <string name="message_empty_counter_name_list_title">Kein Zähler definiert</string>
+    <string name="message_empty_counter_name_list_desc">Ein Zähler speichert einen numerischen Wert, der in deinen Actions oder Bedingungen geändert, geprüft oder verwendet werden kann</string>
+
+    <string name="item_counter_desc_collapsed_no_reference">Dieser Zähler wird nicht verwendet. (%1$s)</string>
+    <string name="item_counter_desc_collapsed_referenced">Dieser Zähler wird %1$d-mal referenziert. (%2$s)</string>
+    <string name="item_counter_desc_expanded_no_reference">Dieser Zähler wird nicht verwendet.</string>
+    <string name="item_counter_desc_expanded_referenced">Dieser Zähler wird %1$d-mal referenziert.</string>
+
+    <string name="field_label_counter_starting_value">Startwert</string>
+
+    <string name="button_text_counter_actions_references">%1$d Schreibzugriff</string>
+    <string name="button_text_counter_actions_no_reference">Nie geändert</string>
+    <string name="button_text_counter_conditions_references">%1$d Lesezugriff</string>
+    <string name="button_text_counter_conditions_no_reference">Nie gelesen</string>
+
+    <string name="button_text_counter_delete">Zähler löschen</string>
+    <string name="button_text_counter_delete_and_replace">Ersetzen und löschen</string>
+    <string name="message_replace_by">Ersetzen durch …</string>
+
+    <string name="dialog_title_new_counter">Neuer Zähler</string>
+    <string name="field_new_counter_starting_value">Startwert</string>
+    <string name="field_counter_name_already_declared">Dieser Zählername existiert bereits</string>
+
+    <string name="field_counter_selection_title_empty">Kein Zähler ausgewählt</string>
+    <string name="field_counter_selection_desc">Startwert: %1$s</string>
+    <string name="field_counter_selection_desc_empty">Tippe hier, um einen Zähler auszuwählen</string>
+
+
+    <!-- Dialogs copy fix ===================================================================================== -->
+
+    <string name="dialog_title_copy_fix">Probleme beheben</string>
+
+    <string name="item_header_event_copy_fix">Ein oder mehrere Elemente dieser Kopie verweisen auf ein nicht erreichbares Element.\nTippe auf das problematische Element, um die Probleme zu beheben.</string>
+
+    <string name="item_copy_fix_description_ok">Element ist gültig</string>
+    <string name="item_copy_fix_description_missing">Fehlende referenzierte Elemente</string>
+
+
+    <!-- Dialogs warning/error ===================================================================================== -->
+
+    <string name="warning_dialog_message_toggle_action_from_another_scenario">Dieses Event hat eine oder mehrere Toggle-Event-Actions, die auf ein Event aus einem anderen Szenario verweisen.\nDu musst deren Ziel-Events aktualisieren, bevor du dein Szenario speichern kannst.</string>
+    <string name="warning_dialog_message_event_delete_associated_action">Dieses Event wird von einer oder mehreren Actions referenziert. Beim Löschen dieses Events werden auch die zugehörigen Actions gelöscht.\nBist du sicher?</string>
+    <string name="warning_dialog_message_condition_delete_associated_action">Diese Bedingung wird von einer oder mehreren Actions referenziert. Beim Löschen dieser Bedingung werden auch die zugehörigen Actions gelöscht.\nBist du sicher?</string>
+    <string name="warning_dialog_message_close_without_saving">Du hast nicht gespeicherte Änderungen. Möchtest du sie verwerfen?</string>
+    <string name="warning_dialog_message_delete">Du bist dabei, dieses Element zu löschen. Bist du sicher?</string>
+
+    <string name="error_dialog_message_scenario_saving">Dein Szenario kann wegen eines internen Fehlers nicht gespeichert werden.\nMöchtest du es bearbeiten oder alle deine Änderungen verwerfen?</string>
+    <string name="error_dialog_message_error_native_lib">Klick\'r ist nicht korrekt installiert und kann die Erkennung nicht starten.\n\nWenn du es aus einem legitimen App-Store installiert hast, kontaktiere uns bitte auf GitHub – das hilft uns, das Problem zu beheben.</string>
+    <string name="error_dialog_message_screen_capture_unsupported">Der Bildschirm deines Geräts kann von Klick\'r aufgrund einer Treiber-Einschränkung nicht gelesen werden.\n\nLeider ist das eine Hardware-Einschränkung, die sich nicht umgehen lässt. Bitte kontaktiere uns auf GitHub mit deinem Gerätemodell, damit wir betroffene Geräte nachverfolgen können.</string>
+
+
+    <!-- Content description ======================================================================================= -->
+    <!--They are use as accessibility texts for visually impaired people. They will not be displayed but spoken. -->
+
+    <string name="content_desc_event_state">Der Zustand des Events</string>
+    <string name="content_desc_conditions_count">Die Anzahl der Bedingungen in diesem Event</string>
+    <string name="content_desc_actions_count">Die Anzahl der Actions in diesem Event</string>
+    <string name="content_desc_image_condition">Das zu erkennende Bild</string>
+    <string name="content_desc_open_event_list">Die Event-Liste öffnen</string>
+    <string name="content_desc_application_icon">Das Symbol der zu startenden Anwendung.</string>
+
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Two still targets, click when both are visible tutorial -->
+    <string name="item_title_tutorial_combine_conditions_operator_and">Bedingungsoperator AND</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_and">Nutze den AND-Operator, um nur zu klicken,
+        wenn mehrere Ziele gleichzeitig sichtbar sind</string>
+    <string name="message_game_tutorial_combine_conditions_operator_and">Klicke nur auf die blaue Schaltfläche, wenn sowohl das
+        blaue als auch das rote Ziel sichtbar sind</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_1">Neue Regeln! Das Spiel zeigt jetzt zwei Ziele.
+        Du sollst auf das blaue klicken, aber nur, wenn beide – blau und rot – gleichzeitig auf dem Bildschirm sind.
+        \n\nStarte das Spiel und schau, ob du allein mithalten kannst.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_2">Das Timing ist manuell zu knapp,
+        nutzen wir also Klick\'r. \n\nÖffne das Szenario-Konfigurationsmenü, erstelle ein neues Screen-Event und beginne,
+        Bedingungen für die Spielziele hinzuzufügen.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_3">Wir brauchen eine Bedingung pro Ziel. Fang
+        mit dem blauen an. \n\nErstelle eine neue Bild-Bedingung und nimm das blaue Ziel auf.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_4">Diese Bedingung soll erfüllt sein, wenn das
+        blaue Ziel sichtbar ist – die Standardeinstellungen passen also. Speichere diese Bedingung.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_5">Jetzt fügen wir die zweite Bedingung für das
+        rote Ziel hinzu. \n\nErstelle eine weitere Bild-Bedingung und nimm das rote Ziel auf.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_6">Hier genauso: Das rote Ziel soll sichtbar
+        sein, die Standardeinstellungen sind korrekt. Speichere diese Bedingung und geh zurück zum Event.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_7">Mit zwei Bedingungen entscheidet der Bedingungs-
+        operator, wie sie kombiniert werden. Wähle den Operator über den oben gezeigten Auswähler.
+        \n\n• AND: Das Event löst nur aus, wenn ALLE Bedingungen erfüllt sind.\n• OR: Das Event löst aus, sobald
+        EINE Bedingung erfüllt ist.\n\nFür unser Spiel brauchen wir beide Ziele gleichzeitig auf dem Bildschirm, wähle also
+        AND.</string>
+    <string name="message_tutorial_combine_conditions_operator_and_step_secondary_7">Der Auswähler für den Bedingungsoperator</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_8">AND ist bereits der Standardoperator, wir
+        sind also fertig.\n\nÖffne jetzt den Actions-Bereich und erstelle eine neue Klick-Action.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_9">Wir wollen auf das blaue Ziel klicken, wähle
+        also den Positionstyp \"Auf Bedingung\" und die Bild-Bedingung des blauen Ziels.
+        \n\nWenn du fertig bist, speichere den Klick, dann dein Event und Szenario, und geh zurück zum Spiel.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_10">Starte dein Szenario und das Spiel
+        zum Gewinnen! \n\nWenn es nicht klappt, prüfe, ob beide Bedingungen korrekt aufgenommen wurden und die
+        Klickdauer auf 1 ms steht.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_and_step_11">Glückwunsch! Du hast gelernt, den AND-Operator zu
+        nutzen. Das Event löst jetzt nur aus, wenn alle seine Bedingungen gleichzeitig erfüllt
+        sind.</string>
+
+</resources>

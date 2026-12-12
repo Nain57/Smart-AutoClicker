@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2023 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="yes">Ja</string>
+    <string name="no">Nein</string>
+
+    <!--
+      - Titles for the dialogs displayed as overlay.
+      - Allowed characters can be small due to save/delete/close buttons.
+      -->
+    <string name="dialog_overlay_title_warning">Warnung</string>
+    <string name="dialog_overlay_title_copy_from">Kopieren von</string>
+    <string name="dialog_title_tutorial">Tutorial</string>
+
+    <!--
+      - Text for items in a list or vertical layout.
+      -  * Title should be short and concise.
+      -  * Desc can have more space to describe the title
+      -  * Error have the same space as desc
+      -->
+    <string name="field_click_position_title">Klickposition</string>
+    <string name="item_title_try_element">%1$s testen</string>
+    <string name="item_error_action_invalid_generic">Diese Action ist ungültig</string>
+
+    <!--
+      - Empty list messages.
+      - Views handles any length here, but try to be concise.
+      -->
+    <string name="message_empty_copy">Nichts zum Kopieren</string>
+
+    <!--
+      - Messages.
+      - Views handles any length here, so no limitations.
+      -->
+    <string name="message_tutorial_volume_down_stop">Wenn dein Szenario zu schnell klickt, kann es
+        dich daran hindern, das Klick\'r-Menü zum Stoppen zu benutzen.\n\nIn diesem Fall kannst du die
+        physische Lautstärke-leiser-Taste deines Geräts drücken, um das laufende Szenario zu stoppen.</string>
+    <string name="message_dont_show_again">Diese Nachricht nicht mehr anzeigen</string>
+    <string name="message_error_screen_capture_permission_dialog_not_found">Dein Gerät stellt den standardmäßigen
+        Android-Dialog für die Bildschirmaufnahme-Berechtigung nicht bereit. Klick\'r kann darauf nicht laufen.</string>
+
+
+    <string name="button_understood">Verstanden</string>
+
+
+
+    <!--
+      - Text input fields labels and error messages.
+      - Should be short and concise.
+      -->
+    <string name="input_field_label_anti_detection">Anti-Erkennung</string>
+    <string name="input_field_label_click_press_duration">Druckdauer (ms)</string>
+    <string name="input_field_label_name">Name</string>
+    <string name="input_field_label_pause_duration">Pausendauer</string>
+    <string name="input_field_label_scenario_name">Szenario-Name</string>
+    <string name="input_field_error_required">Erforderlich</string>
+
+
+    <!--
+      - Dropdown input fields texts.
+      - Those fields are made of:
+      - * a label, describing the meaning of the field. Should be short and concise.
+      - * a set of items, made of:
+      -     * a title, displayed in the dropdown list and in the field if selected. Should be short and concise.
+      -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
+      -->
+    <!-- Dropdown field for selecting anti bot state -->
+    <string name="dropdown_item_title_anti_detection_enabled">Aktiviert</string>
+    <string name="dropdown_item_title_anti_detection_disabled">Deaktiviert</string>
+    <string name="dropdown_helper_text_anti_detection_enabled">Klick-, Gesten- und Pausenpositionen sowie -dauern um einen kleinen zufälligen Betrag variieren</string>
+    <string name="dropdown_helper_text_anti_detection_disabled">Alle Actions wie konfiguriert ausführen</string>
+
+    <string name="dropdown_label_time_unit_ms">ms</string>
+    <string name="dropdown_label_time_unit_s">s</string>
+    <string name="dropdown_label_time_unit_min">min</string>
+    <string name="dropdown_label_time_unit_h">h</string>
+    <string name="dropdown_label_time_unit">Zeiteinheit</string>
+
+    <!--
+      - Toast messages.
+      - Can be pretty long (2 lines).
+      -->
+    <string name="toast_denied_screen_sharing_permission">Der Nutzer hat die Bildschirmfreigabe-Berechtigung verweigert</string>
+    <string name="toast_configure_single_click">Berühre die Position, die geklickt werden soll</string>
+
+
+    <!-- Dialog Action Gesture ======================================================================================= -->
+
+    <string name="dialog_title_gesture">Geste</string>
+
+    <string name="item_header_finger_title">Finger #%1$d</string>
+    <string name="item_header_finger_desc">%1$dms / %2$dms</string>
+    <string name="item_header_button_capture">Aufnehmen</string>
+    <string name="item_header_finger_start_at">Start bei (ms)</string>
+
+    <string name="item_title_gesture_press">Drücken</string>
+    <string name="item_desc_gesture_press_value">Drücken bei [%1$s, %2$s]</string>
+
+    <string name="item_title_gesture_move">Bewegen</string>
+    <string name="item_desc_gesture_move_value">Bewegen zu [%1$s, %2$s]</string>
+
+    <string name="item_title_gesture_wait">Warten</string>
+    <string name="item_desc_gesture_wait">%1$d ms warten</string>
+
+    <string name="item_title_gesture_release">Loslassen</string>
+    <string name="item_desc_gesture_release">Den Finger vom Bildschirm nehmen</string>
+
+    <string name="item_title_gesture_add">Hinzufügen</string>
+
+    <string name="field_title_position_x">X</string>
+    <string name="field_title_position_y">Y</string>
+    <string name="field_title_duration_ms">Dauer (ms)</string>
+    
+    
+
+    <string name="button_title_position">Position wählen</string>
+
+
+    <!--
+      - Content description texts.
+      - They are use as accessibility texts for visually impaired people. They will not be displayed but spoken.
+      -->
+    <string name="content_desc_action_icon">Das Symbol, das den Action-Typ anzeigt</string>
+    <string name="content_desc_add_button">Die Schaltfläche zum Erstellen eines Elements</string>
+    <string name="content_desc_copy_button">Die Schaltfläche zum Erstellen einer Kopie eines bestehenden Elements</string>
+    <string name="content_desc_drag_and_drop">Ziehen und ablegen, um die Elemente neu anzuordnen</string>
+    <string name="content_desc_move_menu">Das schwebende Menü verschieben</string>
+    <string name="content_desc_play_pause_scenario">Das Szenario starten oder pausieren</string>
+    <string name="content_desc_stop_clicker">Klick\'r stoppen</string>
+    <string name="content_desc_confirm">Bestätigen</string>
+    <string name="content_desc_go_back">Zurück zum Dialog</string>
+
+</resources>
