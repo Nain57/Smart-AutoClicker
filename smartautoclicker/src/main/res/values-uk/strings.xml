@@ -163,4 +163,6 @@
     <string name="button_import">Імпорт</string>
     <string name="button_export">Експорт</string>
 
+
+    <string name="item_desc_scenario_estimated_duration">Очікувана тривалість: %1$s</string>
 </resources>

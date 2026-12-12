@@ -379,4 +379,7 @@
 
     <string name="warning_dialog_message_delete">このアイテムを削除しようとしています。よろしいですか？</string>
 
+
+    <string name="item_action_duration_details">%1$s · 合計 %2$s</string>
+    <string name="field_event_actions_duration">アクション時間: %1$s</string>
 </resources>

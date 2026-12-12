@@ -160,4 +160,6 @@
     <string name="button_import">Импортировать</string>
     <string name="button_export">Экспортировать</string>
 
+
+    <string name="item_desc_scenario_estimated_duration">Ожидаемая длительность: %1$s</string>
 </resources>

@@ -170,4 +170,6 @@
     <string name="button_import">استيراد</string>
     <string name="button_export">تصدير</string>
 
+
+    <string name="item_desc_scenario_estimated_duration">المدة التقديرية: %1$s</string>
 </resources>

@@ -75,4 +75,7 @@
     <string name="content_desc_confirm">Xác nhận</string>
     <string name="content_desc_go_back">Quay lại hộp thoại</string>
 
+
+    <string name="estimated_duration_loop">Thời lượng vòng lặp: %1$s</string>
+    <string name="estimated_duration_total">Tổng thời lượng: %1$s</string>
 </resources>

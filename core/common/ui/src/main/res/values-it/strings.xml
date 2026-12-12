@@ -129,4 +129,7 @@
     <string name="content_desc_confirm">Conferma</string>
     <string name="content_desc_go_back">Torna al dialogo</string>
 
+
+    <string name="estimated_duration_loop">Durata del ciclo: %1$s</string>
+    <string name="estimated_duration_total">Durata totale: %1$s</string>
 </resources>

@@ -543,4 +543,7 @@
 
     <string name="warning_dialog_message_delete">Вы собираетесь удалить этот элемент, вы уверены?</string>
 
+
+    <string name="item_action_duration_details">Длительность %1$s · Всего %2$s</string>
+    <string name="field_event_actions_duration">Длительность действий: %1$s</string>
 </resources>

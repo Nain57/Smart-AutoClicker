@@ -30,4 +30,8 @@
     <string name="content_desc_add_action">向场景添加新操作</string>
     <string name="content_desc_show_actions">显示或隐藏已创建的操作</string>
     <string name="content_desc_open_action_list">打开操作列表</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · 总计 %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · 总计 ∞</string>
+    <string name="estimated_duration_total_repeated">总时长（%1$d 次循环）：%2$s</string>
 </resources>

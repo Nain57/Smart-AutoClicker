@@ -130,4 +130,7 @@
     <string name="content_desc_confirm">Confirmar</string>
     <string name="content_desc_go_back">Volver al diálogo</string>
 
+
+    <string name="estimated_duration_loop">Duración del bucle: %1$s</string>
+    <string name="estimated_duration_total">Duración total: %1$s</string>
 </resources>

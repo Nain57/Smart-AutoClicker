@@ -128,4 +128,7 @@
     <string name="content_desc_stop_clicker">Parar Klick\'r</string>
     <string name="content_desc_confirm">Confirmar</string>
     <string name="content_desc_go_back">Voltar para o diálogo</string>
+
+    <string name="estimated_duration_loop">Duração do ciclo: %1$s</string>
+    <string name="estimated_duration_total">Duração total: %1$s</string>
 </resources>

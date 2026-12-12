@@ -131,4 +131,7 @@
     <string name="content_desc_confirm">Підтвердити</string>
     <string name="content_desc_go_back">Повернутися до діалогу</string>
 
+
+    <string name="estimated_duration_loop">Тривалість циклу: %1$s</string>
+    <string name="estimated_duration_total">Загальна тривалість: %1$s</string>
 </resources>

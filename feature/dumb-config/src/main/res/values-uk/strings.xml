@@ -111,4 +111,8 @@
       - Prompt the user to add an action.
       -->
     <string name="message_empty_secondary_dumb_action_list">Вам потрібна хоча б одна дія для запуску сценарію</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Разом %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Разом ∞</string>
+    <string name="estimated_duration_total_repeated">Загальна тривалість (%1$d повторів): %2$s</string>
 </resources>

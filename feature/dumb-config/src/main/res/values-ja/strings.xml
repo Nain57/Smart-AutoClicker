@@ -30,4 +30,8 @@
     <string name="content_desc_add_action">シナリオに新しい操作を追加します</string>
     <string name="content_desc_show_actions">作成した操作の表示／非表示を切り替えます</string>
     <string name="content_desc_open_action_list">操作一覧を開きます</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · 合計 %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · 合計 ∞</string>
+    <string name="estimated_duration_total_repeated">合計時間（%1$d 回）: %2$s</string>
 </resources>

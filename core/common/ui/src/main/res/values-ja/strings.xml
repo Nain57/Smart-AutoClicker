@@ -57,4 +57,7 @@
     <string name="content_desc_stop_clicker">Klick\'r を停止します</string>
     <string name="content_desc_confirm">確定</string>
     <string name="content_desc_go_back">前のダイアログに戻ります</string>
+
+    <string name="estimated_duration_loop">ループ時間: %1$s</string>
+    <string name="estimated_duration_total">合計時間: %1$s</string>
 </resources>
