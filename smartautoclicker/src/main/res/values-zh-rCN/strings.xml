@@ -108,4 +108,6 @@
     <string name="button_import">导入</string>
     <string name="button_export">导出</string>
 
+
+    <string name="item_desc_scenario_estimated_duration">预计时长：%1$s</string>
 </resources>

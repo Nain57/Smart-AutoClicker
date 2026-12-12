@@ -376,4 +376,7 @@
     <string name="content_desc_open_event_list">Mở danh sách Sự kiện</string>
     <string name="content_desc_application_icon">Biểu tượng của ứng dụng để bắt đầu.</string>
 
+
+    <string name="item_action_duration_details">Thời lượng %1$s · Tổng %2$s</string>
+    <string name="field_event_actions_duration">Thời lượng hành động: %1$s</string>
 </resources>

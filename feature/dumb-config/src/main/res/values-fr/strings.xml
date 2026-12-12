@@ -96,4 +96,8 @@
     <string name="content_desc_add_action">Ajouter une nouvelle action au scénario</string>
     <string name="content_desc_show_actions">Afficher ou cacher les actions</string>
     <string name="content_desc_open_action_list">Ouvrir la liste des actions</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Total %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Total ∞</string>
+    <string name="estimated_duration_total_repeated">Durée totale (%1$d boucles) : %2$s</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="item_action_duration_details">Dauer %1$s · Gesamt %2$s</string>
+    <string name="field_event_actions_duration">Actions-Dauer: %1$s</string>
+</resources>

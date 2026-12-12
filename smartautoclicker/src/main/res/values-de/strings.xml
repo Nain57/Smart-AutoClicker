@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="item_desc_scenario_estimated_duration">Geschätzte Dauer: %1$s</string>
+</resources>

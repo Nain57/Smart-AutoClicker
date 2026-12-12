@@ -26,6 +26,8 @@ import androidx.viewbinding.ViewBinding
 
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBrief
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.brief.ItemBriefViewHolder
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDurationOrZero
+import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.databinding.ItemSmartActionBriefLandBinding
 import com.buzbuz.smartautoclicker.feature.smart.config.databinding.ItemSmartActionBriefPortBinding
 import com.buzbuz.smartautoclicker.feature.smart.config.ui.common.uistate.action.UiAction
@@ -47,6 +49,11 @@ class SmartActionBriefViewHolder(
             icon.setImageResource(details.icon)
             name.text = details.name
             description.text = details.description
+            duration.text = rootView.context.getString(
+                R.string.item_action_duration_details,
+                formatDurationOrZero(details.durationMs),
+                formatDurationOrZero(details.cumulativeDurationMs),
+            )
             errorBadge.visibility = if (details.haveError) View.VISIBLE else View.GONE
         }
     }
@@ -58,6 +65,7 @@ class ItemSmartActionBriefBinding private constructor(
     val icon: ImageView,
     val name: TextView,
     val description: TextView,
+    val duration: TextView,
     val errorBadge: ImageView,
 ) : ViewBinding {
 
@@ -75,6 +83,7 @@ class ItemSmartActionBriefBinding private constructor(
         icon = binding.itemIcon,
         name = binding.itemName,
         description = binding.itemDescription,
+        duration = binding.itemDuration,
         errorBadge = binding.errorBadge,
     )
 
@@ -84,6 +93,7 @@ class ItemSmartActionBriefBinding private constructor(
         icon = binding.itemIcon,
         name = binding.itemName,
         description = binding.itemDescription,
+        duration = binding.itemDuration,
         errorBadge = binding.errorBadge,
     )
 

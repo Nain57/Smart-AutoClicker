@@ -41,3 +41,11 @@ fun formatDuration(msDuration: Long): String {
 
     return value.trim()
 }
+
+/**
+ * Format a duration into a human readable string, keeping a value for a null duration.
+ * @param msDuration the duration to be formatted in milliseconds.
+ * @return the formatted duration, or "0ms" if the duration is 0.
+ */
+fun formatDurationOrZero(msDuration: Long): String =
+    if (msDuration > 0) formatDuration(msDuration) else "0ms"

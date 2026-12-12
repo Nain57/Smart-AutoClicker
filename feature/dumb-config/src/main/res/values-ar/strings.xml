@@ -95,4 +95,8 @@
     <string name="content_desc_show_actions">إظهار أو إخفاء الإجراءات التي تم إنشاؤها</string>
     <string name="content_desc_open_action_list">افتح قائمة الإجراءات</string>
 
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · الإجمالي %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · الإجمالي ∞</string>
+    <string name="estimated_duration_total_repeated">المدة الإجمالية (%1$d دورات): %2$s</string>
 </resources>

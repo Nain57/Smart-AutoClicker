@@ -48,4 +48,8 @@
     <string name="content_desc_show_actions">Hiển thị hoặc ẩn các hành động đã tạo</string>
     <string name="content_desc_open_action_list">Mở danh sách hành động</string>
 
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Tổng %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Tổng ∞</string>
+    <string name="estimated_duration_total_repeated">Tổng thời lượng (%1$d vòng lặp): %2$s</string>
 </resources>

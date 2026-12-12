@@ -516,4 +516,7 @@
 
     <string name="warning_dialog_message_delete">您即将删除此项目，确定吗？</string>
 
+
+    <string name="item_action_duration_details">时长 %1$s · 总计 %2$s</string>
+    <string name="field_event_actions_duration">动作时长：%1$s</string>
 </resources>

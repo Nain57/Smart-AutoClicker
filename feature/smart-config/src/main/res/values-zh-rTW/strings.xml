@@ -516,4 +516,7 @@
 
     <string name="warning_dialog_message_delete">您即將刪除此項目，確定嗎？</string>
 
+
+    <string name="item_action_duration_details">時長 %1$s · 總計 %2$s</string>
+    <string name="field_event_actions_duration">動作時長：%1$s</string>
 </resources>

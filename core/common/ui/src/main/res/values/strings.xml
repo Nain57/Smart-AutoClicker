@@ -125,6 +125,8 @@
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Duration (ms)</string>
+    <string name="estimated_duration_loop">Loop duration: %1$s</string>
+    <string name="estimated_duration_total">Total duration: %1$s</string>
 
     <string name="button_title_position">Pick position</string>
 

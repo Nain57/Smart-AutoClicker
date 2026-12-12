@@ -147,6 +147,8 @@ data class ScenarioListUiState(
                     val pauseCount: Int,
                     val repeatText: String,
                     val maxDurationText: String,
+                    /** The estimated duration of a full run, computed from the configuration. Null if not estimable. */
+                    val estimatedDurationText: String?,
                 ) : Valid(displayName = scenario.name) {
                     override fun getScenarioId(): Long = scenario.id.databaseId
                 }
@@ -161,6 +163,8 @@ data class ScenarioListUiState(
                     val eventsItems: List<EventItem>,
                     val triggerEventCount: Int,
                     val detectionQuality: Int,
+                    /** The estimated duration of a full run of the scenario, computed from its configuration. */
+                    val estimatedDurationText: String,
                 ) : Valid(displayName = scenario.name) {
 
                     override fun getScenarioId(): Long = scenario.id.databaseId

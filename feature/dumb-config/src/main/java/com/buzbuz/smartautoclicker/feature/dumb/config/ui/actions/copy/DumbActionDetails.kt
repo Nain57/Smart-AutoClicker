@@ -22,6 +22,7 @@ import androidx.annotation.DrawableRes
 
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbAction
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.Repeatable
+import com.buzbuz.smartautoclicker.core.dumb.domain.model.getConfiguredTotalDurationMs
 import com.buzbuz.smartautoclicker.core.ui.utils.formatDuration
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 
@@ -39,7 +40,27 @@ data class DumbActionDetails (
     val repeatCountText: String?,
     val haveError: Boolean,
     val action: DumbAction,
+    /** The total time of this action and all the ones before it in the scenario, repeats included. Null if infinite. */
+    val cumulativeDurationMs: Long? = null,
 )
+
+/**
+ * Map these actions to their display details, with the cumulated duration of each action and all the ones before it.
+ * The cumulated duration accounts for the repeats of each action.
+ */
+fun List<DumbAction>.toDumbActionDetails(context: Context): List<DumbActionDetails> {
+    var cumulativeDurationMs: Long? = 0L
+
+    return map { action ->
+        val durationMs = action.getConfiguredTotalDurationMs()
+        cumulativeDurationMs = when {
+            cumulativeDurationMs == null || durationMs == null -> null
+            else -> cumulativeDurationMs + durationMs
+        }
+
+        action.toDumbActionDetails(context).copy(cumulativeDurationMs = cumulativeDurationMs)
+    }
+}
 
 /** @return the [DumbActionDetails] corresponding to this action. */
 fun DumbAction.toDumbActionDetails(

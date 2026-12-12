@@ -129,4 +129,7 @@
     <string name="content_desc_confirm">يتأكد</string>
     <string name="content_desc_go_back">العودة إلى الحوار</string>
 
+
+    <string name="estimated_duration_loop">مدة الدورة: %1$s</string>
+    <string name="estimated_duration_total">المدة الإجمالية: %1$s</string>
 </resources>

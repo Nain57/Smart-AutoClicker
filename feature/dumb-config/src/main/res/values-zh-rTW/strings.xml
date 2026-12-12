@@ -30,4 +30,8 @@
     <string name="content_desc_add_action">向情境新增動作</string>
     <string name="content_desc_show_actions">顯示或隱藏已建立的動作</string>
     <string name="content_desc_open_action_list">開啟動作清單</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · 總計 %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · 總計 ∞</string>
+    <string name="estimated_duration_total_repeated">總時長（%1$d 次循環）：%2$s</string>
 </resources>

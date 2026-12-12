@@ -546,4 +546,7 @@
 
     <string name="warning_dialog_message_delete">Ви збираєтесь видалити цей елемент, ви впевнені?</string>
 
+
+    <string name="item_action_duration_details">Тривалість %1$s · Разом %2$s</string>
+    <string name="field_event_actions_duration">Тривалість дій: %1$s</string>
 </resources>

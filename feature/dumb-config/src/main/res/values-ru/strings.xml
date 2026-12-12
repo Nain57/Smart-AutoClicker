@@ -97,4 +97,8 @@
     <string name="content_desc_show_actions">Показать или скрыть созданные действия</string>
     <string name="content_desc_open_action_list">Открыть список действий</string>
 
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Всего %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Всего ∞</string>
+    <string name="estimated_duration_total_repeated">Общая длительность (%1$d повторов): %2$s</string>
 </resources>

@@ -95,4 +95,8 @@
     <string name="content_desc_show_actions">Mostrar u ocultar las acciones creadas</string>
     <string name="content_desc_open_action_list">Abrir la lista de acciones</string>
 
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Total %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Total ∞</string>
+    <string name="estimated_duration_total_repeated">Duración total (%1$d repeticiones): %2$s</string>
 </resources>

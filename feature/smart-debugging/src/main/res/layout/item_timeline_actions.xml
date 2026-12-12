@@ -15,13 +15,37 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<ImageView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/action_image"
-    android:layout_width="26dp"
-    android:layout_height="26dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
     android:layout_marginEnd="@dimen/margin_horizontal_small"
-    android:layout_marginVertical="@dimen/margin_vertical_mini"
-    android:scaleType="fitCenter"
-    tools:src="@drawable/ic_click" />
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <ImageView
+        android:id="@+id/action_image"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginVertical="@dimen/margin_vertical_mini"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/ic_click"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/action_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="10sp"
+        tools:text="0.250s" />
+
+    <TextView
+        android:id="@+id/action_cumulative_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        tools:text="Σ 0.750s" />
+
+</LinearLayout>

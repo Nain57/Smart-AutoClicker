@@ -29,6 +29,8 @@ import com.buzbuz.smartautoclicker.core.common.actions.utils.getPauseDurationMs
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
+import com.buzbuz.smartautoclicker.core.domain.model.action.INTENT_BROADCAST_DELAY_MS
+import com.buzbuz.smartautoclicker.core.domain.model.action.INTENT_START_ACTIVITY_DELAY_MS
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
 import com.buzbuz.smartautoclicker.core.domain.model.action.ChangeCounter
@@ -254,12 +256,12 @@ internal class ActionExecutor(
             withContext(Dispatchers.Main) {
                 androidExecutor.sendBroadcast(androidIntent)
             }
-            delay(INTENT_BROADCAST_DELAY.milliseconds)
+            delay(INTENT_BROADCAST_DELAY_MS.milliseconds)
         } else {
             withContext(Dispatchers.Main) {
                 androidExecutor.startActivity(androidIntent)
             }
-            delay(INTENT_START_ACTIVITY_DELAY.milliseconds)
+            delay(INTENT_START_ACTIVITY_DELAY_MS.milliseconds)
         }
     }
 
@@ -366,8 +368,3 @@ internal class ActionExecutor(
         }
     }
 }
-
-/** Waiting delay after a start activity to avoid overflowing the system. */
-private const val INTENT_START_ACTIVITY_DELAY = 1000L
-/** Waiting delay after a broadcast to avoid overflowing the system. */
-private const val INTENT_BROADCAST_DELAY = 100L

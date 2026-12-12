@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Gesamt %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Gesamt ∞</string>
+    <string name="estimated_duration_total_repeated">Gesamtdauer (%1$d Durchläufe): %2$s</string>
+</resources>

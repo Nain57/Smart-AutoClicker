@@ -131,4 +131,7 @@
     <string name="content_desc_confirm">Подтвердить</string>
     <string name="content_desc_go_back">Вернуться</string>
 
+
+    <string name="estimated_duration_loop">Длительность цикла: %1$s</string>
+    <string name="estimated_duration_total">Общая длительность: %1$s</string>
 </resources>

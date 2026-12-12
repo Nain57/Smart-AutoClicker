@@ -39,6 +39,16 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/margin_horizontal_small"/>
 
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/estimated_loop_duration"
+            style="@style/AppTheme.TextAppearance.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_vertical_default"
+            android:drawablePadding="@dimen/margin_horizontal_mini"
+            app:drawableStartCompat="@drawable/ic_duration"
+            tools:text="Loop duration: 1s 50ms" />
+
         <com.google.android.material.card.MaterialCardView
             style="@style/AppTheme.Widget.Card"
             android:layout_width="match_parent"

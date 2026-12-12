@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.bindings
 import android.util.TypedValue
 import android.view.View
 
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDurationOrZero
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.ItemDumbActionBinding
 import com.buzbuz.smartautoclicker.feature.dumb.config.ui.actions.copy.DumbActionDetails
@@ -35,7 +36,16 @@ fun ItemDumbActionBinding.onBind(
     actionTypeIcon.setImageResource(details.icon)
     actionName.text = details.name
     actionDuration.apply {
-        text = details.detailsText
+        text = details.cumulativeDurationMs?.let { cumulativeDurationMs ->
+            root.context.getString(
+                R.string.item_desc_dumb_action_duration_with_total,
+                details.detailsText,
+                formatDurationOrZero(cumulativeDurationMs),
+            )
+        } ?: root.context.getString(
+            R.string.item_desc_dumb_action_duration_with_total_unbounded,
+            details.detailsText,
+        )
 
         val typedValue = TypedValue()
         val actionColorAttr = if (details.haveError) R.attr.colorError else R.attr.colorOnSurfaceVariant

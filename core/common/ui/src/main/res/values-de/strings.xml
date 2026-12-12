@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="estimated_duration_loop">Dauer eines Durchlaufs: %1$s</string>
+    <string name="estimated_duration_total">Gesamtdauer: %1$s</string>
+</resources>

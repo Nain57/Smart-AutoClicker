@@ -22,16 +22,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.domain.model.action.getConfiguredTotalDurationMs
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDurationOrZero
 import com.buzbuz.smartautoclicker.feature.smart.config.domain.EditionRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.DETECTION_QUALITY_MIN
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -55,12 +59,18 @@ class ScenarioConfigViewModel @Inject constructor(
 
     private var cachedComputeRate: Double = editionRepository.editionState.getScenario()?.computeRate?.takeIf { it > 0.0 } ?: FRAME_LIMIT_DEFAULT_VALUE
 
+    /** The estimated duration of one pass over all the scenario events. */
+    private val estimatedLoopDurationMs: Flow<Long> = editionRepository.editionState.allEditedEventsFlow
+        .map { events -> events.sumOf { event -> event.actions.getConfiguredTotalDurationMs() } }
+
     val uiState: StateFlow<ScenarioConfigUiState?> = configuredScenario
-        .combine(userComputeRateUnit) { scenario, userUnit ->
+        .combine(userComputeRateUnit) { scenario, userUnit -> scenario to userUnit }
+        .combine(estimatedLoopDurationMs) { (scenario, userUnit), loopDurationMs ->
             scenario.toUiState(
                 context = context,
                 displaySize = displayConfigManager.displayConfig.sizePx,
                 computeRateUnit = userUnit,
+                loopDurationMs = loopDurationMs,
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -161,6 +171,7 @@ private fun Scenario.toUiState(
     context: Context,
     displaySize: Point,
     computeRateUnit: ComputeRateUnitDropdownItem?,
+    loopDurationMs: Long,
 ): ScenarioConfigUiState =
     ScenarioConfigUiState(
         name = name,
@@ -168,6 +179,10 @@ private fun Scenario.toUiState(
         keepScreenOnChecked = keepScreenOn,
         computeRateState = toComputeRateUiState(computeRateUnit),
         qualityUiState = toDetectionQualityUiState(context, displaySize),
+        estimatedLoopDurationText = context.getString(
+            R.string.estimated_duration_loop,
+            formatDurationOrZero(loopDurationMs),
+        ),
     )
 
 private fun Scenario.toComputeRateUiState(userUnit: ComputeRateUnitDropdownItem?): ComputeRateLimitUiState {

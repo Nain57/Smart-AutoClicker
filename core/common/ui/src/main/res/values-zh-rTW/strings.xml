@@ -57,4 +57,7 @@
     <string name="content_desc_stop_clicker">停止 Klick\'r</string>
     <string name="content_desc_confirm">確認</string>
     <string name="content_desc_go_back">返回上一對話方塊</string>
+
+    <string name="estimated_duration_loop">單次循環時長：%1$s</string>
+    <string name="estimated_duration_total">總時長：%1$s</string>
 </resources>

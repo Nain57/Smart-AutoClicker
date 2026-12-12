@@ -253,6 +253,23 @@
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
+                    <com.google.android.material.divider.MaterialDivider
+                        style="@style/AppTheme.Widget.Divider.Horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="@dimen/margin_horizontal_default" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/event_actions_duration"
+                        style="@style/AppTheme.TextAppearance.BodyLarge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/margin_horizontal_default"
+                        android:layout_marginVertical="@dimen/margin_vertical_default"
+                        android:drawablePadding="@dimen/margin_horizontal_mini"
+                        app:drawableStartCompat="@drawable/ic_duration"
+                        tools:text="Actions duration: 2s 650ms" />
+
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>

@@ -94,4 +94,8 @@
     <string name="content_desc_add_action">Aggiungere una nuova azione allo scenario</string>
     <string name="content_desc_show_actions">Mostrare o nascondere le azioni create</string>
     <string name="content_desc_open_action_list">Aprire l\'elenco delle azioni</string>
+
+    <string name="item_desc_dumb_action_duration_with_total">%1$s · Totale %2$s</string>
+    <string name="item_desc_dumb_action_duration_with_total_unbounded">%1$s · Totale ∞</string>
+    <string name="estimated_duration_total_repeated">Durata totale (%1$d cicli): %2$s</string>
 </resources>

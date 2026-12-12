@@ -88,4 +88,6 @@
         <item quantity="other">%1$d ngày trước</item>
     </plurals>
 
+
+    <string name="item_desc_scenario_estimated_duration">Thời lượng ước tính: %1$s</string>
 </resources>

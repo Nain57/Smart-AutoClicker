@@ -49,6 +49,7 @@
     <string name="item_event_occurrence_release_reason_other_event">Another event</string>
     <string name="item_event_occurrence_release_reason_screen_rotation">Screen rotation</string>
     <string name="item_event_occurrence_release_reason_scenario_stopped">Scenario stopped</string>
+    <string name="item_action_cumulative_duration" translatable="false">Σ %1$s</string>
 
 
     <!-- Debug Report Timeline filters dialog ====================================================================== -->

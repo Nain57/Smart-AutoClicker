@@ -162,4 +162,6 @@
     <string name="button_import">Importa</string>
     <string name="button_export">Esporta</string>
 
+
+    <string name="item_desc_scenario_estimated_duration">Durata stimata: %1$s</string>
 </resources>

@@ -19,6 +19,7 @@ package com.buzbuz.smartautoclicker.feature.dumb.config.ui.scenario.config
 import android.content.Context
 import android.text.InputFilter
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 
 import androidx.lifecycle.Lifecycle
@@ -43,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setOnClickListener
 import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setTitle
 import com.buzbuz.smartautoclicker.core.ui.bindings.fields.setupDescriptions
 import com.buzbuz.smartautoclicker.core.ui.utils.MinMaxInputFilter
+import com.buzbuz.smartautoclicker.core.ui.utils.formatDurationOrZero
 import com.buzbuz.smartautoclicker.feature.dumb.config.R
 import com.buzbuz.smartautoclicker.feature.dumb.config.databinding.ContentDumbScenarioConfigBinding
 import com.buzbuz.smartautoclicker.feature.dumb.config.di.DumbConfigViewModelsEntryPoint
@@ -118,6 +120,28 @@ class DumbScenarioConfigContent(appContext: Context) : NavBarDialogContent(appCo
                 launch { dialogViewModel.maxDurationMinError.collect(viewBinding.fieldMaxDuration::setError) }
                 launch { dialogViewModel.maxDurationMinInfiniteState.collect(viewBinding.fieldMaxDuration::setChecked) }
                 launch { dialogViewModel.randomization.collect(::updateFieldRandomization) }
+                launch { dialogViewModel.estimatedDurations.collect(::updateEstimatedDurations) }
+            }
+        }
+    }
+
+    private fun updateEstimatedDurations(durations: EstimatedDurations) {
+        viewBinding.loopDuration.apply {
+            val loopDurationMs = durations.loopDurationMs
+            visibility = if (loopDurationMs == null) View.GONE else View.VISIBLE
+            if (loopDurationMs != null) {
+                text = context.getString(R.string.estimated_duration_loop, formatDurationOrZero(loopDurationMs))
+            }
+        }
+        viewBinding.totalDuration.apply {
+            val totalDurationMs = durations.totalDurationMs
+            visibility = if (totalDurationMs == null) View.GONE else View.VISIBLE
+            if (totalDurationMs != null) {
+                text = context.getString(
+                    R.string.estimated_duration_total_repeated,
+                    durations.repeatCount,
+                    formatDurationOrZero(totalDurationMs),
+                )
             }
         }
     }

@@ -542,4 +542,7 @@
 
     <string name="warning_dialog_message_delete">Estás a punto de eliminar este elemento, ¿estás seguro?</string>
 
+
+    <string name="item_action_duration_details">Duración %1$s · Total %2$s</string>
+    <string name="field_event_actions_duration">Duración de las acciones: %1$s</string>
 </resources>

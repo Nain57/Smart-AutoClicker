@@ -545,4 +545,7 @@
 
     <string name="warning_dialog_message_delete">أنت على وشك حذف هذا العنصر، هل أنت متأكد؟</string>
 
+
+    <string name="item_action_duration_details">المدة %1$s · الإجمالي %2$s</string>
+    <string name="field_event_actions_duration">مدة الإجراءات: %1$s</string>
 </resources>
