@@ -165,6 +165,7 @@ internal fun ScreenConditionsBriefScreen(
         },
         visible = isBriefVisible,
         isAutoHideEnabled = state.isAutoHideEnabled,
+        isPlayEnabled = { index -> state.conditions.getOrNull(index)?.details is ScreenConditionBriefDetails.Screen },
         landscapeItemSize = BriefCardLandscapeSize,
         portraitItemWidth = BriefCardWidthPortrait,
         gaps = state.expression?.let { expression ->

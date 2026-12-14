@@ -108,6 +108,7 @@ internal fun BoxScope.ItemBriefPanel(
     onIndexClicked: () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
     movePreviousButtonModifier: Modifier = Modifier,
+    isPlayEnabled: (index: Int) -> Boolean = { true },
 ) {
     val controls = ItemBriefControlsState(
         currentIndex = pagerState.currentPage,
@@ -118,6 +119,7 @@ internal fun BoxScope.ItemBriefPanel(
         onPlayClicked = onPlayClicked,
         onIndexClicked = onIndexClicked,
         movePreviousButtonModifier = movePreviousButtonModifier,
+        isPlayEnabled = isPlayEnabled,
     )
 
     if (isLandscape) {
@@ -317,8 +319,10 @@ private class ItemBriefControlsState(
     val onPlayClicked: () -> Unit,
     val onIndexClicked: () -> Unit,
     val movePreviousButtonModifier: Modifier,
+    isPlayEnabled: (index: Int) -> Boolean,
 ) {
     val haveItems: Boolean = itemCount > 0
+    val canPlay: Boolean = haveItems && isPlayEnabled(currentIndex)
     val canMovePrevious: Boolean = haveItems && currentIndex > 0
     val canMoveNext: Boolean = haveItems && currentIndex < itemCount - 1
 }
@@ -338,7 +342,7 @@ private fun ItemBriefControls(
         )
         ControlButton(R.drawable.ds_ic_delete, controls.onDeleteClicked, enabled = controls.haveItems)
         ItemIndexCard(controls = controls, isLandscape = isLandscape, modifier = indexModifier)
-        ControlButton(R.drawable.ic_play_arrow, controls.onPlayClicked, enabled = controls.haveItems)
+        ControlButton(R.drawable.ic_play_arrow, controls.onPlayClicked, enabled = controls.canPlay)
         ControlButton(
             icon = if (isLandscape) R.drawable.ds_ic_move_down else R.drawable.ds_ic_move_right,
             onClick = controls.onMoveNextClicked,

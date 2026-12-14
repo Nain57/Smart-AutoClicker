@@ -65,6 +65,7 @@ import kotlin.time.Duration.Companion.seconds
  * @param onIndexClicked called when the position of the focused item is clicked, to move it at another position.
  * @param visible false to hide the brief, letting the touches reach the application below.
  * @param isPanelEnabled false to keep the panel hidden, such as while the screen touches are used to record a gesture.
+ * @param isPlayEnabled false to disable the play button while the item at the index is focused, as it can't be tried.
  * @param visualization the focused item on the screen. Positions in it are screen positions.
  * @param landscapeItemSize the size of the items in the panel in landscape, square by default.
  * @param portraitItemWidth the width of the items in the panel in portrait, keeping the previous and next items close
@@ -88,6 +89,7 @@ fun ItemBriefScreenOverlay(
     visible: Boolean = true,
     isPanelEnabled: Boolean = true,
     isAutoHideEnabled: Boolean = true,
+    isPlayEnabled: (index: Int) -> Boolean = { true },
     landscapeItemSize: DpSize = ItemSizeLandscape,
     portraitItemWidth: Dp = Dp.Unspecified,
     gaps: ItemBriefGaps? = null,
@@ -169,6 +171,7 @@ fun ItemBriefScreenOverlay(
     val currentItemKey by rememberUpdatedState(itemKey)
     val currentItemContent by rememberUpdatedState(itemContent)
     val currentGaps by rememberUpdatedState(gaps)
+    val currentIsPlayEnabled by rememberUpdatedState(isPlayEnabled)
 
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val panelAction: (action: (index: Int) -> Unit) -> Unit = { action ->
@@ -217,6 +220,7 @@ fun ItemBriefScreenOverlay(
                 onPlayClicked = { panelAction(onPlayClicked) },
                 onIndexClicked = { panelAction(onIndexClicked) },
                 itemContent = { index -> currentItemContent(index) },
+                isPlayEnabled = { index -> currentIsPlayEnabled(index) },
             )
         }
     }
