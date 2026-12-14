@@ -311,6 +311,8 @@
     <string name="message_number_condition_static_value_desc">The detected number must be %1$s %2$s</string>
     <!--Ex: The detected number must be greater than counter "My counter" value -->
     <string name="message_number_condition_counter_value_desc">The detected number must be %1$s counter \"%2$s\" value</string>
+    <string name="field_number_condition_visibility_desc_present">A number matching the expression must be displayed on screen to fulfill this condition</string>
+    <string name="field_number_condition_visibility_desc_absent">The screen must display a number not matching the expression, or no number at all, to fulfill this condition</string>
 
     <string name="comparison_operator_greater_or_equals_full">greater or equal to</string>
     <string name="comparison_operator_greater_full">greater than</string>

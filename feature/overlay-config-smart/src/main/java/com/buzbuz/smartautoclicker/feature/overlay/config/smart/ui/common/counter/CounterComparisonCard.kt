@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.count
 
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -50,6 +51,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.common.operat
  * @param operatorModifier the modifier of the operator dropdown.
  * @param operatorItemModifier the modifier of each item of the operator dropdown menu.
  * @param staticValueModifier the modifier of the static value field, when the operand is a static value.
+ * @param content the fields displayed in the card, below the operand.
  */
 @Composable
 internal fun CounterComparisonCard(
@@ -63,6 +65,7 @@ internal fun CounterComparisonCard(
     operatorModifier: Modifier = Modifier,
     operatorItemModifier: (ComparisonOperationDropdownItem) -> Modifier = { Modifier },
     staticValueModifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     ContentCard(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -111,6 +114,8 @@ internal fun CounterComparisonCard(
             // Comparisons can't be made with the position of a condition
             is CounterOperandUiItem.ConditionValue -> Unit
         }
+
+        content()
     }
 }
 

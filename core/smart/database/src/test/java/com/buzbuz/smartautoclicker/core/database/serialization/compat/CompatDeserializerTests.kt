@@ -130,7 +130,7 @@ class CompatDeserializerTests {
 
     // ===== deserializeConditionNumberDetected – threshold =====
 
-    private fun createJsonNumberCondition(threshold: Int? = null): JsonObject {
+    private fun createJsonNumberCondition(threshold: Int? = null, shouldBeDetected: Boolean? = null): JsonObject {
         val map = mutableMapOf(
             "id" to JsonPrimitive(1L),
             "eventId" to JsonPrimitive(1L),
@@ -144,6 +144,7 @@ class CompatDeserializerTests {
             "numberCounterValue" to JsonPrimitive(0.0),
         )
         if (threshold != null) map["threshold"] = JsonPrimitive(threshold)
+        if (shouldBeDetected != null) map["shouldBeDetected"] = JsonPrimitive(shouldBeDetected)
         return JsonObject(map)
     }
 
@@ -187,6 +188,28 @@ class CompatDeserializerTests {
 
         assertNotNull(result)
         assertEquals(4, result!!.threshold)
+    }
+
+    // ===== deserializeConditionNumberDetected – shouldBeDetected =====
+
+    @Test
+    fun deserializeConditionNumberDetected_shouldBeDetected_false_isPreserved() {
+        val json = createJsonNumberCondition(shouldBeDetected = false)
+
+        val result = deserializer.deserializeConditionNumberDetected(json)
+
+        assertNotNull(result)
+        assertEquals(false, result!!.shouldBeDetected)
+    }
+
+    @Test
+    fun deserializeConditionNumberDetected_shouldBeDetected_missing_defaultsToTrue() {
+        val json = createJsonNumberCondition(shouldBeDetected = null)
+
+        val result = deserializer.deserializeConditionNumberDetected(json)
+
+        assertNotNull(result)
+        assertEquals(true, result!!.shouldBeDetected)
     }
 
     // ===== deserializeActionChangeCounter – operation value =====

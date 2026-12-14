@@ -208,6 +208,7 @@ class GestureOffsetViewModelTest {
             eventId = EVENT_ID,
             name = "number",
             threshold = 10,
+            shouldBeDetected = true,
             priority = 0,
             detectionArea = Rect(0, 0, 200, 80),
             comparisonOperation = ComparisonOperation.EQUALS,

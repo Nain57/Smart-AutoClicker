@@ -312,8 +312,8 @@ class GestureBriefDescriptionMapperTests {
     @Test
     fun conditionPosition_number_detectionAreaCenter() {
         val condition = ScreenCondition.Number(
-            id = CONDITION_1_ID, eventId = EVENT_ID, name = "number", threshold = 0, priority = 0,
-            detectionArea = Rect(0, 0, 100, 50), comparisonOperation = ComparisonOperation.EQUALS,
+            id = CONDITION_1_ID, eventId = EVENT_ID, name = "number", threshold = 0, shouldBeDetected = true,
+            priority = 0, detectionArea = Rect(0, 0, 100, 50), comparisonOperation = ComparisonOperation.EQUALS,
             counterValue = CounterOperationValue.Number(0.0),
         )
 

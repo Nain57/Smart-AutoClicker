@@ -626,6 +626,8 @@
     <string name="field_number_condition_effect_title">تأثير الشرط</string>
     <string name="message_number_condition_static_value_desc">يجب أن يكون الرقم المكتشف %1$s %2$s</string>
     <string name="message_number_condition_counter_value_desc">يجب أن يكون الرقم المكتشف %1$s قيمة العداد \"%2$s\"</string>
+    <string name="field_number_condition_visibility_desc_present">لاستيفاء هذا الشرط، يجب أن يظهر على الشاشة رقم يطابق التعبير</string>
+    <string name="field_number_condition_visibility_desc_absent">لاستيفاء هذا الشرط، يجب أن تعرض الشاشة رقمًا لا يطابق التعبير، أو ألا تعرض أي رقم</string>
     <string name="comparison_operator_greater_or_equals_full">أكبر من أو يساوي</string>
     <string name="comparison_operator_greater_full">أكبر من</string>
     <string name="comparison_operator_equals_full">يساوي</string>

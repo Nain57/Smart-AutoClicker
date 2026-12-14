@@ -699,6 +699,7 @@ class ScreenConditionsBriefViewModelTest {
         eventId = EVENT_ID,
         name = "Number $id",
         threshold = THRESHOLD,
+        shouldBeDetected = true,
         priority = 0,
         detectionArea = TEXT_AREA,
         comparisonOperation = ComparisonOperation.EQUALS,

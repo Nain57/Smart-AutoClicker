@@ -558,6 +558,8 @@
     <string name="field_number_condition_effect_title">条件效果</string>
     <string name="message_number_condition_static_value_desc">检测到的数值必须 %1$s %2$s</string>
     <string name="message_number_condition_counter_value_desc">检测到的数值必须 %1$s 计数器 \"%2$s\" 的值</string>
+    <string name="field_number_condition_visibility_desc_present">屏幕上必须显示符合表达式的数字，才能满足此条件</string>
+    <string name="field_number_condition_visibility_desc_absent">屏幕上必须显示不符合表达式的数字，或完全不显示数字，才能满足此条件</string>
     <string name="comparison_operator_greater_or_equals_full">大于或等于</string>
     <string name="comparison_operator_greater_full">大于</string>
     <string name="comparison_operator_equals_full">等于</string>

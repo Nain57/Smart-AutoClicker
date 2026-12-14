@@ -162,7 +162,7 @@ class GestureWaypointConditionMapperTests {
     )
 
     private fun numberCondition(operation: ComparisonOperation, value: CounterOperationValue) = ScreenCondition.Number(
-        id = CONDITION_ID, eventId = EVENT_ID, name = "number", threshold = 0, priority = 0,
+        id = CONDITION_ID, eventId = EVENT_ID, name = "number", threshold = 0, shouldBeDetected = true, priority = 0,
         detectionArea = Rect(0, 0, 10, 10), comparisonOperation = operation, counterValue = value,
     )
 }

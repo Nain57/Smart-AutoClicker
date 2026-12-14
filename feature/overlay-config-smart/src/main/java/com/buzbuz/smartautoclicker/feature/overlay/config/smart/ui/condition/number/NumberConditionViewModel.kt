@@ -104,6 +104,10 @@ class NumberConditionViewModel @Inject constructor(
         updateEditedCondition { oldCondition -> oldCondition.copy(numberFormatType = item.toNumberFormatType()) }
     }
 
+    fun toggleShouldBeDetected() {
+        editScreenCondition.toggleShouldBeDetected()
+    }
+
     /** Set the area to detect the number in, in screen pixels. */
     fun setDetectionArea(area: Rect) {
         updateEditedCondition { oldCondition -> oldCondition.copy(detectionArea = area) }
@@ -143,6 +147,7 @@ class NumberConditionViewModel @Inject constructor(
             operand = counterOperand.toUiOperand(condition.counterValue),
             effectDescription = condition.counterValue.toEffectDescription(context, condition.comparisonOperation),
             numberFormat = condition.numberFormatType.toDropdownItem(),
+            shouldBeDetected = condition.shouldBeDetected,
             detectionAreaDescription = condition.detectionArea.toAreaDisplayText(context),
             detectionAreaError = condition.detectionArea.isEmpty,
             threshold = condition.threshold,

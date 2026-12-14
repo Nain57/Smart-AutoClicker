@@ -191,11 +191,13 @@ class EditScreenConditionUseCaseTest {
     }
 
     @Test
-    fun `should be detected is kept for number conditions`() {
+    fun `should be detected is toggled for number conditions`() {
         setEditedCondition(numberCondition())
 
         useCase.toggleShouldBeDetected()
+        assertFalse((editedConditionStateFlow.value.value as ScreenCondition).shouldBeDetected)
 
+        useCase.toggleShouldBeDetected()
         assertTrue((editedConditionStateFlow.value.value as ScreenCondition).shouldBeDetected)
     }
 
@@ -241,6 +243,7 @@ class EditScreenConditionUseCaseTest {
         eventId = Identifier(id = 2L),
         name = "Number",
         threshold = 4,
+        shouldBeDetected = true,
         priority = 0,
         detectionArea = Rect(0, 0, 10, 10),
         comparisonOperation = ComparisonOperation.EQUALS,

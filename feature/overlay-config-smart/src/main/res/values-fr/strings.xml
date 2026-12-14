@@ -610,6 +610,8 @@
     <string name="field_number_condition_effect_title">Effet de la condition</string>
     <string name="message_number_condition_static_value_desc">Le nombre détecté doit être %1$s %2$s</string>
     <string name="message_number_condition_counter_value_desc">Le nombre détecté doit être %1$s la valeur du compteur \"%2$s\"</string>
+    <string name="field_number_condition_visibility_desc_present">Un nombre correspondant à l\'expression doit être affiché à l\'écran pour remplir cette condition</string>
+    <string name="field_number_condition_visibility_desc_absent">L\'écran doit afficher un nombre ne correspondant pas à l\'expression, ou aucun nombre, pour remplir cette condition</string>
     <string name="comparison_operator_greater_or_equals_full">supérieur ou égal à</string>
     <string name="comparison_operator_greater_full">supérieur à</string>
     <string name="comparison_operator_equals_full">égal à</string>

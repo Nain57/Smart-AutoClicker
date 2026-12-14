@@ -16,12 +16,14 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.tests.processor
 
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.detection.DetectionResult
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.domain.model.AND
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
@@ -38,6 +40,7 @@ import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResu
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsVerifier
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
+import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newBroadcastCondition
 
@@ -130,6 +133,38 @@ class ConditionsVerifierTests {
             detectionType = EXACT,
             link = ConditionLink(operator = operator),
         )
+
+    /** A number condition fulfilled by a number greater than [NUMBER_OPERAND], if [shouldBeDetected]. */
+    private fun numberCondition(
+        id: Long,
+        shouldBeDetected: Boolean,
+        counterValue: CounterOperationValue = CounterOperationValue.Number(NUMBER_OPERAND),
+    ): ScreenCondition.Number {
+        val condition = ScreenCondition.Number(
+            id = Identifier(databaseId = id),
+            eventId = EVENT_ID,
+            name = "Number $id",
+            priority = 0,
+            threshold = 10,
+            shouldBeDetected = shouldBeDetected,
+            detectionArea = NUMBER_DETECTION_AREA,
+            comparisonOperation = ComparisonOperation.GREATER,
+            counterValue = counterValue,
+        )
+        whenever(mockScalingManager.getScreenConditionScalingInfo(condition))
+            .thenReturn(ScreenConditionScalingInfo.Number(condition, NUMBER_DETECTION_AREA))
+        whenever(mockScalingManager.scaleUpDetectionResult(any())).thenReturn(Point())
+
+        return condition
+    }
+
+    /** @param number the number read on screen, null if there is none. */
+    private fun mockDetectedNumber(number: Double?) {
+        whenever(mockImageDetector.detectNumber(any(), any(), any())).thenReturn(
+            if (number == null) DetectionResult()
+            else DetectionResult(isDetected = true, numberDetected = number)
+        )
+    }
 
     private fun assertFulfilled(expected: Boolean, results: ConditionsResults) {
         assertEquals("Invalid fulfilled state", expected, results.fulfilled)
@@ -475,6 +510,69 @@ class ConditionsVerifierTests {
     }
 
     @Test
+    fun numberCondition_shouldBeDetected_matchingNumber_fulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = true)
+        mockDetectedNumber(NUMBER_OPERAND + 1)
+
+        assertFulfilled(true, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldBeDetected_notMatchingNumber_notFulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = true)
+        mockDetectedNumber(NUMBER_OPERAND - 1)
+
+        assertFulfilled(false, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldBeDetected_noNumber_notFulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = true)
+        mockDetectedNumber(null)
+
+        assertFulfilled(false, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldNotBeDetected_matchingNumber_notFulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = false)
+        mockDetectedNumber(NUMBER_OPERAND + 1)
+
+        assertFulfilled(false, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldNotBeDetected_notMatchingNumber_fulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = false)
+        mockDetectedNumber(NUMBER_OPERAND - 1)
+
+        assertFulfilled(true, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldNotBeDetected_noNumber_fulfilled() = runTest {
+        val number = numberCondition(1, shouldBeDetected = false)
+        mockDetectedNumber(null)
+
+        assertFulfilled(true, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
+    fun numberCondition_shouldNotBeDetected_invalidOperand_notFulfilled() = runTest {
+        val number = numberCondition(
+            id = 1,
+            shouldBeDetected = false,
+            counterValue = CounterOperationValue.Condition(
+                target = null,
+                positionType = CounterOperationValue.Condition.PositionType.CONDITION_CENTER_X,
+            ),
+        )
+        mockDetectedNumber(null)
+
+        assertFulfilled(false, verifier.verifyConditions(listOf(number)))
+    }
+
+    @Test
     fun eventExpression_builtAtCreation_isReused() = runTest {
         // A AND B, with B replaced after the verifier creation: the expression built at creation still holds B
         val a = condition(1, fulfilled = true)
@@ -530,3 +628,5 @@ class ConditionsVerifierTests {
 
 private val EVENT_ID = Identifier(databaseId = 100L)
 private const val BROADCAST_ACTION = "com.test.ACTION"
+private val NUMBER_DETECTION_AREA = Rect(0, 0, 100, 50)
+private const val NUMBER_OPERAND = 42.0

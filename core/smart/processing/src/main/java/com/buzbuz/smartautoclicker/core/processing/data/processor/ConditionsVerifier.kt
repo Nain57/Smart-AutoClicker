@@ -220,27 +220,30 @@ internal class ConditionsVerifier(
             .getScreenConditionScalingInfo(condition) as? ScreenConditionScalingInfo.Number
             ?: return condition.toInvalidConditionResult()
 
+        // Evaluated before the detection: with shouldBeDetected false, an invalid operand must not be fulfilled
+        // when no number is displayed.
+        val operandValue = when (val operationValue = condition.counterValue) {
+            is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
+            is CounterOperationValue.Number -> operationValue.value
+            // Only supported by the ChangeCounter action
+            is CounterOperationValue.Condition -> {
+                val invalidResult = condition.toInvalidConditionResult()
+                progressListener?.onScreenConditionProcessingCompleted(invalidResult)
+                return invalidResult
+            }
+        }
+
         val detectionResult = imageDetector.detectNumber(
             detectionArea = conditionScalingInfo.detectionArea,
             threshold = condition.threshold,
             numberFormatType = condition.numberFormatType.toDetectionNumberFormatType(),
         )
 
-        val numberDetected: Double? = detectionResult.numberDetected
+        val numberDetected: Double? = detectionResult.numberDetected?.takeIf { detectionResult.isDetected }
         val result =
-            if (!detectionResult.isDetected || numberDetected == null) condition.toInvalidConditionResult()
+            if (numberDetected == null) condition.toInvalidConditionResult()
+                .copy(isFulfilled = !condition.shouldBeDetected)
             else {
-                val operandValue = when (val operationValue = condition.counterValue) {
-                    is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
-                    is CounterOperationValue.Number -> operationValue.value
-                    // Only supported by the ChangeCounter action
-                    is CounterOperationValue.Condition -> {
-                        val invalidResult = condition.toInvalidConditionResult()
-                        progressListener?.onScreenConditionProcessingCompleted(invalidResult)
-                        return invalidResult
-                    }
-                }
-
                 val comparisonResult = when (condition.comparisonOperation) {
                     ComparisonOperation.GREATER -> numberDetected > operandValue
                     ComparisonOperation.GREATER_OR_EQUALS -> numberDetected >= operandValue
@@ -250,7 +253,7 @@ internal class ConditionsVerifier(
                 }
 
                 ProcessedConditionResult.Screen(
-                    isFulfilled = comparisonResult,
+                    isFulfilled = comparisonResult == condition.shouldBeDetected,
                     haveBeenDetected = true,
                     condition = condition,
                     position = scalingManager.scaleUpDetectionResult(detectionResult.position),

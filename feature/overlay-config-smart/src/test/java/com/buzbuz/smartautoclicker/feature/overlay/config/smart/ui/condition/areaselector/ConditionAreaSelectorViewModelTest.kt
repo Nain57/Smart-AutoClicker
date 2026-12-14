@@ -218,6 +218,7 @@ class ConditionAreaSelectorViewModelTest {
         eventId = EVENT_ID,
         name = "Number",
         threshold = THRESHOLD,
+        shouldBeDetected = true,
         priority = 0,
         detectionArea = detectionArea,
         comparisonOperation = ComparisonOperation.EQUALS,

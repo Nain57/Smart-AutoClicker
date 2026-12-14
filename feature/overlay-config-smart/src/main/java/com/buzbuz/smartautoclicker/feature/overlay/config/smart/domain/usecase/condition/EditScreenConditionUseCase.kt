@@ -69,7 +69,6 @@ class EditScreenConditionUseCase @Inject constructor(
         }
     }
 
-    /** Ignored by number conditions, they are always expected to be detected. */
     fun toggleShouldBeDetected() {
         updateEditedCondition(ScreenCondition::class) { condition ->
             condition.copyCondition(shouldBeDetected = !condition.shouldBeDetected)

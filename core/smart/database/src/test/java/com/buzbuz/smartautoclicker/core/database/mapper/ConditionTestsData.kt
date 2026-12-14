@@ -67,6 +67,7 @@ internal object ConditionTestsData {
         numberValue: Double = CONDITION_NUMBER_VALUE,
         threshold: Int = CONDITION_NUMBER_THRESHOLD,
         numberFormatType: DbNumberFormatType? = null,
+        shouldBeDetected: Boolean = true,
         eventId: Long,
     ) = ConditionEntity(
         id = id,
@@ -75,7 +76,7 @@ internal object ConditionTestsData {
         type = ConditionType.ON_NUMBER_DETECTED,
         priority = 0,
         threshold = threshold,
-        shouldBeDetected = true,
+        shouldBeDetected = shouldBeDetected,
         detectionAreaLeft = detectionArea.left,
         detectionAreaTop = detectionArea.top,
         detectionAreaRight = detectionArea.right,
@@ -94,6 +95,7 @@ internal object ConditionTestsData {
         numberValue: Double = CONDITION_NUMBER_VALUE,
         threshold: Int = CONDITION_NUMBER_THRESHOLD,
         numberFormatType: NumberFormatType = NumberFormatType.AUTO,
+        shouldBeDetected: Boolean = true,
         eventId: Long,
     ) = ScreenCondition.Number(
         id = id.asIdentifier(),
@@ -101,6 +103,7 @@ internal object ConditionTestsData {
         name = name,
         priority = 0,
         threshold = threshold,
+        shouldBeDetected = shouldBeDetected,
         detectionArea = detectionArea,
         comparisonOperation = comparisonOperation,
         counterValue = CounterOperationValue.Number(numberValue),

@@ -45,7 +45,7 @@ sealed class ScreenCondition : Condition() {
         when (this) {
             is Color -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
             is Image -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
-            is Number -> copy(eventId = eventId, priority = priority, threshold = threshold, link = link)
+            is Number -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
             is Text -> copy(eventId = eventId, priority = priority, threshold = threshold, shouldBeDetected = shouldBeDetected, link = link)
         }
 
@@ -114,7 +114,7 @@ sealed class ScreenCondition : Condition() {
         override val eventId: Identifier,
         override val name: String,
         override val threshold: Int,
-        override val shouldBeDetected: Boolean = true,
+        override val shouldBeDetected: Boolean,
         override var priority: Int,
         val detectionArea: Rect,
         val comparisonOperation: ComparisonOperation,

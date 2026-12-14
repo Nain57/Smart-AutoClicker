@@ -616,6 +616,8 @@
     <string name="field_number_condition_effect_title">Ефект умови</string>
     <string name="message_number_condition_static_value_desc">Виявлене число повинно бути %1$s %2$s</string>
     <string name="message_number_condition_counter_value_desc">Виявлене число повинно бути %1$s значенням лічильника \"%2$s\"</string>
+    <string name="field_number_condition_visibility_desc_present">Для виконання цієї умови на екрані має відображатися число, що відповідає виразу</string>
+    <string name="field_number_condition_visibility_desc_absent">Для виконання цієї умови на екрані має відображатися число, що не відповідає виразу, або не має бути жодного числа</string>
     <string name="comparison_operator_greater_or_equals_full">більше або рівне</string>
     <string name="comparison_operator_greater_full">більше</string>
     <string name="comparison_operator_equals_full">рівне</string>

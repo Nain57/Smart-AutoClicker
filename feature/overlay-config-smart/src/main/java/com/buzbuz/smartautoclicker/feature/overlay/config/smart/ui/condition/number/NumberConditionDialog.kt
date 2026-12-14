@@ -54,6 +54,7 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dropdown.DropdownField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SelectorField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SliderField
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.TextInputField
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.text.FieldDescription
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
@@ -135,6 +136,7 @@ internal fun NumberConditionScreen(
                 displayOverCurrent = true,
             )
         },
+        onShouldBeDetectedClicked = viewModel::toggleShouldBeDetected,
         onNumberFormatSelected = viewModel::setNumberFormat,
         onDetectionAreaClicked = dropUnlessResumed {
             backStack.push(
@@ -160,6 +162,7 @@ internal fun NumberConditionDialog(
     onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
+    onShouldBeDetectedClicked: () -> Unit,
     onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
     onDetectionAreaClicked: () -> Unit,
     onThresholdChanged: (Int) -> Unit,
@@ -218,16 +221,30 @@ internal fun NumberConditionDialog(
                         onOperandTypeSelected = onOperandTypeSelected,
                         onStaticValueChanged = onStaticValueChanged,
                         onCounterClicked = onCounterClicked,
+                        onNumberFormatSelected = onNumberFormatSelected,
                         modifier = Modifier.weight(1f),
                     )
                     DetectionCard(
                         uiState = uiState,
-                        onNumberFormatSelected = onNumberFormatSelected,
+                        onShouldBeDetectedClicked = onShouldBeDetectedClicked,
                         onDetectionAreaClicked = onDetectionAreaClicked,
                         modifier = Modifier.weight(1f),
                     )
                 }
-                EffectCard(effectDescription = uiState.effectDescription)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.l),
+                ) {
+                    EffectCard(
+                        effectDescription = uiState.effectDescription,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ThresholdCard(
+                        threshold = uiState.threshold,
+                        onThresholdChanged = onThresholdChanged,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             } else {
                 ComparisonCard(
                     uiState = uiState,
@@ -235,23 +252,17 @@ internal fun NumberConditionDialog(
                     onOperandTypeSelected = onOperandTypeSelected,
                     onStaticValueChanged = onStaticValueChanged,
                     onCounterClicked = onCounterClicked,
+                    onNumberFormatSelected = onNumberFormatSelected,
                 )
                 EffectCard(effectDescription = uiState.effectDescription)
                 DetectionCard(
                     uiState = uiState,
-                    onNumberFormatSelected = onNumberFormatSelected,
+                    onShouldBeDetectedClicked = onShouldBeDetectedClicked,
                     onDetectionAreaClicked = onDetectionAreaClicked,
                 )
-            }
-
-            ContentCard(modifier = Modifier.fillMaxWidth()) {
-                val thresholdLabel = stringResource(R.string.item_image_condition_desc_threshold, uiState.threshold)
-                SliderField(
-                    title = stringResource(R.string.generic_condition_threshold_title),
-                    value = uiState.threshold.toFloat(),
-                    onValueChange = { onThresholdChanged(it.toInt()) },
-                    valueRange = 0f..MAX_THRESHOLD,
-                    valueLabel = { thresholdLabel },
+                ThresholdCard(
+                    threshold = uiState.threshold,
+                    onThresholdChanged = onThresholdChanged,
                 )
             }
         }
@@ -265,6 +276,7 @@ private fun ComparisonCard(
     onOperandTypeSelected: (CounterOperandType) -> Unit,
     onStaticValueChanged: (String) -> Unit,
     onCounterClicked: () -> Unit,
+    onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     CounterComparisonCard(
@@ -287,23 +299,38 @@ private fun ComparisonCard(
             type = MonitoredViewType.NUMBER_CONDITION_DIALOG_FIELD_VALUE_TO_DETECT,
             text = (uiState.operand as? CounterOperandUiItem.StaticValue)?.value?.toString(),
         ),
-    )
+    ) {
+        DropdownField(
+            items = allNumberFormatDropdownItems(),
+            selectedItem = uiState.numberFormat,
+            onItemSelected = onNumberFormatSelected,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = KlickrTheme.spacing.m),
+            label = stringResource(R.string.field_number_condition_number_format_label),
+        )
+    }
 }
 
 @Composable
 private fun DetectionCard(
     uiState: NumberConditionUiState,
-    onNumberFormatSelected: (NumberFormatDropdownItem) -> Unit,
+    onShouldBeDetectedClicked: () -> Unit,
     onDetectionAreaClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ContentCard(modifier = modifier.fillMaxWidth()) {
-        DropdownField(
-            items = allNumberFormatDropdownItems(),
-            selectedItem = uiState.numberFormat,
-            onItemSelected = onNumberFormatSelected,
-            modifier = Modifier.fillMaxWidth(),
-            label = stringResource(R.string.field_number_condition_number_format_label),
+        SwitchField(
+            title = stringResource(R.string.field_condition_visibility_title),
+            checked = uiState.shouldBeDetected,
+            onCheckedChange = { onShouldBeDetectedClicked() },
+            description = FieldDescription.Stable(
+                texts = listOf(
+                    stringResource(R.string.field_number_condition_visibility_desc_absent),
+                    stringResource(R.string.field_number_condition_visibility_desc_present),
+                ),
+                selectedIndex = if (uiState.shouldBeDetected) 1 else 0,
+            ),
         )
 
         HorizontalFieldDivider()
@@ -335,6 +362,24 @@ private fun EffectCard(
     }
 }
 
+@Composable
+private fun ThresholdCard(
+    threshold: Int,
+    onThresholdChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ContentCard(modifier = modifier.fillMaxWidth()) {
+        val thresholdLabel = stringResource(R.string.item_image_condition_desc_threshold, threshold)
+        SliderField(
+            title = stringResource(R.string.generic_condition_threshold_title),
+            value = threshold.toFloat(),
+            onValueChange = { onThresholdChanged(it.toInt()) },
+            valueRange = 0f..MAX_THRESHOLD,
+            valueLabel = { thresholdLabel },
+        )
+    }
+}
+
 private const val TAG = "NumberConditionDialog"
 
 @ScreenPreviews
@@ -351,6 +396,7 @@ private fun NumberConditionDialogPreview() {
                     operand = CounterOperandUiItem.StaticValue(150.0),
                     effectDescription = "The detected number must be greater than 150",
                     numberFormat = NumberFormatDropdownItem.Auto,
+                    shouldBeDetected = true,
                     detectionAreaDescription = "[0, 100, 500, 300]",
                     detectionAreaError = false,
                     threshold = 4,
@@ -363,6 +409,7 @@ private fun NumberConditionDialogPreview() {
                 onOperandTypeSelected = {},
                 onStaticValueChanged = {},
                 onCounterClicked = {},
+                onShouldBeDetectedClicked = {},
                 onNumberFormatSelected = {},
                 onDetectionAreaClicked = {},
                 onThresholdChanged = {},

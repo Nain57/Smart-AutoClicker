@@ -369,6 +369,7 @@ internal open class CompatDeserializer(
             name = jsonCondition.getString("name") ?: "",
             priority = 0,
             type = ConditionType.ON_NUMBER_DETECTED,
+            shouldBeDetected = jsonCondition.getBoolean("shouldBeDetected") ?: true,
             detectionAreaLeft = area.left,
             detectionAreaTop = area.top,
             detectionAreaRight = area.right,

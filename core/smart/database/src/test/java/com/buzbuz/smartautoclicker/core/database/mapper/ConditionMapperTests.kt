@@ -299,4 +299,33 @@ class ConditionMapperTests {
             ).toDomain()
         )
     }
+
+    @Test
+    fun numberCondition_toEntity_shouldNotBeDetected() {
+        assertEquals(
+            ConditionTestsData.getNewNumberConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                numberFormatType = DbNumberFormatType.AUTO,
+                shouldBeDetected = false,
+            ),
+            ConditionTestsData.getNewNumberCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                shouldBeDetected = false,
+            ).toEntity()
+        )
+    }
+
+    @Test
+    fun numberCondition_toDomain_shouldNotBeDetected() {
+        assertEquals(
+            ConditionTestsData.getNewNumberCondition(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                shouldBeDetected = false,
+            ),
+            ConditionTestsData.getNewNumberConditionEntity(
+                eventId = ConditionTestsData.CONDITION_EVENT_ID,
+                shouldBeDetected = false,
+            ).toDomain()
+        )
+    }
 }

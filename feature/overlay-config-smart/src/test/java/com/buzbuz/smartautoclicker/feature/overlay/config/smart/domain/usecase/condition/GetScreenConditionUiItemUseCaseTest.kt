@@ -160,6 +160,7 @@ class GetScreenConditionUiItemUseCaseTest {
         eventId = EVENT_ID,
         name = CONDITION_NAME,
         threshold = THRESHOLD,
+        shouldBeDetected = true,
         priority = 0,
         detectionArea = Rect(0, 0, 100, 50),
         comparisonOperation = ComparisonOperation.GREATER_OR_EQUALS,

@@ -29,6 +29,7 @@ data class NumberConditionUiState(
     val operand: CounterOperandUiItem,
     val effectDescription: String,
     val numberFormat: NumberFormatDropdownItem,
+    val shouldBeDetected: Boolean,
     val detectionAreaDescription: String,
     val detectionAreaError: Boolean,
     val threshold: Int,

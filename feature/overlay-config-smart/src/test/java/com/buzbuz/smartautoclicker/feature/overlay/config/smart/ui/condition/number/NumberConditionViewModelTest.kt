@@ -134,6 +134,7 @@ class NumberConditionViewModelTest {
                     "150",
                 ),
                 numberFormat = NumberFormatDropdownItem.CommaDecimal,
+                shouldBeDetected = true,
                 detectionAreaDescription = context.getString(R.string.generic_area_desc, 10, 20, 110, 70),
                 detectionAreaError = false,
                 threshold = THRESHOLD,
@@ -287,6 +288,20 @@ class NumberConditionViewModelTest {
     }
 
     @Test
+    fun `should be detected is toggled`() = runTest {
+        createViewModel(numberCondition())
+        collectUiState()
+
+        viewModel.toggleShouldBeDetected()
+        assertFalse(editedCondition().shouldBeDetected)
+        assertFalse(uiState().shouldBeDetected)
+
+        viewModel.toggleShouldBeDetected()
+        assertTrue(editedCondition().shouldBeDetected)
+        assertTrue(uiState().shouldBeDetected)
+    }
+
+    @Test
     fun `detection area is updated`() = runTest {
         createViewModel(numberCondition())
 
@@ -367,6 +382,7 @@ class NumberConditionViewModelTest {
         eventId = EVENT_ID,
         name = CONDITION_NAME,
         threshold = THRESHOLD,
+        shouldBeDetected = true,
         priority = 0,
         detectionArea = detectionArea,
         comparisonOperation = ComparisonOperation.GREATER,

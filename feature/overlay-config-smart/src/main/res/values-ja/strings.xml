@@ -423,6 +423,8 @@
     <string name="field_number_condition_effect_title">条件の効果</string>
     <string name="message_number_condition_static_value_desc">検出された数値は %1$s %2$s である必要があります</string>
     <string name="message_number_condition_counter_value_desc">検出された数値はカウンター \"%2$s\" の値 %1$s である必要があります</string>
+    <string name="field_number_condition_visibility_desc_present">この条件を満たすには、式に一致する数値が画面に表示されている必要があります</string>
+    <string name="field_number_condition_visibility_desc_absent">この条件を満たすには、式に一致しない数値が表示されているか、数値が一切表示されていない必要があります</string>
     <string name="comparison_operator_greater_or_equals_full">以上</string>
     <string name="comparison_operator_greater_full">より大きい</string>
     <string name="comparison_operator_equals_full">等しい</string>
