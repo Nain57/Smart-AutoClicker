@@ -35,12 +35,9 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListene
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
 import kotlinx.coroutines.yield
-
 import java.util.IdentityHashMap
-
 import kotlin.math.abs
 
-private const val DOUBLE_EQUALS_EPSILON = 1e-9
 
 internal class ConditionsVerifier(
     private val state: ProcessingState,
@@ -99,48 +96,59 @@ internal class ConditionsVerifier(
             is ScreenCondition.Image -> verifyImageCondition(condition)
             is ScreenCondition.Text -> verifyTextCondition(condition)
             is ScreenCondition.Number -> verifyNumberCondition(condition)
-            is TriggerCondition -> condition.toConditionResult(verifyTriggerCondition(condition))
-        }
-
-    private fun verifyTriggerCondition(condition: TriggerCondition): Boolean =
-        when (condition) {
             is TriggerCondition.OnBroadcastReceived -> verifyOnBroadcastReceived(condition)
             is TriggerCondition.OnCounterCountReached -> verifyOnCounterReached(condition)
             is TriggerCondition.OnTimerReached -> verifyOnTimerReached(condition)
         }
 
-    private fun verifyOnBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean =
-        if (condition.clearWhenVerified) state.consumeReceivedBroadcast(condition.id)
-        else state.isBroadcastReceived(condition.id)
+    private fun verifyOnBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): ProcessedConditionResult.Trigger =
+        ProcessedConditionResult.Trigger(
+            isFulfilled =
+                if (condition.clearWhenVerified) state.consumeReceivedBroadcast(condition.id)
+                else state.isBroadcastReceived(condition.id),
+            condition = condition,
+        )
 
-    private fun verifyOnCounterReached(condition: TriggerCondition.OnCounterCountReached): Boolean =
-        state.getCounterValue(condition.counterName)?.let { counterValue ->
+    private fun verifyOnCounterReached(condition: TriggerCondition.OnCounterCountReached): ProcessedConditionResult.Trigger =
+        ProcessedConditionResult.Trigger(
+            isFulfilled = state.getCounterValue(condition.counterName)?.let { counterValue ->
+                val operandValue = when (val operationValue = condition.counterValue) {
+                    is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
+                    is CounterOperationValue.Number -> operationValue.value
+                    // Only supported by the ChangeCounter action
+                    is CounterOperationValue.Condition -> return@let false
+                }
 
-            val operandValue = when (val operationValue = condition.counterValue) {
-                is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
-                is CounterOperationValue.Number -> operationValue.value
-                // Only supported by the ChangeCounter action
-                is CounterOperationValue.Condition -> return@let false
+                when (condition.comparisonOperation) {
+                    ComparisonOperation.GREATER -> counterValue > operandValue
+                    ComparisonOperation.GREATER_OR_EQUALS -> counterValue >= operandValue
+                    ComparisonOperation.EQUALS -> abs(counterValue - operandValue) < DOUBLE_EQUALS_EPSILON
+                    ComparisonOperation.LOWER_OR_EQUALS -> counterValue <= operandValue
+                    ComparisonOperation.LOWER -> counterValue < operandValue
+                }
+            } ?: false,
+            condition = condition,
+        )
+
+    private fun verifyOnTimerReached(condition: TriggerCondition.OnTimerReached): ProcessedConditionResult.Trigger {
+        val currentTsMs = currentVerificationTsMs
+        val timerEndMs = state.getTimerEndMs(condition.id)
+
+        val isFulfilled = when {
+            currentTsMs == null || timerEndMs == null -> false
+            currentTsMs > timerEndMs -> {
+                if (condition.restartWhenReached) state.setTimerStartToNow(condition)
+                else state.setTimerToDisabled(condition.id)
+
+                true
             }
+            else -> false
+        }
 
-            when (condition.comparisonOperation) {
-                ComparisonOperation.GREATER -> counterValue > operandValue
-                ComparisonOperation.GREATER_OR_EQUALS -> counterValue >= operandValue
-                ComparisonOperation.EQUALS -> abs(counterValue - operandValue) < DOUBLE_EQUALS_EPSILON
-                ComparisonOperation.LOWER_OR_EQUALS -> counterValue <= operandValue
-                ComparisonOperation.LOWER -> counterValue < operandValue
-            }
-        } ?: false
-
-    private fun verifyOnTimerReached(condition: TriggerCondition.OnTimerReached): Boolean {
-        val currentTsMs = currentVerificationTsMs ?: return false
-        val timerEndMs = state.getTimerEndMs(condition.id) ?: return false
-
-        return if (currentTsMs > timerEndMs) {
-            if (condition.restartWhenReached) state.setTimerStartToNow(condition)
-            else state.setTimerToDisabled(condition.id)
-            true
-        } else false
+        return ProcessedConditionResult.Trigger(
+            isFulfilled = isFulfilled,
+            condition = condition,
+        )
     }
 
     private fun verifyColorCondition(condition: ScreenCondition.Color): ProcessedConditionResult.Screen {
@@ -291,12 +299,6 @@ internal class ConditionsVerifier(
             position = null,
             size = null,
         )
-
-    private fun TriggerCondition.toConditionResult(positive: Boolean): ProcessedConditionResult.Trigger =
-        ProcessedConditionResult.Trigger(
-            isFulfilled = positive,
-            condition = this,
-        )
 }
 
 private fun DomainNumberFormatType.toDetectionNumberFormatType(): DetectionNumberFormatType =
@@ -305,3 +307,5 @@ private fun DomainNumberFormatType.toDetectionNumberFormatType(): DetectionNumbe
         DomainNumberFormatType.DOT_DECIMAL -> DetectionNumberFormatType.DOT_DECIMAL
         DomainNumberFormatType.COMMA_DECIMAL -> DetectionNumberFormatType.COMMA_DECIMAL
     }
+
+private const val DOUBLE_EQUALS_EPSILON = 1e-9
