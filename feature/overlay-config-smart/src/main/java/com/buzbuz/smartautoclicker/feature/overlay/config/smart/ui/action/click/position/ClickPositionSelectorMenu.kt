@@ -87,6 +87,7 @@ internal class ClickPositionSelectorDestination(
     val pressDurationMs: Long,
     val onPositionSelected: (Point) -> Unit,
 ) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartClickPositionSelector"
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CLICK_POSITION
 }
 

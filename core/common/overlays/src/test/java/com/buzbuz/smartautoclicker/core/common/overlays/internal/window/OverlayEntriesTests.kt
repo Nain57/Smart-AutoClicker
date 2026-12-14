@@ -26,7 +26,7 @@ import org.junit.Test
 
 class OverlayEntriesTests {
 
-    private data object MainMenu : MenuDestination
+    private data object MainMenu : MenuDestination { override val menuPositionKey: String = "MainMenu" }
     private data object EventDialog : DialogDestination
 
     private class TestEntries(private val register: OverlayEntriesBuilder.() -> Unit) : OverlayEntries {

@@ -38,17 +38,31 @@ internal class OverlayMenuPositionDataSource @Inject constructor(
     internal companion object {
         /** Name of the preference file. */
         @VisibleForTesting const val PREFERENCE_NAME = "OverlayMenuController"
-        /** Preference key referring to the landscape X position. */
-        @VisibleForTesting const val PREFERENCE_MENU_X_LANDSCAPE_KEY = "Menu_X_Landscape_Position"
-        /** Preference key referring to the landscape Y position. */
-        @VisibleForTesting const val PREFERENCE_MENU_Y_LANDSCAPE_KEY = "Menu_Y_Landscape_Position"
-        /** Preference key referring to the portrait X position. */
-        @VisibleForTesting const val PREFERENCE_MENU_X_PORTRAIT_KEY = "Menu_X_Portrait_Position"
-        /** Preference key referring to the portrait Y position. */
-        @VisibleForTesting const val PREFERENCE_MENU_Y_PORTRAIT_KEY = "Menu_Y_Portrait_Position"
+
+        /** Preference key referring to the landscape X position shared by all menus in the previous versions. */
+        @VisibleForTesting const val PREFERENCE_LEGACY_MENU_X_LANDSCAPE_KEY = "Menu_X_Landscape_Position"
+        /** Preference key referring to the landscape Y position shared by all menus in the previous versions. */
+        @VisibleForTesting const val PREFERENCE_LEGACY_MENU_Y_LANDSCAPE_KEY = "Menu_Y_Landscape_Position"
+        /** Preference key referring to the portrait X position shared by all menus in the previous versions. */
+        @VisibleForTesting const val PREFERENCE_LEGACY_MENU_X_PORTRAIT_KEY = "Menu_X_Portrait_Position"
+        /** Preference key referring to the portrait Y position shared by all menus in the previous versions. */
+        @VisibleForTesting const val PREFERENCE_LEGACY_MENU_Y_PORTRAIT_KEY = "Menu_Y_Portrait_Position"
+
+        /** @return the preference key of the X position of the menu identified by [menuKey]. */
+        @VisibleForTesting
+        fun menuXPreferenceKey(menuKey: String, orientation: Int): String =
+            "MenuPosition_${menuKey}_${orientation.toOrientationName()}_X"
+
+        /** @return the preference key of the Y position of the menu identified by [menuKey]. */
+        @VisibleForTesting
+        fun menuYPreferenceKey(menuKey: String, orientation: Int): String =
+            "MenuPosition_${menuKey}_${orientation.toOrientationName()}_Y"
+
+        private fun Int.toOrientationName(): String =
+            if (this == Configuration.ORIENTATION_LANDSCAPE) "Landscape" else "Portrait"
     }
 
-    /** The shared preference storing the position of the menu in order to save/restore the last user position. */
+    /** The shared preference storing the position of the menus in order to save/restore the last user positions. */
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE)
 
@@ -60,56 +74,48 @@ internal class OverlayMenuPositionDataSource @Inject constructor(
      */
     private var lockedMenuPosition: Point? = null
 
+    private var lastLoadedMenuKey: String? = null
     private var lastLoadedOrientation: Int? = null
     private var lastLoadedPosition: Point? = null
 
     /**
-     * Load last user menu position for the current orientation, if any.
+     * Load the last user position of a menu for an orientation, if any. While locked, the locked position.
      *
+     * @param menuKey identifies the menu, see MenuDestination.menuPositionKey.
      * @param orientation the orientation to load the position for.
+     * @param useLegacyFallback true to load the position shared by all menus in the previous versions, if this menu
+     *                          has none for this orientation.
      */
-    fun loadMenuPosition(orientation: Int): Point? {
+    fun loadMenuPosition(menuKey: String, orientation: Int, useLegacyFallback: Boolean = false): Point? {
         lockedMenuPosition?.let { lockedPosition ->
             return lockedPosition
         }
+        if (!orientation.isSupported()) return null
 
+        lastLoadedMenuKey = menuKey
         lastLoadedOrientation = orientation
-        lastLoadedPosition = when (orientation) {
-            Configuration.ORIENTATION_LANDSCAPE -> loadPosition(
-                xKey = PREFERENCE_MENU_X_LANDSCAPE_KEY,
-                yKey = PREFERENCE_MENU_Y_LANDSCAPE_KEY,
-            )
-            Configuration.ORIENTATION_PORTRAIT -> loadPosition(
-                xKey = PREFERENCE_MENU_X_PORTRAIT_KEY,
-                yKey = PREFERENCE_MENU_Y_PORTRAIT_KEY,
-            )
-            else -> return null
-        }
+        lastLoadedPosition = loadPosition(
+            xKey = menuXPreferenceKey(menuKey, orientation),
+            yKey = menuYPreferenceKey(menuKey, orientation),
+        ) ?: if (useLegacyFallback) loadLegacyPosition(orientation) else null
 
-        Log.d(TAG, "loadMenuPosition for orientation $orientation = [${lastLoadedPosition?.x}, ${lastLoadedPosition?.y}]")
+        Log.d(TAG, "loadMenuPosition for $menuKey in orientation $orientation = $lastLoadedPosition")
         return lastLoadedPosition
     }
 
     /**
-     * Save the last user menu position for the current orientation.
+     * Save the last user position of a menu for an orientation. Ignored while the position is locked.
      *
+     * @param menuKey identifies the menu, see MenuDestination.menuPositionKey.
      * @param orientation the orientation to save the position for.
      */
-    fun saveMenuPosition(position: Point, orientation: Int) {
-        if (isPositionLocked()) return
+    fun saveMenuPosition(menuKey: String, position: Point, orientation: Int) {
+        if (isPositionLocked() || !orientation.isSupported()) return
 
-        Log.d(TAG, "saveMenuPosition for orientation $orientation = $position")
-
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            sharedPreferences.edit {
-                putInt(PREFERENCE_MENU_X_LANDSCAPE_KEY, position.x)
-                putInt(PREFERENCE_MENU_Y_LANDSCAPE_KEY, position.y)
-            }
-        } else if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            sharedPreferences.edit {
-                putInt(PREFERENCE_MENU_X_PORTRAIT_KEY, position.x)
-                putInt(PREFERENCE_MENU_Y_PORTRAIT_KEY, position.y)
-            }
+        Log.d(TAG, "saveMenuPosition for $menuKey in orientation $orientation = $position")
+        sharedPreferences.edit {
+            putInt(menuXPreferenceKey(menuKey, orientation), position.x)
+            putInt(menuYPreferenceKey(menuKey, orientation), position.y)
         }
     }
 
@@ -142,6 +148,18 @@ internal class OverlayMenuPositionDataSource @Inject constructor(
     fun isPositionLocked(): Boolean =
         lockedMenuPosition != null
 
+    private fun loadLegacyPosition(orientation: Int): Point? =
+        if (orientation == Configuration.ORIENTATION_LANDSCAPE) loadPosition(
+            xKey = PREFERENCE_LEGACY_MENU_X_LANDSCAPE_KEY,
+            yKey = PREFERENCE_LEGACY_MENU_Y_LANDSCAPE_KEY,
+        ) else loadPosition(
+            xKey = PREFERENCE_LEGACY_MENU_X_PORTRAIT_KEY,
+            yKey = PREFERENCE_LEGACY_MENU_Y_PORTRAIT_KEY,
+        )
+
+    private fun Int.isSupported(): Boolean =
+        this == Configuration.ORIENTATION_LANDSCAPE || this == Configuration.ORIENTATION_PORTRAIT
+
     private fun loadPosition(xKey: String, yKey: String): Point? {
         if (!sharedPreferences.contains(xKey) || !sharedPreferences.contains(yKey)) return null
 
@@ -153,6 +171,7 @@ internal class OverlayMenuPositionDataSource @Inject constructor(
 
     override fun dump(writer: PrintWriter, prefix: CharSequence) {
         writer.append(prefix)
+            .append("lastLoadedMenuKey=$lastLoadedMenuKey; ")
             .append("lastLoadedOrientation=$lastLoadedOrientation; ")
             .append("lastLoadedPosition=$lastLoadedPosition; ")
             .append("lockedMenuPosition=$lockedMenuPosition; ")

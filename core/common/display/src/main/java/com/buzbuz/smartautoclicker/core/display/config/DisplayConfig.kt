@@ -28,13 +28,28 @@ import android.graphics.Point
  * @param safeInsetTopPx the height of the top display cutout area, in pixels. 0 if there is none.
  * @param roundedCorners the rounded corners of the display. A corner is null when it isn't rounded, or when the
  * information isn't available on the device API level.
+ * @param safeInsetsPx the areas of each side of the display covered by the display cutout and the system bars, in
+ * pixels, whether the bars are visible or not. Only the display cutout below Android 11, nothing below Android 10.
  */
 data class DisplayConfig(
     val sizePx: Point,
     val orientation: Int,
     val safeInsetTopPx: Int,
     val roundedCorners: Map<Corner, DisplayRoundedCorner?>,
+    val safeInsetsPx: DisplayInsets = DisplayInsets.NONE,
 )
+
+/** The size of an area on each side of the display, in pixels, relative to its current orientation. */
+data class DisplayInsets(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+) {
+    companion object {
+        val NONE: DisplayInsets = DisplayInsets(0, 0, 0, 0)
+    }
+}
 
 /**
  * A rounded corner of the display.

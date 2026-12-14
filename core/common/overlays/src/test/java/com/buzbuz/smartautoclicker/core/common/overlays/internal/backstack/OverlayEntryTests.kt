@@ -45,7 +45,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class OverlayEntryTests {
 
-    private data object MainMenu : MenuDestination
+    private data object MainMenu : MenuDestination { override val menuPositionKey: String = "MainMenu" }
     private data class EventDialog(val eventId: Long) : DialogDestination
 
     /** Mimics the Hilt factory: a ViewModel injected with its destination and a SavedStateHandle. */

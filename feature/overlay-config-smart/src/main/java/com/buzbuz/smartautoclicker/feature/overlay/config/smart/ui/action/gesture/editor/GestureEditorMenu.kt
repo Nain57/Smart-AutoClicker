@@ -55,7 +55,9 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 internal class GestureEditorDestination(
     val gesture: Gesture,
     val mode: GestureEditorMode,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "SmartGestureEditor"
+}
 
 /** What the user edits in a [GestureEditorDestination]. */
 internal sealed interface GestureEditorMode {

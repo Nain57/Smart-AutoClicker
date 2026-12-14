@@ -65,6 +65,7 @@ internal class ConditionAreaSelectorDestination(
     val helpTip: Tip?,
     val onAreaSelected: (Rect) -> Unit,
 ) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartConditionAreaSelector"
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CONDITION_AREA_SELECTOR_MENU
 }
 

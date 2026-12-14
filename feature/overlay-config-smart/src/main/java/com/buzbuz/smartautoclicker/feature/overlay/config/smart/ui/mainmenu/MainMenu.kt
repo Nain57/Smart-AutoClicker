@@ -96,6 +96,8 @@ import kotlinx.coroutines.launch
  * The overlay windows are not restored after a process death, holding [onStopClicked] in the destination is safe.
  */
 internal class MainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartMainMenu"
+    override val usesLegacyMenuPosition: Boolean = true
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.MAIN_MENU
 }
 

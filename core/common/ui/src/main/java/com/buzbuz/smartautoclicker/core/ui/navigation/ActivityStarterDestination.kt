@@ -33,4 +33,6 @@ import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestinati
 class ActivityStarterDestination(
     val intent: Intent,
     val fallbackIntent: Intent? = null,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "ActivityStarter"
+}

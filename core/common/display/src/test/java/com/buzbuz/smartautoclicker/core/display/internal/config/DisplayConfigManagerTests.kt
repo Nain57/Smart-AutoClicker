@@ -20,6 +20,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Insets
 import android.graphics.Point
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
@@ -104,6 +105,7 @@ class DisplayConfigManagerTests {
         mockWhen(mockWindowInsets.getRoundedCorner(anyInt())).thenReturn(mockRoundedCorner)
         mockWhen(mockRoundedCorner.center).thenReturn(Point(0, 0))
         mockWhen(mockRoundedCorner.radius).thenReturn(5)
+        mockWhen(mockWindowInsets.getInsetsIgnoringVisibility(anyInt())).thenReturn(Insets.of(0, 0, 0, 0))
     }
 
     @Before

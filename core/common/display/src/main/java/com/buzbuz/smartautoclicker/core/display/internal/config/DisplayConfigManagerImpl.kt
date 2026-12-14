@@ -27,6 +27,7 @@ import android.os.Build
 import android.util.Log
 import android.view.RoundedCorner
 import android.view.Surface
+import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 
@@ -35,6 +36,7 @@ import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
 import com.buzbuz.smartautoclicker.core.display.config.Corner
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.display.config.DisplayInsets
 import com.buzbuz.smartautoclicker.core.display.config.DisplayRoundedCorner
 
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -121,7 +123,8 @@ internal class DisplayConfigManagerImpl @Inject constructor(
                 put(Corner.TOP_RIGHT, getCurrentDisplayRoundedCorner(Corner.TOP_RIGHT))
                 put(Corner.BOTTOM_LEFT, getCurrentDisplayRoundedCorner(Corner.BOTTOM_LEFT))
                 put(Corner.BOTTOM_RIGHT, getCurrentDisplayRoundedCorner(Corner.BOTTOM_RIGHT))
-            }
+            },
+            safeInsetsPx = getCurrentDisplaySafeInsets(),
         )
 
     /**  @return the orientation of the screen. */
@@ -144,6 +147,26 @@ internal class DisplayConfigManagerImpl @Inject constructor(
 
     private fun getCurrentDisplaySafeInsetTop(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) display.cutout?.safeInsetTop ?: 0 else 0
+
+    private fun getCurrentDisplaySafeInsets(): DisplayInsets =
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                windowManager.currentWindowMetrics.windowInsets
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                    .let { insets -> DisplayInsets(insets.left, insets.top, insets.right, insets.bottom) }
+
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                display.cutout?.let { cutout ->
+                    DisplayInsets(
+                        left = cutout.safeInsetLeft,
+                        top = cutout.safeInsetTop,
+                        right = cutout.safeInsetRight,
+                        bottom = cutout.safeInsetBottom,
+                    )
+                } ?: DisplayInsets.NONE
+
+            else -> DisplayInsets.NONE
+        }
 
     /** @return the rounded corner of the given position. Returns null if there is none. */
     private fun getCurrentDisplayRoundedCorner(corner: Corner): DisplayRoundedCorner? =

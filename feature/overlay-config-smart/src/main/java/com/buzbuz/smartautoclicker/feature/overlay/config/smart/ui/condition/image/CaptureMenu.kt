@@ -69,6 +69,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 internal class CaptureDestination(
     val onConditionCreated: (ScreenCondition.Image) -> Unit,
 ) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartImageCapture"
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.CAPTURE_MENU
 }
 

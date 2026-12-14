@@ -68,7 +68,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.scenario.DumbS
  *
  * The overlay windows are not restored after a process death, holding [onStopClicked] in the destination is safe.
  */
-internal class DumbMainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination
+internal class DumbMainMenuDestination(val onStopClicked: () -> Unit) : MenuDestination {
+    override val menuPositionKey: String = "DumbMainMenu"
+    override val usesLegacyMenuPosition: Boolean = true
+}
 
 @Composable
 internal fun DumbMainMenuScreen(

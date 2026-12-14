@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,9 @@ import com.buzbuz.smartautoclicker.core.common.overlays.internal.window.WINDOW_S
  *
  * The content is measured in a [LookaheadScope] and its sizes are given to [onContentMeasured]: the lookahead pass
  * gives the size at the end of the animations, the approach pass the currently animated one.
+ *
+ * [onEntryComposed] and [onEntryDisposed] are called when the content of an entry enters and leaves the composition:
+ * while fading through, the previous entry stays composed until its exit animation is completed.
  */
 @Composable
 internal fun AnimatedVisibilityScope.MenuEntries(
@@ -51,6 +55,8 @@ internal fun AnimatedVisibilityScope.MenuEntries(
     menuWindow: OverlayMenuWindow,
     screenOverlayWindow: ScreenOverlayWindow,
     onContentMeasured: (size: IntSize, isLookahead: Boolean) -> Unit,
+    onEntryComposed: (OverlayEntry) -> Unit,
+    onEntryDisposed: (OverlayEntry) -> Unit,
     entryContent: @Composable AnimatedVisibilityScope.(OverlayEntry) -> Unit,
 ) {
     val windowAnimation = remember(transition) {
@@ -82,6 +88,12 @@ internal fun AnimatedVisibilityScope.MenuEntries(
                     contentKey = OverlayEntry::id,
                     label = "MenuEntryTransition",
                 ) { entry ->
+                    // The window moves to the position of a menu once it is the only one: the previous one has exited
+                    DisposableEffect(entry) {
+                        onEntryComposed(entry)
+                        onDispose { onEntryDisposed(entry) }
+                    }
+
                     val animations = remember(transition) {
                         listOf(
                             windowAnimation,

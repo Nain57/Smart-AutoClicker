@@ -60,7 +60,7 @@ import java.io.StringWriter
 @Config(sdk = [Build.VERSION_CODES.Q])
 class OverlayWindowsControllerImplTests {
 
-    private data object MainMenu : MenuDestination
+    private data object MainMenu : MenuDestination { override val menuPositionKey: String = "MainMenu" }
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
     private data object Tutorial : FullscreenDestination
@@ -103,7 +103,7 @@ class OverlayWindowsControllerImplTests {
             backStack = backStack,
             displayConfigManager = mockk(relaxed = true),
             menuPositionDataSource = mockk<OverlayMenuPositionDataSource>(relaxed = true) {
-                every { loadMenuPosition(any()) } returns null
+                every { loadMenuPosition(any(), any(), any()) } returns null
             },
             keyguardStateDataSource = mockk<KeyguardStateDataSource> {
                 every { isKeyguardVisibleFlow } returns keyguardVisibleFlow

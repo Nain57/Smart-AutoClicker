@@ -43,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDefaultPosition
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
@@ -72,6 +73,8 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.scenario.list
 internal class SmartActionsBriefDestination(
     val initialFocusedIndex: Int,
 ) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartActionsBrief"
+    override val defaultMenuPosition: MenuDefaultPosition = MenuDefaultPosition.RightInLandscape
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.SMART_ACTIONS_BRIEF_MENU
 }
 

@@ -85,7 +85,9 @@ internal class DumbClickPositionSelectorDestination(
     val initialPosition: Point,
     val pressDurationMs: Long,
     val onPositionSelected: (Point) -> Unit,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "DumbClickPositionSelector"
+}
 
 @Composable
 internal fun DumbClickPositionSelectorScreen(

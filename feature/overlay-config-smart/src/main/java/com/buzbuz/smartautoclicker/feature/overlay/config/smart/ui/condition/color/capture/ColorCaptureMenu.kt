@@ -61,6 +61,7 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 internal class ColorCaptureDestination(
     val onColorSelected: (position: Point, color: Int) -> Unit,
 ) : MenuDestination, TutorialMonitoredDestination {
+    override val menuPositionKey: String = "SmartColorCapture"
     override val monitoredOverlayType: MonitoredOverlayType = MonitoredOverlayType.COLOR_CAPTURE_MENU
 }
 

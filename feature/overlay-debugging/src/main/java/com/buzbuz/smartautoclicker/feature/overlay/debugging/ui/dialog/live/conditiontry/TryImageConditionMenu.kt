@@ -78,7 +78,9 @@ internal class TryImageConditionDestination(
     val scenario: Scenario,
     val condition: ScreenCondition,
     val onNewThresholdSelected: (Int) -> Unit,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "DebugTryImageCondition"
+}
 
 @Composable
 internal fun TryImageConditionScreen(

@@ -24,8 +24,31 @@ package com.buzbuz.smartautoclicker.core.common.overlays.navigation
  */
 interface OverlayDestination
 
-/** Displayed in the floating, non focusable menu window. Touches outside of it reach the application below. */
-interface MenuDestination : OverlayDestination
+/**
+ * Displayed in the floating, non focusable menu window. Touches outside of it reach the application below.
+ *
+ * Each menu has its own position per orientation: it is saved when the menu is dismissed, and restored when a menu with
+ * the same [menuPositionKey] is displayed again.
+ */
+interface MenuDestination : OverlayDestination {
+
+    /**
+     * Identifies the saved positions of this menu. Must be unique, and must never change: the destination classes are
+     * renamed by the minification, and a new key loses the positions saved by the users.
+     */
+    val menuPositionKey: String
+
+    /** The position of the menu until the user moves it. */
+    val defaultMenuPosition: MenuDefaultPosition
+        get() = MenuDefaultPosition.Left
+
+    /**
+     * True to use the position shared by all menus before they had their own, while this menu has none saved for the
+     * orientation.
+     */
+    val usesLegacyMenuPosition: Boolean
+        get() = false
+}
 
 /**
  * Displayed in the focusable, fullscreen dialog window.

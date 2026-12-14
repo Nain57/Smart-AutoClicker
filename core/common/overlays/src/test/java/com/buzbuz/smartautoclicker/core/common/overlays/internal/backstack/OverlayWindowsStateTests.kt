@@ -35,8 +35,8 @@ import org.junit.Test
 
 class OverlayWindowsStateTests {
 
-    private data object MainMenu : MenuDestination
-    private data object PositionSelector : MenuDestination
+    private data object MainMenu : MenuDestination { override val menuPositionKey: String = "MainMenu" }
+    private data object PositionSelector : MenuDestination { override val menuPositionKey: String = "PositionSelector" }
     private data object EventDialog : DialogDestination
     private data object ClickDialog : DialogDestination
     private data object ConfirmDialog : DialogDestination

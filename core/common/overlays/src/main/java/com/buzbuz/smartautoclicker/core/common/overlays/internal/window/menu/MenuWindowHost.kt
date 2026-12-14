@@ -26,12 +26,15 @@ import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 
+import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 
 import com.buzbuz.smartautoclicker.core.base.addDumpTabulationLvl
@@ -41,6 +44,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack.Overl
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.window.OVERLAY_WINDOW_TYPE
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.window.OverlayContentProvider
 import com.buzbuz.smartautoclicker.core.common.overlays.internal.window.OverlayWindowHost
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 
 import kotlinx.coroutines.flow.StateFlow
@@ -65,8 +69,12 @@ import kotlin.math.max
  *
  * As for the View based menus, the transparent area of the window intercepts the touches during a resize animation.
  *
- * The window is kept inside the display, and its position is saved per orientation in the same preferences as the
- * View based menus. While the position is locked, the window is moved to the locked position and can't be moved.
+ * The window is kept inside the display. Each menu has its own position per orientation, see
+ * [MenuDestination.menuPositionKey]: it is saved when the menu is dismissed, and restored when it is displayed again.
+ * While switching between two menus, the window keeps the position of the previous one until it has faded out, then
+ * moves to the one of the new menu. Until the user moves a menu, it is at its [MenuDestination.defaultMenuPosition],
+ * kept out of the display cutout and the system bars.
+ * While the position is locked, the window is moved to the locked position and can't be moved.
  *
  * A [ScreenOverlayWindow] is added just before this window, so it is always below it. The menus display content in
  * it with [ScreenOverlay].
@@ -107,18 +115,39 @@ internal class MenuWindowHost(
     private var isWindowResizePosted: Boolean = false
 
     private val orientationListener: (Context) -> Unit = { onOrientationChanged() }
+    /** The menu entries in the composition, two of them while switching between menus. */
+    private val composedEntries: MutableList<OverlayEntry> = mutableListOf()
+    /** The menu the current position belongs to, it is saved for it. Null until a menu is composed. */
+    private var positionMenu: MenuDestination? = null
     /** The orientation the current position belongs to, it is saved for it. */
     private var positionOrientation: Int = Configuration.ORIENTATION_UNDEFINED
-    /** False until a position is applied: without a saved one, the default one requires the size of the content. */
-    private var isPositionSet: Boolean = false
+    /**
+     * The position of the window, before being kept inside the display: the window size changes, the saved position
+     * must be kept. Null for the default position of the menu, computed each time the size of the window changes.
+     */
+    private var requestedPosition: Point? = null
 
     private val lockedPositionListener: (Point?) -> Unit = ::onLockedPositionChanged
     override var isPositionLocked: Boolean by mutableStateOf(false)
         private set
 
     override fun moveBy(dx: Int, dy: Int) {
-        if (positionDataSource.isPositionLocked()) return
-        setPosition(layoutParams.x + dx, layoutParams.y + dy)
+        if (positionDataSource.isPositionLocked() || positionMenu == null) return
+
+        requestedPosition = Point(layoutParams.x + dx, layoutParams.y + dy).coercedInDisplay()
+        applyPosition()
+    }
+
+    /** Called by [MenuEntries] once the content of a menu entry is composed. */
+    internal fun onMenuEntryComposed(entry: OverlayEntry) {
+        composedEntries.add(entry)
+        onComposedEntriesChanged()
+    }
+
+    /** Called by [MenuEntries] once the content of a menu entry has left the composition, at the end of its exit. */
+    internal fun onMenuEntryDisposed(entry: OverlayEntry) {
+        composedEntries.remove(entry)
+        onComposedEntriesChanged()
     }
 
     override fun onBeforeWindowAdded(): Boolean {
@@ -135,6 +164,7 @@ internal class MenuWindowHost(
         displayConfigManager.removeOrientationListener(orientationListener)
         positionDataSource.removeOnLockedPositionChangedListener(lockedPositionListener)
         savePosition()
+        composedEntries.clear()
         screenOverlayWindow.detach()
     }
 
@@ -149,7 +179,8 @@ internal class MenuWindowHost(
         writer.apply {
             append(contentPrefix)
                 .append("- position: ")
-                .append("isSet=$isPositionSet; ")
+                .append("menu=${positionMenu?.menuPositionKey}; ")
+                .append("requested=$requestedPosition; ")
                 .append("isLocked=$isPositionLocked; ")
                 .append("orientation=$positionOrientation; ")
                 .println()
@@ -160,6 +191,9 @@ internal class MenuWindowHost(
                 .append("currentContent=$currentContentSize; ")
                 .append("isResizePosted=$isWindowResizePosted; ")
                 .println()
+            append(contentPrefix)
+                .append("- composedEntries=${composedEntries.map(OverlayEntry::id)}")
+                .println()
         }
         screenOverlayWindow.dump(writer, contentPrefix)
     }
@@ -167,6 +201,23 @@ internal class MenuWindowHost(
     private fun onOrientationChanged() {
         Log.d(TAG, "Orientation changed: $positionOrientation -> ${displayConfigManager.displayConfig.orientation}")
         savePosition()
+        loadPosition()
+    }
+
+    /**
+     * While switching between two menus, both are composed: the window keeps the position of the previous one until it
+     * has faded out. Once only one menu is composed, the window moves to its position.
+     */
+    private fun onComposedEntriesChanged() {
+        val menu = composedEntries.singleOrNull()?.destination as? MenuDestination ?: return
+        if (menu.menuPositionKey == positionMenu?.menuPositionKey) {
+            positionMenu = menu
+            return
+        }
+
+        Log.d(TAG, "Menu changed: ${positionMenu?.menuPositionKey} -> ${menu.menuPositionKey}")
+        savePosition()
+        positionMenu = menu
         loadPosition()
     }
 
@@ -180,53 +231,77 @@ internal class MenuWindowHost(
 
         if (lockedPosition != null) {
             savePosition()
-            setPosition(lockedPosition.x, lockedPosition.y)
+            requestedPosition = Point(lockedPosition)
+            applyPosition()
         } else {
             loadPosition()
         }
     }
 
-    /** Positions are shared with the View based menus, saved per orientation. */
     private fun loadPosition() {
+        val menu = positionMenu ?: return
         positionOrientation = displayConfigManager.displayConfig.orientation
 
-        val savedPosition = positionDataSource.loadMenuPosition(positionOrientation)
-        Log.d(TAG, "Load position for orientation $positionOrientation: $savedPosition")
-        if (savedPosition != null && (savedPosition.x != 0 || savedPosition.y != 0)) {
-            setPosition(savedPosition.x, savedPosition.y)
-        } else {
-            isPositionSet = false
-            if (windowSize != IntSize.Zero) setDefaultPosition()
-        }
-    }
-
-    private fun savePosition() {
-        if (!isPositionSet) return
-        positionDataSource.saveMenuPosition(Point(layoutParams.x, layoutParams.y), positionOrientation)
-    }
-
-    /** Same as the View based menus: horizontally centered, right above the vertical center. */
-    private fun setDefaultPosition() {
-        val displaySize = displayConfigManager.displayConfig.sizePx
-        setPosition(
-            x = (displaySize.x - windowSize.width) / 2,
-            y = displaySize.y / 2 - windowSize.height,
+        val savedPosition = positionDataSource.loadMenuPosition(
+            menuKey = menu.menuPositionKey,
+            orientation = positionOrientation,
+            useLegacyFallback = menu.usesLegacyMenuPosition,
         )
+        Log.d(TAG, "Load position of ${menu.menuPositionKey} for orientation $positionOrientation: $savedPosition")
+
+        // The previous versions saved (0, 0) as no position
+        requestedPosition = savedPosition?.takeIf { it.x != 0 || it.y != 0 }
+        applyPosition()
     }
 
-    /** The window is kept inside the display. */
-    private fun setPosition(x: Int, y: Int) {
-        isPositionSet = true
+    /** The default position is not saved: a menu never moved by the user follows its default position. */
+    private fun savePosition() {
+        val menu = positionMenu ?: return
+        val position = requestedPosition ?: return
+        positionDataSource.saveMenuPosition(menu.menuPositionKey, position, positionOrientation)
+    }
 
-        val displaySize = displayConfigManager.displayConfig.sizePx
-        val newX = x.coerceIn(0, max(0, displaySize.x - windowSize.width))
-        val newY = y.coerceIn(0, max(0, displaySize.y - windowSize.height))
-        if (newX == layoutParams.x && newY == layoutParams.y) return
+    /**
+     * Move the window to its [requestedPosition], or to the default position of its menu, kept inside the display. The
+     * default position requires the size of the window: it is applied once known.
+     */
+    private fun applyPosition() {
+        val menu = positionMenu ?: return
+
+        val newPosition = requestedPosition?.coercedInDisplay()
+            ?: if (windowSize == IntSize.Zero) return else menu.getDefaultPosition()
+        if (newPosition.x == layoutParams.x && newPosition.y == layoutParams.y) return
 
         updateLayoutParams {
-            this.x = newX
-            this.y = newY
+            this.x = newPosition.x
+            this.y = newPosition.y
         }
+    }
+
+    /** Kept in the safe area. If the menu is bigger, it goes over the insets, but stays inside the display. */
+    private fun MenuDestination.getDefaultPosition(): Point {
+        val displayConfig = displayConfigManager.displayConfig
+        val insets = displayConfig.safeInsetsPx
+        val safeArea = IntRect(
+            left = insets.left,
+            top = insets.top,
+            right = displayConfig.sizePx.x - insets.right,
+            bottom = displayConfig.sizePx.y - insets.bottom,
+        )
+
+        val position: IntOffset = defaultMenuPosition.getPosition(safeArea, windowSize, displayConfig.orientation)
+        return Point(
+            position.x.coerceIn(safeArea.left, max(safeArea.left, safeArea.right - windowSize.width)),
+            position.y.coerceIn(safeArea.top, max(safeArea.top, safeArea.bottom - windowSize.height)),
+        ).coercedInDisplay()
+    }
+
+    private fun Point.coercedInDisplay(): Point {
+        val displaySize = displayConfigManager.displayConfig.sizePx
+        return Point(
+            x.coerceIn(0, max(0, displaySize.x - windowSize.width)),
+            y.coerceIn(0, max(0, displaySize.y - windowSize.height)),
+        )
     }
 
     @Composable
@@ -239,11 +314,14 @@ internal class MenuWindowHost(
             menuWindow = this@MenuWindowHost,
             screenOverlayWindow = screenOverlayWindow,
             onContentMeasured = ::onContentMeasured,
+            onEntryComposed = ::onMenuEntryComposed,
+            onEntryDisposed = ::onMenuEntryDisposed,
             entryContent = entryContent,
         )
     }
 
-    private fun onContentMeasured(size: IntSize, isLookahead: Boolean) {
+    @VisibleForTesting
+    internal fun onContentMeasured(size: IntSize, isLookahead: Boolean) {
         // The content is removed at the end of the window exit animation, keep the last size for the next show.
         if (size.width == 0 || size.height == 0) return
 
@@ -272,9 +350,8 @@ internal class MenuWindowHost(
             height = newWindowSize.height
         }
 
-        // A bigger window can go out of the display
-        if (isPositionSet) setPosition(layoutParams.x, layoutParams.y)
-        else setDefaultPosition()
+        // A bigger window can go out of the display, and the default position depends on the size
+        applyPosition()
     }
 }
 

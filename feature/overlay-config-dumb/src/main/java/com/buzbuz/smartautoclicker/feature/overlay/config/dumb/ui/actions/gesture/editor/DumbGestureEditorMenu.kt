@@ -55,7 +55,9 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.R
 internal class DumbGestureEditorDestination(
     val gesture: DumbAction.DumbGesture,
     val mode: DumbGestureEditorMode,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "DumbGestureEditor"
+}
 
 /** What the user edits in a [DumbGestureEditorDestination]. */
 internal sealed interface DumbGestureEditorMode {

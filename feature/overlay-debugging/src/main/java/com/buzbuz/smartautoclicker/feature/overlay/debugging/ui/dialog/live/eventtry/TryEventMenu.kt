@@ -76,7 +76,9 @@ import com.buzbuz.smartautoclicker.feature.overlay.debugging.ui.dialog.live.uist
 internal class TryEventDestination(
     val scenario: Scenario,
     val event: Event,
-) : MenuDestination
+) : MenuDestination {
+    override val menuPositionKey: String = "DebugTryEvent"
+}
 
 @Composable
 internal fun TryEventScreen(

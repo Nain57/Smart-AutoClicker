@@ -41,6 +41,7 @@ import com.buzbuz.smartautoclicker.core.common.overlays.LocalOverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.OverlayMenuWindow
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayKeyEventHandler
 import com.buzbuz.smartautoclicker.core.common.overlays.composable.OverlayMenuMoveButton
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDefaultPosition
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.MenuDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
 import com.buzbuz.smartautoclicker.core.ui.composable.brief.ItemBriefScreenOverlay
@@ -59,7 +60,10 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.dumb.ui.actions.pushDu
  *
  * @param onConfigSaved called once the menu is closed: the edition must be saved.
  */
-internal class DumbScenarioBriefDestination(val onConfigSaved: () -> Unit) : MenuDestination
+internal class DumbScenarioBriefDestination(val onConfigSaved: () -> Unit) : MenuDestination {
+    override val menuPositionKey: String = "DumbScenarioBrief"
+    override val defaultMenuPosition: MenuDefaultPosition = MenuDefaultPosition.RightInLandscape
+}
 
 @Composable
 internal fun DumbScenarioBriefScreen(
