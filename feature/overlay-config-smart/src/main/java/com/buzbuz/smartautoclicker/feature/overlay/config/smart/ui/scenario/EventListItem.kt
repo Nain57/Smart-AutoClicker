@@ -170,9 +170,8 @@ private fun EventChips(
             )
         }
 
-        executionFlow.chipIcon()?.let { (icon, description) ->
-            OutlinedEventChip(icon = icon, iconDescription = stringResource(description))
-        }
+        val (flowIcon, flowDescription) = executionFlow.chipIcon()
+        OutlinedEventChip(icon = flowIcon, iconDescription = stringResource(flowDescription))
 
         if (cooldownMs > 0) {
             OutlinedEventChip(
@@ -184,14 +183,15 @@ private fun EventChips(
     }
 }
 
-/** The icon and its description of the chip of an execution flow, null for the default one, not displayed. */
-private fun EventExecutionFlow.chipIcon(): Pair<Int, Int>? =
+/** The icon and its description of the chip of an execution flow. */
+private fun EventExecutionFlow.chipIcon(): Pair<Int, Int> =
     when (this) {
         EventExecutionFlow.BREAK_FRAME ->
             R.drawable.ic_execution_flow_break_frame to R.string.field_event_execution_flow_break_frame
         EventExecutionFlow.BREAK_GROUP ->
             R.drawable.ic_execution_flow_break_group to R.string.field_event_execution_flow_break_group
-        EventExecutionFlow.CONTINUE -> null
+        EventExecutionFlow.CONTINUE ->
+            R.drawable.ic_execution_flow_continue to R.string.field_event_execution_flow_continue
     }
 
 /** A chip filled with the color of its section in the event dialog. */
