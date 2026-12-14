@@ -41,8 +41,10 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.N
 import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ScreenPreviews
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getDebuggingNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getTutorialNavigator
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.DialogDestination
 import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.Tip
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredOverlayType
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
 import com.buzbuz.smartautoclicker.core.common.tutorial.ui.TutorialMonitoredDestination
@@ -143,6 +145,7 @@ internal fun ScenarioScreen(
                 displayOverCurrent = true,
             )
         },
+        onGroupsHelpClicked = { context.getTutorialNavigator().pushTip(backStack, Tip.EVENTS_PRIORITY) },
     )
 
     BackHandler(onBack = onDismiss)

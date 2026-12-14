@@ -47,6 +47,8 @@ internal class TutorialNavigatorImpl @Inject constructor(
                 backStack.pushSlideshow(TutorialSlideshow.Type.ACTIONS_LIST, onDismissed = onDismissed)
             Tip.SCREEN_CONDITION_BRIEF ->
                 backStack.pushSlideshow(TutorialSlideshow.Type.SCREEN_CONDITIONS_LIST, onDismissed = onDismissed)
+            Tip.EVENTS_PRIORITY ->
+                backStack.pushSlideshow(TutorialSlideshow.Type.EVENTS_PRIORITY_BASICS, onDismissed = onDismissed)
         }
     }
 

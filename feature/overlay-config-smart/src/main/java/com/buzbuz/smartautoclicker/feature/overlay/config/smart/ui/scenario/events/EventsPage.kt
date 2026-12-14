@@ -88,6 +88,7 @@ internal data class EventsPageActions(
     val onGroupCopyClicked: () -> Unit,
     val onGroupConfigClicked: (EventGroup) -> Unit,
     val onEventsMoveConfirmed: (sourceGroup: EventGroup, eventIds: Set<Identifier>, onEventsMoved: () -> Unit) -> Unit,
+    val onGroupsHelpClicked: () -> Unit,
 )
 
 /**
@@ -187,6 +188,7 @@ internal fun EventsContent(
             onGroupsReordered = onGroupsReordered,
             onNewGroupClicked = actions.onNewGroupClicked,
             onGroupCopyClicked = actions.onGroupCopyClicked,
+            onHelpClicked = actions.onGroupsHelpClicked,
             modifier = paneModifier,
         )
     }
@@ -244,11 +246,13 @@ private fun EventGroupsPane(
     onGroupsReordered: (List<UiEventGroup>) -> Unit,
     onNewGroupClicked: () -> Unit,
     onGroupCopyClicked: () -> Unit,
+    onHelpClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxHeight()) {
         Column(modifier = Modifier.fillMaxSize()) {
             EventGroupsLoopHeader(
+                onHelpClicked = dropUnlessResumed(block = onHelpClicked),
                 modifier = Modifier.padding(
                     start = KlickrTheme.spacing.l,
                     end = KlickrTheme.spacing.l,
@@ -597,6 +601,7 @@ private fun EventsContentPreview() {
                         onGroupCopyClicked = {},
                         onGroupConfigClicked = {},
                         onEventsMoveConfirmed = { _, _, _ -> },
+                        onGroupsHelpClicked = {},
                     ),
                     moveActions = EventsMoveActions(
                         onMoveStart = {},

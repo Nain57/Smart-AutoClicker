@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,19 +37,28 @@ import com.buzbuz.smartautoclicker.core.common.designsystem.preview.ComponentPre
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.feature.overlay.config.smart.R
 
-/** Header of the event groups list, telling that the groups are executed in a loop, once per screen frame. */
+/**
+ * Header of the event groups list, telling that the groups are executed in a loop, once per screen frame.
+ *
+ * @param onHelpClicked called when the help button is clicked, to explain the events priority.
+ */
 @Composable
-internal fun EventGroupsLoopHeader(modifier: Modifier = Modifier) {
+internal fun EventGroupsLoopHeader(
+    onHelpClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(KlickrTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_loop),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        IconButton(onClick = onHelpClicked) {
+            Icon(
+                painter = painterResource(R.drawable.ds_ic_help),
+                contentDescription = stringResource(R.string.content_desc_help),
+                modifier = Modifier.size(KlickrTheme.dimensions.dialogChoiceIconSize),
+            )
+        }
 
         Column {
             Text(
@@ -69,7 +80,7 @@ internal fun EventGroupsLoopHeader(modifier: Modifier = Modifier) {
 private fun EventGroupsLoopHeaderPreview() {
     KlickrTheme(dynamicColor = false) {
         Surface {
-            EventGroupsLoopHeader(modifier = Modifier.padding(KlickrTheme.spacing.l))
+            EventGroupsLoopHeader(onHelpClicked = {}, modifier = Modifier.padding(KlickrTheme.spacing.l))
         }
     }
 }
