@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The tutorial instruction bitmaps are in drawable-mdpi only: their intrinsic size sets their size in the
+         instructions card, and a single density keeps it the same on every screen. -->
+    <issue id="IconMissingDensityFolder" severity="ignore" />
+</lint>

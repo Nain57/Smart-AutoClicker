@@ -24,8 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
@@ -145,8 +146,9 @@ private fun TutorialScaffold(
     content: @Composable (Modifier) -> Unit,
 ) {
     val scrollBehavior = if (isScrollable) TopAppBarDefaults.enterAlwaysScrollBehavior() else null
+    val windowHeightDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value }
     val isTopBarVisible = !isTopBarHiddenOnCompactHeight ||
-            LocalConfiguration.current.screenHeightDp >= WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND
+            windowHeightDp >= WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND
 
     Scaffold(
         modifier = scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier,

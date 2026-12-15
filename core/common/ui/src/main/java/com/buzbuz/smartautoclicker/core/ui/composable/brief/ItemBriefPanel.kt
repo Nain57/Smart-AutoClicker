@@ -107,6 +107,7 @@ internal fun BoxScope.ItemBriefPanel(
     onPlayClicked: () -> Unit,
     onIndexClicked: () -> Unit,
     itemContent: @Composable (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
     movePreviousButtonModifier: Modifier = Modifier,
     isPlayEnabled: (index: Int) -> Boolean = { true },
 ) {
@@ -125,7 +126,7 @@ internal fun BoxScope.ItemBriefPanel(
     if (isLandscape) {
         AnimatedVisibility(
             visible = visible,
-            modifier = Modifier.align(Alignment.CenterStart),
+            modifier = modifier.align(Alignment.CenterStart),
             enter = slideInHorizontally { width -> -width },
             exit = slideOutHorizontally { width -> -width },
         ) {
@@ -174,7 +175,7 @@ internal fun BoxScope.ItemBriefPanel(
     } else {
         AnimatedVisibility(
             visible = visible,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = modifier.align(Alignment.BottomCenter),
             enter = slideInVertically { height -> height },
             exit = slideOutVertically { height -> height },
         ) {

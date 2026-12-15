@@ -26,6 +26,7 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.relocation.bringIntoView
 
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.MonitoredViewsManager
@@ -59,6 +60,12 @@ private data class TutorialMonitoredElement(
     override fun update(node: TutorialMonitoredNode) {
         node.setType(type)
         node.setText(text)
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "tutorialMonitored"
+        properties["type"] = type
+        properties["text"] = text
     }
 }
 

@@ -62,8 +62,14 @@ import com.buzbuz.smartautoclicker.feature.overlay.config.smart.ui.condition.exp
  * @param orItemModifier applied to the OR segment.
  */
 @Composable
-internal fun OperatorSelector(operator: Int, onOperatorChanged: (Int) -> Unit, orItemModifier: Modifier = Modifier) {
+internal fun OperatorSelector(
+    operator: Int,
+    onOperatorChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    orItemModifier: Modifier = Modifier,
+) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

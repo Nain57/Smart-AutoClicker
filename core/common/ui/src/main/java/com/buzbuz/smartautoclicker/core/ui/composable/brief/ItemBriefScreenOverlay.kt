@@ -63,6 +63,7 @@ import kotlin.time.Duration.Companion.seconds
  * @param itemKey a stable key for the item at the index: the panel slides an item to its new position when it is moved.
  * @param onFocusedIndexChanged called once the user has scrolled the panel to another item.
  * @param onIndexClicked called when the position of the focused item is clicked, to move it at another position.
+ * @param modifier applied to the fullscreen container of the visualization and the panel.
  * @param visible false to hide the brief, letting the touches reach the application below.
  * @param isPanelEnabled false to keep the panel hidden, such as while the screen touches are used to record a gesture.
  * @param isPlayEnabled false to disable the play button while the item at the index is focused, as it can't be tried.
@@ -86,6 +87,7 @@ fun ItemBriefScreenOverlay(
     onDeleteClicked: (index: Int) -> Unit,
     onPlayClicked: (index: Int) -> Unit,
     onIndexClicked: (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
     visible: Boolean = true,
     isPanelEnabled: Boolean = true,
     isAutoHideEnabled: Boolean = true,
@@ -190,7 +192,7 @@ fun ItemBriefScreenOverlay(
 
     ScreenOverlay(visible = visible) {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .clickable(interactionSource = null, indication = null, onClick = showPanel)
                 .scrollable(
