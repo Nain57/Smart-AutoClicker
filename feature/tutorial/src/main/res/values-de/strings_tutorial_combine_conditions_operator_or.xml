@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Two still targets, click on whichever appears first tutorial -->
+    <string name="item_title_tutorial_combine_conditions_operator_or">Bedingungsoperator OR</string>
+    <string name="item_desc_tutorial_combine_conditions_operator_or">Nutze den OR-Operator, um auf das erste
+        Ziel zu klicken, das auf dem Bildschirm erscheint</string>
+    <string name="message_game_tutorial_combine_conditions_operator_or">Klicke auf ein beliebiges Ziel, sobald es
+        auf dem Bildschirm erscheint</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_1">Neue Herausforderung! Zwei Ziele können auf dem
+        Bildschirm erscheinen. Das rote zählt 2 Punkte, das blaue 1 Punkt – klicke also so schnell wie möglich auf das,
+        was auftaucht. \n\nStarte das Spiel und schau, wie du allein zurechtkommst.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_2">Zu schnell für die Hand – nutzen wir
+        Klick\'r. \n\nÖffne das Szenario-Konfigurationsmenü, erstelle ein neues Screen-Event und beginne,
+        Bedingungen für die Spielziele hinzuzufügen.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_3">Wir brauchen eine Bedingung pro Ziel. Fang
+        mit dem blauen an. \n\nErstelle eine neue Bild-Bedingung und nimm das blaue Ziel auf.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_4">Diese Bedingung soll auslösen, wenn das blaue
+        Ziel sichtbar ist – die Standardeinstellungen passen also. Speichere diese Bedingung.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_5">Jetzt fügen wir die zweite Bedingung für das
+        rote Ziel hinzu. \n\nErstelle eine weitere Bild-Bedingung und nimm das rote Ziel auf.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_6">Hier genauso: Das rote Ziel soll
+        sichtbar sein, die Standardeinstellungen sind korrekt. Speichere die Bedingung.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_7">Bei OR werden die Bedingungen der Reihe nach
+        geprüft, und das Event löst aus, sobald die erste passt – die Reihenfolge deiner Bedingungen zählt also.
+        \n\nDas rote Ziel bringt mehr Punkte, also soll es zuerst geprüft werden. Nutze die «-Schaltfläche, um es
+        vor das blaue zu verschieben, und kehre dann zum Event-Dialog zurück.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_8">Stelle jetzt den Bedingungsoperator auf OR. Das
+        Event löst aus, sobald eines der Ziele erscheint. Sind beide gleichzeitig sichtbar, wird die rote
+        Bedingung zuerst geprüft, da sie die höhere Priorität hat. \n\nWähle OR.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_9">Der OR-Operator ist gesetzt. Öffne den
+        Actions-Bereich und erstelle eine neue Klick-Action.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_10">Wir wollen auf das Ziel klicken, das
+        das Event ausgelöst hat. Wähle den Positionstyp \"Auf Bedingung\". Bei OR kann immer nur eine Bedingung
+        positiv erkannt werden, du musst also keine bestimmte Bedingung auswählen. Klick\'r klickt automatisch
+        auf die Position der passenden Bedingung. \n\nWenn du fertig bist, speichere den Klick, dann dein
+        Event und Szenario, und geh zurück zum Spiel.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_11">Starte dein Szenario und das Spiel
+        zum Gewinnen! \n\nWenn es nicht klappt, prüfe, ob deine Bedingungen korrekt aufgenommen wurden und die
+        Klickdauer auf 1 ms steht.</string>
+
+    <string name="message_tutorial_combine_conditions_operator_or_step_12">Glückwunsch! Du hast gelernt, den OR-Operator zu
+        nutzen, und warum die Bedingungspriorität zählt. Indem die rote Bedingung zuerst steht, bevorzugt Klick\'r
+        immer das wertvollere Ziel, wenn beide gleichzeitig sichtbar sind.</string>
+
+
+
+</resources>

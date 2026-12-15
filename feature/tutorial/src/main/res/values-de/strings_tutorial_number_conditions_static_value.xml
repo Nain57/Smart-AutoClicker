@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_number_conditions_static_value">Eine Zahl auf dem Bildschirm erkennen</string>
+    <string name="item_desc_tutorial_number_conditions_static_value">Vergleiche eine auf deinem Bildschirm angezeigte Zahl mit einem vordefinierten Wert</string>
+    <string name="message_game_tutorial_number_conditions_static_value">Klicke nur, wenn der Wert über 9000 liegt!</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_1">Willkommen beim Tutorial zur Zahlen-Bedingung!\n\nHier
+        versuchst du, den Highscore eines Spiels mit Hilfe von Klick\'r zu schlagen.\n\nDu kannst es zuerst selbst
+        mit „Spiel starten" probieren oder direkt zur Szenario-Konfiguration übergehen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_2">Wie bei jeder anderen Screen-Bedingung müssen wir zuerst ein
+        Screen-Event erstellen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_3">Klicke jetzt auf das Feld „Bedingungen", um die Bedingungsliste zu öffnen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_4">Wir müssen die Bedingung erstellen. Klicke auf „Erstellen".</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_5">In diesem Tutorial wollen wir lernen, eine
+        Zahl auf dem Bildschirm zu erkennen, also wähle „Zahlen-Bedingung"</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_6">Eine Zahlen-Bedingung wird durch die zu erkennende Zahl
+        und einen darauf anzuwendenden Vergleich definiert.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_secondary_6">In diesem Tutorial vergleichen wir
+        die erkannte Zahl nur mit einem festen Wert, aber es ist möglich, sie mit dem Wert eines Zählers zu vergleichen. Schau in die
+        speziellen Zähler-Tutorials, wenn du Informationen zu dieser Funktion brauchst.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_7">Wir wollen erkennen, ob der angezeigte Wert über 9000 liegt.
+        Klicke also zuerst auf den Operator, um den Vergleichsoperator zu ändern.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_8">Wähle den <![CDATA[>]]>-Operator.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_9">Jetzt musst du den Vergleichswert eingeben.
+        Gib einfach \"9000\" im Wertfeld ein, um zum nächsten Tutorial-Schritt zu gelangen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_10">Jetzt müssen wir Klick\'r sagen, wo nach der
+        Zahl gesucht werden soll.\n\nKlicke auf den Auswähler für den Erkennungsbereich, um ihn festzulegen</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_11">Positioniere und vergrößere das Erkennungsrechteck so, dass es die
+        angezeigte Zahl abdeckt. Du kannst das Spiel starten, um zu sehen, wo sie erscheint. Wenn der Bereich stimmt, drücke die
+        Bestätigen-Schaltfläche, um ihn zu speichern.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_secondary_11">Versuche das kleinstmögliche Kästchen
+        zu nutzen und dabei einen Rand um die zu erkennende Zahl zu lassen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_12">Deine Bedingung ist jetzt konfiguriert!\n\nEs gibt jetzt mehrere
+        Einstellungen, die du anpassen könntest, aber die Standardwerte passen für unseren einfachen Anwendungsfall.\n\nKlicke auf die Speichern-
+        Schaltfläche, um sie zu übernehmen und zur Bedingungsliste zurückzukehren.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_13">Schließe die Bedingungsliste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_14">Mit dieser Bedingung weiß das Szenario, wann es die Actions auslösen soll.\n\n
+        Du musst jetzt festlegen, welche Actions ausgelöst werden – für dieses Spiel also ein Klick auf die Schaltfläche.\n\nKlicke auf
+        das Feld „Actions", um die Action-Liste anzuzeigen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_15">Eine Action wird ausgeführt, sobald die Bedingungen ihres Events
+        erfüllt sind.\n\nSie kann ein Klick, eine Geste, eine Wartezeit, ein Intent (eine Interaktion mit einer anderen Anwendung) oder eine
+        Änderung im Szenario-Ablauf sein – und für dasselbe Event können mehrere Actions definiert werden.\n\nKlicke auf die
+        Action-erstellen-Schaltfläche, um deine erste Action zu erstellen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_16">Zuerst brauchen wir einen Typ für deine Action.\n\nFür dieses Spiel
+        müssen wir einfach auf die Schaltfläche klicken, also wähle „Klick", um eine neue Klick-Action zu erstellen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_17">Eine Klick-Action wird durch eine Position und eine Druckdauer definiert.\n\nDa
+        wir so schnell wie möglich klicken wollen, können wir die Standard-Druckdauer von 1 ms behalten – das ist der kleinste
+        mögliche Wert. Wir müssen also nur eine Position festlegen.\n\nKlicke auf die Positionsauswahl-Schaltfläche, um die
+        Position der Klick-Action zu wählen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_18">Du musst die exakte Position für den Klick wählen – starte also
+        das Spiel erneut, um die Schaltfläche anzuzeigen, und wähle dann ihre Position.\n\nSobald die Position stimmt,
+        klicke auf die Bestätigen-Schaltfläche, um sie zu speichern.</string>
+    <string name="message_tutorial_number_conditions_static_value_step_secondary_18">Während die Positionsauswahl sichtbar ist, kannst du nicht
+        mit dem Spiel interagieren – aber du kannst diese Schaltfläche nutzen, um sie ein- und auszublenden und die Einschränkung nach Belieben aufzuheben.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_19">Der Klick ist jetzt korrekt konfiguriert!\n\nKlicke auf die Speichern-Schaltfläche,
+        um ihn zu übernehmen und zur Action-Liste zurückzukehren.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_20">Schließe die Action-Liste, um zur Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_21">Dein Event hat jetzt eine Bedingung und eine Action, weiß also, was
+        ausgeführt werden soll und wann.\n\nKlicke auf die Speichern-Schaltfläche, um es zu übernehmen und zum Szenario-Dialog zurückzukehren.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_22">Die einzige Voraussetzung für ein Szenario ist mindestens ein Event.\n
+        Da unser Event bereits abdeckt, wie man das Spiel gewinnt, brauchen wir nichts weiter.\n\nKlicke auf die Speichern-Schaltfläche,
+        um das Szenario in der Datenbank zu speichern und die Konfigurationsdialoge zu schließen.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_23">Wie du siehst, ist die Play-Schaltfläche jetzt verfügbar – dein
+        Szenario ist gültig und kann zur Erkennung genutzt werden.\n\nKlicke darauf, um die Erkennung zu starten.</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_24">Es läuft, aber nichts passiert?\n\nDas ist normal: Es klickt erst,
+        wenn die Schaltfläche eine Zahl über 9000 anzeigt, erinnerst du dich? Drücke bei laufendem Szenario auf „Spiel starten"
+        und schau einfach zu, wie Klick\'r das Spiel für dich gewinnt!</string>
+
+    <string name="message_tutorial_number_conditions_static_value_step_25">Glückwunsch!\n\nDu weißt jetzt, wie man eine Zahl auf dem
+        Bildschirm erkennt.\nSchau dir die anderen Tutorials an, um mehr Anwendungsfälle zu entdecken.</string>
+
+</resources>

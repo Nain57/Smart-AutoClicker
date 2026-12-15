@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_timer_reached_conditions">Bei Timer erreicht</string>
+    <string name="item_desc_tutorial_timer_reached_conditions">Lerne, eine Action in einem bestimmten Zyklus auszulösen.</string>
+    <string name="message_game_tutorial_timer_reached_conditions">Klicke 5 Sekunden lang jede Sekunde auf die Schaltfläche. Versuche,
+        gleichmäßig zu bleiben, um einen höheren Score zu bekommen!</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_1">Willkommen beim Tutorial zur Bedingung „Timer erreicht"!
+        \n\nHier versuchst du, eine Action in einem bestimmten Zyklus auszulösen. Du kannst zuerst versuchen, das Spiel zu gewinnen, oder
+        direkt zur Szenario-Konfiguration springen, um es zu automatisieren.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_2">Die Trigger-Events liegen in einer eigenen Liste, getrennt von den
+        Screen-Events – klicke auf das Trigger-Event-Symbol, um sie zu öffnen.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_3">Klicke jetzt auf „Erstellen", um ein neues Trigger-Event zu erstellen.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_4">Wie du siehst, ist der Aufbau des Trigger-Events
+        ungefähr derselbe wie beim Screen-Event. Zuerst müssen wir festlegen, wann wir unsere Actions ausführen wollen. \n\nKlicke
+        auf das Feld „Trigger-Bedingungen", um die Bedingungsliste zu öffnen.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_5">Die Liste ist noch leer. Klicke auf die Erstellen-
+        Schaltfläche, um eine neue Trigger-Bedingung zu erstellen.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_6">Um das Spiel zu gewinnen, müssen wir zu einem bestimmten Zeitpunkt klicken,
+        also wähle den Bedingungstyp „Timer erreicht".</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_7">Die Bedingung „Timer erreicht" gilt als erfüllt,
+        nachdem eine bestimmte Zeit vergangen ist. Wir wollen jede Sekunde klicken, also nutzen wir 1000 ms. \n\nDas Tutorial
+        geht weiter, sobald du 1000 im Feld \"Nach\" eingibst.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_8">Standardmäßig werden Bedingungen „Timer erreicht"
+        nur einmal ausgelöst, aber hier wollen wir jede Sekunde klicken, nicht nur eine Sekunde nach dem Start. \n\nKlicke auf das
+        Kontrollkästchen, um den Timer der Bedingung nach dem Erreichen neu zu starten.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_9">Unsere Bedingung ist jetzt so konfiguriert, dass sie
+        jede Sekunde erfüllt ist. Bedenke, dass die anderen Elemente deines Szenarios trotzdem verarbeitet werden müssen – ein Szenario
+        mit vielen aktiven Events kann diese Bedingung also verzögern. \n\nKlicke auf „Speichern", um den Dialog zu schließen und zur
+        Trigger-Bedingungsliste zurückzukehren.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_10">Das sind alle Bedingungen, die wir brauchen. Schließe den
+        Dialog, um zur Trigger-Event-Konfiguration zurückzukehren.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_11">Jetzt weiß das Event, wann es seine Actions auslösen soll, aber
+        wir müssen noch festlegen, was ausgelöst wird. Klicke auf das Feld „Actions", um die Action-Liste anzuzeigen.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_12">Wenn die Bedingung erfüllt ist (also jede Sekunde),
+        müssen wir auf die Spiel-Schaltfläche klicken. Erstelle einfach eine neue Klick-Action und setze ihre Position auf die Spiel-Schaltfläche.
+        \n\nDas Tutorial geht weiter, sobald du mit deinem erstellten Event zur Event-Liste zurückkehrst.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_13">Unser Trigger-Event weiß jetzt, wann es handeln soll und was zu tun ist;
+        wir können also unser Szenario speichern und versuchen, das Spiel zu gewinnen. \n\nDas Tutorial geht weiter, sobald du das Szenario speicherst.</string>
+
+    <string name="message_tutorial_timer_reached_conditions_step_14">Starte jetzt das Spiel neu, starte dein Szenario und schau zu,
+        wie Klick\'r das Spiel für dich gewinnt!</string>
+</resources>

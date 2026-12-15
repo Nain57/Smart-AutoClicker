@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <string name="item_title_tutorial_counters_basics">Zähler-Grundlagen</string>
+    <string name="item_desc_tutorial_counters_basics">Lerne, wie du die Action „Zähler ändern" und die Bedingung „Zählerstand
+        erreicht" nutzt.</string>
+    <string name="message_game_tutorial_counters_basics">Klicke 10-mal auf das blaue Ziel und dann einmal auf das rote
+        Ziel</string>
+
+    <string name="message_tutorial_counters_basics_step_1">Willkommen beim Zähler-Tutorial!
+        \n\nHier automatisierst du ein Spiel, in dem du 10-mal auf das blaue Ziel klickst und dann einmal auf das rote Ziel,
+        um deinen Zählerstand zu bestätigen und 10 Punkte zu verdienen. Du kannst das Spiel zuerst ausprobieren oder direkt
+        in die Szenario-Konfiguration einsteigen.</string>
+
+    <string name="message_tutorial_counters_basics_step_2">Zuerst brauchen wir ein Screen-Event, das das blaue
+        Ziel erkennt und darauf klickt. \n\nKlicke auf „Event erstellen", um zu beginnen.</string>
+
+    <string name="message_tutorial_counters_basics_step_3">Fangen wir an, indem wir eine Bedingung zum Erkennen des blauen Ziels
+        hinzufügen. Klicke auf das Feld „Bedingungen", um die Bedingungsliste zu öffnen und diese Bedingung zu erstellen.
+        \n\nDas Tutorial geht weiter, sobald deine Bedingung erstellt ist.</string>
+
+    <string name="message_tutorial_counters_basics_step_4">Gut! Klicke jetzt auf das Feld „Actions", um die Actions hinzuzufügen,
+        die ausgeführt werden, wenn das blaue Ziel erkannt wird.</string>
+
+    <string name="message_tutorial_counters_basics_step_5">Zuerst brauchen wir eine Klick-Action, um auf das blaue Ziel zu tippen.
+        Klicke auf die Erstellen-Schaltfläche, um eine neue Action hinzuzufügen.</string>
+
+    <string name="message_tutorial_counters_basics_step_6">Konfiguriere den Klick so, dass er auf das blaue Ziel tippt, und speichere
+        die Action. \n\nDas Tutorial geht weiter, sobald der Klick gespeichert ist.</string>
+
+    <string name="message_tutorial_counters_basics_step_7">Wir müssen auch zählen, wie oft wir auf
+        das blaue Ziel geklickt haben. Das gelingt mit der Action „Zähler ändern", indem wir bei jedem Klick eins addieren.
+        \n\nKlicke erneut auf die Erstellen-Schaltfläche, um eine zweite Action hinzuzufügen.</string>
+
+    <string name="message_tutorial_counters_basics_step_8">Wähle die Action „Zähler ändern", um einen Zähler jedes
+        Mal zu erhöhen, wenn auf das blaue Ziel geklickt wird.</string>
+
+    <string name="message_tutorial_counters_basics_step_9">Zuerst müssen wir wählen, welcher Zähler aktualisiert wird. Klicke auf
+        „Zähler auswählen", um die Zählerliste zu öffnen.</string>
+
+    <string name="message_tutorial_counters_basics_step_10">Die Liste ist noch leer. Klicke auf die Erstellen-Schaltfläche, um
+        einen neuen Zähler zu erstellen. Gib ihm einen Namen (z. B. "Blaue Klicks"), behalte den Startwert 0 und speichere und wähle ihn dann aus.</string>
+
+    <string name="message_tutorial_counters_basics_step_11">Konfiguriere jetzt, wie sich der Zähler bei jedem Klick auf das blaue
+        Ziel ändert. \n\nSetze den Operator auf + und den Wert auf 1, sodass der Zähler bei jedem Klick um 1 steigt.
+        \n\nSpeichere dann die Action und kehre zum Event-Dialog zurück.</string>
+    <string name="message_tutorial_counters_basics_step_11_secondary">Der Wert kann eine feste Zahl oder der aktuelle
+        Wert eines anderen Zählers sein.</string>
+
+    <string name="message_tutorial_counters_basics_step_12">Super! Dieses Screen-Event klickt jetzt bei jeder Erkennung auf das blaue
+        Ziel und erhöht deinen Zähler. \n\nSpeichere das Event, um zum Szenario zurückzukehren.</string>
+
+    <string name="message_tutorial_counters_basics_step_13">Jetzt brauchen wir ein Event, das reagiert, wenn der Zähler
+        10 erreicht. Diese Art von Event wird nicht vom Bildschirm ausgelöst, es ist ein Trigger-Event.
+        \n\nKlicke auf den Tab „Trigger-Events", um die Trigger-Event-Liste zu öffnen.</string>
+
+    <string name="message_tutorial_counters_basics_step_14">Klicke auf die Erstellen-Schaltfläche, um ein neues Trigger-Event hinzuzufügen.</string>
+
+    <string name="message_tutorial_counters_basics_step_15">Wie ein Screen-Event braucht ein Trigger-Event Bedingungen.
+        Klicke auf das Feld „Bedingungen", um die Bedingungsliste zu öffnen und eine neue Trigger-Bedingung zu erstellen.</string>
+
+    <string name="message_tutorial_counters_basics_step_16">Wähle den Bedingungstyp „Zählerstand erreicht", um dieses
+        Event auszulösen, wenn ein Zähler einen bestimmten Wert erreicht.</string>
+
+    <string name="message_tutorial_counters_basics_step_17">Wähle den Zähler, den du vorhin erstellt hast (der die
+        blauen Klicks zählt), um ihn als Trigger zu nutzen.</string>
+
+    <string name="message_tutorial_counters_basics_step_18">Stelle jetzt den Vergleich so ein, dass die Bedingung erfüllt ist,
+        wenn der Zähler 10 entspricht. Es gibt mehrere Vergleichsoperatoren, hier müssen wir auf Gleichheit prüfen, wähle
+        also \"=\". Gib dann 10 als Wert ein, speichere die Bedingung und kehre zum Event-Dialog zurück.</string>
+    <string name="message_tutorial_counters_basics_step_18_secondary">Der Vergleichswert kann eine feste Zahl
+        oder der aktuelle Wert eines anderen Zählers sein.</string>
+
+    <string name="message_tutorial_counters_basics_step_19">Bedingung gesetzt! Jetzt müssen wir festlegen, was passiert, wenn
+        der Zähler 10 erreicht. Klicke auf das Feld „Actions", um die Action-Liste zu öffnen.</string>
+
+    <string name="message_tutorial_counters_basics_step_20">Erstelle zuerst eine Klick-Action und platziere sie manuell auf dem
+        roten Ziel, um den Zählerstand zu bestätigen.</string>
+
+    <string name="message_tutorial_counters_basics_step_21">Konfiguriere den Klick so, dass er auf das rote Ziel tippt, und speichere
+        die Action. Beachte, dass in einem Trigger-Event die Klickposition immer manuell gesetzt werden muss. \n\nDas Tutorial geht weiter,
+        sobald der Klick gespeichert ist.</string>
+
+    <string name="message_tutorial_counters_basics_step_22">Erstelle jetzt eine zweite Action, um den Zähler zurückzusetzen. Klicke erneut
+        auf die Erstellen-Schaltfläche und wähle die Action „Zähler ändern".</string>
+
+    <string name="message_tutorial_counters_basics_step_23">Wir wollen den Zähler der blauen Klicks auf 0 setzen, wähle also zuerst
+        den Zähler der blauen Klicks aus.</string>
+
+    <string name="message_tutorial_counters_basics_step_24">Setze den Operator auf = und den Wert auf 0, um den
+        Zähler nach jeder Bestätigung zurückzusetzen. Speichere dann die Action und kehre zum Event-Dialog zurück.</string>
+
+    <string name="message_tutorial_counters_basics_step_25">Dieses Trigger-Event klickt auf das rote Ziel und setzt den
+        Zähler jedes Mal zurück, wenn 10 blaue Klicks gezählt sind. Die Trigger-Event-Liste wird zwischen jedem Screen-Frame ausgeführt,
+        vor der Screen-Event-Liste – sobald der Zähler also 10 erreicht, läuft dieses Event sofort: Das rote Ziel wird
+        geklickt und der Zähler zurückgesetzt, bereit für den nächsten Durchlauf. \n\nSpeichere das Event, um zum Szenario zurückzukehren.</string>
+
+    <string name="message_tutorial_counters_basics_step_26">Das Szenario ist vollständig! Es klickt auf das blaue Ziel,
+        zählt jeden Klick und bestätigt alle 10 Klicks mit dem roten Ziel – und beginnt von vorn. \n\nSpeichere das Szenario, um
+        deine Konfiguration anzuwenden.</string>
+
+    <string name="message_tutorial_counters_basics_step_27">Alles ist bereit! Starte das Szenario, starte dann das
+        Spiel und schau zu, wie Klick\'r das Zählen für dich übernimmt.</string>
+
+    <string name="message_tutorial_counters_basics_step_28">Gut gemacht! Du hast gelernt, mit Zählern Werte über mehrere
+        Events hinweg zu verfolgen. \n\nZusammen mit der Action „Zähler ändern" und der Bedingung „Zählerstand erreicht"
+        kannst du jetzt Automatisierungen bauen, die auf wiederkehrende Muster reagieren.</string>
+
+</resources>

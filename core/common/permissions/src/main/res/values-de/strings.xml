@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2023 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!--
+      - Titles for the dialogs displayed from the activity.
+      - Regular Android dialog title characters size.
+      -->
+    <string name="dialog_title_permission_accessibility">Bedienungshilfen-Dienst</string>
+    <string name="dialog_title_permission_notification">Benachrichtigung</string>
+    <string name="dialog_title_permission_mandatory_denied">Berechtigung verweigert</string>
+    <string name="dialog_title_permission_overlay">Overlay</string>
+
+    <!--
+      - Messages.
+      - Views handles any length here, so no limitations.
+      -->
+    <string name="message_permission_desc_overlay">Die Overlay-Berechtigung wird benötigt, um die Oberfläche von Klick\'r
+        über den Apps anzuzeigen, die du automatisieren möchtest – so kannst du dein Szenario konfigurieren, ohne die
+        andere App zu beenden.</string>
+    <string name="message_permission_desc_accessibility">Die Berechtigung für den Bedienungshilfen-Dienst erlaubt es Klick\'r,
+        Gesten auf deinem Bildschirm auszuführen. Diese Berechtigung ist erforderlich, um die Klicks und Gesten auszuführen,
+        die du in deinen Automatisierungs-Szenarien erstellst.\n\nKlick\'r sammelt keine Daten.\n\nUm die Berechtigung für den
+        Bedienungshilfen-Dienst zu erteilen, tippe auf die Schaltfläche unten.</string>
+    <string name="message_permission_desc_notification">Optional: Zeigt die Benachrichtigung an, während die App läuft,
+        damit du einfach zum Szenario-Auswahlbildschirm zurückkehren kannst.</string>
+    <string name="message_permission_mandatory_denied">Diese Berechtigung ist für Klick\'r erforderlich.
+        Ohne sie kann die App nicht korrekt funktionieren.</string>
+
+    <!--
+      - TextButton content.
+      - Should be short and concise.
+      -->
+    <string name="button_request_permission">Berechtigung erteilen</string>
+    <string name="button_deny">Ablehnen</string>
+
+</resources>

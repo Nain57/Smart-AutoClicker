@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="item_title_tutorial_events_state">Ungenutzte Events deaktivieren</string>
+    <string name="item_desc_tutorial_events_state">Ändere den Zustand mehrerer Events, um ein komplexes Szenario zu optimieren.</string>
+    <string name="message_game_tutorial_events_state">Klicke der Reihe nach auf die Ziele: blau, rot, grün und dann gelb.</string>
+
+    <string name="message_tutorial_events_state_step_1">Neues Spiel! Diesmal musst du der Reihe nach auf vier farbige Ziele
+        klicken: zuerst blau, dann rot, dann grün und zuletzt gelb. \n\nDu kannst das Spiel zuerst ausprobieren, um zu sehen, wie es
+        funktioniert, oder direkt die Szenario-Konfiguration öffnen, um es zu automatisieren.</string>
+
+    <string name="message_tutorial_events_state_step_2">Wir müssen vier verschiedene Ziele erkennen, eines pro Farbe.
+        Wir erstellen ein Event pro Ziel. \n\nFang mit dem blauen Ziel an: Erstelle ein neues Event, das es im
+        Spielbereich erkennt und darauf klickt.</string>
+
+    <string name="message_tutorial_events_state_step_3">Bei mehreren Events ist es wichtig, deren Namen anzupassen,
+        um den Überblick zu behalten. Gib diesem Event einen klaren Namen wie \"Blaues Ziel\", damit du es später
+        leicht im Szenario wiederfindest. \n\nWenn du fertig bist, erstelle eine neue Bild-Bedingung und nimm das
+        blaue Ziel auf.</string>
+
+    <string name="message_tutorial_events_state_step_4">Da sich das Ziel bewegt, musst du den Erkennungstyp auf
+        \"Erkennungsbereich\" setzen und dann den Spielbereich auswählen. \n\nSobald der Bereich korrekt konfiguriert ist, speichere ihn und kehre
+        zum Event-Dialog zurück.</string>
+
+    <string name="message_tutorial_events_state_step_5">Deine Bedingung ist gesetzt, jetzt brauchen wir eine Klick-Action, damit das Event
+        auf das erkannte Ziel klickt. \n\nErstelle eine neue Klick-Action, um fortzufahren.</string>
+
+    <string name="message_tutorial_events_state_step_6">Das Ziel bewegt sich, wir können also keine feste Position definieren.
+        Setze das Feld \"Klicken auf\" auf \"Auf die erkannte Bedingung klicken\" und wähle deine Bedingung für das blaue Ziel. So landet der Klick immer
+        genau dort, wo das Ziel auf dem Bildschirm gefunden wurde.\n\nSobald die Bedingung ausgewählt ist, speichere den Klick und kehre
+        zum Event-Dialog zurück.</string>
+
+    <string name="message_tutorial_events_state_step_7">Das Event für das blaue Ziel ist fertig! Erstelle jetzt auf dieselbe Weise
+        ein Event für das rote Ziel: im Spielbereich erkennen und darauf klicken. Das Tutorial geht weiter, sobald dein
+        Event für das rote Ziel gespeichert ist.</string>
+
+    <string name="message_tutorial_events_state_step_8">Super! Erstelle jetzt dasselbe Event für das grüne Ziel. Das
+        Tutorial geht weiter, sobald dein Event für das grüne Ziel gespeichert ist.</string>
+
+    <string name="message_tutorial_events_state_step_9">Fast geschafft! Erstelle ein letztes Event für das gelbe Ziel. Das
+        Tutorial geht weiter, sobald dein Event für das gelbe Ziel gespeichert ist.</string>
+
+    <string name="message_tutorial_events_state_step_10">Alle vier Events sind fertig. Da wir sie in der Reihenfolge des
+        Spielablaufs angelegt haben, stimmen ihre Prioritäten. \n\nSpeichere dein Szenario und teste es gegen das Spiel, um zu
+        sehen, wie es läuft.</string>
+
+    <string name="message_tutorial_events_state_step_11">Das Szenario erkennt Ziele und klickt darauf, ist aber
+        vermutlich zu langsam, um zu gewinnen. \n\nMomentan sind alle vier Events gleichzeitig aktiv, also prüft das Szenario
+        in jedem Frame blau, dann rot, dann grün, dann gelb – egal welches Ziel gerade geklickt wurde. Das kostet wertvolle
+        Zeit! \n\nÖffne die Szenario-Konfiguration, um zu erfahren, wie du das verbessern kannst.</string>
+
+    <string name="message_tutorial_events_state_step_12">Jedes Event hat einen Anfangs-Zustand: Es kann aktiviert oder
+        deaktiviert starten. Im Moment sind alle vier Events aktiviert, also werden alle in jedem Frame geprüft. \n\nDie Lösung ist,
+        nur das Event des aktuellen Ziels aktiv zu lassen und die übrigen zu deaktivieren. Wenn ein Ziel geklickt wird, aktiviert
+        sein Event das nächste Ziel und deaktiviert alle anderen. \n\nBeginnen wir mit dem Event des blauen Ziels.</string>
+
+    <string name="message_tutorial_events_state_step_13">Das blaue Ziel ist das erste, also sollte sein Event
+        aktiviert starten; hier ist keine Änderung nötig. \n\nWir müssen nur eine Action \"Event-Zustand ändern\" hinzufügen, damit beim Klick
+        auf das blaue Ziel das Event des roten Ziels aktiviert und die anderen deaktiviert werden. Tippe auf den Actions-Bereich, um
+        diese Action hinzuzufügen.</string>
+
+    <string name="message_tutorial_events_state_step_14">Wähle den Action-Typ \"Event-Zustand ändern\".</string>
+
+    <string name="message_tutorial_events_state_step_15">Diese Action erlaubt dir, den Zustand jedes Events in deinem
+        Szenario zu ändern, wenn dieses Event ausgelöst wird. Tippe auf das Feld \"Keine Änderungen\", um auszuwählen, welche Events
+        geändert werden.</string>
+
+    <string name="message_tutorial_events_state_step_16">Für jedes Event in der Liste kannst du einen von drei Zuständen setzen:
+        \n• Aktivieren: Das Event wird aktiv und in jedem Frame geprüft \n• Deaktivieren: Das Event wird inaktiv
+        und komplett übersprungen \n• Umkehren: wechselt bei jedem Mal zwischen aktiv und inaktiv \n\nDa gerade auf blau
+        geklickt wurde, aktiviere das Event des roten Ziels und deaktiviere alle anderen. Tippe auf Weiter, wenn du fertig bist.</string>
+    <string name="message_tutorial_events_state_step_16_secondary">Jede Event-Zeile zeigt drei Optionen: Aktivieren, Deaktivieren
+        und Umschalten. Tippe auf die, die angewendet werden soll, wenn diese Action ausgeführt wird.</string>
+
+    <string name="message_tutorial_events_state_step_17">Perfekt! Speichere das Event des blauen Ziels.</string>
+
+    <string name="message_tutorial_events_state_step_18">Öffne jetzt das Event des roten Ziels in der Liste, um es genauso zu
+        konfigurieren.</string>
+
+    <string name="message_tutorial_events_state_step_19">Anders als das Event des blauen Ziels sollte dieses Event beim
+        Szenario-Start nicht aktiv sein, da sein Ziel nicht das erste ist. Ändere seinen Anfangs-Zustand auf Deaktiviert.</string>
+
+    <string name="message_tutorial_events_state_step_20">Füge jetzt eine Action \"Event-Zustand ändern\" hinzu, damit beim Klick
+        auf dieses Ziel das Event des nächsten Ziels aktiviert und die anderen deaktiviert werden. Tippe auf den Actions-Bereich.</string>
+
+    <string name="message_tutorial_events_state_step_21">Setze die Schalter: grünes Ziel aktivieren, alle
+        anderen deaktivieren. Tippe auf Weiter, wenn du fertig bist.</string>
+
+    <string name="message_tutorial_events_state_step_22">Gut gemacht! Öffne jetzt das Event des grünen Ziels, um es genauso zu
+        konfigurieren.</string>
+
+    <string name="message_tutorial_events_state_step_23">Auch das grüne Ziel sollte beim Start nicht aktiv sein.
+        Ändere seinen Anfangs-Zustand auf Deaktiviert.</string>
+
+    <string name="message_tutorial_events_state_step_24">Füge jetzt eine Action \"Event-Zustand ändern\" hinzu, damit beim Klick
+        auf das grüne Ziel das Event des gelben Ziels aktiviert und die anderen deaktiviert werden. Tippe auf den Actions-Bereich.</string>
+
+    <string name="message_tutorial_events_state_step_25">Setze die Schalter: gelbes Ziel aktivieren, alle
+        anderen deaktivieren. Tippe auf Weiter, wenn du fertig bist.</string>
+
+    <string name="message_tutorial_events_state_step_26">Fast fertig! Öffne das Event des gelben Ziels, um die
+        Konfiguration abzuschließen.</string>
+
+    <string name="message_tutorial_events_state_step_27">Das gelbe Ziel ist das letzte in der Reihenfolge, es sollte
+        also auch deaktiviert starten. Ändere seinen Anfangs-Zustand auf Deaktiviert.</string>
+
+    <string name="message_tutorial_events_state_step_28">Füge auch dem Event des gelben Ziels eine Action \"Event-Zustand ändern\" hinzu.
+        Wenn gelb geklickt wird, wollen wir zum Anfang zurückspringen: blaues Ziel aktivieren, alle
+        anderen deaktivieren. Tippe auf den Actions-Bereich.</string>
+
+    <string name="message_tutorial_events_state_step_29">Setze die Schalter: blaues Ziel aktivieren, alle
+        anderen deaktivieren. So läuft die Reihenfolge endlos weiter. Tippe auf Weiter, wenn du fertig bist.</string>
+
+    <string name="message_tutorial_events_state_step_30">Alle Events sind jetzt vollständig konfiguriert. Speichere dein Szenario, um
+        die Änderungen anzuwenden.</string>
+
+    <string name="message_tutorial_events_state_step_31">Alle Events sind konfiguriert! Speichere dein Szenario und starte
+        dann das Spiel. Denk daran, dein Szenario vor dem Spiel zu starten. \n\nDa unser Szenario einen internen Zustand hat,
+        musst du es bei jedem Neustart des Spiels neu starten, damit es nicht auf das letzte Ziel der
+        vorherigen Spielsitzung wartet. Das lässt sich leicht automatisieren, indem du erkennst, ob die Start-Schaltfläche sichtbar ist, und die
+        Event-Zustände zurücksetzt.</string>
+
+    <string name="message_tutorial_events_state_step_32">Gewonnen! \n\nIndem du steuerst, welche Events zu einem
+        bestimmten Zeitpunkt aktiv sind, weiß das Szenario immer genau, nach welchem Ziel es als nächstes suchen muss – kein Frame wird
+        für Ziele außerhalb der Reihenfolge verschwendet. \n\nSo erlaubt dir die Action „Event umschalten", sequenzielle und zustandsgesteuerte
+        Automatisierungen zu bauen.</string>
+</resources>

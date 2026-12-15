@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="tutorial_category_root_name">Tutorials</string>
+    <string name="tutorial_category_root_desc_long">Die Automatisierung mit Klick\'r basiert auf dem, was auf deinem Bildschirm angezeigt wird –
+        das unterscheidet sie deutlich von einem klassischen zeitgesteuerten Auto-Clicker.\n\nLerne hier, wie du sie benutzt.</string>
+
+    <string name="tutorial_category_basics_name">Szenario-Grundlagen</string>
+    <string name="tutorial_category_basics_desc_short">Lerne, wie du die einzelnen Elemente eines Szenarios benutzt</string>
+    <string name="tutorial_category_basics_desc_long">Ein Szenario ist das Wurzelelement deines Automatisierungs-Skripts. Es
+        enthält eine Liste von Screen-Events und eine Liste von Trigger-Events.\nEin Event ist eine Liste von
+        Screen-Bedingungen/Trigger-Bedingungen, die erfüllt sein müssen, um eine Liste von Actions auszuführen.\n\nLerne hier, wie du
+        die einzelnen Elemente eines Szenarios benutzt.</string>
+
+    <string name="tutorial_category_screen_condition_name">Screen-Bedingungen</string>
+    <string name="tutorial_category_screen_condition_desc_short">Prüfe, was auf deinem Bildschirm angezeigt wird</string>
+    <string name="tutorial_category_screen_condition_desc_long">Eine Screen-Bedingung ist der \"Wenn\"-Teil deines Screen-Events:
+        Wenn die Screen-Bedingungen eines Events erfüllt sind, werden die Actions dieses Events ausgeführt.\nDamit eine Screen-Bedingung
+        erfüllt ist, muss der Inhalt deines Gerätebildschirms einer bestimmten Farbe, einem Bild, einem Text oder einer Zahl entsprechen.
+        \n\nLerne hier anhand einfacher interaktiver Beispiele, wie du sie verwendest.</string>
+
+    <string name="tutorial_category_color_condition_name">Farb-Bedingungen</string>
+    <string name="tutorial_category_color_condition_desc_short">Prüfe, ob eine bestimmte Farbe angezeigt wird</string>
+    <string name="tutorial_category_color_condition_desc_long">Eine Farb-Bedingung prüft die Farbe eines bestimmten Pixels
+        auf deinem Bildschirm und vergleicht sie mit einer Zielfarbe. Sie ist der leichteste Bedingungstyp, ohne
+        Bildverarbeitung.\n\nLerne hier, wie du damit auf Farbänderungen auf deinem Bildschirm reagierst.</string>
+
+    <string name="tutorial_category_image_condition_name">Bild-Bedingungen</string>
+    <string name="tutorial_category_image_condition_desc_short">Prüfe, ob ein bestimmtes Bild angezeigt wird</string>
+    <string name="tutorial_category_image_condition_desc_long">Eine Bild-Bedingung macht einen Screenshot eines Teils
+        deines Bildschirms und sucht ihn später wieder – an einer exakten Position, überall auf dem Bildschirm oder innerhalb eines definierten
+        Bereichs. Ein Schwellenwert steuert, wie streng die Übereinstimmung sein muss.\n\nLerne hier, wie du damit auf Bilder
+        reagierst, die auf deinem Bildschirm erscheinen.</string>
+
+    <string name="tutorial_category_number_condition_name">Zahlen-Bedingungen</string>
+    <string name="tutorial_category_number_condition_desc_short">Prüfe, ob eine bestimmte Zahl angezeigt wird</string>
+    <string name="tutorial_category_number_condition_desc_long">Eine Zahlen-Bedingung liest eine Zahl, die in einem definierten
+        Bereich deines Bildschirms angezeigt wird, und vergleicht sie mit einem festen Wert oder einem Zähler – mit Operatoren wie gleich, größer
+        als oder kleiner als.\n\nLerne hier, wie du damit auf numerische Werte auf deinem Bildschirm reagierst.</string>
+
+    <string name="tutorial_category_text_condition_name">Text-Bedingungen</string>
+    <string name="tutorial_category_text_condition_desc_short">Prüfe, ob ein bestimmter Text angezeigt wird</string>
+    <string name="tutorial_category_text_condition_desc_long">Eine Text-Bedingung liest Text, der in einem definierten Bereich
+        deines Bildschirms angezeigt wird, und prüft, ob er einem bestimmten Wert entspricht.\n\nLerne hier, wie du damit auf Text
+        reagierst, der auf deinem Bildschirm erscheint.</string>
+
+    <string name="tutorial_category_counters_name">Zähler</string>
+    <string name="tutorial_category_counters_desc_short">Numerische Werte in deinem Szenario verwalten und nutzen.</string>
+    <string name="tutorial_category_counters_desc_long">Ein Zähler ist eine benannte numerische Variable innerhalb deines Szenarios.
+        Sie startet mit einem Anfangswert und kann von Bedingungen oder Actions gelesen und durch die
+        Action „Zähler ändern" geschrieben werden.\n\nLerne hier, wie du mit Zählern intelligentere Automatisierungs-Skripts baust.</string>
+
+    <string name="tutorial_category_combine_conditions_name">Bedingungen kombinieren</string>
+    <string name="tutorial_category_combine_conditions_desc_short">Trigger-Events mit mehreren Bedingungen zusammen auslösen.
+    </string>
+    <string name="tutorial_category_combine_conditions_desc_long">Jedes Event hat einen Bedingungsoperator: AND verlangt, dass alle
+        Bedingungen erfüllt sind, OR verlangt mindestens eine. Das Mischen von Bedingungstypen und Operatoren erlaubt dir,
+        komplexe reale Szenarien abzubilden.\n\nLerne hier, wie du Bedingungen effektiv kombinierst.</string>
+
+    <string name="tutorial_category_trigger_condition_name">Trigger-Bedingungen</string>
+    <string name="tutorial_category_trigger_condition_desc_short">Prüfe den Zustand des Szenarios</string>
+    <string name="tutorial_category_trigger_condition_desc_long">Eine Trigger-Bedingung ist der \"Wenn\"-Teil eines Trigger-Events:
+        Sie wird durch nicht-visuelle Signale ausgelöst – etwa einen ablaufenden Timer, einen Zähler, der einen Wert erreicht, oder einen
+        empfangenen Android-Broadcast.\n\nLerne hier, wie du damit zeit- oder zustandsgesteuerte
+        Automatisierungsabläufe baust.</string>
+
+    <string name="tutorial_category_action_name">Actions</string>
+    <string name="tutorial_category_action_desc_short">Führe etwas aus, sobald deine Bedingungen erfüllt sind</string>
+    <string name="tutorial_category_action_desc_long">Eine Action wird ausgeführt, wenn die Bedingungen eines Events erfüllt sind.
+        Actions reichen von Gesten (Klick, Geste) über Ablaufsteuerung (Event umschalten, Zähler ändern, Warten) bis zu System-
+        Interaktionen (Intent, Benachrichtigung, System-Action, Text schreiben).\n\nLerne hier, wie du jeden Action-Typ nutzt, um
+        deine Automatisierungs-Skripts zu bauen.</string>
+
+    <string name="tutorial_category_click_action_name">Klick</string>
+    <string name="tutorial_category_click_action_desc_short">Tippe an eine feste Position oder auf eine erkannte Bedingung</string>
+    <string name="tutorial_category_click_action_desc_long">Eine Klick-Action simuliert ein Tippen an einer festen Koordinate oder
+        in der Mitte einer erkannten Bedingung. Du kannst die Druckdauer konfigurieren, um lange Drücke zu simulieren.
+        \n\nLerne hier, wie du damit mit deinem Bildschirm interagierst.</string>
+
+    <string name="tutorial_category_gesture_action_name">Geste</string>
+    <string name="tutorial_category_gesture_action_desc_short">Führe eine komplexe Geste auf dem Bildschirm aus</string>
+    <string name="tutorial_category_gesture_action_desc_long">Eine Gesten-Action simuliert die Bewegungen eines oder mehrerer Finger
+        auf dem Bildschirm. Du kannst bis zu fünf Finger konfigurieren, die gleichzeitig ausgeführt werden.
+        \n\nLerne hier, wie du damit mit deinem Bildschirm interagierst.</string>
+
+    <string name="tutorial_category_pause_action_name">Warten</string>
+    <string name="tutorial_category_pause_action_desc_short">Warte eine bestimmte Dauer, bevor die nächste Action ausgeführt wird</string>
+    <string name="tutorial_category_pause_action_desc_long">Eine Warten-Action verzögert die Ausführung um eine konfigurierte
+        Dauer. Sie ist nützlich, um zwischen zwei Actions eine Pause einzufügen, wenn die App Zeit braucht, um zu reagieren.
+        \n\nLerne hier, wie du damit das Tempo deiner Automatisierungs-Skripts steuerst.</string>
+
+    <string name="tutorial_category_intent_action_name">Intent</string>
+    <string name="tutorial_category_intent_action_desc_short">Sende einen Android-Intent an eine andere App oder Komponente</string>
+    <string name="tutorial_category_intent_action_desc_long">Eine Intent-Action sendet einen Android-Intent – entweder als
+        Broadcast oder um eine Activity oder einen Service zu starten. Du kannst zusätzliche Schlüssel-Wert-Paare anhängen, um Daten mit dem
+        Intent zu übergeben.\n\nLerne hier, wie du damit Aktionen in anderen Anwendungen auslöst.</string>
+
+    <string name="tutorial_category_change_counter_action_name">Zähler ändern</string>
+    <string name="tutorial_category_change_counter_action_desc_short">Einen Wert eines Zählers setzen, addieren oder subtrahieren</string>
+    <string name="tutorial_category_change_counter_action_desc_long">Eine Zähler-ändern-Action verändert eine benannte Zähler-
+        Variable, indem sie auf einen festen Wert gesetzt, etwas addiert oder etwas subtrahiert wird. Zähler können dann von
+        Bedingungen oder anderen Actions gelesen werden.\n\nLerne hier, wie du damit den Zustand in deinem Szenario verwaltest.</string>
+
+    <string name="tutorial_category_change_event_state_action_name">Event-Zustand ändern</string>
+    <string name="tutorial_category_change_event_state_action_desc_short">Aktiviere, deaktiviere oder schalte ein oder mehrere Events um</string>
+    <string name="tutorial_category_change_event_state_action_desc_long">Eine Event-Zustand-ändern-Action aktiviert, deaktiviert
+        oder schaltet zur Laufzeit ein oder mehrere Events um. So kannst du mehrstufige Abläufe bauen, bei denen frühere Schritte spätere steuern.
+        \n\nLerne hier, wie du damit den Ablauf deines Szenarios steuerst.</string>
+
+    <string name="tutorial_category_notification_action_name">Benachrichtigung</string>
+    <string name="tutorial_category_notification_action_desc_short">Eine System-Benachrichtigung anzeigen</string>
+    <string name="tutorial_category_notification_action_desc_long">Eine Benachrichtigungs-Action zeigt eine Android-System-
+        Benachrichtigung mit eigenem Titel und eigener Nachricht an. Sie ist nützlich, um den Benutzer zu warnen, wenn eine bestimmte Bedingung
+        erkannt wird.\n\nLerne hier, wie du damit Informationen anzeigst, während dein Szenario im Hintergrund läuft.</string>
+
+    <string name="tutorial_category_system_action_name">System-Action</string>
+    <string name="tutorial_category_system_action_desc_short">Eine globale Android-Navigationsaktion auslösen</string>
+    <string name="tutorial_category_system_action_desc_long">Eine System-Action löst eine globale Android-Navigations-
+        aktion aus, etwa Zurück, Home oder Letzte Apps. Diese Aktionen benötigen keine
+        Koordinaten und wirken auf Systemebene.\n\nLerne hier, wie du damit das Gerät während der Automatisierung navigierst.</string>
+
+    <string name="tutorial_category_write_text_action_name">Text schreiben</string>
+    <string name="tutorial_category_write_text_action_desc_short">Text in das fokussierte Eingabefeld einfügen</string>
+    <string name="tutorial_category_write_text_action_desc_long">Eine Text-schreiben-Action fügt einen konfigurierten String in
+        das aktuell fokussierte Eingabefeld ein – über den AccessibilityService. Das ist nützlich, um Formulare oder Such-
+        felder zu füllen, ohne einzelne Tastenanschläge zu simulieren.\n\nLerne hier, wie du damit während der Automatisierung Text eingibst.</string>
+
+    <string name="tutorial_category_combine_event_name">Events kombinieren</string>
+    <string name="tutorial_category_combine_event_desc_short">Mehrere Events für komplexe Ablaufsteuerung nutzen</string>
+    <string name="tutorial_category_combine_event_desc_long">Klick\'r erlaubt dir, mehrere Events zu koordinieren, um
+        fortgeschrittene Automatisierungsabläufe zu bauen. Indem du die Reihenfolge der Event-Auswertung steuerst und Events zur Laufzeit
+        aktivierst oder deaktivierst, kannst du komplexe, mehrstufige Szenarien erstellen.\n\nLerne hier, wie du Events effektiv kombinierst,
+        um die volle Kontrolle über deine Automatisierung zu bekommen.</string>
+
+    <string name="tutorial_category_events_priority_name">Event-Priorität</string>
+    <string name="tutorial_category_events_priority_desc_short">Steuere die Wichtigkeit deiner Events</string>
+    <string name="tutorial_category_events_priority_desc_long">Screen-Events werden in jeder Erkennungsrunde in Prioritätsreihenfolge ausgewertet.
+        Ein Event weiter oben in der Liste wird vor denen weiter unten geprüft – so legst du fest, welches
+        Event Vorrang hat, wenn mehrere gleichzeitig auslösen könnten.\n\nLerne hier, wie du Event-
+        Prioritäten setzt, um die Ausführungsreihenfolge deines Szenarios fein abzustimmen.</string>
+
+    <string name="tutorial_category_events_state_name">Event-Zustand</string>
+    <string name="tutorial_category_events_state_desc_short">Events dynamisch aktivieren oder deaktivieren.</string>
+    <string name="tutorial_category_events_state_desc_long">Events können zur Laufzeit mit der Action
+        „Event-Zustand ändern" aktiviert oder deaktiviert werden. So kannst du mehrstufige Automatisierungsabläufe bauen, bei denen frühere Schritte spätere steuern, oder
+        bei denen bestimmte Events nur unter bestimmten Bedingungen aktiv sind.\n\nLerne hier, wie du den Event-Zustand steuerst, um
+        fortgeschrittene Szenarien zu bauen.</string>
+
+</resources>

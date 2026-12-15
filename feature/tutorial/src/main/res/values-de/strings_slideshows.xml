@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="tutorial_slideshow_button_next">Weiter</string>
+    <string name="tutorial_slideshow_button_close">Schließen</string>
+
+
+    <!-- Image Condition Capture slideshow -->
+    <string name="tutorial_slideshow_image_condition_capture_title">Bildaufnahme</string>
+    <string name="tutorial_slideshow_image_condition_capture_desc">Tipps für optimale Bildaufnahmen</string>
+
+    <string name="tutorial_slideshow_image_condition_capture_step_1_text">Beim Aufnehmen für eine Bild-Bedingung
+        musst du sich ändernde Bereiche wie den Hintergrund vermeiden. Die Aufnahme sollte dem, was bei der Erkennung
+        angezeigt wird, so nah wie möglich entsprechen.\n\nVersuche immer, so nah wie möglich am Ziel aufzunehmen, das du
+        abgleichen möchtest, und trotzdem genug Details für die Erkennung zu behalten.\n\nHinweis: Du kannst die Aufnahme
+        mit einer Zwei-Finger-Geste zoomen, um den Bereich präziser zu steuern.</string>
+
+    <string name="tutorial_slideshow_image_condition_capture_step_2_text">Sei vorsichtig bei Bildern mit transparenten
+        Bereichen. Wenn sich der Hintergrund hinter der transparenten Fläche ändert, erkennt der Algorithmus die Änderungen
+        in Farbe oder Form und wertet das Bild nicht als erkannt. \n\nVersuche, transparente Teile in deiner Bedingung zu vermeiden
+        und trotzdem genug statische Details für die Erkennung zu behalten. Du kannst auch die Erkennungstoleranz ändern, um
+        mögliche Änderungen in kleinen transparenten Bereichen auszugleichen. \n\nWenn sich innerhalb des Ziels, das du
+        abgleichen möchtest, Text befindet, solltest du vielleicht eine Text-Bedingung verwenden, da diese weniger vom
+        Hintergrundrauschen beeinflusst wird.</string>
+
+    <string name="tutorial_slideshow_image_condition_capture_step_3_text">Die Bilderkennung ist genauer, wenn sie auf
+        Dinge angewendet wird, die viele Kanten haben. Sie ist auch schneller, wenn das Bild kleiner ist – aber die
+        Übereinstimmung sinkt, wenn das Bild zu klein ist und Details fehlen. Bedenke das beim Erstellen neuer Bild-
+        Bedingungen.\n\nWenn du versuchst, sehr kleine Dinge zu erkennen, solltest du stattdessen eine oder mehrere Farb-Bedingungen
+        verwenden – sie sind in solchen Fällen zuverlässiger und deutlich schneller.</string>
+
+
+    <!-- Image Condition Detection Area slideshow -->
+    <string name="tutorial_slideshow_image_condition_area_title">Erkennungsbereich</string>
+    <string name="tutorial_slideshow_image_condition_area_desc">Erfahre, wie er die Performance deines Szenarios beeinflusst</string>
+
+    <string name="tutorial_slideshow_image_condition_area_step_1_text">Beim Erstellen einer Bild-Bedingung kannst du über
+        den Erkennungstyp festlegen, wo auf dem Bildschirm die Erkennung stattfindet.\n\nStandardmäßig erkennt eine neue Bild-
+        Bedingung immer an derselben Stelle wie die Aufnahme. Das ist der schnellste Weg, ein Bild zu erkennen.
+        \n\nWenn das zu erkennende Bild an mehreren Stellen erscheinen kann, musst du eine der anderen
+        Optionen verwenden.</string>
+
+    <string name="tutorial_slideshow_image_condition_area_step_2_text">Wenn du \"Im Bereich\" auswählst, wird die Bereichsauswahl-
+        aktiviert – so kannst du einen Erkennungsbereich festlegen.\n\nStandardmäßig entspricht der Bereich dem Aufnahme-
+        bereich, aber du kannst ihn verschieben und vergrößern. Je größer der Bereich ist, desto langsamer wird die Erkennung – nimm
+        also möglichst nur die interessanten Teile des Bildschirms auf.</string>
+
+    <string name="tutorial_slideshow_image_condition_area_step_3_text">Die letzte Option, \"Ganzer Bildschirm\", setzt den
+        Erkennungsbereich auf den gesamten Bildschirm. \n\nDas ist mit Abstand der langsamste Erkennungstyp und sollte nur
+        als letzte Möglichkeit verwendet werden.</string>
+
+
+    <!-- Text Condition Detection Area slideshow -->
+    <string name="tutorial_slideshow_text_condition_area_title">Text-Erkennungsbereich</string>
+    <string name="tutorial_slideshow_text_condition_area_desc">Tipps für optimale Texterkennung</string>
+
+    <string name="tutorial_slideshow_text_condition_area_step_1_text">Beim Erkennen eines Textes auf dem Bildschirm musst du
+        einen Erkennungsbereich festlegen, der während der Erkennung nach Text durchsucht wird. \n\nBei statischem Text
+        sollte der Bereich nah am Text liegen, mit einem kleinen Rand drumherum. Der Text sollte die
+        Ränder des Bereichs nicht berühren, sonst sinkt die Erkennungsübereinstimmung deutlich. \n\nHinweis: Bei sehr kleinem Text
+        musst du möglicherweise die Erkennungsqualität deines Szenarios erhöhen, da eine höhere Auflösung die Erkennung
+        verbessert. </string>
+
+    <string name="tutorial_slideshow_text_condition_area_step_2_text">Wenn du einen Text erkennst, der an mehreren
+        Positionen erscheinen kann, nutze den kleinstmöglichen Erkennungsbereich. Je größer der Erkennungsbereich ist, desto langsamer
+        wird die Erkennung. \n\nWenn die verschiedenen Positionen bekannt und nicht zufällig sind, ist es oft schneller, getrennte Text-
+        Bedingungen pro Position zu nutzen, statt einer mit einem sehr großen Bereich. Du kannst deine Timings mit dem Debug-Bericht
+        testen, wenn du deine Szenario-Timings tiefgehend optimieren willst.</string>
+
+
+    <!-- Number Condition Detection Area slideshow -->
+    <string name="tutorial_slideshow_number_condition_area_title">Zahlen-Erkennungsbereich</string>
+    <string name="tutorial_slideshow_number_condition_area_desc">Tipps für optimale Zahlenerkennung</string>
+
+    <string name="tutorial_slideshow_number_condition_area_step_1_text">Die Tipps hier gelten wie bei der Text-Bedingung:
+        Beim Erkennen einer Zahl auf dem Bildschirm musst du einen Erkennungsbereich festlegen, der während der Erkennung
+        nach Zahlen durchsucht wird. \n\nBei einer statischen Zahl sollte der Bereich nah an der Zahl liegen, mit einem
+        kleinen Rand drumherum. Die Zahl sollte die Ränder des Bereichs nicht berühren, sonst sinkt die Erkennungsübereinstimmung
+        deutlich. \n\nHinweis: Bei sehr kleinen Zahlen musst du möglicherweise die Erkennungsqualität deines Szenarios erhöhen,
+        da eine höhere Auflösung deren Erkennung verbessert. </string>
+
+
+    <!--Screen Condition type selection -->
+    <string name="tutorial_slideshow_screen_condition_type_title">Screen-Bedingungstypen</string>
+    <string name="tutorial_slideshow_screen_condition_type_desc">Erfahre, welchen Typ du je nach Anwendungsfall nutzen solltest</string>
+
+    <string name="tutorial_slideshow_screen_condition_type_step_1_text">Die Farb-Bedingung ist der schnellste Weg, mit
+        Klick\'r etwas zu erkennen. Sie prüft einfach die Farbe eines Pixels auf deinem Bildschirm. \n\nDiese Bedingung ist praktisch,
+        wenn du einfache UI-Elemente erkennen willst – etwa eine Button-Farbe, einen abgeschlossenen Fortschrittsbalken oder kleine Änderungen.</string>
+
+    <string name="tutorial_slideshow_screen_condition_type_step_2_text">Die Bild-Bedingung ist langsamer als eine Farb-Bedingung,
+        erlaubt aber mehr Flexibilität bei der Erkennung von Bildschirminhalten. Die Ausführungszeit ist bei kleinen Bereichen
+        recht gering, kann aber bei größeren Bereichen deutlich steigen. \n\nDiese Bedingung ist praktisch,
+        wenn du klare Formen und Farben erkennen willst, etwa den Inhalt einer Karte oder ein Icon.</string>
+
+    <string name="tutorial_slideshow_screen_condition_type_step_3_text">Text-Bedingungen und Zahlen-Bedingungen nutzen
+        denselben Erkennungsprozess. \n\nDie Texterkennung ist der langsamste Erkennungstyp, aber anders als die Bilderkennung
+        unempfindlich gegenüber Transparenz und erlaubt mehr Präzision in komplexen Erkennungssituationen. Die Ausführungszeit steigt mit
+        der Größe des Erkennungsbereichs und hängt auch vom gewählten Alphabet ab. \n\nDiese Bedingung ist praktisch,
+        wenn du einen Text oder eine Zahl unabhängig von ihrer Darstellung erkennen willst.</string>
+
+
+    <!-- Number Condition Detection Area slideshow -->
+    <string name="tutorial_slideshow_screen_condition_threshold_title">Erkennungsübereinstimmung</string>
+    <string name="tutorial_slideshow_screen_condition_threshold_desc">Tipps zur Erkennungsübereinstimmung</string>
+
+    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Klick\'r führt vor der Suche nach deiner
+        Screen-Bedingung viel Vorverarbeitung durch, um den Prozess zu beschleunigen und den Akkuverbrauch zu senken. Das erzeugt
+        Unsicherheiten und Näherungen in den Ergebnissen, ausgedrückt als Übereinstimmungswert. \n\nUm sicherzustellen, dass deine
+        Bedingungen wie erwartet funktionieren, kannst du sie einzeln testen, indem du in der Screen-Bedingungsliste auf eine
+        Bedingung fokussierst und auf den Play-Pfeil drückst.</string>
+
+    <string name="tutorial_slideshow_screen_condition_threshold_step_2_text">Beim Testen einer Screen-Bedingung wird
+        der Übereinstimmungswert angezeigt, und du kannst die tolerierte Abweichung direkt hier ändern –
+        so wirst du Fehlalarme los oder wirst flexibler bei den erlaubten Ergebnissen.</string>
+
+    <string name="tutorial_slideshow_screen_condition_threshold_step_3_text">Die Erkennungsergebnisse hängen auch von der
+        Erkennungsauflösung ab. Sie ist im Szenario-Dialog verfügbar und legt fest, wie stark Klick\'r
+        deinen Bildschirminhalt vor der Verarbeitung herunterskaliert. \n\nDas kann den Übereinstimmungswert all deiner Screen-
+        Bedingungen beeinflussen: Eine höhere Auflösung bedeutet bessere Erkennung, aber auch langsamere Ausführung.</string>
+
+
+    <!-- Broadcast received slideshow -->
+    <string name="tutorial_slideshow_broadcast_received_title">Bei Broadcast empfangen</string>
+    <string name="tutorial_slideshow_broadcast_received_desc">Höre auf Broadcasts anderer Apps</string>
+
+    <string name="tutorial_slideshow_broadcast_received_step_1_text">Wenn Anwendungen auf Android ihren Zustand mit
+        anderen Apps teilen wollen, nutzen sie einen Broadcast-Intent. \n\nMit der Bedingung \"Bei Broadcast empfangen\" kannst du
+        diese Zustände überwachen und in Klick\'r mit einer Action darauf reagieren. Für Android-Systemzustände sind einige
+        Standardwerte hinterlegt – bedenke aber, dass Broadcast-Bedingungen eher für Entwickler gedacht sind, da ihre Beherrschung
+        Android-Entwicklungswissen erfordert.</string>
+
+
+    <!-- Counter Reached slideshow -->
+    <string name="tutorial_slideshow_counter_reached_title">Bei Zählerstand erreicht</string>
+    <string name="tutorial_slideshow_counter_reached_desc">Reagiere auf die Zählerwerte deines Szenarios</string>
+
+    <string name="tutorial_slideshow_counter_reached_step_1_text">Zähler sind Variablen, die in deinem Szenario deklariert werden
+        und während der Ausführung geändert, angezeigt oder geprüft werden können. \n\nMit der Bedingung \"Bei Zählerstand erreicht\"
+        kannst du den aktuellen Wert eines Zählers prüfen, um Actions auszulösen. Alle mathematischen Vergleichs-
+        operatoren stehen zur Anpassung der Prüfung zur Verfügung. \n\nZähler lassen sich vielseitig einsetzen, und eine einzelne
+        zählerbezogene Bedingung oder Action reicht oft nicht, um sie korrekt zu nutzen. Interaktive Tutorials zum Thema
+        Zähler findest du in ihrem eigenen Bereich.</string>
+
+
+    <!-- Click Action Offset slideshow -->
+    <string name="tutorial_slideshow_click_action_offset_title">Klick-Versatz</string>
+    <string name="tutorial_slideshow_click_action_offset_desc">Erfahre, wie du die Klickposition auf einer erkannten Bedingung feinjustierst</string>
+
+    <string name="tutorial_slideshow_click_action_offset_step_1_text">Beim Klicken auf eine erkannte Bedingung wird der Klick
+        standardmäßig in der Mitte des erkannten Bereichs ausgeführt. \n\nDer Klick-Versatz erlaubt dir, diese Position um eine
+        feste Anzahl Pixel entlang der X- und Y-Achse relativ zur Mitte der Bedingung zu verschieben. Das ist praktisch, wenn das
+        Element, das du antippen willst, nahe an – aber nicht genau in – der Mitte des erkannten Bereichs liegt.</string>
+
+
+    <!-- Click Action Target slideshow -->
+    <string name="tutorial_slideshow_click_action_target_title">Klickziel</string>
+    <string name="tutorial_slideshow_click_action_target_desc">Erfahre, wie du konfigurierst, wo der Klick ausgeführt wird</string>
+
+    <string name="tutorial_slideshow_click_action_target_step_1_text">Eine Klick-Action kann zwei Arten von Positionen anvisieren:
+        eine feste Position, die immer gleich bleibt, oder die Position einer erkannten Bedingung.\n\nWähle deine Methode
+        im Klickziel-Auswähler des Action-Konfigurationsdialogs.</string>
+
+    <string name="tutorial_slideshow_click_action_target_step_2_text">Bei einer festen Position wird der Klick immer
+        an genau denselben Koordinaten ausgeführt, unabhängig davon, was gerade auf dem Bildschirm ist.\n\nBedenke, dass
+        diese Koordinaten von der Bildschirmdrehung abhängen: Wenn sich das Gerät dreht, kann der Klick an einer unerwarteten
+        Position oder sogar außerhalb des Bildschirms landen.</string>
+
+    <string name="tutorial_slideshow_click_action_target_step_3_text">Bei einer Bedingungsposition wird der Klick
+        in der Mitte einer erkannten Bild-Bedingung ausgeführt. So folgt der Klick dem Ziel, wo immer es
+        auf dem Bildschirm erscheint.\n\nWenn der Operator des Events AND ist, müssen alle Bedingungen erfüllt sein, jede Bild-
+        Bedingung hat also eine erkannte Position. Du kannst frei eine davon als Klickziel wählen und
+        sie optional mit einem Klick-Versatz verfeinern.</string>
+
+    <string name="tutorial_slideshow_click_action_target_step_4_text">Wenn der Operator des Events OR ist, wird nur eine
+        Bedingung erfüllt, die nächsten werden übersprungen. Deshalb kann Klick\'r nicht im Voraus wissen,
+        welche Bedingung erkannt wird.\n\nFolglich kannst du beim OR-Operator keine bestimmte Bedingung als Klickziel
+        wählen: Der Klick wird immer auf der ersten erkannten
+        Bedingung ausgeführt, welche das zur Laufzeit auch sein mag.</string>
+
+
+    <!-- Gesture Action slideshow -->
+    <string name="tutorial_slideshow_gesture_action_title">Gesten-Action</string>
+    <string name="tutorial_slideshow_gesture_action_desc">Erfahre, wie die Geste ausgeführt wird</string>
+
+    <string name="tutorial_slideshow_gesture_action_step_1_text">Eine Gesten-Action führt einen Weg aus, den du aufgezeichnet oder
+        manuell für bis zu fünf gleichzeitige Finger konfiguriert hast. \n\nEin Gestenweg beginnt immer mit einem Drücken und
+        endet mit einem Loslassen, dazwischen Bewegungen und Wartezeiten. Die maximale Gesamtdauer einer Geste beträgt 60 Sekunden. \n\n
+        Damit kannst du Wischgesten, Zwei-Finger-Zooms und andere komplexe Gesten leicht nachbauen. Probiere die Aufnahme-Schaltfläche in der
+        Action-Liste aus, um eine Geste direkt auf dem Bildschirm aufzunehmen! \n\nHinweis: Warten in einer Geste gibt es erst ab Android 8.</string>
+
+    <string name="tutorial_slideshow_gesture_action_step_2_text">Du kannst den ersten Finger am Ende einer
+        Geste gedrückt halten und die Szenario-Ausführung fortsetzen, während er gehalten wird. Klappe den Loslassen-Schritt der Geste auf und
+        wähle, wann der Finger losgelassen werden soll: sofort, sobald alle Actions des Events ausgeführt wurden,
+        sobald das Event nicht mehr erfüllt ist oder nach einer bestimmten Dauer.\n\nBedenke:\n• Es wird immer nur eine Haltephase gleichzeitig
+        unterstützt; das Starten einer neuen gibt die vorherige frei.\n• Während ein Finger hält, wird das zugehörige
+        Event nicht erneut ausgelöst, bis der gehaltene Finger losgelassen wird.\n• Wenn du den Bildschirm manuell berührst, wird die
+        Haltephase unterbrochen.\n• Die maximale Haltedauer hängt von deinem System und der aktuell automatisierten Anwendung ab. Manche Systeme erlauben unendliche Dauern, andere nicht.</string>
+
+
+    <!-- Pause Action slideshow -->
+    <string name="tutorial_slideshow_pause_action_title">Warten-Action</string>
+    <string name="tutorial_slideshow_pause_action_desc">Erfahre, wie das Warten die Action-Ausführung und die Erkennung beeinflusst</string>
+
+    <string name="tutorial_slideshow_pause_action_step_1_text">Eine Warten-Action hält das gesamte Szenario für eine
+        konfigurierte Dauer an: In dieser Zeit läuft keine Action und keine Bildschirmerkennung.\n\nEin sehr häufiger
+        Anwendungsfall ist ein Warten am Ende deiner Action-Liste. Wenn du irgendwo klickst, braucht die App, auf die du geklickt hast,
+        Zeit, den Klick zu verarbeiten und das Ergebnis anzuzeigen – und in dieser Zeit willst du meist warten,
+        bevor Klick\'r wieder auf den Bildschirm schaut.\n\nEin Warten zwischen zwei Actions ist ebenfalls sinnvoll, aber
+        eines am Ende der Liste ist oft der häufigere Anwendungsfall.</string>
+
+
+    <!-- Write Text Action slideshow -->
+    <string name="tutorial_slideshow_write_text_action_title">Text-schreiben-Action</string>
+    <string name="tutorial_slideshow_write_text_action_desc">Erfahre, wie du Text in ein fokussiertes Eingabefeld schreibst</string>
+
+    <string name="tutorial_slideshow_write_text_action_step_1_text">Bevor die Text-schreiben-Action läuft, muss das Ziel-
+        Eingabefeld bereits fokussiert sein – so, wie du es antippst, um die Tastatur zu öffnen. \n\nDazu
+        fügst du vor der Text-schreiben-Action eine Klick-Action auf dieses Feld ein, um es zu fokussieren. Wenn nach dem Klick
+        eine Übergangsanimation läuft, kann eine Warten-Action zwischen beiden helfen, dass das Feld bereit ist. \n\nDie Action hat außerdem eine
+        Bestätigen-Option: Wenn aktiviert, wird nach dem Setzen des Textes automatisch Enter gedrückt, was die Eingabe
+        bestätigt oder abschickt.</string>
+
+    <string name="tutorial_slideshow_write_text_action_step_2_text">Du kannst den Wert eines Zählers in
+        den zu schreibenden Text einfügen. Drücke die Schaltfläche „Zähler anhängen" in der Action-Konfiguration, um einen Zähler zu wählen: Er
+        fügt den Platzhalter <b>{counterName}</b> an der aktuellen Cursorposition im Textfeld ein.\n\nZur
+        Laufzeit wird jeder <b>{counterName}</b>-Platzhalter durch den aktuellen Wert des Zählers ersetzt, bevor der Text
+        in das Feld eingefügt wird. Wenn ein Zähler namens <i>apples</i> zum Beispiel den Wert 18 hat, wird aus dem Text
+        \"I have {apples} apples\" → \"I have 18 apples\".</string>
+
+
+    <!-- System Action slideshow -->
+    <string name="tutorial_slideshow_system_action_title">System-Action</string>
+    <string name="tutorial_slideshow_system_action_desc">Erfahre, wie du Android-Navigationsaktionen auslöst</string>
+
+    <string name="tutorial_slideshow_system_action_step_1_text">Eine System-Action führt eine der eingebauten
+        Navigationsaktionen von Android aus: Zurück, Home oder Letzte Apps.\n\nDas sind dieselben Aktionen wie die Navigationsschaltflächen
+        unten auf deinem Bildschirm. Sie benötigen keine Koordinaten und wirken auf Systemebene, unabhängig davon, welche App
+        gerade geöffnet ist.</string>
+
+
+    <!-- Change Counter Action slideshow -->
+    <string name="tutorial_slideshow_change_counter_action_title">Zähler-ändern-Action</string>
+    <string name="tutorial_slideshow_change_counter_action_desc">Erfahre, wie du einen Zählerwert änderst</string>
+
+    <string name="tutorial_slideshow_change_counter_action_step_1_text">Eine Zähler-ändern-Action wendet eine Operation
+        mit einem vordefinierten statischen Wert auf einen Zähler an. Drei Operationen sind verfügbar: den Wert zum Zähler addieren
+        (+), vom Zähler abziehen (−) oder den Zähler auf genau diesen Wert setzen (=).\n\nDas ist die üblichste
+        Art, einen Zähler zu aktualisieren – zum Beispiel jedes Mal 1 addieren, wenn eine Bedingung erkannt wird, oder ihn
+        auf 0 zurücksetzen, wenn ein Ziel erreicht ist.</string>
+
+    <string name="tutorial_slideshow_change_counter_action_step_2_text">Statt eines statischen Werts kannst du
+        den aktuellen Wert eines anderen Zählers als Operand verwenden. \n\nDieselben drei Operationen (+, −, =) gelten, aber der Betrag
+        wird zur Laufzeit aus dem gewählten Zähler gelesen, statt bei der Konfiguration festgelegt zu werden.\n\nSo kannst
+        du dynamische Szenarien bauen, in denen Zähler miteinander interagieren.</string>
+
+
+    <!-- Notification Action slideshow -->
+    <string name="tutorial_slideshow_notification_action_title">Benachrichtigungs-Action</string>
+    <string name="tutorial_slideshow_notification_action_desc">Erfahre, wie du während deines Szenarios eine Benachrichtigung anzeigst</string>
+
+    <string name="tutorial_slideshow_notification_action_step_1_text">Eine Benachrichtigungs-Action zeigt eine Android-
+        Benachrichtigung mit Titel und Nachricht deiner Wahl an.\n\nDu kannst den aktuellen Wert eines Zählers
+        über die Schaltfläche „Zähler anhängen" in den Benachrichtigungstext einfügen oder den Platzhalter <b>{counterName}</b>
+        direkt eintippen. Zur Laufzeit wird er durch den Wert des Zählers ersetzt – zum Beispiel wird
+        \"I have {apples} apples\" → \"I have 18 apples\".</string>
+
+    <string name="tutorial_slideshow_notification_action_step_2_text">Die Wichtigkeitsstufe der Benachrichtigung steuert,
+        wie aufdringlich sie dargestellt wird. Höhere Stufen können ein Heads-up-Banner zeigen und einen Ton abspielen,
+        niedrigere werden still in die Benachrichtigungsleiste zugestellt.\n\nDas genaue Verhalten hängt
+        vom Gerät ab und lässt sich in den Android-Benachrichtigungseinstellungen für Klick\'r weiter anpassen.</string>
+
+
+    <!-- Toggle Event Action slideshow -->
+    <string name="tutorial_slideshow_toggle_event_action_title">Event-Zustand-ändern-Action</string>
+    <string name="tutorial_slideshow_toggle_event_action_desc">Erfahre, wie du Events zur Laufzeit aktivierst und deaktivierst</string>
+
+    <string name="tutorial_slideshow_toggle_event_action_step_1_text">Ein deaktiviertes Event wird während der
+        Szenario-Schleife komplett übersprungen; seine Bedingungen werden nie geprüft und seine Actions nie ausgeführt. Es kostet also
+        überhaupt keine Verarbeitungszeit.\n\nNicht genutzte Events zu deaktivieren ist ein guter Weg, die
+        Performance zu verbessern. Wenn ein Szenario zum Beispiel zwischen einer Menü- und einer Spielphase wechselt, hält das
+        Deaktivieren aller Menü-Events in der Spielphase (und umgekehrt) immer nur die relevanten Events aktiv.</string>
+
+    <string name="tutorial_slideshow_toggle_event_action_step_2_text">Bei der Konfiguration der Action kannst du wählen,
+        ob du den Zustand aller Events im Szenario auf einmal änderst oder für jedes Event einzeln
+        einen neuen Zustand festlegst. \n\nFür jedes Event stehen drei Änderungen zur Verfügung: aktivieren, deaktivieren oder
+        vom aktuellen Wert umkehren; ein aktiviertes Event wird also deaktiviert und ein deaktiviertes aktiviert.</string>
+
+    <string name="tutorial_slideshow_toggle_event_action_step_3_text">Wenn am Ende alle Events im Szenario
+        gleichzeitig deaktiviert sind, stoppt sich das Szenario automatisch, da nichts mehr auszuführen ist.
+        \n\nDas kannst du bewusst nutzen, um ein Szenario sauber zu beenden, sobald ein Ziel erreicht ist:
+        Eine abschließende Event-Zustand-ändern-Action, die alle Events deaktiviert, bringt das Szenario zum Halt.</string>
+
+
+    <!-- Intent Action slideshow -->
+    <string name="tutorial_slideshow_intent_action_title">Intent-Action</string>
+    <string name="tutorial_slideshow_intent_action_desc">Erfahre, wie du mit anderen Anwendungen kommunizierst</string>
+
+    <string name="tutorial_slideshow_intent_action_step_1_text">Intents sind der Weg, auf dem Anwendungen auf
+        Android miteinander kommunizieren. Die Intent-Action erlaubt dir, direkt aus deinem Szenario auf dieses System zuzugreifen.\n\nEine
+        Reihe vordefinierter Vorlagen macht das einfach. Die häufigste ist „Anwendung starten",
+        die eine andere App auf deinem Gerät startet, genau als hättest du ihr Icon im Launcher angetippt.</string>
+
+    <string name="tutorial_slideshow_intent_action_step_2_text">Im Erweitert-Tab kannst du einen rohen Intent
+        manuell definieren – mit voller Kontrolle über Action, Kategorie, Daten und Extras. Das ist für
+        normale Nutzer nicht empfehlenswert; es richtet sich an Android-Entwickler, die bereits wissen, wie Intents funktionieren.\n\nWeitere
+        gebrauchsfertige Vorlagen kommen in zukünftigen Updates, damit häufige Anwendungsfälle einfacher eingerichtet werden können, ohne auf die
+        erweiterten Optionen zurückzugreifen.</string>
+
+
+    <!-- Actions List slideshow -->
+    <string name="tutorial_slideshow_actions_list_title">Action-Liste</string>
+    <string name="tutorial_slideshow_actions_list_desc">Erfahre, wie die Action-Liste ausgeführt wird</string>
+
+    <string name="tutorial_slideshow_actions_list_step_1_text">Actions werden der Reihe nach ausgeführt, eine nach der anderen.
+        Du kannst die nächste/vorherige Action anzeigen, indem du irgendwo auf dem Bildschirm nach links/rechts wischst.\n\nDu kannst
+        die Reihenfolge einer Action mit den &lt;&lt;- und &gt;&gt;-Schaltflächen ändern oder direkt auf das Index-Kästchen tippen.</string>
+    <string name="tutorial_slideshow_actions_list_step_2_text">Versuche, deine Action-Listen kurz zu halten.
+        Ein normaler Auto-Clicker tippt eine Stelle pro Event; das ist das Modell, dem du folgen solltest. Wenn du viele Actions zu einem einzelnen Event hinzufügst,
+        ist das meist ein Zeichen dafür, dass die Arbeit auf mehrere Events verteilt werden sollte, die jeweils auf das reagieren, was tatsächlich auf dem Bildschirm ist.
+        Das ist die Philosophie von Klick\'r: erst sehen, dann handeln.</string>
+
+
+    <!-- Conditions List slideshow -->
+    <string name="tutorial_slideshow_conditions_list_title">Bedingungsliste</string>
+    <string name="tutorial_slideshow_conditions_list_desc">Erfahre, wie die Bedingungsliste ausgeführt wird</string>
+
+    <string name="tutorial_slideshow_conditions_list_step_1_text">
+        Du kannst die nächste/vorherige Bedingung anzeigen, indem du irgendwo auf dem Bildschirm nach links/rechts wischst.\n\nDu kannst
+        die Reihenfolge einer Bedingung mit den &lt;&lt;- und &gt;&gt;-Schaltflächen ändern oder direkt auf das Index-Kästchen tippen.</string>
+    <string name="tutorial_slideshow_conditions_list_step_2_text">In hoch optimierten Szenarien zählt die Reihenfolge der Bedingungen in
+        der Liste. Kleinere Bedingungen wie Farb-Bedingungen nach vorne zu verschieben sorgt dafür, dass die folgenden schwereren
+        nicht ausgewertet werden, wenn die kleine nicht erfüllt ist.\n\nBeachte, dass diese Logik beim
+        OR-Operator umgekehrt gilt: Die nächsten werden nicht ausgewertet, wenn die erste erfüllt ist.</string>
+
+
+    <!-- Combine Conditions Ordering slideshow -->
+    <string name="tutorial_slideshow_combine_conditions_ordering_title">Bedingungsreihenfolge und Geschwindigkeit</string>
+    <string name="tutorial_slideshow_combine_conditions_ordering_desc">Wie die Reihenfolge deiner Bedingungen beeinflusst, wie schnell
+        dein Event geprüft wird</string>
+
+    <string name="tutorial_slideshow_combine_conditions_ordering_step_1_text">Die Reihenfolge der Bedingungen in der Liste
+        beeinflusst, wie schnell dein Event geprüft wird.\n\nBeim AND-Operator endet die Prüfung, sobald die erste
+        Bedingung NICHT erfüllt ist. Die unwahrscheinlichsten Bedingungen nach vorne zu stellen lässt die App den Rest
+        schneller überspringen – dein Event wird schneller.</string>
+
+    <string name="tutorial_slideshow_combine_conditions_ordering_step_2_text">Beim OR-Operator endet die Prüfung,
+        sobald die erste ERFÜLLTE Bedingung gefunden ist. Die wahrscheinlichsten Bedingungen nach vorne zu stellen lässt die App schneller fertig werden,
+        ohne den Rest zu prüfen.\n\nIn beiden Fällen ist es ein einfacher Weg, die wichtigste Bedingung an den Anfang
+        der Liste zu setzen, um dein Szenario schnell zu halten.</string>
+
+
+    <!-- Events State Basics slideshow -->
+    <string name="tutorial_slideshow_events_state_basics_title">Event-Zustand</string>
+    <string name="tutorial_slideshow_events_state_basics_desc">Erfahre, wie du Events während eines laufenden
+        Szenarios aktivierst und deaktivierst</string>
+
+    <string name="tutorial_slideshow_events_state_basics_step_1_text">Jedes Event in deinem Szenario (Screen-Events und
+        Trigger-Events) hat einen Zustand: Es ist entweder <b>aktiviert</b> oder <b>deaktiviert</b>.\n\nWenn es aktiviert ist, läuft das Event
+        normal und prüft seine Bedingungen wie gewohnt. Wenn es deaktiviert ist, wird es komplett übersprungen, als ob es nicht
+        existieren würde.\n\nStandardmäßig startet jedes Event aktiviert. Du kannst das mit dem Feld <b>Anfangs-Zustand</b> in
+        den Event-Einstellungen ändern.</string>
+
+    <string name="tutorial_slideshow_events_state_basics_step_2_text">Während ein Szenario läuft, kannst du den
+        Zustand jedes Events mit der Action <b>Event-Zustand ändern</b> ändern. Diese Action erlaubt dir, ein oder mehrere Events in deinem Szenario zu
+        aktivieren, deaktivieren oder umzuschalten.\n\nDas eröffnet viele Möglichkeiten: Events, die sich gegenseitig
+        nacheinander einschalten, Events, die sich nach einmaliger Ausführung selbst ausschalten, oder Gruppen von Events, bei denen nur eines
+        gleichzeitig aktiv ist.</string>
+
+    <string name="tutorial_slideshow_events_state_basics_step_3_text">Wenn <b>alle Events im Szenario
+        deaktiviert sind</b>, stoppt das Szenario von selbst. Es gibt nichts mehr zu tun, also stoppt Klick\'r
+        automatisch.\n\nDas ist ein einfacher Weg, ein Szenario zu beenden: Dein letztes Event deaktiviert alle anderen, sobald
+        seine Arbeit getan ist, und alles stoppt von selbst.</string>
+
+
+    <!-- Events State Priority slideshow -->
+    <string name="tutorial_slideshow_events_priority_title">Event-Priorität</string>
+    <string name="tutorial_slideshow_events_priority_desc">Erfahre, wie die Reihenfolge der Events in deiner Liste beeinflusst,
+        welche Events laufen</string>
+
+    <string name="tutorial_slideshow_events_priority_step_1_text">Jedes vom Display aufgenommene Screen-Frame
+        wird verarbeitet, indem deine Events <b>eins nach dem anderen, von oben nach unten</b> geprüft werden.\n\nDie Position
+        eines Events in deiner Event-Liste bestimmt, wann es die Chance bekommt zu laufen. Standardmäßig gilt das Frame,
+        sobald die Bedingungen eines Events erfüllt sind und seine Actions ausgeführt wurden, <b>als erledigt</b>. Die Verarbeitung
+        endet für dieses Frame, und das nächste Frame beginnt wieder beim ersten Event in der Liste.\n\nDas bedeutet: Standardmäßig
+        kann pro Frame nur ein Event laufen.</string>
+
+    <string name="tutorial_slideshow_events_priority_step_2_text">Du kannst dieses Verhalten über das
+        Feld <b>Weiter ausführen</b> in den Event-Einstellungen ändern. Wenn es aktiviert ist, geht die Verarbeitung nach dem Lauf dieses Events
+        <b>zum nächsten Event</b> in der Liste weiter, statt zu stoppen.\n\nSo können mehrere Events im selben
+        Frame laufen.\n\n<b>Beispiel:</b> Deine Liste enthält Event A, gefolgt von Event B. Wenn Event A weiter erkannt wird
+        und <b>Weiter ausführen</b> nicht aktiviert ist, läuft es in jedem Frame, und Event B kommt nie zum
+        Ausführen.\n\nAktiviere <b>Weiter ausführen</b> bei Event A, und beide Events werden in jedem Frame geprüft. \n\n
+        Ein interaktives Tutorial gibt es ebenfalls, um dieses Konzept zu üben.</string>
+
+
+    <!-- Events reloading slideshow -->
+    <string name="tutorial_slideshow_events_reloading_title">Event-Nachladen</string>
+    <string name="tutorial_slideshow_events_reloading_desc">Erfahre, wie sich das Nachladen eines Events in deinem Szenario verhält</string>
+
+    <string name="tutorial_slideshow_events_reloading_step_1_text">Der Nachlade-Parameter eines Events erlaubt dir, ein
+        Event nach seiner Erfüllung für eine bestimmte Zeit zu überspringen. \n\nAuch übersprungen gilt ein Event im Nachlade-Zustand
+        weiterhin als aktiviert: Nachladen und Event-Zustand sind unabhängig. \n\nWenn das Event während des
+        Nachladens deaktiviert wird, wird der Nachlade-Timer gelöscht – die Abklingzeit gilt dann nicht mehr, wenn das Event
+        wieder aktiviert wird.</string>
+
+
+    <!-- Counters in actions slideshow -->
+    <string name="tutorial_slideshow_counters_value_usages_title">Zählerwerte verwenden</string>
+    <string name="tutorial_slideshow_counters_value_usages_desc">Erfahre die verschiedenen Möglichkeiten, Zählerwerte in deinem Szenario anzuzeigen und zu nutzen</string>
+
+    <string name="tutorial_slideshow_counters_value_usages_step_1_text">Du kannst den aktuellen Wert eines Zählers
+        in einer Benachrichtigungs-Action anzeigen. Das ist nützlich, um den Fortschritt während deines laufenden Szenarios zu beobachten oder am Ende
+        eine Zusammenfassung anzuzeigen.\n\nUm einen Zähler einzufügen, drücke die Schaltfläche „Zähler anhängen" in der Action-
+        Konfiguration. Das fügt einen Platzhalter wie <b>{counterName}</b> in deinen Text ein. Zur Laufzeit wird der Platzhalter
+        durch den tatsächlichen Wert des Zählers ersetzt. \n\nWenn ein Zähler namens <i>score</i> zum Beispiel den Wert 42 hat,
+        wird aus dem Text \"Current score: {score}\" → \"Current score: 42\".</string>
+
+    <string name="tutorial_slideshow_counters_value_usages_step_2_text">Du kannst den Wert eines Zählers auch in eine
+        Text-schreiben-Action einfügen, sodass der eingegebene Text den aktuellen Wert im Moment der Action-Ausführung enthält.\n\nDer
+        Platzhalter funktioniert wie bei der Benachrichtigungs-Action: Drücke die Schaltfläche „Zähler anhängen" oder tippe
+        <b>{counterName}</b> direkt ein. \n\nWenn ein Zähler namens <i>score</i> zum Beispiel den Wert 42 hat, wird aus dem Text
+        \"My score is {score}\" → \"My score is 42\".</string>
+
+    <string name="tutorial_slideshow_counters_value_usages_step_3_text">Zählerwerte werden im Debug-Bericht aufgezeichnet.
+        Wenn in deinem Szenario etwas nicht wie erwartet funktioniert, zeigt dir ein aufgenommener Debug-Bericht genau, wie
+        sich deine Zähler über die Zeit geändert haben – so findest du das Problem leichter.</string>
+
+</resources>

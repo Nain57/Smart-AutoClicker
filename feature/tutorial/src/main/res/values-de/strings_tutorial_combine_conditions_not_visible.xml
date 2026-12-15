@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <!-- Two still targets press when both are visible tutorial -->
+    <string name="item_title_tutorial_combine_conditions_not_visible_target">Bedingungs-Sichtbarkeit</string>
+    <string name="item_desc_tutorial_combine_conditions_not_visible_target">Nutze die Sichtbarkeits-Option, um einen Klick auszulösen,
+        wenn ein Ziel nicht auf dem Bildschirm ist</string>
+    <string name="message_game_tutorial_combine_conditions_not_visible_target">Klicke nur auf die blaue Schaltfläche, wenn die rote
+        Schaltfläche nicht sichtbar ist</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_1">Neue Regeln! Das blaue Ziel bewegt sich nicht mehr,
+        aber darauf geklickt werden soll nur, wenn das rote Ziel nicht sichtbar ist.
+        \n\nStarte das Spiel und schau, ob du allein gewinnen kannst.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_2">Auch das erscheint manuell unmöglich zu
+        gewinnen – nutzen wir also Klick\'r. \n\nÖffne das Szenario-Konfigurationsmenü, erstelle ein neues Screen-Event und
+        beginne, Bedingungen für die Spielziele hinzuzufügen.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_3">Zuerst brauchen wir eine Bedingung, die prüft,
+        wann das rote Ziel NICHT auf dem Bildschirm sichtbar ist. \n\nErstelle eine neue Bild-Bedingung und nimm das rote Ziel auf.
+    </string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_4">Wir wollen nur klicken, wenn das rote
+        Ziel nicht sichtbar ist – setze die Option „Ist sichtbar" also auf Nein. So wird die Bedingung nur erfüllt, wenn das
+        rote Ziel nicht auf dem Bildschirm ist.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_5">Die anderen Einstellungen passen für unsere
+        Anforderungen – speichere diese Bedingung.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_6">Diese Bedingung allein reicht, um das Spiel zu
+        gewinnen, würde aber auch auslösen, wenn das Spiel gar nicht läuft – nicht ideal. \n\nUm das zu verhindern,
+        kombinieren wir sie mit einer zweiten Bedingung, die prüft, ob das blaue Ziel sichtbar ist. Erstelle eine neue Bild-
+        Bedingung und nimm das blaue Ziel auf.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_7">Bei dieser Bedingung wollen wir prüfen,
+        dass das blaue Ziel sichtbar ist – die Standardeinstellungen passen also. Speichere die Bedingung und geh zurück zum
+        Event, um weiterzumachen.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_8">Bei mehreren Bedingungen spielt der
+        Bedingungsoperator eine Rolle. Wir wollen, dass das Event auslöst, wenn das blaue Ziel sichtbar ist UND das rote nicht –
+        also brauchen wir den AND-Operator; und der ist bereits Standard, passt.
+        \n\nErstelle jetzt eine neue Klick-Action, um weiterzumachen.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_9">Wir wollen auf das blaue Ziel klicken,
+        also wähle den Positionstyp \"Auf Bedingung\" und die Bild-Bedingung des blauen Ziels.
+        \n\nWenn du fertig bist, speichere den Klick, dann dein Event und Szenario, und geh zum Spiel zurück.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_10">Starte dein Szenario und das Spiel
+        zum Gewinnen! \n\nWenn es nicht klappt, prüfe, ob deine Bedingungen korrekt aufgenommen wurden und die
+        Klickdauer auf 1 ms steht.</string>
+
+    <string name="message_tutorial_combine_conditions_not_visible_target_step_11">Glückwunsch! Du hast gelernt, wie
+        man eine „Nicht sichtbar"-Bedingung nutzt. Kombiniere sie immer mit mindestens einer weiteren Bedingung, um
+        unbeabsichtigte Action-Auslösungen im ganzen Szenario zu vermeiden.</string>
+
+</resources>
