@@ -43,7 +43,7 @@
     <string name="item_timer_reached_details">%1$s بعد تمكين الحدث</string>
 
     <string name="item_broadcast_received_title">عند استلام بث</string>
-    <string name="item_broadcast_received_desc">يتم استيفاؤه عند استلام البث</string>
+    <string name="item_broadcast_received_desc">الاستماع إلى إشارة من تطبيق آخر</string>
     <string name="item_broadcast_received_details">تم استلام %1$s</string>
 
     <string name="item_copy_title">نسخ</string>

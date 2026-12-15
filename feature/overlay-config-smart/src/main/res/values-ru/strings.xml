@@ -43,7 +43,7 @@
     <string name="item_timer_reached_details">Через %1$s после включения события</string>
 
     <string name="item_broadcast_received_title">При получении широковещательного сообщения</string>
-    <string name="item_broadcast_received_desc">Выполняется при получении широковещательного сообщения</string>
+    <string name="item_broadcast_received_desc">Ожидать сигнал от другого приложения</string>
     <string name="item_broadcast_received_details">Получено: %1$s</string>
 
     <string name="item_copy_title">Копировать</string>

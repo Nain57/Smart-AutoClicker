@@ -44,7 +44,7 @@
     <string name="item_timer_reached_details">%1$s після увімкнення події</string>
 
     <string name="item_broadcast_received_title">При отриманні сигналу</string>
-    <string name="item_broadcast_received_desc">Виконується при отриманні сигналу</string>
+    <string name="item_broadcast_received_desc">Очікувати сигнал від іншого застосунку</string>
     <string name="item_broadcast_received_details">%1$s отримано</string>
 
     <string name="item_copy_title">Копіювати</string>

@@ -48,8 +48,8 @@
     <string name="item_timer_reached_desc">Fulfilled after a defined time from this trigger activation</string>
     <string name="item_timer_reached_details">%1$s after event is enabled</string>
 
-    <string name="item_broadcast_received_title">On Broadcast received</string>
-    <string name="item_broadcast_received_desc">Fulfilled when a Broadcast is received</string>
+    <string name="item_broadcast_received_title">On broadcast received</string>
+    <string name="item_broadcast_received_desc">Listen to a signal from another app</string>
     <string name="item_broadcast_received_details">%1$s received</string>
 
     <string name="item_color_condition_title">On color detected</string>

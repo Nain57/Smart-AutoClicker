@@ -190,7 +190,7 @@
     <string name="item_broadcast_received_details">%1$s ricevuto</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
     <string name="item_timer_reached_details">%1$s dopo che l\'evento è stato abilitato</string>
-    <string name="item_broadcast_received_desc">Soddisfatta quando viene ricevuto un Broadcast</string>
+    <string name="item_broadcast_received_desc">Ascolta un segnale da un\'altra app</string>
     <string name="item_counter_reached_desc">Verifica il valore di un contatore modificato da un\'azione</string>
     <string name="item_timer_reached_desc">Soddisfatta dopo un tempo definito dall\'abilitazione di questo evento.</string>
     <string name="item_toggle_event_details_error">Evento di destinazione non trovato</string>
@@ -222,7 +222,7 @@
     <string name="item_toggle_event_title">Cambia stato evento</string>
     <string name="item_counter_reached_title">Al raggiungimento del contatore</string>
     <string name="item_timer_reached_title">Al raggiungimento del timer</string>
-    <string name="item_broadcast_received_title">Alla ricezione di un Broadcast</string>
+    <string name="item_broadcast_received_title">Alla ricezione di un broadcast</string>
     <string name="field_select_toggle_events_title_empty">Nessuna modifica</string>
     <string name="item_change_counter_title">Modifica contatore</string>
     <string name="field_timer_restart_title">Riavvia quando viene raggiunto</string>

@@ -34,7 +34,7 @@
     <string name="item_timer_reached_desc">Đáp ứng sau một khoảng thời gian xác định kể từ khi Sự kiện được bật</string>
     <string name="item_timer_reached_details">%1$s sau khi Sự kiện được bật</string>
     <string name="item_broadcast_received_title">Khi nhận được phát sóng</string>
-    <string name="item_broadcast_received_desc">Đáp ứng khi nhận được phát sóng</string>
+    <string name="item_broadcast_received_desc">Lắng nghe tín hiệu từ ứng dụng khác</string>
     <string name="item_broadcast_received_details">%1$s đã nhận được</string>
     <string name="item_color_condition_title">Phát hiện màu</string>
     <string name="item_color_condition_desc">Đáp ứng khi một màu hiển thị ở đâu đó trên màn hình</string>

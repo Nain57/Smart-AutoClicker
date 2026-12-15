@@ -42,8 +42,8 @@
     <string name="item_timer_reached_desc">Se cumple tras un tiempo definido desde que se activa este evento</string>
     <string name="item_timer_reached_details">%1$s después de que el evento se active</string>
 
-    <string name="item_broadcast_received_title">Al recibir un Broadcast</string>
-    <string name="item_broadcast_received_desc">Se cumple cuando se recibe un Broadcast</string>
+    <string name="item_broadcast_received_title">Al recibir un broadcast</string>
+    <string name="item_broadcast_received_desc">Escuchar una señal de otra aplicación</string>
     <string name="item_broadcast_received_details">%1$s recibido</string>
 
     <string name="item_copy_title">Copiar</string>

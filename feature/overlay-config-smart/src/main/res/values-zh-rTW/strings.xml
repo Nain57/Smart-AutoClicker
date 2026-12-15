@@ -178,7 +178,7 @@
     <string name="item_broadcast_received_details">已收到 %1$s</string>
     <string name="item_counter_reached_details">%1$s %2$s %3$s</string>
     <string name="item_timer_reached_details">事件啟用 %1$s 後</string>
-    <string name="item_broadcast_received_desc">收到指定廣播時滿足條件</string>
+    <string name="item_broadcast_received_desc">監聽來自其他應用程式的訊號</string>
     <string name="item_timer_reached_desc">此觸發器啟用後，經過設定的時間即滿足</string>
     <string name="item_counter_reached_desc">驗證被動作修改的計數器值</string>
     <string name="item_toggle_event_details_error">未找到目標事件</string>

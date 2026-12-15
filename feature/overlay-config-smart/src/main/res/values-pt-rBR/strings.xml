@@ -42,7 +42,7 @@
     <string name="item_timer_reached_details">%1$s após o evento ser ativado</string>
 
     <string name="item_broadcast_received_title">Quando um broadcast for recebido</string>
-    <string name="item_broadcast_received_desc">Cumprido quando um broadcast for recebido</string>
+    <string name="item_broadcast_received_desc">Escutar um sinal de outro app</string>
     <string name="item_broadcast_received_details">%1$s recebido</string>
 
     <string name="item_copy_title">Copiar</string>

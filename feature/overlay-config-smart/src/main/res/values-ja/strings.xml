@@ -16,7 +16,7 @@
     <string name="item_timer_reached_desc">このトリガーのアクティブ化から定義された時間が経過すると実行されます</string>
     <string name="item_timer_reached_details">イベントが有効になった後の%1$s</string>
     <string name="item_broadcast_received_title">ブロードキャスト受信時</string>
-    <string name="item_broadcast_received_desc">ブロードキャストを受信すると満たされます</string>
+    <string name="item_broadcast_received_desc">他のアプリからのシグナルを受信します</string>
     <string name="item_broadcast_received_details">%1$sを受け取りました</string>
     <string name="item_copy_title">コピー</string>
     <string name="item_copy_desc">任意のシナリオから既存のアクションをコピーする</string>

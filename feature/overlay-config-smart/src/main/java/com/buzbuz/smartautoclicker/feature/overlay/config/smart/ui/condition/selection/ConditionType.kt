@@ -27,6 +27,7 @@ interface ConditionType {
     val title: Int
     val description: Int
     val icon: Int
+    val monitoredViewType: MonitoredViewType
 }
 
 /** The types of screen condition the user can create, in their display order. */
@@ -34,7 +35,7 @@ enum class ScreenConditionType(
     @field:StringRes override val title: Int,
     @field:StringRes override val description: Int,
     @field:DrawableRes override val icon: Int,
-    val monitoredViewType: MonitoredViewType,
+    override val monitoredViewType: MonitoredViewType,
 ) : ConditionType {
 
     COLOR(
@@ -68,7 +69,7 @@ enum class TriggerConditionType(
     @field:StringRes override val title: Int,
     @field:StringRes override val description: Int,
     @field:DrawableRes override val icon: Int,
-    val monitoredViewType: MonitoredViewType,
+    override val monitoredViewType: MonitoredViewType,
 ): ConditionType {
 
     ON_BROADCAST_RECEIVED(
