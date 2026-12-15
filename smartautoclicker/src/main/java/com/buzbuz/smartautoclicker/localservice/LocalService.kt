@@ -35,6 +35,7 @@ import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNa
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
@@ -58,6 +59,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -101,8 +103,8 @@ class LocalService(
             listener = object : ServiceNotificationListener {
                 override fun onPlay() = play()
                 override fun onPause()= pause()
-                override fun onShow() = showMenu()
-                override fun onHide() = hideMenu()
+                override fun onShow() { if (!tutorialRepository.isTutorialStarted()) showMenu() }
+                override fun onHide() { if (!tutorialRepository.isTutorialStarted()) hideMenu() }
                 override fun onShowScenarios() = showScenarios()
                 override fun onStop() = stopScenario()
             }
@@ -153,8 +155,15 @@ class LocalService(
             dumbIsRunning || smartState == DetectionState.DETECTING
         }
 
-        combine(isRunning, overlayWindowsController.isSuspended, isPlayable) { running, isSuspended, playable ->
-            notificationController.updateNotification(context, running, !isSuspended, playable)
+        val isTutorialRunning = tutorialRepository.tutorialState.map { it is TutorialState.Started }
+
+        combine(
+            isRunning,
+            overlayWindowsController.isSuspended,
+            isPlayable,
+            isTutorialRunning,
+        ) { running, isSuspended, playable, tutorialRunning ->
+            notificationController.updateNotification(context, running, !isSuspended, playable, tutorialRunning)
         }.launchIn(serviceScope)
     }
 
@@ -169,6 +178,7 @@ class LocalService(
                 isRunning = false,
                 isMenuVisible = true,
                 isPlayable = isPlayable.value,
+                isTutorialRunning = tutorialRepository.isTutorialStarted(),
             ),
             false,
         )
@@ -220,6 +230,7 @@ class LocalService(
                 isRunning = false,
                 isMenuVisible = true,
                 isPlayable = isPlayable.value,
+                isTutorialRunning = tutorialRepository.isTutorialStarted(),
             ),
             true,
         )

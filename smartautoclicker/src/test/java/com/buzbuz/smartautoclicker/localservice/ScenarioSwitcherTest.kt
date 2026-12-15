@@ -478,7 +478,9 @@ class ScenarioSwitcherTest {
     }
 }
 
-private val MAIN_MENU = object : MenuDestination {}
+private val MAIN_MENU = object : MenuDestination {
+    override val menuPositionKey: String = "TestMainMenu"
+}
 
 private const val UNKNOWN_ID = 404L
 

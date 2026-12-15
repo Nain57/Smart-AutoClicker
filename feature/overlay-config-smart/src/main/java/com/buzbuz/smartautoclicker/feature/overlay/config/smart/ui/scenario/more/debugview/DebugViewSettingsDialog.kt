@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.cards.ContentCard
+import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogDismissIcon
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dialogs.DialogScaffold
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.dividers.HorizontalFieldDivider
 import com.buzbuz.smartautoclicker.core.common.designsystem.components.fields.SwitchField
@@ -74,6 +75,7 @@ internal fun DebugViewSettingsDialog(
 ) {
     DialogScaffold(
         title = stringResource(R.string.dialog_title_debug_view_settings),
+        dismissIcon = DialogDismissIcon.Back,
         onDismissClick = onDismissClicked,
         modifier = modifier,
     ) {

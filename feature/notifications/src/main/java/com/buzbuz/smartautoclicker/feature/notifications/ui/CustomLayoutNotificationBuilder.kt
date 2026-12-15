@@ -25,6 +25,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.ColorUtils
 import com.buzbuz.smartautoclicker.feature.notifications.R
 import com.buzbuz.smartautoclicker.core.ui.utils.notificationIconResId
 import com.buzbuz.smartautoclicker.feature.notifications.model.ServiceNotificationAction
@@ -91,7 +92,9 @@ internal class CustomLayoutNotificationBuilder(
                 "setBackgroundResource",
                 if (state.isMenuVisible) R.drawable.background_icon_borderless else R.drawable.background_icon_tonal,
             )
+            setIconButtonEnabled(R.id.button_show_hide, state.isShowHideEnabled)
             addIconAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            setIconButtonEnabled(R.id.button_scenarios, state.isScenariosEnabled)
             addIconAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
 
@@ -113,18 +116,51 @@ internal class CustomLayoutNotificationBuilder(
             setImageViewResource(R.id.image_show_hide, showHideAction.iconRes)
             setTextViewText(R.id.text_show_hide, context.getString(showHideAction.textRes))
             addClickAction(context, R.id.button_show_hide, showHideAction)
+            setPillButtonEnabled(
+                context,
+                R.id.button_show_hide,
+                R.id.image_show_hide,
+                R.id.text_show_hide,
+                state.isShowHideEnabled,
+            )
 
             addClickAction(context, R.id.button_scenarios, ServiceNotificationAction.Scenarios)
+            setPillButtonEnabled(
+                context,
+                R.id.button_scenarios,
+                R.id.image_scenarios,
+                R.id.text_scenarios,
+                state.isScenariosEnabled,
+            )
             addClickAction(context, R.id.button_stop, ServiceNotificationAction.Stop)
         }
 
     private fun RemoteViews.addPlayPauseAction(context: Context, state: ServiceNotificationState) {
         addIconAction(context, R.id.button_play_pause, state.playPauseAction())
+        setIconButtonEnabled(R.id.button_play_pause, state.isPlayPauseEnabled)
+    }
 
-        val isEnabled = state.isPlayPauseEnabled
-        setBoolean(R.id.button_play_pause, "setEnabled", isEnabled)
+    private fun RemoteViews.setIconButtonEnabled(@IdRes viewId: Int, isEnabled: Boolean) {
+        setBoolean(viewId, "setEnabled", isEnabled)
         // View.setAlpha can't be used by RemoteViews before Android 12, the background reacts to the enabled state
-        setInt(R.id.button_play_pause, "setImageAlpha", if (isEnabled) ENABLED_IMAGE_ALPHA else DISABLED_IMAGE_ALPHA)
+        setInt(viewId, "setImageAlpha", isEnabled.toImageAlpha())
+    }
+
+    /** The pill is a layout: its children are dimmed one by one, View.setAlpha being unavailable before Android 12. */
+    private fun RemoteViews.setPillButtonEnabled(
+        context: Context,
+        @IdRes viewId: Int,
+        @IdRes imageId: Int,
+        @IdRes textId: Int,
+        isEnabled: Boolean,
+    ) {
+        setBoolean(viewId, "setEnabled", isEnabled)
+        setInt(imageId, "setImageAlpha", isEnabled.toImageAlpha())
+        val textColor = context.getColor(R.color.notification_tonal_content)
+        setTextColor(
+            textId,
+            if (isEnabled) textColor else ColorUtils.setAlphaComponent(textColor, DISABLED_IMAGE_ALPHA),
+        )
     }
 
     private fun RemoteViews.addIconAction(context: Context, @IdRes viewId: Int, action: ServiceNotificationAction) {
@@ -141,6 +177,9 @@ internal class CustomLayoutNotificationBuilder(
 private const val ENABLED_IMAGE_ALPHA = 255
 /** Material disabled content opacity: 38%. */
 private const val DISABLED_IMAGE_ALPHA = 97
+
+private fun Boolean.toImageAlpha(): Int =
+    if (this) ENABLED_IMAGE_ALPHA else DISABLED_IMAGE_ALPHA
 
 private fun ServiceNotificationState.playPauseAction(): ServiceNotificationAction =
     if (isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play
